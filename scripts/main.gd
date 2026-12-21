@@ -76,6 +76,16 @@ var salvaged: Array = []
 var playtime := 0.0
 var credits_shown := false
 var dialog_closed_frame := -1
+
+# Weather
+var rain := 0.0
+var rain_target := 0.0
+var weather_timer := 150.0
+var rain_fx: CPUParticles3D
+var rainbow: MeshInstance3D
+var rainbow_mat: ShaderMaterial
+var rainbow_time := 0.0
+var sea_ambience: AudioStreamPlayer
 const BOTTLES_TOTAL := 5
 var swift_sail := false
 var boss_defeated := false
@@ -127,6 +137,7 @@ func _ready() -> void:
 	_build_sky_props()
 	_spawn_actors()
 	_build_wind_fx()
+	_build_weather()
 	_build_audio()
 	hud = HudScript.new()
 	hud.main = self
@@ -291,6 +302,8 @@ func _update_atmosphere(delta: float) -> void:
 			pal = _mix_pal(PALETTES[keys[i][1]], PALETTES[keys[i + 1][1]], smoothstep(0.0, 1.0, w))
 			break
 	night = clampf(inverse_lerp(0.28, 0.36, absf(tod - 0.5)), 0.0, 1.0)
+	if rain > 0.0:
+		pal = _mix_pal(pal, PALETTES["storm"], rain * 0.65 * (1.0 - night * 0.7))
 	# Storm gloom near Storm Isle while the Squall King lives.
 	if storm_clouds.size() > 0 and player:
 		var d := Vector2(player.global_position.x - STORM_CENTER.x, player.global_position.z - STORM_CENTER.z).length()
@@ -827,6 +840,70 @@ func _spawn_actors() -> void:
 	cam_rig.snap()
 
 
+func _build_weather() -> void:
+	rain_fx = CPUParticles3D.new()
+	rain_fx.amount = 400
+	rain_fx.lifetime = 0.7
+	rain_fx.local_coords = false
+	var m := BoxMesh.new()
+	m.size = Vector3(0.03, 1.0, 0.03)
+	m.material = Toon.unshaded(Color(0.85, 0.9, 1.0, 0.5), true)
+	rain_fx.mesh = m
+	rain_fx.particle_flag_align_y = true
+	rain_fx.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	rain_fx.emission_box_extents = Vector3(26, 1, 26)
+	rain_fx.direction = Vector3(0, -1, 0)
+	rain_fx.spread = 4.0
+	rain_fx.gravity = Vector3.ZERO
+	rain_fx.initial_velocity_min = 28.0
+	rain_fx.initial_velocity_max = 34.0
+	rain_fx.emitting = false
+	add_child(rain_fx)
+	rainbow = MeshInstance3D.new()
+	var tm := TorusMesh.new()
+	tm.inner_radius = 230.0
+	tm.outer_radius = 262.0
+	tm.rings = 96
+	tm.ring_segments = 12
+	rainbow.mesh = tm
+	rainbow_mat = ShaderMaterial.new()
+	rainbow_mat.shader = load("res://shaders/rainbow.gdshader")
+	rainbow.material_override = rainbow_mat
+	rainbow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	rainbow.visible = false
+	add_child(rainbow)
+
+
+func _update_weather(delta: float) -> void:
+	weather_timer -= delta
+	if weather_timer <= 0.0:
+		if rain_target > 0.0:
+			rain_target = 0.0
+			weather_timer = rng.randf_range(180.0, 300.0)
+			if night < 0.5:
+				rainbow_time = 40.0
+				var cam_pos: Vector3 = cam_rig.global_position
+				var away := -Vector3(sun.global_transform.basis.z.x, 0, sun.global_transform.basis.z.z).normalized()
+				if away.length() < 0.1:
+					away = Vector3.FORWARD
+				rainbow.global_position = cam_pos + away * 420.0 + Vector3.DOWN * 40.0
+				rainbow.rotation = Vector3(PI / 2.0, atan2(-away.x, -away.z), 0)
+		else:
+			rain_target = 1.0
+			weather_timer = rng.randf_range(45.0, 80.0)
+			if state == "play":
+				hud.show_message("Rain is coming...", 2.0)
+	rain = move_toward(rain, rain_target, delta * 0.12)
+	rain_fx.emitting = rain > 0.35
+	rain_fx.global_position = cam_rig.global_position + Vector3.UP * 14.0 + Vector3(cam_rig.global_transform.basis.z.x, 0, cam_rig.global_transform.basis.z.z) * -8.0
+	if sea_ambience:
+		sea_ambience.volume_db = lerpf(-10.0, -1.0, rain)
+	rainbow_time = maxf(rainbow_time - delta, 0.0)
+	var rb := clampf(rainbow_time / 6.0, 0.0, 1.0) * clampf((40.0 - rainbow_time) / 6.0, 0.0, 1.0)
+	rainbow.visible = rb > 0.0
+	rainbow_mat.set_shader_parameter("strength", rb)
+
+
 func _build_wind_fx() -> void:
 	wind_fx = CPUParticles3D.new()
 	wind_fx.amount = 36
@@ -1038,6 +1115,7 @@ func _call_wind() -> void:
 
 func _process(delta: float) -> void:
 	time += delta
+	_update_weather(delta)
 	_update_atmosphere(delta)
 	_update_music(delta)
 	if state == "play":
@@ -1690,6 +1768,7 @@ func _build_audio() -> void:
 		var t := float(i) / rate
 		sea.append(b * (0.55 + 0.45 * sin(TAU * t / 3.0)) * 1.4)
 	var sea_p := AudioStreamPlayer.new()
+	sea_ambience = sea_p
 	sea_p.stream = _wav(sea, rate, true)
 	sea_p.volume_db = -10.0
 	sea_p.bus = "SFX"

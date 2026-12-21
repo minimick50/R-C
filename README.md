@@ -65,6 +65,7 @@ Download the zip for your system from a build, unzip it, and run:
 - In heavy rain at sea, waterspouts can form. Steer clear of the pull, or burst one with two cannon shots for a shower of sea glass.
 - After your first Wind Pearl, Redsail pirate sloops hunt you on the open sea by day. Keep the boat moving and sink them with two cannon hits for sea glass. The bounty board on Home Isle pays out after 5 sloops, with a Corsair sail as a prize.
 - Once you've sunk a couple of sloops, you may spot smoke on the horizon: a merchant ship under attack. Sink both raiders, then sail alongside and press E to hail the trader for a reward.
+- Claim the sloop bounty and a new notice appears: Captain Redmane's flagship, the Crimson Maw, is anchored far east of Redsail Fort. Knock out its three broadside guns with your cannon, pull alongside and press E to board, then duel Redmane on deck. He parries plain sword swings, so block, counter and hook him.
 - Smash barrels, salvage sunken treasure (golden glints on the water) and spend sea glass at
   Pell's shop on Home Isle.
 - The Gale Boomerang waits on Gull Rock, far to the south-west. It stuns foes, grabs sea glass

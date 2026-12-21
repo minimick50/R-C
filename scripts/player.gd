@@ -66,7 +66,7 @@ var dust: CPUParticles3D
 
 func _ready() -> void:
 	collision_layer = 4
-	collision_mask = 1
+	collision_mask = 1 | 64
 	floor_snap_length = 0.3
 	var cs := CollisionShape3D.new()
 	var cap := CapsuleShape3D.new()
@@ -560,16 +560,26 @@ func _start_counter(e: Node3D) -> void:
 	efv = efv.normalized()
 	var sz: float = float(e.get("size")) if e.get("size") != null else 1.0
 	var behind: Vector3 = e.global_position - efv * (1.4 + sz * 0.8)
-	behind.y = global_position.y
+	behind.y = e.global_position.y
 	var from_c: Vector3 = e.global_position + Vector3.UP
-	var q := PhysicsRayQueryParameters3D.create(from_c, behind + Vector3.UP, 1)
-	var blocked := get_world_3d().direct_space_state.intersect_ray(q)
-	if not blocked.is_empty():
+	var space := get_world_3d().direct_space_state
+	var blocked := space.intersect_ray(PhysicsRayQueryParameters3D.create(from_c, behind + Vector3.UP, 1))
+	var ground := space.intersect_ray(PhysicsRayQueryParameters3D.create(behind + Vector3.UP, behind + Vector3.DOWN * 2.5, 1))
+	if not blocked.is_empty() or ground.is_empty():
 		behind = global_position
+	else:
+		behind.y = ground.position.y
 	counter_to = behind
 	var across := counter_to - counter_from
 	across.y = 0.0
 	counter_side = across.cross(Vector3.UP).normalized() * minf(across.length() * 0.45, 2.0) if across.length() > 0.1 else Vector3.ZERO
+	if counter_side != Vector3.ZERO:
+		var mid: Vector3 = (counter_from + counter_to) * 0.5 + Vector3.UP
+		if not space.intersect_ray(PhysicsRayQueryParameters3D.create(mid, mid + counter_side * 1.2, 1)).is_empty():
+			if space.intersect_ray(PhysicsRayQueryParameters3D.create(mid, mid - counter_side * 1.2, 1)).is_empty():
+				counter_side = -counter_side
+			else:
+				counter_side = Vector3.ZERO
 	main.play_sfx("whirr")
 	main.hud.flash(Color(1, 1, 1, 0.25), 0.15)
 

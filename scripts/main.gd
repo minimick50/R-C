@@ -34,6 +34,8 @@ const GalleryScript = preload("res://scripts/gallery.gd")
 const SloopScript = preload("res://scripts/sloop.gd")
 const MossguardScript = preload("res://scripts/mossguard.gd")
 const MerchantShipScript = preload("res://scripts/merchantship.gd")
+const FlagshipScript = preload("res://scripts/flagship.gd")
+const FLAGSHIP_POS := Vector3(240, 0, -115)
 const GrappleScript = preload("res://scripts/grapple.gd")
 const HoldScript = preload("res://scripts/hold.gd")
 const HOOK_C := Vector3(225, 0, 45)
@@ -215,6 +217,8 @@ var sloop_timer := 45.0
 var sloops_sunk := 0
 var bounty_claimed := false
 var merchant_rescues := 0
+var flagship_beaten := false
+var flagship: Node3D
 const BOUNTY_GOAL := 5
 const CHEST_TOTAL := 23
 # Grapple perches off the old islands: [island centre, outward angle (deg), top height, chest id, contents, amount]
@@ -297,6 +301,7 @@ func _ready() -> void:
 	vault.main = self
 	add_child(vault)
 	recording_spawns = false
+	_maybe_spawn_flagship()
 	for wp_pos in [Vector3(0, 0, -165), Vector3(-115, 0, 150), Vector3(122, 0, 100)]:
 		var wp := WhirlpoolScript.new()
 		wp.main = self
@@ -1367,6 +1372,36 @@ func spawn_merchant_raid() -> Node3D:
 	return m
 
 
+func _maybe_spawn_flagship() -> void:
+	if not bounty_claimed or flagship_beaten or is_instance_valid(flagship):
+		return
+	flagship = FlagshipScript.new()
+	flagship.main = self
+	flagship.position = FLAGSHIP_POS
+	add_child(flagship)
+
+
+func on_flagship_won(ship: Node3D, pos: Vector3) -> void:
+	flagship_beaten = true
+	glass += 250
+	play_sfx("pearl")
+	open_dialog("Captain Redmane", ["Gah! Beaten by a whelp with a bathtub boat...", "Keep the ship's strongbox, then. The Redsail are finished in these waters!"])
+	hud.show_message("Captain Redmane is beaten! +250 sea glass", 3.5)
+	var deck: Vector3 = ship.global_position + Vector3(0, ship.DECK_Y, 0)
+	_chest(deck + Vector3(0, 0, -3.0), "flagship", "heart_container", 0)
+	add_interactable(deck + Vector3(ship.board_side * 2.2, 0.5, 3.0), 2.6, "E  Return to your boat", _flagship_return.bind(ship), _flagship_return_ok.bind(ship))
+	save_game()
+
+
+func _flagship_return(ship: Node3D) -> void:
+	if is_instance_valid(ship):
+		ship.return_to_boat()
+
+
+func _flagship_return_ok(ship: Node3D) -> bool:
+	return not player.in_boat and is_instance_valid(ship)
+
+
 func on_merchant_rescued(ship: Node3D) -> void:
 	merchant_rescues += 1
 	boat.speed = 0.0
@@ -1726,15 +1761,18 @@ func _build_bounty_board(home: StaticBody3D, c: Vector3) -> void:
 func _read_bounty() -> void:
 	if pearls < 1 and sloops_sunk == 0:
 		open_dialog("Bounty Board", ["WANTED: Redsail sloops. None have been sighted yet... but keep your cannon ready once you sail the open sea."])
+	elif bounty_claimed and not flagship_beaten:
+		open_dialog("Bounty Board", ["WANTED: Captain Redmane of the Redsail. His flagship, the Crimson Maw, lies anchored far east of Redsail Fort.", "Silence its guns with your cannon, then board her and bring him down!"])
 	elif bounty_claimed:
-		open_dialog("Bounty Board", ["Redsail sloops sunk: %d. The bounty is paid. The sea lanes are safer thanks to you!" % sloops_sunk])
+		open_dialog("Bounty Board", ["Redsail sloops sunk: %d. Captain Redmane is beaten and the bounty is paid. The sea lanes are safe thanks to you!" % sloops_sunk])
 	elif sloops_sunk >= BOUNTY_GOAL:
 		bounty_claimed = true
 		glass += 150
 		sail_dye = "Corsair"
 		apply_sail()
 		play_sfx("pearl")
-		open_dialog("Bounty Board", ["BOUNTY PAID: %d Redsail sloops sunk!" % sloops_sunk, "A purse of 150 sea glass is tucked behind the notice... and a captured Corsair sail, black and blood red. It's yours now!", "(Switch sails any time at Pell's shop.)"])
+		open_dialog("Bounty Board", ["BOUNTY PAID: %d Redsail sloops sunk!" % sloops_sunk, "A purse of 150 sea glass is tucked behind the notice... and a captured Corsair sail, black and blood red. It's yours now!", "(Switch sails any time at Pell's shop.)", "A fresh notice is pinned below: \"WANTED: Captain Redmane. His flagship, the Crimson Maw, lies anchored far east of Redsail Fort.\""])
+		_maybe_spawn_flagship()
 		save_game()
 	else:
 		open_dialog("Bounty Board", ["WANTED: Redsail sloops, sunk by cannon.", "Sunk so far: %d of %d. Reward: 150 sea glass and a captured Corsair sail." % [sloops_sunk, BOUNTY_GOAL]])
@@ -2486,7 +2524,15 @@ func _update_interaction() -> void:
 				ship = ms
 		if ship != null:
 			prompt = "E  Hail the merchant"
-		if Input.is_action_just_pressed("interact") and ship != null:
+		var maw = null
+		if is_instance_valid(flagship) and flagship.can_board():
+			var fd: Vector3 = flagship.global_position - boat.global_position
+			if Vector2(fd.x, fd.z).length() < 16.0:
+				maw = flagship
+				prompt = "E  Board the Crimson Maw"
+		if Input.is_action_just_pressed("interact") and maw != null:
+			maw.board()
+		elif Input.is_action_just_pressed("interact") and ship != null:
 			ship.hail()
 		elif Input.is_action_just_pressed("interact") and spot != null:
 			boat.speed = 0.0
@@ -3009,6 +3055,8 @@ func _captain_tip() -> String:
 	var tips: Array = []
 	if has_grapple and not (opened_chests.has("perch_stone") and opened_chests.has("perch_breezy") and opened_chests.has("perch_ruin")):
 		tips.append("Brass rings on stakes have turned up along the shores of Stone, Breezy and Ruin Isle. Look out to sea from them... and bring your Grapple Hook.")
+	if bounty_claimed and not flagship_beaten:
+		tips.append("The Crimson Maw is anchored east of Redsail Fort. Her guns only fire broadside, so come at her from an angle and keep moving. Then board her and mind Redmane's parries!")
 	if pearls >= 1 and sloops_sunk == 0:
 		tips.append("Redsail sloops prowl the open sea by day now. Keep moving so their shots fall short, and answer with your cannon. They carry sea glass!")
 	if not has_boomerang:
@@ -3488,6 +3536,7 @@ func progress_text() -> String:
 		"Rigger's Hold  %s" % ("cleared" if hold_cleared else ("open" if has_grapple else "--")),
 		"Pirate sloops sunk  %d%s" % [sloops_sunk, "  (bounty paid)" if bounty_claimed else "  (bounty %d)" % BOUNTY_GOAL],
 		"Merchants rescued  %d" % merchant_rescues,
+		"Captain Redmane  %s" % ("beaten" if flagship_beaten else ("at large" if bounty_claimed else "--")),
 		"Gale Cave  %s" % ("cleared" if cave_cleared else "--"),
 		"Moonlit wares  %d / 3" % [(1 if treasure_chart else 0) + (1 if moon_charm else 0) + (1 if nyx_heart else 0)],
 		"Sky Feathers  %d / %d" % [feathers.size(), FEATHER_SPOTS.size()],
@@ -3531,7 +3580,7 @@ func save_game() -> void:
 		"shop_hearts": shop_hearts, "bottles": bottles, "bottle_reward": bottle_reward, "letters_known": letters_known,
 		"salvaged": salvaged, "playtime": playtime, "credits_shown": credits_shown,
 		"race_best": race_best, "race_won": race_won,
-		"fish_log": fish_log, "fish_reward": fish_reward, "has_boomerang": has_boomerang, "has_grapple": has_grapple, "phantom_sunk": phantom_sunk, "tide_slain": tide_slain, "vault_open": vault_open, "vault_wall_open": vault_wall_open, "vault_bridge": vault_bridge, "vault_key": vault_key, "vault_door_open": vault_door_open, "vault_cleared": vault_cleared, "hold_key": hold_key, "hold_door_open": hold_door_open, "hold_cleared": hold_cleared, "sloops_sunk": sloops_sunk, "bounty_claimed": bounty_claimed, "merchant_rescues": merchant_rescues, "moon_charm": moon_charm, "treasure_chart": treasure_chart, "nyx_heart": nyx_heart, "big_bag": big_bag, "fort_towers": fort_towers, "fort_freed": fort_freed, "gallery_best": gallery_best, "gallery_won": gallery_won, "raid_done": raid_done, "sail_dyes": sail_dyes, "sail_dye": sail_dye, "has_small_key": has_small_key, "cave_door_open": cave_door_open, "cave_cleared": cave_cleared, "feathers": feathers, "feathers_known": feathers_known, "wren_paid": wren_paid, "has_glider": has_glider, "stacks_broken": stacks_broken, "has_bombs": has_bombs, "bombs": bombs, "rocks_broken": rocks_broken, "arena_won": arena_won, "sky_cleared": sky_cleared, "golden": golden, "has_conch": has_conch, "quill_paid": quill_paid, "visited": visited, "sword_level": sword_level,
+		"fish_log": fish_log, "fish_reward": fish_reward, "has_boomerang": has_boomerang, "has_grapple": has_grapple, "phantom_sunk": phantom_sunk, "tide_slain": tide_slain, "vault_open": vault_open, "vault_wall_open": vault_wall_open, "vault_bridge": vault_bridge, "vault_key": vault_key, "vault_door_open": vault_door_open, "vault_cleared": vault_cleared, "hold_key": hold_key, "hold_door_open": hold_door_open, "hold_cleared": hold_cleared, "sloops_sunk": sloops_sunk, "bounty_claimed": bounty_claimed, "merchant_rescues": merchant_rescues, "flagship_beaten": flagship_beaten, "moon_charm": moon_charm, "treasure_chart": treasure_chart, "nyx_heart": nyx_heart, "big_bag": big_bag, "fort_towers": fort_towers, "fort_freed": fort_freed, "gallery_best": gallery_best, "gallery_won": gallery_won, "raid_done": raid_done, "sail_dyes": sail_dyes, "sail_dye": sail_dye, "has_small_key": has_small_key, "cave_door_open": cave_door_open, "cave_cleared": cave_cleared, "feathers": feathers, "feathers_known": feathers_known, "wren_paid": wren_paid, "has_glider": has_glider, "stacks_broken": stacks_broken, "has_bombs": has_bombs, "bombs": bombs, "rocks_broken": rocks_broken, "arena_won": arena_won, "sky_cleared": sky_cleared, "golden": golden, "has_conch": has_conch, "quill_paid": quill_paid, "visited": visited, "sword_level": sword_level,
 		"boss_defeated": boss_defeated, "settings": settings,
 	}
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
@@ -3573,6 +3622,7 @@ func _load_game() -> void:
 	sloops_sunk = int(data.get("sloops_sunk", 0))
 	bounty_claimed = bool(data.get("bounty_claimed", false))
 	merchant_rescues = int(data.get("merchant_rescues", 0))
+	flagship_beaten = bool(data.get("flagship_beaten", false))
 	moon_charm = bool(data.get("moon_charm", false))
 	treasure_chart = bool(data.get("treasure_chart", false))
 	nyx_heart = bool(data.get("nyx_heart", false))

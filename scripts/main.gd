@@ -24,6 +24,7 @@ const FishingScript = preload("res://scripts/fishing.gd")
 const BoomerangScript = preload("res://scripts/boomerang.gd")
 const TargetScript = preload("res://scripts/target.gd")
 const DivebirdScript = preload("res://scripts/divebird.gd")
+const GhostshipScript = preload("res://scripts/ghostship.gd")
 const SAVE_PATH := "user://gale_isles_save.json"
 const STORM_CENTER := Vector3(0, 0, -215)
 const OCEAN_SHADER = preload("res://shaders/ocean.gdshader")
@@ -74,6 +75,9 @@ var fish_log := {}
 var fish_reward := false
 var has_boomerang := false
 var boomerang_node: Node3D
+var phantom: Node3D
+var phantom_tonight := false
+var phantom_sunk := false
 var collected_pearls: Array = []
 var opened_chests: Array = []
 var heart_upgrades := 0
@@ -1044,6 +1048,43 @@ func spawn_crab(pos: Vector3, home_pos: Vector3, home_r: float) -> void:
 	add_child.call_deferred(c)
 
 
+func _update_phantom() -> void:
+	if night < 0.3:
+		phantom_tonight = false
+	if state != "play" or phantom_tonight or is_instance_valid(phantom) or night < 0.7:
+		return
+	phantom_tonight = true
+	var a := rng.randf() * TAU
+	var pos := player.global_position + Vector3(cos(a), 0, sin(a)) * 90.0
+	pos.x = clampf(pos.x, -220.0, 220.0)
+	pos.z = clampf(pos.z, -250.0, 190.0)
+	for isl in islands:
+		var off: Vector3 = pos - isl.pos
+		off.y = 0.0
+		if off.length() < isl.r + 12.0:
+			pos = isl.pos + off.normalized() * (isl.r + 12.0) if off.length() > 0.1 else pos + Vector3(30, 0, 0)
+	phantom = GhostshipScript.new()
+	phantom.main = self
+	phantom.position = pos
+	add_child(phantom)
+	hud.show_message("An eerie green light glows out at sea...", 3.5)
+
+
+func on_phantom_sunk(pos: Vector3) -> void:
+	play_sfx("pearl")
+	shake_camera(0.6)
+	hud.flash(Color(0.7, 1.0, 0.85, 0.5), 0.6)
+	for i in 6:
+		spawn_pickup("glass", 5, pos + Vector3(randf_range(-4, 4), 0.5, randf_range(-4, 4)), false, true)
+	if not phantom_sunk:
+		phantom_sunk = true
+		glass += 150
+		hud.show_message("The Phantom Ship sinks beneath the waves!\n+150 sea glass from its haunted hold!", 4.5)
+	else:
+		hud.show_message("The Phantom Ship sinks... until next night.", 3.5)
+	save_game()
+
+
 func spawn_divebird(home_pos: Vector3, home_r: float, ground := 1.85) -> void:
 	var b := DivebirdScript.new()
 	b.main = self
@@ -1259,6 +1300,7 @@ func _process(delta: float) -> void:
 		if autosave_timer <= 0.0:
 			autosave_timer = 30.0
 			save_game()
+	_update_phantom()
 	if state == "play" and Input.is_action_just_pressed("map"):
 		hud.map_open = not hud.map_open
 		play_sfx("tick")
@@ -1769,6 +1811,7 @@ func progress_text() -> String:
 		"Wind Pearls  %d / %d" % [pearls, PEARLS_TOTAL],
 		"Treasure chests  %d / 7" % chests,
 		"Gale Boomerang  %s" % ("found" if has_boomerang else "--"),
+		"Phantom Ship  %s" % ("sunk" if phantom_sunk else "--"),
 		"Sunken treasure  %d / 6" % salvaged.size(),
 		"Letters in bottles  %d / %d" % [bottles.size(), BOTTLES_TOTAL],
 		"Fish log  %d / %d" % [fish_log.size(), FishingScript.ORDER.size()],
@@ -1801,7 +1844,7 @@ func save_game() -> void:
 		"shop_hearts": shop_hearts, "bottles": bottles, "bottle_reward": bottle_reward, "letters_known": letters_known,
 		"salvaged": salvaged, "playtime": playtime, "credits_shown": credits_shown,
 		"race_best": race_best, "race_won": race_won,
-		"fish_log": fish_log, "fish_reward": fish_reward, "has_boomerang": has_boomerang,
+		"fish_log": fish_log, "fish_reward": fish_reward, "has_boomerang": has_boomerang, "phantom_sunk": phantom_sunk,
 		"boss_defeated": boss_defeated, "settings": settings,
 	}
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
@@ -1836,6 +1879,7 @@ func _load_game() -> void:
 	fish_log = data.get("fish_log", {})
 	fish_reward = bool(data.get("fish_reward", false))
 	has_boomerang = bool(data.get("has_boomerang", false))
+	phantom_sunk = bool(data.get("phantom_sunk", false))
 	swift_sail = bool(data.get("swift_sail", false))
 	boss_defeated = bool(data.get("boss_defeated", false))
 	won = boss_defeated

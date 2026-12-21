@@ -47,6 +47,8 @@ Download the zip for your system from a build, unzip it, and run:
 - The Gale Boomerang waits on Gull Rock, far to the south-west. It stuns foes, grabs sea glass
   from afar and hits targets the sword can't reach.
 - Stand at the end of the home dock and press E to fish. Press E again the moment the bobber dives.
+- At night a Phantom Ship may rise from the sea. Sink it with your cannon for a big haul of sea glass.
+- Divebirds circle out of sword reach. Hit them as they swoop, or use the boomerang.
 - Rain comes and goes. Look away from the sun when it stops.
 - The pause menu shows an Adventure Log of what you've found.
 - Your progress saves automatically.

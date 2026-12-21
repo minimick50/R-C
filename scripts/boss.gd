@@ -46,8 +46,10 @@ func _physics_process(delta: float) -> void:
 	to_p.y = 0.0
 	var p_home: Vector3 = player.global_position - home
 	p_home.y = 0.0
+	var was_active := active
 	active = p_home.length() < home_radius + 2.0 and not player.in_boat and player.health > 0 and main.state == "play"
-	main.hud.set_boss("The Squall King" if active else "", float(health) / max_hp)
+	if active or was_active:
+		main.hud.set_boss("The Squall King" if active else "", float(health) / max_hp)
 	if active and not main.boss_intro_done:
 		main.boss_intro_done = true
 		main.hud.show_message("The Squall King rises!\nJump over his shockwaves, strike when he lands!", 4.0)

@@ -13,6 +13,8 @@ var cannon: Node3D
 
 var visual: Node3D
 var sail: Node3D
+var sail_cloth: MeshInstance3D
+var sail_stripe: MeshInstance3D
 var flag: Node3D
 var wake: CPUParticles3D
 
@@ -50,8 +52,8 @@ func _build_model() -> void:
 	sail.position = Vector3(0, 2.7, -0.3)
 	visual.add_child(sail)
 	Toon.add(sail, Toon.box(Vector3(0.08, 0.08, 2.2)), dark, Vector3(0, -1.2, 1.05))
-	Toon.add(sail, Toon.box(Vector3(0.06, 2.4, 2.0)), Color(0.98, 0.97, 0.92), Vector3(0, 0.05, 1.05))
-	Toon.add(sail, Toon.box(Vector3(0.07, 0.4, 2.0)), Color(0.2, 0.45, 0.9), Vector3(0, 0.3, 1.05), Vector3.ZERO, Vector3.ONE, false)
+	sail_cloth = Toon.add(sail, Toon.box(Vector3(0.06, 2.4, 2.0)), Color(0.98, 0.97, 0.92), Vector3(0, 0.05, 1.05))
+	sail_stripe = Toon.add(sail, Toon.box(Vector3(0.07, 0.4, 2.0)), Color(0.2, 0.45, 0.9), Vector3(0, 0.3, 1.05), Vector3.ZERO, Vector3.ONE, false)
 	# Wind flag on top of the mast.
 	flag = Node3D.new()
 	flag.position = Vector3(0, 4.7, -0.3)
@@ -154,3 +156,10 @@ func recoil() -> void:
 	var tw := create_tween()
 	tw.tween_property(cannon, "position:z", -1.2, 0.05)
 	tw.tween_property(cannon, "position:z", -1.5, 0.3)
+
+
+func set_golden(on: bool) -> void:
+	if not on:
+		return
+	sail_cloth.material_override = Toon.mat(Color(1.0, 0.86, 0.4), true, 0.035, Color(1.0, 0.8, 0.3, 0.25))
+	sail_stripe.material_override = Toon.mat(Color(0.95, 0.35, 0.25), false)

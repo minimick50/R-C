@@ -106,6 +106,7 @@ var sword_level := 0
 var arena: Node3D
 var lock_target: Node3D = null
 var sky_cleared := false
+var golden := false
 var sky: Node3D
 const ROCK_SPOTS := [
 	{"id": "home", "pos": Vector3(0, 1.85, -10.5), "contents": "glass", "amount": 50},
@@ -245,6 +246,7 @@ func _ready() -> void:
 	player.health = player.max_health
 	player.set_blade(sword_level)
 	boat.speed_mult = 1.35 if swift_sail else 1.0
+	boat.set_golden(golden)
 	for k in settings:
 		set_setting(k, settings[k])
 	if pearls >= PEARLS_TOTAL:
@@ -2165,6 +2167,39 @@ func set_paused(on: bool) -> void:
 		save_game()
 
 
+func completion() -> float:
+	var chests := 0
+	for id in opened_chests:
+		if str(id) != "storm":
+			chests += 1
+	var parts := [
+		[pearls, PEARLS_TOTAL], [1 if boss_defeated else 0, 1], [chests, 13],
+		[rocks_broken.size(), ROCK_SPOTS.size()], [1 if arena_won else 0, 1], [1 if sky_cleared else 0, 1],
+		[1 if has_boomerang else 0, 1], [1 if phantom_sunk else 0, 1], [1 if cave_cleared else 0, 1],
+		[feathers.size(), FEATHER_SPOTS.size()], [1 if has_glider else 0, 1], [salvaged.size(), 6],
+		[stacks_broken.size(), STACK_SPOTS.size()], [bottles.size(), BOTTLES_TOTAL], [1 if bottle_reward else 0, 1],
+		[fish_log.size(), FishingScript.ORDER.size()], [1 if fish_reward else 0, 1], [1 if race_won else 0, 1],
+		[1 if has_bombs else 0, 1], [1 if swift_sail else 0, 1], [shop_hearts, 2],
+	]
+	var got := 0.0
+	var total := 0.0
+	for pr in parts:
+		got += minf(float(pr[0]), float(pr[1]))
+		total += float(pr[1])
+	return got / total
+
+
+func _check_completion() -> void:
+	if golden or completion() < 0.999:
+		return
+	golden = true
+	boat.set_golden(true)
+	play_sfx("pearl")
+	hud.flash(Color(1.0, 0.9, 0.5, 0.7), 1.2)
+	open_dialog("The Gale Isles", ["100% complete! Every pearl, chest, feather, fish and secret of the Gale Isles is yours.",
+		"The winds themselves salute you. Your sail now shines GOLD. Thank you for playing!"])
+
+
 func progress_text() -> String:
 	var chests := 0
 	for id in opened_chests:
@@ -2172,6 +2207,7 @@ func progress_text() -> String:
 			chests += 1
 	var mins := int(playtime / 60.0)
 	var lines := [
+		"Completion  %d%%" % int(floor(completion() * 100.0)),
 		"Wind Pearls  %d / %d" % [pearls, PEARLS_TOTAL],
 		"Treasure chests  %d / 13" % chests,
 		"Cracked boulders  %d / %d" % [rocks_broken.size(), ROCK_SPOTS.size()],
@@ -2214,13 +2250,15 @@ func set_setting(key: String, v: float) -> void:
 
 
 func save_game() -> void:
+	if state == "play" and not golden and completion() >= 0.999:
+		_check_completion.call_deferred()
 	var data := {
 		"glass": glass, "pearls": collected_pearls, "chests": opened_chests,
 		"heart_upgrades": heart_upgrades, "swift_sail": swift_sail,
 		"shop_hearts": shop_hearts, "bottles": bottles, "bottle_reward": bottle_reward, "letters_known": letters_known,
 		"salvaged": salvaged, "playtime": playtime, "credits_shown": credits_shown,
 		"race_best": race_best, "race_won": race_won,
-		"fish_log": fish_log, "fish_reward": fish_reward, "has_boomerang": has_boomerang, "phantom_sunk": phantom_sunk, "has_small_key": has_small_key, "cave_door_open": cave_door_open, "cave_cleared": cave_cleared, "feathers": feathers, "feathers_known": feathers_known, "wren_paid": wren_paid, "has_glider": has_glider, "stacks_broken": stacks_broken, "has_bombs": has_bombs, "bombs": bombs, "rocks_broken": rocks_broken, "arena_won": arena_won, "sky_cleared": sky_cleared, "sword_level": sword_level,
+		"fish_log": fish_log, "fish_reward": fish_reward, "has_boomerang": has_boomerang, "phantom_sunk": phantom_sunk, "has_small_key": has_small_key, "cave_door_open": cave_door_open, "cave_cleared": cave_cleared, "feathers": feathers, "feathers_known": feathers_known, "wren_paid": wren_paid, "has_glider": has_glider, "stacks_broken": stacks_broken, "has_bombs": has_bombs, "bombs": bombs, "rocks_broken": rocks_broken, "arena_won": arena_won, "sky_cleared": sky_cleared, "golden": golden, "sword_level": sword_level,
 		"boss_defeated": boss_defeated, "settings": settings,
 	}
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
@@ -2269,6 +2307,7 @@ func _load_game() -> void:
 	rocks_broken = data.get("rocks_broken", [])
 	arena_won = bool(data.get("arena_won", false))
 	sky_cleared = bool(data.get("sky_cleared", false))
+	golden = bool(data.get("golden", false))
 	sword_level = int(data.get("sword_level", 0))
 	swift_sail = bool(data.get("swift_sail", false))
 	boss_defeated = bool(data.get("boss_defeated", false))

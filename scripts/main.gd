@@ -103,6 +103,7 @@ var rocks_broken: Array = []
 var arena_won := false
 var sword_level := 0
 var arena: Node3D
+var lock_target: Node3D = null
 const ROCK_SPOTS := [
 	{"id": "home", "pos": Vector3(0, 1.85, -10.5), "contents": "glass", "amount": 50},
 	{"id": "breezy", "pos": Vector3(102, 1.85, -59), "contents": "glass", "amount": 100},
@@ -250,7 +251,7 @@ func _setup_input() -> void:
 		"move_forward": [KEY_W, KEY_UP], "move_back": [KEY_S, KEY_DOWN],
 		"move_left": [KEY_A, KEY_LEFT], "move_right": [KEY_D, KEY_RIGHT],
 		"jump": [KEY_SPACE], "attack": [KEY_J], "roll": [KEY_SHIFT],
-		"interact": [KEY_E], "wind_call": [KEY_R], "map": [KEY_M, KEY_TAB], "boomerang": [KEY_Q], "bomb": [KEY_G], "shield": [KEY_F],
+		"interact": [KEY_E], "wind_call": [KEY_R], "map": [KEY_M, KEY_TAB], "boomerang": [KEY_Q], "bomb": [KEY_G], "lock": [KEY_C], "shield": [KEY_F],
 		"look_left": [], "look_right": [], "look_up": [], "look_down": [],
 	}
 	for action in keys:
@@ -263,6 +264,12 @@ func _setup_input() -> void:
 	var mb := InputEventMouseButton.new()
 	mb.button_index = MOUSE_BUTTON_LEFT
 	InputMap.action_add_event("attack", mb)
+	var mbm := InputEventMouseButton.new()
+	mbm.button_index = MOUSE_BUTTON_MIDDLE
+	InputMap.action_add_event("lock", mbm)
+	var jls := InputEventJoypadButton.new()
+	jls.button_index = JOY_BUTTON_RIGHT_STICK
+	InputMap.action_add_event("lock", jls)
 	var mbr := InputEventMouseButton.new()
 	mbr.button_index = MOUSE_BUTTON_RIGHT
 	InputMap.action_add_event("boomerang", mbr)
@@ -1401,6 +1408,7 @@ func _process(delta: float) -> void:
 	_update_weather(delta)
 	_update_atmosphere(delta)
 	_update_music(delta)
+	_update_lock()
 	if state == "play":
 		_update_race(delta)
 	ocean_mat.set_shader_parameter("t", time)
@@ -1507,6 +1515,11 @@ func _update_interaction() -> void:
 				best_d = d
 		if Input.is_action_just_pressed("boomerang") and has_boomerang and boomerang_node == null and not player.swimming and player.input_lock <= 0.0:
 			_throw_boomerang()
+		if Input.is_action_just_pressed("lock"):
+			if lock_target != null:
+				set_lock(null)
+			else:
+				set_lock(_find_lock_target())
 		if Input.is_action_just_pressed("bomb") and has_bombs and not player.swimming and player.input_lock <= 0.0:
 			if bombs <= 0:
 				hud.show_message("Out of bombs! Pell sells more, and foes sometimes drop them.", 2.5)
@@ -1521,6 +1534,46 @@ func _update_interaction() -> void:
 			if Input.is_action_just_pressed("interact"):
 				_board_boat()
 	hud.set_prompt(prompt)
+
+
+func _find_lock_target() -> Node3D:
+	var fwd := Vector3(-sin(cam_rig.yaw), 0, -cos(cam_rig.yaw))
+	var best: Node3D = null
+	var best_score := -INF
+	for e in get_tree().get_nodes_in_group("enemies"):
+		if "dead" in e and e.dead:
+			continue
+		var d: Vector3 = e.global_position - player.global_position
+		var dist := Vector2(d.x, d.z).length()
+		if dist > 16.0 or absf(d.y) > 10.0:
+			continue
+		var facing_score := fwd.dot(Vector3(d.x, 0, d.z).normalized()) if dist > 0.1 else 1.0
+		var score := facing_score * 2.0 - dist / 16.0
+		if score > best_score:
+			best_score = score
+			best = e
+	if best == null:
+		play_sfx("tick")
+	return best
+
+
+func set_lock(t: Node3D) -> void:
+	lock_target = t
+	cam_rig.lock_target = t
+	if t != null:
+		play_sfx("tick")
+
+
+func _update_lock() -> void:
+	if lock_target == null:
+		return
+	var ok: bool = is_instance_valid(lock_target) and not ("dead" in lock_target and lock_target.dead) \
+		and lock_target.is_inside_tree() and state == "play" and not player.in_boat and player.health > 0
+	if ok:
+		var d: Vector3 = lock_target.global_position - player.global_position
+		ok = Vector2(d.x, d.z).length() < 24.0
+	if not ok:
+		set_lock(null)
 
 
 func _throw_bomb() -> void:

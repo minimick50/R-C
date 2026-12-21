@@ -13,6 +13,7 @@ var idle_look := 10.0
 var sensitivity := 1.0
 var invert_y := false
 var shake := 0.0
+var lock_target: Node3D = null
 
 var spring: SpringArm3D
 var cam: Camera3D
@@ -62,7 +63,14 @@ func _process(delta: float) -> void:
 			yaw -= look.x * 2.5 * delta
 			pitch -= look.y * 1.8 * delta * (-1.0 if invert_y else 1.0)
 			idle_look = 0.0
-		if auto_follow_heading and idle_look > 1.5:
+		if lock_target != null and is_instance_valid(lock_target):
+			var to_t := lock_target.global_position - target.global_position
+			to_t.y = 0.0
+			if to_t.length() > 0.5:
+				yaw = lerp_angle(yaw, atan2(-to_t.x, -to_t.z), clampf(6.0 * delta, 0.0, 1.0))
+				pitch = lerpf(pitch, -0.32, clampf(2.0 * delta, 0.0, 1.0))
+			idle_look = 0.0
+		elif auto_follow_heading and idle_look > 1.5:
 			yaw = lerp_angle(yaw, follow_heading, clampf(1.5 * delta, 0.0, 1.0))
 	pitch = clampf(pitch, -1.25, -0.04)
 	var goal := target.global_position + Vector3.UP * height

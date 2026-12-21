@@ -73,7 +73,7 @@ func _ready() -> void:
 	controls_label.offset_top = -225
 	controls_label.offset_right = 520
 	controls_label.offset_bottom = -16
-	controls_label.text = "WASD move   Mouse look   Space jump\nLeft click / J  sword (3-hit combo)\nShift  roll   F  shield (hold)   E  talk / interact / board boat\nQ / Right click  boomerang   G  bomb (once found)\nIn the boat: W sail, A/D steer, R call wind, Click cannon\nM  sea chart\nEsc  pause menu      F1  show / hide this list"
+	controls_label.text = "WASD move   Mouse look   Space jump\nLeft click / J  sword (3-hit combo)\nShift  roll   F  shield (hold)   C  lock on   E  talk / interact / board boat\nQ / Right click  boomerang   G  bomb (once found)\nIn the boat: W sail, A/D steer, R call wind, Click cannon\nM  sea chart\nEsc  pause menu      F1  show / hide this list"
 	controls_label.visible = false
 	root.add_child(controls_label)
 
@@ -559,6 +559,25 @@ func _draw_hud() -> void:
 		var bcol := Color.WHITE if main.bombs > 0 else Color(1.0, 0.5, 0.45)
 		draw_layer.draw_string_outline(ThemeDB.fallback_font, bc + Vector2(22, 9), btxt, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, 6, Color(0.08, 0.12, 0.25))
 		draw_layer.draw_string(ThemeDB.fallback_font, bc + Vector2(22, 9), btxt, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, bcol)
+	var lt: Node3D = main.lock_target
+	if lt != null and is_instance_valid(lt):
+		var cam := get_viewport().get_camera_3d()
+		var sz: float = lt.size if "size" in lt else 1.0
+		var wp: Vector3 = lt.global_position + Vector3.UP * (float(lt.get_meta("hit_offset", 0.6 * sz)) + 0.9 * sz + 0.6)
+		if cam and not cam.is_position_behind(wp):
+			var sp := cam.unproject_position(wp)
+			var spin := Time.get_ticks_msec() * 0.003
+			var pulse := 1.0 + sin(Time.get_ticks_msec() * 0.01) * 0.12
+			for k in 3:
+				var a := spin + k * TAU / 3.0
+				var dirv := Vector2(cos(a), sin(a))
+				var side := Vector2(-dirv.y, dirv.x)
+				var tip := sp + dirv * 16.0 * pulse
+				var base := sp + dirv * 32.0 * pulse
+				var tri := PackedVector2Array([tip, base + side * 9.0, base - side * 9.0])
+				var tri_o := PackedVector2Array([tip - dirv * 3.0, base + side * 13.0 + dirv * 2.0, base - side * 13.0 + dirv * 2.0])
+				draw_layer.draw_colored_polygon(tri_o, Color(0.1, 0.08, 0.15))
+				draw_layer.draw_colored_polygon(tri, Color(1.0, 0.8, 0.25))
 	var vp := draw_layer.size
 	# Wind Pearls collected.
 	for i in main.PEARLS_TOTAL:

@@ -27,6 +27,7 @@ Download the zip for your system from a build, unzip it, and run:
 | Sword (3-hit combo, 3rd is a spin) | Left click / J | X |
 | Roll | Shift | B |
 | Shield (hold) | F | Left trigger |
+| Lock on to enemy | C or middle mouse | Right stick click |
 | Talk / interact / board boat / fish | E | Y |
 | Gale Boomerang (once found) | Q / Right click | LB |
 | Sail (in boat) | W to raise the sail, A/D to steer | Left stick |

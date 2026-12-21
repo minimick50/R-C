@@ -271,6 +271,8 @@ func _physics_process(delta: float) -> void:
 		var speed := WALK_SPEED
 		if blocking:
 			speed *= 0.35
+		elif main.lock_target != null:
+			speed *= 0.8
 		if attack_timer > 0.0:
 			speed *= 0.25
 		var target := dir * speed
@@ -283,6 +285,11 @@ func _physics_process(delta: float) -> void:
 	if blocking:
 		var cam_fwd := Vector3(-sin(yaw), 0, -cos(yaw))
 		facing = facing.slerp(cam_fwd, clampf(10.0 * delta, 0.0, 1.0)).normalized()
+	elif main.lock_target != null and is_instance_valid(main.lock_target) and attack_timer <= 0.0 and roll_timer <= 0.0:
+		var to_l: Vector3 = main.lock_target.global_position - global_position
+		to_l.y = 0.0
+		if to_l.length() > 0.3:
+			facing = facing.slerp(to_l.normalized(), clampf(12.0 * delta, 0.0, 1.0)).normalized()
 	elif dir.length() > 0.1 and attack_timer <= 0.0 and roll_timer <= 0.0:
 		facing = facing.slerp(dir.normalized(), clampf(14.0 * delta, 0.0, 1.0)).normalized()
 

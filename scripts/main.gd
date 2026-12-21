@@ -24,6 +24,7 @@ const FishingScript = preload("res://scripts/fishing.gd")
 const BoomerangScript = preload("res://scripts/boomerang.gd")
 const TargetScript = preload("res://scripts/target.gd")
 const DivebirdScript = preload("res://scripts/divebird.gd")
+const ShellbackScript = preload("res://scripts/shellback.gd")
 const GhostshipScript = preload("res://scripts/ghostship.gd")
 const DungeonScript = preload("res://scripts/dungeon.gd")
 const WhirlpoolScript = preload("res://scripts/whirlpool.gd")
@@ -752,7 +753,7 @@ func _build_islands() -> void:
 	_gloops(west_c, 13.0, 4, Color(0.95, 0.45, 0.25))
 	spawn_divebird(west_c, 13.0 * 0.68)
 	spawn_crab(west_c + Vector3(-6, 3, 5), west_c, 13.0 * 0.68)
-	spawn_crab(west_c + Vector3(6, 3, -5), west_c, 13.0 * 0.68)
+	spawn_shellback(west_c + Vector3(6, 2.5, -5), west_c, 13.0 * 0.68)
 	spawn_enemy(west_c + Vector3(2.5, 3, 2.5), west_c, 13.0 * 0.68, Color(0.9, 0.3, 0.2), 1.5)
 	_scatter_glass(west_c, 8.0, 5)
 
@@ -779,7 +780,7 @@ func _build_islands() -> void:
 		_palm(south, p)
 	_gloops(south_c, 18.0, 4, Color(0.2, 0.75, 0.7))
 	spawn_crab(south_c + Vector3(9, 3, 9), south_c, 18.0 * 0.68)
-	spawn_crab(south_c + Vector3(-9, 3, 9), south_c, 18.0 * 0.68)
+	spawn_shellback(south_c + Vector3(-9, 2.5, 9), south_c, 18.0 * 0.68)
 	spawn_enemy(south_c + Vector3(-6, 3, -6), south_c, 18.0 * 0.68, Color(0.75, 0.15, 0.3), 2.2)
 	_scatter_glass(south_c, 12.0, 6)
 
@@ -1193,6 +1194,16 @@ func spawn_divebird(home_pos: Vector3, home_r: float, ground := 1.85) -> void:
 	b.ground_y = ground
 	b.circle_r = rng.randf_range(5.0, 8.0)
 	add_child.call_deferred(b)
+
+
+func spawn_shellback(pos: Vector3, home_pos: Vector3, home_r: float) -> Node3D:
+	var b := ShellbackScript.new()
+	b.main = self
+	b.home = home_pos
+	b.home_radius = home_r
+	add_child.call_deferred(b)
+	b.position = pos
+	return b
 
 
 func enemy_drop(pos: Vector3, size: float) -> void:

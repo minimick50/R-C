@@ -1789,7 +1789,8 @@ func _talk_wren() -> void:
 				has_glider = true
 				pages = ["All twelve Sky Feathers! I've waited my whole life to finish this...",
 					"I've sewn them into a FEATHER CAPE for you. It's yours!",
-					"Hold JUMP while falling to glide on the wind. Try leaping off something high!"]
+					"Hold JUMP while falling to glide on the wind. Try leaping off something high!",
+					"And dearie... far to the south-west, on Windspire Islet, a great wind climbs to the clouds. The old Sky Temple floats up there. With wings, you could reach it."]
 		play_sfx("pearl")
 		save_game()
 		open_dialog("Old Wren", pages, [], func(_c):
@@ -1798,7 +1799,11 @@ func _talk_wren() -> void:
 		return
 	var left := FEATHER_SPOTS.size() - n
 	if left <= 0:
-		open_dialog("Old Wren", ["How's the Feather Cape? Remember: hold JUMP in the air to glide. Off the lighthouse is lovely!"])
+		if sky_cleared:
+			open_dialog("Old Wren", ["You flew all the way to the Sky Temple and beat the Thunderhawk? Oh, my feathers did you proud!"])
+		else:
+			open_dialog("Old Wren", ["How's the Feather Cape? Remember: hold JUMP in the air to glide.",
+				"The great wind on Windspire Islet, south-west, will carry you to the Sky Temple. Glide from isle to isle!"])
 		return
 	open_dialog("Old Wren", ["Hello, dearie. I'm Old Wren, and I collect Sky Feathers.",
 		"There are %d of them about, always somewhere high. You've found %d so far." % [FEATHER_SPOTS.size(), n],

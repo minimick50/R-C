@@ -414,7 +414,7 @@ func _process(delta: float) -> void:
 	glass_shown = move_toward(glass_shown, main.glass, maxf(30.0 * delta, absf(main.glass - glass_shown) * 4.0 * delta))
 	glass_label.text = str(int(round(glass_shown)))
 	glass_label.visible = main.state != "title"
-	controls_label.visible = not dialog_open and not get_tree().paused and main.state != "title" and controls_label.modulate.a > 0.0
+	controls_label.visible = not dialog_open and not get_tree().paused and main.state != "title" and controls_label.modulate.a > 0.0 and not map_open
 	objective_label.text = main.objective_text() if main.state != "title" and not map_open else ""
 	if map_open or get_tree().paused:
 		banner.modulate.a = 0.0

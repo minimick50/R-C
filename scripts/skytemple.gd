@@ -7,12 +7,12 @@ const Toon = preload("res://scripts/toon.gd")
 const UpdraftScript = preload("res://scripts/updraft.gd")
 const HawkScript = preload("res://scripts/thunderhawk.gd")
 
-const BASE := Vector3(-60, 0, 200)
+const BASE := Vector3(-60, 0, 150)
 # Floating isles: centre (top surface height in y) and radius.
 const ISLES := [
-	{"c": Vector3(-60, 48, 186), "r": 7.0},
-	{"c": Vector3(-46, 57, 170), "r": 7.5},
-	{"c": Vector3(-60, 66, 148), "r": 12.0},
+	{"c": Vector3(-60, 48, 136), "r": 7.0},
+	{"c": Vector3(-46, 57, 120), "r": 7.5},
+	{"c": Vector3(-60, 66, 98), "r": 12.0},
 ]
 
 var main: Node

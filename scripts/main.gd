@@ -218,6 +218,9 @@ var sloops_sunk := 0
 var bounty_claimed := false
 var merchant_rescues := 0
 var flagship_beaten := false
+var hats_owned: Array = []
+var hat := ""
+const HAT_PRICES := {"Straw Hat": 80, "Sailor Cap": 120}
 var flagship: Node3D
 const BOUNTY_GOAL := 5
 const CHEST_TOTAL := 24
@@ -357,6 +360,7 @@ func _ready() -> void:
 	player.set_blade(sword_level)
 	boat.speed_mult = 1.35 if swift_sail else 1.0
 	apply_sail()
+	apply_hat()
 	for k in settings:
 		set_setting(k, settings[k])
 	if pearls >= PEARLS_TOTAL:
@@ -1390,7 +1394,9 @@ func on_flagship_won(ship: Node3D, pos: Vector3) -> void:
 	flagship_beaten = true
 	glass += 250
 	play_sfx("pearl")
-	open_dialog("Captain Redmane", ["Gah! Beaten by a whelp with a bathtub boat...", "Keep the ship's strongbox, then. The Redsail are finished in these waters!"])
+	hat = "Tricorn"
+	apply_hat()
+	open_dialog("Captain Redmane", ["Gah! Beaten by a whelp with a bathtub boat...", "Keep the ship's strongbox, then. The Redsail are finished in these waters!", "(Redmane's Tricorn tumbles off his head. It fits you perfectly! Swap hats any time at Pell's shop.)"])
 	hud.show_message("Captain Redmane is beaten! +250 sea glass", 3.5)
 	_flagship_spoils(ship)
 	save_game()
@@ -3271,6 +3277,8 @@ func _talk_shop() -> void:
 		actions.append("bombs")
 	options.append("Sail dyes...")
 	actions.append("dyes")
+	options.append("Hats...")
+	actions.append("hats")
 	options.append("Just looking, thanks")
 	actions.append("none")
 	if bottles.size() >= BOTTLES_TOTAL and not bottle_reward:
@@ -3322,10 +3330,68 @@ func _talk_shop() -> void:
 					hud.show_message("Bomb Bag! Press G to throw a bomb.\nCracked boulders hide secrets. Stand back!", 4.0))
 			elif act == "dyes":
 				_dye_menu.call_deferred()
+			elif act == "hats":
+				_hat_menu.call_deferred()
 			elif act == "bombs":
 				_buy(20, func():
 					bombs = bomb_cap()
 					hud.show_message("Bombs refilled!", 2.0)))
+
+
+func hat_unlocked(n: String) -> bool:
+	if n == "Tricorn":
+		return flagship_beaten
+	if n == "Gale Crown":
+		return golden
+	return hats_owned.has(n)
+
+
+func apply_hat() -> void:
+	if hat != "" and not hat_unlocked(hat):
+		hat = ""
+	player.set_hat(hat)
+
+
+func _hat_menu() -> void:
+	var options: Array = []
+	var actions: Array = []
+	for n in ["Straw Hat", "Sailor Cap", "Tricorn", "Gale Crown"]:
+		if hat_unlocked(n):
+			options.append(("Wear the %s" % n) + ("  (now)" if n == hat else ""))
+			actions.append(["use", n])
+		elif HAT_PRICES.has(n):
+			options.append("%s  (%d sea glass)" % [n, HAT_PRICES[n]])
+			actions.append(["buy", n])
+	if hat != "":
+		options.append("Take off your hat")
+		actions.append(["use", ""])
+	options.append("Never mind")
+	actions.append(["none", ""])
+	var lines := ["Hats! Every sailor needs one. Own it once, wear it any time."]
+	if not flagship_beaten or not golden:
+		lines.append("Rumour has it the Redsail captain wears a fine tricorn... and a crown waits for whoever finishes every last task on the isles.")
+	open_dialog("Pell the Trader", lines, options, _hat_pick.bind(actions))
+
+
+func _hat_pick(choice: int, actions: Array) -> void:
+	if choice < 0 or choice >= actions.size():
+		return
+	var act: Array = actions[choice]
+	if act[0] == "use":
+		hat = act[1]
+		apply_hat()
+		play_sfx("chime")
+		save_game()
+	elif act[0] == "buy":
+		_buy(HAT_PRICES[act[1]], _hat_bought.bind(act[1]))
+
+
+func _hat_bought(n: String) -> void:
+	if not hats_owned.has(n):
+		hats_owned.append(n)
+	hat = n
+	apply_hat()
+	hud.show_message("You bought the %s!" % n, 2.5)
 
 
 func apply_sail() -> void:
@@ -3514,10 +3580,12 @@ func _check_completion() -> void:
 	golden = true
 	sail_dye = "Golden"
 	apply_sail()
+	hat = "Gale Crown"
+	apply_hat()
 	play_sfx("pearl")
 	hud.flash(Color(1.0, 0.9, 0.5, 0.7), 1.2)
 	open_dialog("The Gale Isles", ["100% complete! Every pearl, chest, feather, fish and secret of the Gale Isles is yours.",
-		"The winds themselves salute you. Your sail now shines GOLD. Thank you for playing!"])
+		"The winds themselves salute you. Your sail now shines GOLD, and the Gale Crown is yours to wear. Thank you for playing!"])
 
 
 func progress_text() -> String:
@@ -3590,7 +3658,7 @@ func save_game() -> void:
 		"shop_hearts": shop_hearts, "bottles": bottles, "bottle_reward": bottle_reward, "letters_known": letters_known,
 		"salvaged": salvaged, "playtime": playtime, "credits_shown": credits_shown,
 		"race_best": race_best, "race_won": race_won,
-		"fish_log": fish_log, "fish_reward": fish_reward, "has_boomerang": has_boomerang, "has_grapple": has_grapple, "phantom_sunk": phantom_sunk, "tide_slain": tide_slain, "vault_open": vault_open, "vault_wall_open": vault_wall_open, "vault_bridge": vault_bridge, "vault_key": vault_key, "vault_door_open": vault_door_open, "vault_cleared": vault_cleared, "hold_key": hold_key, "hold_door_open": hold_door_open, "hold_cleared": hold_cleared, "sloops_sunk": sloops_sunk, "bounty_claimed": bounty_claimed, "merchant_rescues": merchant_rescues, "flagship_beaten": flagship_beaten, "moon_charm": moon_charm, "treasure_chart": treasure_chart, "nyx_heart": nyx_heart, "big_bag": big_bag, "fort_towers": fort_towers, "fort_freed": fort_freed, "gallery_best": gallery_best, "gallery_won": gallery_won, "raid_done": raid_done, "sail_dyes": sail_dyes, "sail_dye": sail_dye, "has_small_key": has_small_key, "cave_door_open": cave_door_open, "cave_cleared": cave_cleared, "feathers": feathers, "feathers_known": feathers_known, "wren_paid": wren_paid, "has_glider": has_glider, "stacks_broken": stacks_broken, "has_bombs": has_bombs, "bombs": bombs, "rocks_broken": rocks_broken, "arena_won": arena_won, "sky_cleared": sky_cleared, "golden": golden, "has_conch": has_conch, "quill_paid": quill_paid, "visited": visited, "sword_level": sword_level,
+		"fish_log": fish_log, "fish_reward": fish_reward, "has_boomerang": has_boomerang, "has_grapple": has_grapple, "phantom_sunk": phantom_sunk, "tide_slain": tide_slain, "vault_open": vault_open, "vault_wall_open": vault_wall_open, "vault_bridge": vault_bridge, "vault_key": vault_key, "vault_door_open": vault_door_open, "vault_cleared": vault_cleared, "hold_key": hold_key, "hold_door_open": hold_door_open, "hold_cleared": hold_cleared, "sloops_sunk": sloops_sunk, "bounty_claimed": bounty_claimed, "merchant_rescues": merchant_rescues, "flagship_beaten": flagship_beaten, "hats_owned": hats_owned, "hat": hat, "moon_charm": moon_charm, "treasure_chart": treasure_chart, "nyx_heart": nyx_heart, "big_bag": big_bag, "fort_towers": fort_towers, "fort_freed": fort_freed, "gallery_best": gallery_best, "gallery_won": gallery_won, "raid_done": raid_done, "sail_dyes": sail_dyes, "sail_dye": sail_dye, "has_small_key": has_small_key, "cave_door_open": cave_door_open, "cave_cleared": cave_cleared, "feathers": feathers, "feathers_known": feathers_known, "wren_paid": wren_paid, "has_glider": has_glider, "stacks_broken": stacks_broken, "has_bombs": has_bombs, "bombs": bombs, "rocks_broken": rocks_broken, "arena_won": arena_won, "sky_cleared": sky_cleared, "golden": golden, "has_conch": has_conch, "quill_paid": quill_paid, "visited": visited, "sword_level": sword_level,
 		"boss_defeated": boss_defeated, "settings": settings,
 	}
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
@@ -3633,6 +3701,8 @@ func _load_game() -> void:
 	bounty_claimed = bool(data.get("bounty_claimed", false))
 	merchant_rescues = int(data.get("merchant_rescues", 0))
 	flagship_beaten = bool(data.get("flagship_beaten", false))
+	hats_owned = data.get("hats_owned", [])
+	hat = str(data.get("hat", ""))
 	moon_charm = bool(data.get("moon_charm", false))
 	treasure_chart = bool(data.get("treasure_chart", false))
 	nyx_heart = bool(data.get("nyx_heart", false))

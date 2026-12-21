@@ -19,6 +19,8 @@ var health := 6
 var controls_enabled := false
 var in_boat := false
 var swimming := false
+var head_node: Node3D
+var hat_node: Node3D
 
 var facing := Vector3(0, 0, -1)
 var invuln := 0.0
@@ -209,6 +211,7 @@ func _build_model() -> void:
 	var head := Node3D.new()
 	head.position = Vector3(0, 1.62, 0)
 	body_root.add_child(head)
+	head_node = head
 	Toon.add(head, Toon.sphere(0.42, 24, 12), skin)
 	Toon.add(head, Toon.sphere(0.44, 24, 12), hair, Vector3(0, 0.1, 0.08), Vector3(-20, 0, 0), Vector3(1, 0.85, 1))
 	Toon.add(head, Toon.cyl(0.445, 0.445, 0.12, 24), band, Vector3(0, 0.12, 0), Vector3(-12, 0, 0))
@@ -223,6 +226,43 @@ func _build_model() -> void:
 	body_root.add_child(scarf)
 	Toon.add(body_root, Toon.cyl(0.24, 0.27, 0.12), band, Vector3(0, 1.26, 0))
 	Toon.add(scarf, Toon.box(Vector3(0.18, 0.05, 0.6)), band, Vector3(0, 0, 0.3))
+
+
+func set_hat(hat_name: String) -> void:
+	if hat_node != null:
+		hat_node.queue_free()
+		hat_node = null
+	if hat_name == "" or head_node == null:
+		return
+	hat_node = Node3D.new()
+	hat_node.position = Vector3(0, 0.3, 0.04)
+	hat_node.rotation_degrees = Vector3(-12, 0, 0)
+	head_node.add_child(hat_node)
+	var gold := Color(0.98, 0.78, 0.25)
+	match hat_name:
+		"Straw Hat":
+			var straw := Color(0.93, 0.8, 0.45)
+			Toon.add(hat_node, Toon.cyl(0.78, 0.78, 0.04, 24), straw, Vector3(0, 0.02, 0))
+			Toon.add(hat_node, Toon.cyl(0.33, 0.38, 0.26, 20), straw, Vector3(0, 0.15, 0))
+			Toon.add(hat_node, Toon.cyl(0.385, 0.385, 0.08, 20), Color(0.85, 0.2, 0.2), Vector3(0, 0.07, 0), Vector3.ZERO, Vector3.ONE, false)
+		"Sailor Cap":
+			Toon.add(hat_node, Toon.cyl(0.4, 0.42, 0.22, 20), Color(0.97, 0.97, 0.95), Vector3(0, 0.1, 0))
+			Toon.add(hat_node, Toon.cyl(0.43, 0.43, 0.08, 20), Color(0.15, 0.3, 0.6), Vector3(0, 0.02, 0), Vector3.ZERO, Vector3.ONE, false)
+			Toon.add(hat_node, Toon.box(Vector3(0.36, 0.04, 0.22)), Color(0.12, 0.12, 0.18), Vector3(0, 0.0, -0.46), Vector3(8, 0, 0), Vector3.ONE, false)
+			Toon.add(hat_node, Toon.sphere(0.06, 8, 4), gold, Vector3(0, 0.1, -0.41), Vector3.ZERO, Vector3(1, 1, 0.5), false)
+		"Tricorn":
+			var black := Color(0.1, 0.08, 0.1)
+			Toon.add(hat_node, Toon.cyl(0.66, 0.66, 0.08, 3), black, Vector3(0, 0.03, 0), Vector3(0, 60, 0))
+			Toon.add(hat_node, Toon.cyl(0.67, 0.67, 0.04, 3), gold, Vector3(0, 0.08, 0), Vector3(0, 60, 0), Vector3.ONE, false)
+			Toon.add(hat_node, Toon.cyl(0.3, 0.38, 0.32, 16), black, Vector3(0, 0.2, 0))
+			Toon.add(hat_node, Toon.box(Vector3(0.07, 0.36, 0.07)), Color(0.95, 0.95, 0.95), Vector3(0.26, 0.38, 0.12), Vector3(0, 0, -30), Vector3.ONE, false)
+		"Gale Crown":
+			Toon.add(hat_node, Toon.cyl(0.38, 0.38, 0.18, 20), gold, Vector3(0, 0.08, 0))
+			for i in 6:
+				var a := i * TAU / 6.0
+				Toon.add(hat_node, Toon.cyl(0.0, 0.08, 0.2, 6), gold, Vector3(cos(a) * 0.33, 0.27, sin(a) * 0.33), Vector3.ZERO, Vector3.ONE, false)
+			var gem := Toon.add(hat_node, Toon.sphere(0.07, 10, 5), Color(0.4, 0.85, 1.0), Vector3(0, 0.08, -0.38), Vector3.ZERO, Vector3(1, 1, 0.6), false)
+			gem.material_override = Toon.unshaded(Color(0.5, 0.9, 1.0))
 
 
 func _make_shield() -> Node3D:

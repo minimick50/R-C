@@ -693,6 +693,8 @@ func _draw_item_bar() -> void:
 		items.append(["spyglass", "Z", true])
 	if main.has_conch:
 		items.append(["conch", "T", p.in_boat])
+	if main.tonics > 0:
+		items.append(["tonic", "x%d" % main.tonics, true])
 	if items.is_empty():
 		return
 	var vp := draw_layer.size
@@ -725,6 +727,12 @@ func _draw_item_bar() -> void:
 				draw_layer.draw_circle(c + Vector2(2, 2), 11, Color(1.0, 0.7, 0.75, a))
 				draw_layer.draw_arc(c + Vector2(2, 2), 6.5, 0.0, PI * 1.5, 10, Color(0.75, 0.4, 0.45, a), 2.5)
 				draw_layer.draw_colored_polygon(PackedVector2Array([c + Vector2(-6, -6), c + Vector2(-14, -14), c + Vector2(-2, -10)]), Color(1.0, 0.85, 0.85, a))
+			"tonic":
+				draw_layer.draw_circle(c + Vector2(0, 4), 10, Color(0.1, 0.08, 0.15, a))
+				draw_layer.draw_circle(c + Vector2(0, 4), 8, Color(1.0, 0.45, 0.6, a))
+				draw_layer.draw_rect(Rect2(c + Vector2(-4, -12), Vector2(8, 9)), Color(0.75, 0.9, 0.95, a))
+				draw_layer.draw_rect(Rect2(c + Vector2(-5, -15), Vector2(10, 4)), Color(0.55, 0.35, 0.2, a))
+				draw_layer.draw_circle(c + Vector2(-3, 1), 2.5, Color(1, 1, 1, 0.8 * a))
 		var key: String = it[1]
 		var kp := c + Vector2(-6, 42)
 		draw_layer.draw_string_outline(font, kp, key, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, 6, Color(0.08, 0.12, 0.25))

@@ -219,6 +219,8 @@ var bounty_claimed := false
 var merchant_rescues := 0
 var flagship_beaten := false
 var hats_owned: Array = []
+var tonics := 0
+const TONIC_MAX := 2
 var hat := ""
 const HAT_PRICES := {"Straw Hat": 80, "Sailor Cap": 120}
 var flagship: Node3D
@@ -2353,6 +2355,16 @@ func on_player_hurt() -> void:
 func player_died() -> void:
 	if died_timer >= 0.0:
 		return
+	if tonics > 0 and player.global_position.y > -20.0:
+		tonics -= 1
+		player.health = player.max_health
+		player.invuln = 2.0
+		play_sfx("heart")
+		hud.flash(Color(1.0, 0.75, 0.85, 0.8), 0.8)
+		spawn_burst(player.global_position + Vector3.UP, Color(1.0, 0.6, 0.75), 30, 0.2)
+		hud.show_message("Your Revive Tonic kicks in! Hearts restored.%s" % ("" if tonics > 0 else "\nBuy another from Pell."), 3.0)
+		save_game()
+		return
 	died_timer = 2.2
 	player.controls_enabled = false
 	hud.show_message("You were knocked out...", 2.0)
@@ -3138,6 +3150,8 @@ func captain_tips() -> Array:
 		tips.append("Far to the south-east there's an island with a fighting ring. Marlo runs it. Beat his five waves and he'll hand over a mighty fine sword!")
 	if shop_hearts < 2 or not swift_sail:
 		tips.append("Pell's Swift Sail and Heart Containers are worth every piece of glass.")
+	if tonics == 0 and pearls >= 1:
+		tips.append("Heading into a tough fight? Pell sells Revive Tonics. If your hearts run out, one brings you right back on the spot.")
 	return tips
 
 
@@ -3286,6 +3300,9 @@ func _talk_shop() -> void:
 	elif bombs < bomb_cap():
 		options.append("Refill bombs to %d  (20 sea glass)" % bomb_cap())
 		actions.append("bombs")
+	if tonics < TONIC_MAX:
+		options.append("Revive Tonic  (50 sea glass, you have %d / %d)" % [tonics, TONIC_MAX])
+		actions.append("tonic")
 	options.append("Sail dyes...")
 	actions.append("dyes")
 	options.append("Hats...")
@@ -3343,6 +3360,8 @@ func _talk_shop() -> void:
 				_dye_menu.call_deferred()
 			elif act == "hats":
 				_hat_menu.call_deferred()
+			elif act == "tonic":
+				_buy(50, _tonic_bought)
 			elif act == "bombs":
 				_buy(20, func():
 					bombs = bomb_cap()
@@ -3395,6 +3414,11 @@ func _hat_pick(choice: int, actions: Array) -> void:
 		save_game()
 	elif act[0] == "buy":
 		_buy(HAT_PRICES[act[1]], _hat_bought.bind(act[1]))
+
+
+func _tonic_bought() -> void:
+	tonics += 1
+	hud.show_message("Revive Tonic bought! If your hearts run out, it brings you right back.", 3.5)
 
 
 func _hat_bought(n: String) -> void:
@@ -3669,7 +3693,7 @@ func save_game() -> void:
 		"shop_hearts": shop_hearts, "bottles": bottles, "bottle_reward": bottle_reward, "letters_known": letters_known,
 		"salvaged": salvaged, "playtime": playtime, "credits_shown": credits_shown,
 		"race_best": race_best, "race_won": race_won,
-		"fish_log": fish_log, "fish_reward": fish_reward, "has_boomerang": has_boomerang, "has_grapple": has_grapple, "phantom_sunk": phantom_sunk, "tide_slain": tide_slain, "vault_open": vault_open, "vault_wall_open": vault_wall_open, "vault_bridge": vault_bridge, "vault_key": vault_key, "vault_door_open": vault_door_open, "vault_cleared": vault_cleared, "hold_key": hold_key, "hold_door_open": hold_door_open, "hold_cleared": hold_cleared, "sloops_sunk": sloops_sunk, "bounty_claimed": bounty_claimed, "merchant_rescues": merchant_rescues, "flagship_beaten": flagship_beaten, "hats_owned": hats_owned, "hat": hat, "moon_charm": moon_charm, "treasure_chart": treasure_chart, "nyx_heart": nyx_heart, "big_bag": big_bag, "fort_towers": fort_towers, "fort_freed": fort_freed, "gallery_best": gallery_best, "gallery_won": gallery_won, "raid_done": raid_done, "sail_dyes": sail_dyes, "sail_dye": sail_dye, "has_small_key": has_small_key, "cave_door_open": cave_door_open, "cave_cleared": cave_cleared, "feathers": feathers, "feathers_known": feathers_known, "wren_paid": wren_paid, "has_glider": has_glider, "stacks_broken": stacks_broken, "has_bombs": has_bombs, "bombs": bombs, "rocks_broken": rocks_broken, "arena_won": arena_won, "sky_cleared": sky_cleared, "golden": golden, "has_conch": has_conch, "quill_paid": quill_paid, "visited": visited, "sword_level": sword_level,
+		"fish_log": fish_log, "fish_reward": fish_reward, "has_boomerang": has_boomerang, "has_grapple": has_grapple, "phantom_sunk": phantom_sunk, "tide_slain": tide_slain, "vault_open": vault_open, "vault_wall_open": vault_wall_open, "vault_bridge": vault_bridge, "vault_key": vault_key, "vault_door_open": vault_door_open, "vault_cleared": vault_cleared, "hold_key": hold_key, "hold_door_open": hold_door_open, "hold_cleared": hold_cleared, "sloops_sunk": sloops_sunk, "bounty_claimed": bounty_claimed, "merchant_rescues": merchant_rescues, "flagship_beaten": flagship_beaten, "hats_owned": hats_owned, "tonics": tonics, "hat": hat, "moon_charm": moon_charm, "treasure_chart": treasure_chart, "nyx_heart": nyx_heart, "big_bag": big_bag, "fort_towers": fort_towers, "fort_freed": fort_freed, "gallery_best": gallery_best, "gallery_won": gallery_won, "raid_done": raid_done, "sail_dyes": sail_dyes, "sail_dye": sail_dye, "has_small_key": has_small_key, "cave_door_open": cave_door_open, "cave_cleared": cave_cleared, "feathers": feathers, "feathers_known": feathers_known, "wren_paid": wren_paid, "has_glider": has_glider, "stacks_broken": stacks_broken, "has_bombs": has_bombs, "bombs": bombs, "rocks_broken": rocks_broken, "arena_won": arena_won, "sky_cleared": sky_cleared, "golden": golden, "has_conch": has_conch, "quill_paid": quill_paid, "visited": visited, "sword_level": sword_level,
 		"boss_defeated": boss_defeated, "settings": settings,
 	}
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
@@ -3713,6 +3737,7 @@ func _load_game() -> void:
 	merchant_rescues = int(data.get("merchant_rescues", 0))
 	flagship_beaten = bool(data.get("flagship_beaten", false))
 	hats_owned = data.get("hats_owned", [])
+	tonics = int(data.get("tonics", 0))
 	hat = str(data.get("hat", ""))
 	moon_charm = bool(data.get("moon_charm", false))
 	treasure_chart = bool(data.get("treasure_chart", false))

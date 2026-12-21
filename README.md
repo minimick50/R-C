@@ -57,6 +57,7 @@ Download the zip for your system from a build, unzip it, and run:
 - Once you have the Feather Cape, ride the great wind on Windspire Islet (far south-west) up to the Sky Temple. Glide from isle to isle. At the top, the Thunderhawk throws storm feathers: raise your shield or swing your sword to send them back, and block its dive to knock it down.
 - The Adventure Log in the pause menu shows your completion percentage. Reach 100% for a golden sail.
 - Pell also sells sail dyes. Once you own a colour you can switch back to it any time.
+- Pell also sells Revive Tonics (carry up to 2). If your hearts run out, one restores them on the spot.
 - Pell sells hats too: a Straw Hat and a Sailor Cap. Beat Captain Redmane for his Tricorn, and reach 100% for the Gale Crown. Swap hats any time from his Hats menu.
 - Far east lies Hookspire, a rigger's camp the Redsail pirates have taken. Beat them to unchain the Grapple Hook, then face a brass ring and press X to be reeled up to it. Climb the sea pillars for a Heart Container. Aim the hook at a Gloop, crab or pirate to yank it right up to your sword, dazed.
 - Once you have the Grapple Hook, the pirates' trapdoor on Hookspire swings open: Rigger's Hold lies below. Hook across the chasm and up to the high ledge for the key. Down in the den, the Barnacle King's plates turn swords aside: shield its claw snap (or bat a foam ball back at it), then hook a plate while it reels and strike.

@@ -30,6 +30,8 @@ const DungeonScript = preload("res://scripts/dungeon.gd")
 const WhirlpoolScript = preload("res://scripts/whirlpool.gd")
 const DolphinsScript = preload("res://scripts/dolphins.gd")
 const SeaStackScript = preload("res://scripts/seastack.gd")
+const BombScript = preload("res://scripts/bomb.gd")
+const CrackRockScript = preload("res://scripts/crackrock.gd")
 const SAVE_PATH := "user://gale_isles_save.json"
 const STORM_CENTER := Vector3(0, 0, -215)
 const OCEAN_SHADER = preload("res://shaders/ocean.gdshader")
@@ -93,6 +95,15 @@ var feathers_known := false
 var wren_paid := 0
 var has_glider := false
 var stacks_broken: Array = []
+var has_bombs := false
+var bombs := 0
+const BOMB_MAX := 10
+var rocks_broken: Array = []
+const ROCK_SPOTS := [
+	{"id": "home", "pos": Vector3(0, 1.85, -10.5), "contents": "glass", "amount": 50},
+	{"id": "breezy", "pos": Vector3(102, 1.85, -59), "contents": "glass", "amount": 100},
+	{"id": "ruin", "pos": Vector3(23, 1.85, 128), "contents": "heart_container", "amount": 0},
+]
 const STACK_SPOTS := [Vector3(-80, 0, 95), Vector3(150, 0, -60), Vector3(-170, 0, -20), Vector3(70, 0, -160)]
 const FEATHER_SPOTS := [Vector3(-6, 11.0, -6), Vector3(6, 7.2, -6), Vector3(104.5, 14.2, -47), Vector3(96, 10.4, -54),
 	Vector3(-101, 4.6, -32), Vector3(-108.5, 5.2, -28), Vector3(15, 6.0, 134), Vector3(-150, 5.4, 107),
@@ -188,6 +199,15 @@ func _ready() -> void:
 		st.stack_id = sid
 		st.position = STACK_SPOTS[i]
 		add_child(st)
+	for spot in ROCK_SPOTS:
+		if rocks_broken.has(spot.id):
+			_chest(spot.pos, "rock_" + spot.id, spot.contents, spot.amount)
+		else:
+			var cr := CrackRockScript.new()
+			cr.main = self
+			cr.rock_id = spot.id
+			cr.position = spot.pos
+			add_child(cr)
 	var pod := DolphinsScript.new()
 	pod.main = self
 	add_child(pod)
@@ -221,7 +241,7 @@ func _setup_input() -> void:
 		"move_forward": [KEY_W, KEY_UP], "move_back": [KEY_S, KEY_DOWN],
 		"move_left": [KEY_A, KEY_LEFT], "move_right": [KEY_D, KEY_RIGHT],
 		"jump": [KEY_SPACE], "attack": [KEY_J], "roll": [KEY_SHIFT],
-		"interact": [KEY_E], "wind_call": [KEY_R], "map": [KEY_M, KEY_TAB], "boomerang": [KEY_Q], "shield": [KEY_F],
+		"interact": [KEY_E], "wind_call": [KEY_R], "map": [KEY_M, KEY_TAB], "boomerang": [KEY_Q], "bomb": [KEY_G], "shield": [KEY_F],
 		"look_left": [], "look_right": [], "look_up": [], "look_down": [],
 	}
 	for action in keys:
@@ -249,7 +269,7 @@ func _setup_input() -> void:
 		"move_forward": [JOY_AXIS_LEFT_Y, -1.0], "move_back": [JOY_AXIS_LEFT_Y, 1.0],
 		"look_left": [JOY_AXIS_RIGHT_X, -1.0], "look_right": [JOY_AXIS_RIGHT_X, 1.0],
 		"look_up": [JOY_AXIS_RIGHT_Y, -1.0], "look_down": [JOY_AXIS_RIGHT_Y, 1.0],
-		"shield": [JOY_AXIS_TRIGGER_LEFT, 1.0],
+		"shield": [JOY_AXIS_TRIGGER_LEFT, 1.0], "bomb": [JOY_AXIS_TRIGGER_RIGHT, 1.0],
 	}
 	for action in axes:
 		var jm := InputEventJoypadMotion.new()
@@ -1207,6 +1227,9 @@ func spawn_shellback(pos: Vector3, home_pos: Vector3, home_r: float) -> Node3D:
 
 
 func enemy_drop(pos: Vector3, size: float) -> void:
+	if has_bombs and bombs < BOMB_MAX and rng.randf() < 0.15:
+		spawn_pickup("bomb", 3, pos, true)
+		return
 	if size >= 2.0:
 		for i in 3:
 			spawn_pickup("glass", 20, pos, true)
@@ -1254,6 +1277,9 @@ func collect(p: Node) -> void:
 	match p.kind:
 		"glass":
 			glass += p.value
+			play_sfx("chime")
+		"bomb":
+			bombs = mini(bombs + p.value, BOMB_MAX)
 			play_sfx("chime")
 		"heart":
 			player.heal(2)
@@ -1469,6 +1495,11 @@ func _update_interaction() -> void:
 				best_d = d
 		if Input.is_action_just_pressed("boomerang") and has_boomerang and boomerang_node == null and not player.swimming and player.input_lock <= 0.0:
 			_throw_boomerang()
+		if Input.is_action_just_pressed("bomb") and has_bombs and not player.swimming and player.input_lock <= 0.0:
+			if bombs <= 0:
+				hud.show_message("Out of bombs! Pell sells more, and foes sometimes drop them.", 2.5)
+			elif get_tree().get_nodes_in_group("bombs").size() < 3:
+				_throw_bomb()
 		if best != null:
 			prompt = best.prompt
 			if Input.is_action_just_pressed("interact"):
@@ -1478,6 +1509,29 @@ func _update_interaction() -> void:
 			if Input.is_action_just_pressed("interact"):
 				_board_boat()
 	hud.set_prompt(prompt)
+
+
+func _throw_bomb() -> void:
+	bombs -= 1
+	var fwd := Vector3(-sin(cam_rig.yaw), 0, -cos(cam_rig.yaw))
+	player.facing = fwd
+	var b := BombScript.new()
+	b.main = self
+	b.add_to_group("bombs")
+	add_child(b)
+	b.global_position = player.global_position + Vector3.UP * 1.4 + fwd * 0.7
+	var flat := Vector3(player.velocity.x, 0, player.velocity.z) * 0.4
+	b.velocity = fwd * 7.0 + Vector3.UP * 5.0 + flat
+	play_sfx("whirr")
+
+
+func on_rock_blasted(r: Node) -> void:
+	rocks_broken.append(r.rock_id)
+	for spot in ROCK_SPOTS:
+		if spot.id == r.rock_id:
+			_chest(spot.pos, "rock_" + spot.id, spot.contents, spot.amount)
+	hud.show_message("The boulder shatters! Something was hidden underneath.", 3.0)
+	save_game()
 
 
 func _throw_boomerang() -> void:
@@ -1693,6 +1747,10 @@ func _captain_tip() -> String:
 		tips.append("Sailors whisper of a Phantom Ship that rises on dark nights. Keep your cannon ready and keep moving, its shots are slow.")
 	if not race_won:
 		tips.append("My Ring Race is a good test of sailing. Keep the wind at your back with R!")
+	if not has_bombs:
+		tips.append("Pell has bombs for sale now. Good for cracked boulders. There's one right here on Home Isle, behind the lighthouse!")
+	elif rocks_broken.size() < ROCK_SPOTS.size():
+		tips.append("I've seen cracked boulders on Home Isle, Breezy Isle and the Ruins. A bomb will open 'em right up.")
 	if shop_hearts < 2 or not swift_sail:
 		tips.append("Pell's Swift Sail and Heart Containers are worth every piece of glass.")
 	if tips.is_empty():
@@ -1839,6 +1897,12 @@ func _talk_shop() -> void:
 	if not swift_sail:
 		options.append("Swift Sail  (80 sea glass)")
 		actions.append("sail")
+	if not has_bombs:
+		options.append("Bomb Bag with 10 bombs  (70 sea glass)")
+		actions.append("bombbag")
+	elif bombs < BOMB_MAX:
+		options.append("Refill bombs to %d  (20 sea glass)" % BOMB_MAX)
+		actions.append("bombs")
 	options.append("Just looking, thanks")
 	actions.append("none")
 	if bottles.size() >= BOTTLES_TOTAL and not bottle_reward:
@@ -1882,7 +1946,16 @@ func _talk_shop() -> void:
 				_buy(80, func():
 					swift_sail = true
 					boat.speed_mult = 1.35
-					hud.show_message("Swift Sail fitted! Your boat is faster.", 3.0)))
+					hud.show_message("Swift Sail fitted! Your boat is faster.", 3.0))
+			elif act == "bombbag":
+				_buy(70, func():
+					has_bombs = true
+					bombs = BOMB_MAX
+					hud.show_message("Bomb Bag! Press G to throw a bomb.\nCracked boulders hide secrets. Stand back!", 4.0))
+			elif act == "bombs":
+				_buy(20, func():
+					bombs = BOMB_MAX
+					hud.show_message("Bombs refilled!", 2.0)))
 
 
 func _buy(cost: int, give: Callable) -> void:
@@ -2002,7 +2075,9 @@ func progress_text() -> String:
 	var mins := int(playtime / 60.0)
 	var lines := [
 		"Wind Pearls  %d / %d" % [pearls, PEARLS_TOTAL],
-		"Treasure chests  %d / 9" % chests,
+		"Treasure chests  %d / 12" % chests,
+		"Cracked boulders  %d / %d" % [rocks_broken.size(), ROCK_SPOTS.size()],
+		"Bomb Bag  %s" % ("%d bombs" % bombs if has_bombs else "--"),
 		"Gale Boomerang  %s" % ("found" if has_boomerang else "--"),
 		"Phantom Ship  %s" % ("sunk" if phantom_sunk else "--"),
 		"Gale Cave  %s" % ("cleared" if cave_cleared else "--"),
@@ -2045,7 +2120,7 @@ func save_game() -> void:
 		"shop_hearts": shop_hearts, "bottles": bottles, "bottle_reward": bottle_reward, "letters_known": letters_known,
 		"salvaged": salvaged, "playtime": playtime, "credits_shown": credits_shown,
 		"race_best": race_best, "race_won": race_won,
-		"fish_log": fish_log, "fish_reward": fish_reward, "has_boomerang": has_boomerang, "phantom_sunk": phantom_sunk, "has_small_key": has_small_key, "cave_door_open": cave_door_open, "cave_cleared": cave_cleared, "feathers": feathers, "feathers_known": feathers_known, "wren_paid": wren_paid, "has_glider": has_glider, "stacks_broken": stacks_broken,
+		"fish_log": fish_log, "fish_reward": fish_reward, "has_boomerang": has_boomerang, "phantom_sunk": phantom_sunk, "has_small_key": has_small_key, "cave_door_open": cave_door_open, "cave_cleared": cave_cleared, "feathers": feathers, "feathers_known": feathers_known, "wren_paid": wren_paid, "has_glider": has_glider, "stacks_broken": stacks_broken, "has_bombs": has_bombs, "bombs": bombs, "rocks_broken": rocks_broken,
 		"boss_defeated": boss_defeated, "settings": settings,
 	}
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
@@ -2089,6 +2164,9 @@ func _load_game() -> void:
 	wren_paid = int(data.get("wren_paid", 0))
 	has_glider = bool(data.get("has_glider", false))
 	stacks_broken = data.get("stacks_broken", [])
+	has_bombs = bool(data.get("has_bombs", false))
+	bombs = int(data.get("bombs", 0))
+	rocks_broken = data.get("rocks_broken", [])
 	swift_sail = bool(data.get("swift_sail", false))
 	boss_defeated = bool(data.get("boss_defeated", false))
 	won = boss_defeated

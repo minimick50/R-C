@@ -38,6 +38,10 @@ func _ready() -> void:
 			var gem := Toon.sphere(0.32, 4, 2)
 			var mi := Toon.add(model, gem, col, Vector3.ZERO, Vector3.ZERO, Vector3(0.7, 1.3, 0.7))
 			mi.material_override = Toon.mat(col, true, 0.03, Color(col.r, col.g, col.b, 0.35))
+		"bomb":
+			Toon.add(model, Toon.sphere(0.28, 12, 6), Color(0.16, 0.18, 0.3))
+			Toon.add(model, Toon.cyl(0.08, 0.1, 0.1, 8), Color(0.6, 0.62, 0.7), Vector3(0, 0.3, 0))
+			Toon.add(model, Toon.sphere(0.06, 6, 3), Color(1.0, 0.8, 0.3), Vector3(0.05, 0.42, 0), Vector3.ZERO, Vector3.ONE, false)
 		"heart":
 			var red := Color(0.95, 0.2, 0.3)
 			Toon.add(model, Toon.sphere(0.18), red, Vector3(-0.13, 0.1, 0))

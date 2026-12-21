@@ -73,7 +73,7 @@ func _ready() -> void:
 	controls_label.offset_top = -225
 	controls_label.offset_right = 520
 	controls_label.offset_bottom = -16
-	controls_label.text = "WASD move   Mouse look   Space jump\nLeft click / J  sword (3-hit combo)\nShift  roll   F  shield (hold)   E  talk / interact / board boat\nQ / Right click  boomerang (once found)\nIn the boat: W sail, A/D steer, R call wind, Click cannon\nM  sea chart\nEsc  pause menu      F1  show / hide this list"
+	controls_label.text = "WASD move   Mouse look   Space jump\nLeft click / J  sword (3-hit combo)\nShift  roll   F  shield (hold)   E  talk / interact / board boat\nQ / Right click  boomerang   G  bomb (once found)\nIn the boat: W sail, A/D steer, R call wind, Click cannon\nM  sea chart\nEsc  pause menu      F1  show / hide this list"
 	controls_label.visible = false
 	root.add_child(controls_label)
 
@@ -547,6 +547,18 @@ func _draw_hud() -> void:
 		var bt := "%d / %d" % [main.bottles.size(), main.BOTTLES_TOTAL]
 		draw_layer.draw_string_outline(ThemeDB.fallback_font, bp + Vector2(22, 9), bt, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, 6, Color(0.08, 0.12, 0.25))
 		draw_layer.draw_string(ThemeDB.fallback_font, bp + Vector2(22, 9), bt, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color.WHITE)
+	if main.has_bombs:
+		var by := 134.0 + extra_y + (42.0 if main.bottles.size() > 0 and not main.bottle_reward else 0.0)
+		var bc := Vector2(38, by)
+		draw_layer.draw_circle(bc, 14, Color(0.1, 0.08, 0.15))
+		draw_layer.draw_circle(bc, 11.5, Color(0.22, 0.25, 0.42))
+		draw_layer.draw_circle(bc + Vector2(-4, -4), 3.5, Color(1, 1, 1, 0.5))
+		draw_layer.draw_line(bc + Vector2(6, -10), bc + Vector2(11, -17), Color(0.85, 0.75, 0.55), 3.0)
+		draw_layer.draw_circle(bc + Vector2(12, -18), 3.5, Color(1.0, 0.8, 0.3))
+		var btxt := str(main.bombs)
+		var bcol := Color.WHITE if main.bombs > 0 else Color(1.0, 0.5, 0.45)
+		draw_layer.draw_string_outline(ThemeDB.fallback_font, bc + Vector2(22, 9), btxt, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, 6, Color(0.08, 0.12, 0.25))
+		draw_layer.draw_string(ThemeDB.fallback_font, bc + Vector2(22, 9), btxt, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, bcol)
 	var vp := draw_layer.size
 	# Wind Pearls collected.
 	for i in main.PEARLS_TOTAL:

@@ -13,7 +13,7 @@ bool occluding(vec3 wpos, vec3 cam, vec2 frag) {
 	}
 	vec3 dir = seg / len;
 	float along = dot(wpos - cam, dir);
-	float near_cam = 1.0 - smoothstep(2.0, 3.6, length(wpos - cam));
+	float near_cam = 1.0 - smoothstep(0.7, 1.5, length(wpos - cam));
 	float fade = near_cam;
 	if (along > 0.0 && along < len - 1.6 && wpos.y > player_pos.y + 0.3) {
 		float r = 1.8;

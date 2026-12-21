@@ -37,6 +37,7 @@ const MerchantShipScript = preload("res://scripts/merchantship.gd")
 const FlagshipScript = preload("res://scripts/flagship.gd")
 const BrazierScript = preload("res://scripts/brazier.gd")
 const BrambleScript = preload("res://scripts/bramble.gd")
+const WeaponsScript = preload("res://scripts/weapons.gd")
 const EMBER_POS := Vector3(-205, 0, 35)
 const FLAGSHIP_POS := Vector3(240, 0, -115)
 const GrappleScript = preload("res://scripts/grapple.gd")
@@ -227,6 +228,8 @@ var merchant_rescues := 0
 var boom_fire := 0.0
 var ember_solved := false
 var brambles_burnt: Array = []
+var weapons: Node
+var hitting_shot: Node = null
 var flagship_beaten := false
 var hats_owned: Array = []
 var tonics := 0
@@ -289,6 +292,9 @@ const PALETTES := {
 }
 
 func _ready() -> void:
+	weapons = WeaponsScript.new()
+	weapons.main = self
+	add_child(weapons)
 	rng.seed = 20261221
 	_load_game()
 	_setup_input()
@@ -373,6 +379,7 @@ func _ready() -> void:
 	boat.speed_mult = 1.35 if swift_sail else 1.0
 	apply_sail()
 	apply_hat()
+	player.show_gun(weapons.current)
 	for k in settings:
 		set_setting(k, settings[k])
 	if pearls >= PEARLS_TOTAL:
@@ -387,6 +394,7 @@ func _setup_input() -> void:
 		"move_left": [KEY_A, KEY_LEFT], "move_right": [KEY_D, KEY_RIGHT],
 		"jump": [KEY_SPACE], "attack": [KEY_J], "roll": [KEY_SHIFT],
 		"interact": [KEY_E], "anchor": [KEY_R], "map": [KEY_M, KEY_TAB], "boomerang": [KEY_Q], "bomb": [KEY_G], "lock": [KEY_C], "warp": [KEY_T], "shield": [KEY_F], "spyglass": [KEY_Z], "grapple": [KEY_X],
+		"aim": [KEY_V], "weapon_1": [KEY_1], "weapon_2": [KEY_2], "weapon_3": [KEY_3], "weapon_4": [KEY_4], "weapon_next": [],
 		"look_left": [], "look_right": [], "look_up": [], "look_down": [],
 	}
 	for action in keys:
@@ -407,10 +415,10 @@ func _setup_input() -> void:
 	InputMap.action_add_event("lock", jls)
 	var mbr := InputEventMouseButton.new()
 	mbr.button_index = MOUSE_BUTTON_RIGHT
-	InputMap.action_add_event("boomerang", mbr)
+	InputMap.action_add_event("aim", mbr)
 	var buttons := {"jump": JOY_BUTTON_A, "attack": JOY_BUTTON_X, "roll": JOY_BUTTON_B,
 		"interact": JOY_BUTTON_Y, "anchor": JOY_BUTTON_RIGHT_SHOULDER, "map": JOY_BUTTON_BACK,
-		"boomerang": JOY_BUTTON_LEFT_SHOULDER, "warp": JOY_BUTTON_DPAD_UP, "spyglass": JOY_BUTTON_DPAD_DOWN, "grapple": JOY_BUTTON_DPAD_LEFT}
+		"boomerang": JOY_BUTTON_LEFT_SHOULDER, "warp": JOY_BUTTON_DPAD_UP, "spyglass": JOY_BUTTON_DPAD_DOWN, "grapple": JOY_BUTTON_DPAD_LEFT, "weapon_next": JOY_BUTTON_DPAD_RIGHT, "shield": JOY_BUTTON_RIGHT_SHOULDER}
 	for action in buttons:
 		var jb := InputEventJoypadButton.new()
 		jb.button_index = buttons[action]
@@ -420,7 +428,7 @@ func _setup_input() -> void:
 		"move_forward": [JOY_AXIS_LEFT_Y, -1.0], "move_back": [JOY_AXIS_LEFT_Y, 1.0],
 		"look_left": [JOY_AXIS_RIGHT_X, -1.0], "look_right": [JOY_AXIS_RIGHT_X, 1.0],
 		"look_up": [JOY_AXIS_RIGHT_Y, -1.0], "look_down": [JOY_AXIS_RIGHT_Y, 1.0],
-		"shield": [JOY_AXIS_TRIGGER_LEFT, 1.0], "bomb": [JOY_AXIS_TRIGGER_RIGHT, 1.0],
+		"aim": [JOY_AXIS_TRIGGER_LEFT, 1.0], "bomb": [JOY_AXIS_TRIGGER_RIGHT, 1.0],
 	}
 	for action in axes:
 		var jm := InputEventJoypadMotion.new()
@@ -551,7 +559,7 @@ func _update_atmosphere(delta: float) -> void:
 			if bugs_on:
 				ff.visible = true
 	if window_mat:
-		window_mat.albedo_color = Color(0.35, 0.45, 0.6).lerp(Color(1.0, 0.85, 0.45), night)
+		window_mat.albedo_color = Color(0.16, 0.18, 0.22).lerp(Color(1.0, 0.85, 0.45), night)
 	if rain > 0.0:
 		pal = _mix_pal(pal, PALETTES["storm"], rain * 0.65 * (1.0 - night * 0.7))
 	# Storm gloom near Storm Isle while the Squall King lives.
@@ -876,10 +884,17 @@ func _build_islands() -> void:
 	# --- Home Isle: lighthouse, hut, dock and the boat.
 	var home := _island(Vector3.ZERO, 16.0, false, "Home Isle")
 	var lh := Vector3(-6, 1.85, -6)
-	for i in 6:
-		var c := Color(0.97, 0.95, 0.9) if i % 2 == 0 else Color(0.9, 0.25, 0.22)
-		Toon.add(home, Toon.cyl(1.55 - (i + 1) * 0.09, 1.55 - i * 0.09, 1.25, 16), c, lh + Vector3(0, 0.62 + i * 1.25, 0))
-	Toon.add(home, Toon.cyl(1.3, 1.3, 0.2, 16), WOOD, lh + Vector3(0, 7.6, 0))
+	# A squat fieldstone tower, each course a slightly different stone.
+	for i in 12:
+		var c := Color(0.6, 0.58, 0.54).darkened(rng.randf_range(0.0, 0.14)).lerp(Color(0.55, 0.6, 0.5), 0.2 if i < 3 else 0.0)
+		Toon.add(home, Toon.cyl(1.6 - (i + 1) * 0.045, 1.6 - i * 0.045, 0.64, 8), c, lh + Vector3(0, 0.32 + i * 0.625, 0), Vector3(0, i * 7.0, 0))
+	Toon.add(home, Toon.box(Vector3(0.7, 1.3, 0.12)), Color(0.3, 0.22, 0.16), lh + Vector3(0, 0.65, 1.5), Vector3(-3, 0, 0))
+	for wy in [3.4, 5.6]:
+		Toon.add(home, Toon.box(Vector3(0.35, 0.55, 0.12)), Color(0.12, 0.12, 0.14), lh + Vector3(0, wy, 1.32 - wy * 0.03), Vector3(-3, 0, 0))
+	Toon.add(home, Toon.cyl(1.45, 1.3, 0.3, 8), Color(0.5, 0.48, 0.45), lh + Vector3(0, 7.62, 0))
+	for k in 6:
+		var ka := k * TAU / 6.0
+		Toon.add(home, Toon.cyl(0.05, 0.05, 1.4, 5), Color(0.2, 0.21, 0.23), lh + Vector3(cos(ka) * 0.85, 8.4, sin(ka) * 0.85))
 	var lamp := Toon.add(home, Toon.sphere(0.6), Color(1, 0.95, 0.6), lh + Vector3(0, 8.3, 0))
 	lamp.material_override = Toon.mat(Color(1, 0.95, 0.6), true, 0.04, Color(1, 0.85, 0.4, 0.8))
 	lighthouse_light = OmniLight3D.new()
@@ -902,29 +917,62 @@ func _build_islands() -> void:
 		bm.rotation_degrees = Vector3(0, 0, 90 * side)
 		bm.position = Vector3(-18.0 * side, 0, 0)
 		lighthouse_beam.add_child(bm)
-	Toon.add(home, Toon.cyl(0.0, 1.2, 1.2, 16), Color(0.9, 0.25, 0.22), lh + Vector3(0, 9.4, 0))
+	Toon.add(home, Toon.cyl(0.0, 1.15, 0.9, 6), Color(0.22, 0.24, 0.26), lh + Vector3(0, 9.55, 0))
+	Toon.add(home, Toon.sphere(0.16, 8, 4), Color(0.75, 0.58, 0.28), lh + Vector3(0, 10.05, 0))
 	_collider(home, lh + Vector3(0, 4.5, 0), _cyl_shape(1.55, 9.0))
 	_lighthouse_balcony(home, lh)
 	var hut := Vector3(6, 1.85, -6)
-	Toon.add(home, Toon.box(Vector3(5, 3, 4)), Color(0.98, 0.92, 0.78), hut + Vector3(0, 1.5, 0), Vector3(0, -20, 0))
-	var roof := PrismMesh.new()
-	roof.size = Vector3(5.8, 1.8, 4.8)
-	Toon.add(home, roof, Color(0.92, 0.5, 0.25), hut + Vector3(0, 3.9, 0), Vector3(0, -20, 0))
-	Toon.add(home, Toon.box(Vector3(1.1, 1.9, 0.1)), Color(0.45, 0.28, 0.15), hut + Vector3(0.7, 0.95, 2.0), Vector3(0, -20, 0))
 	var hut_frame := Node3D.new()
 	hut_frame.position = hut
 	hut_frame.rotation_degrees.y = -20.0
 	home.add_child(hut_frame)
+	# A low timber longhouse on a stone footing, slate roof, stone chimney.
+	Toon.add(hut_frame, Toon.box(Vector3(5.3, 0.5, 4.3)), Color(0.52, 0.5, 0.47), Vector3(0, 0.25, 0))
+	for k in 9:
+		var plank := Color(0.42, 0.31, 0.22).darkened(rng.randf_range(0.0, 0.18))
+		Toon.add(hut_frame, Toon.box(Vector3(5.0, 0.3, 4.0)), plank, Vector3(0, 0.65 + k * 0.29, 0))
+	for cx in [-1.0, 1.0]:
+		for cz in [-1.0, 1.0]:
+			Toon.add(hut_frame, Toon.box(Vector3(0.3, 3.0, 0.3)), Color(0.3, 0.22, 0.15), Vector3(cx * 2.5, 1.95, cz * 2.0))
+	var roof := PrismMesh.new()
+	roof.size = Vector3(6.0, 1.9, 4.9)
+	Toon.add(hut_frame, roof, Color(0.3, 0.33, 0.37), Vector3(0, 4.35, 0))
+	Toon.add(hut_frame, Toon.box(Vector3(6.1, 0.12, 0.25)), Color(0.24, 0.26, 0.3), Vector3(0, 5.27, 0))
+	Toon.add(hut_frame, Toon.box(Vector3(0.75, 2.4, 0.75)), Color(0.48, 0.46, 0.43), Vector3(-1.6, 4.6, -0.9))
+	Toon.add(hut_frame, Toon.box(Vector3(0.85, 0.15, 0.85)), Color(0.4, 0.38, 0.36), Vector3(-1.6, 5.85, -0.9))
+	var smoke := CPUParticles3D.new()
+	smoke.position = Vector3(-1.6, 6.0, -0.9)
+	smoke.amount = 14
+	smoke.lifetime = 3.5
+	smoke.direction = Vector3(0.3, 1, 0)
+	smoke.spread = 12.0
+	smoke.gravity = Vector3(0.4, 0.3, 0)
+	smoke.initial_velocity_min = 0.6
+	smoke.initial_velocity_max = 1.0
+	smoke.scale_amount_min = 0.8
+	smoke.scale_amount_max = 1.6
+	var sq := QuadMesh.new()
+	sq.size = Vector2(0.8, 0.8)
+	sq.material = Toon.soft(Color(0.8, 0.8, 0.8, 0.35))
+	smoke.mesh = sq
+	hut_frame.add_child(smoke)
+	Toon.add(hut_frame, Toon.box(Vector3(1.1, 1.9, 0.1)), Color(0.24, 0.17, 0.11), Vector3(0.0, 1.45, 2.03))
+	Toon.add(hut_frame, Toon.box(Vector3(1.4, 0.18, 0.5)), Color(0.3, 0.22, 0.15), Vector3(0.0, 2.5, 2.2))
+	# Fishing net drying on a pole by the wall.
+	Toon.add(hut_frame, Toon.box(Vector3(1.6, 1.3, 0.04)), Color(0.32, 0.4, 0.34), Vector3(2.9, 1.6, 1.0), Vector3(0, 80, 6))
+	for fy in [0.9, 2.3]:
+		Toon.add(hut_frame, Toon.sphere(0.08, 6, 3), Color(0.85, 0.7, 0.3), Vector3(2.95, fy, 0.5 + fy * 0.3))
 	window_mat = StandardMaterial3D.new()
 	window_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	window_mat.albedo_color = Color(0.35, 0.45, 0.6)
+	window_mat.albedo_color = Color(0.16, 0.18, 0.22)
 	for wx in [-1.3, 1.9]:
 		var wmi := MeshInstance3D.new()
 		wmi.mesh = Toon.box(Vector3(0.8, 0.7, 0.06))
 		wmi.material_override = window_mat
 		wmi.position = Vector3(wx, 1.75, 2.02)
 		hut_frame.add_child(wmi)
-		Toon.add(hut_frame, Toon.box(Vector3(0.95, 0.1, 0.1)), Color(0.45, 0.28, 0.15), Vector3(wx, 1.35, 2.05))
+		Toon.add(hut_frame, Toon.box(Vector3(0.95, 0.1, 0.1)), Color(0.3, 0.22, 0.15), Vector3(wx, 1.35, 2.05))
+		Toon.add(hut_frame, Toon.box(Vector3(0.1, 0.8, 0.08)), Color(0.3, 0.22, 0.15), Vector3(wx, 1.75, 2.06))
 	_collider(home, hut + Vector3(0, 1.5, 0), _box_shape(Vector3(5, 3, 4)), Vector3(0, -20, 0))
 	# Dock out to the east with the boat moored at the end.
 	for i in 7:
@@ -936,7 +984,7 @@ func _build_islands() -> void:
 	_sign(home, Vector3(11, 1.85, 2.5),
 		"\"Gale Isles Harbour\"\nBoard with E. W raises the sail a notch, S lowers it, A/D turn the wheel, R drops anchor.\nWind on the beam is fastest. Dead into the wind, you barely crawl.\nOr stand on the dock and press E to fish. Pell pays for a full fish log!")
 	_sign(home, Vector3(-2, 1.85, 9),
-		"\"Wind Pearls\"\nOne lies to the east, one to the west, one far to the south.\nGloops guard them. Use your sword: click three times for a spin slash!")
+		"\"Wind Pearls\"\nOne lies to the east, one to the west, one far to the south.\nBogtoads guard them. Use your sword: click three times for a spin slash!")
 	for p in [Vector3(13, 0.7, -6), Vector3(-12, 0.7, 7), Vector3(-13.5, 0.7, -3), Vector3(4, 0.7, 13.5), Vector3(-4, 0.7, -13.5), Vector3(12.5, 0.7, 7.5)]:
 		_palm(home, p, rng.randf_range(4.5, 6.5))
 	_barrels(home, [Vector3(3.2, 1.85, -2.8), Vector3(2.4, 1.85, -3.6), Vector3(9.5, 1.85, -9.5), Vector3(-9, 1.85, -1)])
@@ -2612,6 +2660,7 @@ func _process(delta: float) -> void:
 	wind_fx.global_position = focus - wind_dir * 12.0 + Vector3.UP * 2.0
 	wind_cooldown = maxf(wind_cooldown - delta, 0.0)
 	_update_wind(delta)
+	cam_rig.aiming = player.aiming and not player.in_boat
 	if player.in_boat:
 		boat.aim_cannon(cam_rig.yaw)
 	cannon_cooldown = maxf(cannon_cooldown - delta, 0.0)
@@ -3049,7 +3098,7 @@ func _start_raid() -> void:
 		var a := TAU * k / 3.0 + 1.4
 		var g := spawn_enemy(Vector3(cos(a) * 7.0, 3.0, sin(a) * 7.0), Vector3.ZERO, 13.0, Color(0.3, 0.32, 0.45), 1.2)
 		raid_nodes.append(g)
-	open_dialog("Captain Brine", ["Sailor! Thank the winds you're back! Raiders! Redsail pirates, and gloops black as storm clouds!",
+	open_dialog("Captain Brine", ["Sailor! Thank the winds you're back! Raiders! Redsail pirates, and bogtoads black as storm clouds!",
 		"They must have heard about the pearls. Drive them off Home Isle!"])
 
 
@@ -3060,7 +3109,7 @@ func _end_raid() -> void:
 	play_sfx("pearl")
 	save_game()
 	open_dialog("Captain Brine", ["You sent them packing! Home Isle owes you one.",
-		"Those storm gloops worry me, though. The Squall King must be stirring. Find the last Wind Pearl, quickly!",
+		"Those storm toads worry me, though. The Squall King must be stirring. Find the last Wind Pearl, quickly!",
 		"Here, take this for your trouble. (+100 doubloons)"])
 
 
@@ -3098,7 +3147,7 @@ func _talk_captain() -> void:
 		pages = ["Ahoy there, young sailor! The winds have gone wild since the Wind Pearls were scattered.",
 			"Three pearls lie on the isles out there. See the beams of light in the sky? That's where they are.",
 			"My boat's tied up at the end of the dock. Hop in with E, hold W to sail, A and D to steer.",
-			"Raise the sail with W, a notch at a time. Never sail dead into the wind. And mind the Gloops!",
+			"Raise the sail with W, a notch at a time. Never sail dead into the wind. And mind the Bogtoads!",
 			"Oh, and Pell at the hut sells handy things for doubloons. Smash barrels to find some!"]
 	var best := "" if race_best <= 0.0 else "  (best: %.1fs)" % race_best
 	open_dialog("Captain Brine", pages, ["Try the Ring Race!" + best, "Any tips, Captain?", "Thanks, Captain"], func(choice):
@@ -3123,11 +3172,13 @@ func _talk_quill() -> void:
 	if missing.is_empty():
 		quill_paid = true
 		glass += 150
+		weapons.give("Gale Blaster")
 		play_sfx("pearl")
 		save_game()
 		open_dialog("Professor Quill", ["You've set foot on every one of the great isles! Remarkable!",
-			"Please accept 150 doubloons for your chart. Science thanks you!"], [],
-			func(_c): hud.show_message("Got 150 doubloons from Professor Quill!", 3.0))
+			"Please accept 150 doubloons for your chart. And take this: a Windsmith relic I dug up. They called it a Gale Blaster.",
+			"It fires bottled storm! Do be careful where you point it."], [],
+			func(_c): hud.show_message("Got the GALE BLASTER and 150 doubloons!\nPress 4 to ready it, right click to aim.", 4.0))
 		return
 	var hint := ""
 	if missing.size() <= 3:
@@ -3264,7 +3315,7 @@ func captain_tips() -> Array:
 	if has_boomerang and not opened_chests.has("gull_cage"):
 		tips.append("Those eyes on poles at Gull Rock... hit both with your boomerang and something opens up, I'd wager.")
 	if not cave_cleared:
-		tips.append("There's a cave on Stone Isle, the old windsmith's workshop. A Gloop Queen lives at the bottom. Bring the boomerang!")
+		tips.append("There's a cave on Stone Isle, the old windsmith's workshop. The Bogtoad Mother lives at the bottom. Bring the boomerang!")
 	if feathers.size() < FEATHER_SPOTS.size():
 		tips.append("Old Wren on Breezy Isle collects Sky Feathers. Look up high on every island!")
 	if salvaged.size() < 6:
@@ -3275,6 +3326,9 @@ func captain_tips() -> Array:
 		tips.append("Try fishing off the end of my dock. Some fish only bite at night, and the golden ones are rare!")
 	if stacks_broken.size() < STACK_SPOTS.size():
 		tips.append("See those cracked rocks standing in the sea? A couple of cannonballs will crack them open. Treasure inside!")
+	if not weapons.owned.has("Crossbow"):
+		tips.append("Pell has a crossbow for sale. A bolt shot through a fire catches alight, and burns whatever it hits next.")
+	tips.append("Sail with the wind on your beam, side-on, for top speed. Straight into the wind you'll barely move: zig-zag instead.")
 	tips.append("Whirlpools drag boats in. Get full sail up with the wind on your beam and you'll break free.")
 	if not phantom_sunk:
 		tips.append("Sailors whisper of a Phantom Ship that rises on dark nights. Keep your cannon ready and keep moving, its shots are slow.")
@@ -3462,6 +3516,12 @@ func _talk_shop() -> void:
 	if tonics < TONIC_MAX:
 		options.append("Revive Tonic  (50 doubloons, you have %d / %d)" % [tonics, TONIC_MAX])
 		actions.append("tonic")
+	if not weapons.owned.has("Crossbow"):
+		options.append("Crossbow  (150 doubloons)")
+		actions.append("crossbow")
+	elif not weapons.owned.has("Blunderbuss"):
+		options.append("Blunderbuss  (240 doubloons)")
+		actions.append("blunderbuss")
 	options.append("Sail dyes...")
 	actions.append("dyes")
 	options.append("Hats...")
@@ -3515,6 +3575,10 @@ func _talk_shop() -> void:
 					has_bombs = true
 					bombs = bomb_cap()
 					hud.show_message("Bomb Bag! Press G to throw a bomb.\nCracked boulders hide secrets. Stand back!", 4.0))
+			elif act == "crossbow":
+				_buy(150, _gun_bought.bind("Crossbow"))
+			elif act == "blunderbuss":
+				_buy(240, _gun_bought.bind("Blunderbuss"))
 			elif act == "dyes":
 				_dye_menu.call_deferred()
 			elif act == "hats":
@@ -3573,6 +3637,11 @@ func _hat_pick(choice: int, actions: Array) -> void:
 		save_game()
 	elif act[0] == "buy":
 		_buy(HAT_PRICES[act[1]], _hat_bought.bind(act[1]))
+
+
+func _gun_bought(gun: String) -> void:
+	weapons.give(gun)
+	hud.show_message("You got the %s!\n%s\nHold right click to aim, 1-4 to switch guns." % [gun.to_upper(), WeaponsScript.SPECS[gun].desc], 4.5)
 
 
 func _tonic_bought() -> void:
@@ -3853,7 +3922,7 @@ func save_game() -> void:
 		"shop_hearts": shop_hearts, "bottles": bottles, "bottle_reward": bottle_reward, "letters_known": letters_known,
 		"salvaged": salvaged, "playtime": playtime, "credits_shown": credits_shown,
 		"race_best": race_best, "race_won": race_won,
-		"fish_log": fish_log, "fish_reward": fish_reward, "has_boomerang": has_boomerang, "has_grapple": has_grapple, "phantom_sunk": phantom_sunk, "tide_slain": tide_slain, "vault_open": vault_open, "vault_wall_open": vault_wall_open, "vault_bridge": vault_bridge, "vault_key": vault_key, "vault_door_open": vault_door_open, "vault_cleared": vault_cleared, "hold_key": hold_key, "hold_door_open": hold_door_open, "hold_cleared": hold_cleared, "sloops_sunk": sloops_sunk, "bounty_claimed": bounty_claimed, "merchant_rescues": merchant_rescues, "flagship_beaten": flagship_beaten, "ember_solved": ember_solved, "brambles_burnt": brambles_burnt, "hats_owned": hats_owned, "tonics": tonics, "hat": hat, "moon_charm": moon_charm, "treasure_chart": treasure_chart, "nyx_heart": nyx_heart, "big_bag": big_bag, "fort_towers": fort_towers, "fort_freed": fort_freed, "gallery_best": gallery_best, "gallery_won": gallery_won, "raid_done": raid_done, "sail_dyes": sail_dyes, "sail_dye": sail_dye, "has_small_key": has_small_key, "cave_door_open": cave_door_open, "cave_cleared": cave_cleared, "feathers": feathers, "feathers_known": feathers_known, "wren_paid": wren_paid, "has_glider": has_glider, "stacks_broken": stacks_broken, "has_bombs": has_bombs, "bombs": bombs, "rocks_broken": rocks_broken, "arena_won": arena_won, "sky_cleared": sky_cleared, "golden": golden, "has_conch": has_conch, "quill_paid": quill_paid, "visited": visited, "sword_level": sword_level,
+		"fish_log": fish_log, "fish_reward": fish_reward, "has_boomerang": has_boomerang, "has_grapple": has_grapple, "phantom_sunk": phantom_sunk, "tide_slain": tide_slain, "vault_open": vault_open, "vault_wall_open": vault_wall_open, "vault_bridge": vault_bridge, "vault_key": vault_key, "vault_door_open": vault_door_open, "vault_cleared": vault_cleared, "hold_key": hold_key, "hold_door_open": hold_door_open, "hold_cleared": hold_cleared, "sloops_sunk": sloops_sunk, "bounty_claimed": bounty_claimed, "merchant_rescues": merchant_rescues, "flagship_beaten": flagship_beaten, "ember_solved": ember_solved, "brambles_burnt": brambles_burnt, "hats_owned": hats_owned, "guns": weapons.owned, "gun": weapons.current, "tonics": tonics, "hat": hat, "moon_charm": moon_charm, "treasure_chart": treasure_chart, "nyx_heart": nyx_heart, "big_bag": big_bag, "fort_towers": fort_towers, "fort_freed": fort_freed, "gallery_best": gallery_best, "gallery_won": gallery_won, "raid_done": raid_done, "sail_dyes": sail_dyes, "sail_dye": sail_dye, "has_small_key": has_small_key, "cave_door_open": cave_door_open, "cave_cleared": cave_cleared, "feathers": feathers, "feathers_known": feathers_known, "wren_paid": wren_paid, "has_glider": has_glider, "stacks_broken": stacks_broken, "has_bombs": has_bombs, "bombs": bombs, "rocks_broken": rocks_broken, "arena_won": arena_won, "sky_cleared": sky_cleared, "golden": golden, "has_conch": has_conch, "quill_paid": quill_paid, "visited": visited, "sword_level": sword_level,
 		"boss_defeated": boss_defeated, "settings": settings,
 	}
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
@@ -3899,6 +3968,12 @@ func _load_game() -> void:
 	ember_solved = bool(data.get("ember_solved", false))
 	brambles_burnt = data.get("brambles_burnt", [])
 	hats_owned = data.get("hats_owned", [])
+	weapons.owned = data.get("guns", ["Flintlock"])
+	weapons.current = str(data.get("gun", "Flintlock"))
+	if bool(data.get("quill_paid", false)) and not weapons.owned.has("Gale Blaster"):
+		weapons.owned.append("Gale Blaster")
+	if not weapons.owned.has(weapons.current):
+		weapons.current = weapons.owned[0]
 	tonics = int(data.get("tonics", 0))
 	hat = str(data.get("hat", ""))
 	moon_charm = bool(data.get("moon_charm", false))

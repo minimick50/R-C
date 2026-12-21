@@ -2,8 +2,8 @@
 
 A cel-shaded island-hopping sailing adventure made in **Godot 4.3**.
 
-Sail a little boat between tropical islands, call the wind behind your sail, fight jelly
-Gloops and Spitter Crabs with your sword, blast Snapfins with the bow cannon, solve island
+Sail a little sloop between islands, trim your sail to the shifting wind, fight with cutlass,
+flintlock, crossbow, blunderbuss and Gale Blaster, blast Snapfins with the swivel gun, solve island
 puzzles, and recover the three Wind Pearls before facing the Squall King on Storm Isle.
 
 Everything in the game (models, shaders, sound effects) is built from code. The music is
@@ -27,16 +27,18 @@ Download the zip for your system from a build, unzip it, and run:
 | Sword (3-hit combo, 3rd is a spin) | Left click / J | X |
 | Charged spin | Hold attack, then release | Hold X, then release |
 | Roll | Shift | B |
-| Shield (hold) | F | Left trigger |
+| Shield (hold) | F | RB |
 | Lock on to enemy | C or middle mouse | Right stick click |
 | Tide Conch (in boat, after your first pearl) | T | D-pad up |
 | Spyglass (once found, hold) | Z | D-pad down |
 | Grapple Hook (once found, aim at a brass ring) | X | D-pad left |
 | Talk / interact / board boat / fish | E | Y |
-| Gale Boomerang (once found) | Q / Right click | LB |
-| Sail (in boat) | W to raise the sail, A/D to steer | Left stick |
-| Call the wind behind you | R | RB |
-| Fire cannon (in boat) | Left click | X |
+| Aim gun (hold), then fire | Right click or V, then left click | Left trigger, then X |
+| Switch gun | 1-4 | D-pad right |
+| Gale Boomerang (once found) | Q | LB |
+| Sail (in boat) | W / S to raise or lower the sail, A/D to turn the wheel | Left stick |
+| Drop / weigh anchor | R | RB |
+| Fire swivel gun (in boat) | Left click | X |
 | Sea chart | M / Tab | Back |
 | Pause menu | Esc | |
 | Fullscreen | F11 | |
@@ -45,7 +47,10 @@ Download the zip for your system from a build, unzip it, and run:
 ## Tips
 
 - Talk to Captain Brine by the dock first.
-- Sailing **with** the wind is much faster. Press R to make the wind follow you.
+- The wind shifts every minute or two. Watch the pennant on the compass. Sailing with the wind on your side (a beam reach) is fastest; you can't sail straight into it, so zig-zag.
+- Drop anchor (R) before you hop off, or come back to find your boat where you left it anyway: leaving the boat drops anchor for you.
+- You start with a flintlock. Pell sells a crossbow and a blunderbuss, and Quill pays you with the Gale Blaster. Hold right click to aim over the shoulder.
+- Shoot a crossbow bolt through a burning brazier and it catches fire. A flaming bolt lights braziers and burns thorny brambles.
 - Beams of light in the sky mark Wind Pearls.
 - Swing at a crab's foam ball to send it back.
 - When the Squall King lands, his shockwave rolls outward. Jump over it. Once he's badly hurt he calls down lightning: step out of the glowing circles.
@@ -59,7 +64,7 @@ Download the zip for your system from a build, unzip it, and run:
 - Pell also sells sail dyes. Once you own a colour you can switch back to it any time.
 - Pell also sells Revive Tonics (carry up to 2). If your health runs out, one restores it on the spot.
 - Pell sells hats too: a Straw Hat and a Sailor Cap. Beat Captain Redmane for his Tricorn, and reach 100% for the Gale Crown. Swap hats any time from his Hats menu.
-- Far east lies Hookspire, a rigger's camp the Redsail pirates have taken. Beat them to unchain the Grapple Hook, then face a brass ring and press X to be reeled up to it. Climb the sea pillars for a Vigor Charm. Aim the hook at a Gloop, crab or pirate to yank it right up to your sword, dazed.
+- Far east lies Hookspire, a rigger's camp the Redsail pirates have taken. Beat them to unchain the Grapple Hook, then face a brass ring and press X to be reeled up to it. Climb the sea pillars for a Vigor Charm. Aim the hook at a Bogtoad, crab or pirate to yank it right up to your sword, dazed.
 - Once you have the Grapple Hook, the pirates' trapdoor on Hookspire swings open: Rigger's Hold lies below. Hook across the chasm and up to the high ledge for the key. Down in the den, the Barnacle King's plates turn swords aside: shield its claw snap (or bat a foam ball back at it), then hook a plate while it reels and strike.
 - Small brass rings on stakes along the shores of Stone, Breezy and Ruin Isle point out to sea, toward tall rock perches. Grapple up to each one for a chest.
 - Emberwick Isle smokes in the far west. Throw the boomerang through the brazier that never goes out and it catches fire for a few seconds. Hit an unlit brazier with the flaming boomerang to light it. Light all four before any burns out to open the volcano vault.
@@ -80,7 +85,7 @@ Download the zip for your system from a build, unzip it, and run:
 - Redsail Fort sits far to the north-east. Its three cannon towers fire on your boat: keep moving and knock them down with the cannon to open the gate. Inside, pirates parry plain sword swings, so block their slash with your shield, then strike while they reel. Free Skipper Tess for her Spyglass. Afterwards she runs a Cannon Gallery: 60 seconds of pop-up targets in the bay (golden ones are worth 3).
 - After your second Wind Pearl, keep an eye on Home Isle...
 - Divebirds circle out of sword reach. Hit them as they swoop, or use the boomerang.
-- Gale Cave on Stone Isle is a small dungeon: find the Small Key, open the locked door and beat the Gloop Queen.
+- Gale Cave on Stone Isle is a small dungeon: find the Small Key, open the locked door and beat the Bogtoad Mother.
 - A sealed hatch on Ruin Isle leads down into the Tidewell Vault, the second dungeon. Bomb the seal to get in. Inside: bomb cracked walls, hit the eye across the pit to raise the bridge, find the Vault Key, and beat the Ironshell (shield its charge or let it ram a pillar, then strike). The prize is the Big Bomb Bag (20 bombs).
 - Sky Feathers hide in high places. Bring them to Old Wren on Breezy Isle. Collect all 12 for the Feather Cape (hold Jump in the air to glide).
 - Whirlpools drag your boat toward their centre. Call the wind with R and sail straight out.

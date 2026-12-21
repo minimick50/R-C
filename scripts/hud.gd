@@ -96,7 +96,7 @@ func _ready() -> void:
 	controls_label.offset_top = -225
 	controls_label.offset_right = 520
 	controls_label.offset_bottom = -16
-	controls_label.text = "WASD move   Mouse look   Space jump\nLeft click / J  sword (3-hit combo, hold to charge a spin)\nShift  roll   F  shield (hold)   C  lock on   E  talk / interact / board boat\nQ / Right click  boomerang   G  bomb   Z  spyglass   X  grapple\nIn the boat: W sail, A/D steer, R call wind, Click cannon, T conch\nM  sea chart\nEsc  pause menu      F1  show / hide this list"
+	controls_label.text = "WASD move   Mouse look   Space jump\nLeft click / J  sword (3-hit combo, hold to charge a spin)\nShift  roll   F  shield (hold)   C  lock on   E  talk / interact / board boat\nRight click / V  aim gun, then click to fire   1-4  switch guns\nQ  boomerang   G  bomb   Z  spyglass   X  grapple\nIn the boat: W/S raise / lower sail, A/D wheel, R anchor, Click swivel gun, T conch\nM  sea chart\nEsc  pause menu      F1  show / hide this list"
 	controls_label.visible = false
 	root.add_child(controls_label)
 
@@ -629,6 +629,8 @@ func _draw_hud() -> void:
 		_hud_text(bc + Vector2(22, 8), str(main.bombs), 20, PARCH if main.bombs > 0 else Color(1.0, 0.5, 0.45))
 	if main.state == "play" and not map_open:
 		_draw_item_bar()
+		if not p.in_boat:
+			_draw_weapon(p)
 	var lt: Node3D = main.lock_target
 	if lt != null and is_instance_valid(lt):
 		var cam := get_viewport().get_camera_3d()
@@ -777,6 +779,36 @@ func _draw_compass(cc: Vector2, p) -> void:
 		_hud_text(bx + Vector2(0, 66), "%d kn" % int(round(absf(b.speed) * 1.2)), 20, PARCH)
 
 
+func _draw_weapon(p) -> void:
+	var w = main.weapons
+	if not w.has_any():
+		return
+	var vp := draw_layer.size
+	var frac: float = w.reload_frac()
+	if p.aiming:
+		var c := vp * 0.5
+		var col := Color(1, 1, 1, 0.9) if frac >= 1.0 else Color(1, 0.75, 0.5, 0.7)
+		var gap: float = 7.0 + (1.0 - frac) * 8.0 + w.flash * 40.0
+		for d in [Vector2(1, 0), Vector2(-1, 0), Vector2(0, 1), Vector2(0, -1)]:
+			draw_layer.draw_line(c + d * gap, c + d * (gap + 12.0), Color(0, 0, 0, 0.55), 5.0)
+			draw_layer.draw_line(c + d * gap, c + d * (gap + 12.0), col, 2.5)
+		draw_layer.draw_circle(c, 2.0, col)
+		if frac < 1.0:
+			draw_layer.draw_arc(c, 22.0, -PI * 0.5, -PI * 0.5 + TAU * frac, 24, Color(1.0, 0.8, 0.45, 0.8), 3.0)
+	# Gun card, bottom right, left of the compass.
+	var box := Rect2(Vector2(vp.x - 330, vp.y - 66), Vector2(170, 50))
+	draw_layer.draw_rect(box, Color(INK.r, INK.g, INK.b, 0.78))
+	draw_layer.draw_rect(box, BRASS.darkened(0.3), false, 2.0)
+	_hud_text(box.position + Vector2(12, 22), w.current.to_upper(), 16, PARCH if frac >= 1.0 else Color(PARCH.r, PARCH.g, PARCH.b, 0.6))
+	draw_layer.draw_rect(Rect2(box.position + Vector2(12, 32), Vector2(146, 6)), Color(0.2, 0.18, 0.15))
+	draw_layer.draw_rect(Rect2(box.position + Vector2(12, 32), Vector2(146 * frac, 6)), BRASS if frac >= 1.0 else Color(0.8, 0.5, 0.3))
+	if w.owned.size() > 1:
+		var n: int = w.ORDER.find(w.current) + 1
+		_hud_text(box.position + Vector2(140, 22), str(n), 14, BRASS)
+	if not p.aiming:
+		_hud_text(box.position + Vector2(0, -8), "Right click: aim", 13, Color(PARCH.r, PARCH.g, PARCH.b, 0.55))
+
+
 func _draw_item_bar() -> void:
 	var p = main.player
 	var items: Array = []
@@ -794,7 +826,7 @@ func _draw_item_bar() -> void:
 		return
 	var vp := draw_layer.size
 	var font: Font = BODY_FONT
-	var x := vp.x - 300.0 - (items.size() - 1) * 62.0
+	var x := vp.x - 380.0 - (items.size() - 1) * 62.0
 	var y := vp.y - 70.0
 	for it in items:
 		var c := Vector2(x, y)

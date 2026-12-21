@@ -1,5 +1,5 @@
 extends "res://scripts/enemy.gd"
-## Gloop Queen: a huge crowned gloop. When beaten she bursts into three small gloops.
+## Bogtoad Mother: a huge crowned bogtoad. When beaten she bursts into three small bogtoads.
 
 var max_hp := 14
 var active := false
@@ -9,7 +9,7 @@ func _ready() -> void:
 	super._ready()
 	health = max_hp
 	var crown := Node3D.new()
-	crown.position = Vector3(0, 1.12, 0)
+	crown.position = Vector3(0, 0.98, 0.05)
 	visual.add_child(crown)
 	Toon.add(crown, Toon.cyl(0.32, 0.3, 0.14, 10), Color(1.0, 0.8, 0.25), Vector3.ZERO)
 	for i in 5:
@@ -29,7 +29,7 @@ func _physics_process(delta: float) -> void:
 	var was := active
 	active = p_home.length() < home_radius + 2.0 and absf(player.global_position.y - home.y) < 6.0 and player.health > 0
 	if active or was:
-		main.hud.set_boss("The Gloop Queen" if active else "", float(health) / max_hp)
+		main.hud.set_boss("The Bogtoad Mother" if active else "", float(health) / max_hp)
 
 
 func die(drop: bool) -> void:

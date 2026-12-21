@@ -56,6 +56,10 @@ func hit(_dir: Vector3, _dmg: int) -> void:
 	if thrown and main.boom_fire > 0.0:
 		burn()
 		return
+	var shot = main.hitting_shot
+	if shot != null and "aflame" in shot and shot.aflame:
+		burn()
+		return
 	main.spawn_burst(global_position + Vector3.UP * 1.2, Color(0.4, 0.5, 0.25), 6, 0.08)
 	if not warned:
 		warned = true

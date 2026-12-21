@@ -312,7 +312,7 @@ func _start_fight() -> void:
 	q.position = centre + Vector3(0, 6, 0)
 	main.add_child(q)
 	queen = q
-	main.hud.show_message("The Gloop Queen!", 2.5)
+	main.hud.show_message("The Bogtoad Mother!", 2.5)
 
 
 func _win() -> void:

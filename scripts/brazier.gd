@@ -90,6 +90,15 @@ func _thrown_near() -> bool:
 
 
 func hit(_dir: Vector3, _dmg: int) -> void:
+	var shot = main.hitting_shot
+	if shot != null and "kind" in shot and shot.kind == "bolt":
+		if lit:
+			if not shot.aflame:
+				shot.set_aflame()
+				main.spawn_burst(global_position + Vector3.UP * 1.8, Color(1.0, 0.6, 0.2), 10, 0.12)
+		elif shot.aflame:
+			ignite()
+		return
 	if not _thrown_near():
 		return
 	if lit:

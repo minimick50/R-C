@@ -47,6 +47,11 @@ var shield_arm: Node3D
 var shield_back: Node3D
 var block_flash := 0.0
 var blade: MeshInstance3D
+var sword_node: Node3D
+var gun_root: Node3D
+var guns := {}
+var aiming := false
+var recoil_t := 0.0
 var sword_level := 0
 var charge := 0.0
 const CHARGE_TIME := 0.75
@@ -224,6 +229,13 @@ func _build_model() -> void:
 	sword.position = Vector3(0, -0.5, 0)
 	sword.rotation.x = -PI / 2.0
 	arm_r.add_child(sword)
+	sword_node = sword
+	gun_root = Node3D.new()
+	gun_root.position = Vector3(0, -0.5, 0)
+	gun_root.rotation.x = -PI / 2.0
+	gun_root.visible = false
+	arm_r.add_child(gun_root)
+	_build_guns()
 	Toon.add(sword, Toon.cyl(0.035, 0.035, 0.2, 6), leather.darkened(0.3), Vector3(0, 0, 0.04), Vector3(90, 0, 0))
 	Toon.add(sword, Toon.torus(0.1, 0.14, 12, 4), brass, Vector3(0.0, 0.0, -0.06), Vector3(0, 90, 0), Vector3(1, 1, 0.9), false)
 	Toon.add(sword, Toon.box(Vector3(0.2, 0.05, 0.05)), brass, Vector3(0, 0, -0.08))
@@ -251,6 +263,69 @@ func _build_model() -> void:
 		Toon.add(head, Toon.box(Vector3(0.08, 0.018, 0.02)), hair, Vector3(0.095 * side, 0.065, -0.25), Vector3(0, 0, 8 * side), Vector3.ONE, false)
 	Toon.add(head, Toon.cyl(0.0, 0.04, 0.09, 6), skin.darkened(0.08), Vector3(0, -0.04, -0.27), Vector3(-90, 0, 0), Vector3.ONE, false)
 	Toon.add(head, Toon.box(Vector3(0.07, 0.012, 0.02)), Color(0.45, 0.25, 0.2), Vector3(0, -0.13, -0.24), Vector3.ZERO, Vector3.ONE, false)
+
+
+func _build_guns() -> void:
+	var wood := Color(0.42, 0.25, 0.14)
+	var steel := Color(0.42, 0.43, 0.46)
+	var brass := Color(0.85, 0.66, 0.33)
+	var g := Node3D.new()
+	Toon.add(g, Toon.box(Vector3(0.07, 0.2, 0.1)), wood, Vector3(0, -0.06, 0.06), Vector3(-25, 0, 0), Vector3.ONE, false)
+	Toon.add(g, Toon.cyl(0.035, 0.04, 0.5, 8), steel, Vector3(0, 0.04, -0.2), Vector3(90, 0, 0), Vector3.ONE, false)
+	Toon.add(g, Toon.box(Vector3(0.06, 0.06, 0.3)), wood, Vector3(0, 0.0, -0.08), Vector3.ZERO, Vector3.ONE, false)
+	Toon.add(g, Toon.cyl(0.045, 0.045, 0.04, 8), brass, Vector3(0, 0.04, -0.44), Vector3(90, 0, 0), Vector3.ONE, false)
+	Toon.add(g, Toon.box(Vector3(0.02, 0.07, 0.04)), steel.darkened(0.3), Vector3(0, 0.1, 0.04), Vector3(-30, 0, 0), Vector3.ONE, false)
+	g.set_meta("muzzle", 0.46)
+	guns["Flintlock"] = g
+	var c := Node3D.new()
+	Toon.add(c, Toon.box(Vector3(0.07, 0.09, 0.75)), wood, Vector3(0, 0, -0.18), Vector3.ZERO, Vector3.ONE, false)
+	Toon.add(c, Toon.box(Vector3(0.78, 0.04, 0.05)), wood.darkened(0.25), Vector3(0, 0.03, -0.5), Vector3(0, 0, 0), Vector3.ONE, false)
+	for side in [-1.0, 1.0]:
+		Toon.add(c, Toon.box(Vector3(0.012, 0.012, 0.42)), Color(0.85, 0.82, 0.72), Vector3(0.19 * side, 0.06, -0.32), Vector3(0, -24 * side, 0), Vector3.ONE, false)
+	Toon.add(c, Toon.cyl(0.015, 0.015, 0.5, 4), Color(0.45, 0.32, 0.2), Vector3(0, 0.07, -0.33), Vector3(90, 0, 0), Vector3.ONE, false)
+	Toon.add(c, Toon.box(Vector3(0.04, 0.04, 0.1)), brass, Vector3(0, -0.06, -0.05), Vector3.ZERO, Vector3.ONE, false)
+	c.set_meta("muzzle", 0.6)
+	c.set_meta("two_hand", true)
+	guns["Crossbow"] = c
+	var b := Node3D.new()
+	Toon.add(b, Toon.box(Vector3(0.07, 0.12, 0.42)), wood, Vector3(0, -0.03, 0.08), Vector3(-8, 0, 0), Vector3.ONE, false)
+	Toon.add(b, Toon.cyl(0.05, 0.045, 0.45, 10), brass, Vector3(0, 0.05, -0.32), Vector3(90, 0, 0), Vector3.ONE, false)
+	Toon.add(b, Toon.cyl(0.11, 0.05, 0.14, 12), brass, Vector3(0, 0.05, -0.6), Vector3(90, 0, 0), Vector3.ONE, false)
+	Toon.add(b, Toon.torus(0.07, 0.11, 12, 4), brass.darkened(0.2), Vector3(0, 0.05, -0.67), Vector3(90, 0, 0), Vector3.ONE, false)
+	b.set_meta("muzzle", 0.7)
+	b.set_meta("two_hand", true)
+	guns["Blunderbuss"] = b
+	var x := Node3D.new()
+	Toon.add(x, Toon.box(Vector3(0.08, 0.2, 0.11)), wood.darkened(0.2), Vector3(0, -0.07, 0.07), Vector3(-20, 0, 0), Vector3.ONE, false)
+	Toon.add(x, Toon.cyl(0.07, 0.08, 0.36, 10), brass, Vector3(0, 0.05, -0.12), Vector3(90, 0, 0), Vector3.ONE, false)
+	for k in 3:
+		var coil := Toon.add(x, Toon.torus(0.08, 0.11, 12, 4), Color(0.4, 0.85, 1.0), Vector3(0, 0.05, -0.02 - k * 0.1), Vector3(90, 0, 0), Vector3.ONE, false)
+		coil.material_override = Toon.unshaded(Color(0.45, 0.88, 1.0))
+	Toon.add(x, Toon.cyl(0.03, 0.05, 0.22, 8), steel, Vector3(0, 0.05, -0.4), Vector3(90, 0, 0), Vector3.ONE, false)
+	var orb := Toon.add(x, Toon.sphere(0.06, 10, 5), Color(0.7, 0.95, 1.0), Vector3(0, 0.16, 0.0), Vector3.ZERO, Vector3.ONE, false)
+	orb.material_override = Toon.unshaded(Color(0.75, 0.97, 1.0))
+	x.set_meta("muzzle", 0.52)
+	guns["Gale Blaster"] = x
+	for n in guns:
+		guns[n].visible = false
+		gun_root.add_child(guns[n])
+
+
+func show_gun(gun_name: String) -> void:
+	for n in guns:
+		guns[n].visible = n == gun_name
+
+
+func muzzle_position() -> Vector3:
+	var cur: String = main.weapons.current
+	var m: float = guns[cur].get_meta("muzzle", 0.5) if guns.has(cur) else 0.5
+	if not aiming:
+		return global_position + Vector3.UP * 1.3 + facing * 0.8
+	return gun_root.global_transform * Vector3(0, 0.04, -m)
+
+
+func recoil() -> void:
+	recoil_t = 0.18
 
 
 func _make_shield() -> Node3D:
@@ -364,6 +439,8 @@ func _physics_process(delta: float) -> void:
 		var speed := WALK_SPEED
 		if blocking:
 			speed *= 0.35
+		elif aiming:
+			speed *= 0.45
 		elif main.lock_target != null:
 			speed *= 0.8
 		if attack_timer > 0.0:
@@ -372,12 +449,14 @@ func _physics_process(delta: float) -> void:
 		velocity.x = move_toward(velocity.x, target.x, ACCEL * delta)
 		velocity.z = move_toward(velocity.z, target.z, ACCEL * delta)
 
+	aiming = controls_enabled and Input.is_action_pressed("aim") and not swimming and roll_timer <= 0.0 \
+		and not gliding and main.weapons.has_any() and input_lock <= 0.0
 	blocking = controls_enabled and Input.is_action_pressed("shield") and not swimming \
-		and roll_timer <= 0.0 and attack_timer <= 0.0 and not gliding
+		and roll_timer <= 0.0 and attack_timer <= 0.0 and not gliding and not aiming
 	block_flash = maxf(block_flash - delta, 0.0)
-	if blocking:
+	if blocking or aiming:
 		var cam_fwd := Vector3(-sin(yaw), 0, -cos(yaw))
-		facing = _turn(facing, cam_fwd, clampf(10.0 * delta, 0.0, 1.0))
+		facing = _turn(facing, cam_fwd, clampf((22.0 if aiming else 10.0) * delta, 0.0, 1.0))
 	elif main.lock_target != null and is_instance_valid(main.lock_target) and attack_timer <= 0.0 and roll_timer <= 0.0:
 		var to_l: Vector3 = main.lock_target.global_position - global_position
 		to_l.y = 0.0
@@ -408,7 +487,11 @@ func _physics_process(delta: float) -> void:
 			roll_timer = ROLL_TIME
 			roll_dir = dir.normalized() if dir.length() > 0.1 else facing
 			facing = roll_dir
-		if Input.is_action_just_pressed("attack") and attack_timer <= 0.05 and roll_timer <= 0.0 and not swimming:
+		if aiming:
+			if Input.is_action_just_pressed("attack"):
+				main.weapons.fire()
+			charge = 0.0
+		elif Input.is_action_just_pressed("attack") and attack_timer <= 0.05 and roll_timer <= 0.0 and not swimming:
 			_attack()
 			charge = 0.0
 		elif Input.is_action_pressed("attack") and attack_timer <= 0.0 and roll_timer <= 0.0 and not swimming and not blocking:
@@ -567,6 +650,16 @@ func _animate(delta: float, hspeed: float) -> void:
 
 	shield_arm.visible = blocking
 	shield_back.visible = not blocking and not gliding
+	recoil_t = maxf(recoil_t - delta, 0.0)
+	sword_node.visible = not aiming
+	gun_root.visible = aiming
+	if aiming:
+		var pitch: float = cam_rig.pitch if cam_rig else 0.0
+		var kick := recoil_t * 2.2
+		arm_r.rotation = Vector3(PI * 0.5 + pitch * 0.9 + 0.12 + kick, 0, 0.08)
+		var cur: String = main.weapons.current
+		if guns.has(cur) and guns[cur].get_meta("two_hand", false):
+			arm_l.rotation = Vector3(PI * 0.5 + pitch * 0.9 + kick, 0, -0.55)
 	# Blink while invulnerable after getting hit.
 	visual.visible = (invuln <= 0.0 or fmod(invuln, 0.16) > 0.08) and not (cam_rig and cam_rig.zoom > 0.2)
 

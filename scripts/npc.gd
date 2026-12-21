@@ -152,27 +152,42 @@ func _ready() -> void:
 			Toon.add(head, Toon.sphere(0.05, 8, 4), Color(0.08, 0.06, 0.1), Vector3(0.12 * side, 0.02, -0.32), Vector3.ZERO, Vector3(1, 1.2, 0.5), false)
 			Toon.add(head, Toon.box(Vector3(0.14, 0.04, 0.02)), Color(0.3, 0.18, 0.1), Vector3(0.13 * side, 0.1, -0.33), Vector3(0, 0, -15 * side), Vector3.ONE, false)
 	else:
-		var shirt := Color(0.9, 0.45, 0.55) if style != "skipper" else Color(0.25, 0.55, 0.6)
-		Toon.add(visual, Toon.sphere(0.55, 20, 10), shirt, Vector3(0, 0.75, 0), Vector3.ZERO, Vector3(1, 1.1, 1))
-		Toon.add(visual, Toon.box(Vector3(0.7, 0.8, 0.1)), Color(0.98, 0.95, 0.85), Vector3(0, 0.7, -0.5), Vector3(-8, 0, 0))
+		var tunic := Color(0.68, 0.52, 0.26) if style != "skipper" else Color(0.22, 0.45, 0.5)
+		var leather := Color(0.32, 0.22, 0.15)
 		for side in [-1.0, 1.0]:
-			Toon.add(visual, Toon.capsule(0.13, 0.5), shirt, Vector3(0.58 * side, 0.85, 0), Vector3(0, 0, 25 * side))
-			Toon.add(visual, Toon.box(Vector3(0.24, 0.25, 0.32)), Color(0.4, 0.25, 0.15), Vector3(0.2 * side, 0.12, 0))
+			Toon.add(visual, Toon.box(Vector3(0.22, 0.5, 0.28)), leather.darkened(0.2), Vector3(0.15 * side, 0.25, 0))
+		Toon.add(visual, Toon.cyl(0.3, 0.4, 1.0, 12), tunic, Vector3(0, 0.95, 0))
+		Toon.add(visual, Toon.box(Vector3(0.52, 0.85, 0.06)), leather, Vector3(0, 0.82, -0.36), Vector3(-6, 0, 0))
+		Toon.add(visual, Toon.cyl(0.33, 0.36, 0.1, 12), leather.darkened(0.2), Vector3(0, 1.08, 0))
+		Toon.add(visual, Toon.box(Vector3(0.12, 0.16, 0.06)), Color(0.75, 0.6, 0.3), Vector3(-0.22, 0.95, -0.34))
+		for side in [-1.0, 1.0]:
+			Toon.add(visual, Toon.capsule(0.1, 0.62), tunic.darkened(0.1), Vector3(0.4 * side, 1.12, 0), Vector3(0, 0, 14 * side))
+			Toon.add(visual, Toon.sphere(0.08, 8, 4), skin, Vector3(0.46 * side, 0.8, 0), Vector3.ZERO, Vector3.ONE, false)
+		Toon.add(visual, Toon.cyl(0.1, 0.12, 0.14, 8), skin, Vector3(0, 1.5, 0))
+		head_y = 1.74
 		head = Node3D.new()
-		head.position.y = 1.55
+		head.position.y = head_y
 		visual.add_child(head)
-		Toon.add(head, Toon.sphere(0.38, 20, 10), skin)
-		var hair := Color(0.85, 0.35, 0.15) if style != "skipper" else Color(0.25, 0.15, 0.1)
-		Toon.add(head, Toon.sphere(0.3, 16, 8), hair, Vector3(0, 0.3, 0.1))
-		Toon.add(head, Toon.sphere(0.18, 12, 6), hair, Vector3(0, 0.5, 0.25))
+		Toon.add(head, Toon.sphere(0.24, 16, 8), skin, Vector3.ZERO, Vector3.ZERO, Vector3(0.95, 1.08, 1.0))
+		var hair := Color(0.55, 0.22, 0.1) if style != "skipper" else Color(0.25, 0.15, 0.1)
+		Toon.add(head, Toon.sphere(0.25, 14, 7), hair, Vector3(0, 0.06, 0.05), Vector3.ZERO, Vector3(1.02, 0.95, 1.0))
 		if style == "skipper":
-			Toon.add(head, Toon.cyl(0.5, 0.5, 0.08, 3), Color(0.15, 0.15, 0.2), Vector3(0, 0.45, 0), Vector3(0, 60, 0))
-			Toon.add(head, Toon.cyl(0.25, 0.32, 0.3, 12), Color(0.15, 0.15, 0.2), Vector3(0, 0.6, 0))
-			Toon.add(head, Toon.sphere(0.06, 8, 4), Color(1.0, 0.8, 0.3), Vector3(0, 0.55, -0.32), Vector3.ZERO, Vector3.ONE, false)
+			Toon.add(head, Toon.cyl(0.36, 0.36, 0.06, 3), Color(0.15, 0.15, 0.2), Vector3(0, 0.2, 0), Vector3(0, 60, 0))
+			Toon.add(head, Toon.cyl(0.18, 0.23, 0.2, 12), Color(0.15, 0.15, 0.2), Vector3(0, 0.3, 0))
+		else:
+			# Headscarf and a long braid.
+			Toon.add(head, Toon.sphere(0.26, 14, 7), Color(0.55, 0.2, 0.18), Vector3(0, 0.1, 0.02), Vector3.ZERO, Vector3(1.0, 0.7, 1.0))
+			for k in 4:
+				Toon.add(head, Toon.sphere(0.07, 8, 4), hair, Vector3(0, -0.1 - k * 0.12, 0.24 + k * 0.02))
 		for side in [-1.0, 1.0]:
-			Toon.add(head, Toon.sphere(0.06, 8, 4), Color(0.08, 0.06, 0.1), Vector3(0.13 * side, 0.03, -0.34), Vector3.ZERO, Vector3(1, 1.3, 0.5), false)
-			Toon.add(head, Toon.sphere(0.06, 8, 4), Color(1.0, 0.55, 0.55), Vector3(0.24 * side, -0.1, -0.28), Vector3.ZERO, Vector3(1, 0.6, 0.4), false)
-		Toon.add(head, Toon.box(Vector3(0.14, 0.03, 0.02)), Color(0.5, 0.15, 0.15), Vector3(0, -0.14, -0.37), Vector3.ZERO, Vector3.ONE, false)
+			Toon.add(head, Toon.sphere(0.035, 8, 4), Color(0.08, 0.06, 0.1), Vector3(0.09 * side, 0.0, -0.22), Vector3.ZERO, Vector3(1, 1.2, 0.5), false)
+			Toon.add(head, Toon.box(Vector3(0.09, 0.02, 0.02)), hair.darkened(0.3), Vector3(0.09 * side, 0.07, -0.22), Vector3(0, 0, -8 * side), Vector3.ONE, false)
+		Toon.add(head, Toon.sphere(0.04, 6, 3), skin.darkened(0.1), Vector3(0, -0.04, -0.25), Vector3.ZERO, Vector3(1, 1, 1.2), false)
+		Toon.add(head, Toon.box(Vector3(0.1, 0.02, 0.02)), Color(0.45, 0.2, 0.18), Vector3(0, -0.12, -0.22), Vector3.ZERO, Vector3.ONE, false)
+	if style in ["captain", "wren", "scholar", "merchant", "brawler"]:
+		head.scale = Vector3.ONE * 0.8
+		head.position.y -= 0.05
+		head_y -= 0.05
 
 
 func _process(delta: float) -> void:

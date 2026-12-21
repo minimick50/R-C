@@ -1416,6 +1416,10 @@ func _process(delta: float) -> void:
 	_update_atmosphere(delta)
 	_update_music(delta)
 	_update_lock()
+	var fade_at: Vector3 = player.global_position
+	if player.in_boat or state == "title" or cam_rig.cam == null:
+		fade_at = cam_rig.global_position
+	RenderingServer.global_shader_parameter_set("player_pos", fade_at)
 	if state == "play":
 		_update_race(delta)
 	ocean_mat.set_shader_parameter("t", time)

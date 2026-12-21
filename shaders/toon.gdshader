@@ -6,8 +6,20 @@ uniform vec4 shade_tint : source_color = vec4(0.42, 0.45, 0.68, 1.0);
 uniform vec4 emission_color : source_color = vec4(0.0, 0.0, 0.0, 0.0);
 uniform vec4 flash : source_color = vec4(1.0, 1.0, 1.0, 0.0);
 uniform float rim_strength = 0.18;
+uniform bool can_fade = true;
+
+#include "res://shaders/occlude.gdshaderinc"
+
+varying vec3 world_pos;
+
+void vertex() {
+	world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+}
 
 void fragment() {
+	if (can_fade && occluding(world_pos, INV_VIEW_MATRIX[3].xyz, FRAGCOORD.xy)) {
+		discard;
+	}
 	ALBEDO = albedo.rgb;
 	ROUGHNESS = 1.0;
 	SPECULAR = 0.0;

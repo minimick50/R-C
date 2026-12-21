@@ -113,6 +113,10 @@ var tess_cage: Node3D
 var gallery: Node3D
 var gallery_best := 0
 var gallery_won := false
+var raid_state := ""
+var raid_nodes: Array = []
+var raid_done := false
+var raid_tick := 0.0
 var tidecoil: Node3D
 var dungeon: Node3D
 var in_cave := false
@@ -1859,6 +1863,7 @@ func _process(delta: float) -> void:
 	if player.in_boat:
 		player.visual.visible = cam_rig.zoom <= 0.2
 	if state == "play":
+		_update_raid(delta)
 		_update_respawns(delta)
 		_update_visited(delta)
 	var fade_at: Vector3 = player.global_position
@@ -2209,7 +2214,68 @@ func on_chest_opened(c: Node) -> void:
 	save_game()
 
 
+func _update_raid(delta: float) -> void:
+	raid_tick -= delta
+	if raid_tick > 0.0:
+		return
+	raid_tick = 0.5
+	if raid_done or pearls < 2 or boss_defeated:
+		return
+	var d := Vector2(player.global_position.x, player.global_position.z).length()
+	if raid_state == "":
+		if d < 22.0 and not player.in_boat and player.global_position.y < 10.0 and not in_cave:
+			_start_raid()
+		return
+	raid_nodes = raid_nodes.filter(func(n): return is_instance_valid(n) and not n.dead)
+	if raid_nodes.is_empty():
+		_end_raid()
+
+
+func _start_raid() -> void:
+	raid_state = "on"
+	raid_nodes.clear()
+	play_sfx("boom")
+	shake_camera(0.5)
+	hud.flash(Color(1.0, 0.5, 0.3, 0.4), 0.6)
+	for k in 2:
+		var a := PI * k + 0.4
+		var p := Vector3(cos(a) * 9.0, 3.0, sin(a) * 9.0)
+		var pr := PirateScript.new()
+		pr.main = self
+		pr.home = Vector3.ZERO
+		pr.home_radius = 13.0
+		pr.position = p
+		add_child(pr)
+		raid_nodes.append(pr)
+	for k in 3:
+		var a := TAU * k / 3.0 + 1.4
+		var g := spawn_enemy(Vector3(cos(a) * 7.0, 3.0, sin(a) * 7.0), Vector3.ZERO, 13.0, Color(0.3, 0.32, 0.45), 1.2)
+		raid_nodes.append(g)
+	open_dialog("Captain Brine", ["Sailor! Thank the winds you're back! Raiders! Redsail pirates, and gloops black as storm clouds!",
+		"They must have heard about the pearls. Drive them off Home Isle!"])
+
+
+func _end_raid() -> void:
+	raid_state = ""
+	raid_done = true
+	glass += 100
+	play_sfx("pearl")
+	save_game()
+	open_dialog("Captain Brine", ["You sent them packing! Home Isle owes you one.",
+		"Those storm gloops worry me, though. The Squall King must be stirring. Find the last Wind Pearl, quickly!",
+		"Here, take this for your trouble. (+100 sea glass)"])
+
+
+func raid_hud_text() -> String:
+	if raid_state == "on":
+		return "Drive the raiders off Home Isle!  (%d left)" % raid_nodes.size()
+	return ""
+
+
 func _talk_captain() -> void:
+	if raid_state == "on":
+		open_dialog("Captain Brine", ["Don't mind me, I'm hiding behind this barrel! Get those raiders!"])
+		return
 	if pearls >= 1 and not has_conch:
 		has_conch = true
 		play_sfx("pearl")
@@ -2635,6 +2701,8 @@ func objective_text() -> String:
 		return race
 	if gallery and gallery.state != "":
 		return gallery.hud_text()
+	if raid_state == "on":
+		return raid_hud_text()
 	if boss_defeated:
 		return "The Gale Isles are at peace. Explore freely!"
 	if pearls >= PEARLS_TOTAL:
@@ -2828,7 +2896,7 @@ func save_game() -> void:
 		"shop_hearts": shop_hearts, "bottles": bottles, "bottle_reward": bottle_reward, "letters_known": letters_known,
 		"salvaged": salvaged, "playtime": playtime, "credits_shown": credits_shown,
 		"race_best": race_best, "race_won": race_won,
-		"fish_log": fish_log, "fish_reward": fish_reward, "has_boomerang": has_boomerang, "phantom_sunk": phantom_sunk, "tide_slain": tide_slain, "vault_open": vault_open, "vault_wall_open": vault_wall_open, "vault_bridge": vault_bridge, "vault_key": vault_key, "vault_door_open": vault_door_open, "vault_cleared": vault_cleared, "big_bag": big_bag, "fort_towers": fort_towers, "fort_freed": fort_freed, "gallery_best": gallery_best, "gallery_won": gallery_won, "has_small_key": has_small_key, "cave_door_open": cave_door_open, "cave_cleared": cave_cleared, "feathers": feathers, "feathers_known": feathers_known, "wren_paid": wren_paid, "has_glider": has_glider, "stacks_broken": stacks_broken, "has_bombs": has_bombs, "bombs": bombs, "rocks_broken": rocks_broken, "arena_won": arena_won, "sky_cleared": sky_cleared, "golden": golden, "has_conch": has_conch, "quill_paid": quill_paid, "visited": visited, "sword_level": sword_level,
+		"fish_log": fish_log, "fish_reward": fish_reward, "has_boomerang": has_boomerang, "phantom_sunk": phantom_sunk, "tide_slain": tide_slain, "vault_open": vault_open, "vault_wall_open": vault_wall_open, "vault_bridge": vault_bridge, "vault_key": vault_key, "vault_door_open": vault_door_open, "vault_cleared": vault_cleared, "big_bag": big_bag, "fort_towers": fort_towers, "fort_freed": fort_freed, "gallery_best": gallery_best, "gallery_won": gallery_won, "raid_done": raid_done, "has_small_key": has_small_key, "cave_door_open": cave_door_open, "cave_cleared": cave_cleared, "feathers": feathers, "feathers_known": feathers_known, "wren_paid": wren_paid, "has_glider": has_glider, "stacks_broken": stacks_broken, "has_bombs": has_bombs, "bombs": bombs, "rocks_broken": rocks_broken, "arena_won": arena_won, "sky_cleared": sky_cleared, "golden": golden, "has_conch": has_conch, "quill_paid": quill_paid, "visited": visited, "sword_level": sword_level,
 		"boss_defeated": boss_defeated, "settings": settings,
 	}
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
@@ -2871,6 +2939,7 @@ func _load_game() -> void:
 	fort_freed = bool(data.get("fort_freed", false))
 	gallery_best = int(data.get("gallery_best", 0))
 	gallery_won = bool(data.get("gallery_won", false))
+	raid_done = bool(data.get("raid_done", false))
 	has_small_key = bool(data.get("has_small_key", false))
 	cave_door_open = bool(data.get("cave_door_open", false))
 	cave_cleared = bool(data.get("cave_cleared", false))

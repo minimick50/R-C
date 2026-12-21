@@ -40,6 +40,10 @@ var ironbound := false
 var jib := false
 var pump := false
 var jib_node: Node3D
+var deckhand: Node3D
+var deckhand_arm: Node3D
+var deckhand_work := 0.0
+var deckhand_t := 0.0
 var bilge: MeshInstance3D
 
 const MAX_HOLES := 6
@@ -441,6 +445,13 @@ func _physics_process(delta: float) -> void:
 	if bailing and occupied:
 		water = maxf(water - 0.045 * delta, 0.0)
 	visual.position.y = -water * 0.5
+	if deckhand:
+		deckhand_t += delta
+		deckhand_work = move_toward(deckhand_work, 0.0, delta)
+		var busy := deckhand_work > 0.0
+		deckhand.position.y = DECK_Y + (absf(sin(deckhand_t * 9.0)) * 0.06 if busy else sin(deckhand_t * 1.6) * 0.015)
+		deckhand.rotation.x = 0.45 if busy else 0.0
+		deckhand_arm.rotation.x = (-1.6 + sin(deckhand_t * 14.0) * 0.9) if busy else -0.2
 	bilge.visible = water > 0.3
 	bilge.position.y = DECK_Y - 0.2 + (water - 0.3) * 0.5
 	if anchored:
@@ -610,6 +621,44 @@ func set_jib(on: bool) -> void:
 	stay.look_at_from_position(stay.position, fore, Vector3.RIGHT)
 	stay.rotate_object_local(Vector3.RIGHT, PI * 0.5)
 	Toon.add(jib_node, Toon.cyl(0.05, 0.06, 1.0, 6), Color(0.3, 0.22, 0.14), Vector3(0, DECK_Y + 0.7, -3.1), Vector3(-75, 0, 0), Vector3.ONE, false)
+
+
+func set_deckhand(on: bool) -> void:
+	if deckhand:
+		deckhand.queue_free()
+		deckhand = null
+	if not on:
+		return
+	var coat := Color(0.62, 0.32, 0.18)
+	var skin := Color(0.78, 0.56, 0.4)
+	deckhand = Node3D.new()
+	deckhand.position = Vector3(-0.62, DECK_Y, -1.2)
+	deckhand.rotation.y = deg_to_rad(-70)
+	visual.add_child(deckhand)
+	var body := Node3D.new()
+	deckhand.add_child(body)
+	body.scale = Vector3.ONE * 0.75
+	for side in [-1, 1]:
+		Toon.add(body, Toon.box(Vector3(0.22, 0.5, 0.26)), Color(0.22, 0.2, 0.26), Vector3(0.15 * side, 0.25, 0))
+	Toon.add(body, Toon.cyl(0.34, 0.4, 0.75, 12), coat, Vector3(0, 0.85, 0))
+	Toon.add(body, Toon.box(Vector3(0.72, 0.08, 0.5)), Color(0.3, 0.2, 0.12), Vector3(0, 0.62, 0), Vector3.ZERO, Vector3.ONE, false)
+	Toon.add(body, Toon.capsule(0.1, 0.5), coat, Vector3(0.42, 0.95, 0), Vector3(0, 0, 14))
+	deckhand_arm = Node3D.new()
+	deckhand_arm.position = Vector3(-0.4, 1.15, 0)
+	body.add_child(deckhand_arm)
+	Toon.add(deckhand_arm, Toon.capsule(0.1, 0.5), coat, Vector3(0, -0.22, 0))
+	Toon.add(deckhand_arm, Toon.cyl(0.03, 0.03, 0.4, 5), Color(0.4, 0.28, 0.16), Vector3(0, -0.5, -0.12), Vector3(90, 0, 0), Vector3.ONE, false)
+	Toon.add(deckhand_arm, Toon.box(Vector3(0.1, 0.1, 0.2)), Color(0.35, 0.36, 0.4), Vector3(0, -0.5, -0.32), Vector3.ZERO, Vector3.ONE, false)
+	var head := Node3D.new()
+	head.position = Vector3(0, 1.5, 0)
+	body.add_child(head)
+	Toon.add(head, Toon.sphere(0.3, 14, 8), skin)
+	Toon.add(head, Toon.sphere(0.31, 14, 8), Color(0.75, 0.15, 0.15), Vector3(0, 0.08, 0.02), Vector3.ZERO, Vector3(1.0, 0.75, 1.0))
+	Toon.add(head, Toon.box(Vector3(0.08, 0.2, 0.06)), Color(0.75, 0.15, 0.15), Vector3(0.1, 0.0, 0.3), Vector3(20, 0, 0), Vector3.ONE, false)
+	Toon.add(head, Toon.sphere(0.2, 10, 6), Color(0.45, 0.3, 0.2), Vector3(0, -0.18, -0.14), Vector3.ZERO, Vector3(1.1, 0.8, 0.7))
+	Toon.add(head, Toon.sphere(0.07, 8, 4), skin.darkened(0.1), Vector3(0, 0.0, -0.3), Vector3.ZERO, Vector3.ONE, false)
+	for side in [-1, 1]:
+		Toon.add(head, Toon.sphere(0.04, 6, 3), Color(0.08, 0.06, 0.1), Vector3(0.11 * side, 0.06, -0.26), Vector3.ZERO, Vector3.ONE, false)
 
 
 func set_sail(cloth: Color, stripe: Color) -> void:

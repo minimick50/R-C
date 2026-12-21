@@ -270,6 +270,10 @@ var ironbound := false
 var has_jib := false
 var has_pump := false
 var deep_hold := false
+var has_deckhand := false
+const DECKHAND_PATCH := 6.0
+const DECKHAND_PRICE := 175
+var deckhand_timer := 0.0
 var bail_hint := false
 const PLANK_CAP := 15
 var patch_timer := -1.0
@@ -430,6 +434,7 @@ func _ready() -> void:
 	player.set_blade(sword_level)
 	boat.speed_mult = 1.35 if swift_sail else 1.0
 	boat.set_jib(has_jib)
+	boat.set_deckhand(has_deckhand)
 	apply_sail()
 	apply_hat()
 	player.show_gun(weapons.current)
@@ -1384,8 +1389,32 @@ func _update_hull(delta: float) -> void:
 			if not boat.holes.is_empty() and not bail_hint:
 				bail_hint = true
 				hud.show_message("No planks left! You bail with a bucket, but it won't keep up for long.\nPell, Tamsin and sunken sloops have planks.", 3.5)
+	if has_deckhand:
+		_update_deckhand(delta)
 	if boat.water >= 1.0:
 		_founder()
+
+
+func _update_deckhand(delta: float) -> void:
+	if boat.holes.is_empty():
+		deckhand_timer = 0.0
+		return
+	if patch_timer >= 0.0:
+		return
+	if planks <= 0:
+		boat.bailing = true
+		boat.deckhand_work = 0.2
+		return
+	deckhand_timer += delta
+	boat.deckhand_work = 0.2
+	if int(deckhand_timer * 3.0) != int((deckhand_timer - delta) * 3.0):
+		play_sfx("clang")
+	if deckhand_timer >= DECKHAND_PATCH:
+		deckhand_timer = 0.0
+		boat.patch_hole()
+		planks -= 1
+		spawn_burst(boat.global_position + Vector3.UP * 1.2, Color(0.7, 0.55, 0.35), 12, 0.1)
+		hud.show_message("Ollie nails a plank over a hole. (%d planks left)" % planks, 1.8)
 
 
 func _founder() -> void:
@@ -3598,6 +3627,9 @@ func _talk_tamsin() -> void:
 	if not deep_hold:
 		options.append("Deep Hold  (150 doubloons): cargo pays more, no drag")
 		actions.append("hold")
+	if not has_deckhand:
+		options.append("Hire Ollie as deckhand  (%d doubloons): patches holes for you" % DECKHAND_PRICE)
+		actions.append("crew")
 	options.append("Just looking")
 	actions.append("")
 	open_dialog("Tamsin the Shipwright", ["Every hull leaks eventually. Mine just leak slower. What'll it be?"], options, func(i: int):
@@ -3610,6 +3642,11 @@ func _talk_tamsin() -> void:
 			_buy(45, func():
 				fire_shot = mini(fire_shot + 5, AMMO_CAP)
 				hud.show_message("Fire shot: %d. In the boat, press B to load it.\nIt sets ships burning." % fire_shot, 3.5), "Tamsin the Shipwright")
+		elif act == "crew":
+			_buy(DECKHAND_PRICE, func():
+				has_deckhand = true
+				boat.set_deckhand(true)
+				hud.show_message("OLLIE joins your crew!\nWhen you're holed he nails planks over the holes himself,\nand bails when the planks run out.", 5.0), "Tamsin the Shipwright")
 		elif act == "jib":
 			_buy(120, func():
 				has_jib = true
@@ -3993,8 +4030,8 @@ func captain_tips() -> Array:
 		tips.append("Pell sells chain shot for your cannon: it shreds a ship's sails so it can't run or dodge. Press B in the boat to switch shot. Tamsin at Wreckers' Reach makes fire shot too.")
 	if planks < 3:
 		tips.append("Keep planks aboard! A hit holes your hull and water pours in. Hold H in the boat to nail a plank over each hole before you founder.")
-	if reach_cleared and not (ironbound and has_jib and has_pump and deep_hold):
-		tips.append("Tamsin at Wreckers' Reach builds boat upgrades: an Ironbound Hull, a Jib Sail for sharper turns, a Bilge Pump and a Deep Hold for cargo runs.")
+	if reach_cleared and not (ironbound and has_jib and has_pump and deep_hold and has_deckhand):
+		tips.append("Tamsin at Wreckers' Reach builds boat upgrades: an Ironbound Hull, a Jib Sail for sharper turns, a Bilge Pump and a Deep Hold for cargo runs. She can also send her deckhand Ollie to crew for you.")
 	tips.append("Sail with the wind on your beam, side-on, for top speed. Straight into the wind you'll barely move: zig-zag instead.")
 	tips.append("Whirlpools drag boats in. Get full sail up with the wind on your beam and you'll break free.")
 	if not phantom_sunk:
@@ -4616,7 +4653,7 @@ func save_game() -> void:
 		"shop_hearts": shop_hearts, "bottles": bottles, "bottle_reward": bottle_reward, "letters_known": letters_known,
 		"salvaged": salvaged, "playtime": playtime, "credits_shown": credits_shown,
 		"race_best": race_best, "race_won": race_won,
-		"fish_log": fish_log, "fish_reward": fish_reward, "has_boomerang": has_boomerang, "has_grapple": has_grapple, "phantom_sunk": phantom_sunk, "tide_slain": tide_slain, "vault_open": vault_open, "vault_wall_open": vault_wall_open, "vault_bridge": vault_bridge, "vault_key": vault_key, "vault_door_open": vault_door_open, "vault_cleared": vault_cleared, "hold_key": hold_key, "hold_door_open": hold_door_open, "hold_cleared": hold_cleared, "sloops_sunk": sloops_sunk, "bounty_claimed": bounty_claimed, "merchant_rescues": merchant_rescues, "flagship_beaten": flagship_beaten, "ember_solved": ember_solved, "reach_cleared": reach_cleared, "voyages_done": voyages_done, "wanted_done": wanted_done, "wanted_active": wanted_active, "cargo_rolls": cargo_rolls, "cargo_job": cargo.job if cargo else {}, "brambles_burnt": brambles_burnt, "hats_owned": hats_owned, "guns": weapons.owned, "gun_upgrades": weapons.upgraded, "gun": weapons.current, "tonics": tonics, "planks": planks, "chain_shot": chain_shot, "fire_shot": fire_shot, "ironbound": ironbound, "has_jib": has_jib, "has_pump": has_pump, "deep_hold": deep_hold, "hat": hat, "moon_charm": moon_charm, "treasure_chart": treasure_chart, "nyx_heart": nyx_heart, "big_bag": big_bag, "fort_towers": fort_towers, "fort_freed": fort_freed, "gallery_best": gallery_best, "gallery_won": gallery_won, "raid_done": raid_done, "sail_dyes": sail_dyes, "sail_dye": sail_dye, "has_small_key": has_small_key, "cave_door_open": cave_door_open, "cave_cleared": cave_cleared, "feathers": feathers, "feathers_known": feathers_known, "wren_paid": wren_paid, "has_glider": has_glider, "stacks_broken": stacks_broken, "has_bombs": has_bombs, "bombs": bombs, "rocks_broken": rocks_broken, "arena_won": arena_won, "sky_cleared": sky_cleared, "golden": golden, "has_conch": has_conch, "quill_paid": quill_paid, "visited": visited, "sword_level": sword_level,
+		"fish_log": fish_log, "fish_reward": fish_reward, "has_boomerang": has_boomerang, "has_grapple": has_grapple, "phantom_sunk": phantom_sunk, "tide_slain": tide_slain, "vault_open": vault_open, "vault_wall_open": vault_wall_open, "vault_bridge": vault_bridge, "vault_key": vault_key, "vault_door_open": vault_door_open, "vault_cleared": vault_cleared, "hold_key": hold_key, "hold_door_open": hold_door_open, "hold_cleared": hold_cleared, "sloops_sunk": sloops_sunk, "bounty_claimed": bounty_claimed, "merchant_rescues": merchant_rescues, "flagship_beaten": flagship_beaten, "ember_solved": ember_solved, "reach_cleared": reach_cleared, "voyages_done": voyages_done, "wanted_done": wanted_done, "wanted_active": wanted_active, "cargo_rolls": cargo_rolls, "cargo_job": cargo.job if cargo else {}, "brambles_burnt": brambles_burnt, "hats_owned": hats_owned, "guns": weapons.owned, "gun_upgrades": weapons.upgraded, "gun": weapons.current, "tonics": tonics, "planks": planks, "chain_shot": chain_shot, "fire_shot": fire_shot, "ironbound": ironbound, "has_jib": has_jib, "has_pump": has_pump, "deep_hold": deep_hold, "has_deckhand": has_deckhand, "hat": hat, "moon_charm": moon_charm, "treasure_chart": treasure_chart, "nyx_heart": nyx_heart, "big_bag": big_bag, "fort_towers": fort_towers, "fort_freed": fort_freed, "gallery_best": gallery_best, "gallery_won": gallery_won, "raid_done": raid_done, "sail_dyes": sail_dyes, "sail_dye": sail_dye, "has_small_key": has_small_key, "cave_door_open": cave_door_open, "cave_cleared": cave_cleared, "feathers": feathers, "feathers_known": feathers_known, "wren_paid": wren_paid, "has_glider": has_glider, "stacks_broken": stacks_broken, "has_bombs": has_bombs, "bombs": bombs, "rocks_broken": rocks_broken, "arena_won": arena_won, "sky_cleared": sky_cleared, "golden": golden, "has_conch": has_conch, "quill_paid": quill_paid, "visited": visited, "sword_level": sword_level,
 		"boss_defeated": boss_defeated, "settings": settings,
 	}
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
@@ -4685,6 +4722,7 @@ func _load_game() -> void:
 	has_jib = bool(data.get("has_jib", false))
 	has_pump = bool(data.get("has_pump", false))
 	deep_hold = bool(data.get("deep_hold", false))
+	has_deckhand = bool(data.get("has_deckhand", false))
 	if boat:
 		boat.ironbound = ironbound
 		boat.pump = has_pump

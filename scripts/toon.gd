@@ -36,6 +36,14 @@ static func add(parent: Node, m: Mesh, color: Color, pos := Vector3.ZERO, rot :=
 	mi.position = pos
 	mi.rotation_degrees = rot
 	mi.scale = scl
+	# Small details stop drawing far away; big shapes stay visible across the sea.
+	var extent := m.get_aabb().size.length() * maxf(absf(scl.x), maxf(absf(scl.y), absf(scl.z)))
+	mi.visibility_range_end = clampf(extent * 70.0, 110.0, 650.0)
+	mi.visibility_range_end_margin = 8.0
+	mi.set_meta("vr", mi.visibility_range_end)
+	mi.add_to_group("vr")
+	if extent < 0.7:
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	parent.add_child(mi)
 	return mi
 

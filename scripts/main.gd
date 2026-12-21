@@ -39,6 +39,7 @@ const DungeonScript = preload("res://scripts/dungeon.gd")
 const WhirlpoolScript = preload("res://scripts/whirlpool.gd")
 const DolphinsScript = preload("res://scripts/dolphins.gd")
 const WhaleScript = preload("res://scripts/whale.gd")
+const WaterspoutScript = preload("res://scripts/waterspout.gd")
 const SeaStackScript = preload("res://scripts/seastack.gd")
 const BombScript = preload("res://scripts/bomb.gd")
 const CrackRockScript = preload("res://scripts/crackrock.gd")
@@ -188,6 +189,9 @@ var rain_fx: CPUParticles3D
 var rainbow: MeshInstance3D
 var rainbow_mat: ShaderMaterial
 var rainbow_time := 0.0
+var spout: Node3D
+var spout_timer := 8.0
+var vr_zoomed := false
 var sea_ambience: AudioStreamPlayer
 const BOTTLES_TOTAL := 5
 var swift_sail := false
@@ -429,6 +433,7 @@ func _build_environment() -> void:
 	sun.light_energy = 0.78
 	sun.shadow_enabled = true
 	sun.directional_shadow_max_distance = 70.0
+	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
 	add_child(sun)
 	_build_stars()
 
@@ -1216,6 +1221,11 @@ func _update_weather(delta: float) -> void:
 			if state == "play":
 				hud.show_message("Rain is coming...", 2.0)
 	rain = move_toward(rain, rain_target, delta * 0.12)
+	if rain > 0.7 and state == "play" and player.in_boat and not is_instance_valid(spout):
+		spout_timer -= delta
+		if spout_timer <= 0.0:
+			spout_timer = rng.randf_range(25.0, 45.0)
+			_spawn_waterspout()
 	rain_fx.emitting = rain > 0.35 and not in_cave
 	wind_fx.visible = not in_cave
 	rain_fx.global_position = cam_rig.global_position + Vector3.UP * 14.0 + Vector3(cam_rig.global_transform.basis.z.x, 0, cam_rig.global_transform.basis.z.z) * -8.0
@@ -1225,6 +1235,35 @@ func _update_weather(delta: float) -> void:
 	var rb := clampf(rainbow_time / 6.0, 0.0, 1.0) * clampf((40.0 - rainbow_time) / 6.0, 0.0, 1.0)
 	rainbow.visible = rb > 0.0
 	rainbow_mat.set_shader_parameter("strength", rb)
+
+
+func _spawn_waterspout() -> void:
+	var fwd: Vector3 = boat.forward()
+	for i in 8:
+		var dir := fwd.rotated(Vector3.UP, rng.randf_range(-1.2, 1.2))
+		var p: Vector3 = boat.global_position + dir * rng.randf_range(40.0, 55.0)
+		var ok := true
+		for isl in islands:
+			var d: Vector3 = p - isl.pos
+			d.y = 0.0
+			if d.length() < isl.r + 18.0:
+				ok = false
+				break
+		if not ok:
+			continue
+		spout = WaterspoutScript.new()
+		spout.main = self
+		spout.position = Vector3(p.x, 0, p.z)
+		add_child(spout)
+		hud.show_message("A waterspout! Steer clear, or burst it with your cannon!", 3.0)
+		return
+
+
+func on_waterspout_burst(pos: Vector3) -> void:
+	play_sfx("chime")
+	for i in 5:
+		spawn_pickup("glass", 5, pos + Vector3(randf_range(-4, 4), 0.5, randf_range(-4, 4)), false, true)
+	hud.show_message("The waterspout bursts! Sea glass rains down.", 2.5)
 
 
 func _build_wind_fx() -> void:
@@ -1873,6 +1912,11 @@ func _process(delta: float) -> void:
 		and player.health > 0 and Input.is_action_pressed("spyglass")
 	if player.in_boat:
 		player.visual.visible = cam_rig.zoom <= 0.2
+	if (cam_rig.zoom > 0.3) != vr_zoomed:
+		vr_zoomed = cam_rig.zoom > 0.3
+		var k := 4.0 if vr_zoomed else 1.0
+		for n in get_tree().get_nodes_in_group("vr"):
+			n.visibility_range_end = n.get_meta("vr") * k
 	if state == "play":
 		_update_raid(delta)
 		_update_respawns(delta)

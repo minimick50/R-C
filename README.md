@@ -55,6 +55,7 @@ Download the zip for your system from a build, unzip it, and run:
 - Once you have the Feather Cape, ride the great wind on Windspire Islet (far south-west) up to the Sky Temple. Glide from isle to isle. At the top, the Thunderhawk throws storm feathers: raise your shield or swing your sword to send them back, and block its dive to knock it down.
 - The Adventure Log in the pause menu shows your completion percentage. Reach 100% for a golden sail.
 - Pell also sells sail dyes. Once you own a colour you can switch back to it any time.
+- In heavy rain at sea, waterspouts can form. Steer clear of the pull, or burst one with two cannon shots for a shower of sea glass.
 - Smash barrels, salvage sunken treasure (golden glints on the water) and spend sea glass at
   Pell's shop on Home Isle.
 - The Gale Boomerang waits on Gull Rock, far to the south-west. It stuns foes, grabs sea glass

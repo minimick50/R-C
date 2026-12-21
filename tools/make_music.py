@@ -152,6 +152,33 @@ def boss_theme():
     return render(ev, len(bars) * 8 * e8)
 
 
+def cave_theme():
+    e8 = 0.32
+    prog = [("Am", 45, (57, 60, 64)), ("F", 41, (57, 60, 65)), ("Dm", 38, (57, 62, 65)), ("E", 40, (56, 59, 64)),
+            ("Am", 45, (57, 60, 64)), ("C", 36, (55, 60, 64)), ("Dm", 38, (57, 62, 65)), ("E", 40, (56, 59, 64))]
+    melody = [[(76, 3), (74, 1), (72, 4)], [(-1, 2), (72, 1), (74, 1), (76, 4)], [(77, 3), (76, 1), (74, 4)], [(71, 6), (-1, 2)],
+              [(76, 3), (79, 1), (81, 4)], [(79, 2), (76, 2), (72, 4)], [(74, 3), (72, 1), (71, 2), (69, 2)], [(68, 6), (-1, 2)]]
+    ev = []
+    for b, (name, root, chord) in enumerate(prog):
+        t0 = b * 8 * e8
+        ev.append((t0, "bass", mtof(root - 12), 7 * e8, 0.35))
+        for m in chord:
+            ev.append((t0, "pad", mtof(m - 12), 8 * e8, 0.09))
+        arp = [chord[0], chord[1], chord[2], chord[1] + 12, chord[2], chord[1], chord[0] + 12, chord[1]]
+        for k, m in enumerate(arp):
+            ev.append((t0 + k * e8, "pluck", mtof(m), e8 * 0.9, 0.12))
+        pos = 0
+        for m, ln in melody[b]:
+            if m > 0:
+                ev.append((t0 + pos * e8, "flute", mtof(m), ln * e8 * 0.9, 0.2))
+                # Soft echo, like a voice in a cave.
+                ev.append((t0 + pos * e8 + 3 * e8, "flute", mtof(m), ln * e8 * 0.6, 0.07))
+            pos += ln
+        ev.append((t0, "kick", 0, 0.2, 0.12))
+    return render(ev, len(prog) * 8 * e8)
+
+
 np.random.seed(7)
 write("sea_theme.wav", sea_theme())
 write("boss_theme.wav", boss_theme())
+write("cave_theme.wav", cave_theme())

@@ -143,6 +143,7 @@ var cannon_cooldown := 0.0
 var islands: Array = []
 var music_sea: AudioStreamPlayer
 var music_boss: AudioStreamPlayer
+var music_cave: AudioStreamPlayer
 const PALETTES := {
 	"day": {"top": Color(0.16, 0.45, 0.92), "hor": Color(0.7, 0.87, 1.0), "light": Color(1.0, 0.97, 0.9), "energy": 0.78,
 		"amb": Color(0.62, 0.7, 0.88), "amb_e": 0.3, "deep": Color(0.04, 0.3, 0.7), "crest": Color(0.14, 0.5, 0.88), "foam": Color(0.94, 0.98, 1.0)},
@@ -2179,6 +2180,11 @@ func _build_audio() -> void:
 	music_boss.volume_db = -80.0
 	music_boss.bus = "Music"
 	add_child(music_boss)
+	music_cave = AudioStreamPlayer.new()
+	music_cave.stream = load("res://audio/cave_theme.wav")
+	music_cave.volume_db = -80.0
+	music_cave.bus = "Music"
+	add_child(music_cave)
 
 
 func _update_music(delta: float) -> void:
@@ -2186,8 +2192,14 @@ func _update_music(delta: float) -> void:
 	if boss_on and not music_boss.playing:
 		music_boss.play()
 	var k := clampf(delta * 1.5, 0.0, 1.0)
+	var cave_on := in_cave and not boss_on
+	if cave_on and not music_cave.playing:
+		music_cave.play()
 	music_boss.volume_db = lerpf(music_boss.volume_db, -10.0 if boss_on else -80.0, k)
-	music_sea.volume_db = lerpf(music_sea.volume_db, -80.0 if boss_on else -12.0, k)
+	music_cave.volume_db = lerpf(music_cave.volume_db, -11.0 if cave_on else -80.0, k)
+	music_sea.volume_db = lerpf(music_sea.volume_db, -80.0 if boss_on or in_cave else -12.0, k)
+	if not cave_on and music_cave.playing and music_cave.volume_db < -60.0:
+		music_cave.stop()
 	if not boss_on and music_boss.playing and music_boss.volume_db < -60.0:
 		music_boss.stop()
 

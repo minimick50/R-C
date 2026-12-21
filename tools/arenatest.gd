@@ -55,7 +55,7 @@ func _process(d):
 					if f.has_method("_stun") and f.mode != "stunned": f._stun(2.0)
 					if "hurt_timer" in f: f.hurt_timer = 0.0
 					if "hurt" in f: f.hurt = 0.0
-					f.hit(Vector3.FORWARD, 2)
+					f.hit(f.face if f.get_script() == main.MossguardScript else Vector3.FORWARD, 2)
 			if not main.arena.active:
 				print("arena over at t=%.1f: won=%s sword=%d blade_level=%d" % [t, main.arena_won, main.sword_level, p.sword_level])
 				for i in 4: main.hud.dialog_input(true, 0)

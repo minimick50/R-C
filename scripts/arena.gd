@@ -9,9 +9,9 @@ const R := 10.5
 const WAVES := [
 	[["gloop", 3]],
 	[["crab", 2], ["gloop", 2]],
-	[["shell", 2]],
+	[["shell", 1], ["moss", 1]],
 	[["bird", 2], ["biggloop", 1]],
-	[["shell", 1], ["crab", 2], ["huge", 1]],
+	[["shell", 1], ["moss", 1], ["crab", 1], ["huge", 1]],
 ]
 
 var main: Node
@@ -93,6 +93,8 @@ func _spawn_wave() -> void:
 					foe = main.spawn_shellback(pos, CENTER, R)
 				"bird":
 					foe = main.spawn_divebird(CENTER, R * 0.6)
+				"moss":
+					foe = main.spawn_mossguard(pos, CENTER, R)
 			foes.append(foe)
 			main.spawn_burst(pos, Color(1.0, 0.9, 0.6), 14, 0.18)
 			n += 1

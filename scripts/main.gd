@@ -17,6 +17,7 @@ const SnapfinScript = preload("res://scripts/snapfin.gd")
 const CrabScript = preload("res://scripts/crab.gd")
 const UpdraftScript = preload("res://scripts/updraft.gd")
 const PuzzleScript = preload("res://scripts/crystal_puzzle.gd")
+const SalvageScript = preload("res://scripts/salvage.gd")
 const SAVE_PATH := "user://gale_isles_save.json"
 const STORM_CENTER := Vector3(0, 0, -215)
 const OCEAN_SHADER = preload("res://shaders/ocean.gdshader")
@@ -69,6 +70,9 @@ var shop_hearts := 0
 var bottles: Array = []
 var bottle_reward := false
 var letters_known := false
+var salvaged: Array = []
+var playtime := 0.0
+var credits_shown := false
 const BOTTLES_TOTAL := 5
 var swift_sail := false
 var boss_defeated := false
@@ -662,6 +666,18 @@ func _build_sea() -> void:
 			continue
 		var b := spawn_pickup("bottle", 1, bottle_spots[i], false, true)
 		b.pearl_id = id
+	# Sunken treasure: look for golden glints on the water.
+	var spots := [Vector3(-75, 0, 25), Vector3(35, 0, -75), Vector3(120, 0, 15), Vector3(-25, 0, -170), Vector3(75, 0, 130), Vector3(-160, 0, -80)]
+	for i in spots.size():
+		var id := "salvage_%d" % i
+		if salvaged.has(id):
+			continue
+		var sv := SalvageScript.new()
+		sv.main = self
+		sv.salvage_id = id
+		sv.amount = [40, 50, 60, 80, 50, 100][i]
+		sv.position = spots[i]
+		add_child(sv)
 	# Floating barrels full of sea glass. Shoot them with the cannon.
 	for i in 14:
 		var a := rng.randf() * TAU
@@ -1028,6 +1044,7 @@ func _process(delta: float) -> void:
 				hud.flash(Color(0.85, 0.9, 1.0, 0.45), 0.25)
 				play_sfx("thunder")
 	if state == "play":
+		playtime += delta
 		autosave_timer -= delta
 		if autosave_timer <= 0.0:
 			autosave_timer = 30.0
@@ -1049,7 +1066,17 @@ func _update_interaction() -> void:
 	var prompt := ""
 	if player.in_boat:
 		prompt = "E  Leave boat      R  Call the wind      Click  Fire cannon"
-		if Input.is_action_just_pressed("interact"):
+		var spot = null
+		for sv in get_tree().get_nodes_in_group("salvage"):
+			var dd: Vector3 = sv.global_position - boat.global_position
+			if Vector2(dd.x, dd.z).length() < 5.5:
+				spot = sv
+		if spot != null:
+			prompt = "E  Haul up sunken treasure!"
+		if Input.is_action_just_pressed("interact") and spot != null:
+			boat.speed = 0.0
+			spot.haul()
+		elif Input.is_action_just_pressed("interact"):
 			_leave_boat()
 		elif Input.is_action_just_pressed("attack") and cannon_cooldown <= 0.0:
 			_fire_cannon()
@@ -1124,6 +1151,14 @@ func _chest(pos: Vector3, id: String, contents: String, amount: int) -> void:
 	c.rotation.y = rng.randf() * TAU
 	add_child(c)
 	add_interactable(pos, 2.4, "E  Open chest", c.open, func(): return not c.opened)
+
+
+func on_salvaged(sv: Node) -> void:
+	salvaged.append(sv.salvage_id)
+	glass += sv.amount
+	play_sfx("pearl")
+	hud.show_message("Sunken treasure! +%d sea glass" % sv.amount, 3.0)
+	save_game()
 
 
 func on_chest_opened(c: Node) -> void:
@@ -1241,7 +1276,7 @@ func _spawn_storm_isle() -> void:
 		b.home_radius = 17.0 * 0.68
 		b.size = 3.2
 		b.color = Color(0.3, 0.3, 0.5)
-		b.health = 30
+		b.health = 40
 		b.damage = 2
 		b.position = STORM_CENTER + Vector3(0, 4, 0)
 		add_child.call_deferred(b)
@@ -1283,6 +1318,18 @@ func on_boss_defeated() -> void:
 			play_sfx("pop"))
 	_chest(STORM_CENTER + Vector3(0, 1.85, 0), "storm", "glass", 200)
 	save_game()
+	if not credits_shown:
+		credits_shown = true
+		get_tree().create_timer(9.0).timeout.connect(_show_credits)
+
+
+func _show_credits() -> void:
+	var mins := int(playtime / 60.0)
+	open_dialog("~ Gale Isles ~", [
+		"The Squall King is defeated, and gentle winds blow across the Gale Isles once more.",
+		"Captain Brine tells the tale of your voyage in every harbour. Pell even names a sail after you.",
+		"Your voyage:\n  Time at sea: %d min\n  Sea glass: %d\n  Bottled letters: %d / %d\n  Sunken treasures: %d / 6\n  Heart containers: %d / 4" % [mins, glass, bottles.size(), BOTTLES_TOTAL, salvaged.size(), heart_upgrades],
+		"Thank you for playing GALE ISLES!\nThe sea is yours. Keep exploring for anything you missed."])
 
 
 func shake_camera(amount: float) -> void:
@@ -1318,6 +1365,7 @@ func save_game() -> void:
 		"glass": glass, "pearls": collected_pearls, "chests": opened_chests,
 		"heart_upgrades": heart_upgrades, "swift_sail": swift_sail,
 		"shop_hearts": shop_hearts, "bottles": bottles, "bottle_reward": bottle_reward, "letters_known": letters_known,
+		"salvaged": salvaged, "playtime": playtime, "credits_shown": credits_shown,
 		"boss_defeated": boss_defeated, "settings": settings,
 	}
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
@@ -1344,6 +1392,9 @@ func _load_game() -> void:
 	bottles = data.get("bottles", [])
 	bottle_reward = bool(data.get("bottle_reward", false))
 	letters_known = bool(data.get("letters_known", false))
+	salvaged = data.get("salvaged", [])
+	playtime = float(data.get("playtime", 0.0))
+	credits_shown = bool(data.get("credits_shown", false))
 	swift_sail = bool(data.get("swift_sail", false))
 	boss_defeated = bool(data.get("boss_defeated", false))
 	won = boss_defeated

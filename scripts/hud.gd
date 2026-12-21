@@ -409,6 +409,9 @@ func _draw_map() -> void:
 		var pulse := 6.0 + sin(Time.get_ticks_msec() * 0.006) * 2.0
 		draw_layer.draw_circle(c, pulse + 2.0, Color(0.2, 0.3, 0.5))
 		draw_layer.draw_circle(c, pulse, Color(0.75, 0.92, 1.0))
+	for sv in get_tree().get_nodes_in_group("salvage"):
+		var c: Vector2 = to_map.call(sv.global_position)
+		draw_layer.draw_string(ThemeDB.fallback_font, c + Vector2(-5, 6), "x", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(0.7, 0.45, 0.1))
 	for bt in (get_tree().get_nodes_in_group("bottles") if main.letters_known else []):
 		var c: Vector2 = to_map.call(bt.global_position)
 		draw_layer.draw_circle(c, 5.0, Color(0.2, 0.45, 0.25))
@@ -428,7 +431,7 @@ func _draw_map() -> void:
 	draw_layer.draw_string_outline(font, origin + Vector2(0, -22), "SEA CHART", HORIZONTAL_ALIGNMENT_CENTER, size, 28, 8, Color(0.08, 0.12, 0.25))
 	draw_layer.draw_string(font, origin + Vector2(0, -22), "SEA CHART", HORIZONTAL_ALIGNMENT_CENTER, size, 28, Color.WHITE)
 	draw_layer.draw_string(font, origin + Vector2(12, 24), "N ^", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(0.6, 0.15, 0.15))
-	draw_layer.draw_string(font, origin + Vector2(0, size - 12), "Blue: Wind Pearls    Green: letters you've heard of    Red: you    (M to close)", HORIZONTAL_ALIGNMENT_CENTER, size, 15, Color(0.3, 0.2, 0.1))
+	draw_layer.draw_string(font, origin + Vector2(0, size - 12), "Blue: Wind Pearls   Green: letters   x: treasure   Red: you   (M closes)", HORIZONTAL_ALIGNMENT_CENTER, size, 15, Color(0.3, 0.2, 0.1))
 
 
 func _draw_hud() -> void:

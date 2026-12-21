@@ -119,6 +119,7 @@ var gallery_best := 0
 var gallery_won := false
 var has_grapple := false
 var grapple: Node3D
+var grapple_spots: Array = []
 var raid_state := ""
 var raid_nodes: Array = []
 var raid_done := false
@@ -843,6 +844,7 @@ func _build_islands() -> void:
 		lighthouse_beam.add_child(bm)
 	Toon.add(home, Toon.cyl(0.0, 1.2, 1.2, 16), Color(0.9, 0.25, 0.22), lh + Vector3(0, 9.4, 0))
 	_collider(home, lh + Vector3(0, 4.5, 0), _cyl_shape(1.55, 9.0))
+	_lighthouse_balcony(home, lh)
 	var hut := Vector3(6, 1.85, -6)
 	Toon.add(home, Toon.box(Vector3(5, 3, 4)), Color(0.98, 0.92, 0.78), hut + Vector3(0, 1.5, 0), Vector3(0, -20, 0))
 	var roof := PrismMesh.new()
@@ -1500,6 +1502,26 @@ func spawn_pirate(pos: Vector3, home_pos: Vector3, home_r: float) -> Node3D:
 	return b
 
 
+func _lighthouse_balcony(home: StaticBody3D, lh: Vector3) -> void:
+	var deck_y := 7.45
+	Toon.add(home, Toon.cyl(2.8, 2.5, 0.25, 20), WOOD, lh + Vector3(0, deck_y, 0))
+	_collider(home, lh + Vector3(0, deck_y, 0), _cyl_shape(2.8, 0.25))
+	for i in 14:
+		var a := i * TAU / 14.0
+		Toon.add(home, Toon.cyl(0.05, 0.05, 0.8, 5), WOOD.darkened(0.2), lh + Vector3(cos(a) * 2.65, deck_y + 0.5, sin(a) * 2.65), Vector3.ZERO, Vector3.ONE, false)
+	var rail := Toon.add(home, Toon.torus(2.6, 2.72, 28, 6), WOOD.darkened(0.2), lh + Vector3(0, deck_y + 0.9, 0), Vector3.ZERO, Vector3.ONE, false)
+	rail.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var face := Vector3(-lh.x, 0, -lh.z + 10.0).normalized()
+	var land: Vector3 = lh + face * 2.15 + Vector3(0, deck_y + 0.4, 0)
+	var arm: Vector3 = lh + face * 2.75 + Vector3(0, deck_y + 2.6, 0)
+	Toon.add(home, Toon.cyl(0.08, 0.08, 1.9, 6), WOOD.darkened(0.2), lh + face * 2.7 + Vector3(0, deck_y + 1.5, 0))
+	var ring := Toon.add(home, Toon.torus(0.34, 0.52), Color(0.95, 0.75, 0.3), arm, Vector3(90, 0, 0))
+	ring.rotation.y = atan2(face.x, face.z)
+	grapple_spots.append([arm, land])
+	var side := face.rotated(Vector3.UP, deg_to_rad(60.0))
+	_chest(lh + side * 2.15 + Vector3(0, deck_y + 0.13, 0), "lighthouse", "glass", 80)
+
+
 func _hook_pirates_left() -> int:
 	var left := 0
 	for e in get_tree().get_nodes_in_group("enemies"):
@@ -1516,6 +1538,8 @@ func _build_hookspire() -> void:
 	grapple = GrappleScript.new()
 	grapple.main = self
 	add_child(grapple)
+	for gs in grapple_spots:
+		grapple.add_point(gs[0], gs[1])
 	var wood := Color(0.5, 0.33, 0.18)
 	var brass := Color(0.95, 0.75, 0.3)
 	# A rigger's camp: tent, crates and a rope rack.
@@ -2615,6 +2639,8 @@ func _captain_tip() -> String:
 		tips.append("Way out east, past Breezy Isle, there's a rigger's camp called Hookspire. Pirates took it over. The rigger's Grapple Hook is still in there somewhere!")
 	elif has_grapple and not opened_chests.has("hook_summit"):
 		tips.append("Those tall sea pillars at Hookspire have brass rings on top. Hook from one to the next and see what's on the tallest!")
+	if has_grapple and not opened_chests.has("lighthouse"):
+		tips.append("See that brass ring up on my lighthouse? The old keeper used to stash his pay on the balcony. Hook on up!")
 	if not tide_slain and pearls >= 1:
 		tips.append("Stay clear of the Coilwater, that ring of black rocks north of Stone Isle. A great sea serpent lives there. Only a cannon can hurt it, and it only shows its head to spit.")
 	if not race_won:
@@ -3001,7 +3027,7 @@ func completion() -> float:
 		if str(id) != "storm":
 			chests += 1
 	var parts := [
-		[pearls, PEARLS_TOTAL], [1 if boss_defeated else 0, 1], [chests, 17],
+		[pearls, PEARLS_TOTAL], [1 if boss_defeated else 0, 1], [chests, 18],
 		[rocks_broken.size(), ROCK_SPOTS.size()], [1 if arena_won else 0, 1], [1 if sky_cleared else 0, 1],
 		[1 if has_boomerang else 0, 1], [1 if phantom_sunk else 0, 1], [1 if cave_cleared else 0, 1],
 		[feathers.size(), FEATHER_SPOTS.size()], [1 if has_glider else 0, 1], [salvaged.size(), 6],
@@ -3039,7 +3065,7 @@ func progress_text() -> String:
 	var lines := [
 		"Completion  %d%%" % int(floor(completion() * 100.0)),
 		"Wind Pearls  %d / %d" % [pearls, PEARLS_TOTAL],
-		"Treasure chests  %d / 17" % chests,
+		"Treasure chests  %d / 18" % chests,
 		"Cracked boulders  %d / %d" % [rocks_broken.size(), ROCK_SPOTS.size()],
 		"Brawler's Ring  %s" % ("champion" if arena_won else "--"),
 		"Sky Temple  %s" % ("cleared" if sky_cleared else "--"),

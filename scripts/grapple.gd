@@ -34,11 +34,15 @@ func _ready() -> void:
 	Toon.add(hook, Toon.box(Vector3(0.5, 0.08, 0.08)), Color(0.75, 0.75, 0.8), Vector3(0, 0, 0.12))
 	hook.visible = false
 	add_child(hook)
+	for hm in hook.get_children():
+		if hm is GeometryInstance3D:
+			hm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	marker = Node3D.new()
 	for i in 4:
 		var m := Toon.add(marker, Toon.box(Vector3(0.12, 0.45, 0.12)), Color(1.0, 0.85, 0.2),
 			Vector3(cos(i * PI / 2.0), sin(i * PI / 2.0), 0) * 0.95, Vector3(0, 0, rad_to_deg(i * PI / 2.0) + 90.0), Vector3.ONE, false)
 		m.material_override = Toon.unshaded(Color(1.0, 0.85, 0.2))
+		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	marker.visible = false
 	add_child(marker)
 

@@ -62,18 +62,18 @@ func _process(d):
 				step = 5; t = 0
 		5:
 			if t > 0.6:
-				var pt = m.grapple.points[ring]
+				var pt = m.grapple.points[ring + m.grapple_spots.size()]
 				aim(pt.pos)
 				step = 6; t = 0
 		6:
 			if t > 0.3:
 				var tg = m.grapple.target
-				print("ring %d target ok=%s" % [ring, tg != null and tg.pos == m.grapple.points[ring].pos])
+				print("ring %d target ok=%s" % [ring, tg != null and tg.pos == m.grapple.points[ring + m.grapple_spots.size()].pos])
 				if ring == 0: shot("hook_aim.png")
 				var ok = m.grapple.fire()
 				print(" fired=", ok)
 				if not ok:
-					m.grapple.target = m.grapple.points[ring]; m.grapple.fire()
+					m.grapple.target = m.grapple.points[ring + m.grapple_spots.size()]; m.grapple.fire()
 				step = 7; t = 0
 		7:
 			if t > 0.15 and ring == 1 and not has_meta("mid"):
@@ -83,10 +83,10 @@ func _process(d):
 			if t > 6: print("TIMEOUT pull"); get_tree().quit()
 		8:
 			if t > 1.0:
-				var land = m.grapple.points[ring].land
+				var land = m.grapple.points[ring + m.grapple_spots.size()].land
 				print(" landed at %s, want %s, dist %.2f, on_floor=%s" % [p.global_position, land, p.global_position.distance_to(land), p.is_on_floor()])
 				ring += 1
-				if ring < m.grapple.points.size():
+				if ring + m.grapple_spots.size() < m.grapple.points.size():
 					step = 5; t = 0
 				else:
 					step = 9; t = 0

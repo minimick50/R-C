@@ -33,6 +33,7 @@ const FortTowerScript = preload("res://scripts/forttower.gd")
 const GalleryScript = preload("res://scripts/gallery.gd")
 const SloopScript = preload("res://scripts/sloop.gd")
 const MossguardScript = preload("res://scripts/mossguard.gd")
+const MerchantShipScript = preload("res://scripts/merchantship.gd")
 const GrappleScript = preload("res://scripts/grapple.gd")
 const HoldScript = preload("res://scripts/hold.gd")
 const HOOK_C := Vector3(225, 0, 45)
@@ -213,6 +214,7 @@ var spout_timer := 8.0
 var sloop_timer := 45.0
 var sloops_sunk := 0
 var bounty_claimed := false
+var merchant_rescues := 0
 const BOUNTY_GOAL := 5
 const CHEST_TOTAL := 23
 # Grapple perches off the old islands: [island centre, outward angle (deg), top height, chest id, contents, amount]
@@ -1311,40 +1313,88 @@ func _update_sloops(delta: float) -> void:
 		return
 	if is_instance_valid(gallery) and gallery.state != "":
 		return
-	if get_tree().get_nodes_in_group("sloops").size() > 0:
+	if get_tree().get_nodes_in_group("sloops").size() > 0 or get_tree().get_nodes_in_group("merchants").size() > 0:
 		return
 	sloop_timer -= delta
 	if sloop_timer > 0.0:
 		return
 	sloop_timer = rng.randf_range(60.0, 100.0)
-	spawn_sloop()
+	if sloops_sunk >= 2 and rng.randf() < 0.4:
+		spawn_merchant_raid()
+	else:
+		spawn_sloop()
 
 
-func spawn_sloop() -> Node3D:
+func _open_sea_spot(min_d: float, max_d: float, spread: float, clearance: float) -> Variant:
 	var fwd: Vector3 = boat.forward()
-	for i in 12:
-		var dir := fwd.rotated(Vector3.UP, rng.randf_range(-1.6, 1.6))
-		var p: Vector3 = boat.global_position + dir * rng.randf_range(60.0, 70.0)
+	for i in 16:
+		var dir := fwd.rotated(Vector3.UP, rng.randf_range(-spread, spread))
+		var p: Vector3 = boat.global_position + dir * rng.randf_range(min_d, max_d)
 		var ok := true
 		for isl in islands:
 			var d: Vector3 = p - isl.pos
 			d.y = 0.0
-			if d.length() < isl.r + 14.0:
+			if d.length() < isl.r + clearance:
 				ok = false
 				break
 		if Vector2(p.x - STORM_CENTER.x, p.z - STORM_CENTER.z).length() < 60.0:
 			ok = false
 		if Vector2(p.x + 150.0, p.z + 165.0).length() < 50.0:
 			ok = false
-		if not ok:
-			continue
+		if ok:
+			return Vector3(p.x, 0, p.z)
+	return null
+
+
+func spawn_merchant_raid() -> Node3D:
+	var p = _open_sea_spot(70.0, 80.0, 0.8, 26.0)
+	if p == null:
+		return null
+	var m := MerchantShipScript.new()
+	m.main = self
+	m.position = p
+	m.heading = rng.randf() * TAU
+	add_child(m)
+	for k in 2:
+		var a := k * PI + rng.randf_range(-0.4, 0.4)
 		var s: Node3D = SloopScript.new()
 		s.main = self
-		s.position = Vector3(p.x, 0, p.z)
-		s.heading = atan2(p.x - boat.global_position.x, p.z - boat.global_position.z)
+		s.guard = m
+		s.position = p + Vector3(cos(a), 0, sin(a)) * 15.0
+		s.heading = a + PI
 		add_child(s)
-		return s
-	return null
+		m.guards.append(s)
+	return m
+
+
+func on_merchant_rescued(ship: Node3D) -> void:
+	merchant_rescues += 1
+	boat.speed = 0.0
+	if merchant_rescues == 1:
+		heart_upgrades += 1
+		player.max_health += 2
+		player.health = player.max_health
+		play_sfx("heart")
+		open_dialog("Trader Juno", ["Thank the winds! Those Redsail brutes nearly had my whole cargo.", "Here, take this. I found it in a sunken chest off the Far Reefs. You've earned it more than I have.", "(You got a Heart Container! Your hearts grow stronger.)"])
+	else:
+		glass += 80
+		bombs = bomb_cap() if has_bombs else bombs
+		play_sfx("pearl")
+		open_dialog("Trader Juno", ["You again! Saved by the same sailor twice. Here's 80 sea glass for your trouble%s." % (", and a crate of bombs" if has_bombs else "")])
+	ship.heading = atan2(ship.global_position.x - boat.global_position.x, ship.global_position.z - boat.global_position.z)
+	save_game()
+
+
+func spawn_sloop() -> Node3D:
+	var p = _open_sea_spot(60.0, 70.0, 1.6, 14.0)
+	if p == null:
+		return null
+	var s: Node3D = SloopScript.new()
+	s.main = self
+	s.position = p
+	s.heading = atan2(p.x - boat.global_position.x, p.z - boat.global_position.z)
+	add_child(s)
+	return s
 
 
 func on_sloop_sunk(pos: Vector3) -> void:
@@ -2429,7 +2479,16 @@ func _update_interaction() -> void:
 				spot = sv
 		if spot != null:
 			prompt = "E  Haul up sunken treasure!"
-		if Input.is_action_just_pressed("interact") and spot != null:
+		var ship = null
+		for ms in get_tree().get_nodes_in_group("merchants"):
+			var md: Vector3 = ms.global_position - boat.global_position
+			if Vector2(md.x, md.z).length() < 11.0 and ms.can_hail():
+				ship = ms
+		if ship != null:
+			prompt = "E  Hail the merchant"
+		if Input.is_action_just_pressed("interact") and ship != null:
+			ship.hail()
+		elif Input.is_action_just_pressed("interact") and spot != null:
 			boat.speed = 0.0
 			spot.haul()
 		elif Input.is_action_just_pressed("interact"):
@@ -3428,6 +3487,7 @@ func progress_text() -> String:
 		"Tidewell Vault  %s" % ("cleared" if vault_cleared else ("open" if vault_open else "--")),
 		"Rigger's Hold  %s" % ("cleared" if hold_cleared else ("open" if has_grapple else "--")),
 		"Pirate sloops sunk  %d%s" % [sloops_sunk, "  (bounty paid)" if bounty_claimed else "  (bounty %d)" % BOUNTY_GOAL],
+		"Merchants rescued  %d" % merchant_rescues,
 		"Gale Cave  %s" % ("cleared" if cave_cleared else "--"),
 		"Moonlit wares  %d / 3" % [(1 if treasure_chart else 0) + (1 if moon_charm else 0) + (1 if nyx_heart else 0)],
 		"Sky Feathers  %d / %d" % [feathers.size(), FEATHER_SPOTS.size()],
@@ -3471,7 +3531,7 @@ func save_game() -> void:
 		"shop_hearts": shop_hearts, "bottles": bottles, "bottle_reward": bottle_reward, "letters_known": letters_known,
 		"salvaged": salvaged, "playtime": playtime, "credits_shown": credits_shown,
 		"race_best": race_best, "race_won": race_won,
-		"fish_log": fish_log, "fish_reward": fish_reward, "has_boomerang": has_boomerang, "has_grapple": has_grapple, "phantom_sunk": phantom_sunk, "tide_slain": tide_slain, "vault_open": vault_open, "vault_wall_open": vault_wall_open, "vault_bridge": vault_bridge, "vault_key": vault_key, "vault_door_open": vault_door_open, "vault_cleared": vault_cleared, "hold_key": hold_key, "hold_door_open": hold_door_open, "hold_cleared": hold_cleared, "sloops_sunk": sloops_sunk, "bounty_claimed": bounty_claimed, "moon_charm": moon_charm, "treasure_chart": treasure_chart, "nyx_heart": nyx_heart, "big_bag": big_bag, "fort_towers": fort_towers, "fort_freed": fort_freed, "gallery_best": gallery_best, "gallery_won": gallery_won, "raid_done": raid_done, "sail_dyes": sail_dyes, "sail_dye": sail_dye, "has_small_key": has_small_key, "cave_door_open": cave_door_open, "cave_cleared": cave_cleared, "feathers": feathers, "feathers_known": feathers_known, "wren_paid": wren_paid, "has_glider": has_glider, "stacks_broken": stacks_broken, "has_bombs": has_bombs, "bombs": bombs, "rocks_broken": rocks_broken, "arena_won": arena_won, "sky_cleared": sky_cleared, "golden": golden, "has_conch": has_conch, "quill_paid": quill_paid, "visited": visited, "sword_level": sword_level,
+		"fish_log": fish_log, "fish_reward": fish_reward, "has_boomerang": has_boomerang, "has_grapple": has_grapple, "phantom_sunk": phantom_sunk, "tide_slain": tide_slain, "vault_open": vault_open, "vault_wall_open": vault_wall_open, "vault_bridge": vault_bridge, "vault_key": vault_key, "vault_door_open": vault_door_open, "vault_cleared": vault_cleared, "hold_key": hold_key, "hold_door_open": hold_door_open, "hold_cleared": hold_cleared, "sloops_sunk": sloops_sunk, "bounty_claimed": bounty_claimed, "merchant_rescues": merchant_rescues, "moon_charm": moon_charm, "treasure_chart": treasure_chart, "nyx_heart": nyx_heart, "big_bag": big_bag, "fort_towers": fort_towers, "fort_freed": fort_freed, "gallery_best": gallery_best, "gallery_won": gallery_won, "raid_done": raid_done, "sail_dyes": sail_dyes, "sail_dye": sail_dye, "has_small_key": has_small_key, "cave_door_open": cave_door_open, "cave_cleared": cave_cleared, "feathers": feathers, "feathers_known": feathers_known, "wren_paid": wren_paid, "has_glider": has_glider, "stacks_broken": stacks_broken, "has_bombs": has_bombs, "bombs": bombs, "rocks_broken": rocks_broken, "arena_won": arena_won, "sky_cleared": sky_cleared, "golden": golden, "has_conch": has_conch, "quill_paid": quill_paid, "visited": visited, "sword_level": sword_level,
 		"boss_defeated": boss_defeated, "settings": settings,
 	}
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
@@ -3512,6 +3572,7 @@ func _load_game() -> void:
 	hold_cleared = bool(data.get("hold_cleared", false))
 	sloops_sunk = int(data.get("sloops_sunk", 0))
 	bounty_claimed = bool(data.get("bounty_claimed", false))
+	merchant_rescues = int(data.get("merchant_rescues", 0))
 	moon_charm = bool(data.get("moon_charm", false))
 	treasure_chart = bool(data.get("treasure_chart", false))
 	nyx_heart = bool(data.get("nyx_heart", false))

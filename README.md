@@ -64,6 +64,7 @@ Download the zip for your system from a build, unzip it, and run:
 - Can't wait for night? Rest in the hammock by the dock on Home Isle. On clear nights the trader Nyx moors on Home Isle's west beach, selling a Treasure Chart (marks unopened chests on your sea chart), a Moon Charm (double sea glass) and a Heart Container.
 - In heavy rain at sea, waterspouts can form. Steer clear of the pull, or burst one with two cannon shots for a shower of sea glass.
 - After your first Wind Pearl, Redsail pirate sloops hunt you on the open sea by day. Keep the boat moving and sink them with two cannon hits for sea glass. The bounty board on Home Isle pays out after 5 sloops, with a Corsair sail as a prize.
+- Once you've sunk a couple of sloops, you may spot smoke on the horizon: a merchant ship under attack. Sink both raiders, then sail alongside and press E to hail the trader for a reward.
 - Smash barrels, salvage sunken treasure (golden glints on the water) and spend sea glass at
   Pell's shop on Home Isle.
 - The Gale Boomerang waits on Gull Rock, far to the south-west. It stuns foes, grabs sea glass

@@ -21,6 +21,8 @@ var mats: Array = []
 var sail: Node3D
 var t := 0.0
 var announced := false
+var guard: Node3D = null
+var guard_angle := 0.0
 
 
 func _ready() -> void:
@@ -84,7 +86,8 @@ func _physics_process(delta: float) -> void:
 	var dist := to_b.length()
 	if not leaving and (not main.player.in_boat or main.night > 0.5 or main.state != "play" or main.player.health <= 0 or dist > 120.0):
 		leaving = true
-	engaged = not leaving and dist < 55.0
+	var guarding := not leaving and not announced and guard != null and is_instance_valid(guard) and dist > 42.0
+	engaged = not leaving and not guarding and dist < 55.0
 	if engaged and not announced:
 		announced = true
 		main.hud.show_message("A Redsail sloop! Its cannons are aimed your way.\nSink it with your cannon (click)!", 3.5)
@@ -94,6 +97,16 @@ func _physics_process(delta: float) -> void:
 		if dist > 140.0:
 			queue_free()
 			return
+	elif guarding:
+		var to_g: Vector3 = guard.global_position - global_position
+		to_g.y = 0.0
+		var gd := to_g.length()
+		var gr := to_g / maxf(gd, 0.01)
+		dir = (Vector3(-gr.z, 0, gr.x) + gr * clampf((gd - 15.0) / 6.0, -1.0, 1.0)).normalized()
+		fire_timer -= delta
+		if fire_timer <= 0.0 and gd < 30.0:
+			fire_timer = randf_range(3.0, 4.5)
+			_fire(guard)
 	elif engaged:
 		var radial := to_b / maxf(dist, 0.01)
 		var tangent := Vector3(-radial.z, 0, radial.x)
@@ -139,7 +152,9 @@ func _fire(tgt: Node3D) -> void:
 	var side := 1.0 if to_t.dot(global_transform.basis.x) > 0.0 else -1.0
 	var from: Vector3 = global_position + global_transform.basis.x * 1.2 * side + Vector3.UP * 1.0
 	b.global_position = from
-	var lead: Vector3 = tgt.global_position + main.boat.velocity * randf_range(0.6, 1.3)
+	var lead: Vector3 = tgt.global_position
+	if tgt == main.boat:
+		lead += main.boat.velocity * randf_range(0.6, 1.3)
 	var d := lead - from
 	var flat := Vector3(d.x, 0, d.z)
 	var flight := clampf(flat.length() / 20.0, 0.8, 2.2)

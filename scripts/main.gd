@@ -262,8 +262,13 @@ func start_game() -> void:
 	cam_rig.pitch = -0.35
 	player.controls_enabled = true
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-	if not has_save:
+	if not has_save and get_parent() != get_tree().root:
 		hud.show_message("Welcome to the Gale Isles!\nTalk to Captain Brine by the dock (walk up and press E).", 6.0)
+	elif not has_save:
+		open_dialog("", ["Long ago, three Wind Pearls kept the breezes of the Gale Isles gentle and kind.",
+			"But one stormy night the pearls were scattered across the sea, and the winds grew wild.",
+			"Now a dark squall gathers far to the north... and a young sailor on Home Isle is about to set out."],
+			[], func(_c): hud.show_message("Welcome to the Gale Isles!\nTalk to Captain Brine by the dock (walk up and press E).", 6.0))
 	else:
 		hud.show_message("Welcome back, sailor!", 3.0)
 
@@ -1983,6 +1988,11 @@ func set_setting(key: String, v: float) -> void:
 		cam_rig.sensitivity = v
 	elif key == "invert_y":
 		cam_rig.invert_y = v > 0.5
+	elif key == "low_gfx":
+		var low := v > 0.5
+		sun.shadow_enabled = not low
+		get_viewport().msaa_3d = Viewport.MSAA_DISABLED if low else Viewport.MSAA_2X
+		get_viewport().scaling_3d_scale = 0.75 if low else 1.0
 	else:
 		var idx := AudioServer.get_bus_index(key)
 		if idx >= 0:

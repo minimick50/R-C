@@ -55,6 +55,7 @@ Download the zip for your system from a build, unzip it, and run:
 - Whirlpools drag your boat toward their centre. Call the wind with R and sail straight out.
 - Rain comes and goes. Look away from the sun when it stops.
 - The pause menu shows an Adventure Log of what you've found.
+- If the game runs slowly, turn on Low graphics in the pause menu (Esc).
 - Your progress saves automatically.
 
 ## Building

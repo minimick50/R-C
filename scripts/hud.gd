@@ -228,8 +228,8 @@ func _build_pause() -> void:
 	pause_panel.set_anchors_preset(Control.PRESET_CENTER)
 	pause_panel.offset_left = -440
 	pause_panel.offset_right = 440
-	pause_panel.offset_top = -285
-	pause_panel.offset_bottom = 285
+	pause_panel.offset_top = -305
+	pause_panel.offset_bottom = 305
 	pause_panel.visible = false
 	root.add_child(pause_panel)
 	var hb := HBoxContainer.new()
@@ -264,6 +264,12 @@ func _build_pause() -> void:
 	inv.button_pressed = main.settings.get("invert_y", 0.0) > 0.5
 	inv.toggled.connect(func(on): main.set_setting("invert_y", 1.0 if on else 0.0))
 	vb.add_child(inv)
+	var lg := CheckButton.new()
+	lg.text = "Low graphics (faster)"
+	lg.add_theme_font_size_override("font_size", 18)
+	lg.button_pressed = main.settings.get("low_gfx", 0.0) > 0.5
+	lg.toggled.connect(func(on): main.set_setting("low_gfx", 1.0 if on else 0.0))
+	vb.add_child(lg)
 	var fs := CheckButton.new()
 	fs.text = "Fullscreen (F11)"
 	fs.add_theme_font_size_override("font_size", 18)

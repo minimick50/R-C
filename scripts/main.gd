@@ -107,6 +107,10 @@ var arena: Node3D
 var lock_target: Node3D = null
 var sky_cleared := false
 var golden := false
+var spawn_records: Array = []
+var recording_spawns := false
+var respawn_tick := 0.0
+const RESPAWN_TIME := 180.0
 var sky: Node3D
 const ROCK_SPOTS := [
 	{"id": "home", "pos": Vector3(0, 1.85, -10.5), "contents": "glass", "amount": 50},
@@ -185,6 +189,7 @@ func _ready() -> void:
 	rng.seed = 20261221
 	_load_game()
 	_setup_input()
+	recording_spawns = true
 	_build_environment()
 	_build_ocean()
 	_build_islands()
@@ -203,6 +208,7 @@ func _ready() -> void:
 	dungeon = DungeonScript.new()
 	dungeon.main = self
 	add_child(dungeon)
+	recording_spawns = false
 	for wp_pos in [Vector3(0, 0, -165), Vector3(-115, 0, 150), Vector3(122, 0, 100)]:
 		var wp := WhirlpoolScript.new()
 		wp.main = self
@@ -1147,6 +1153,7 @@ func spawn_enemy(pos: Vector3, home_pos: Vector3, home_r: float, color: Color, s
 	e.damage = 2 if size >= 2.0 else 1
 	e.position = pos
 	add_child.call_deferred(e)
+	_record_spawn(spawn_enemy.bind(pos, home_pos, home_r, color, size), e, pos)
 	return e
 
 
@@ -1157,6 +1164,7 @@ func spawn_crab(pos: Vector3, home_pos: Vector3, home_r: float) -> Node3D:
 	c.home_radius = home_r
 	c.position = pos
 	add_child.call_deferred(c)
+	_record_spawn(spawn_crab.bind(pos, home_pos, home_r), c, pos)
 	return c
 
 
@@ -1242,6 +1250,7 @@ func spawn_divebird(home_pos: Vector3, home_r: float, ground := 1.85) -> Node3D:
 	b.ground_y = ground
 	b.circle_r = rng.randf_range(5.0, 8.0)
 	add_child.call_deferred(b)
+	_record_spawn(spawn_divebird.bind(home_pos, home_r, ground), b, home_pos)
 	return b
 
 
@@ -1252,7 +1261,30 @@ func spawn_shellback(pos: Vector3, home_pos: Vector3, home_r: float) -> Node3D:
 	b.home_radius = home_r
 	add_child.call_deferred(b)
 	b.position = pos
+	_record_spawn(spawn_shellback.bind(pos, home_pos, home_r), b, pos)
 	return b
+
+
+func _record_spawn(again: Callable, node: Node3D, pos: Vector3) -> void:
+	if recording_spawns:
+		spawn_records.append({"again": again, "node": node, "pos": pos, "dead_t": 0.0})
+
+
+func _update_respawns(delta: float) -> void:
+	respawn_tick -= delta
+	if respawn_tick > 0.0:
+		return
+	respawn_tick = 2.0
+	for r in spawn_records:
+		var n = r.node
+		var gone: bool = not is_instance_valid(n) or ("dead" in n and n.dead)
+		if not gone:
+			r.dead_t = 0.0
+			continue
+		r.dead_t += 2.0
+		if r.dead_t >= RESPAWN_TIME and player.global_position.distance_to(r.pos) > 60.0:
+			r.node = r.again.call()
+			r.dead_t = 0.0
 
 
 func enemy_drop(pos: Vector3, size: float) -> void:
@@ -1419,6 +1451,8 @@ func _process(delta: float) -> void:
 	_update_atmosphere(delta)
 	_update_music(delta)
 	_update_lock()
+	if state == "play":
+		_update_respawns(delta)
 	var fade_at: Vector3 = player.global_position
 	if player.in_boat or state == "title" or cam_rig.cam == null:
 		fade_at = cam_rig.global_position

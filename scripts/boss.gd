@@ -1,7 +1,7 @@
 extends "res://scripts/enemy.gd"
 ## The Squall King: final boss of Storm Isle.
 ## Hops after you, does big leaps that send out a shockwave (jump over it!),
-## and calls in little gloops when hurt.
+## and calls in little bogtoads when hurt.
 
 var max_hp := 30
 var leap_timer := 4.0
@@ -20,12 +20,44 @@ var phase2 := false
 func _ready() -> void:
 	super._ready()
 	max_hp = health
-	var gold := Color(0.98, 0.8, 0.3)
-	Toon.add(visual, Toon.cyl(0.3, 0.34, 0.2, 10), gold, Vector3(0, 1.08, 0))
-	for i in 5:
-		var a := i * TAU / 5.0
-		Toon.add(visual, Toon.cyl(0.0, 0.07, 0.22, 6), gold, Vector3(cos(a) * 0.28, 1.28, sin(a) * 0.28))
-	Toon.add(visual, Toon.sphere(0.06, 8, 4), Color(0.4, 0.8, 1.0), Vector3(0, 1.1, -0.33), Vector3.ZERO, Vector3.ONE, false)
+	# A jagged iron crown set with a storm stone, and a cloak of thundercloud.
+	var iron := Color(0.22, 0.23, 0.26)
+	Toon.add(visual, Toon.cyl(0.3, 0.34, 0.14, 8), iron, Vector3(0, 0.96, 0.05))
+	for i in 7:
+		var a := i * TAU / 7.0
+		Toon.add(visual, Toon.cyl(0.0, 0.06, 0.18 + (i % 2) * 0.14, 4), iron, Vector3(cos(a) * 0.29, 1.1 + (i % 2) * 0.07, sin(a) * 0.29 + 0.05), Vector3(cos(a) * 12, 0, -sin(a) * 12))
+	var gem := Toon.add(visual, Toon.sphere(0.08, 6, 3), Color(0.6, 1.0, 0.95), Vector3(0, 0.98, -0.27), Vector3.ZERO, Vector3.ONE, false)
+	gem.material_override = Toon.unshaded(Color(0.6, 1.0, 0.95))
+	var cloak := CPUParticles3D.new()
+	cloak.amount = 28
+	cloak.lifetime = 2.2
+	cloak.preprocess = 2.0
+	cloak.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+	cloak.emission_sphere_radius = 0.7
+	cloak.position = Vector3(0, 0.6, 0.2)
+	cloak.gravity = Vector3(0, 0.25, 0)
+	cloak.initial_velocity_min = 0.05
+	cloak.initial_velocity_max = 0.25
+	cloak.scale_amount_min = 0.6
+	cloak.scale_amount_max = 1.2
+	var cq := QuadMesh.new()
+	cq.size = Vector2(0.9, 0.9)
+	cq.material = Toon.soft(Color(0.18, 0.19, 0.26, 0.55))
+	cloak.mesh = cq
+	visual.add_child(cloak)
+	var sparks := CPUParticles3D.new()
+	sparks.amount = 8
+	sparks.lifetime = 0.25
+	sparks.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+	sparks.emission_sphere_radius = 0.8
+	sparks.position = Vector3(0, 0.7, 0)
+	sparks.gravity = Vector3.ZERO
+	sparks.initial_velocity_max = 1.5
+	var sq := QuadMesh.new()
+	sq.size = Vector2(0.12, 0.12)
+	sq.material = Toon.soft(Color(0.75, 1.0, 1.0, 1.0))
+	sparks.mesh = sq
+	visual.add_child(sparks)
 
 	shock = MeshInstance3D.new()
 	var tm := TorusMesh.new()

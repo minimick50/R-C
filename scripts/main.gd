@@ -38,6 +38,7 @@ const VAULT_HATCH := Vector3(13.0, 1.85, 135.0)
 const DungeonScript = preload("res://scripts/dungeon.gd")
 const WhirlpoolScript = preload("res://scripts/whirlpool.gd")
 const DolphinsScript = preload("res://scripts/dolphins.gd")
+const WhaleScript = preload("res://scripts/whale.gd")
 const SeaStackScript = preload("res://scripts/seastack.gd")
 const BombScript = preload("res://scripts/bomb.gd")
 const CrackRockScript = preload("res://scripts/crackrock.gd")
@@ -272,6 +273,9 @@ func _ready() -> void:
 	var pod := DolphinsScript.new()
 	pod.main = self
 	add_child(pod)
+	var whale := WhaleScript.new()
+	whale.main = self
+	add_child(whale)
 	for i in FEATHER_SPOTS.size():
 		var fid := "feather_%d" % i
 		if not feathers.has(fid):
@@ -1506,9 +1510,10 @@ func _build_fort() -> void:
 			Toon.add(tess_cage, Toon.cyl(0.06, 0.06, 2.6, 6), Color(0.3, 0.3, 0.34), Vector3(cos(a) * 1.0, 1.3, sin(a) * 1.0))
 		Toon.add(tess_cage, Toon.cyl(1.1, 1.1, 0.15, 14), Color(0.3, 0.3, 0.34), Vector3(0, 2.65, 0))
 		Toon.add(tess_cage, Toon.cyl(1.1, 1.1, 0.15, 14), Color(0.3, 0.3, 0.34), Vector3(0, 0.05, 0))
-	for k in 4:
-		var a := TAU * k / 4.0 + 0.5
-		spawn_pirate(c + Vector3(cos(a) * 5.5, 2.6, sin(a) * 5.5), c, 8.6)
+	if not fort_freed:
+		for k in 4:
+			var a := TAU * k / 4.0 + 0.5
+			spawn_pirate(c + Vector3(cos(a) * 5.5, 2.6, sin(a) * 5.5), c, 8.6)
 	gallery = GalleryScript.new()
 	gallery.main = self
 	gallery.centre = c

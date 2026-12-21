@@ -112,7 +112,7 @@ func _pit_hall() -> void:
 	_box(Vector3(21, 1, 9), Vector3(0, -12.5, -44), FLOOR.darkened(0.4))
 	var water := MeshInstance3D.new()
 	water.mesh = Toon.box(Vector3(20, 0.1, 8))
-	water_mat = Toon.unshaded(Color(0.1, 0.25, 0.4))
+	water_mat = Toon.unshaded(Color(0.15, 0.4, 0.6))
 	water.material_override = water_mat
 	water.position = Vector3(0, -9.0, -44)
 	add_child(water)
@@ -200,7 +200,7 @@ func _process(delta: float) -> void:
 	for i in flames.size():
 		flames[i].scale = Vector3(1, 1.5 + sin(t * 11.0 + i * 1.7) * 0.2, 1)
 	if water_mat:
-		water_mat.albedo_color = Color(0.1, 0.25, 0.4).lerp(Color(0.15, 0.35, 0.5), 0.5 + 0.5 * sin(t * 1.5))
+		water_mat.albedo_color = Color(0.15, 0.4, 0.6).lerp(Color(0.25, 0.55, 0.75), 0.5 + 0.5 * sin(t * 1.5))
 	if not main.in_cave or main.state != "play":
 		return
 	var lp := to_local(main.player.global_position)

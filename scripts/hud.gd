@@ -99,10 +99,15 @@ func _ready() -> void:
 	var gap := Control.new()
 	gap.custom_minimum_size = Vector2(0, 60)
 	title_box.add_child(gap)
-	var press := _label(30, HORIZONTAL_ALIGNMENT_CENTER)
-	press.text = "Click or press Enter to set sail"
+	var press := _label(24, HORIZONTAL_ALIGNMENT_CENTER)
+	press.text = ""
 	press.name = "Press"
 	title_box.add_child(press)
+	var menu := VBoxContainer.new()
+	menu.name = "Menu"
+	menu.alignment = BoxContainer.ALIGNMENT_CENTER
+	menu.add_theme_constant_override("separation", 10)
+	title_box.add_child(menu)
 
 	objective_label = _label(18, HORIZONTAL_ALIGNMENT_CENTER)
 	objective_label.set_anchors_preset(Control.PRESET_CENTER_TOP)
@@ -115,6 +120,43 @@ func _ready() -> void:
 
 	_build_dialog()
 	_build_pause()
+
+
+func build_title_menu(has_save: bool) -> void:
+	var menu := title_box.get_node("Menu") as VBoxContainer
+	var entries: Array = []
+	if has_save:
+		entries.append(["Continue Voyage", func(): main.start_game()])
+		entries.append(["New Game", func(): main.new_game()])
+	else:
+		entries.append(["Set Sail", func(): main.start_game()])
+	entries.append(["Quit", func(): get_tree().quit()])
+	var first: Button = null
+	for e in entries:
+		var b := Button.new()
+		b.text = e[0]
+		b.custom_minimum_size = Vector2(300, 52)
+		b.add_theme_font_size_override("font_size", 26)
+		b.add_theme_stylebox_override("normal", _button_style(Color(0.1, 0.25, 0.55, 0.85)))
+		b.add_theme_stylebox_override("hover", _button_style(Color(0.2, 0.4, 0.8, 0.95)))
+		b.add_theme_stylebox_override("focus", _button_style(Color(0.25, 0.5, 0.9, 0.95)))
+		b.add_theme_stylebox_override("pressed", _button_style(Color(0.08, 0.2, 0.45, 0.95)))
+		b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		b.pressed.connect(e[1])
+		b.mouse_entered.connect(b.grab_focus)
+		menu.add_child(b)
+		if first == null:
+			first = b
+	first.grab_focus.call_deferred()
+
+
+func _button_style(bg: Color) -> StyleBoxFlat:
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = bg
+	sb.border_color = Color(0.95, 0.85, 0.55)
+	sb.set_border_width_all(3)
+	sb.set_corner_radius_all(14)
+	return sb
 
 
 func _panel_style(bg: Color) -> StyleBoxFlat:
@@ -281,6 +323,8 @@ func hide_title() -> void:
 	var tw := create_tween()
 	tw.tween_property(title_box, "modulate:a", 0.0, 0.6)
 	tw.tween_callback(func(): title_box.visible = false)
+	for b in title_box.get_node("Menu").get_children():
+		b.disabled = true
 	controls_label.visible = true
 	controls_label.modulate.a = 1.0
 	var tw2 := create_tween()
@@ -306,9 +350,6 @@ func flash(color: Color, time := 0.5) -> void:
 func _process(delta: float) -> void:
 	banner_time -= delta
 	banner.modulate.a = clampf(banner_time * 2.0, 0.0, 1.0) if banner_time < 0.5 else minf(banner.modulate.a + delta * 4.0, 1.0)
-	if title_box.visible:
-		var p := title_box.get_node("Press") as Label
-		p.modulate.a = 0.55 + sin(Time.get_ticks_msec() * 0.004) * 0.45
 	glass_shown = move_toward(glass_shown, main.glass, maxf(30.0 * delta, absf(main.glass - glass_shown) * 4.0 * delta))
 	glass_label.text = str(int(round(glass_shown)))
 	glass_label.visible = main.state != "title"

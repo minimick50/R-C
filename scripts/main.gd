@@ -116,8 +116,8 @@ func _ready() -> void:
 	hud.main = self
 	hud.process_mode = Node.PROCESS_MODE_ALWAYS
 	add_child(hud)
-	if has_save:
-		(hud.title_box.get_node("Press") as Label).text = "Click or press Enter to continue your voyage\nPress N for a new game"
+	hud.build_title_menu(has_save)
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	player.max_health = 6 + heart_upgrades * 2
 	player.health = player.max_health
 	boat.speed_mult = 1.35 if swift_sail else 1.0
@@ -166,26 +166,14 @@ func _setup_input() -> void:
 		InputMap.action_add_event(action, jm)
 
 
-func _unhandled_input(event: InputEvent) -> void:
-	if state != "title":
-		return
-	if event is InputEventKey and event.pressed and event.physical_keycode == KEY_N and has_save:
-		DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE_PATH))
-		get_tree().reload_current_scene()
-		return
-	var start := false
-	if event is InputEventMouseButton and event.pressed:
-		start = true
-	elif event is InputEventJoypadButton and event.pressed:
-		start = true
-	elif event.is_action_pressed("ui_accept"):
-		start = true
-	if start:
-		get_viewport().set_input_as_handled()
-		start_game()
+func new_game() -> void:
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE_PATH))
+	get_tree().reload_current_scene()
 
 
 func start_game() -> void:
+	if state != "title":
+		return
 	state = "play"
 	hud.hide_title()
 	cam_rig.orbit_mode = false

@@ -458,6 +458,12 @@ func _draw_map() -> void:
 	for sv in get_tree().get_nodes_in_group("salvage"):
 		var c: Vector2 = to_map.call(sv.global_position)
 		draw_layer.draw_string(ThemeDB.fallback_font, c + Vector2(-5, 6), "x", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(0.7, 0.45, 0.1))
+	for wp in get_tree().get_nodes_in_group("whirlpools"):
+		var c: Vector2 = to_map.call(wp.global_position)
+		var rr: float = wp.radius * sc
+		var rot := Time.get_ticks_msec() * 0.003
+		for k in 3:
+			draw_layer.draw_arc(c, rr * (0.35 + k * 0.3), rot + k * 1.3, rot + k * 1.3 + PI * 1.2, 12, Color(0.2, 0.35, 0.65), 2.0)
 	if is_instance_valid(main.phantom) and not main.phantom.dead:
 		var c: Vector2 = to_map.call(main.phantom.global_position)
 		var pr := 7.0 + sin(Time.get_ticks_msec() * 0.008) * 2.0

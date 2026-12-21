@@ -26,6 +26,8 @@ const TargetScript = preload("res://scripts/target.gd")
 const DivebirdScript = preload("res://scripts/divebird.gd")
 const GhostshipScript = preload("res://scripts/ghostship.gd")
 const DungeonScript = preload("res://scripts/dungeon.gd")
+const WhirlpoolScript = preload("res://scripts/whirlpool.gd")
+const DolphinsScript = preload("res://scripts/dolphins.gd")
 const SAVE_PATH := "user://gale_isles_save.json"
 const STORM_CENTER := Vector3(0, 0, -215)
 const OCEAN_SHADER = preload("res://shaders/ocean.gdshader")
@@ -167,6 +169,14 @@ func _ready() -> void:
 	dungeon = DungeonScript.new()
 	dungeon.main = self
 	add_child(dungeon)
+	for wp_pos in [Vector3(0, 0, -165), Vector3(-115, 0, 150), Vector3(122, 0, 100)]:
+		var wp := WhirlpoolScript.new()
+		wp.main = self
+		wp.position = wp_pos
+		add_child(wp)
+	var pod := DolphinsScript.new()
+	pod.main = self
+	add_child(pod)
 	for i in FEATHER_SPOTS.size():
 		var fid := "feather_%d" % i
 		if not feathers.has(fid):
@@ -1634,6 +1644,7 @@ func _captain_tip() -> String:
 		tips.append("Pell lost some letters in bottles. They drift in the far corners of the sea.")
 	if fish_log.size() < FishingScript.ORDER.size():
 		tips.append("Try fishing off the end of my dock. Some fish only bite at night, and the golden ones are rare!")
+	tips.append("Whirlpools drag boats in. Call the wind behind you with R and sail straight out!")
 	if not phantom_sunk:
 		tips.append("Sailors whisper of a Phantom Ship that rises on dark nights. Keep your cannon ready and keep moving, its shots are slow.")
 	if not race_won:

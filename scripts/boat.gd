@@ -118,7 +118,14 @@ func _physics_process(delta: float) -> void:
 	speed = move_toward(speed, target, (6.0 if absf(target) > absf(speed) else 8.0) * delta)
 
 	rotation.y = heading
-	velocity = forward() * speed
+	var drift := Vector3.ZERO
+	for wp in get_tree().get_nodes_in_group("whirlpools"):
+		drift += wp.pull_on(global_position)
+		if occupied:
+			wp.check_bite(self)
+	if drift.length() > 0.1:
+		heading += drift.normalized().cross(forward()).y * -0.6 * delta
+	velocity = forward() * speed + drift
 	move_and_slide()
 	if get_slide_collision_count() > 0:
 		speed *= 0.6

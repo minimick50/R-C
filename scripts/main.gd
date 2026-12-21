@@ -30,6 +30,7 @@ const TidecoilScript = preload("res://scripts/tidecoil.gd")
 const VaultScript = preload("res://scripts/vault.gd")
 const PirateScript = preload("res://scripts/pirate.gd")
 const FortTowerScript = preload("res://scripts/forttower.gd")
+const GalleryScript = preload("res://scripts/gallery.gd")
 const FORT_C := Vector3(165, 0, -150)
 const TOWER_SPOTS := [Vector3(-30, 0, 6), Vector3(-16, 0, 26), Vector3(8, 0, 29)]
 const V_TRIM_COLOR := Color(0.95, 0.6, 0.45)
@@ -108,6 +109,9 @@ var fort_towers: Array = []
 var fort_freed := false
 var fort_gate: Node3D
 var tess_cage: Node3D
+var gallery: Node3D
+var gallery_best := 0
+var gallery_won := false
 var tidecoil: Node3D
 var dungeon: Node3D
 var in_cave := false
@@ -1505,6 +1509,10 @@ func _build_fort() -> void:
 	for k in 4:
 		var a := TAU * k / 4.0 + 0.5
 		spawn_pirate(c + Vector3(cos(a) * 5.5, 2.6, sin(a) * 5.5), c, 8.6)
+	gallery = GalleryScript.new()
+	gallery.main = self
+	gallery.centre = c
+	add_child(gallery)
 	for i in TOWER_SPOTS.size():
 		var tid := "tower_%d" % i
 		if fort_towers.has(tid):
@@ -1544,8 +1552,18 @@ func _fort_pirates_left() -> int:
 
 func _talk_tess() -> void:
 	if fort_freed:
-		open_dialog("Skipper Tess", ["Hold the spyglass to your eye with Z (or d-pad down). Great for spotting treasure glints and far-off isles!",
-			"I'll keep an eye on this old fort. Without their towers, the Redsails won't trouble anyone."])
+		if gallery.state != "":
+			open_dialog("Skipper Tess", ["The gallery's set up! Hop in your boat and sail out into the bay."])
+			return
+		var intro := "Fancy some target practice? I've set floating targets all over the bay. You get %d seconds. Golden ones are worth 3!" % int(GalleryScript.LENGTH)
+		if gallery_won:
+			intro = "Back for more target practice? Your best is %d. I'll pay 2 sea glass a target." % gallery_best
+		else:
+			intro += " Score %d or more and I'll pay you 200 sea glass." % GalleryScript.GOAL
+		open_dialog("Skipper Tess", ["Hold the spyglass to your eye with Z (or d-pad down). Great for spotting treasure glints and far-off isles!", intro],
+			["Start the Cannon Gallery", "Maybe later"], func(choice):
+				if choice == 0:
+					gallery.arm())
 		return
 	var left := _fort_pirates_left()
 	if left > 0:
@@ -1563,6 +1581,27 @@ func _talk_tess() -> void:
 	open_dialog("Skipper Tess", ["You did it! The whole crew, sent packing! I'm free!",
 		"I've nothing left but this, my trusty old spyglass. Take it, sailor.",
 		"You got the SPYGLASS! Hold Z (or d-pad down) to look through it. It works on land and at sea."])
+
+
+func on_gallery_done(score: int) -> void:
+	var msg := "Time's up! You hit %d points." % score
+	if score > gallery_best:
+		gallery_best = score
+		msg += "  New best!"
+	if not gallery_won and score >= GalleryScript.GOAL:
+		gallery_won = true
+		glass += 200
+		msg += "\nSkipper Tess pays you 200 sea glass. Fine shooting!"
+		play_sfx("pearl")
+	elif gallery_won and score > 0:
+		glass += score * 2
+		msg += "\n+%d sea glass." % (score * 2)
+		play_sfx("heart")
+	elif score < GalleryScript.GOAL:
+		msg += "\nYou need %d to win Tess's prize. Talk to her to try again." % GalleryScript.GOAL
+		play_sfx("tick")
+	hud.show_message(msg, 5.0)
+	save_game()
 
 
 func on_tidecoil_slain(pos: Vector3) -> void:
@@ -1746,6 +1785,8 @@ func player_died() -> void:
 
 
 func _respawn() -> void:
+	if gallery and gallery.state != "":
+		gallery.cancel("")
 	if player.in_boat:
 		_leave_boat()
 	in_cave = false
@@ -2251,7 +2292,7 @@ func _conch_spot(isl: Dictionary) -> Vector3:
 
 
 func _open_conch() -> void:
-	if race_state == "running" or (arena and arena.active) or phantom_engaged():
+	if race_state == "running" or (arena and arena.active) or phantom_engaged() or (gallery and gallery.state == "running"):
 		hud.show_message("The conch won't sound right now!", 2.0)
 		return
 	var names: Array = []
@@ -2587,6 +2628,8 @@ func objective_text() -> String:
 	var race := race_hud_text()
 	if race != "":
 		return race
+	if gallery and gallery.state != "":
+		return gallery.hud_text()
 	if boss_defeated:
 		return "The Gale Isles are at peace. Explore freely!"
 	if pearls >= PEARLS_TOTAL:
@@ -2695,7 +2738,7 @@ func completion() -> float:
 		[stacks_broken.size(), STACK_SPOTS.size()], [bottles.size(), BOTTLES_TOTAL], [1 if bottle_reward else 0, 1],
 		[fish_log.size(), FishingScript.ORDER.size()], [1 if fish_reward else 0, 1], [1 if race_won else 0, 1],
 		[1 if has_bombs else 0, 1], [1 if swift_sail else 0, 1], [shop_hearts, 2],
-		[1 if quill_paid else 0, 1], [1 if tide_slain else 0, 1], [1 if vault_cleared else 0, 1], [fort_towers.size(), TOWER_SPOTS.size()], [1 if fort_freed else 0, 1],
+		[1 if quill_paid else 0, 1], [1 if tide_slain else 0, 1], [1 if vault_cleared else 0, 1], [fort_towers.size(), TOWER_SPOTS.size()], [1 if fort_freed else 0, 1], [1 if gallery_won else 0, 1],
 	]
 	var got := 0.0
 	var total := 0.0
@@ -2736,6 +2779,7 @@ func progress_text() -> String:
 		"Phantom Ship  %s" % ("sunk" if phantom_sunk else "--"),
 		"Tidecoil  %s" % ("slain" if tide_slain else "--"),
 		"Redsail Fort  %s" % ("freed" if fort_freed else ("%d / 3 towers" % fort_towers.size())),
+		"Cannon Gallery  %s" % (("best %d" % gallery_best) if gallery_best > 0 else "--"),
 		"Tidewell Vault  %s" % ("cleared" if vault_cleared else ("open" if vault_open else "--")),
 		"Gale Cave  %s" % ("cleared" if cave_cleared else "--"),
 		"Sky Feathers  %d / %d" % [feathers.size(), FEATHER_SPOTS.size()],
@@ -2779,7 +2823,7 @@ func save_game() -> void:
 		"shop_hearts": shop_hearts, "bottles": bottles, "bottle_reward": bottle_reward, "letters_known": letters_known,
 		"salvaged": salvaged, "playtime": playtime, "credits_shown": credits_shown,
 		"race_best": race_best, "race_won": race_won,
-		"fish_log": fish_log, "fish_reward": fish_reward, "has_boomerang": has_boomerang, "phantom_sunk": phantom_sunk, "tide_slain": tide_slain, "vault_open": vault_open, "vault_wall_open": vault_wall_open, "vault_bridge": vault_bridge, "vault_key": vault_key, "vault_door_open": vault_door_open, "vault_cleared": vault_cleared, "big_bag": big_bag, "fort_towers": fort_towers, "fort_freed": fort_freed, "has_small_key": has_small_key, "cave_door_open": cave_door_open, "cave_cleared": cave_cleared, "feathers": feathers, "feathers_known": feathers_known, "wren_paid": wren_paid, "has_glider": has_glider, "stacks_broken": stacks_broken, "has_bombs": has_bombs, "bombs": bombs, "rocks_broken": rocks_broken, "arena_won": arena_won, "sky_cleared": sky_cleared, "golden": golden, "has_conch": has_conch, "quill_paid": quill_paid, "visited": visited, "sword_level": sword_level,
+		"fish_log": fish_log, "fish_reward": fish_reward, "has_boomerang": has_boomerang, "phantom_sunk": phantom_sunk, "tide_slain": tide_slain, "vault_open": vault_open, "vault_wall_open": vault_wall_open, "vault_bridge": vault_bridge, "vault_key": vault_key, "vault_door_open": vault_door_open, "vault_cleared": vault_cleared, "big_bag": big_bag, "fort_towers": fort_towers, "fort_freed": fort_freed, "gallery_best": gallery_best, "gallery_won": gallery_won, "has_small_key": has_small_key, "cave_door_open": cave_door_open, "cave_cleared": cave_cleared, "feathers": feathers, "feathers_known": feathers_known, "wren_paid": wren_paid, "has_glider": has_glider, "stacks_broken": stacks_broken, "has_bombs": has_bombs, "bombs": bombs, "rocks_broken": rocks_broken, "arena_won": arena_won, "sky_cleared": sky_cleared, "golden": golden, "has_conch": has_conch, "quill_paid": quill_paid, "visited": visited, "sword_level": sword_level,
 		"boss_defeated": boss_defeated, "settings": settings,
 	}
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
@@ -2820,6 +2864,8 @@ func _load_game() -> void:
 		set(k, bool(data.get(k, false)))
 	fort_towers = data.get("fort_towers", [])
 	fort_freed = bool(data.get("fort_freed", false))
+	gallery_best = int(data.get("gallery_best", 0))
+	gallery_won = bool(data.get("gallery_won", false))
 	has_small_key = bool(data.get("has_small_key", false))
 	cave_door_open = bool(data.get("cave_door_open", false))
 	cave_cleared = bool(data.get("cave_cleared", false))

@@ -568,6 +568,12 @@ func _draw_map() -> void:
 		draw_layer.draw_colored_polygon(PackedVector2Array([fc + Vector2(-9, -2), fc + Vector2(9, -2), fc + Vector2(6, 4), fc + Vector2(-6, 4)]), Color(0.35, 0.18, 0.1))
 		draw_layer.draw_colored_polygon(PackedVector2Array([fc + Vector2(-1, -3), fc + Vector2(-1, -13), fc + Vector2(7, -5)]), Color(0.85, 0.15, 0.15))
 		draw_layer.draw_string(font, fc + Vector2(-100, 20), "Crimson Maw", HORIZONTAL_ALIGNMENT_CENTER, 120, 14, Color(0.6, 0.12, 0.12))
+	if main.cargo and main.cargo.active():
+		var gc: Vector2 = to_map.call(main.cargo.target_pos())
+		var gp := 8.0 + sin(Time.get_ticks_msec() * 0.007) * 2.0
+		draw_layer.draw_arc(gc, gp + 2.0, 0.0, TAU, 24, Color(0.35, 0.22, 0.05), 4.0)
+		draw_layer.draw_arc(gc, gp, 0.0, TAU, 24, Color(1.0, 0.78, 0.3), 3.0)
+		draw_layer.draw_string(font, gc + Vector2(-60, -14), "Deliver", HORIZONTAL_ALIGNMENT_CENTER, 120, 14, Color(0.55, 0.32, 0.05))
 	var cw: Vector2 = to_map.call(main.TidecoilScript.LAIR)
 	draw_layer.draw_arc(cw, main.TidecoilScript.LAIR_R * sc, 0.0, TAU, 32, Color(0.3, 0.3, 0.38), 2.0)
 	draw_layer.draw_string(font, cw + Vector2(-60, 4), "Coilwater", HORIZONTAL_ALIGNMENT_CENTER, 120, 14, Color(0.25, 0.25, 0.35))
@@ -588,7 +594,7 @@ func _draw_map() -> void:
 	draw_layer.draw_string_outline(font, origin + Vector2(0, -22), "SEA CHART", HORIZONTAL_ALIGNMENT_CENTER, size, 28, 8, INK)
 	draw_layer.draw_string(font, origin + Vector2(0, -22), "SEA CHART", HORIZONTAL_ALIGNMENT_CENTER, size, 28, Color.WHITE)
 	draw_layer.draw_string(font, origin + Vector2(12, 24), "N ^", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(0.6, 0.15, 0.15))
-	draw_layer.draw_string(font, origin + Vector2(0, size - 12), "Teal: Lodestones   Green: letters   x: sunken treasure   Red: you" + ("   Red X: chests" if main.treasure_chart else "") + "   (M closes)", HORIZONTAL_ALIGNMENT_CENTER, size, 15, Color(0.3, 0.2, 0.1))
+	draw_layer.draw_string(font, origin + Vector2(0, size - 12), ("Gold ring: cargo drop   " if main.cargo and main.cargo.active() else "") + "Teal: Lodestones   Green: letters   x: sunken treasure   Red: you" + ("   Red X: chests" if main.treasure_chart else "") + "   (M closes)", HORIZONTAL_ALIGNMENT_CENTER, size, 15, Color(0.3, 0.2, 0.1))
 
 
 func _draw_hud() -> void:

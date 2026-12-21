@@ -91,9 +91,10 @@ Download the zip for your system from a build, unzip it, and run:
 - Sky Feathers hide in high places. Bring them to Old Wren on Breezy Isle. Collect all 12 for the Feather Cape (hold Jump in the air to glide).
 - Whirlpools drag your boat toward their centre. Call the wind with R and sail straight out.
 - Four cracked sea stacks stand out at sea. Swords bounce off, but two cannon shots break them open for floating treasure.
-- **Professor Quill** on Ruin Isle pays 150 doubloons once you've set foot on all eight named isles. Check *Isles charted* in the pause menu.
+- **Professor Quill** on Ruin Isle pays 150 doubloons once you've set foot on every named isle (12 of them). Check *Isles charted* in the pause menu.
 - Cannon fire and musket balls hole your hull instead of hurting you. Water pours in and slows the boat; fill up completely and you founder and get towed home, dropping some doubloons. Hold H to nail a plank over each hole. Out of planks? Holding H bails water with a bucket instead, which buys time but won't keep up with many holes. Your boat only takes on water while you're aboard. Planks come from Pell, Tamsin, sunken sloops, floating barrels, waterspouts and the Phantom Ship.
 - Wreckers' Reach lies far to the north, east of Storm Isle. Its five Wreckers fire muskets: watch for the red sight line and roll or raise your shield. Clear them for a reward, then the shipwright Tamsin sells cheap planks and an Ironbound Hull that leaks much slower.
+- Cargo voyages: read the trade board by the Home Isle dock (or at Wreckers' Reach once it's free) and pick a contract. Follow the gold beam to the harbour ring at the other island and sail into it to deliver. On time pays half again as much. Shots that hit the boat smash some cargo, water in the hold spoils it, and fragile cargo pays more but breaks easier. A loaded boat sails a little slower, and the Tide Conch won't carry cargo. Five deliveries make you a trusted hauler: better pay and the Trader sail dye.
 - Rain comes and goes. Look away from the sun when it stops.
 - The pause menu shows an Adventure Log of what you've found.
 - If the game runs slowly, turn on Low graphics in the pause menu (Esc).

@@ -21,7 +21,7 @@ func _process(d):
 		m.salvaged = [1,2,3,4,5,6]; m.stacks_broken = ["a","b","c","d"]; m.bottles = [1,2,3,4,5]; m.bottle_reward = true
 		m.fish_log = {"sardine":1,"snapper":1,"moonfish":1,"galefish":1}; m.fish_reward = true; m.race_won = true
 		m.has_bombs = true; m.swift_sail = true; m.shop_hearts = 1
-		m.quill_paid = true; m.tide_slain = true; m.vault_cleared = true; m.fort_towers = ["a","b","c"]; m.fort_freed = true; m.gallery_won = true; m.has_grapple = true; m.hold_cleared = true; m.treasure_chart = true; m.moon_charm = true; m.nyx_heart = true
+		m.quill_paid = true; m.tide_slain = true; m.vault_cleared = true; m.fort_towers = ["a","b","c"]; m.fort_freed = true; m.gallery_won = true; m.has_grapple = true; m.hold_cleared = true; m.reach_cleared = true; m.voyages_done = 5; m.treasure_chart = true; m.moon_charm = true; m.nyx_heart = true
 		print("almost: ", m.completion())
 		m.save_game()
 	if t > 1.5 and not has_meta("b"):

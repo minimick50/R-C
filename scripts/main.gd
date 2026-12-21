@@ -61,6 +61,7 @@ const BombScript = preload("res://scripts/bomb.gd")
 const CrackRockScript = preload("res://scripts/crackrock.gd")
 const ArenaScript = preload("res://scripts/arena.gd")
 const SkyTempleScript = preload("res://scripts/skytemple.gd")
+const CargoScript = preload("res://scripts/cargo.gd")
 const SAVE_PATH := "user://gale_isles_save.json"
 const STORM_CENTER := Vector3(0, 0, -215)
 const OCEAN_SHADER = preload("res://shaders/ocean.gdshader")
@@ -188,7 +189,7 @@ var has_conch := false
 var visited: Array = []
 var visit_tick := 0.0
 var quill_paid := false
-const CHART_ISLES := ["Home Isle", "Breezy Isle", "Stone Isle", "Ruin Isle", "Gull Rock", "Brawler's Ring", "Windspire Islet", "Redsail Fort", "Hookspire", "Storm Isle", "Emberwick Isle"]
+const CHART_ISLES := ["Home Isle", "Breezy Isle", "Stone Isle", "Ruin Isle", "Gull Rock", "Brawler's Ring", "Windspire Islet", "Redsail Fort", "Hookspire", "Storm Isle", "Emberwick Isle", "Wreckers' Reach"]
 var spawn_records: Array = []
 var recording_spawns := false
 var respawn_tick := 0.0
@@ -233,6 +234,12 @@ var merchant_rescues := 0
 var boom_fire := 0.0
 var ember_solved := false
 var reach_cleared := false
+var cargo: Node3D
+var voyages_done := 0
+var cargo_rolls := 0
+var cargo_saved: Dictionary = {}
+const VOYAGE_GOAL := 5
+const TRADER_DYE := [Color(0.2, 0.33, 0.5), Color(0.95, 0.78, 0.35)]
 var wreckers_left := 0
 var brambles_burnt: Array = []
 var weapons: Node
@@ -351,6 +358,10 @@ func _ready() -> void:
 	hold = HoldScript.new()
 	hold.main = self
 	add_child(hold)
+	cargo = CargoScript.new()
+	cargo.main = self
+	add_child(cargo)
+	cargo.load_job(cargo_saved)
 	for i in STACK_SPOTS.size():
 		var sid := "stack_%d" % i
 		if stacks_broken.has(sid):
@@ -1088,6 +1099,7 @@ func _build_islands() -> void:
 	_build_hammock(home, Vector3(8.5, 1.85, 6.5))
 	_build_nyx(home)
 	_build_bounty_board(home, Vector3(-10.5, 1.85, -7.5))
+	_trade_board(home, Vector3(7.0, 1.85, 2.6), "Home Isle")
 	fishing = FishingScript.new()
 	fishing.main = self
 	add_child(fishing)
@@ -1293,6 +1305,7 @@ func sea_bite(dir: Vector3) -> void:
 		# Hits on the water hole the hull instead of hurting you.
 		player.invuln = 1.0
 		boat.punch_hole(dir)
+		cargo.on_hit()
 		boat.speed *= 0.65
 		boat.heading += randf_range(-0.3, 0.3)
 		shake_camera(0.5)
@@ -1338,12 +1351,13 @@ func _update_hull(delta: float) -> void:
 
 func _founder() -> void:
 	var lost := mini(glass, 25)
+	var had_cargo: bool = cargo.active()
 	glass -= lost
 	boat.clear_damage()
 	play_sfx("splash")
 	hud.flash(Color(0.1, 0.25, 0.35, 1.0), 1.4)
 	_respawn()
-	hud.show_message("Your sloop was swamped! The harbour crew towed her home.%s" % ("" if lost == 0 else "\nThe salvage fee: %d doubloons." % lost), 4.5)
+	hud.show_message("Your sloop was swamped! The harbour crew towed her home.%s%s" % ["" if lost == 0 else "\nThe salvage fee: %d doubloons." % lost, "\nThe cargo went down with her." if had_cargo else ""], 4.5)
 
 
 func _fire_cannon() -> void:
@@ -1990,6 +2004,64 @@ func _build_bounty_board(home: StaticBody3D, c: Vector3) -> void:
 		Toon.add(home, Toon.box(Vector3(0.3, 0.03, 0.02)), Color(0.3, 0.22, 0.15), c + n + Vector3(0, -0.16, 0.012), Vector3.ZERO, Vector3.ONE, false)
 	_collider(home, c + Vector3(0, 1.1, 0), _box_shape(Vector3(2.3, 2.2, 0.3)))
 	add_interactable(home.to_global(c + Vector3(0, 0, 0.8)), 2.6, "E  Read bounty board", _read_bounty)
+
+
+func _trade_board(body: StaticBody3D, c: Vector3, origin: String, valid := Callable()) -> void:
+	for side in [-1.0, 1.0]:
+		Toon.add(body, Toon.box(Vector3(0.16, 2.0, 0.16)), WOOD, c + Vector3(0.85 * side, 1.0, 0))
+	Toon.add(body, Toon.box(Vector3(2.0, 1.1, 0.12)), Color(0.4, 0.32, 0.24), c + Vector3(0, 1.45, 0))
+	Toon.add(body, Toon.box(Vector3(2.2, 0.14, 0.3)), Color(0.2, 0.33, 0.5), c + Vector3(0, 2.05, 0))
+	var notes := [Vector3(-0.55, 1.55, 0.08), Vector3(0.0, 1.35, 0.08), Vector3(0.55, 1.6, 0.08)]
+	for i in notes.size():
+		var n: Vector3 = notes[i]
+		Toon.add(body, Toon.box(Vector3(0.45, 0.55, 0.02)), Color(0.93, 0.89, 0.78), c + n, Vector3(0, 0, (i - 1) * -5.0), Vector3.ONE, false)
+		Toon.add(body, Toon.box(Vector3(0.3, 0.04, 0.02)), Color(0.2, 0.33, 0.5), c + n + Vector3(0, 0.14, 0.012), Vector3.ZERO, Vector3.ONE, false)
+		Toon.add(body, Toon.box(Vector3(0.24, 0.03, 0.02)), Color(0.3, 0.22, 0.15), c + n + Vector3(0, -0.05, 0.012), Vector3.ZERO, Vector3.ONE, false)
+	Toon.add(body, Toon.box(Vector3(0.5, 0.5, 0.5)), Color(0.55, 0.4, 0.25), c + Vector3(1.4, 0.25, 0.3), Vector3(0, 20, 0))
+	Toon.add(body, Toon.box(Vector3(0.45, 0.45, 0.45)), Color(0.5, 0.36, 0.22), c + Vector3(1.35, 0.72, 0.25), Vector3(0, 50, 0))
+	_collider(body, c + Vector3(0, 1.0, 0), _box_shape(Vector3(2.0, 2.0, 0.3)))
+	add_interactable(body.to_global(c + Vector3(0, 0, 0.8)), 2.6, "E  Read trade board", func(): _read_trade_board(origin), valid)
+
+
+func _read_trade_board(origin: String) -> void:
+	if cargo.active():
+		open_dialog("Trade Board", ["You're already carrying %s for %s. %s" % [cargo.job.goods, cargo.job.to, cargo.hud_text()]],
+			["Keep going", "Give up the contract"], func(i: int):
+				if i == 1:
+					cargo_rolls += 1
+					cargo.cancel("Contract dropped. The crates go back on the dock.")
+					save_game())
+		return
+	var offers: Array = cargo.offers(origin)
+	var options: Array = []
+	for o in offers:
+		options.append(cargo.offer_text(o))
+	options.append("Not now")
+	var intro := "CARGO WANTED. Carry it to the harbour ring at the far island and get paid. Deliver on time for half again as much."
+	if voyages_done == 0:
+		intro += "\nKeep the hull dry: water in the hold spoils cargo, and every shot that hits the boat smashes some. Fragile cargo pays more, and breaks easier."
+	open_dialog("Trade Board", [intro], options, func(i: int):
+		if i < 0 or i >= offers.size():
+			return
+		cargo.start(offers[i])
+		play_sfx("chime")
+		hud.show_message("Cargo loaded: %s for %s.\nFollow the gold beam. Sail into the harbour ring to deliver." % [offers[i].goods, offers[i].to], 4.0)
+		save_game())
+
+
+func on_cargo_delivered(amount: int, on_time: bool, cond: int, goods: String, to: String) -> void:
+	glass += amount
+	voyages_done += 1
+	cargo_rolls += 1
+	play_sfx("pearl")
+	hud.flash(Color(1.0, 0.85, 0.45, 0.5), 0.5)
+	var msg := "Delivered %s to %s!  +%d doubloons\n%s, cargo %d%%." % [goods, to, amount, "On time" if on_time else "Late", cond]
+	if voyages_done == VOYAGE_GOAL:
+		msg += "\nThe Traders' Guild names you a trusted hauler: contracts pay more, and you've earned the TRADER sail dye!"
+		sail_dye = "Trader"
+		apply_sail()
+	hud.show_message(msg, 5.0)
+	save_game()
 
 
 func _read_bounty() -> void:
@@ -2731,6 +2803,9 @@ func _respawn() -> void:
 		grapple.cancel()
 	player.respawn(HOME_SPAWN)
 	boat.clear_damage()
+	if cargo.active():
+		cargo_rolls += 1
+		cargo.cancel()
 	boat.global_position = BOAT_DOCK
 	boat.heading = -PI / 2.0
 	boat.speed = 0.0
@@ -2900,8 +2975,11 @@ func _update_interaction() -> void:
 		if has_conch:
 			prompt += "      T  Tide Conch"
 			if Input.is_action_just_pressed("warp"):
-				_open_conch()
-				return
+				if cargo.active():
+					hud.show_message("The conch's tide won't carry a loaded hold. Sail the cargo there yourself!", 2.5)
+				else:
+					_open_conch()
+					return
 		var spot = null
 		for sv in get_tree().get_nodes_in_group("salvage"):
 			var dd: Vector3 = sv.global_position - boat.global_position
@@ -3195,6 +3273,7 @@ func _build_reach() -> void:
 	_palm(isl, Vector3(11.5, 0.7, 6), 5.5)
 	_sign(isl, Vector3(1.5, 1.85, 12.0), "\"Wreckers' Reach\"\nWhat the sea takes, we keep.\nTrespassers get a lead welcome.")
 	_npc("wright", c + Vector3(1.5, 1.85, 1.5), "Tamsin the Shipwright", _talk_tamsin)
+	_trade_board(isl, Vector3(-3.0, 1.85, 9.5), "Wreckers' Reach", func(): return reach_cleared)
 	if not reach_cleared:
 		var spots := [Vector3(6, 3, -3), Vector3(-6, 3, 7), Vector3(-8, 3, -3), Vector3(2, 3, 8), Vector3(8, 3, 3)]
 		wreckers_left = spots.size()
@@ -3602,6 +3681,8 @@ func captain_tips() -> Array:
 		tips.append("Pell has a crossbow for sale. A bolt shot through a fire catches alight, and burns whatever it hits next.")
 	if not reach_cleared and pearls >= 1:
 		tips.append("Wreckers have dug in on a beached hulk far to the north, east of Storm Isle: Wreckers' Reach. Their muskets punch holes in hulls. Go ashore and clear them out, and the shipwright there will owe you.")
+	if voyages_done < VOYAGE_GOAL:
+		tips.append("See the trade board by my dock? Haul cargo to the other isles for coin. Keep your hull dry and your hold won't spoil. Do five runs and the Traders' Guild will give you their colours.")
 	if planks < 3:
 		tips.append("Keep planks aboard! A hit holes your hull and water pours in. Hold H in the boat to nail a plank over each hole before you founder.")
 	if reach_cleared and not ironbound:
@@ -3947,6 +4028,8 @@ func apply_sail() -> void:
 		boat.set_golden(true)
 	elif sail_dye == "Corsair" and bounty_claimed:
 		boat.set_sail(PRIZE_DYE[0], PRIZE_DYE[1])
+	elif sail_dye == "Trader" and voyages_done >= VOYAGE_GOAL:
+		boat.set_sail(TRADER_DYE[0], TRADER_DYE[1])
 	elif SAIL_DYES.has(sail_dye):
 		boat.set_sail(SAIL_DYES[sail_dye][0], SAIL_DYES[sail_dye][1])
 
@@ -3959,8 +4042,10 @@ func _dye_menu() -> void:
 		names.append("Golden")
 	if bounty_claimed:
 		names.append("Corsair")
+	if voyages_done >= VOYAGE_GOAL:
+		names.append("Trader")
 	for n in names:
-		if n == "Classic" or n == "Golden" or n == "Corsair" or sail_dyes.has(n):
+		if n == "Classic" or n == "Golden" or n == "Corsair" or n == "Trader" or sail_dyes.has(n):
 			options.append(("Use %s" % n) + ("  (now)" if n == sail_dye else ""))
 			actions.append(["use", n])
 		else:
@@ -4003,6 +4088,8 @@ func objective_text() -> String:
 		return gallery.hud_text()
 	if raid_state == "on":
 		return raid_hud_text()
+	if cargo and cargo.active():
+		return cargo.hud_text()
 	if boss_defeated:
 		return "The Gale Isles are at peace. Explore freely!"
 	if pearls >= PEARLS_TOTAL:
@@ -4111,7 +4198,7 @@ func completion() -> float:
 		[stacks_broken.size(), STACK_SPOTS.size()], [bottles.size(), BOTTLES_TOTAL], [1 if bottle_reward else 0, 1],
 		[fish_log.size(), FishingScript.ORDER.size()], [1 if fish_reward else 0, 1], [1 if race_won else 0, 1],
 		[1 if has_bombs else 0, 1], [1 if swift_sail else 0, 1], [shop_hearts, 2],
-		[1 if quill_paid else 0, 1], [1 if tide_slain else 0, 1], [1 if vault_cleared else 0, 1], [fort_towers.size(), TOWER_SPOTS.size()], [1 if fort_freed else 0, 1], [1 if gallery_won else 0, 1], [1 if has_grapple else 0, 1], [1 if hold_cleared else 0, 1],
+		[1 if quill_paid else 0, 1], [1 if tide_slain else 0, 1], [1 if vault_cleared else 0, 1], [fort_towers.size(), TOWER_SPOTS.size()], [1 if fort_freed else 0, 1], [1 if gallery_won else 0, 1], [1 if has_grapple else 0, 1], [1 if hold_cleared else 0, 1], [1 if reach_cleared else 0, 1], [mini(voyages_done, VOYAGE_GOAL), VOYAGE_GOAL],
 		[(1 if treasure_chart else 0) + (1 if moon_charm else 0) + (1 if nyx_heart else 0), 3],
 	]
 	var got := 0.0
@@ -4158,6 +4245,8 @@ func progress_text() -> String:
 		"Phantom Ship  %s" % ("sunk" if phantom_sunk else "--"),
 		"Tidecoil  %s" % ("slain" if tide_slain else "--"),
 		"Redsail Fort  %s" % ("freed" if fort_freed else ("%d / 3 towers" % fort_towers.size())),
+		"Wreckers' Reach  %s" % ("cleared" if reach_cleared else "--"),
+		"Cargo voyages  %d%s" % [voyages_done, "  (trusted hauler)" if voyages_done >= VOYAGE_GOAL else "  / %d" % VOYAGE_GOAL],
 		"Cannon Gallery  %s" % (("best %d" % gallery_best) if gallery_best > 0 else "--"),
 		"Tidewell Vault  %s" % ("cleared" if vault_cleared else ("open" if vault_open else "--")),
 		"Rigger's Hold  %s" % ("cleared" if hold_cleared else ("open" if has_grapple else "--")),
@@ -4207,7 +4296,7 @@ func save_game() -> void:
 		"shop_hearts": shop_hearts, "bottles": bottles, "bottle_reward": bottle_reward, "letters_known": letters_known,
 		"salvaged": salvaged, "playtime": playtime, "credits_shown": credits_shown,
 		"race_best": race_best, "race_won": race_won,
-		"fish_log": fish_log, "fish_reward": fish_reward, "has_boomerang": has_boomerang, "has_grapple": has_grapple, "phantom_sunk": phantom_sunk, "tide_slain": tide_slain, "vault_open": vault_open, "vault_wall_open": vault_wall_open, "vault_bridge": vault_bridge, "vault_key": vault_key, "vault_door_open": vault_door_open, "vault_cleared": vault_cleared, "hold_key": hold_key, "hold_door_open": hold_door_open, "hold_cleared": hold_cleared, "sloops_sunk": sloops_sunk, "bounty_claimed": bounty_claimed, "merchant_rescues": merchant_rescues, "flagship_beaten": flagship_beaten, "ember_solved": ember_solved, "reach_cleared": reach_cleared, "brambles_burnt": brambles_burnt, "hats_owned": hats_owned, "guns": weapons.owned, "gun": weapons.current, "tonics": tonics, "planks": planks, "ironbound": ironbound, "hat": hat, "moon_charm": moon_charm, "treasure_chart": treasure_chart, "nyx_heart": nyx_heart, "big_bag": big_bag, "fort_towers": fort_towers, "fort_freed": fort_freed, "gallery_best": gallery_best, "gallery_won": gallery_won, "raid_done": raid_done, "sail_dyes": sail_dyes, "sail_dye": sail_dye, "has_small_key": has_small_key, "cave_door_open": cave_door_open, "cave_cleared": cave_cleared, "feathers": feathers, "feathers_known": feathers_known, "wren_paid": wren_paid, "has_glider": has_glider, "stacks_broken": stacks_broken, "has_bombs": has_bombs, "bombs": bombs, "rocks_broken": rocks_broken, "arena_won": arena_won, "sky_cleared": sky_cleared, "golden": golden, "has_conch": has_conch, "quill_paid": quill_paid, "visited": visited, "sword_level": sword_level,
+		"fish_log": fish_log, "fish_reward": fish_reward, "has_boomerang": has_boomerang, "has_grapple": has_grapple, "phantom_sunk": phantom_sunk, "tide_slain": tide_slain, "vault_open": vault_open, "vault_wall_open": vault_wall_open, "vault_bridge": vault_bridge, "vault_key": vault_key, "vault_door_open": vault_door_open, "vault_cleared": vault_cleared, "hold_key": hold_key, "hold_door_open": hold_door_open, "hold_cleared": hold_cleared, "sloops_sunk": sloops_sunk, "bounty_claimed": bounty_claimed, "merchant_rescues": merchant_rescues, "flagship_beaten": flagship_beaten, "ember_solved": ember_solved, "reach_cleared": reach_cleared, "voyages_done": voyages_done, "cargo_rolls": cargo_rolls, "cargo_job": cargo.job if cargo else {}, "brambles_burnt": brambles_burnt, "hats_owned": hats_owned, "guns": weapons.owned, "gun": weapons.current, "tonics": tonics, "planks": planks, "ironbound": ironbound, "hat": hat, "moon_charm": moon_charm, "treasure_chart": treasure_chart, "nyx_heart": nyx_heart, "big_bag": big_bag, "fort_towers": fort_towers, "fort_freed": fort_freed, "gallery_best": gallery_best, "gallery_won": gallery_won, "raid_done": raid_done, "sail_dyes": sail_dyes, "sail_dye": sail_dye, "has_small_key": has_small_key, "cave_door_open": cave_door_open, "cave_cleared": cave_cleared, "feathers": feathers, "feathers_known": feathers_known, "wren_paid": wren_paid, "has_glider": has_glider, "stacks_broken": stacks_broken, "has_bombs": has_bombs, "bombs": bombs, "rocks_broken": rocks_broken, "arena_won": arena_won, "sky_cleared": sky_cleared, "golden": golden, "has_conch": has_conch, "quill_paid": quill_paid, "visited": visited, "sword_level": sword_level,
 		"boss_defeated": boss_defeated, "settings": settings,
 	}
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
@@ -4262,6 +4351,11 @@ func _load_game() -> void:
 		weapons.current = weapons.owned[0]
 	tonics = int(data.get("tonics", 0))
 	planks = int(data.get("planks", 8))
+	voyages_done = int(data.get("voyages_done", 0))
+	cargo_rolls = int(data.get("cargo_rolls", 0))
+	cargo_saved = data.get("cargo_job", {})
+	if typeof(cargo_saved) != TYPE_DICTIONARY:
+		cargo_saved = {}
 	ironbound = bool(data.get("ironbound", false))
 	if boat:
 		boat.ironbound = ironbound

@@ -16,7 +16,7 @@ const V_ORIGIN := Vector3(700, 300, 1000)
 const V_FLOOR := Color(0.36, 0.48, 0.5)
 const V_WALL := Color(0.42, 0.56, 0.6)
 const V_TRIM := Color(0.95, 0.6, 0.45)
-const BOSS_HP := 16
+const BOSS_HP := 14
 
 var bridge: Node3D
 var boss: Node3D

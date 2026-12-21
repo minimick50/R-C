@@ -33,6 +33,7 @@ const SeaStackScript = preload("res://scripts/seastack.gd")
 const BombScript = preload("res://scripts/bomb.gd")
 const CrackRockScript = preload("res://scripts/crackrock.gd")
 const ArenaScript = preload("res://scripts/arena.gd")
+const SkyTempleScript = preload("res://scripts/skytemple.gd")
 const SAVE_PATH := "user://gale_isles_save.json"
 const STORM_CENTER := Vector3(0, 0, -215)
 const OCEAN_SHADER = preload("res://shaders/ocean.gdshader")
@@ -104,6 +105,8 @@ var arena_won := false
 var sword_level := 0
 var arena: Node3D
 var lock_target: Node3D = null
+var sky_cleared := false
+var sky: Node3D
 const ROCK_SPOTS := [
 	{"id": "home", "pos": Vector3(0, 1.85, -10.5), "contents": "glass", "amount": 50},
 	{"id": "breezy", "pos": Vector3(102, 1.85, -59), "contents": "glass", "amount": 100},
@@ -188,6 +191,10 @@ func _ready() -> void:
 	arena.main = self
 	add_child(arena)
 	arena.build()
+	sky = SkyTempleScript.new()
+	sky.main = self
+	add_child(sky)
+	sky.build()
 	_build_sea()
 	_build_sky_props()
 	_spawn_actors()
@@ -1590,6 +1597,16 @@ func _throw_bomb() -> void:
 	play_sfx("whirr")
 
 
+func on_hawk_defeated() -> void:
+	sky_cleared = true
+	glass += 200
+	sky.on_hawk_defeated()
+	play_sfx("pearl")
+	hud.flash(Color(1, 1, 1, 0.7), 1.0)
+	hud.show_message("The Thunderhawk is defeated!\n+200 sea glass. A treasure chest appears at the shrine.", 5.0)
+	save_game()
+
+
 func on_rock_blasted(r: Node) -> void:
 	rocks_broken.append(r.rock_id)
 	for spot in ROCK_SPOTS:
@@ -1816,6 +1833,11 @@ func _captain_tip() -> String:
 		tips.append("Pell has bombs for sale now. Good for cracked boulders. There's one right here on Home Isle, behind the lighthouse!")
 	elif rocks_broken.size() < ROCK_SPOTS.size():
 		tips.append("I've seen cracked boulders on Home Isle, Breezy Isle and the Ruins. A bomb will open 'em right up.")
+	if not sky_cleared:
+		if has_glider:
+			tips.append("With wings like yours, you could ride the great wind on Windspire Islet, far south-west. They say a Sky Temple floats above it!")
+		else:
+			tips.append("There's a Sky Temple floating above Windspire Islet in the south-west. You'd need wings to cross between its isles. Old Wren might know about that.")
 	if not arena_won:
 		tips.append("Far to the south-east there's an island with a fighting ring. Marlo runs it. Beat his five waves and he'll hand over a mighty fine sword!")
 	if shop_hearts < 2 or not swift_sail:
@@ -2142,9 +2164,10 @@ func progress_text() -> String:
 	var mins := int(playtime / 60.0)
 	var lines := [
 		"Wind Pearls  %d / %d" % [pearls, PEARLS_TOTAL],
-		"Treasure chests  %d / 12" % chests,
+		"Treasure chests  %d / 13" % chests,
 		"Cracked boulders  %d / %d" % [rocks_broken.size(), ROCK_SPOTS.size()],
 		"Brawler's Ring  %s" % ("champion" if arena_won else "--"),
+		"Sky Temple  %s" % ("cleared" if sky_cleared else "--"),
 		"Bomb Bag  %s" % ("%d bombs" % bombs if has_bombs else "--"),
 		"Gale Boomerang  %s" % ("found" if has_boomerang else "--"),
 		"Phantom Ship  %s" % ("sunk" if phantom_sunk else "--"),
@@ -2188,7 +2211,7 @@ func save_game() -> void:
 		"shop_hearts": shop_hearts, "bottles": bottles, "bottle_reward": bottle_reward, "letters_known": letters_known,
 		"salvaged": salvaged, "playtime": playtime, "credits_shown": credits_shown,
 		"race_best": race_best, "race_won": race_won,
-		"fish_log": fish_log, "fish_reward": fish_reward, "has_boomerang": has_boomerang, "phantom_sunk": phantom_sunk, "has_small_key": has_small_key, "cave_door_open": cave_door_open, "cave_cleared": cave_cleared, "feathers": feathers, "feathers_known": feathers_known, "wren_paid": wren_paid, "has_glider": has_glider, "stacks_broken": stacks_broken, "has_bombs": has_bombs, "bombs": bombs, "rocks_broken": rocks_broken, "arena_won": arena_won, "sword_level": sword_level,
+		"fish_log": fish_log, "fish_reward": fish_reward, "has_boomerang": has_boomerang, "phantom_sunk": phantom_sunk, "has_small_key": has_small_key, "cave_door_open": cave_door_open, "cave_cleared": cave_cleared, "feathers": feathers, "feathers_known": feathers_known, "wren_paid": wren_paid, "has_glider": has_glider, "stacks_broken": stacks_broken, "has_bombs": has_bombs, "bombs": bombs, "rocks_broken": rocks_broken, "arena_won": arena_won, "sky_cleared": sky_cleared, "sword_level": sword_level,
 		"boss_defeated": boss_defeated, "settings": settings,
 	}
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
@@ -2236,6 +2259,7 @@ func _load_game() -> void:
 	bombs = int(data.get("bombs", 0))
 	rocks_broken = data.get("rocks_broken", [])
 	arena_won = bool(data.get("arena_won", false))
+	sky_cleared = bool(data.get("sky_cleared", false))
 	sword_level = int(data.get("sword_level", 0))
 	swift_sail = bool(data.get("swift_sail", false))
 	boss_defeated = bool(data.get("boss_defeated", false))

@@ -49,6 +49,7 @@ Download the zip for your system from a build, unzip it, and run:
 - Shellback beetles on Stone Isle and the Ruins charge in a straight line, and their horned fronts shrug off your sword. Block the charge with your shield (or bonk them with the boomerang) and they get dizzy. Then strike!
 - Pell sells a Bomb Bag. Press G to throw a bomb, then stand back! Bombs break the cracked boulders on Home Isle, Breezy Isle and the Ruins (treasure underneath), crack sea stacks, and blast Shellbacks from any side.
 - Far to the south-east lies the Brawler's Ring. Talk to Marlo and survive five waves without leaving the ring to win the Gale Blade, a sword whose slashes hit twice as hard.
+- Once you have the Feather Cape, ride the great wind on Windspire Islet (far south-west) up to the Sky Temple. Glide from isle to isle. At the top, the Thunderhawk throws storm feathers: raise your shield or swing your sword to send them back, and block its dive to knock it down.
 - Smash barrels, salvage sunken treasure (golden glints on the water) and spend sea glass at
   Pell's shop on Home Isle.
 - The Gale Boomerang waits on Gull Rock, far to the south-west. It stuns foes, grabs sea glass

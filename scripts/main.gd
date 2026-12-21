@@ -20,6 +20,7 @@ const PuzzleScript = preload("res://scripts/crystal_puzzle.gd")
 const SalvageScript = preload("res://scripts/salvage.gd")
 const TuftScript = preload("res://scripts/tuft.gd")
 const DummyScript = preload("res://scripts/dummy.gd")
+const FishingScript = preload("res://scripts/fishing.gd")
 const SAVE_PATH := "user://gale_isles_save.json"
 const STORM_CENTER := Vector3(0, 0, -215)
 const OCEAN_SHADER = preload("res://shaders/ocean.gdshader")
@@ -65,6 +66,9 @@ var died_timer := -1.0
 var rng := RandomNumberGenerator.new()
 
 var interactables: Array = []
+var fishing: Node3D
+var fish_log := {}
+var fish_reward := false
 var collected_pearls: Array = []
 var opened_chests: Array = []
 var heart_upgrades := 0
@@ -610,7 +614,7 @@ func _build_islands() -> void:
 			Toon.add(home, Toon.cyl(0.14, 0.14, 3.0, 8), Color(0.45, 0.3, 0.16), Vector3(16 + i * 3.8, -0.6, s * 1.15))
 	_collider(home, Vector3(21.2, 0.6, 0), _box_shape(Vector3(13.3, 0.3, 2.3)))
 	_sign(home, Vector3(11, 1.85, 2.5),
-		"\"Gale Isles Harbour\"\nBoard the boat with E. Hold W to raise the sail, A/D to steer.\nSailing WITH the wind is fastest. Press R to call the wind behind you!")
+		"\"Gale Isles Harbour\"\nBoard the boat with E. Hold W to raise the sail, A/D to steer.\nSailing WITH the wind is fastest. Press R to call the wind behind you!\nOr stand on the dock and press E to fish. Pell pays for a full fish log!")
 	_sign(home, Vector3(-2, 1.85, 9),
 		"\"Wind Pearls\"\nOne lies to the east, one to the west, one far to the south.\nGloops guard them. Use your sword: click three times for a spin slash!")
 	for p in [Vector3(13, 0.7, -6), Vector3(-12, 0.7, 7), Vector3(-13.5, 0.7, -3), Vector3(4, 0.7, 13.5), Vector3(-4, 0.7, -13.5), Vector3(12.5, 0.7, 7.5)]:
@@ -618,6 +622,10 @@ func _build_islands() -> void:
 	_barrels(home, [Vector3(3.2, 1.85, -2.8), Vector3(2.4, 1.85, -3.6), Vector3(9.5, 1.85, -9.5), Vector3(-9, 1.85, -1)])
 	_npc("captain", Vector3(12.5, 1.85, -2.2), "Captain Brine", _talk_captain)
 	_npc("shopkeeper", Vector3(8.2, 1.85, -2.2), "Pell the Trader", _talk_shop)
+	fishing = FishingScript.new()
+	fishing.main = self
+	add_child(fishing)
+	add_interactable(Vector3(23.5, 1.0, -0.6), 1.8, "E  Fish off the dock", fishing.start, func(): return not player.in_boat)
 	var dummy := DummyScript.new()
 	dummy.main = self
 	dummy.position = Vector3(-5, 1.85, 5)
@@ -1168,7 +1176,7 @@ func _process(delta: float) -> void:
 			if near:
 				hud.flash(Color(0.85, 0.9, 1.0, 0.45), 0.25)
 				play_sfx("thunder")
-	if state == "play":
+	if state == "play" or state == "fish":
 		playtime += delta
 		autosave_timer -= delta
 		if autosave_timer <= 0.0:
@@ -1183,7 +1191,7 @@ func _process(delta: float) -> void:
 		_update_interaction()
 		if player.in_boat:
 			cam_rig.follow_heading = boat.heading
-	elif state != "dialog":
+	elif state != "dialog" and state != "fish":
 		hud.set_prompt("")
 
 
@@ -1483,7 +1491,18 @@ func _talk_shop() -> void:
 			"Please, take this. A Heart Container and 100 sea glass. You've earned it!"],
 			[], func(_c): hud.show_message("Got a Heart Container and 100 sea glass!", 3.0))
 		return
+	if fish_log.size() >= FishingScript.ORDER.size() and not fish_reward:
+		fish_reward = true
+		glass += 120
+		save_game()
+		play_sfx("pearl")
+		open_dialog("Pell the Trader", ["Is that... a full fish log? Sardine, Snapper, Moonfish AND a Golden Galefish!",
+			"You're a true angler. Here, 120 sea glass for that log. Worth every piece!"],
+			[], func(_c): hud.show_message("Got 120 sea glass for the fish log!", 3.0))
+		return
 	var intro := "Welcome, welcome! Pell's Goods, finest on the isles. You have %d sea glass." % glass
+	if fish_log.size() < FishingScript.ORDER.size():
+		intro += "\n(Fish off the end of the dock! Show me all %d kinds and I'll pay well. Moonfish only bite at night.)" % FishingScript.ORDER.size()
 	if not bottle_reward:
 		letters_known = true
 		intro += "\n(Psst, I've lost 5 letters in bottles out at sea. You've found %d. Bring me all 5 for a reward!)" % bottles.size()
@@ -1636,6 +1655,7 @@ func save_game() -> void:
 		"shop_hearts": shop_hearts, "bottles": bottles, "bottle_reward": bottle_reward, "letters_known": letters_known,
 		"salvaged": salvaged, "playtime": playtime, "credits_shown": credits_shown,
 		"race_best": race_best, "race_won": race_won,
+		"fish_log": fish_log, "fish_reward": fish_reward,
 		"boss_defeated": boss_defeated, "settings": settings,
 	}
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
@@ -1667,6 +1687,8 @@ func _load_game() -> void:
 	credits_shown = bool(data.get("credits_shown", false))
 	race_best = float(data.get("race_best", 0.0))
 	race_won = bool(data.get("race_won", false))
+	fish_log = data.get("fish_log", {})
+	fish_reward = bool(data.get("fish_reward", false))
 	swift_sail = bool(data.get("swift_sail", false))
 	boss_defeated = bool(data.get("boss_defeated", false))
 	won = boss_defeated

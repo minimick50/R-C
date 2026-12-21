@@ -506,8 +506,11 @@ func _draw_hud() -> void:
 	var p = main.player
 	# Hearts: each heart is 2 health.
 	var hearts := int(ceil(p.max_health / 2.0))
+	var per_row := 7
+	var extra_y := float((hearts - 1) / per_row) * 42.0
+	glass_label.position = Vector2(62, 72 + extra_y)
 	for i in hearts:
-		var c := Vector2(40 + i * 46, 40)
+		var c := Vector2(40 + (i % per_row) * 46, 40 + (i / per_row) * 42)
 		var hp_left: int = p.health - i * 2
 		var pulse := 1.0
 		if p.health <= 2 and hp_left > 0:
@@ -524,14 +527,14 @@ func _draw_hud() -> void:
 			for half in Geometry2D.intersect_polygons(poly, left):
 				draw_layer.draw_colored_polygon(half, Color(0.95, 0.2, 0.3))
 	# Sea glass icon.
-	var g := Vector2(38, 92)
+	var g := Vector2(38, 92 + extra_y)
 	var gem := PackedVector2Array([g + Vector2(0, -16), g + Vector2(10, 0), g + Vector2(0, 16), g + Vector2(-10, 0)])
 	draw_layer.draw_colored_polygon(PackedVector2Array([g + Vector2(0, -20), g + Vector2(13, 0), g + Vector2(0, 20), g + Vector2(-13, 0)]), Color(0.1, 0.08, 0.15))
 	draw_layer.draw_colored_polygon(gem, Color(0.35, 0.95, 0.45))
 	draw_layer.draw_line(g + Vector2(-4, -6), g + Vector2(0, -12), Color(1, 1, 1, 0.8), 2.0)
 
 	if main.bottles.size() > 0 and not main.bottle_reward:
-		var bp := Vector2(38, 134)
+		var bp := Vector2(38, 134 + extra_y)
 		draw_layer.draw_rect(Rect2(bp - Vector2(7, 14), Vector2(14, 28)), Color(0.1, 0.08, 0.15))
 		draw_layer.draw_rect(Rect2(bp - Vector2(5, 12), Vector2(10, 24)), Color(0.45, 0.8, 0.55))
 		draw_layer.draw_rect(Rect2(bp - Vector2(3, 18), Vector2(6, 6)), Color(0.7, 0.5, 0.3))

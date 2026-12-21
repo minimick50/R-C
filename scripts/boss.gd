@@ -12,6 +12,9 @@ var shock_r := -1.0
 var shock_center := Vector3.ZERO
 var shock_hit := false
 var active := false
+var strike_timer := 2.0
+var strikes: Array = []
+var phase2 := false
 
 
 func _ready() -> void:
@@ -38,6 +41,7 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	_update_shock(delta)
+	_update_strikes(delta)
 	if dead:
 		return
 	hurt_timer = maxf(hurt_timer - delta, 0.0)
@@ -97,6 +101,18 @@ func _physics_process(delta: float) -> void:
 	if active and Vector2(dist.x, dist.z).length() < 0.62 * size + 0.4 and dist.y > -0.5 and dist.y < 1.4 * size:
 		player.take_damage(damage, to_p)
 
+	# Phase two: lightning from the storm above.
+	if active and health <= max_hp / 2:
+		if not phase2:
+			phase2 = true
+			main.hud.show_message("The Squall King calls down the storm!\nMove out of the glowing circles!", 3.5)
+			main.play_sfx("thunder")
+			strike_timer = 2.5
+		strike_timer -= delta
+		if strike_timer <= 0.0:
+			strike_timer = randf_range(2.6, 3.6)
+			_call_strikes()
+
 	# Call for help when hurt.
 	if summoned == 0 and health <= max_hp * 2 / 3:
 		summoned = 1
@@ -132,6 +148,54 @@ func _update_shock(delta: float) -> void:
 		shock.visible = false
 
 
+func _call_strikes() -> void:
+	var spots: Array = [Vector3(player.global_position.x, home.y + 1.85, player.global_position.z)]
+	for i in 2:
+		var a := randf() * TAU
+		var r := randf_range(2.0, home_radius - 1.0)
+		spots.append(home + Vector3(cos(a) * r, 1.85, sin(a) * r))
+	for sp in spots:
+		var mark := MeshInstance3D.new()
+		mark.mesh = Toon.cyl(1.8, 1.8, 0.05, 24)
+		var mm := Toon.unshaded(Color(1.0, 0.85, 0.3, 0.0), true)
+		mm.disable_fog = true
+		mark.material_override = mm
+		mark.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		main.add_child(mark)
+		mark.global_position = sp + Vector3.UP * 0.08
+		strikes.append({"pos": sp, "t": 1.2, "mark": mark, "mat": mm, "bolt": null})
+
+
+func _update_strikes(delta: float) -> void:
+	for st in strikes.duplicate():
+		st.t -= delta
+		if st.t > 0.0:
+			var k: float = 1.0 - st.t / 1.2
+			st.mat.albedo_color.a = 0.25 + 0.45 * k + sin(k * 40.0) * 0.1
+			st.mark.scale = Vector3(0.6 + 0.4 * k, 1, 0.6 + 0.4 * k)
+		elif st.bolt == null:
+			var bolt := MeshInstance3D.new()
+			bolt.mesh = Toon.cyl(0.35, 0.5, 40.0, 8)
+			var bm := Toon.unshaded(Color(0.85, 0.95, 1.0, 0.95), true)
+			bm.disable_fog = true
+			bolt.material_override = bm
+			bolt.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			main.add_child(bolt)
+			bolt.global_position = st.pos + Vector3.UP * 20.0
+			st.bolt = bolt
+			st.mark.queue_free()
+			main.spawn_burst(st.pos + Vector3.UP * 0.3, Color(0.85, 0.95, 1.0), 20, 0.2)
+			main.play_sfx("thunder")
+			main.hud.flash(Color(0.9, 0.95, 1.0, 0.35), 0.2)
+			main.shake_camera(0.3)
+			var d: Vector3 = player.global_position - st.pos
+			if Vector2(d.x, d.z).length() < 1.9 and d.y < 3.0 and not dead:
+				player.take_damage(2, Vector3(d.x, 0, d.z).normalized() if Vector2(d.x, d.z).length() > 0.1 else Vector3.FORWARD)
+		elif st.t < -0.2:
+			st.bolt.queue_free()
+			strikes.erase(st)
+
+
 func _summon(count: int) -> void:
 	main.hud.show_message("The Squall King calls for help!", 2.5)
 	for i in count:
@@ -143,5 +207,11 @@ func die(drop: bool) -> void:
 	if dead:
 		return
 	super.die(drop)
+	for st in strikes:
+		if is_instance_valid(st.mark):
+			st.mark.queue_free()
+		if st.bolt and is_instance_valid(st.bolt):
+			st.bolt.queue_free()
+	strikes.clear()
 	main.hud.set_boss("", 0.0)
 	main.on_boss_defeated()

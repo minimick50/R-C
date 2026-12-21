@@ -42,7 +42,7 @@ Download the zip for your system from a build, unzip it, and run:
 - Sailing **with** the wind is much faster. Press R to make the wind follow you.
 - Beams of light in the sky mark Wind Pearls.
 - Swing at a crab's foam ball to send it back.
-- When the Squall King lands, his shockwave rolls outward. Jump over it.
+- When the Squall King lands, his shockwave rolls outward. Jump over it. Once he's badly hurt he calls down lightning: step out of the glowing circles.
 - Smash barrels, salvage sunken treasure (golden glints on the water) and spend sea glass at
   Pell's shop on Home Isle.
 - The Gale Boomerang waits on Gull Rock, far to the south-west. It stuns foes, grabs sea glass

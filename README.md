@@ -31,6 +31,7 @@ Download the zip for your system from a build, unzip it, and run:
 | Lock on to enemy | C or middle mouse | Right stick click |
 | Tide Conch (in boat, after your first pearl) | T | D-pad up |
 | Spyglass (once found, hold) | Z | D-pad down |
+| Grapple Hook (once found, aim at a brass ring) | X | D-pad left |
 | Talk / interact / board boat / fish | E | Y |
 | Gale Boomerang (once found) | Q / Right click | LB |
 | Sail (in boat) | W to raise the sail, A/D to steer | Left stick |
@@ -55,6 +56,7 @@ Download the zip for your system from a build, unzip it, and run:
 - Once you have the Feather Cape, ride the great wind on Windspire Islet (far south-west) up to the Sky Temple. Glide from isle to isle. At the top, the Thunderhawk throws storm feathers: raise your shield or swing your sword to send them back, and block its dive to knock it down.
 - The Adventure Log in the pause menu shows your completion percentage. Reach 100% for a golden sail.
 - Pell also sells sail dyes. Once you own a colour you can switch back to it any time.
+- Far east lies Hookspire, a rigger's camp the Redsail pirates have taken. Beat them to unchain the Grapple Hook, then face a brass ring and press X to be reeled up to it. Climb the sea pillars for a Heart Container.
 - In heavy rain at sea, waterspouts can form. Steer clear of the pull, or burst one with two cannon shots for a shower of sea glass.
 - Smash barrels, salvage sunken treasure (golden glints on the water) and spend sea glass at
   Pell's shop on Home Isle.

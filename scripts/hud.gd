@@ -73,7 +73,7 @@ func _ready() -> void:
 	controls_label.offset_top = -225
 	controls_label.offset_right = 520
 	controls_label.offset_bottom = -16
-	controls_label.text = "WASD move   Mouse look   Space jump\nLeft click / J  sword (3-hit combo, hold to charge a spin)\nShift  roll   F  shield (hold)   C  lock on   E  talk / interact / board boat\nQ / Right click  boomerang   G  bomb   Z  spyglass (once found)\nIn the boat: W sail, A/D steer, R call wind, Click cannon, T conch\nM  sea chart\nEsc  pause menu      F1  show / hide this list"
+	controls_label.text = "WASD move   Mouse look   Space jump\nLeft click / J  sword (3-hit combo, hold to charge a spin)\nShift  roll   F  shield (hold)   C  lock on   E  talk / interact / board boat\nQ / Right click  boomerang   G  bomb   Z  spyglass   X  grapple\nIn the boat: W sail, A/D steer, R call wind, Click cannon, T conch\nM  sea chart\nEsc  pause menu      F1  show / hide this list"
 	controls_label.visible = false
 	root.add_child(controls_label)
 

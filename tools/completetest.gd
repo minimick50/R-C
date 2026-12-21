@@ -14,14 +14,14 @@ func _process(d):
 		var m = main
 		m.pearls = 3; m.boss_defeated = true
 		m.opened_chests = []
-		for i in 15: m.opened_chests.append("c%d" % i)
+		for i in 17: m.opened_chests.append("c%d" % i)
 		m.rocks_broken = ["a","b","c"]; m.arena_won = true; m.sky_cleared = true; m.has_boomerang = true
 		m.phantom_sunk = true; m.cave_cleared = true; m.has_glider = true
 		m.feathers = []; for i in 12: m.feathers.append("f%d" % i)
 		m.salvaged = [1,2,3,4,5,6]; m.stacks_broken = ["a","b","c","d"]; m.bottles = [1,2,3,4,5]; m.bottle_reward = true
 		m.fish_log = {"sardine":1,"snapper":1,"moonfish":1,"galefish":1}; m.fish_reward = true; m.race_won = true
 		m.has_bombs = true; m.swift_sail = true; m.shop_hearts = 1
-		m.quill_paid = true; m.tide_slain = true; m.vault_cleared = true; m.fort_towers = ["a","b","c"]; m.fort_freed = true; m.gallery_won = true
+		m.quill_paid = true; m.tide_slain = true; m.vault_cleared = true; m.fort_towers = ["a","b","c"]; m.fort_freed = true; m.gallery_won = true; m.has_grapple = true
 		print("almost: ", m.completion())
 		m.save_game()
 	if t > 1.5 and not has_meta("b"):

@@ -31,6 +31,9 @@ const VaultScript = preload("res://scripts/vault.gd")
 const PirateScript = preload("res://scripts/pirate.gd")
 const FortTowerScript = preload("res://scripts/forttower.gd")
 const GalleryScript = preload("res://scripts/gallery.gd")
+const GrappleScript = preload("res://scripts/grapple.gd")
+const HOOK_C := Vector3(225, 0, 45)
+const HOOK_PILLARS := [[Vector3(20, 0, -14), 7.0, 2.6], [Vector3(33, 0, -30), 12.0, 2.4], [Vector3(22, 0, -46), 17.0, 2.4], [Vector3(4, 0, -53), 23.0, 3.6]]
 const FORT_C := Vector3(165, 0, -150)
 const TOWER_SPOTS := [Vector3(-30, 0, 6), Vector3(-16, 0, 26), Vector3(8, 0, 29)]
 const V_TRIM_COLOR := Color(0.95, 0.6, 0.45)
@@ -114,6 +117,8 @@ var tess_cage: Node3D
 var gallery: Node3D
 var gallery_best := 0
 var gallery_won := false
+var has_grapple := false
+var grapple: Node3D
 var raid_state := ""
 var raid_nodes: Array = []
 var raid_done := false
@@ -153,7 +158,7 @@ var has_conch := false
 var visited: Array = []
 var visit_tick := 0.0
 var quill_paid := false
-const CHART_ISLES := ["Home Isle", "Breezy Isle", "Stone Isle", "Ruin Isle", "Gull Rock", "Brawler's Ring", "Windspire Islet", "Redsail Fort", "Storm Isle"]
+const CHART_ISLES := ["Home Isle", "Breezy Isle", "Stone Isle", "Ruin Isle", "Gull Rock", "Brawler's Ring", "Windspire Islet", "Redsail Fort", "Hookspire", "Storm Isle"]
 var spawn_records: Array = []
 var recording_spawns := false
 var respawn_tick := 0.0
@@ -271,6 +276,7 @@ func _ready() -> void:
 		add_child(wp)
 	_build_coilwater()
 	_build_fort()
+	_build_hookspire()
 	for i in STACK_SPOTS.size():
 		var sid := "stack_%d" % i
 		if stacks_broken.has(sid):
@@ -327,7 +333,7 @@ func _setup_input() -> void:
 		"move_forward": [KEY_W, KEY_UP], "move_back": [KEY_S, KEY_DOWN],
 		"move_left": [KEY_A, KEY_LEFT], "move_right": [KEY_D, KEY_RIGHT],
 		"jump": [KEY_SPACE], "attack": [KEY_J], "roll": [KEY_SHIFT],
-		"interact": [KEY_E], "wind_call": [KEY_R], "map": [KEY_M, KEY_TAB], "boomerang": [KEY_Q], "bomb": [KEY_G], "lock": [KEY_C], "warp": [KEY_T], "shield": [KEY_F], "spyglass": [KEY_Z],
+		"interact": [KEY_E], "wind_call": [KEY_R], "map": [KEY_M, KEY_TAB], "boomerang": [KEY_Q], "bomb": [KEY_G], "lock": [KEY_C], "warp": [KEY_T], "shield": [KEY_F], "spyglass": [KEY_Z], "grapple": [KEY_X],
 		"look_left": [], "look_right": [], "look_up": [], "look_down": [],
 	}
 	for action in keys:
@@ -351,7 +357,7 @@ func _setup_input() -> void:
 	InputMap.action_add_event("boomerang", mbr)
 	var buttons := {"jump": JOY_BUTTON_A, "attack": JOY_BUTTON_X, "roll": JOY_BUTTON_B,
 		"interact": JOY_BUTTON_Y, "wind_call": JOY_BUTTON_RIGHT_SHOULDER, "map": JOY_BUTTON_BACK,
-		"boomerang": JOY_BUTTON_LEFT_SHOULDER, "warp": JOY_BUTTON_DPAD_UP, "spyglass": JOY_BUTTON_DPAD_DOWN}
+		"boomerang": JOY_BUTTON_LEFT_SHOULDER, "warp": JOY_BUTTON_DPAD_UP, "spyglass": JOY_BUTTON_DPAD_DOWN, "grapple": JOY_BUTTON_DPAD_LEFT}
 	for action in buttons:
 		var jb := InputEventJoypadButton.new()
 		jb.button_index = buttons[action]
@@ -1494,6 +1500,82 @@ func spawn_pirate(pos: Vector3, home_pos: Vector3, home_r: float) -> Node3D:
 	return b
 
 
+func _hook_pirates_left() -> int:
+	var left := 0
+	for e in get_tree().get_nodes_in_group("enemies"):
+		if e.get_script() == PirateScript:
+			var d: Vector3 = e.global_position - HOOK_C
+			if Vector2(d.x, d.z).length() < 16.0:
+				left += 1
+	return left
+
+
+func _build_hookspire() -> void:
+	var c := HOOK_C
+	var isl := _island(c, 14.0, false, "Hookspire")
+	grapple = GrappleScript.new()
+	grapple.main = self
+	add_child(grapple)
+	var wood := Color(0.5, 0.33, 0.18)
+	var brass := Color(0.95, 0.75, 0.3)
+	# A rigger's camp: tent, crates and a rope rack.
+	Toon.add(isl, Toon.cyl(0.0, 3.0, 3.2, 6), Color(0.85, 0.3, 0.25), Vector3(-5, 3.45, -3))
+	Toon.add(isl, Toon.cyl(0.12, 0.12, 3.6, 6), wood, Vector3(-5, 3.6, -3))
+	for k in 3:
+		var bp := Vector3(-8.5 + k * 1.15, 2.35, 3.5)
+		Toon.add(isl, Toon.box(Vector3(1.0, 1.0, 1.0)), wood.lightened(0.15), bp, Vector3(0, k * 17, 0))
+		_collider(isl, bp, _box_shape(Vector3(1.0, 1.0, 1.0)))
+	for k in 3:
+		Toon.add(isl, Toon.torus(0.35, 0.55), Color(0.8, 0.68, 0.45), Vector3(4.5, 2.4 + k * 0.3, -7), Vector3(90, 0, 0))
+	_palm(isl, Vector3(9, 0.7, 6))
+	_palm(isl, Vector3(-10, 0.7, 7), 6.2)
+	_rock(isl, Vector3(7, 1.85, -5), 1.1)
+	_sign(isl, Vector3(-2, 1.85, 9.5), "\"Hookspire\"\nThe rigger's Grapple Hook can bite into any brass ring in sight.\nThe Redsail crew took his camp. Send them packing and the hook is yours.")
+	# The sea pillars, each with a brass hook ring on a post.
+	var prev := c + Vector3(10, 1.85, -6)
+	for i in HOOK_PILLARS.size():
+		var info: Array = HOOK_PILLARS[i]
+		var pc: Vector3 = c + info[0]
+		var top: float = info[1]
+		var pr: float = info[2]
+		var body := StaticBody3D.new()
+		body.collision_layer = 1
+		body.position = pc
+		add_child(body)
+		var h := top + 6.0
+		_terrain(body, Toon.cyl(pr, pr * 1.3, h, 12), ROCK.darkened(0.05 * (i % 2)), Vector3(0, top - h * 0.5, 0))
+		_terrain(body, Toon.cyl(pr * 1.02, pr * 1.02, 0.35, 12), GRASS_DARK, Vector3(0, top + 0.05, 0))
+		for k in 4:
+			var a := k * TAU / 4.0 + i
+			Toon.add(body, Toon.box(Vector3(0.35, 2.2, 0.2)), Color(0.25, 0.5, 0.3), Vector3(cos(a) * pr * 1.22, 0.2, sin(a) * pr * 1.22), Vector3(0, -rad_to_deg(a), 8), Vector3.ONE, false)
+		var post_off := Vector3.ZERO
+		if i == HOOK_PILLARS.size() - 1:
+			post_off = Vector3(-1.6, 0, 1.4)
+		Toon.add(body, Toon.cyl(0.13, 0.16, 2.6, 6), wood, post_off + Vector3(0, top + 1.3, 0))
+		_collider(body, post_off + Vector3(0, top + 1.2, 0), _cyl_shape(0.18, 2.4))
+		var ring := Toon.add(body, Toon.torus(0.38, 0.58), brass, post_off + Vector3(0, top + 3.15, 0), Vector3(90, 0, 0))
+		ring.material_override = Toon.mat(brass, false)
+		var ring_pos: Vector3 = pc + post_off + Vector3(0, top + 3.15, 0)
+		var dir := Vector3(prev.x - pc.x, 0, prev.z - pc.z).normalized()
+		ring.rotation.y = atan2(dir.x, dir.z)
+		var land: Vector3 = pc + post_off + dir * 1.3 + Vector3(0, top + 0.25, 0)
+		grapple.add_point(ring_pos, land)
+		prev = pc
+	var summit: Vector3 = c + HOOK_PILLARS[3][0] + Vector3(0.8, HOOK_PILLARS[3][1] + 0.2, -0.8)
+	_chest(summit, "hook_summit", "heart_container", 0)
+	_scatter_glass(c + HOOK_PILLARS[1][0], 1.2, 3, HOOK_PILLARS[1][1] + 0.6)
+	# The hook chest, chained until the pirates are gone.
+	var cpos := c + Vector3(-3, 1.85, 2)
+	var guarded := func(): return _hook_pirates_left() > 0
+	var ch := _chest(cpos, "grapple", "grapple", 0, guarded)
+	add_interactable(cpos, 2.4, "E  Chained chest", func():
+		hud.show_message("Chained shut. %d Redsail pirate%s still guard it!" % [_hook_pirates_left(), "" if _hook_pirates_left() == 1 else "s"], 2.5),
+		func(): return not ch.opened and guarded.call())
+	if not opened_chests.has("grapple"):
+		for pp in [Vector3(3, 2.5, 4), Vector3(-6, 2.5, -7), Vector3(6, 2.5, -2)]:
+			spawn_pirate(c + pp, c, 10.0)
+
+
 func _build_fort() -> void:
 	var c := FORT_C
 	var isl := _island(c, 15.0, false, "Redsail Fort")
@@ -1849,6 +1931,8 @@ func _respawn() -> void:
 	if player.in_boat:
 		_leave_boat()
 	in_cave = false
+	if grapple:
+		grapple.cancel()
 	player.respawn(HOME_SPAWN)
 	boat.global_position = BOAT_DOCK
 	boat.heading = -PI / 2.0
@@ -2034,6 +2118,11 @@ func _update_interaction() -> void:
 			if d < it.r and d < best_d:
 				best = it
 				best_d = d
+		if Input.is_action_just_pressed("grapple") and has_grapple and grapple != null:
+			if not grapple.fire() and not grapple.busy():
+				hud.show_message("No brass ring in sight to hook onto.", 1.5)
+		if grapple != null and grapple.target != null and best == null:
+			prompt = "X  Grapple"
 		if Input.is_action_just_pressed("boomerang") and has_boomerang and boomerang_node == null and not player.swimming and player.input_lock <= 0.0:
 			_throw_boomerang()
 		if Input.is_action_just_pressed("lock"):
@@ -2258,6 +2347,12 @@ func on_chest_opened(c: Node) -> void:
 		open_dialog("", ["You got the GALE BOOMERANG!",
 			"Press Q (or right-click) to throw it. It flies toward whatever you're looking at, then comes back.",
 			"It stuns foes, snatches sea glass from afar and can strike targets far out of sword reach!"])
+	elif c.contents == "grapple":
+		has_grapple = true
+		hud.flash(Color(1, 1, 1, 0.6), 0.8)
+		open_dialog("", ["You got the GRAPPLE HOOK!",
+			"Look toward a brass ring and press X (or d-pad left) to fire it. The hook bites and reels you right up!",
+			"Those sea pillars beside Hookspire are dotted with rings. Something is waiting at the top..."])
 	elif c.contents == "heart_container":
 		heart_upgrades += 1
 		player.max_health += 2
@@ -2516,6 +2611,10 @@ func _captain_tip() -> String:
 		tips.append("Sailors whisper of a Phantom Ship that rises on dark nights. Keep your cannon ready and keep moving, its shots are slow.")
 	if not fort_freed:
 		tips.append("Pirates! The Redsails have built a fort far to the north-east. Their cannon towers fire on any boat that comes close. Knock the towers down with your cannon and the gate should open.")
+	if not has_grapple and pearls >= 1:
+		tips.append("Way out east, past Breezy Isle, there's a rigger's camp called Hookspire. Pirates took it over. The rigger's Grapple Hook is still in there somewhere!")
+	elif has_grapple and not opened_chests.has("hook_summit"):
+		tips.append("Those tall sea pillars at Hookspire have brass rings on top. Hook from one to the next and see what's on the tallest!")
 	if not tide_slain and pearls >= 1:
 		tips.append("Stay clear of the Coilwater, that ring of black rocks north of Stone Isle. A great sea serpent lives there. Only a cannon can hurt it, and it only shows its head to spit.")
 	if not race_won:
@@ -2902,14 +3001,14 @@ func completion() -> float:
 		if str(id) != "storm":
 			chests += 1
 	var parts := [
-		[pearls, PEARLS_TOTAL], [1 if boss_defeated else 0, 1], [chests, 15],
+		[pearls, PEARLS_TOTAL], [1 if boss_defeated else 0, 1], [chests, 17],
 		[rocks_broken.size(), ROCK_SPOTS.size()], [1 if arena_won else 0, 1], [1 if sky_cleared else 0, 1],
 		[1 if has_boomerang else 0, 1], [1 if phantom_sunk else 0, 1], [1 if cave_cleared else 0, 1],
 		[feathers.size(), FEATHER_SPOTS.size()], [1 if has_glider else 0, 1], [salvaged.size(), 6],
 		[stacks_broken.size(), STACK_SPOTS.size()], [bottles.size(), BOTTLES_TOTAL], [1 if bottle_reward else 0, 1],
 		[fish_log.size(), FishingScript.ORDER.size()], [1 if fish_reward else 0, 1], [1 if race_won else 0, 1],
 		[1 if has_bombs else 0, 1], [1 if swift_sail else 0, 1], [shop_hearts, 2],
-		[1 if quill_paid else 0, 1], [1 if tide_slain else 0, 1], [1 if vault_cleared else 0, 1], [fort_towers.size(), TOWER_SPOTS.size()], [1 if fort_freed else 0, 1], [1 if gallery_won else 0, 1],
+		[1 if quill_paid else 0, 1], [1 if tide_slain else 0, 1], [1 if vault_cleared else 0, 1], [fort_towers.size(), TOWER_SPOTS.size()], [1 if fort_freed else 0, 1], [1 if gallery_won else 0, 1], [1 if has_grapple else 0, 1],
 	]
 	var got := 0.0
 	var total := 0.0
@@ -2940,7 +3039,7 @@ func progress_text() -> String:
 	var lines := [
 		"Completion  %d%%" % int(floor(completion() * 100.0)),
 		"Wind Pearls  %d / %d" % [pearls, PEARLS_TOTAL],
-		"Treasure chests  %d / 15" % chests,
+		"Treasure chests  %d / 17" % chests,
 		"Cracked boulders  %d / %d" % [rocks_broken.size(), ROCK_SPOTS.size()],
 		"Brawler's Ring  %s" % ("champion" if arena_won else "--"),
 		"Sky Temple  %s" % ("cleared" if sky_cleared else "--"),
@@ -2948,6 +3047,7 @@ func progress_text() -> String:
 		"Isles charted  %d / %d" % [CHART_ISLES.filter(func(n): return visited.has(n)).size(), CHART_ISLES.size()],
 		"Bomb Bag  %s" % ("%d bombs" % bombs if has_bombs else "--"),
 		"Gale Boomerang  %s" % ("found" if has_boomerang else "--"),
+		"Grapple Hook  %s" % ("found" if has_grapple else "--"),
 		"Phantom Ship  %s" % ("sunk" if phantom_sunk else "--"),
 		"Tidecoil  %s" % ("slain" if tide_slain else "--"),
 		"Redsail Fort  %s" % ("freed" if fort_freed else ("%d / 3 towers" % fort_towers.size())),
@@ -2995,7 +3095,7 @@ func save_game() -> void:
 		"shop_hearts": shop_hearts, "bottles": bottles, "bottle_reward": bottle_reward, "letters_known": letters_known,
 		"salvaged": salvaged, "playtime": playtime, "credits_shown": credits_shown,
 		"race_best": race_best, "race_won": race_won,
-		"fish_log": fish_log, "fish_reward": fish_reward, "has_boomerang": has_boomerang, "phantom_sunk": phantom_sunk, "tide_slain": tide_slain, "vault_open": vault_open, "vault_wall_open": vault_wall_open, "vault_bridge": vault_bridge, "vault_key": vault_key, "vault_door_open": vault_door_open, "vault_cleared": vault_cleared, "big_bag": big_bag, "fort_towers": fort_towers, "fort_freed": fort_freed, "gallery_best": gallery_best, "gallery_won": gallery_won, "raid_done": raid_done, "sail_dyes": sail_dyes, "sail_dye": sail_dye, "has_small_key": has_small_key, "cave_door_open": cave_door_open, "cave_cleared": cave_cleared, "feathers": feathers, "feathers_known": feathers_known, "wren_paid": wren_paid, "has_glider": has_glider, "stacks_broken": stacks_broken, "has_bombs": has_bombs, "bombs": bombs, "rocks_broken": rocks_broken, "arena_won": arena_won, "sky_cleared": sky_cleared, "golden": golden, "has_conch": has_conch, "quill_paid": quill_paid, "visited": visited, "sword_level": sword_level,
+		"fish_log": fish_log, "fish_reward": fish_reward, "has_boomerang": has_boomerang, "has_grapple": has_grapple, "phantom_sunk": phantom_sunk, "tide_slain": tide_slain, "vault_open": vault_open, "vault_wall_open": vault_wall_open, "vault_bridge": vault_bridge, "vault_key": vault_key, "vault_door_open": vault_door_open, "vault_cleared": vault_cleared, "big_bag": big_bag, "fort_towers": fort_towers, "fort_freed": fort_freed, "gallery_best": gallery_best, "gallery_won": gallery_won, "raid_done": raid_done, "sail_dyes": sail_dyes, "sail_dye": sail_dye, "has_small_key": has_small_key, "cave_door_open": cave_door_open, "cave_cleared": cave_cleared, "feathers": feathers, "feathers_known": feathers_known, "wren_paid": wren_paid, "has_glider": has_glider, "stacks_broken": stacks_broken, "has_bombs": has_bombs, "bombs": bombs, "rocks_broken": rocks_broken, "arena_won": arena_won, "sky_cleared": sky_cleared, "golden": golden, "has_conch": has_conch, "quill_paid": quill_paid, "visited": visited, "sword_level": sword_level,
 		"boss_defeated": boss_defeated, "settings": settings,
 	}
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
@@ -3030,6 +3130,7 @@ func _load_game() -> void:
 	fish_log = data.get("fish_log", {})
 	fish_reward = bool(data.get("fish_reward", false))
 	has_boomerang = bool(data.get("has_boomerang", false))
+	has_grapple = bool(data.get("has_grapple", false))
 	phantom_sunk = bool(data.get("phantom_sunk", false))
 	tide_slain = bool(data.get("tide_slain", false))
 	for k in ["vault_open", "vault_wall_open", "vault_bridge", "vault_key", "vault_door_open", "vault_cleared", "big_bag"]:

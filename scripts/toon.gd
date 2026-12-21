@@ -63,6 +63,15 @@ static func box(size: Vector3) -> BoxMesh:
 	return b
 
 
+static func torus(inner: float, outer: float, rings := 16, sides := 8) -> TorusMesh:
+	var t := TorusMesh.new()
+	t.inner_radius = inner
+	t.outer_radius = outer
+	t.rings = rings
+	t.ring_segments = sides
+	return t
+
+
 static func cyl(top: float, bottom: float, h: float, segments := 16) -> CylinderMesh:
 	var c := CylinderMesh.new()
 	c.top_radius = top

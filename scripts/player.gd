@@ -32,6 +32,7 @@ var combo_window := 0.0
 var anim_t := 0.0
 var input_lock := 0.0
 var gliding := false
+var grappling := false
 var cape: Node3D
 var blocking := false
 var shield_arm: Node3D
@@ -246,6 +247,9 @@ func blocks(from_dir: Vector3) -> bool:
 func _physics_process(delta: float) -> void:
 	invuln = maxf(invuln - delta, 0.0)
 	if in_boat:
+		return
+	if grappling:
+		_animate(delta, 0.0)
 		return
 	attack_timer = maxf(attack_timer - delta, 0.0)
 	combo_window = maxf(combo_window - delta, 0.0)

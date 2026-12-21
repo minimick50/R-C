@@ -96,7 +96,7 @@ func _ready() -> void:
 	controls_label.offset_top = -225
 	controls_label.offset_right = 520
 	controls_label.offset_bottom = -16
-	controls_label.text = "WASD move   Mouse look   Space jump\nLeft click / J  sword (3-hit combo, hold to charge a spin)\nShift  roll   F  shield (hold)   C  lock on   E  talk / interact / board boat\nRight click / V  aim gun, then click to fire   1-4  switch guns\nQ  boomerang   G  bomb   Z  spyglass   X  grapple\nIn the boat: W/S raise / lower sail, A/D wheel, R anchor, Click swivel gun, T conch, H patch hole\nM  sea chart\nEsc  pause menu      F1  show / hide this list"
+	controls_label.text = "WASD move   Mouse look   Space jump\nLeft click / J  sword (3-hit combo, hold to charge a spin)\nShift  roll   F  shield (hold)   C  lock on   E  talk / interact / board boat\nRight click / V  aim gun, then click to fire   1-4  switch guns\nQ  boomerang   G  bomb   Z  spyglass   X  grapple\nIn the boat: W/S raise / lower sail, A/D wheel, R anchor, Click swivel gun, B shot type, T conch, H patch hole\nM  sea chart\nEsc  pause menu      F1  show / hide this list"
 	controls_label.visible = false
 	root.add_child(controls_label)
 
@@ -807,6 +807,12 @@ func _draw_compass(cc: Vector2, p) -> void:
 		_hud_text(hx + Vector2(0, 36), "holes", 12, PARCH)
 		_hud_text(hx + Vector2(0, 60), "%d" % main.planks, 20, PARCH)
 		_hud_text(hx + Vector2(0, 74), "planks", 12, PARCH)
+		var sx := hx + Vector2(0, -60)
+		draw_layer.draw_rect(Rect2(sx - Vector2(10, 22), Vector2(78, 50)), Color(INK.r, INK.g, INK.b, 0.75))
+		var shot_col: Color = PARCH if main.ammo == "round" else (Color(1.0, 0.6, 0.25) if main.ammo == "fire" else Color(0.75, 0.85, 0.95))
+		draw_layer.draw_rect(Rect2(sx - Vector2(10, 22), Vector2(78, 50)), shot_col.darkened(0.3) if main.ammo != "round" else BRASS.darkened(0.35), false, 2.0)
+		_hud_text(sx + Vector2(0, -4), "SHOT  B", 13, BRASS)
+		_hud_text(sx + Vector2(0, 18), main.ammo_label(), 14, shot_col)
 		if main.patch_timer >= 0.0:
 			var c2 := vp_center()
 			draw_layer.draw_arc(c2, 30, -PI * 0.5, -PI * 0.5 + TAU * clampf(main.patch_timer / 1.1, 0.0, 1.0), 32, BRASS, 5.0)

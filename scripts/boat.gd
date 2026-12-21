@@ -37,6 +37,9 @@ var bailing := false
 var patches: Array[Node3D] = []
 const MAX_PATCHES := 8
 var ironbound := false
+var jib := false
+var pump := false
+var jib_node: Node3D
 var bilge: MeshInstance3D
 
 const MAX_HOLES := 6
@@ -430,9 +433,9 @@ func _physics_process(delta: float) -> void:
 		sail_level = 0
 	sail_amount = move_toward(sail_amount, SAIL_LEVELS[sail_level], 0.9 * delta)
 	if not anchored and sail_amount > 0.02:
-		target = MAX_SPEED * sail_efficiency() * sail_amount * wind_k * speed_mult * (1.0 - water * 0.55) * (0.92 if main.cargo != null and main.cargo.active() else 1.0) * (1.0 + 0.45 * main.squall_at(global_position))
+		target = MAX_SPEED * sail_efficiency() * sail_amount * wind_k * speed_mult * (1.0 - water * 0.55) * (0.92 if main.cargo != null and main.cargo.active() and not main.deep_hold else 1.0) * (1.0 + 0.45 * main.squall_at(global_position))
 	if holes.is_empty():
-		water = maxf(water - 0.05 * delta, 0.0)
+		water = maxf(water - (0.1 if pump else 0.05) * delta, 0.0)
 	elif occupied:
 		water = minf(water + leak_rate() * delta, 1.0)
 	if bailing and occupied:
@@ -448,7 +451,7 @@ func _physics_process(delta: float) -> void:
 		rudder = move_toward(rudder, steer, 2.2 * delta)
 	else:
 		rudder = move_toward(rudder, 0.0, 1.4 * delta)
-	var turn := rudder * (0.32 + 0.75 * clampf(absf(speed) / 12.0, 0.0, 1.0))
+	var turn := rudder * (0.32 + 0.75 * clampf(absf(speed) / 12.0, 0.0, 1.0)) * (1.35 if jib else 1.0)
 	if anchored:
 		turn *= 0.5
 	heading += turn * delta * signf(speed + 0.01)
@@ -552,7 +555,7 @@ func patch_hole() -> bool:
 
 
 func leak_rate() -> float:
-	return holes.size() * (0.0045 if ironbound else 0.009)
+	return holes.size() * (0.0045 if ironbound else 0.009) * (0.75 if pump else 1.0)
 
 
 func clear_damage() -> void:
@@ -581,6 +584,32 @@ func set_golden(on: bool) -> void:
 		return
 	sail_cloth.material_override = Toon.mat_double(Color(1.0, 0.86, 0.4), Color(1.0, 0.8, 0.3, 0.25))
 	sail_stripe.material_override = Toon.mat_double(Color(0.95, 0.35, 0.25))
+
+
+func set_jib(on: bool) -> void:
+	jib = on
+	if jib_node:
+		jib_node.queue_free()
+		jib_node = null
+	if not on:
+		return
+	jib_node = Node3D.new()
+	visual.add_child(jib_node)
+	var top := Vector3(0, DECK_Y + 5.3, -0.62)
+	var fore := Vector3(0, DECK_Y + 0.75, -3.05)
+	var aft := Vector3(0, DECK_Y + 1.1, -0.85)
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var n := (fore - top).cross(aft - top).normalized()
+	for v in [top, fore, aft]:
+		st.set_normal(n)
+		st.add_vertex(v + Vector3(0.05, 0, 0))
+	_add_mesh(jib_node, st.commit(), Toon.mat_double(Color(0.9, 0.86, 0.74)))
+	var line := top.distance_to(fore)
+	var stay := Toon.add(jib_node, Toon.cyl(0.015, 0.015, line, 4), Color(0.25, 0.2, 0.15), (top + fore) * 0.5, Vector3.ZERO, Vector3.ONE, false)
+	stay.look_at_from_position(stay.position, fore, Vector3.RIGHT)
+	stay.rotate_object_local(Vector3.RIGHT, PI * 0.5)
+	Toon.add(jib_node, Toon.cyl(0.05, 0.06, 1.0, 6), Color(0.3, 0.22, 0.14), Vector3(0, DECK_Y + 0.7, -3.1), Vector3(-75, 0, 0), Vector3.ONE, false)
 
 
 func set_sail(cloth: Color, stripe: Color) -> void:

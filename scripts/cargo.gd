@@ -56,7 +56,7 @@ func offers(origin: String, count := 3) -> Array:
 		var d: Dictionary = dests.pop_at(rng.randi() % dests.size())
 		var g: Array = GOODS[rng.randi() % GOODS.size()]
 		var dist: float = Vector2(d.pos.x - from.pos.x, d.pos.z - from.pos.z).length()
-		var pay := int(round((15.0 + dist * 0.16) * (1.3 if g[1] else 1.0) * (1.25 if main.voyages_done >= 5 else 1.0)))
+		var pay := int(round((15.0 + dist * 0.16) * (1.3 if g[1] else 1.0) * (1.25 if main.voyages_done >= 5 else 1.0) * (1.3 if main.deep_hold else 1.0)))
 		var limit := ceilf(dist / 10.0 + 35.0)
 		out.append({"from": origin, "to": d.name, "goods": g[0], "fragile": g[1], "pay": pay, "limit": limit, "time": limit, "condition": 1.0})
 	return out

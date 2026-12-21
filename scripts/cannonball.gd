@@ -6,15 +6,43 @@ const Toon = preload("res://scripts/toon.gd")
 var main: Node
 var velocity := Vector3.ZERO
 var life := 4.0
+var ammo := "round"
+var spin: Node3D
 
 
 func _ready() -> void:
-	Toon.add(self, Toon.sphere(0.28, 12, 6), Color(0.15, 0.15, 0.2))
+	if ammo == "chain":
+		spin = Node3D.new()
+		add_child(spin)
+		Toon.add(spin, Toon.sphere(0.2, 10, 5), Color(0.2, 0.2, 0.24), Vector3(-0.45, 0, 0))
+		Toon.add(spin, Toon.sphere(0.2, 10, 5), Color(0.2, 0.2, 0.24), Vector3(0.45, 0, 0))
+		Toon.add(spin, Toon.box(Vector3(0.9, 0.06, 0.06)), Color(0.4, 0.4, 0.42), Vector3.ZERO, Vector3.ZERO, Vector3.ONE, false)
+	elif ammo == "fire":
+		var b := Toon.add(self, Toon.sphere(0.3, 12, 6), Color(1.0, 0.5, 0.15), Vector3.ZERO, Vector3.ZERO, Vector3.ONE, false)
+		b.material_override = Toon.unshaded(Color(1.0, 0.55, 0.2))
+		var trail := CPUParticles3D.new()
+		trail.amount = 20
+		trail.lifetime = 0.4
+		trail.local_coords = false
+		trail.direction = Vector3.UP
+		trail.spread = 40.0
+		trail.initial_velocity_min = 0.5
+		trail.initial_velocity_max = 1.2
+		trail.gravity = Vector3(0, 2, 0)
+		var q := QuadMesh.new()
+		q.size = Vector2(0.4, 0.4)
+		q.material = Toon.soft(Color(1.0, 0.6, 0.2, 0.85))
+		trail.mesh = q
+		add_child(trail)
+	else:
+		Toon.add(self, Toon.sphere(0.28, 12, 6), Color(0.15, 0.15, 0.2))
 
 
 func _physics_process(delta: float) -> void:
 	life -= delta
 	velocity.y -= 11.0 * delta
+	if spin:
+		spin.rotate_y(delta * 18.0)
 	var from := global_position
 	var to := from + velocity * delta
 	var q := PhysicsRayQueryParameters3D.create(from, to, 1)
@@ -25,6 +53,11 @@ func _physics_process(delta: float) -> void:
 		var flat := Vector2(d.x, d.z).length()
 		if flat < 1.6 + e.size * 0.6 and d.y > -3.5 and d.y < 1.0:
 			e.hit(velocity.normalized() * Vector3(1, 0, 1), 3)
+			var st = e.get_node_or_null("Status")
+			if st != null and ammo == "chain":
+				st.chain()
+			elif st != null and ammo == "fire":
+				st.ignite()
 			_explode()
 			return
 	if hit:

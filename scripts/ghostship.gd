@@ -3,11 +3,13 @@ extends Node3D
 ## Fires ghostly cannonballs; sink it with the boat's cannon.
 
 const Toon = preload("res://scripts/toon.gd")
+const ShipStatusScript = preload("res://scripts/ship_status.gd")
 const GhostballScript = preload("res://scripts/ghostball.gd")
 
 const MAX_HP := 12
 
 var main: Node
+var status: Node3D
 var size := 3.6
 var health := MAX_HP
 var dead := false
@@ -70,6 +72,10 @@ func _ready() -> void:
 	visual.position.y = -8.0
 	visual.scale = Vector3.ONE * 1.35
 
+	status = ShipStatusScript.new()
+	status.ship = self
+	status.sail = sail_nodes[0] if sail_nodes.size() > 0 else null
+	add_child(status)
 
 func _part(mesh: Mesh, color: Color, pos: Vector3, rot: Vector3, glow: Color) -> void:
 	var mi := MeshInstance3D.new()
@@ -116,7 +122,7 @@ func _physics_process(delta: float) -> void:
 	heading = lerp_angle(heading, atan2(-dir.x, -dir.z), clampf(delta * 1.2, 0.0, 1.0))
 	rotation.y = heading
 	var fwd := Vector3(-sin(heading), 0, -cos(heading))
-	global_position += fwd * (9.0 if engaged else 5.0) * delta
+	global_position += fwd * (9.0 if engaged else 5.0) * status.speed_mult() * delta
 	global_position.y = main.wave_height(global_position.x, global_position.z) - 0.4
 	visual.rotation.z = sin(t * 0.9) * 0.06
 	visual.rotation.x = sin(t * 0.7) * 0.04

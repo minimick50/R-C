@@ -40,6 +40,7 @@ Download the zip for your system from a build, unzip it, and run:
 | Drop / weigh anchor | R | RB |
 | Fire swivel gun (in boat) | Left click | X |
 | Patch a hull hole (in boat, hold) | H | Left stick click |
+| Switch cannon shot (in boat) | B | D-pad right |
 | Sea chart | M / Tab | Back |
 | Pause menu | Esc | |
 | Fullscreen | F11 | |
@@ -93,9 +94,10 @@ Download the zip for your system from a build, unzip it, and run:
 - Four cracked sea stacks stand out at sea. Swords bounce off, but two cannon shots break them open for floating treasure.
 - **Professor Quill** on Ruin Isle pays 150 doubloons once you've set foot on every named isle (12 of them). Check *Isles charted* in the pause menu.
 - Cannon fire and musket balls hole your hull instead of hurting you. Water pours in and slows the boat; fill up completely and you founder and get towed home, dropping some doubloons. Hold H to nail a plank over each hole. Out of planks? Holding H bails water with a bucket instead, which buys time but won't keep up with many holes. Your boat only takes on water while you're aboard. Planks come from Pell, Tamsin, sunken sloops, floating barrels, waterspouts and the Phantom Ship.
-- Wreckers' Reach lies far to the north, east of Storm Isle. Its five Wreckers fire muskets: watch for the red sight line and roll or raise your shield. Clear them for a reward, then the shipwright Tamsin sells cheap planks and an Ironbound Hull that leaks much slower.
+- Wreckers' Reach lies far to the north, east of Storm Isle. Its five Wreckers fire muskets: watch for the red sight line and roll or raise your shield. Clear them for a reward, then the shipwright Tamsin sells cheap planks, fire shot and boat upgrades: an Ironbound Hull (leaks half as fast), a Jib Sail (turns much sharper), a Bilge Pump (slower leaks, drains fast) and a Deep Hold (cargo pays more and doesn't slow you).
 - Cargo voyages: read the trade board by the Home Isle dock (or at Wreckers' Reach once it's free) and pick a contract. Follow the gold beam to the harbour ring at the other island and sail into it to deliver. On time pays half again as much. Shots that hit the boat smash some cargo, water in the hold spoils it, and fragile cargo pays more but breaks easier. A loaded boat sails a little slower, and the Tide Conch won't carry cargo. Five deliveries make you a trusted hauler: better pay and the Trader sail dye.
 - Squalls drift across the open sea once you've found a Lodestone. Inside one the swells rise, rain lashes down and the wind fills your sail far beyond normal, so riding one is fast. But lightning hunts boats: when a pale glow and a column of light mark the water near you, turn hard before it strikes, or it holes the hull. Storm flotsam (doubloons and planks) bobs inside. Squalls show on the sea chart.
+- Your boat cannon takes three kinds of shot. Round shot is free. Chain shot (from Pell, after your first Lodestone) shreds a ship's sails so it crawls along and can't run. Fire shot (from Tamsin at Wreckers' Reach) sets a ship burning for a few extra hits of damage. Press B in the boat to switch.
 - Rain comes and goes. Look away from the sun when it stops.
 - The pause menu shows an Adventure Log of what you've found.
 - If the game runs slowly, turn on Low graphics in the pause menu (Esc).

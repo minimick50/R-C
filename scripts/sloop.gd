@@ -3,11 +3,13 @@ extends Node3D
 ## broadside, lobbing cannonballs. Two good cannon hits send it to the bottom.
 
 const Toon = preload("res://scripts/toon.gd")
+const ShipStatusScript = preload("res://scripts/ship_status.gd")
 const TidebombScript = preload("res://scripts/tidebomb.gd")
 
 const MAX_HP := 6
 
 var main: Node
+var status: Node3D
 var size := 2.6
 var health := MAX_HP
 var dead := false
@@ -63,6 +65,10 @@ func _ready() -> void:
 	Toon.add(crew, Toon.sphere(0.24, 12, 6), Color(0.98, 0.78, 0.62), Vector3(0, 0.9, 0))
 	Toon.add(crew, Toon.sphere(0.26, 12, 6), Color(0.85, 0.15, 0.15), Vector3(0, 1.0, 0), Vector3.ZERO, Vector3(1, 0.55, 1))
 
+	status = ShipStatusScript.new()
+	status.ship = self
+	status.sail = sail
+	add_child(status)
 
 func _part(mesh: Mesh, color: Color, pos: Vector3, rot: Vector3) -> void:
 	var mi := MeshInstance3D.new()
@@ -122,7 +128,7 @@ func _physics_process(delta: float) -> void:
 	rotation.y = heading
 	var fwd := Vector3(-sin(heading), 0, -cos(heading))
 	var speed := 8.0 if engaged else 11.0
-	global_position += fwd * speed * delta
+	global_position += fwd * speed * status.speed_mult() * delta
 	global_position.y = main.wave_height(global_position.x, global_position.z) - 0.3
 	visual.rotation.z = sin(t * 1.1) * 0.07
 	visual.rotation.x = sin(t * 0.8) * 0.05

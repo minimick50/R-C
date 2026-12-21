@@ -254,6 +254,9 @@ var hats_owned: Array = []
 var tonics := 0
 var planks := 8
 var ironbound := false
+var has_jib := false
+var has_pump := false
+var deep_hold := false
 var bail_hint := false
 const PLANK_CAP := 15
 var patch_timer := -1.0
@@ -302,6 +305,10 @@ var fireflies: Array = []
 var window_mat: StandardMaterial3D
 var boss_intro_done := false
 var cannon_cooldown := 0.0
+var ammo := "round"
+var chain_shot := 0
+var fire_shot := 0
+const AMMO_CAP := 10
 var islands: Array = []
 var music_sea: AudioStreamPlayer
 var music_boss: AudioStreamPlayer
@@ -409,6 +416,7 @@ func _ready() -> void:
 	player.health = player.max_health
 	player.set_blade(sword_level)
 	boat.speed_mult = 1.35 if swift_sail else 1.0
+	boat.set_jib(has_jib)
 	apply_sail()
 	apply_hat()
 	player.show_gun(weapons.current)
@@ -426,7 +434,7 @@ func _setup_input() -> void:
 		"move_left": [KEY_A, KEY_LEFT], "move_right": [KEY_D, KEY_RIGHT],
 		"jump": [KEY_SPACE], "attack": [KEY_J], "roll": [KEY_SHIFT],
 		"interact": [KEY_E], "anchor": [KEY_R], "map": [KEY_M, KEY_TAB], "boomerang": [KEY_Q], "bomb": [KEY_G], "lock": [KEY_C], "warp": [KEY_T], "shield": [KEY_F], "spyglass": [KEY_Z], "grapple": [KEY_X],
-		"repair": [KEY_H], "aim": [KEY_V], "weapon_1": [KEY_1], "weapon_2": [KEY_2], "weapon_3": [KEY_3], "weapon_4": [KEY_4], "weapon_next": [],
+		"repair": [KEY_H], "ammo": [KEY_B], "aim": [KEY_V], "weapon_1": [KEY_1], "weapon_2": [KEY_2], "weapon_3": [KEY_3], "weapon_4": [KEY_4], "weapon_next": [],
 		"look_left": [], "look_right": [], "look_up": [], "look_down": [],
 	}
 	for action in keys:
@@ -455,6 +463,9 @@ func _setup_input() -> void:
 		var jb := InputEventJoypadButton.new()
 		jb.button_index = buttons[action]
 		InputMap.action_add_event(action, jb)
+	var jammo := InputEventJoypadButton.new()
+	jammo.button_index = JOY_BUTTON_DPAD_RIGHT
+	InputMap.action_add_event("ammo", jammo)
 	var axes := {
 		"move_left": [JOY_AXIS_LEFT_X, -1.0], "move_right": [JOY_AXIS_LEFT_X, 1.0],
 		"move_forward": [JOY_AXIS_LEFT_Y, -1.0], "move_back": [JOY_AXIS_LEFT_Y, 1.0],
@@ -1374,8 +1385,50 @@ func _founder() -> void:
 	hud.show_message("Your sloop was swamped! The harbour crew towed her home.%s%s" % ["" if lost == 0 else "\nThe salvage fee: %d doubloons." % lost, "\nThe cargo went down with her." if had_cargo else ""], 4.5)
 
 
+func ammo_count(kind: String) -> int:
+	if kind == "chain":
+		return chain_shot
+	if kind == "fire":
+		return fire_shot
+	return -1
+
+
+func ammo_label() -> String:
+	if ammo == "chain":
+		return "CHAIN x%d" % chain_shot
+	if ammo == "fire":
+		return "FIRE x%d" % fire_shot
+	return "ROUND"
+
+
+func cycle_ammo() -> void:
+	var order := ["round", "chain", "fire"]
+	var i := order.find(ammo)
+	for k in 3:
+		i = (i + 1) % 3
+		if order[i] == "round" or ammo_count(order[i]) > 0:
+			break
+	if order[i] == ammo:
+		hud.show_message("Only round shot aboard. Pell sells chain shot; Tamsin at Wreckers' Reach sells fire shot.", 2.5)
+		return
+	ammo = order[i]
+	play_sfx("clang")
+	var names := {"round": "Round shot", "chain": "Chain shot: shreds sails, slows ships", "fire": "Fire shot: sets ships burning"}
+	hud.show_message(names[ammo], 1.6)
+
+
 func _fire_cannon() -> void:
 	cannon_cooldown = 0.5 if tide_slain else 0.7
+	if ammo != "round" and ammo_count(ammo) <= 0:
+		ammo = "round"
+	var kind := ammo
+	if kind == "chain":
+		chain_shot -= 1
+	elif kind == "fire":
+		fire_shot -= 1
+	if kind != "round" and ammo_count(kind) <= 0:
+		ammo = "round"
+		hud.show_message("Out of %s shot! Back to round shot." % kind, 2.0)
 	var yaw: float = cam_rig.yaw
 	var dir := Vector3(-sin(yaw), 0, -cos(yaw))
 	var spreads := [-0.045, 0.045] if tide_slain else [0.0]
@@ -1383,6 +1436,7 @@ func _fire_cannon() -> void:
 		var d := dir.rotated(Vector3.UP, sp)
 		var c := CannonballScript.new()
 		c.main = self
+		c.ammo = kind
 		c.velocity = d * 36.0 + Vector3.UP * 3.5 + boat.velocity
 		add_child(c)
 		c.global_position = boat.cannon.global_position + Vector3.UP * 0.35 + d * 0.9 + Vector3(-d.z, 0, d.x) * sp * 12.0
@@ -1455,6 +1509,7 @@ func _spawn_actors() -> void:
 	boat = BoatScript.new()
 	boat.main = self
 	boat.ironbound = ironbound
+	boat.pump = has_pump
 	boat.position = BOAT_DOCK
 	boat.heading = -PI / 2.0
 	add_child(boat)
@@ -3029,6 +3084,10 @@ func _update_interaction() -> void:
 		return
 	if player.in_boat:
 		prompt = "E  Leave boat      R  %s      Click  Fire swivel gun" % ("Weigh anchor" if boat.anchored else "Drop anchor")
+		if chain_shot > 0 or fire_shot > 0:
+			prompt += "      B  Shot"
+		if Input.is_action_just_pressed("ammo"):
+			cycle_ammo()
 		if has_conch:
 			prompt += "      T  Tide Conch"
 			if Input.is_action_just_pressed("warp"):
@@ -3368,9 +3427,21 @@ func _talk_tamsin() -> void:
 	if planks < PLANK_CAP:
 		options.append("Bundle of 5 planks  (12 doubloons, you have %d / %d)" % [planks, PLANK_CAP])
 		actions.append("planks")
+	if fire_shot < AMMO_CAP:
+		options.append("5 fire shot  (45 doubloons, you have %d / %d)" % [fire_shot, AMMO_CAP])
+		actions.append("fire")
 	if not ironbound:
 		options.append("Ironbound Hull  (200 doubloons): leaks half as fast")
 		actions.append("iron")
+	if not has_jib:
+		options.append("Jib Sail  (120 doubloons): turns much sharper")
+		actions.append("jib")
+	if not has_pump:
+		options.append("Bilge Pump  (100 doubloons): slower leaks, drains fast")
+		actions.append("pump")
+	if not deep_hold:
+		options.append("Deep Hold  (150 doubloons): cargo pays more, no drag")
+		actions.append("hold")
 	options.append("Just looking")
 	actions.append("")
 	open_dialog("Tamsin the Shipwright", ["Every hull leaks eventually. Mine just leak slower. What'll it be?"], options, func(i: int):
@@ -3379,6 +3450,24 @@ func _talk_tamsin() -> void:
 			_buy(12, func():
 				planks = mini(planks + 5, PLANK_CAP)
 				hud.show_message("Planks: %d. Hold H in the boat to patch a hole." % planks, 3.0), "Tamsin the Shipwright")
+		elif act == "fire":
+			_buy(45, func():
+				fire_shot = mini(fire_shot + 5, AMMO_CAP)
+				hud.show_message("Fire shot: %d. In the boat, press B to load it.\nIt sets ships burning." % fire_shot, 3.5), "Tamsin the Shipwright")
+		elif act == "jib":
+			_buy(120, func():
+				has_jib = true
+				boat.set_jib(true)
+				hud.show_message("JIB SAIL rigged!\nYour boat turns much sharper now.", 4.0), "Tamsin the Shipwright")
+		elif act == "pump":
+			_buy(100, func():
+				has_pump = true
+				boat.pump = true
+				hud.show_message("BILGE PUMP fitted!\nHoles leak slower and the hold drains twice as fast.", 4.0), "Tamsin the Shipwright")
+		elif act == "hold":
+			_buy(150, func():
+				deep_hold = true
+				hud.show_message("DEEP HOLD built!\nCargo contracts pay more, and a full hold no longer slows you.", 4.0), "Tamsin the Shipwright")
 		elif act == "iron":
 			_buy(200, func():
 				ironbound = true
@@ -3742,10 +3831,12 @@ func captain_tips() -> Array:
 		tips.append("See the trade board by my dock? Haul cargo to the other isles for coin. Keep your hull dry and your hold won't spoil. Do five runs and the Traders' Guild will give you their colours.")
 	if pearls >= 1:
 		tips.append("Squalls roll across the open sea. The wind inside will fill your sail like nothing else, but lightning hunts boats. When the water glows under you, turn hard!")
+	if pearls >= 1 and chain_shot == 0 and fire_shot == 0:
+		tips.append("Pell sells chain shot for your cannon: it shreds a ship's sails so it can't run or dodge. Press B in the boat to switch shot. Tamsin at Wreckers' Reach makes fire shot too.")
 	if planks < 3:
 		tips.append("Keep planks aboard! A hit holes your hull and water pours in. Hold H in the boat to nail a plank over each hole before you founder.")
-	if reach_cleared and not ironbound:
-		tips.append("Tamsin at Wreckers' Reach can ironbind your hull. Holes still happen, but they leak far slower.")
+	if reach_cleared and not (ironbound and has_jib and has_pump and deep_hold):
+		tips.append("Tamsin at Wreckers' Reach builds boat upgrades: an Ironbound Hull, a Jib Sail for sharper turns, a Bilge Pump and a Deep Hold for cargo runs.")
 	tips.append("Sail with the wind on your beam, side-on, for top speed. Straight into the wind you'll barely move: zig-zag instead.")
 	tips.append("Whirlpools drag boats in. Get full sail up with the wind on your beam and you'll break free.")
 	if not phantom_sunk:
@@ -3934,6 +4025,9 @@ func _talk_shop() -> void:
 	if planks < PLANK_CAP:
 		options.append("Bundle of 5 planks  (20 doubloons, you have %d / %d)" % [planks, PLANK_CAP])
 		actions.append("planks")
+	if pearls >= 1 and chain_shot < AMMO_CAP:
+		options.append("5 chain shot  (30 doubloons, you have %d / %d)" % [chain_shot, AMMO_CAP])
+		actions.append("chain")
 	if tonics < TONIC_MAX:
 		options.append("Revive Tonic  (50 doubloons, you have %d / %d)" % [tonics, TONIC_MAX])
 		actions.append("tonic")
@@ -4006,6 +4100,10 @@ func _talk_shop() -> void:
 				_hat_menu.call_deferred()
 			elif act == "tonic":
 				_buy(50, _tonic_bought)
+			elif act == "chain":
+				_buy(30, func():
+					chain_shot = mini(chain_shot + 5, AMMO_CAP)
+					hud.show_message("Chain shot: %d. In the boat, press B to load it.\nIt shreds sails and slows ships to a crawl." % chain_shot, 3.5))
 			elif act == "planks":
 				_buy(20, func():
 					planks = mini(planks + 5, PLANK_CAP)
@@ -4355,7 +4453,7 @@ func save_game() -> void:
 		"shop_hearts": shop_hearts, "bottles": bottles, "bottle_reward": bottle_reward, "letters_known": letters_known,
 		"salvaged": salvaged, "playtime": playtime, "credits_shown": credits_shown,
 		"race_best": race_best, "race_won": race_won,
-		"fish_log": fish_log, "fish_reward": fish_reward, "has_boomerang": has_boomerang, "has_grapple": has_grapple, "phantom_sunk": phantom_sunk, "tide_slain": tide_slain, "vault_open": vault_open, "vault_wall_open": vault_wall_open, "vault_bridge": vault_bridge, "vault_key": vault_key, "vault_door_open": vault_door_open, "vault_cleared": vault_cleared, "hold_key": hold_key, "hold_door_open": hold_door_open, "hold_cleared": hold_cleared, "sloops_sunk": sloops_sunk, "bounty_claimed": bounty_claimed, "merchant_rescues": merchant_rescues, "flagship_beaten": flagship_beaten, "ember_solved": ember_solved, "reach_cleared": reach_cleared, "voyages_done": voyages_done, "cargo_rolls": cargo_rolls, "cargo_job": cargo.job if cargo else {}, "brambles_burnt": brambles_burnt, "hats_owned": hats_owned, "guns": weapons.owned, "gun": weapons.current, "tonics": tonics, "planks": planks, "ironbound": ironbound, "hat": hat, "moon_charm": moon_charm, "treasure_chart": treasure_chart, "nyx_heart": nyx_heart, "big_bag": big_bag, "fort_towers": fort_towers, "fort_freed": fort_freed, "gallery_best": gallery_best, "gallery_won": gallery_won, "raid_done": raid_done, "sail_dyes": sail_dyes, "sail_dye": sail_dye, "has_small_key": has_small_key, "cave_door_open": cave_door_open, "cave_cleared": cave_cleared, "feathers": feathers, "feathers_known": feathers_known, "wren_paid": wren_paid, "has_glider": has_glider, "stacks_broken": stacks_broken, "has_bombs": has_bombs, "bombs": bombs, "rocks_broken": rocks_broken, "arena_won": arena_won, "sky_cleared": sky_cleared, "golden": golden, "has_conch": has_conch, "quill_paid": quill_paid, "visited": visited, "sword_level": sword_level,
+		"fish_log": fish_log, "fish_reward": fish_reward, "has_boomerang": has_boomerang, "has_grapple": has_grapple, "phantom_sunk": phantom_sunk, "tide_slain": tide_slain, "vault_open": vault_open, "vault_wall_open": vault_wall_open, "vault_bridge": vault_bridge, "vault_key": vault_key, "vault_door_open": vault_door_open, "vault_cleared": vault_cleared, "hold_key": hold_key, "hold_door_open": hold_door_open, "hold_cleared": hold_cleared, "sloops_sunk": sloops_sunk, "bounty_claimed": bounty_claimed, "merchant_rescues": merchant_rescues, "flagship_beaten": flagship_beaten, "ember_solved": ember_solved, "reach_cleared": reach_cleared, "voyages_done": voyages_done, "cargo_rolls": cargo_rolls, "cargo_job": cargo.job if cargo else {}, "brambles_burnt": brambles_burnt, "hats_owned": hats_owned, "guns": weapons.owned, "gun": weapons.current, "tonics": tonics, "planks": planks, "chain_shot": chain_shot, "fire_shot": fire_shot, "ironbound": ironbound, "has_jib": has_jib, "has_pump": has_pump, "deep_hold": deep_hold, "hat": hat, "moon_charm": moon_charm, "treasure_chart": treasure_chart, "nyx_heart": nyx_heart, "big_bag": big_bag, "fort_towers": fort_towers, "fort_freed": fort_freed, "gallery_best": gallery_best, "gallery_won": gallery_won, "raid_done": raid_done, "sail_dyes": sail_dyes, "sail_dye": sail_dye, "has_small_key": has_small_key, "cave_door_open": cave_door_open, "cave_cleared": cave_cleared, "feathers": feathers, "feathers_known": feathers_known, "wren_paid": wren_paid, "has_glider": has_glider, "stacks_broken": stacks_broken, "has_bombs": has_bombs, "bombs": bombs, "rocks_broken": rocks_broken, "arena_won": arena_won, "sky_cleared": sky_cleared, "golden": golden, "has_conch": has_conch, "quill_paid": quill_paid, "visited": visited, "sword_level": sword_level,
 		"boss_defeated": boss_defeated, "settings": settings,
 	}
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
@@ -4411,13 +4509,19 @@ func _load_game() -> void:
 	tonics = int(data.get("tonics", 0))
 	planks = int(data.get("planks", 8))
 	voyages_done = int(data.get("voyages_done", 0))
+	chain_shot = int(data.get("chain_shot", 0))
+	fire_shot = int(data.get("fire_shot", 0))
 	cargo_rolls = int(data.get("cargo_rolls", 0))
 	cargo_saved = data.get("cargo_job", {})
 	if typeof(cargo_saved) != TYPE_DICTIONARY:
 		cargo_saved = {}
 	ironbound = bool(data.get("ironbound", false))
+	has_jib = bool(data.get("has_jib", false))
+	has_pump = bool(data.get("has_pump", false))
+	deep_hold = bool(data.get("deep_hold", false))
 	if boat:
 		boat.ironbound = ironbound
+		boat.pump = has_pump
 	hat = str(data.get("hat", ""))
 	moon_charm = bool(data.get("moon_charm", false))
 	treasure_chart = bool(data.get("treasure_chart", false))

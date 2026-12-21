@@ -582,6 +582,13 @@ func _draw_map() -> void:
 			var ang := k * TAU / 5.0 + Time.get_ticks_msec() * 0.0004
 			draw_layer.draw_circle(sqc + Vector2(cos(ang), sin(ang)) * sqr * 0.45, sqr * 0.5, Color(0.25, 0.27, 0.32, 0.35))
 		draw_layer.draw_string(font, sqc + Vector2(-60, 5), "Squall", HORIZONTAL_ALIGNMENT_CENTER, 120, 15, Color(0.15, 0.16, 0.22))
+	if main.caches and main.caches.active():
+		var xc: Vector2 = to_map.call(main.caches.dig_pos())
+		draw_layer.draw_line(xc + Vector2(-6, -6), xc + Vector2(6, 6), Color(0.3, 0.1, 0.05), 5.0)
+		draw_layer.draw_line(xc + Vector2(-6, 6), xc + Vector2(6, -6), Color(0.3, 0.1, 0.05), 5.0)
+		draw_layer.draw_line(xc + Vector2(-5, -5), xc + Vector2(5, 5), Color(0.95, 0.35, 0.2), 3.0)
+		draw_layer.draw_line(xc + Vector2(-5, 5), xc + Vector2(5, -5), Color(0.95, 0.35, 0.2), 3.0)
+		draw_layer.draw_string(font, xc + Vector2(-60, -12), "Cache", HORIZONTAL_ALIGNMENT_CENTER, 120, 14, Color(0.5, 0.18, 0.08))
 	if main.cargo and main.cargo.active():
 		var gc: Vector2 = to_map.call(main.cargo.target_pos())
 		var gp := 8.0 + sin(Time.get_ticks_msec() * 0.007) * 2.0

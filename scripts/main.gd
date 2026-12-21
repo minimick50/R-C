@@ -62,6 +62,7 @@ const CrackRockScript = preload("res://scripts/crackrock.gd")
 const ArenaScript = preload("res://scripts/arena.gd")
 const SkyTempleScript = preload("res://scripts/skytemple.gd")
 const CargoScript = preload("res://scripts/cargo.gd")
+const CachesScript = preload("res://scripts/caches.gd")
 const SquallScript = preload("res://scripts/squall.gd")
 const CaptainShipScript = preload("res://scripts/captain_ship.gd")
 const SAVE_PATH := "user://gale_isles_save.json"
@@ -244,9 +245,13 @@ var squall_hint := false
 var voyages_done := 0
 var cargo_rolls := 0
 var cargo_saved: Dictionary = {}
+var caches: Node
+var caches_dug := 0
+var cache_saved: Dictionary = {}
 const VOYAGE_GOAL := 5
 const TRADER_DYE := [Color(0.2, 0.33, 0.5), Color(0.95, 0.78, 0.35)]
 const HUNTER_DYE := [Color(0.1, 0.1, 0.12), Color(0.85, 0.65, 0.2)]
+const CASTAWAY_DYE := [Color(0.82, 0.74, 0.58), Color(0.55, 0.22, 0.16)]
 const WANTED := [
 	{"id": "maddox", "captain": "Grimtooth Maddox", "ship": "The Rusted Gull", "lair": Vector3(-60, 0, -120), "hp": 15, "volley": 2, "escorts": 0, "pay": 150,
 		"sail": Color(0.6, 0.32, 0.16), "where": "north-west of Home Isle, between Stone Isle and Storm Isle", "note": "Rams merchants for sport. Fires two-gun volleys."},
@@ -391,6 +396,11 @@ func _ready() -> void:
 	cargo.main = self
 	add_child(cargo)
 	cargo.load_job(cargo_saved)
+	caches = CachesScript.new()
+	caches.main = self
+	add_child(caches)
+	if not cache_saved.is_empty():
+		caches.start_dig(str(cache_saved.get("isle", "")), Vector3(float(cache_saved.x), float(cache_saved.y), float(cache_saved.z)))
 	for i in STACK_SPOTS.size():
 		var sid := "stack_%d" % i
 		if stacks_broken.has(sid):
@@ -4010,6 +4020,8 @@ func captain_tips() -> Array:
 		tips.append("Old Wren on Breezy Isle collects Sky Feathers. Look up high on every island!")
 	if salvaged.size() < 6:
 		tips.append("Watch the water for golden glints. Sail over one and press E to haul up sunken treasure. %d of 6 still down there." % (6 - salvaged.size()))
+	if pearls >= 1 and caches_dug == 0:
+		tips.append("Tarred map tins with little red flags drift up while you sail. Grab one and it marks a buried cache on an island. Dig five and you earn a new sail dye.")
 	if bottles.size() < BOTTLES_TOTAL and not bottle_reward:
 		tips.append("Pell lost some letters in bottles. They drift in the far corners of the sea.")
 	if fish_log.size() < FishingScript.ORDER.size():
@@ -4384,6 +4396,8 @@ func apply_sail() -> void:
 		boat.set_sail(TRADER_DYE[0], TRADER_DYE[1])
 	elif sail_dye == "Hunter" and wanted_done.size() >= WANTED.size():
 		boat.set_sail(HUNTER_DYE[0], HUNTER_DYE[1])
+	elif sail_dye == "Castaway" and caches_dug >= CachesScript.GOAL:
+		boat.set_sail(CASTAWAY_DYE[0], CASTAWAY_DYE[1])
 	elif SAIL_DYES.has(sail_dye):
 		boat.set_sail(SAIL_DYES[sail_dye][0], SAIL_DYES[sail_dye][1])
 
@@ -4400,8 +4414,10 @@ func _dye_menu() -> void:
 		names.append("Trader")
 	if wanted_done.size() >= WANTED.size():
 		names.append("Hunter")
+	if caches_dug >= CachesScript.GOAL:
+		names.append("Castaway")
 	for n in names:
-		if n == "Classic" or n == "Golden" or n == "Corsair" or n == "Trader" or n == "Hunter" or sail_dyes.has(n):
+		if n == "Classic" or n == "Golden" or n == "Corsair" or n == "Trader" or n == "Hunter" or n == "Castaway" or sail_dyes.has(n):
 			options.append(("Use %s" % n) + ("  (now)" if n == sail_dye else ""))
 			actions.append(["use", n])
 		else:
@@ -4653,7 +4669,7 @@ func save_game() -> void:
 		"shop_hearts": shop_hearts, "bottles": bottles, "bottle_reward": bottle_reward, "letters_known": letters_known,
 		"salvaged": salvaged, "playtime": playtime, "credits_shown": credits_shown,
 		"race_best": race_best, "race_won": race_won,
-		"fish_log": fish_log, "fish_reward": fish_reward, "has_boomerang": has_boomerang, "has_grapple": has_grapple, "phantom_sunk": phantom_sunk, "tide_slain": tide_slain, "vault_open": vault_open, "vault_wall_open": vault_wall_open, "vault_bridge": vault_bridge, "vault_key": vault_key, "vault_door_open": vault_door_open, "vault_cleared": vault_cleared, "hold_key": hold_key, "hold_door_open": hold_door_open, "hold_cleared": hold_cleared, "sloops_sunk": sloops_sunk, "bounty_claimed": bounty_claimed, "merchant_rescues": merchant_rescues, "flagship_beaten": flagship_beaten, "ember_solved": ember_solved, "reach_cleared": reach_cleared, "voyages_done": voyages_done, "wanted_done": wanted_done, "wanted_active": wanted_active, "cargo_rolls": cargo_rolls, "cargo_job": cargo.job if cargo else {}, "brambles_burnt": brambles_burnt, "hats_owned": hats_owned, "guns": weapons.owned, "gun_upgrades": weapons.upgraded, "gun": weapons.current, "tonics": tonics, "planks": planks, "chain_shot": chain_shot, "fire_shot": fire_shot, "ironbound": ironbound, "has_jib": has_jib, "has_pump": has_pump, "deep_hold": deep_hold, "has_deckhand": has_deckhand, "hat": hat, "moon_charm": moon_charm, "treasure_chart": treasure_chart, "nyx_heart": nyx_heart, "big_bag": big_bag, "fort_towers": fort_towers, "fort_freed": fort_freed, "gallery_best": gallery_best, "gallery_won": gallery_won, "raid_done": raid_done, "sail_dyes": sail_dyes, "sail_dye": sail_dye, "has_small_key": has_small_key, "cave_door_open": cave_door_open, "cave_cleared": cave_cleared, "feathers": feathers, "feathers_known": feathers_known, "wren_paid": wren_paid, "has_glider": has_glider, "stacks_broken": stacks_broken, "has_bombs": has_bombs, "bombs": bombs, "rocks_broken": rocks_broken, "arena_won": arena_won, "sky_cleared": sky_cleared, "golden": golden, "has_conch": has_conch, "quill_paid": quill_paid, "visited": visited, "sword_level": sword_level,
+		"fish_log": fish_log, "fish_reward": fish_reward, "has_boomerang": has_boomerang, "has_grapple": has_grapple, "phantom_sunk": phantom_sunk, "tide_slain": tide_slain, "vault_open": vault_open, "vault_wall_open": vault_wall_open, "vault_bridge": vault_bridge, "vault_key": vault_key, "vault_door_open": vault_door_open, "vault_cleared": vault_cleared, "hold_key": hold_key, "hold_door_open": hold_door_open, "hold_cleared": hold_cleared, "sloops_sunk": sloops_sunk, "bounty_claimed": bounty_claimed, "merchant_rescues": merchant_rescues, "flagship_beaten": flagship_beaten, "ember_solved": ember_solved, "reach_cleared": reach_cleared, "voyages_done": voyages_done, "wanted_done": wanted_done, "wanted_active": wanted_active, "cargo_rolls": cargo_rolls, "cargo_job": cargo.job if cargo else {}, "caches_dug": caches_dug, "cache_dig": caches.dig if caches else {}, "brambles_burnt": brambles_burnt, "hats_owned": hats_owned, "guns": weapons.owned, "gun_upgrades": weapons.upgraded, "gun": weapons.current, "tonics": tonics, "planks": planks, "chain_shot": chain_shot, "fire_shot": fire_shot, "ironbound": ironbound, "has_jib": has_jib, "has_pump": has_pump, "deep_hold": deep_hold, "has_deckhand": has_deckhand, "hat": hat, "moon_charm": moon_charm, "treasure_chart": treasure_chart, "nyx_heart": nyx_heart, "big_bag": big_bag, "fort_towers": fort_towers, "fort_freed": fort_freed, "gallery_best": gallery_best, "gallery_won": gallery_won, "raid_done": raid_done, "sail_dyes": sail_dyes, "sail_dye": sail_dye, "has_small_key": has_small_key, "cave_door_open": cave_door_open, "cave_cleared": cave_cleared, "feathers": feathers, "feathers_known": feathers_known, "wren_paid": wren_paid, "has_glider": has_glider, "stacks_broken": stacks_broken, "has_bombs": has_bombs, "bombs": bombs, "rocks_broken": rocks_broken, "arena_won": arena_won, "sky_cleared": sky_cleared, "golden": golden, "has_conch": has_conch, "quill_paid": quill_paid, "visited": visited, "sword_level": sword_level,
 		"boss_defeated": boss_defeated, "settings": settings,
 	}
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
@@ -4715,6 +4731,10 @@ func _load_game() -> void:
 	wanted_active = str(data.get("wanted_active", ""))
 	fire_shot = int(data.get("fire_shot", 0))
 	cargo_rolls = int(data.get("cargo_rolls", 0))
+	caches_dug = int(data.get("caches_dug", 0))
+	cache_saved = data.get("cache_dig", {})
+	if typeof(cache_saved) != TYPE_DICTIONARY or not cache_saved.has("x"):
+		cache_saved = {}
 	cargo_saved = data.get("cargo_job", {})
 	if typeof(cargo_saved) != TYPE_DICTIONARY:
 		cargo_saved = {}

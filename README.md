@@ -49,6 +49,7 @@ Download the zip for your system from a build, unzip it, and run:
 - Stand at the end of the home dock and press E to fish. Press E again the moment the bobber dives.
 - At night a Phantom Ship may rise from the sea. Sink it with your cannon for a big haul of sea glass.
 - Divebirds circle out of sword reach. Hit them as they swoop, or use the boomerang.
+- Gale Cave on Stone Isle is a small dungeon: find the Small Key, open the locked door and beat the Gloop Queen.
 - Rain comes and goes. Look away from the sun when it stops.
 - The pause menu shows an Adventure Log of what you've found.
 - Your progress saves automatically.

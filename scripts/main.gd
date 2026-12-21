@@ -25,6 +25,7 @@ const BoomerangScript = preload("res://scripts/boomerang.gd")
 const TargetScript = preload("res://scripts/target.gd")
 const DivebirdScript = preload("res://scripts/divebird.gd")
 const GhostshipScript = preload("res://scripts/ghostship.gd")
+const DungeonScript = preload("res://scripts/dungeon.gd")
 const SAVE_PATH := "user://gale_isles_save.json"
 const STORM_CENTER := Vector3(0, 0, -215)
 const OCEAN_SHADER = preload("res://shaders/ocean.gdshader")
@@ -78,6 +79,12 @@ var boomerang_node: Node3D
 var phantom: Node3D
 var phantom_tonight := false
 var phantom_sunk := false
+var dungeon: Node3D
+var in_cave := false
+var has_small_key := false
+var cave_door_open := false
+var cave_cleared := false
+const CAVE_MOUTH := Vector3(-108.5, 1.85, -29.4)
 var collected_pearls: Array = []
 var opened_chests: Array = []
 var heart_upgrades := 0
@@ -150,6 +157,9 @@ func _ready() -> void:
 	_build_sea()
 	_build_sky_props()
 	_spawn_actors()
+	dungeon = DungeonScript.new()
+	dungeon.main = self
+	add_child(dungeon)
 	_build_wind_fx()
 	_build_weather()
 	_build_audio()
@@ -328,6 +338,12 @@ func _update_atmosphere(delta: float) -> void:
 		var storm := clampf(1.0 - (d - 50.0) / 110.0, 0.0, 1.0)
 		if storm > 0.0:
 			pal = _mix_pal(pal, PALETTES["storm"], storm * (1.0 - night * 0.6))
+	if in_cave:
+		pal = pal.duplicate()
+		pal.amb = Color(0.55, 0.62, 0.85)
+		pal.amb_e = 0.42
+		pal.energy = 0.0
+		pal.hor = Color(0.05, 0.05, 0.08)
 	sky_mat.sky_top_color = pal.top
 	sky_mat.sky_horizon_color = pal.hor
 	sky_mat.ground_horizon_color = pal.hor
@@ -687,6 +703,10 @@ func _build_islands() -> void:
 	_pedestal(west, Vector3(0, 1.85, 0), "west")
 	_barrels(west, [Vector3(-3, 1.85, -7.5), Vector3(-2, 1.85, -8.2), Vector3(-7, 1.85, 2)])
 	_palm(west, Vector3(-9, 0.7, 7))
+	_terrain(west, Toon.sphere(3.2, 16, 8), ROCK, Vector3(1.5, 1.4, 12.0))
+	Toon.add(west, Toon.box(Vector3(2.2, 2.4, 0.4)), Color(0.05, 0.05, 0.08), Vector3(1.5, 2.9, 9.0), Vector3.ZERO, Vector3.ONE, false)
+	Toon.add(west, Toon.box(Vector3(2.8, 0.35, 0.6)), Color(0.35, 0.5, 0.55), Vector3(1.5, 4.2, 9.0))
+	add_interactable(west_c + Vector3(1.5, 1.85, 10.6) - Vector3(0, 0, 2.0), 2.2, "E  Enter Gale Cave", enter_cave)
 	_gloops(west_c, 13.0, 4, Color(0.95, 0.45, 0.25))
 	spawn_divebird(west_c, 13.0 * 0.68)
 	spawn_crab(west_c + Vector3(-6, 3, 5), west_c, 13.0 * 0.68)
@@ -973,10 +993,11 @@ func _update_weather(delta: float) -> void:
 			if state == "play":
 				hud.show_message("Rain is coming...", 2.0)
 	rain = move_toward(rain, rain_target, delta * 0.12)
-	rain_fx.emitting = rain > 0.35
+	rain_fx.emitting = rain > 0.35 and not in_cave
+	wind_fx.visible = not in_cave
 	rain_fx.global_position = cam_rig.global_position + Vector3.UP * 14.0 + Vector3(cam_rig.global_transform.basis.z.x, 0, cam_rig.global_transform.basis.z.z) * -8.0
 	if sea_ambience:
-		sea_ambience.volume_db = lerpf(-10.0, -1.0, rain)
+		sea_ambience.volume_db = -30.0 if in_cave else lerpf(-10.0, -1.0, rain)
 	rainbow_time = maxf(rainbow_time - delta, 0.0)
 	var rb := clampf(rainbow_time / 6.0, 0.0, 1.0) * clampf((40.0 - rainbow_time) / 6.0, 0.0, 1.0)
 	rainbow.visible = rb > 0.0
@@ -1048,10 +1069,34 @@ func spawn_crab(pos: Vector3, home_pos: Vector3, home_r: float) -> void:
 	add_child.call_deferred(c)
 
 
+func enter_cave() -> void:
+	in_cave = true
+	_teleport(dungeon.to_global(Vector3(0, 0.3, 2.5)), 0.0)
+	hud.flash(Color(0, 0, 0, 1), 1.0)
+	hud.show_message("Gale Cave", 2.0)
+	if is_instance_valid(phantom):
+		phantom.leaving = true
+
+
+func exit_cave() -> void:
+	in_cave = false
+	_teleport(CAVE_MOUTH + Vector3(0, 0.5, -3.3), 0.0)
+	hud.flash(Color(0, 0, 0, 1), 1.0)
+
+
+func _teleport(pos: Vector3, yaw: float) -> void:
+	player.global_position = pos
+	player.velocity = Vector3.ZERO
+	player.input_lock = 0.3
+	cam_rig.yaw = yaw
+	cam_rig.snap()
+	dialog_closed_frame = Engine.get_process_frames()
+
+
 func _update_phantom() -> void:
 	if night < 0.3:
 		phantom_tonight = false
-	if state != "play" or phantom_tonight or is_instance_valid(phantom) or night < 0.7:
+	if state != "play" or phantom_tonight or is_instance_valid(phantom) or night < 0.7 or in_cave:
 		return
 	phantom_tonight = true
 	var a := rng.randf() * TAU
@@ -1187,6 +1232,7 @@ func player_died() -> void:
 func _respawn() -> void:
 	if player.in_boat:
 		_leave_boat()
+	in_cave = false
 	player.respawn(HOME_SPAWN)
 	boat.global_position = BOAT_DOCK
 	boat.heading = -PI / 2.0
@@ -1302,7 +1348,9 @@ func _process(delta: float) -> void:
 			autosave_timer = 30.0
 			save_game()
 	_update_phantom()
-	if state == "play" and Input.is_action_just_pressed("map"):
+	if state == "play" and Input.is_action_just_pressed("map") and in_cave:
+		hud.show_message("No sea chart down here!", 1.5)
+	elif state == "play" and Input.is_action_just_pressed("map"):
 		hud.map_open = not hud.map_open
 		play_sfx("tick")
 	if state != "play":
@@ -1466,7 +1514,10 @@ func on_chest_opened(c: Node) -> void:
 	opened_chests.append(c.chest_id)
 	play_sfx("pearl")
 	spawn_burst(c.global_position + Vector3.UP, Color(1, 0.9, 0.4), 30, 0.12)
-	if c.contents == "boomerang":
+	if c.contents == "small_key":
+		has_small_key = true
+		hud.show_message("You got a Small Key!\nIt opens a locked door in this cave.", 3.5)
+	elif c.contents == "boomerang":
 		has_boomerang = true
 		hud.flash(Color(1, 1, 1, 0.6), 0.8)
 		open_dialog("", ["You got the GALE BOOMERANG!",
@@ -1516,6 +1567,8 @@ func _captain_tip() -> String:
 		tips.append("They say the old windsmith hid a boomerang on Gull Rock, far to the south-west. Handy for knocking birds out of the sky!")
 	if has_boomerang and not opened_chests.has("gull_cage"):
 		tips.append("Those eyes on poles at Gull Rock... hit both with your boomerang and something opens up, I'd wager.")
+	if not cave_cleared:
+		tips.append("There's a cave on Stone Isle, the old windsmith's workshop. A Gloop Queen lives at the bottom. Bring the boomerang!")
 	if salvaged.size() < 6:
 		tips.append("Watch the water for golden glints. Sail over one and press E to haul up sunken treasure. %d of 6 still down there." % (6 - salvaged.size()))
 	if bottles.size() < BOTTLES_TOTAL and not bottle_reward:
@@ -1835,9 +1888,10 @@ func progress_text() -> String:
 	var mins := int(playtime / 60.0)
 	var lines := [
 		"Wind Pearls  %d / %d" % [pearls, PEARLS_TOTAL],
-		"Treasure chests  %d / 7" % chests,
+		"Treasure chests  %d / 9" % chests,
 		"Gale Boomerang  %s" % ("found" if has_boomerang else "--"),
 		"Phantom Ship  %s" % ("sunk" if phantom_sunk else "--"),
+		"Gale Cave  %s" % ("cleared" if cave_cleared else "--"),
 		"Sunken treasure  %d / 6" % salvaged.size(),
 		"Letters in bottles  %d / %d" % [bottles.size(), BOTTLES_TOTAL],
 		"Fish log  %d / %d" % [fish_log.size(), FishingScript.ORDER.size()],
@@ -1870,7 +1924,7 @@ func save_game() -> void:
 		"shop_hearts": shop_hearts, "bottles": bottles, "bottle_reward": bottle_reward, "letters_known": letters_known,
 		"salvaged": salvaged, "playtime": playtime, "credits_shown": credits_shown,
 		"race_best": race_best, "race_won": race_won,
-		"fish_log": fish_log, "fish_reward": fish_reward, "has_boomerang": has_boomerang, "phantom_sunk": phantom_sunk,
+		"fish_log": fish_log, "fish_reward": fish_reward, "has_boomerang": has_boomerang, "phantom_sunk": phantom_sunk, "has_small_key": has_small_key, "cave_door_open": cave_door_open, "cave_cleared": cave_cleared,
 		"boss_defeated": boss_defeated, "settings": settings,
 	}
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
@@ -1906,6 +1960,9 @@ func _load_game() -> void:
 	fish_reward = bool(data.get("fish_reward", false))
 	has_boomerang = bool(data.get("has_boomerang", false))
 	phantom_sunk = bool(data.get("phantom_sunk", false))
+	has_small_key = bool(data.get("has_small_key", false))
+	cave_door_open = bool(data.get("cave_door_open", false))
+	cave_cleared = bool(data.get("cave_cleared", false))
 	swift_sail = bool(data.get("swift_sail", false))
 	boss_defeated = bool(data.get("boss_defeated", false))
 	won = boss_defeated

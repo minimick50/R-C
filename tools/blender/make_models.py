@@ -802,7 +802,7 @@ def _rot(p, rx, ry, rz):
     return (x, y, z)
 
 
-def blob(name, parts, voxel=0.03, smooth=8, ratio=0.35):
+def blob(name, parts, voxel=0.03, smooth=8, ratio=0.35, floor=None):
     """Fuse stretched spheres (Godot coords: centre, radii, rotation in degrees)
     into one smooth carved shape."""
     reset()
@@ -832,11 +832,72 @@ def blob(name, parts, voxel=0.03, smooth=8, ratio=0.35):
     sm.factor = 0.9
     sm.iterations = smooth
     bpy.ops.object.modifier_apply(modifier="sm")
+    if floor is not None:
+        bm2 = bmesh.new()
+        bm2.from_mesh(obj.data)
+        res = bmesh.ops.bisect_plane(bm2, geom=bm2.verts[:] + bm2.edges[:] + bm2.faces[:], plane_co=(0, 0, floor), plane_no=(0, 0, -1), clear_outer=True)
+        cut = [e for e in res["geom_cut"] if isinstance(e, bmesh.types.BMEdge)]
+        if cut:
+            bmesh.ops.holes_fill(bm2, edges=cut, sides=0)
+        bmesh.ops.triangulate(bm2, faces=bm2.faces)
+        bmesh.ops.recalc_face_normals(bm2, faces=bm2.faces)
+        bm2.to_mesh(obj.data)
     dec = obj.modifiers.new("dec", "DECIMATE")
     dec.ratio = ratio
     bpy.ops.object.modifier_apply(modifier="dec")
     bpy.ops.object.shade_smooth()
     export(name)
+
+
+def trunks():
+    # Broadleaf trunks for a 5.5 m tree, base at 0; branch tips sit under the canopy puffs.
+    import random
+    def chain(parts, pts, r0, r1, step=0.12):
+        total = 0.0
+        for i in range(len(pts) - 1):
+            total += math.dist(pts[i], pts[i + 1])
+        d = 0.0
+        for i in range(len(pts) - 1):
+            a, b = pts[i], pts[i + 1]
+            L = math.dist(a, b)
+            n = max(1, int(L / step))
+            for k in range(n):
+                t = k / n
+                p = [a[j] + (b[j] - a[j]) * t for j in range(3)]
+                r = r0 + (r1 - r0) * ((d + L * t) / total)
+                parts.append((tuple(p), (r, r, r)))
+            d += L
+    for name, seed in (("trunk_a", 3), ("trunk_b", 8)):
+        rnd = random.Random(seed)
+        parts = []
+        spine = [(0, 0, 0), (0.12, 1.2, 0.05), (-0.05, 2.4, 0.1), (0.1, 3.5, -0.05), (0.0, 4.6, 0.0)]
+        chain(parts, spine, 0.34, 0.2)
+        for k in range(4):
+            a = k / 4 * math.tau + rnd.uniform(-0.3, 0.3)
+            chain(parts, [(0, 0.35, 0), (math.cos(a) * 0.45, 0.12, math.sin(a) * 0.45), (math.cos(a) * 0.8, -0.05, math.sin(a) * 0.8)], 0.2, 0.08, 0.08)
+        for k in range(5):
+            a = k / 5 * math.tau + 0.3
+            y0 = 3.2 + (k % 2) * 0.5
+            mid = (math.cos(a) * 0.55, y0 + 0.75, math.sin(a) * 0.55)
+            tip = (math.cos(a) * 1.05, y0 + 1.6 + rnd.uniform(-0.2, 0.2), math.sin(a) * 1.05)
+            chain(parts, [(0, y0, 0), mid, tip], 0.15, 0.07, 0.08)
+        blob(name, parts, 0.045, 5, 0.25)
+
+
+def clouds():
+    import random
+    for n, seed in (("cloud_a", 2), ("cloud_b", 9), ("cloud_c", 17)):
+        rnd = random.Random(seed)
+        parts = []
+        k = rnd.randint(5, 7)
+        for i in range(k):
+            t = i / (k - 1) - 0.5
+            r = 0.55 * (1.0 - abs(t) * 0.9) + rnd.uniform(0.05, 0.15)
+            parts.append(((t * 2.4 + rnd.uniform(-0.1, 0.1), r * 0.35, rnd.uniform(-0.25, 0.25)), (r, r * 0.9, r * 0.85)))
+        for i in range(rnd.randint(2, 4)):
+            parts.append(((rnd.uniform(-0.7, 0.7), rnd.uniform(0.45, 0.7), rnd.uniform(-0.2, 0.2)), (rnd.uniform(0.3, 0.42),) * 3))
+        parts.append(((0, 0.0, 0), (1.5, 0.28, 0.6)))
+        blob(n, parts, 0.05, 6, 0.3, floor=-0.12)
 
 
 def figurehead():
@@ -963,6 +1024,595 @@ def maw_head():
     gm.done("maw_teeth", 40)
 
 
+def _outward(bm):
+    """Make sure a closed mesh's faces point out of it."""
+    bm.normal_update()
+    cx = sum(v.co.x for v in bm.verts) / len(bm.verts)
+    cy = sum(v.co.y for v in bm.verts) / len(bm.verts)
+    cz = sum(v.co.z for v in bm.verts) / len(bm.verts)
+    score = 0.0
+    for f in bm.faces:
+        c = f.calc_center_median()
+        score += f.normal.dot((c.x - cx, c.y - cy, c.z - cz)) * f.calc_area()
+    if score < 0:
+        bmesh.ops.reverse_faces(bm, faces=bm.faces)
+    print("outward", score)
+
+
+def rock(name, seed, squash=(1.0, 0.85, 1.0), cuts=12):
+    """A chiselled rock: a lumpy ball sliced by random planes into big flat
+    facets, edges softened. Godot units: radius about 1, flat base at y -0.35."""
+    import random
+    reset()
+    rnd = random.Random(seed)
+    bm = bmesh.new()
+    bmesh.ops.create_icosphere(bm, subdivisions=3, radius=1.0)
+    sx, sy, sz = squash
+    for v in bm.verts:
+        n = 1.0 + 0.08 * math.sin(v.co.x * 3.1 + seed) * math.cos(v.co.y * 2.7 + seed * 1.3)
+        v.co = (v.co.x * sx * n, v.co.y * sz * n, v.co.z * sy * n)
+    planes = []
+    for i in range(cuts):
+        a = rnd.uniform(0, math.tau)
+        el = rnd.uniform(-0.15, 1.2)
+        nrm = (math.cos(a) * math.cos(el), math.sin(a) * math.cos(el), math.sin(el))
+        d = rnd.uniform(0.66, 0.9)
+        planes.append((nrm, d))
+    planes.append(((0.0, 0.0, -1.0), 0.35 * sy / 0.85))
+    for (nrm, d) in planes:
+        co = (nrm[0] * d * sx, nrm[1] * d * sz, nrm[2] * d * sy)
+        geom = bm.verts[:] + bm.edges[:] + bm.faces[:]
+        res = bmesh.ops.bisect_plane(bm, geom=geom, plane_co=co, plane_no=nrm, clear_outer=True)
+        cut = [e for e in res["geom_cut"] if isinstance(e, bmesh.types.BMEdge)]
+        if cut:
+            bmesh.ops.holes_fill(bm, edges=cut, sides=0)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    sharp = [e for e in bm.edges if len(e.link_faces) == 2 and e.calc_face_angle(0) > math.radians(28)]
+    bmesh.ops.bevel(bm, geom=sharp, offset=0.035, segments=2, affect="EDGES", profile=0.5)
+    bmesh.ops.triangulate(bm, faces=bm.faces)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    _outward(bm)
+    me = bpy.data.meshes.new(name)
+    bm.to_mesh(me)
+    obj = bpy.data.objects.new(name, me)
+    bpy.context.collection.objects.link(obj)
+    bpy.context.view_layer.objects.active = obj
+    obj.select_set(True)
+    bpy.ops.object.shade_smooth()
+    me.use_auto_smooth = True
+    me.auto_smooth_angle = math.radians(32)
+    export(name)
+
+
+def rocks():
+    rock("rock_a", 3, (1.05, 0.85, 0.95), 12)
+    rock("rock_b", 11, (0.95, 0.8, 1.1), 14)
+    rock("rock_c", 23, (0.85, 1.25, 0.9), 11)
+    rock("rock_d", 37, (1.15, 0.6, 1.05), 13)
+
+
+def columns():
+    # Unit column parts in Godot space: shaft height 1 (y 0..1), radius ~0.55.
+    def shaft(name, broken):
+        import random
+        rnd = random.Random(5)
+        gm = GM()
+        segs = 48
+        rows = 10
+        rings = []
+        for r_ in range(rows + 1):
+            y = r_ / rows
+            ring = []
+            for i in range(segs):
+                a = i / segs * math.tau
+                flute = 1.0 - 0.07 * max(0.0, math.cos(a * 12)) ** 2
+                rad = (0.56 - 0.06 * y) * flute
+                yy = y
+                if broken and r_ == rows:
+                    yy = 0.8 + 0.2 * (0.5 + 0.5 * math.sin(a * 3 + 1.0)) * (0.6 + 0.4 * rnd.random())
+                ring.append(gm.v((math.cos(a) * rad, yy, math.sin(a) * rad)))
+            rings.append(ring)
+        for k in range(rows):
+            for i in range(segs):
+                j = (i + 1) % segs
+                gm.f(rings[k][i], rings[k + 1][i], rings[k + 1][j], rings[k][j])
+        gm.f(*rings[0])
+        top = rings[-1]
+        if broken:
+            c = gm.v((0.05, 0.86, 0.02))
+            for i in range(segs):
+                gm.f(top[i], c, top[(i + 1) % segs])
+        else:
+            gm.f(*reversed(top))
+        gm.done(name, 40)
+    shaft("column_shaft", False)
+    shaft("column_broken", True)
+    gm = GM()
+    lathe_at(gm, (0, 0, 0), [(0.0, 0.0), (0.78, 0.0), (0.78, 0.18), (0.7, 0.2), (0.7, 0.24), (0.66, 0.27), (0.68, 0.32), (0.6, 0.36), (0.0, 0.36)], 32)
+    gm.done("column_base", 30)
+    gm = GM()
+    lathe_at(gm, (0, 0, 0), [(0.0, 0.0), (0.5, 0.0), (0.56, 0.06), (0.64, 0.1), (0.72, 0.2), (0.76, 0.24), (0.0, 0.24)], 32)
+    sl = [(x, y, z) for x in (-0.82, 0.82) for y in (0.24, 0.4) for z in (-0.82, 0.82)]
+    v = [gm.v(p) for p in sl]
+    for f in ((0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)):
+        gm.f(*[v[i] for i in f])
+    gm.done("column_cap", 30)
+
+
+FACES6 = ((0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3))
+
+
+def slab(gm, x0, x1, y0, y1, z0, z1):
+    v = [gm.v((x, y, z)) for x in (x0, x1) for y in (y0, y1) for z in (z0, z1)]
+    for f in FACES6:
+        gm.f(*[v[i] for i in f])
+
+
+def obox(gm, c, ax, ay, az):
+    """A box from its centre and three half-axis vectors."""
+    v = []
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            for sz in (-1, 1):
+                v.append(gm.v([c[i] + sx * ax[i] + sy * ay[i] + sz * az[i] for i in range(3)]))
+    for f in FACES6:
+        gm.f(*[v[i] for i in f])
+
+
+def ring_y(gm, cy, R, r, segs=32, sides=6, cx=0.0, cz=0.0):
+    rings = []
+    for i in range(segs):
+        a = i / segs * math.tau
+        ring = []
+        for k in range(sides):
+            b = k / sides * math.tau
+            rr = R + math.cos(b) * r
+            ring.append(gm.v((cx + math.cos(a) * rr, cy + math.sin(b) * r, cz + math.sin(a) * rr)))
+        rings.append(ring)
+    for i in range(segs):
+        for k in range(sides):
+            gm.f(rings[i][k], rings[i][(k + 1) % sides], rings[(i + 1) % segs][(k + 1) % sides], rings[(i + 1) % segs][k])
+
+
+def cyl_ab(gm, a, b, r, segs=8, caps=True, r2=None):
+    t = vnorm(vsub(b, a))
+    ref = (0, 1, 0) if abs(t[1]) < 0.9 else (1, 0, 0)
+    s = vnorm(vcross(t, list(ref)))
+    u = vnorm(vcross(s, t))
+    r2 = r if r2 is None else r2
+    ra, rb = [], []
+    for i in range(segs):
+        an = i / segs * math.tau
+        d = vadd([0, 0, 0], vadd(vadd([0, 0, 0], s, math.cos(an)), u, math.sin(an)))
+        ra.append(gm.v(vadd(a, d, r)))
+        rb.append(gm.v(vadd(b, d, r2)))
+    for i in range(segs):
+        j = (i + 1) % segs
+        gm.f(ra[i], ra[j], rb[j], rb[i])
+    if caps:
+        gm.f(*reversed(ra))
+        gm.f(*rb)
+
+
+def _stone_block(gm, a0, a1, y0, y1, rf, bulge=0.04, back=0.07):
+    rows = [y0, y0 + 0.05, y1 - 0.05, y1]
+    cols = [a0 + (a1 - a0) * t for t in (0.0, 0.1, 0.5, 0.9, 1.0)]
+    def P(a, y, r):
+        return (math.cos(a) * r, y, math.sin(a) * r)
+    grid = []
+    for ri, y in enumerate(rows):
+        row = []
+        for ci, a in enumerate(cols):
+            inner = ri in (1, 2) and ci in (1, 2, 3)
+            row.append(gm.v(P(a, y, rf(y) + (bulge if inner else 0.0))))
+        grid.append(row)
+    for ri in range(3):
+        for ci in range(4):
+            gm.f(grid[ri][ci], grid[ri][ci + 1], grid[ri + 1][ci + 1], grid[ri + 1][ci])
+    loop = [(0, c) for c in range(5)] + [(r_, 4) for r_ in (1, 2, 3)] + [(3, c) for c in (3, 2, 1, 0)] + [(r_, 0) for r_ in (2, 1)]
+    backs = [gm.v(P(cols[c], rows[r_], rf(rows[r_]) - back)) for (r_, c) in loop]
+    n = len(loop)
+    for i in range(n):
+        j = (i + 1) % n
+        a_, b_ = loop[i], loop[j]
+        gm.f(grid[a_[0]][a_[1]], grid[b_[0]][b_[1]], backs[j], backs[i])
+    gm.f(*reversed(backs))
+
+
+def fort_tower():
+    # Redsail sea tower: origin at its centre at sea level.
+    import random
+    rnd = random.Random(21)
+    def rt(y):
+        return 2.12 - (y - 0.4) * 0.065
+    gm = GM()
+    for i in range(9):
+        y0, y1 = 0.4 + i * 0.68 + 0.012, 0.4 + (i + 1) * 0.68 - 0.012
+        n = 12
+        off = 0.5 * (i % 2)
+        for j in range(n):
+            g = 0.02 / rt(y0)
+            _stone_block(gm, (j + off) / n * math.tau + g, (j + 1 + off) / n * math.tau - g, y0, y1, rt, 0.05, 0.08)
+    gm.done("ft_stone", 36)
+    gm = GM()
+    lathe_at(gm, (0, 0, 0), [(rt(0.4) - 0.015, 0.4), (rt(6.5) - 0.015, 6.5)], 32)
+    gm.done("ft_core", 40)
+    parts = []
+    for k in range(9):
+        a = k / 9 * math.tau + rnd.uniform(-0.2, 0.2)
+        r = rnd.uniform(2.3, 2.9)
+        parts.append(((math.cos(a) * r, rnd.uniform(-0.6, 0.2), math.sin(a) * r), (rnd.uniform(0.9, 1.4), rnd.uniform(0.8, 1.2), rnd.uniform(0.9, 1.3))))
+    parts.append(((0, -0.6, 0), (2.6, 1.4, 2.6)))
+    blob("ft_base", parts, 0.09, 3, 0.18, floor=-2.0)
+    gm = GM()
+    for k in range(16):
+        a = k / 16 * math.tau
+        d = (math.cos(a), 0, math.sin(a))
+        path = [(d[0] * (1.65 + t * 0.6), 5.9 + (1 - (1 - t) ** 2) * 0.62, d[2] * (1.65 + t * 0.6)) for t in [x / 5 for x in range(6)]]
+        sweep(gm, path, 0.24, 0.26, side_ref=(-d[2], 0, d[0]))
+    lathe_at(gm, (0, 0, 0), [(1.6, 6.5), (2.35, 6.5), (2.4, 6.56), (2.4, 7.1), (2.12, 7.1), (2.12, 6.62), (1.6, 6.62)], 32)
+    for k in range(10):
+        a0 = (k + 0.18) / 10 * math.tau
+        a1 = (k + 0.82) / 10 * math.tau
+        ring_pts = []
+        for t in (0.0, 0.25, 0.5, 0.75, 1.0):
+            a = a0 + (a1 - a0) * t
+            ring_pts.append(a)
+        lo_o = [gm.v((math.cos(a) * 2.4, 7.1, math.sin(a) * 2.4)) for a in ring_pts]
+        hi_o = [gm.v((math.cos(a) * 2.4, 7.72, math.sin(a) * 2.4)) for a in ring_pts]
+        lo_i = [gm.v((math.cos(a) * 2.12, 7.1, math.sin(a) * 2.12)) for a in ring_pts]
+        hi_i = [gm.v((math.cos(a) * 2.12, 7.72, math.sin(a) * 2.12)) for a in ring_pts]
+        for t in range(4):
+            gm.f(lo_o[t], lo_o[t + 1], hi_o[t + 1], hi_o[t])
+            gm.f(lo_i[t + 1], lo_i[t], hi_i[t], hi_i[t + 1])
+            gm.f(hi_o[t], hi_o[t + 1], hi_i[t + 1], hi_i[t])
+        gm.f(lo_o[0], hi_o[0], hi_i[0], lo_i[0])
+        gm.f(lo_o[4], lo_i[4], hi_i[4], hi_o[4])
+    gm.done("ft_parapet", 35)
+    gm = GM()
+    for (a, y) in ((0.3, 2.6), (2.4, 3.9), (4.4, 2.9), (1.4, 5.0), (5.4, 4.6)):
+        r = rt(y) + 0.06
+        c = (math.cos(a) * r, y, math.sin(a) * r)
+        t = (-math.sin(a), 0, math.cos(a))
+        n = (math.cos(a), 0, math.sin(a))
+        obox(gm, c, [t[0] * 0.08, 0, t[2] * 0.08], (0, 0.36, 0), [n[0] * 0.03, 0, n[2] * 0.03])
+    gm.done("ft_slits", 30)
+
+
+def dock():
+    # Home Isle dock in the island's coordinates: deck top ~0.83, x 14.5 to 27.9.
+    import random
+    rnd = random.Random(12)
+    planks = GM()
+    x = 14.5
+    while x < 27.85:
+        w = 0.3 + rnd.uniform(-0.03, 0.03)
+        x1 = min(x + w, 27.9)
+        sag = 0.03 * math.sin((x - 14.5) / 3.2 * math.pi) ** 2
+        y1 = 0.84 - sag + rnd.uniform(-0.012, 0.012)
+        z0 = -1.15 + rnd.uniform(-0.06, 0.04)
+        z1 = 1.15 + rnd.uniform(-0.04, 0.06)
+        obox(planks, ((x + x1) * 0.5, y1 - 0.06, (z0 + z1) * 0.5), ((x1 - x - 0.035) * 0.5, 0, 0), (0, 0.06, 0), (rnd.uniform(-0.01, 0.01), 0, (z1 - z0) * 0.5))
+        x = x1
+    planks.done("dock_planks", 30)
+    gm = GM()
+    for zz in (-0.95, 0.95):
+        slab(gm, 14.5, 27.9, 0.56, 0.72, zz - 0.09, zz + 0.09)
+    for xx in (15.0, 18.2, 21.4, 24.6, 27.6):
+        slab(gm, xx - 0.09, xx + 0.09, 0.5, 0.66, -1.3, 1.3)
+    gm.done("dock_beams", 30)
+    gm = GM()
+    rope = GM()
+    for i, xx in enumerate((15.0, 18.2, 21.4, 24.6, 27.6)):
+        for zz in (-1.3, 1.3):
+            top = 1.15 + rnd.uniform(-0.08, 0.08) if i in (0, 4) or rnd.random() < 0.5 else 0.95
+            r = 0.15 + rnd.uniform(-0.01, 0.015)
+            lathe_at(gm, (xx, 0, zz), [(r, -2.4), (r, top - 0.08), (r * 0.8, top), (0.0, top + 0.02)], 10)
+            ring_y(rope, top - 0.25, r + 0.025, 0.035, 12, 5, xx, zz)
+            ring_y(rope, top - 0.35, r + 0.025, 0.035, 12, 5, xx, zz)
+    gm.done("dock_posts", 35)
+    rope.done("dock_rope", 40)
+    gm = GM()
+    for zz in (-0.32, 0.32):
+        slab(gm, 27.95, 28.05, -1.6, 0.95, zz - 0.04, zz + 0.04)
+    for k in range(5):
+        y = 0.7 - k * 0.45
+        slab(gm, 27.97, 28.07, y - 0.03, y + 0.03, -0.34, 0.34)
+    gm.done("dock_ladder", 30)
+
+
+def signpost():
+    # Origin at the post's foot; the board faces +-z.
+    gm = GM()
+    lathe_at(gm, (0, 0, 0), [(0.09, 0.0), (0.09, 1.82), (0.07, 1.86), (0.0, 1.9)], 8)
+    gm.done("sign_post", 40)
+    gm = GM()
+    for k, (y0, y1) in enumerate(((1.05, 1.33), (1.35, 1.62), (1.64, 1.9))):
+        x0, x1 = -0.72 + k * 0.02, 0.7 - k * 0.03
+        pts = [(x0, y0), (x1, y0), (x1 + (0.05 if k == 1 else 0.0), y1), (x0 + (0.03 if k == 2 else 0.0), y1)]
+        f = [gm.v((px, py, 0.08)) for (px, py) in pts]
+        b = [gm.v((px, py, 0.02)) for (px, py) in pts]
+        gm.f(*f)
+        gm.f(*reversed(b))
+        for i in range(4):
+            j = (i + 1) % 4
+            gm.f(f[i], b[i], b[j], f[j])
+    gm.done("sign_board", 30)
+    gm = GM()
+    for (xx, yy) in ((-0.62, 1.2), (0.6, 1.2), (-0.62, 1.48), (0.6, 1.48), (-0.6, 1.77), (0.58, 1.77)):
+        cyl_ab(gm, (xx, yy, 0.08), (xx, yy, 0.1), 0.025, 6)
+    gm.done("sign_nails", 30)
+
+
+def coin():
+    # Unit coin facing +-z: raised rim, sunken field, an embossed compass star each side.
+    gm = GM()
+    lathe_at(gm, (0, 0, 0), [(0.0, -0.06), (0.68, -0.06), (0.74, -0.1), (0.9, -0.1), (1.0, -0.05), (1.0, 0.05), (0.9, 0.1), (0.74, 0.1), (0.68, 0.06), (0.0, 0.06)], 28, axis="z")
+    gm.done("coin", 40)
+    gm = GM()
+    for zs in (1, -1):
+        n = 16
+        outer = []
+        inner = []
+        for i in range(n):
+            a = i / n * math.tau + math.pi / 2
+            r = 0.56 if i % 4 == 0 else (0.3 if i % 2 == 0 else 0.15)
+            outer.append(gm.v((math.cos(a) * r, math.sin(a) * r, zs * 0.105)))
+            inner.append(gm.v((math.cos(a) * r, math.sin(a) * r, zs * 0.05)))
+        c = gm.v((0, 0, zs * 0.12))
+        for i in range(n):
+            j = (i + 1) % n
+            gm.f(c, outer[i], outer[j])
+            gm.f(outer[i], inner[i], inner[j], outer[j])
+    gm.done("coin_star", 40)
+
+
+def lighthouse():
+    # Origin at the tower's base centre; the door faces +z.
+    def rt(y):
+        return 1.62 - y * 0.068
+    stone, red = GM(), GM()
+    for i in range(12):
+        y0, y1 = i * 0.62 + 0.012, (i + 1) * 0.62 - 0.012
+        n = 9
+        off = 0.5 * (i % 2)
+        for j in range(n):
+            g = 0.016 / rt(y0)
+            a0 = (j + off) / n * math.tau + g
+            a1 = (j + 1 + off) / n * math.tau - g
+            _stone_block(red if i in (3, 4, 8, 9) else stone, a0, a1, y0, y1, rt)
+    stone.done("lh_stone", 36)
+    red.done("lh_red", 36)
+    gm = GM()
+    lathe_at(gm, (0, 0, 0), [(rt(0) - 0.012, 0.0), (rt(7.45) - 0.012, 7.45)], 28)
+    gm.done("lh_core", 40)
+    gm = GM()
+    lathe_at(gm, (0, 0, 0), [(1.98, -0.3), (1.98, 0.3), (1.9, 0.38), (1.72, 0.42), (1.6, 0.5)], 28)
+    gm.done("lh_plinth", 40)
+    gm = GM()
+    lathe_at(gm, (0, 0, 0), [(0.9, 7.33), (2.62, 7.33), (2.8, 7.4), (2.8, 7.58), (0.9, 7.58)], 32)
+    for k in range(12):
+        a = k / 12 * math.tau
+        d = (math.cos(a), 0, math.sin(a))
+        path = []
+        for t in [x / 6 for x in range(7)]:
+            rr = 1.08 + t * 1.45
+            yy = 6.45 + (1 - (1 - t) ** 2) * 0.85
+            path.append((d[0] * rr, yy, d[2] * rr))
+        sweep(gm, path, 0.2, 0.22, side_ref=(-d[2], 0, d[0]))
+    gm.done("lh_gallery", 35)
+    gm = GM()
+    ring_y(gm, 8.42, 2.68, 0.055, 48, 6)
+    ring_y(gm, 7.98, 2.68, 0.03, 48, 5)
+    for k in range(24):
+        a = k / 24 * math.tau
+        cyl_ab(gm, (math.cos(a) * 2.68, 7.58, math.sin(a) * 2.68), (math.cos(a) * 2.68, 8.42, math.sin(a) * 2.68), 0.03, 5)
+    gm.done("lh_rail", 40)
+    gm = GM()
+    lathe_at(gm, (0, 0, 0), [(1.14, 7.58), (1.14, 7.84), (1.22, 7.88), (1.22, 7.95), (0.94, 7.95)], 8)
+    lathe_at(gm, (0, 0, 0), [(1.1, 9.02), (1.1, 9.12), (0.9, 9.12), (0.9, 9.02)], 8)
+    for k in range(8):
+        a = k / 8 * math.tau
+        cyl_ab(gm, (math.cos(a) * 1.04, 7.95, math.sin(a) * 1.04), (math.cos(a) * 1.04, 9.02, math.sin(a) * 1.04), 0.05, 6)
+    for k in range(8):
+        a, b = k / 8 * math.tau, (k + 1) / 8 * math.tau
+        cyl_ab(gm, (math.cos(a) * 1.0, 8.5, math.sin(a) * 1.0), (math.cos(b) * 1.0, 8.5, math.sin(b) * 1.0), 0.022, 4)
+    gm.done("lh_frame", 30)
+    gm = GM()
+    lathe_at(gm, (0, 0, 0), [(0.99, 7.95), (0.99, 9.02)], 8)
+    gm.done("lh_glass", 10)
+    gm = GM()
+    lathe_at(gm, (0, 0, 0), [(0.0, 9.12), (1.44, 9.12), (1.44, 9.2), (1.2, 9.36), (0.98, 9.6), (0.72, 9.86), (0.42, 10.04), (0.2, 10.1), (0.14, 10.12), (0.14, 10.26), (0.0, 10.26)], 24)
+    gm.done("lh_cap", 40)
+    gm = GM()
+    lathe_at(gm, (0, 0, 0), [(0.0, 10.24), (0.12, 10.27), (0.19, 10.36), (0.2, 10.45), (0.15, 10.54), (0.06, 10.58), (0.04, 10.62), (0.035, 10.95), (0.0, 11.0)], 14)
+    gm.done("lh_ball", 40)
+
+
+def arches():
+    # Unit arched opening: 1 wide, 1.75 tall (straight to 1.25 then a round top), base at y 0, front at z 0.
+    def top(x):
+        return 1.25 + math.sqrt(max(0.0, 0.25 - x * x))
+    gm = GM()
+    n = 5
+    for j in range(n):
+        x0 = -0.5 + j / n + 0.008
+        x1 = -0.5 + (j + 1) / n - 0.008
+        xs = [x0 + (x1 - x0) * t for t in (0.0, 0.5, 1.0)]
+        z = 0.03 * (j % 2) * 0.3
+        front = [gm.v((x0, 0.0, z)), gm.v((x1, 0.0, z))] + [gm.v((x, top(x) - 0.01, z)) for x in reversed(xs)]
+        back = [gm.v((x0, 0.0, z - 0.07)), gm.v((x1, 0.0, z - 0.07))] + [gm.v((x, top(x) - 0.01, z - 0.07)) for x in reversed(xs)]
+        gm.f(*front)
+        gm.f(*reversed(back))
+        m = len(front)
+        for i in range(m):
+            k = (i + 1) % m
+            gm.f(front[i], back[i], back[k], front[k])
+    gm.done("arch_door", 30)
+    gm = GM()
+    path = [(-0.57, -0.02, 0.0), (-0.57, 1.25, 0.0)]
+    for i in range(1, 16):
+        a = math.pi - i / 16 * math.pi
+        path.append((math.cos(a) * 0.57, 1.25 + math.sin(a) * 0.57, 0.0))
+    path.append((0.57, 1.25, 0.0))
+    path.append((0.57, -0.02, 0.0))
+    sweep(gm, path, 0.12, 0.15, side_ref=(0, 0, 1))
+    gm.done("arch_frame", 50)
+    gm = GM()
+    for y in (0.3, 1.05):
+        slab(gm, -0.47, 0.47, y - 0.04, y + 0.04, 0.02, 0.05)
+        for x in (-0.36, -0.1, 0.16, 0.4):
+            cyl_ab(gm, (x, y, 0.05), (x, y, 0.07), 0.018, 6)
+    gm.done("arch_straps", 30)
+    gm = GM()
+    pts = [(-0.5, 0.0, 0.0), (0.5, 0.0, 0.0)] + [(x, top(x), 0.0) for x in [0.5 - i / 10 for i in range(11)]]
+    gm.f(*[gm.v(p) for p in pts])
+    gm.done("arch_pane", None, False)
+    gm = GM()
+    slab(gm, -0.03, 0.03, 0.0, 1.75, 0.0, 0.04)
+    slab(gm, -0.5, 0.5, 0.95, 1.01, 0.0, 0.04)
+    gm.done("arch_bars", 30)
+
+
+def cottage():
+    # The Home Isle cottage in its frame's coordinates (footing top at y 0.5, door wall at +z).
+    import random
+    rnd = random.Random(4)
+    logs, ends = GM(), GM()
+    for k in range(10):
+        y = 0.68 + k * 0.27
+        for side in (-1, 1):
+            r = 0.15 + rnd.uniform(-0.012, 0.012)
+            if k % 2 == 0:
+                a, b = (-2.78, y, side * 1.95), (2.78, y, side * 1.95)
+            else:
+                a, b = (side * 2.45, y, -2.3), (side * 2.45, y, 2.3)
+            cyl_ab(logs, a, b, r, 10)
+            for e, d in ((a, vsub(a, b)), (b, vsub(b, a))):
+                dn = vnorm(d)
+                cyl_ab(ends, vadd(list(e), dn, -0.005), vadd(list(e), dn, 0.012), r * 0.78, 10)
+    logs.done("cot_logs", 40)
+    ends.done("cot_logends", 30)
+    def under(x):
+        return 3.3 + (3.0 - abs(x)) * 0.62
+    gm = GM()
+    for zs in (-1, 1):
+        z = zs * 1.97
+        x = -2.55
+        while x < 2.55:
+            x0, x1 = x + 0.012, min(x + 0.3, 2.55) - 0.012
+            y0 = 2.95
+            t0, t1 = under(x0) - 0.04, under(x1) - 0.04
+            if x0 < 0 < x1:
+                xs = [x0, 0.0, x1]
+            else:
+                xs = [x0, x1]
+            front = [gm.v((x0, y0, z + zs * 0.07)), gm.v((x1, y0, z + zs * 0.07))] + [gm.v((xx, under(xx) - 0.04, z + zs * 0.07)) for xx in reversed(xs)]
+            back = [gm.v((x0, y0, z)), gm.v((x1, y0, z))] + [gm.v((xx, under(xx) - 0.04, z)) for xx in reversed(xs)]
+            gm.f(*front)
+            gm.f(*reversed(back))
+            m = len(front)
+            for i in range(m):
+                j = (i + 1) % m
+                gm.f(front[i], back[i], back[j], front[j])
+            x += 0.3
+    gm.done("cot_gable", 30)
+    # Roof: a dark deck, then overlapping rows of slates in two tones.
+    deck = GM()
+    sha, shb = GM(), GM()
+    slope = 0.62
+    L = 3.2
+    cs = 1.0 / math.sqrt(1 + slope * slope)
+    for side in (-1, 1):
+        def on(u, z, lift=0.0):
+            x = side * (u * cs)
+            y = 5.32 - u * cs * slope
+            nx, ny = side * slope * cs, cs
+            return [x + nx * lift, y + ny * lift, z]
+        dn = [side * (-cs), -cs * slope, 0.0]
+        nrm = [side * slope * cs, cs, 0.0]
+        dl = L / cs
+        a = on(0, -2.62, -0.02)
+        b = on(dl, -2.62, -0.02)
+        c = on(dl, 2.62, -0.02)
+        d = on(0, 2.62, -0.02)
+        dv = [deck.v(p) for p in (a, b, c, d)] + [deck.v(vadd(p, nrm, -0.12)) for p in (a, b, c, d)]
+        for f in ((0, 1, 2, 3), (7, 6, 5, 4), (0, 4, 5, 1), (1, 5, 6, 2), (2, 6, 7, 3), (3, 7, 4, 0)):
+            deck.f(*[dv[i] for i in f])
+        rows = 8
+        step = dl / rows
+        for r_ in range(rows):
+            u_lo = dl - r_ * step
+            off = 0.5 * (r_ % 2)
+            n = 13
+            w = 5.24 / n
+            for j in range(-1, n + 1):
+                z0 = -2.62 + (j + off) * w
+                z1 = z0 + w - 0.03
+                z0, z1 = max(z0, -2.62), min(z1, 2.62)
+                if z1 - z0 < 0.08:
+                    continue
+                ln = step * 1.55 + rnd.uniform(-0.04, 0.06)
+                uc = u_lo - ln * 0.5 + rnd.uniform(-0.02, 0.02)
+                lift = 0.035 + (r_ * 0.004)
+                ctr = on(uc, (z0 + z1) * 0.5, lift)
+                tilt = rnd.uniform(0.0, 0.02)
+                ax = vadd([0, 0, 0], dn, ln * 0.5)
+                ax = vadd(ax, nrm, -tilt)
+                ay = [nrm[0] * 0.022, nrm[1] * 0.022, 0.0]
+                az = [0, 0, (z1 - z0) * 0.5]
+                obox(sha if rnd.random() < 0.55 else shb, ctr, ax, ay, az)
+    deck.done("cot_roofdeck", 30)
+    sha.done("cot_slate_a", 30)
+    shb.done("cot_slate_b", 30)
+    gm = GM()
+    for zz in (-1, 1):
+        for side in (-1, 1):
+            path = []
+            for t in [i / 8 for i in range(9)]:
+                x = side * t * 3.2
+                path.append((x, 5.38 - t * 3.2 * slope + 0.02, zz * 2.66))
+            sweep(gm, path, 0.1, 0.2, side_ref=(0, 0, 1))
+    for side in (-1, 1):
+        obox(gm, (side * 0.09, 5.4, 0.0), (0.11 * cs, -0.11 * cs * slope * side, 0.0), (0.04 * slope * cs * side, 0.04 * cs, 0.0), (0.0, 0.0, 2.72))
+    gm.done("cot_trim", 30)
+    gm = GM()
+    y = 3.3
+    k = 0
+    while y < 5.95:
+        h = 0.26
+        jx, jz = rnd.uniform(-0.035, 0.035), rnd.uniform(-0.035, 0.035)
+        w = 0.4 + rnd.uniform(-0.015, 0.02)
+        obox(gm, (-1.6 + jx, y + h * 0.5, -0.9 + jz), (w, 0, 0.0), (0, h * 0.5 - 0.012, 0), (0, 0, w))
+        y += h
+        k += 1
+    slab(gm, -2.1, -1.1, 5.95, 6.05, -1.4, -0.4)
+    cyl_ab(gm, (-1.75, 6.05, -0.9), (-1.75, 6.32, -0.9), 0.13, 8)
+    cyl_ab(gm, (-1.42, 6.05, -0.9), (-1.42, 6.24, -0.9), 0.11, 8)
+    gm.done("cot_chimney", 30)
+    gm = GM()
+    for j in range(3):
+        x0, x1 = -0.225 + j * 0.15 + 0.008, -0.225 + (j + 1) * 0.15 - 0.008
+        slab(gm, x0, x1, 0.0, 0.85, 0.0, 0.05)
+    for yy in (0.15, 0.7):
+        slab(gm, -0.22, 0.22, yy - 0.04, yy + 0.04, 0.05, 0.08)
+    obox(gm, (0.0, 0.425, 0.065), (0.2, -0.24, 0.0), (0.03, 0.025, 0.0), (0, 0, 0.015))
+    gm.done("cot_shutter", 30)
+    gm = GM()
+    slab(gm, -0.52, 0.52, 0.0, 0.24, -0.14, 0.14)
+    slab(gm, -0.56, 0.56, 0.18, 0.26, -0.16, 0.17)
+    gm.done("cot_flowerbox", 30)
+    gm = GM()
+    slab(gm, -0.5, 0.5, -0.45, -0.37, -0.03, 0.06)
+    slab(gm, -0.5, 0.5, 0.37, 0.45, -0.03, 0.06)
+    slab(gm, -0.5, -0.42, -0.45, 0.45, -0.03, 0.06)
+    slab(gm, 0.42, 0.5, -0.45, 0.45, -0.03, 0.06)
+    slab(gm, -0.025, 0.025, -0.4, 0.4, -0.01, 0.04)
+    slab(gm, -0.45, 0.45, -0.025, 0.025, -0.01, 0.04)
+    slab(gm, -0.6, 0.6, -0.53, -0.45, -0.03, 0.12)
+    gm.done("cot_winframe", 30)
+
+
 def skiff():
     reset()
     skiff_shell("skiff_sheer", 0, 1)
@@ -1006,4 +1656,15 @@ pine_tier()
 canopy("canopy_a", 3)
 canopy("canopy_b", 11)
 skiff()
+rocks()
+columns()
+clouds()
+trunks()
+fort_tower()
+dock()
+signpost()
+coin()
+lighthouse()
+arches()
+cottage()
 print("MODELS DONE")

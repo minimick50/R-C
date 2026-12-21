@@ -76,7 +76,7 @@ void fragment() {
 	col = mix(col, mix(col, foam.rgb, 0.55), line * (0.55 + shoal * 0.3));
 
 	// Whitecaps on the highest crests.
-	float crest_k = smoothstep(0.5, 0.75, h + (vnoise(wpos.xz * 0.35 + t * 0.15) - 0.5) * 0.35);
+	float crest_k = smoothstep(0.56, 0.82, h + (vnoise(wpos.xz * 0.35 + t * 0.15) - 0.5) * 0.35);
 	float lace_n = vnoise(wpos.xz * vec2(1.6, 1.1) + vec2(t * 0.4, -t * 0.2)) * 0.6 + vnoise(wpos.xz * 4.2 - t * 0.3) * 0.4;
 	float caps = smoothstep(1.0 - crest_k * 0.55, 1.05 - crest_k * 0.55, lace_n) * crest_k;
 	col = mix(col, foam.rgb, caps * 0.85);

@@ -27,19 +27,47 @@ func _ready() -> void:
 	model = Node3D.new()
 	model.scale = Vector3.ONE * radius / 1.5
 	add_child(model)
-	var rock := Color(0.72, 0.66, 0.6)
-	Toon.add(model, Toon.sphere(1.0, 9, 5), rock, Vector3(0, 0.7, 0), Vector3(8, 25, 0), Vector3(1.6, 1.25, 1.5))
-	Toon.add(model, Toon.sphere(0.7, 7, 4), rock.darkened(0.08), Vector3(0.9, 0.35, 0.5), Vector3(0, 60, 10), Vector3(1.0, 0.8, 1.0))
-	# Dark zig-zag cracks across the face, all the way round.
-	var dark := Color(0.12, 0.1, 0.14)
-	for k in 4:
-		var a := k * TAU / 4.0 + 0.4
-		var holder := Node3D.new()
-		holder.rotation.y = a
-		model.add_child(holder)
-		Toon.add(holder, Toon.box(Vector3(0.16, 0.8, 0.12)), dark, Vector3(0, 1.0, -1.52), Vector3(0, 0, 25), Vector3.ONE, false)
-		Toon.add(holder, Toon.box(Vector3(0.15, 0.6, 0.12)), dark, Vector3(0.15, 0.45, -1.55), Vector3(0, 0, -30), Vector3.ONE, false)
-		Toon.add(holder, Toon.box(Vector3(0.5, 0.13, 0.12)), dark, Vector3(-0.25, 0.75, -1.5), Vector3(0, 0, 10), Vector3.ONE, false)
+	var rock := Color(0.6, 0.57, 0.55)
+	var main_rock := Toon.add(model, Toon.model("rock_b"), rock, Vector3(0, 0.75, 0), Vector3(0, 25, 0), Vector3(1.7, 1.55, 1.65))
+	Toon.add(model, Toon.model("rock_d"), rock.darkened(0.1), Vector3(1.0, 0.35, 0.6), Vector3(0, 60, 0), Vector3(0.9, 0.9, 0.9))
+	# Jagged cracks that hug the stone, glowing faintly so they read from afar.
+	var tris := main_rock.mesh.get_faces()
+	var xf := main_rock.transform
+	var crack_mat := Toon.unshaded(Color(0.1, 0.08, 0.12))
+	for k in 3:
+		var yaw := k * TAU / 3.0 + 0.5
+		var pts: Array[Vector3] = []
+		for j in 6:
+			var el := deg_to_rad(55.0 - j * 17.0)
+			var az := yaw + (0.13 if j % 2 == 0 else -0.13) + j * 0.04
+			var dir := Vector3(cos(el) * sin(az), sin(el), cos(el) * cos(az))
+			var hit := _surface(tris, xf, xf.origin, dir)
+			if hit != Vector3.INF:
+				pts.append(hit + dir * 0.03)
+		for j in pts.size() - 1:
+			var a: Vector3 = pts[j]
+			var b: Vector3 = pts[j + 1]
+			var seg := MeshInstance3D.new()
+			seg.mesh = Toon.box(Vector3(0.09 - j * 0.01, 0.09 - j * 0.01, a.distance_to(b) + 0.06))
+			seg.material_override = crack_mat
+			seg.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			model.add_child(seg)
+			seg.transform = Transform3D(Basis.looking_at(b - a, Vector3.UP if absf((b - a).normalized().y) < 0.95 else Vector3.RIGHT), (a + b) * 0.5)
+
+
+static func _surface(tris: PackedVector3Array, xf: Transform3D, from: Vector3, dir: Vector3) -> Vector3:
+	# Where a ray from inside the rock leaves its surface.
+	var start := from + dir * 6.0
+	var best := Vector3.INF
+	var best_d := INF
+	for i in range(0, tris.size(), 3):
+		var hit = Geometry3D.ray_intersects_triangle(start, -dir, xf * tris[i], xf * tris[i + 1], xf * tris[i + 2])
+		if hit != null:
+			var d: float = start.distance_to(hit)
+			if d < best_d:
+				best_d = d
+				best = hit
+	return best
 
 
 var size: float:

@@ -13,6 +13,9 @@ uniform float seam_count = 7.0;
 uniform int emblem_kind = 0;
 uniform vec4 emblem_color2 : source_color = vec4(0.1, 0.09, 0.11, 1.0);
 uniform float band_on = 1.0;
+// Island banks (surface 6): grass drapes over the edge down to about grass_line.
+uniform vec4 albedo2 : source_color = vec4(0.42, 0.58, 0.3, 1.0);
+uniform float grass_line = 1.45;
 uniform vec2 emblem_at = vec2(0.5, 0.4);
 
 #include "res://shaders/occlude.gdshaderinc"
@@ -114,6 +117,16 @@ vec3 cloth(vec3 col, vec2 uv) {
 	return col;
 }
 
+vec3 grass_paint(vec3 col, vec3 p, float up, float near) {
+	// Sunny and shady patches, then little painted blade flecks.
+	float patch = vnoise(p * vec3(0.13, 0.0, 0.13) + 3.1);
+	col = mix(col * vec3(0.84, 0.9, 0.9), col * vec3(1.08, 1.06, 0.88), smoothstep(0.3, 0.7, patch));
+	float fleck = vnoise(p * vec3(6.0, 1.0, 1.6)) * vnoise(p * vec3(1.4, 1.0, 5.0) + 7.0);
+	col = mix(col, col * vec3(1.14, 1.13, 0.96), smoothstep(0.42, 0.6, fleck) * up * near * 0.75);
+	col = mix(col, col * vec3(0.8, 0.86, 0.9), smoothstep(0.5, 0.75, vnoise(p * 3.3 + 11.0)) * up * near * 0.4);
+	return col;
+}
+
 vec3 painted(vec3 base, vec3 p, vec3 nrm, float dist) {
 	// Fine detail fades out with distance so far isles stay clean, not noisy.
 	float near = 1.0 - smoothstep(25.0, 70.0, dist);
@@ -122,12 +135,7 @@ vec3 painted(vec3 base, vec3 p, vec3 nrm, float dist) {
 	vec3 col = base * (1.0 - gr * 0.5 + gr * n);
 	float up = clamp(nrm.y, 0.0, 1.0);
 	if (surface == 1) {
-		// Grass: sunny and shady patches, then little painted blade flecks.
-		float patch = vnoise(p * vec3(0.13, 0.0, 0.13) + 3.1);
-		col = mix(col * vec3(0.84, 0.9, 0.9), col * vec3(1.08, 1.06, 0.88), smoothstep(0.3, 0.7, patch));
-		float fleck = vnoise(p * vec3(6.0, 1.0, 1.6)) * vnoise(p * vec3(1.4, 1.0, 5.0) + 7.0);
-		col = mix(col, col * vec3(1.14, 1.13, 0.96), smoothstep(0.42, 0.6, fleck) * up * near * 0.75);
-		col = mix(col, col * vec3(0.8, 0.86, 0.9), smoothstep(0.5, 0.75, vnoise(p * 3.3 + 11.0)) * up * near * 0.4);
+		col = grass_paint(col, p, up, near);
 	} else if (surface == 2) {
 		// Sand: wind ripples, speckles, and a darker wet band at the waterline.
 		float rip = sin(p.x * 2.6 + p.z * 1.1 + vnoise(p * 0.8) * 4.0) * 0.5 + 0.5;
@@ -146,6 +154,21 @@ vec3 painted(vec3 base, vec3 p, vec3 nrm, float dist) {
 		crack *= smoothstep(0.45, 0.7, vnoise(p * 0.7 + 5.0));
 		col *= 1.0 - crack * 0.25 * near;
 		col = mix(col, col * vec3(0.86, 1.05, 0.8), smoothstep(0.7, 0.95, up) * smoothstep(0.45, 0.7, vnoise(p * 0.9)) * 0.7);
+	} else if (surface == 6) {
+		// A grassy lip with ragged drips over a bank of layered earth and stone.
+		vec3 flat_p = vec3(p.x, 0.0, p.z);
+		float line = grass_line + (vnoise(flat_p * 0.8) - 0.5) * 0.45 + (vnoise(flat_p * 3.2 + 4.0) - 0.5) * 0.18;
+		line -= smoothstep(0.6, 0.82, vnoise(flat_p * 4.5 + 9.0)) * 0.3;
+		if (p.y > line) {
+			col = grass_paint(albedo2.rgb * (1.0 - gr * 0.5 + gr * n), p, max(up, 0.5), near);
+			col *= 1.0 - (1.0 - smoothstep(0.0, 0.07, p.y - line)) * 0.12;
+		} else {
+			float strata = sin(p.y * 7.5 + vnoise(p * 0.9) * 2.5) * 0.5 + 0.5;
+			col *= 0.9 + strata * 0.14;
+			float stone = smoothstep(0.62, 0.7, vnoise(p * vec3(1.6, 2.6, 1.6)));
+			col = mix(col, col * vec3(0.95, 0.97, 1.04) * 1.12, stone * 0.6);
+			col *= mix(0.62, 1.0, smoothstep(0.0, 0.22, line - p.y));
+		}
 	} else if (surface == 4) {
 		// Wood: long grain streaks.
 		vec3 an = abs(nrm);

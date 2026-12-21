@@ -1,6 +1,7 @@
 extends Node3D
 ## Builds the world (sea, islands, sky), spawns everything and runs the game rules.
 
+const FX = preload("res://scripts/fx.gd")
 const Toon = preload("res://scripts/toon.gd")
 const Landform = preload("res://scripts/landform.gd")
 const PlayerScript = preload("res://scripts/player.gd")
@@ -682,7 +683,9 @@ func _update_atmosphere(delta: float) -> void:
 	ocean_mat.set_shader_parameter("shallow", pal.shallow)
 	ocean_mat.set_shader_parameter("sky", pal.hor)
 	ocean_mat.set_shader_parameter("sun_col", pal.light * pal.energy * 1.3)
-	cloud_mat.set_shader_parameter("emission_color", Color(pal.hor.r, pal.hor.g, pal.hor.b, 0.35))
+	cloud_mat.set_shader_parameter("emission_color", Color(pal.hor.r, pal.hor.g, pal.hor.b, 0.3))
+	cloud_mat.set_shader_parameter("albedo", Color(1, 1, 1).lerp(Color(0.32, 0.34, 0.45), night * 0.7))
+	cloud_mat.set_shader_parameter("shade_tint", Color(0.72, 0.76, 0.95).lerp(pal.hor, 0.25))
 	if cloud_top:
 		var ct: Color = Color(1, 1, 1).lerp(pal.hor, 0.3).lerp(Color(0.25, 0.28, 0.38), night * 0.6)
 		cloud_top.albedo_color = Color(ct.r, ct.g, ct.b, 0.75)
@@ -786,13 +789,14 @@ func _island(center: Vector3, r: float, hill := false, island_name := "") -> Sta
 	_terrain_shape(body, Toon.cyl(r, r * 1.45, 5.0, 28), Vector3(0, 0.7 - 2.5, 0))
 	_terrain_shape(body, Toon.cyl(r * 0.72, r * 0.86, 1.2, 28), Vector3(0, 1.25, 0))
 	_terrain_look(body, Landform.bank(r, r * 1.45, 5.0, 44, minf(r * 0.06, 1.1), iseed), SAND, Vector3(0, 0.7 - 2.5, 0))
-	_terrain_look(body, Landform.bank(r * 0.73, r * 0.92, 1.2, 40, 0.32, iseed + 5.0), EARTH, Vector3(0, 1.24, 0))
+	_terrain_look(body, Landform.bank(r * 0.73, r * 0.92, 1.2, 40, 0.32, iseed + 5.0), EARTH, Vector3(0, 1.24, 0), GRASS, center.y + 1.42)
 	# Rocks breaking up the bank.
 	for i in int(r * 0.7):
 		var ba := rng.randf() * TAU
 		var bs := rng.randf_range(0.5, 1.0)
 		var bk := MeshInstance3D.new()
-		bk.mesh = Landform.boulder(bs, rng.randf() * 50.0)
+		bk.mesh = Landform.rock_mesh(rng.randf() * 50.0)
+		bk.scale = Vector3(bs, bs * rng.randf_range(0.8, 1.1), bs)
 		bk.material_override = Toon.mat(ROCK.lerp(EARTH, rng.randf() * 0.5).darkened(rng.randf_range(0.0, 0.15)), false)
 		bk.position = Vector3(cos(ba), 0, sin(ba)) * r * rng.randf_range(0.8, 0.88) + Vector3(0, rng.randf_range(0.7, 1.1), 0)
 		bk.rotation.y = rng.randf() * TAU
@@ -800,7 +804,7 @@ func _island(center: Vector3, r: float, hill := false, island_name := "") -> Sta
 	_terrain_look(body, Landform.bank(r * 0.715, r * 0.735, 0.1, 40, 0.3, iseed + 5.0), GRASS, Vector3(0, 1.82, 0))
 	if hill:
 		_terrain_shape(body, Toon.cyl(r * 0.33, r * 0.5, 2.0, 24), Vector3(0, 2.8, 0))
-		_terrain_look(body, Landform.bank(r * 0.34, r * 0.52, 2.0, 30, 0.22, iseed + 9.0), ROCK.lerp(EARTH, 0.5), Vector3(0, 2.79, 0))
+		_terrain_look(body, Landform.bank(r * 0.34, r * 0.52, 2.0, 30, 0.22, iseed + 9.0), ROCK.lerp(EARTH, 0.5), Vector3(0, 2.79, 0), GRASS_DARK, center.y + 3.15)
 		_terrain_look(body, Landform.bank(r * 0.325, r * 0.345, 0.1, 30, 0.2, iseed + 9.0), GRASS_DARK, Vector3(0, 3.77, 0))
 	# Boulders along the waterline.
 	for i in int(r * 0.9):
@@ -811,7 +815,8 @@ func _island(center: Vector3, r: float, hill := false, island_name := "") -> Sta
 		var ry := 0.7 - (rd - r) / (r * 0.45) * 5.0
 		var rs := rng.randf_range(0.45, 1.3)
 		var rock := MeshInstance3D.new()
-		rock.mesh = Landform.boulder(rs, rng.randf() * 50.0)
+		rock.mesh = Landform.rock_mesh(rng.randf() * 50.0)
+		rock.scale = Vector3(rs, rs * rng.randf_range(0.85, 1.15), rs)
 		rock.material_override = Toon.mat(ROCK.darkened(rng.randf_range(0.0, 0.2)), false)
 		rock.position = Vector3(cos(ra) * rd, ry - rs * 0.1, sin(ra) * rd)
 		rock.rotation.y = rng.randf() * TAU
@@ -895,10 +900,10 @@ func _terrain_shape(body: StaticBody3D, mesh: Mesh, pos: Vector3) -> void:
 	body.add_child(cs)
 
 
-func _terrain_look(body: StaticBody3D, mesh: Mesh, color: Color, pos: Vector3) -> void:
+func _terrain_look(body: StaticBody3D, mesh: Mesh, color: Color, pos: Vector3, grass := Color(0, 0, 0, 0), line_y := 0.0) -> void:
 	var mi := MeshInstance3D.new()
 	mi.mesh = mesh
-	mi.material_override = Toon.mat(color, false)
+	mi.material_override = Toon.mat(color, false) if grass.a == 0.0 else Toon.mat_bank(color, grass, line_y)
 	mi.position = pos
 	body.add_child(mi)
 
@@ -952,7 +957,15 @@ func _palm(body: StaticBody3D, pos: Vector3, h := 5.5) -> void:
 	var seg_len := h / segs
 	var lean := rng.randf_range(0.03, 0.09)
 	var node: Node3D = root
-	var bark := TRUNK.darkened(0.15) if pine else Color(0.56, 0.52, 0.46)
+	var bark := TRUNK.darkened(0.15) if pine else Color(0.52, 0.43, 0.35)
+	if not pine:
+		var trunk := Toon.add(root, Toon.model("trunk_a" if rng.randf() < 0.5 else "trunk_b"), bark, Vector3.ZERO, Vector3(0, rng.randf() * 360.0, 0), Vector3.ONE * h / 5.5)
+		trunk.material_override = Toon.mat_surface(bark, 4)
+		segs = 0
+		var top_l := Node3D.new()
+		top_l.position.y = h
+		root.add_child(top_l)
+		node = top_l
 	for i in segs:
 		var s := Node3D.new()
 		s.position = Vector3(0, seg_len if i > 0 else 0.0, 0)
@@ -962,7 +975,7 @@ func _palm(body: StaticBody3D, pos: Vector3, h := 5.5) -> void:
 		Toon.add(s, Toon.cyl(0.17 - i * 0.03, 0.24 - i * 0.03, seg_len * 1.08, 7), bark, Vector3(0, seg_len * 0.5, 0))
 		node = s
 	var top := Node3D.new()
-	top.position.y = seg_len
+	top.position.y = seg_len if pine else 0.0
 	node.add_child(top)
 	if pine:
 		var needle := Color(0.18, 0.34, 0.24).lerp(Color(0.24, 0.38, 0.22), rng.randf())
@@ -1023,7 +1036,7 @@ func _windmill(body: StaticBody3D, pos: Vector3) -> void:
 
 
 func _rock(body: StaticBody3D, pos: Vector3, s: float) -> void:
-	var rk := Toon.add(body, Landform.boulder(1.0, rng.randf() * 50.0), ROCK, pos, Vector3(rng.randf_range(-20, 20), rng.randf() * 360, 0), Vector3(s, s * 0.85, s * rng.randf_range(0.8, 1.2)))
+	var rk := Toon.add(body, Landform.rock_mesh(rng.randf() * 50.0), ROCK, pos, Vector3(rng.randf_range(-20, 20), rng.randf() * 360, 0), Vector3(s, s * 0.85, s * rng.randf_range(0.8, 1.2)))
 	rk.material_override = Toon.mat(ROCK.darkened(rng.randf_range(0.0, 0.12)), false)
 	var sh := SphereShape3D.new()
 	sh.radius = s * 0.8
@@ -1053,11 +1066,13 @@ func _pedestal(body: StaticBody3D, pos: Vector3, pearl_id: String) -> void:
 func _pillar(body: StaticBody3D, pos: Vector3, h: float, broken := false) -> void:
 	var stone := Color(0.55, 0.56, 0.52).darkened(rng.randf_range(0.0, 0.1))
 	var rot := Vector3(rng.randf_range(-8, 8), 0, rng.randf_range(-8, 8)) if broken else Vector3.ZERO
-	Toon.add(body, Toon.cyl(0.55, 0.6, h, 8), stone, pos + Vector3(0, h * 0.5, 0), rot)
-	Toon.add(body, Toon.cyl(0.6, 0.63, h * 0.3, 8), Color(0.4, 0.5, 0.3), pos + Vector3(0, h * 0.15, 0), rot)
-	Toon.add(body, Toon.box(Vector3(1.5, 0.35, 1.5)), stone, pos + Vector3(0, 0.17, 0))
-	if not broken:
-		Toon.add(body, Toon.box(Vector3(1.5, 0.35, 1.5)), stone, pos + Vector3(0, h, 0))
+	Toon.add(body, Toon.model("column_base"), stone, pos, Vector3(0, rng.randf() * 90.0, 0), Vector3(1.0, 1.0, 1.0))
+	if broken:
+		Toon.add(body, Toon.model("column_broken"), stone, pos + Vector3(0, 0.34, 0), rot + Vector3(0, rng.randf() * 360.0, 0), Vector3(1.0, h * 0.95, 1.0))
+	else:
+		Toon.add(body, Toon.model("column_shaft"), stone, pos + Vector3(0, 0.34, 0), Vector3.ZERO, Vector3(1.0, h - 0.56, 1.0))
+		Toon.add(body, Toon.model("column_cap"), stone, pos + Vector3(0, h - 0.24, 0), Vector3.ZERO, Vector3(1.0, 1.0, 1.0))
+	Toon.add(body, Toon.cyl(0.62, 0.7, minf(h * 0.22, 1.2), 12), Color(0.42, 0.55, 0.3), pos + Vector3(0, 0.34 + minf(h * 0.11, 0.6), 0), rot, Vector3(1.0, 1.0, 1.0), false).material_override = Toon.mat_sway(Color(0.42, 0.55, 0.3), 0.0, 0.0)
 	_collider(body, pos + Vector3(0, h * 0.5, 0), _cyl_shape(0.6, h))
 
 
@@ -1080,18 +1095,41 @@ func _build_islands() -> void:
 	# --- Home Isle: lighthouse, hut, dock and the boat.
 	var home := _island(Vector3.ZERO, 16.0, false, "Home Isle")
 	var lh := Vector3(-6, 1.85, -6)
-	# A squat fieldstone tower, each course a slightly different stone.
-	for i in 12:
-		var c := Color(0.6, 0.58, 0.54).darkened(rng.randf_range(0.0, 0.14)).lerp(Color(0.55, 0.6, 0.5), 0.2 if i < 3 else 0.0)
-		Toon.add(home, Toon.cyl(1.6 - (i + 1) * 0.045, 1.6 - i * 0.045, 0.64, 8), c, lh + Vector3(0, 0.32 + i * 0.625, 0), Vector3(0, i * 7.0, 0))
-	Toon.add(home, Toon.box(Vector3(0.7, 1.3, 0.12)), Color(0.3, 0.22, 0.16), lh + Vector3(0, 0.65, 1.5), Vector3(-3, 0, 0))
-	for wy in [3.4, 5.6]:
-		Toon.add(home, Toon.box(Vector3(0.35, 0.55, 0.12)), Color(0.12, 0.12, 0.14), lh + Vector3(0, wy, 1.32 - wy * 0.03), Vector3(-3, 0, 0))
-	Toon.add(home, Toon.cyl(1.45, 1.3, 0.3, 8), Color(0.5, 0.48, 0.45), lh + Vector3(0, 7.62, 0))
-	for k in 6:
-		var ka := k * TAU / 6.0
-		Toon.add(home, Toon.cyl(0.05, 0.05, 1.4, 5), Color(0.2, 0.21, 0.23), lh + Vector3(cos(ka) * 0.85, 8.4, sin(ka) * 0.85))
-	var lamp := Toon.add(home, Toon.sphere(0.6), Color(1, 0.95, 0.6), lh + Vector3(0, 8.3, 0))
+	window_mat = StandardMaterial3D.new()
+	window_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	window_mat.albedo_color = Color(0.16, 0.18, 0.22)
+	# A dressed-stone tower with red bands, an iron gallery and a glazed lantern room.
+	var lh_iron := Color(0.2, 0.22, 0.26)
+	var lh_red := Color(0.74, 0.2, 0.16)
+	Toon.part(home, "lh_core", Color(0.42, 0.4, 0.38), lh)
+	Toon.part(home, "lh_stone", Color(0.9, 0.86, 0.76), lh)
+	Toon.part(home, "lh_red", lh_red, lh)
+	Toon.part(home, "lh_plinth", Color(0.5, 0.49, 0.47), lh, 3)
+	var lh_door := Node3D.new()
+	lh_door.position = lh + Vector3(0, 0.42, 1.66)
+	lh_door.rotation_degrees.x = -3.8
+	home.add_child(lh_door)
+	Toon.add(lh_door, Toon.model("arch_door"), Color(0.4, 0.26, 0.16), Vector3.ZERO, Vector3.ZERO, Vector3(0.72, 0.8, 1.0))
+	Toon.add(lh_door, Toon.model("arch_straps"), lh_iron, Vector3.ZERO, Vector3.ZERO, Vector3(0.72, 0.8, 1.0))
+	Toon.add(lh_door, Toon.model("arch_frame"), lh_red, Vector3(0, 0, 0.02), Vector3.ZERO, Vector3(0.72, 0.8, 1.0))
+	for wy in [3.2, 5.4]:
+		var lw := Node3D.new()
+		lw.position = lh + Vector3(0, wy, 1.62 - wy * 0.068 + 0.04)
+		lw.rotation_degrees.x = -3.8
+		home.add_child(lw)
+		var pane := Toon.add(lw, Toon.model("arch_pane"), Color(0.14, 0.15, 0.2), Vector3.ZERO, Vector3.ZERO, Vector3(0.36, 0.42, 1.0), false)
+		pane.material_override = window_mat
+		Toon.add(lw, Toon.model("arch_bars"), lh_iron, Vector3(0, 0, 0.005), Vector3.ZERO, Vector3(0.36, 0.42, 1.0), false)
+		Toon.add(lw, Toon.model("arch_frame"), Color(0.62, 0.6, 0.56), Vector3(0, 0, 0.01), Vector3.ZERO, Vector3(0.36, 0.42, 1.0), false)
+	Toon.part(home, "lh_frame", lh_iron, lh)
+	var glass := Toon.part(home, "lh_glass", Color(0.8, 0.9, 0.95), lh, -1, false)
+	glass.material_override = Toon.soft(Color(0.85, 0.95, 1.0, 0.28))
+	glass.material_override.billboard_mode = BaseMaterial3D.BILLBOARD_DISABLED
+	glass.material_override.albedo_texture = null
+	glass.material_override.cull_mode = BaseMaterial3D.CULL_DISABLED
+	Toon.part(home, "lh_cap", lh_red, lh)
+	Toon.part(home, "lh_ball", Color(0.86, 0.66, 0.3), lh)
+	var lamp := Toon.add(home, Toon.sphere(0.42), Color(1, 0.95, 0.6), lh + Vector3(0, 8.4, 0))
 	lamp.material_override = Toon.mat(Color(1, 0.95, 0.6), true, 0.04, Color(1, 0.85, 0.4, 0.8))
 	lighthouse_light = OmniLight3D.new()
 	lighthouse_light.position = lh + Vector3(0, 8.3, 0)
@@ -1113,8 +1151,6 @@ func _build_islands() -> void:
 		bm.rotation_degrees = Vector3(0, 0, 90 * side)
 		bm.position = Vector3(-18.0 * side, 0, 0)
 		lighthouse_beam.add_child(bm)
-	Toon.add(home, Toon.cyl(0.0, 1.15, 0.9, 6), Color(0.22, 0.24, 0.26), lh + Vector3(0, 9.55, 0))
-	Toon.add(home, Toon.sphere(0.16, 8, 4), Color(0.75, 0.58, 0.28), lh + Vector3(0, 10.05, 0))
 	_collider(home, lh + Vector3(0, 4.5, 0), _cyl_shape(1.55, 9.0))
 	_lighthouse_balcony(home, lh)
 	var hut := Vector3(6, 1.85, -6)
@@ -1122,22 +1158,20 @@ func _build_islands() -> void:
 	hut_frame.position = hut
 	hut_frame.rotation_degrees.y = -20.0
 	home.add_child(hut_frame)
-	# A low timber longhouse on a stone footing, slate roof, stone chimney.
-	Toon.add(hut_frame, Toon.box(Vector3(5.3, 0.5, 4.3)), Color(0.52, 0.5, 0.47), Vector3(0, 0.25, 0))
-	for k in 9:
-		var plank := Color(0.42, 0.31, 0.22).darkened(rng.randf_range(0.0, 0.18))
-		Toon.add(hut_frame, Toon.box(Vector3(5.0, 0.3, 4.0)), plank, Vector3(0, 0.65 + k * 0.29, 0))
-	for cx in [-1.0, 1.0]:
-		for cz in [-1.0, 1.0]:
-			Toon.add(hut_frame, Toon.box(Vector3(0.3, 3.0, 0.3)), Color(0.3, 0.22, 0.15), Vector3(cx * 2.5, 1.95, cz * 2.0))
-	var roof := PrismMesh.new()
-	roof.size = Vector3(6.0, 1.9, 4.9)
-	Toon.add(hut_frame, roof, Color(0.3, 0.33, 0.37), Vector3(0, 4.35, 0))
-	Toon.add(hut_frame, Toon.box(Vector3(6.1, 0.12, 0.25)), Color(0.24, 0.26, 0.3), Vector3(0, 5.27, 0))
-	Toon.add(hut_frame, Toon.box(Vector3(0.75, 2.4, 0.75)), Color(0.48, 0.46, 0.43), Vector3(-1.6, 4.6, -0.9))
-	Toon.add(hut_frame, Toon.box(Vector3(0.85, 0.15, 0.85)), Color(0.4, 0.38, 0.36), Vector3(-1.6, 5.85, -0.9))
+	# A log cottage on a stone footing: slate roof, board gables, stone chimney.
+	var cot_trim := Color(0.93, 0.86, 0.68)
+	var cot_paint := Color(0.16, 0.42, 0.47)
+	Toon.add(hut_frame, Toon.box(Vector3(5.5, 0.55, 4.4)), Color(0.55, 0.53, 0.5), Vector3(0, 0.26, 0)).material_override = Toon.mat_surface(Color(0.55, 0.53, 0.5), 3)
+	Toon.part(hut_frame, "cot_logs", Color(0.5, 0.34, 0.22), Vector3.ZERO, 4)
+	Toon.part(hut_frame, "cot_logends", Color(0.78, 0.6, 0.4))
+	Toon.part(hut_frame, "cot_gable", Color(0.58, 0.42, 0.28), Vector3.ZERO, 4)
+	Toon.part(hut_frame, "cot_roofdeck", Color(0.16, 0.14, 0.14))
+	Toon.part(hut_frame, "cot_slate_a", Color(0.26, 0.36, 0.48))
+	Toon.part(hut_frame, "cot_slate_b", Color(0.32, 0.43, 0.55))
+	Toon.part(hut_frame, "cot_trim", cot_trim)
+	Toon.part(hut_frame, "cot_chimney", Color(0.6, 0.57, 0.53), Vector3.ZERO, 3)
 	var smoke := CPUParticles3D.new()
-	smoke.position = Vector3(-1.6, 6.0, -0.9)
+	smoke.position = Vector3(-1.6, 6.35, -0.9)
 	smoke.amount = 14
 	smoke.lifetime = 3.5
 	smoke.direction = Vector3(0.3, 1, 0)
@@ -1152,23 +1186,29 @@ func _build_islands() -> void:
 	sq.material = Toon.soft(Color(0.8, 0.8, 0.8, 0.35))
 	smoke.mesh = sq
 	hut_frame.add_child(smoke)
-	Toon.add(hut_frame, Toon.box(Vector3(1.1, 1.9, 0.1)), Color(0.24, 0.17, 0.11), Vector3(0.0, 1.45, 2.03))
-	Toon.add(hut_frame, Toon.box(Vector3(1.4, 0.18, 0.5)), Color(0.3, 0.22, 0.15), Vector3(0.0, 2.5, 2.2))
+	Toon.add(hut_frame, Toon.model("arch_door"), cot_paint, Vector3(0.0, 0.52, 2.14), Vector3.ZERO, Vector3(1.05, 1.12, 1.0))
+	Toon.add(hut_frame, Toon.model("arch_straps"), Color(0.2, 0.2, 0.22), Vector3(0.0, 0.52, 2.14), Vector3.ZERO, Vector3(1.05, 1.12, 1.0))
+	Toon.add(hut_frame, Toon.model("arch_frame"), cot_trim, Vector3(0.0, 0.52, 2.16), Vector3.ZERO, Vector3(1.05, 1.12, 1.0))
+	Toon.add(hut_frame, Toon.box(Vector3(1.8, 0.14, 0.9)), Color(0.55, 0.53, 0.5), Vector3(0.0, 0.5, 2.55)).material_override = Toon.mat_surface(Color(0.55, 0.53, 0.5), 3)
 	# Fishing net drying on a pole by the wall.
 	Toon.add(hut_frame, Toon.box(Vector3(1.6, 1.3, 0.04)), Color(0.32, 0.4, 0.34), Vector3(2.9, 1.6, 1.0), Vector3(0, 80, 6))
 	for fy in [0.9, 2.3]:
 		Toon.add(hut_frame, Toon.sphere(0.08, 6, 3), Color(0.85, 0.7, 0.3), Vector3(2.95, fy, 0.5 + fy * 0.3))
-	window_mat = StandardMaterial3D.new()
-	window_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	window_mat.albedo_color = Color(0.16, 0.18, 0.22)
-	for wx in [-1.3, 1.9]:
+	var flower_cols := [Color(0.95, 0.4, 0.45), Color(1.0, 0.85, 0.35), Color(0.95, 0.95, 0.9), Color(0.7, 0.5, 0.95)]
+	for wx in [-1.5, 1.6]:
 		var wmi := MeshInstance3D.new()
-		wmi.mesh = Toon.box(Vector3(0.8, 0.7, 0.06))
+		wmi.mesh = Toon.box(Vector3(0.9, 0.8, 0.06))
 		wmi.material_override = window_mat
-		wmi.position = Vector3(wx, 1.75, 2.02)
+		wmi.position = Vector3(wx, 1.85, 2.12)
 		hut_frame.add_child(wmi)
-		Toon.add(hut_frame, Toon.box(Vector3(0.95, 0.1, 0.1)), Color(0.3, 0.22, 0.15), Vector3(wx, 1.35, 2.05))
-		Toon.add(hut_frame, Toon.box(Vector3(0.1, 0.8, 0.08)), Color(0.3, 0.22, 0.15), Vector3(wx, 1.75, 2.06))
+		Toon.add(hut_frame, Toon.model("cot_winframe"), cot_trim, Vector3(wx, 1.85, 2.15))
+		for s in [-1.0, 1.0]:
+			Toon.add(hut_frame, Toon.model("cot_shutter"), cot_paint, Vector3(wx + s * 0.78, 1.43, 2.17), Vector3(0, s * 12.0, 0))
+		Toon.add(hut_frame, Toon.model("cot_flowerbox"), Color(0.55, 0.38, 0.24), Vector3(wx, 1.1, 2.3))
+		for f in 6:
+			var fp := Vector3(wx - 0.42 + f * 0.17, 1.42 + rng.randf_range(0.0, 0.08), 2.3 + rng.randf_range(-0.06, 0.06))
+			Toon.add(hut_frame, Toon.sphere(0.1, 8, 4), Color(0.3, 0.55, 0.26), fp - Vector3(0, 0.06, 0), Vector3.ZERO, Vector3(1.2, 0.8, 1.2), false)
+			Toon.add(hut_frame, Toon.sphere(0.065, 8, 4), flower_cols[(f + int(wx)) % 4], fp + Vector3(0, 0.05, 0), Vector3.ZERO, Vector3.ONE, false)
 	_collider(home, hut + Vector3(0, 1.5, 0), _box_shape(Vector3(5, 3, 4)), Vector3(0, -20, 0))
 	# Dock out to the east with the boat moored at the end.
 	for i in 7:
@@ -1555,18 +1595,17 @@ func _build_sky_props() -> void:
 		var d := rng.randf_range(60, 420)
 		c.position = Vector3(cos(a) * d, rng.randf_range(55, 85), sin(a) * d)
 		add_child(c)
-		# Soft, layered billboard puffs: bright tops, shaded bellies.
-		var w := rng.randf_range(12, 22)
-		for j in rng.randi_range(10, 16):
+		# Puffy cel-shaded cumulus: bright tops, lavender bellies, flat bases.
+		var w := rng.randf_range(10, 18)
+		for j in rng.randi_range(1, 3):
 			var mi := MeshInstance3D.new()
-			var qm := QuadMesh.new()
-			var sz := rng.randf_range(9, 17)
-			qm.size = Vector2(sz * 1.3, sz)
-			mi.mesh = qm
-			var py := rng.randf_range(-2.0, 3.5)
-			mi.material_override = cloud_top if py > 0.5 else cloud_base
+			mi.mesh = Toon.model(["cloud_a", "cloud_b", "cloud_c"][rng.randi() % 3])
+			mi.material_override = cloud_mat
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			mi.position = Vector3(rng.randf_range(-w, w), py, rng.randf_range(-w * 0.45, w * 0.45))
+			var k := w * (1.0 if j == 0 else rng.randf_range(0.5, 0.75))
+			mi.scale = Vector3(k, k * rng.randf_range(0.8, 1.05), k * 0.8)
+			mi.rotation.y = rng.randf_range(-0.4, 0.4)
+			mi.position = Vector3(rng.randf_range(-w, w) * (0.0 if j == 0 else 1.0), -k * 0.05, rng.randf_range(-w * 0.5, w * 0.5) * (0.0 if j == 0 else 1.0))
 			c.add_child(mi)
 		clouds.append(c)
 	for i in 6:
@@ -2133,13 +2172,9 @@ func spawn_pirate(pos: Vector3, home_pos: Vector3, home_r: float) -> Node3D:
 
 func _lighthouse_balcony(home: StaticBody3D, lh: Vector3) -> void:
 	var deck_y := 7.45
-	Toon.add(home, Toon.cyl(2.8, 2.5, 0.25, 20), WOOD, lh + Vector3(0, deck_y, 0))
+	Toon.part(home, "lh_gallery", Color(0.3, 0.32, 0.36), lh)
 	_collider(home, lh + Vector3(0, deck_y, 0), _cyl_shape(2.8, 0.25))
-	for i in 14:
-		var a := i * TAU / 14.0
-		Toon.add(home, Toon.cyl(0.05, 0.05, 0.8, 5), WOOD.darkened(0.2), lh + Vector3(cos(a) * 2.65, deck_y + 0.5, sin(a) * 2.65), Vector3.ZERO, Vector3.ONE, false)
-	var rail := Toon.add(home, Toon.torus(2.6, 2.72, 28, 6), WOOD.darkened(0.2), lh + Vector3(0, deck_y + 0.9, 0), Vector3.ZERO, Vector3.ONE, false)
-	rail.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	Toon.part(home, "lh_rail", Color(0.2, 0.22, 0.26), lh, -1, false)
 	var face := Vector3(-lh.x, 0, -lh.z + 10.0).normalized()
 	var land: Vector3 = lh + face * 2.15 + Vector3(0, deck_y + 0.4, 0)
 	var arm: Vector3 = lh + face * 2.75 + Vector3(0, deck_y + 2.6, 0)
@@ -3031,31 +3066,7 @@ func enemy_drop(pos: Vector3, size: float) -> void:
 
 
 func spawn_burst(pos: Vector3, color: Color, count: int, size: float) -> void:
-	var p := CPUParticles3D.new()
-	p.one_shot = true
-	p.explosiveness = 1.0
-	p.amount = count
-	p.lifetime = 0.6
-	var m := SphereMesh.new()
-	m.radius = size
-	m.height = size * 2.0
-	m.radial_segments = 6
-	m.rings = 3
-	m.material = Toon.unshaded(color)
-	p.mesh = m
-	p.direction = Vector3.UP
-	p.spread = 180.0
-	p.initial_velocity_min = 3.0
-	p.initial_velocity_max = 8.0
-	p.gravity = Vector3(0, -14, 0)
-	var c := Curve.new()
-	c.add_point(Vector2(0, 1))
-	c.add_point(Vector2(1, 0))
-	p.scale_amount_curve = c
-	p.position = pos
-	add_child(p)
-	p.emitting = true
-	get_tree().create_timer(1.5).timeout.connect(p.queue_free)
+	FX.burst(self, pos, color, count, size)
 
 
 # ---------------------------------------------------------------- game rules

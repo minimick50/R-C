@@ -129,6 +129,19 @@ static func mat_cloth(color: Color, emblem := Color(0, 0, 0, 0), emission := Col
 	return m
 
 
+static func mat_bank(earth: Color, grass: Color, line_y: float) -> ShaderMaterial:
+	## An island bank: grass hangs over the edge, layered earth below line_y (world).
+	var key := "bank|%s|%s|%s" % [earth, grass, line_y]
+	if _cache.has(key):
+		return _cache[key]
+	var m := mat_unique(earth, false)
+	m.set_shader_parameter("surface", 6)
+	m.set_shader_parameter("albedo2", grass)
+	m.set_shader_parameter("grass_line", line_y)
+	_cache[key] = m
+	return m
+
+
 static func mat_surface(color: Color, surface: int) -> ShaderMaterial:
 	## A unique toon material with the detail type chosen by hand.
 	var m := mat_unique(color, false)

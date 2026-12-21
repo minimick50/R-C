@@ -2,6 +2,7 @@ extends Area3D
 ## Collectibles: doubloons (currency), limes (health), and the Wind Pearls.
 
 const Toon = preload("res://scripts/toon.gd")
+const FX = preload("res://scripts/fx.gd")
 
 var main: Node
 var kind := "glass"   # "glass", "heart", "pearl"
@@ -13,6 +14,7 @@ var t := 0.0
 var magnet := true
 var carried := false
 var pearl_id := ""
+var glint: MeshInstance3D
 var floating := false
 
 
@@ -37,10 +39,16 @@ func _ready() -> void:
 			elif value >= 5:
 				col = Color(0.8, 0.82, 0.86)
 			var r := 0.26 if value < 5 else (0.3 if value < 20 else 0.36)
-			var coin := Toon.add(model, Toon.cyl(r, r, 0.07, 16), col, Vector3.ZERO, Vector3(90, 0, 0))
-			coin.material_override = Toon.mat(col, false, 0.03, Color(col.r, col.g, col.b, 0.3))
-			var rim := Toon.add(model, Toon.torus(r * 0.7, r * 0.82, 16, 4), col.darkened(0.25), Vector3.ZERO, Vector3(90, 0, 0), Vector3(1, 0.6, 1), false)
-			rim.material_override = Toon.mat(col.darkened(0.25), false)
+			var coin := Toon.add(model, Toon.model("coin"), col, Vector3.ZERO, Vector3.ZERO, Vector3(r, r, r * 0.85))
+			coin.material_override = Toon.mat(col, true, 0.02, Color(col.r, col.g, col.b, 0.12))
+			Toon.add(model, Toon.model("coin_star"), col.darkened(0.3), Vector3.ZERO, Vector3.ZERO, Vector3(r, r, r * 0.85), false)
+			glint = MeshInstance3D.new()
+			glint.mesh = FX._star_mesh()
+			glint.material_override = FX._flash_mat(Color(1, 1, 1))
+			glint.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			glint.position = Vector3(r * 0.45, r * 0.5, 0.12)
+			glint.scale = Vector3.ONE * 0.01
+			model.add_child(glint)
 		"plank":
 			# A lashed bundle of hull planks.
 			for k in 3:
@@ -135,6 +143,8 @@ func _process(delta: float) -> void:
 	t += delta
 	model.rotation.y += delta * (1.0 if kind == "pearl" or kind == "bottle" or kind == "feather" else 2.5)
 	model.position.y = sin(t * 2.5) * 0.15 + 0.5
+	if glint:
+		glint.scale = Vector3.ONE * (0.01 + pow(maxf(sin(t * 1.7), 0.0), 24.0) * 0.32)
 	if carried:
 		return
 	if floating:

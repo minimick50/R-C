@@ -38,6 +38,12 @@ static func bank(r_top: float, r_bot: float, h: float, segs: int, jitter: float,
 	return st.commit()
 
 
+## One of the chiselled Blender rocks (radius about 1, flat base at y -0.35).
+static func rock_mesh(rseed: float) -> Mesh:
+	var names := ["rock_a", "rock_b", "rock_c", "rock_d", "rock_a", "rock_b"]
+	return load("res://scripts/toon.gd").model(names[int(absf(rseed) * 7.0) % names.size()])
+
+
 ## A low, faceted boulder with a flattened base.
 static func boulder(size: float, rseed: float) -> ArrayMesh:
 	var sm := SphereMesh.new()

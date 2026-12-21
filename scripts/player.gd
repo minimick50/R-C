@@ -144,12 +144,15 @@ func _build_dust() -> void:
 
 
 func _build_model() -> void:
-	var skin := Color(1.0, 0.82, 0.66)
-	var tunic := Color(0.95, 0.5, 0.18)
-	var pants := Color(0.96, 0.94, 0.88)
-	var boots := Color(0.45, 0.28, 0.16)
-	var hair := Color(0.32, 0.2, 0.12)
-	var band := Color(0.2, 0.45, 0.9)
+	var skin := Color(0.92, 0.72, 0.56)
+	var coat := Color(0.15, 0.26, 0.29)
+	var shirt := Color(0.9, 0.86, 0.76)
+	var pants := Color(0.24, 0.2, 0.18)
+	var boots := Color(0.22, 0.14, 0.09)
+	var hair := Color(0.18, 0.12, 0.08)
+	var band := Color(0.66, 0.17, 0.14)
+	var brass := Color(0.85, 0.66, 0.33)
+	var leather := Color(0.4, 0.26, 0.15)
 
 	visual = Node3D.new()
 	add_child(visual)
@@ -161,71 +164,102 @@ func _build_model() -> void:
 	body_root.add_child(cape)
 	for side in [-1.0, 1.0]:
 		for k in 3:
-			var fw := Toon.add(cape, Toon.sphere(0.3, 10, 5), Color(0.97, 0.97, 1.0) if k < 2 else Color(0.45, 0.75, 1.0),
+			var fw := Toon.add(cape, Toon.sphere(0.3, 10, 5), Color(0.9, 0.88, 0.82) if k < 2 else Color(0.66, 0.17, 0.14),
 				Vector3(side * (0.35 + k * 0.38), 0.12 - k * 0.06, 0.05 + k * 0.06), Vector3(0, 0, side * (70 - k * 8)), Vector3(0.45, 1.3, 0.08))
 
-	leg_l = Node3D.new()
-	leg_l.position = Vector3(-0.17, 0.62, 0)
-	body_root.add_child(leg_l)
-	Toon.add(leg_l, Toon.capsule(0.13, 0.55), pants, Vector3(0, -0.22, 0))
-	Toon.add(leg_l, Toon.box(Vector3(0.24, 0.2, 0.36)), boots, Vector3(0, -0.52, -0.05))
-	leg_r = Node3D.new()
-	leg_r.position = Vector3(0.17, 0.62, 0)
-	body_root.add_child(leg_r)
-	Toon.add(leg_r, Toon.capsule(0.13, 0.55), pants, Vector3(0, -0.22, 0))
-	Toon.add(leg_r, Toon.box(Vector3(0.24, 0.2, 0.36)), boots, Vector3(0, -0.52, -0.05))
+	for side in [-1.0, 1.0]:
+		var leg := Node3D.new()
+		leg.position = Vector3(0.15 * side, 0.7, 0)
+		body_root.add_child(leg)
+		Toon.add(leg, Toon.capsule(0.11, 0.62), pants, Vector3(0, -0.22, 0))
+		Toon.add(leg, Toon.cyl(0.13, 0.12, 0.38, 10), boots, Vector3(0, -0.46, 0))
+		Toon.add(leg, Toon.cyl(0.15, 0.15, 0.07, 10), boots.lightened(0.15), Vector3(0, -0.27, 0))
+		Toon.add(leg, Toon.box(Vector3(0.2, 0.1, 0.34)), boots, Vector3(0, -0.64, -0.06))
+		if side < 0.0:
+			leg_l = leg
+		else:
+			leg_r = leg
 
-	Toon.add(body_root, Toon.cyl(0.26, 0.38, 0.62), tunic, Vector3(0, 0.92, 0))
-	Toon.add(body_root, Toon.cyl(0.33, 0.35, 0.09), boots, Vector3(0, 0.78, 0), Vector3.ZERO, Vector3.ONE, false)
+	# Torso: shirt under a long sea coat.
+	Toon.add(body_root, Toon.cyl(0.22, 0.27, 0.62, 12), shirt, Vector3(0, 1.08, -0.02))
+	for side in [-1.0, 1.0]:
+		Toon.add(body_root, Toon.box(Vector3(0.22, 0.66, 0.5)), coat, Vector3(0.16 * side, 1.08, 0.02), Vector3(0, 0, -4.0 * side))
+		Toon.add(body_root, Toon.box(Vector3(0.06, 0.6, 0.04)), coat.lightened(0.12), Vector3(0.07 * side, 1.08, -0.24), Vector3(0, 0, -4.0 * side), Vector3.ONE, false)
+		for k in 3:
+			Toon.add(body_root, Toon.sphere(0.025, 6, 3), brass, Vector3(0.13 * side, 1.25 - k * 0.14, -0.245), Vector3.ZERO, Vector3.ONE, false)
+	Toon.add(body_root, Toon.cyl(0.29, 0.29, 0.1, 14), leather, Vector3(0, 0.86, 0), Vector3.ZERO, Vector3.ONE, false)
+	Toon.add(body_root, Toon.box(Vector3(0.14, 0.12, 0.04)), brass, Vector3(0, 0.86, -0.29), Vector3.ZERO, Vector3.ONE, false)
+	# Holster with the flintlock on the left hip.
+	Toon.add(body_root, Toon.box(Vector3(0.1, 0.26, 0.18)), leather.darkened(0.2), Vector3(-0.3, 0.74, -0.02), Vector3(0, 0, 10))
+	Toon.add(body_root, Toon.box(Vector3(0.06, 0.1, 0.22)), Color(0.35, 0.22, 0.13), Vector3(-0.31, 0.9, 0.0), Vector3(0, 0, 10), Vector3.ONE, false)
+	# Coat tails that swing behind (they use the old scarf animation).
+	scarf = Node3D.new()
+	scarf.position = Vector3(0, 0.84, 0.2)
+	body_root.add_child(scarf)
+	for side in [-1.0, 1.0]:
+		Toon.add(scarf, Toon.box(Vector3(0.22, 0.05, 0.5)), coat, Vector3(0.12 * side, 0, 0.22), Vector3(0, 0, 0))
 
-	arm_l = Node3D.new()
-	arm_l.position = Vector3(-0.34, 1.15, 0)
-	body_root.add_child(arm_l)
-	Toon.add(arm_l, Toon.capsule(0.1, 0.45), tunic, Vector3(0, -0.18, 0))
-	Toon.add(arm_l, Toon.sphere(0.11), skin, Vector3(0, -0.42, 0))
+	for side in [-1.0, 1.0]:
+		var arm := Node3D.new()
+		arm.position = Vector3(0.33 * side, 1.32, 0)
+		body_root.add_child(arm)
+		Toon.add(arm, Toon.capsule(0.09, 0.52), coat, Vector3(0, -0.2, 0))
+		Toon.add(arm, Toon.cyl(0.1, 0.11, 0.1, 10), coat.lightened(0.15), Vector3(0, -0.42, 0), Vector3.ZERO, Vector3.ONE, false)
+		Toon.add(arm, Toon.sphere(0.085, 10, 5), skin, Vector3(0, -0.5, 0))
+		if side < 0.0:
+			arm_l = arm
+		else:
+			arm_r = arm
 	shield_arm = _make_shield()
-	shield_arm.position = Vector3(0.05, -0.5, 0)
+	shield_arm.position = Vector3(0.06, -0.5, 0)
 	shield_arm.visible = false
 	arm_l.add_child(shield_arm)
 	shield_back = _make_shield()
-	shield_back.position = Vector3(0, 1.0, 0.33)
+	shield_back.position = Vector3(0.0, 1.12, 0.3)
 	shield_back.rotation.x = PI / 2.0
+	shield_back.scale = Vector3.ONE * 0.85
 	body_root.add_child(shield_back)
-	arm_r = Node3D.new()
-	arm_r.position = Vector3(0.34, 1.15, 0)
-	body_root.add_child(arm_r)
-	Toon.add(arm_r, Toon.capsule(0.1, 0.45), tunic, Vector3(0, -0.18, 0))
-	Toon.add(arm_r, Toon.sphere(0.11), skin, Vector3(0, -0.42, 0))
-	# Sword held in the right hand, pointing forward.
+	# Cutlass in the right hand: curved blade, brass basket guard.
 	var sword := Node3D.new()
-	sword.position = Vector3(0, -0.44, 0)
+	sword.position = Vector3(0, -0.5, 0)
 	sword.rotation.x = -PI / 2.0
 	arm_r.add_child(sword)
-	Toon.add(sword, Toon.box(Vector3(0.07, 0.07, 0.22)), boots, Vector3(0, 0, 0.02))
-	Toon.add(sword, Toon.box(Vector3(0.36, 0.07, 0.07)), Color(0.95, 0.78, 0.25), Vector3(0, 0, -0.1))
-	blade = Toon.add(sword, Toon.box(Vector3(0.09, 0.03, 0.95)), Color(0.88, 0.92, 0.98), Vector3(0, 0, -0.6))
+	Toon.add(sword, Toon.cyl(0.035, 0.035, 0.2, 6), leather.darkened(0.3), Vector3(0, 0, 0.04), Vector3(90, 0, 0))
+	Toon.add(sword, Toon.torus(0.1, 0.14, 12, 4), brass, Vector3(0.0, 0.0, -0.06), Vector3(0, 90, 0), Vector3(1, 1, 0.9), false)
+	Toon.add(sword, Toon.box(Vector3(0.2, 0.05, 0.05)), brass, Vector3(0, 0, -0.08))
+	blade = Toon.add(sword, Toon.box(Vector3(0.075, 0.025, 0.62)), Color(0.82, 0.84, 0.86), Vector3(0, 0, -0.4))
+	var tip := Toon.add(sword, Toon.box(Vector3(0.07, 0.025, 0.4)), Color(0.82, 0.84, 0.86), Vector3(0.05, 0, -0.85), Vector3(0, -14, 0))
+	tip.material_override = blade.material_override
 	blade_mat = blade.material_override
-	glow_mat = Toon.mat(Color(0.85, 0.97, 1.0), true, 0.03, Color(0.6, 0.9, 1.0, 0.9))
+	glow_mat = Toon.mat(Color(0.85, 0.93, 1.0), false, 0.03, Color(0.6, 0.85, 1.0, 0.9))
 
-	# Big round head, cartoon style.
+	# Head: a weathered young sailor in a red bandana.
 	var head := Node3D.new()
-	head.position = Vector3(0, 1.62, 0)
+	head.position = Vector3(0, 1.72, 0)
 	body_root.add_child(head)
 	head_node = head
-	Toon.add(head, Toon.sphere(0.42, 24, 12), skin)
-	Toon.add(head, Toon.sphere(0.44, 24, 12), hair, Vector3(0, 0.1, 0.08), Vector3(-20, 0, 0), Vector3(1, 0.85, 1))
-	Toon.add(head, Toon.cyl(0.445, 0.445, 0.12, 24), band, Vector3(0, 0.12, 0), Vector3(-12, 0, 0))
+	Toon.add(body_root, Toon.cyl(0.08, 0.1, 0.14, 8), skin, Vector3(0, 1.48, 0))
+	Toon.add(head, Toon.sphere(0.27, 18, 10), skin, Vector3.ZERO, Vector3.ZERO, Vector3(0.92, 1.05, 0.98))
+	Toon.add(head, Toon.sphere(0.285, 18, 10), hair, Vector3(0, 0.05, 0.05), Vector3(-15, 0, 0), Vector3(0.95, 0.9, 0.95))
+	Toon.add(head, Toon.sphere(0.12, 10, 5), hair, Vector3(0, -0.02, 0.27), Vector3.ZERO, Vector3(0.8, 1.0, 0.8))
+	Toon.add(head, Toon.cyl(0.05, 0.03, 0.32, 6), hair, Vector3(0, -0.2, 0.32), Vector3(20, 0, 0))
+	Toon.add(head, Toon.sphere(0.29, 18, 10), band, Vector3(0, 0.1, 0.02), Vector3(-12, 0, 0), Vector3(0.97, 0.6, 0.97))
+	Toon.add(head, Toon.sphere(0.06, 8, 4), band, Vector3(0.12, 0.1, 0.28), Vector3.ZERO, Vector3(1, 0.7, 0.7), false)
+	Toon.add(head, Toon.box(Vector3(0.06, 0.24, 0.03)), band, Vector3(0.15, -0.02, 0.3), Vector3(20, 0, -20), Vector3.ONE, false)
 	for side in [-1.0, 1.0]:
-		Toon.add(head, Toon.sphere(0.075, 12, 6), Color(0.08, 0.06, 0.1), Vector3(0.15 * side, 0.0, -0.37), Vector3.ZERO, Vector3(0.8, 1.5, 0.5), false)
-		Toon.add(head, Toon.sphere(0.025, 8, 4), Color.WHITE, Vector3(0.15 * side + 0.02, 0.05, -0.41), Vector3.ZERO, Vector3.ONE, false)
-		Toon.add(head, Toon.sphere(0.06, 8, 4), Color(1.0, 0.6, 0.55), Vector3(0.27 * side, -0.14, -0.3), Vector3.ZERO, Vector3(1, 0.6, 0.4), false)
-	Toon.add(head, Toon.sphere(0.05, 8, 4), Color(1.0, 0.72, 0.58), Vector3(0, -0.08, -0.42), Vector3.ZERO, Vector3.ONE, false)
-	# Scarf tail that flaps behind.
-	scarf = Node3D.new()
-	scarf.position = Vector3(0, 1.28, 0.22)
-	body_root.add_child(scarf)
-	Toon.add(body_root, Toon.cyl(0.24, 0.27, 0.12), band, Vector3(0, 1.26, 0))
-	Toon.add(scarf, Toon.box(Vector3(0.18, 0.05, 0.6)), band, Vector3(0, 0, 0.3))
+		Toon.add(head, Toon.sphere(0.03, 8, 4), Color(0.1, 0.08, 0.07), Vector3(0.095 * side, 0.0, -0.245), Vector3.ZERO, Vector3(1, 1.15, 0.6), false)
+		Toon.add(head, Toon.box(Vector3(0.08, 0.018, 0.02)), hair, Vector3(0.095 * side, 0.065, -0.25), Vector3(0, 0, 8 * side), Vector3.ONE, false)
+	Toon.add(head, Toon.cyl(0.0, 0.04, 0.09, 6), skin.darkened(0.08), Vector3(0, -0.04, -0.27), Vector3(-90, 0, 0), Vector3.ONE, false)
+	Toon.add(head, Toon.box(Vector3(0.07, 0.012, 0.02)), Color(0.45, 0.25, 0.2), Vector3(0, -0.13, -0.24), Vector3.ZERO, Vector3.ONE, false)
+
+
+func _make_shield() -> Node3D:
+	## A small steel buckler with a brass rim.
+	var sh := Node3D.new()
+	Toon.add(sh, Toon.cyl(0.3, 0.3, 0.06, 18), Color(0.55, 0.57, 0.6))
+	Toon.add(sh, Toon.torus(0.27, 0.33, 18, 4), Color(0.8, 0.62, 0.3), Vector3(0, -0.02, 0), Vector3.ZERO, Vector3(1, 0.6, 1), false)
+	Toon.add(sh, Toon.sphere(0.09, 10, 5), Color(0.8, 0.62, 0.3), Vector3(0, -0.04, 0), Vector3.ZERO, Vector3(1, 0.6, 1), false)
+	return sh
 
 
 func set_hat(hat_name: String) -> void:
@@ -235,7 +269,8 @@ func set_hat(hat_name: String) -> void:
 	if hat_name == "" or head_node == null:
 		return
 	hat_node = Node3D.new()
-	hat_node.position = Vector3(0, 0.3, 0.04)
+	hat_node.position = Vector3(0, 0.18, 0.03)
+	hat_node.scale = Vector3.ONE * 0.74
 	hat_node.rotation_degrees = Vector3(-12, 0, 0)
 	head_node.add_child(hat_node)
 	var gold := Color(0.98, 0.78, 0.25)
@@ -269,14 +304,6 @@ func set_hat(hat_name: String) -> void:
 				Toon.add(hat_node, Toon.cyl(0.0, 0.08, 0.2, 6), gold, Vector3(cos(a) * 0.33, 0.27, sin(a) * 0.33), Vector3.ZERO, Vector3.ONE, false)
 			var gem := Toon.add(hat_node, Toon.sphere(0.07, 10, 5), Color(0.4, 0.85, 1.0), Vector3(0, 0.08, -0.38), Vector3.ZERO, Vector3(1, 1, 0.6), false)
 			gem.material_override = Toon.unshaded(Color(0.5, 0.9, 1.0))
-
-
-func _make_shield() -> Node3D:
-	var sh := Node3D.new()
-	Toon.add(sh, Toon.cyl(0.42, 0.42, 0.08, 20), Color(0.55, 0.35, 0.2))
-	Toon.add(sh, Toon.cyl(0.47, 0.47, 0.06, 20), Color(0.2, 0.45, 0.9), Vector3(0, -0.01, 0), Vector3.ZERO, Vector3.ONE, false)
-	Toon.add(sh, Toon.sphere(0.1, 10, 5), Color(0.95, 0.85, 0.4), Vector3(0, -0.06, 0), Vector3.ZERO, Vector3(1, 0.5, 1), false)
-	return sh
 
 
 func set_blade(level: int) -> void:
@@ -535,8 +562,8 @@ func _animate(delta: float, hspeed: float) -> void:
 	if roll_timer > 0.0:
 		var b := Basis(Vector3.RIGHT, -(1.0 - roll_timer / ROLL_TIME) * TAU)
 		body_root.transform = Transform3D(b, Vector3(0, 0.75, 0) + b * Vector3(0, -0.75, 0))
-	scarf.rotation.x = 0.4 + sin(anim_t * 2.0) * 0.25 - walk * 0.5
-	scarf.rotation.y = sin(anim_t * 1.3) * 0.3
+	scarf.rotation.x = 1.35 + sin(anim_t * 2.0) * 0.06 - walk * 0.55
+	scarf.rotation.y = sin(anim_t * 1.3) * 0.08
 
 	shield_arm.visible = blocking
 	shield_back.visible = not blocking and not gliding

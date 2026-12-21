@@ -190,7 +190,7 @@ func _land_fish() -> void:
 	if fish_node:
 		fish_node.queue_free()
 		fish_node = null
-	var msg := "Caught a %s!  +%d sea glass" % [f.name, f.glass]
+	var msg := "Caught a %s!  +%d doubloons" % [f.name, f.glass]
 	if first:
 		msg += "\nNew entry in your fish log (%d/%d)" % [main.fish_log.size(), ORDER.size()]
 		main.play_sfx("chime")

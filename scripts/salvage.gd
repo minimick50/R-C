@@ -17,8 +17,7 @@ func _ready() -> void:
 	sparkle.lifetime = 1.2
 	var m := QuadMesh.new()
 	m.size = Vector2(0.35, 0.35)
-	var mat := Toon.unshaded(Color(1.0, 0.9, 0.4, 0.9), true)
-	mat.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	var mat := Toon.soft(Color(1.0, 0.9, 0.4, 0.9))
 	mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
 	m.material = mat
 	sparkle.mesh = m

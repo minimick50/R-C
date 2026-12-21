@@ -1,5 +1,5 @@
 extends StaticBody3D
-## Breakable barrel: smash it with the sword for sea glass.
+## Breakable barrel: smash it with the sword for doubloons.
 
 const Toon = preload("res://scripts/toon.gd")
 

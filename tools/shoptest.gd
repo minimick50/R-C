@@ -14,7 +14,7 @@ func _process(d):
 		main._talk_shop()
 		main.hud.dialog_input(true, 0)
 		print("options: ", main.hud.dialog_options)
-		var idx: int = main.hud.dialog_options.find("Bomb Bag with 10 bombs  (70 sea glass)")
+		var idx: int = main.hud.dialog_options.find("Bomb Bag with 10 bombs  (70 doubloons)")
 		main.hud.dialog_input(false, idx)
 		main.hud.dialog_input(true, 0)
 		print("bought: has_bombs=%s bombs=%d glass=%d" % [main.has_bombs, main.bombs, main.glass])

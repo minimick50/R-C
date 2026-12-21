@@ -40,10 +40,8 @@ func _ready() -> void:
 	var qm := QuadMesh.new()
 	qm.size = Vector2(0.18, 0.18)
 	trail.mesh = qm
-	trail_mat = Toon.unshaded(Color(0.85, 0.95, 1.0, 0.7), true)
-	trail_mat.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
-	fire_mat = Toon.unshaded(Color(1.0, 0.5, 0.12, 0.9), true)
-	fire_mat.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	trail_mat = Toon.soft(Color(0.85, 0.95, 1.0, 0.7))
+	fire_mat = Toon.soft(Color(1.0, 0.5, 0.12, 0.9))
 	trail.material_override = trail_mat
 	trail.scale_amount_min = 0.5
 	trail.scale_amount_max = 1.0

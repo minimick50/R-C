@@ -25,7 +25,7 @@ func _process(d):
 	if t > 1.3 and not has_meta("b"):
 		set_meta("b", 1)
 		print("dye options: ", m.hud.dialog_options)
-		var idx = m.hud.dialog_options.find("Royal dye  (40 sea glass)")
+		var idx = m.hud.dialog_options.find("Royal dye  (40 doubloons)")
 		m.hud.dialog_input(true, 0)
 		m.hud.dialog_input(false, idx)
 		m.hud.dialog_input(true, 0)

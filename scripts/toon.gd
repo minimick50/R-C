@@ -2,7 +2,10 @@ extends RefCounted
 ## Helpers for building cel-shaded meshes out of primitives.
 
 const TOON_SHADER = preload("res://shaders/toon.gdshader")
+const DOUBLE_SHADER = preload("res://shaders/toon_double.gdshader")
 const OUTLINE_SHADER = preload("res://shaders/outline.gdshader")
+
+const OUTLINES := false
 
 static var _cache := {}
 
@@ -21,7 +24,7 @@ static func mat_unique(color: Color, outline := true, width := 0.035, emission :
 	m.shader = TOON_SHADER
 	m.set_shader_parameter("albedo", color)
 	m.set_shader_parameter("emission_color", emission)
-	if outline:
+	if outline and OUTLINES:
 		var o := ShaderMaterial.new()
 		o.shader = OUTLINE_SHADER
 		o.set_shader_parameter("thickness", width)
@@ -46,6 +49,41 @@ static func add(parent: Node, m: Mesh, color: Color, pos := Vector3.ZERO, rot :=
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	parent.add_child(mi)
 	return mi
+
+
+static func mat_double(color: Color, emission := Color(0, 0, 0, 0)) -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	m.shader = DOUBLE_SHADER
+	m.set_shader_parameter("albedo", color)
+	m.set_shader_parameter("emission_color", emission)
+	return m
+
+
+static var _soft_tex: GradientTexture2D
+
+
+static func soft(color: Color) -> StandardMaterial3D:
+	## A round, soft-edged billboard for smoke, spray and flames.
+	if _soft_tex == null:
+		var g := Gradient.new()
+		g.set_color(0, Color(1, 1, 1, 1))
+		g.set_color(1, Color(1, 1, 1, 0))
+		g.add_point(0.55, Color(1, 1, 1, 0.85))
+		_soft_tex = GradientTexture2D.new()
+		_soft_tex.gradient = g
+		_soft_tex.fill = GradientTexture2D.FILL_RADIAL
+		_soft_tex.fill_from = Vector2(0.5, 0.5)
+		_soft_tex.fill_to = Vector2(1.0, 0.5)
+		_soft_tex.width = 64
+		_soft_tex.height = 64
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	m.vertex_color_use_as_albedo = true
+	m.albedo_color = color
+	m.albedo_texture = _soft_tex
+	return m
 
 
 static func sphere(r: float, segments := 16, rings := 8) -> SphereMesh:

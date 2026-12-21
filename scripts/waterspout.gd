@@ -1,7 +1,7 @@
 extends Node3D
 ## A waterspout that forms at sea in heavy rain. It drifts toward the boat;
 ## get caught and it spins the boat around and soaks you. Two cannonballs
-## burst it, and sea glass floats out of the spray.
+## burst it, and doubloons floats out of the spray.
 
 const Toon = preload("res://scripts/toon.gd")
 

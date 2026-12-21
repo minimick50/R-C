@@ -57,25 +57,25 @@ Download the zip for your system from a build, unzip it, and run:
 - Once you have the Feather Cape, ride the great wind on Windspire Islet (far south-west) up to the Sky Temple. Glide from isle to isle. At the top, the Thunderhawk throws storm feathers: raise your shield or swing your sword to send them back, and block its dive to knock it down.
 - The Adventure Log in the pause menu shows your completion percentage. Reach 100% for a golden sail.
 - Pell also sells sail dyes. Once you own a colour you can switch back to it any time.
-- Pell also sells Revive Tonics (carry up to 2). If your hearts run out, one restores them on the spot.
+- Pell also sells Revive Tonics (carry up to 2). If your health runs out, one restores it on the spot.
 - Pell sells hats too: a Straw Hat and a Sailor Cap. Beat Captain Redmane for his Tricorn, and reach 100% for the Gale Crown. Swap hats any time from his Hats menu.
-- Far east lies Hookspire, a rigger's camp the Redsail pirates have taken. Beat them to unchain the Grapple Hook, then face a brass ring and press X to be reeled up to it. Climb the sea pillars for a Heart Container. Aim the hook at a Gloop, crab or pirate to yank it right up to your sword, dazed.
+- Far east lies Hookspire, a rigger's camp the Redsail pirates have taken. Beat them to unchain the Grapple Hook, then face a brass ring and press X to be reeled up to it. Climb the sea pillars for a Vigor Charm. Aim the hook at a Gloop, crab or pirate to yank it right up to your sword, dazed.
 - Once you have the Grapple Hook, the pirates' trapdoor on Hookspire swings open: Rigger's Hold lies below. Hook across the chasm and up to the high ledge for the key. Down in the den, the Barnacle King's plates turn swords aside: shield its claw snap (or bat a foam ball back at it), then hook a plate while it reels and strike.
 - Small brass rings on stakes along the shores of Stone, Breezy and Ruin Isle point out to sea, toward tall rock perches. Grapple up to each one for a chest.
 - Emberwick Isle smokes in the far west. Throw the boomerang through the brazier that never goes out and it catches fire for a few seconds. Hit an unlit brazier with the flaming boomerang to light it. Light all four before any burns out to open the volcano vault.
 - Thorny brambles on Emberwick shrug off your sword, but a flaming boomerang burns them away. Two of them hide chests, one with a hat inside.
 - Mossguards on Ruin Isle and Gull Rock block every sword hit from the front with their wooden shields. They turn slowly: circle behind them, counter their overhead slam, splinter the shield with a bomb, or rip it away with the Grapple Hook.
-- Can't wait for night? Rest in the hammock by the dock on Home Isle. On clear nights the trader Nyx moors on Home Isle's west beach, selling a Treasure Chart (marks unopened chests on your sea chart), a Moon Charm (double sea glass) and a Heart Container.
-- In heavy rain at sea, waterspouts can form. Steer clear of the pull, or burst one with two cannon shots for a shower of sea glass.
-- After your first Wind Pearl, Redsail pirate sloops hunt you on the open sea by day. Keep the boat moving and sink them with two cannon hits for sea glass. The bounty board on Home Isle pays out after 5 sloops, with a Corsair sail as a prize.
+- Can't wait for night? Rest in the hammock by the dock on Home Isle. On clear nights the trader Nyx moors on Home Isle's west beach, selling a Treasure Chart (marks unopened chests on your sea chart), a Moon Charm (double doubloons) and a Vigor Charm.
+- In heavy rain at sea, waterspouts can form. Steer clear of the pull, or burst one with two cannon shots for a shower of doubloons.
+- After your first Wind Pearl, Redsail pirate sloops hunt you on the open sea by day. Keep the boat moving and sink them with two cannon hits for doubloons. The bounty board on Home Isle pays out after 5 sloops, with a Corsair sail as a prize.
 - Once you've sunk a couple of sloops, you may spot smoke on the horizon: a merchant ship under attack. Sink both raiders, then sail alongside and press E to hail the trader for a reward.
 - Claim the sloop bounty and a new notice appears: Captain Redmane's flagship, the Crimson Maw, is anchored far east of Redsail Fort. Knock out its three broadside guns with your cannon, pull alongside and press E to board, then duel Redmane on deck. He parries plain sword swings, so block, counter and hook him.
-- Smash barrels, salvage sunken treasure (golden glints on the water) and spend sea glass at
+- Smash barrels, salvage sunken treasure (golden glints on the water) and spend doubloons at
   Pell's shop on Home Isle.
-- The Gale Boomerang waits on Gull Rock, far to the south-west. It stuns foes, grabs sea glass
+- The Gale Boomerang waits on Gull Rock, far to the south-west. It stuns foes, grabs doubloons
   from afar and hits targets the sword can't reach.
 - Stand at the end of the home dock and press E to fish. Press E again the moment the bobber dives.
-- At night a Phantom Ship may rise from the sea. Sink it with your cannon for a big haul of sea glass.
+- At night a Phantom Ship may rise from the sea. Sink it with your cannon for a big haul of doubloons.
 - The Coilwater, a ring of black rocks far north-west, hides the Tidecoil sea serpent. Sail in, and when its head rises, hit it with the cannon. Keep moving: its water bombs are aimed ahead of you, and once hurt it lunges up from below (sail out of the churning ring!). Beat it to get the Twin Cannon.
 - Redsail Fort sits far to the north-east. Its three cannon towers fire on your boat: keep moving and knock them down with the cannon to open the gate. Inside, pirates parry plain sword swings, so block their slash with your shield, then strike while they reel. Free Skipper Tess for her Spyglass. Afterwards she runs a Cannon Gallery: 60 seconds of pop-up targets in the bay (golden ones are worth 3).
 - After your second Wind Pearl, keep an eye on Home Isle...
@@ -85,7 +85,7 @@ Download the zip for your system from a build, unzip it, and run:
 - Sky Feathers hide in high places. Bring them to Old Wren on Breezy Isle. Collect all 12 for the Feather Cape (hold Jump in the air to glide).
 - Whirlpools drag your boat toward their centre. Call the wind with R and sail straight out.
 - Four cracked sea stacks stand out at sea. Swords bounce off, but two cannon shots break them open for floating treasure.
-- **Professor Quill** on Ruin Isle pays 150 sea glass once you've set foot on all eight named isles. Check *Isles charted* in the pause menu.
+- **Professor Quill** on Ruin Isle pays 150 doubloons once you've set foot on all eight named isles. Check *Isles charted* in the pause menu.
 - Rain comes and goes. Look away from the sun when it stops.
 - The pause menu shows an Adventure Log of what you've found.
 - If the game runs slowly, turn on Low graphics in the pause menu (Esc).

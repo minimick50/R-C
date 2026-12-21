@@ -1,5 +1,5 @@
 extends Area3D
-## Collectibles: sea glass (currency), hearts, and the Wind Pearls.
+## Collectibles: doubloons (currency), limes (health), and the Wind Pearls.
 
 const Toon = preload("res://scripts/toon.gd")
 
@@ -30,25 +30,27 @@ func _ready() -> void:
 	add_child(model)
 	match kind:
 		"glass":
-			var col := Color(0.35, 0.95, 0.45)
+			# Copper, silver and gold coins by value.
+			var col := Color(0.78, 0.45, 0.26)
 			if value >= 20:
-				col = Color(0.95, 0.3, 0.35)
+				col = Color(0.95, 0.74, 0.28)
 			elif value >= 5:
-				col = Color(0.3, 0.6, 1.0)
-			var gem := Toon.sphere(0.32, 4, 2)
-			var mi := Toon.add(model, gem, col, Vector3.ZERO, Vector3.ZERO, Vector3(0.7, 1.3, 0.7))
-			mi.material_override = Toon.mat(col, true, 0.03, Color(col.r, col.g, col.b, 0.35))
+				col = Color(0.8, 0.82, 0.86)
+			var r := 0.26 if value < 5 else (0.3 if value < 20 else 0.36)
+			var coin := Toon.add(model, Toon.cyl(r, r, 0.07, 16), col, Vector3.ZERO, Vector3(90, 0, 0))
+			coin.material_override = Toon.mat(col, false, 0.03, Color(col.r, col.g, col.b, 0.3))
+			var rim := Toon.add(model, Toon.torus(r * 0.7, r * 0.82, 16, 4), col.darkened(0.25), Vector3.ZERO, Vector3(90, 0, 0), Vector3(1, 0.6, 1), false)
+			rim.material_override = Toon.mat(col.darkened(0.25), false)
 		"bomb":
 			Toon.add(model, Toon.sphere(0.28, 12, 6), Color(0.16, 0.18, 0.3))
 			Toon.add(model, Toon.cyl(0.08, 0.1, 0.1, 8), Color(0.6, 0.62, 0.7), Vector3(0, 0.3, 0))
 			Toon.add(model, Toon.sphere(0.06, 6, 3), Color(1.0, 0.8, 0.3), Vector3(0.05, 0.42, 0), Vector3.ZERO, Vector3.ONE, false)
 		"heart":
-			var red := Color(0.95, 0.2, 0.3)
-			Toon.add(model, Toon.sphere(0.18), red, Vector3(-0.13, 0.1, 0))
-			Toon.add(model, Toon.sphere(0.18), red, Vector3(0.13, 0.1, 0))
-			var p := PrismMesh.new()
-			p.size = Vector3(0.6, 0.4, 0.3)
-			Toon.add(model, p, red, Vector3(0, -0.12, 0), Vector3(0, 0, 180))
+			# A fresh lime: keeps the scurvy off and the health up.
+			var lime := Color(0.5, 0.78, 0.22)
+			Toon.add(model, Toon.sphere(0.24, 12, 6), lime, Vector3.ZERO, Vector3.ZERO, Vector3(1, 0.85, 0.85))
+			Toon.add(model, Toon.sphere(0.06, 6, 3), lime.darkened(0.3), Vector3(0.24, 0, 0), Vector3.ZERO, Vector3.ONE, false)
+			Toon.add(model, Toon.sphere(0.1, 8, 4), Color(0.25, 0.5, 0.18), Vector3(-0.2, 0.15, 0), Vector3(0, 0, 40), Vector3(1.4, 0.3, 0.7), false)
 		"bottle":
 			var glass_col := Color(0.45, 0.8, 0.55)
 			Toon.add(model, Toon.cyl(0.22, 0.22, 0.6, 12), glass_col, Vector3(0, 0, 0), Vector3(0, 0, 80))

@@ -1,5 +1,13 @@
 extends CanvasLayer
-## On-screen display: hearts, sea glass, pearls, wind compass, messages.
+## On-screen display: health, doubloons, pearls, wind and sail, messages.
+
+const INK := Color(0.06, 0.06, 0.07)
+const WOOD := Color(0.12, 0.09, 0.07)
+const BRASS := Color(0.84, 0.67, 0.36)
+const PARCH := Color(0.96, 0.92, 0.82)
+const BLOOD := Color(0.76, 0.15, 0.13)
+const BODY_FONT = preload("res://fonts/AlegreyaSans-Bold.ttf")
+const TITLE_FONT = preload("res://fonts/PirataOne-Regular.ttf")
 
 var main: Node
 var root: Control
@@ -36,9 +44,21 @@ var boss_frac := 0.0
 
 
 func _ready() -> void:
+	ThemeDB.fallback_font = BODY_FONT
 	root = Control.new()
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var th := Theme.new()
+	th.default_font = BODY_FONT
+	th.set_color("font_color", "Button", PARCH)
+	th.set_color("font_hover_color", "Button", Color(1.0, 0.9, 0.65))
+	th.set_color("font_focus_color", "Button", Color(1.0, 0.9, 0.65))
+	th.set_color("font_color", "CheckButton", PARCH)
+	th.set_color("font_hover_color", "CheckButton", Color(1.0, 0.9, 0.65))
+	th.set_color("font_focus_color", "CheckButton", Color(1.0, 0.9, 0.65))
+	for st in ["normal", "hover", "focus", "pressed"]:
+		th.set_stylebox(st, "Button", _button_style([Color(0.16, 0.12, 0.09, 0.9), Color(0.26, 0.19, 0.12, 0.95), Color(0.3, 0.22, 0.13, 0.95), Color(0.1, 0.07, 0.05, 0.95)][["normal", "hover", "focus", "pressed"].find(st)]))
+	root.theme = th
 	add_child(root)
 
 	draw_layer = Control.new()
@@ -47,11 +67,11 @@ func _ready() -> void:
 	draw_layer.draw.connect(_draw_hud)
 	root.add_child(draw_layer)
 
-	glass_label = _label(30, HORIZONTAL_ALIGNMENT_LEFT)
-	glass_label.position = Vector2(62, 72)
+	glass_label = _label(28, HORIZONTAL_ALIGNMENT_LEFT)
+	glass_label.position = Vector2(62, 62)
 	root.add_child(glass_label)
 
-	prompt_label = _label(26, HORIZONTAL_ALIGNMENT_CENTER)
+	prompt_label = _label(24, HORIZONTAL_ALIGNMENT_CENTER)
 	prompt_label.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
 	prompt_label.offset_left = -400
 	prompt_label.offset_right = 400
@@ -59,17 +79,18 @@ func _ready() -> void:
 	prompt_label.offset_bottom = -50
 	root.add_child(prompt_label)
 
-	banner = _label(32, HORIZONTAL_ALIGNMENT_CENTER)
+	banner = _label(26, HORIZONTAL_ALIGNMENT_CENTER)
 	banner.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	banner.offset_left = -560
-	banner.offset_right = 560
-	banner.offset_top = 110
+	banner.offset_left = -520
+	banner.offset_right = 520
+	banner.offset_top = 104
 	banner.offset_bottom = 330
+	banner.label_settings.font_color = PARCH
 	banner.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	banner.modulate.a = 0.0
 	root.add_child(banner)
 
-	controls_label = _label(18, HORIZONTAL_ALIGNMENT_LEFT)
+	controls_label = _label(17, HORIZONTAL_ALIGNMENT_LEFT)
 	controls_label.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
 	controls_label.offset_left = 20
 	controls_label.offset_top = -225
@@ -90,14 +111,18 @@ func _ready() -> void:
 	title_box.alignment = BoxContainer.ALIGNMENT_CENTER
 	title_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(title_box)
-	var t := _label(96, HORIZONTAL_ALIGNMENT_CENTER)
-	t.text = "GALE ISLES"
-	t.label_settings.outline_size = 22
-	t.label_settings.font_color = Color(1.0, 0.95, 0.75)
-	t.label_settings.outline_color = Color(0.1, 0.25, 0.55)
+	var t := _label(120, HORIZONTAL_ALIGNMENT_CENTER)
+	t.text = "Gale Isles"
+	t.label_settings.font = TITLE_FONT
+	t.label_settings.outline_size = 0
+	t.label_settings.shadow_size = 14
+	t.label_settings.shadow_offset = Vector2(4, 6)
+	t.label_settings.shadow_color = Color(0, 0, 0, 0.55)
+	t.label_settings.font_color = Color(0.98, 0.9, 0.7)
 	title_box.add_child(t)
-	var sub := _label(28, HORIZONTAL_ALIGNMENT_CENTER)
-	sub.text = "A tale of wind and sea"
+	var sub := _label(26, HORIZONTAL_ALIGNMENT_CENTER)
+	sub.text = "Raise the sail. Mind the wind. Keep your powder dry."
+	sub.label_settings.font_color = BRASS
 	title_box.add_child(sub)
 	var gap := Control.new()
 	gap.custom_minimum_size = Vector2(0, 60)
@@ -140,10 +165,6 @@ func build_title_menu(has_save: bool) -> void:
 		b.text = e[0]
 		b.custom_minimum_size = Vector2(300, 52)
 		b.add_theme_font_size_override("font_size", 26)
-		b.add_theme_stylebox_override("normal", _button_style(Color(0.1, 0.25, 0.55, 0.85)))
-		b.add_theme_stylebox_override("hover", _button_style(Color(0.2, 0.4, 0.8, 0.95)))
-		b.add_theme_stylebox_override("focus", _button_style(Color(0.25, 0.5, 0.9, 0.95)))
-		b.add_theme_stylebox_override("pressed", _button_style(Color(0.08, 0.2, 0.45, 0.95)))
 		b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		b.pressed.connect(e[1])
 		b.mouse_entered.connect(b.grab_focus)
@@ -176,18 +197,26 @@ func _confirm_new_game() -> void:
 func _button_style(bg: Color) -> StyleBoxFlat:
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = bg
-	sb.border_color = Color(0.95, 0.85, 0.55)
-	sb.set_border_width_all(3)
-	sb.set_corner_radius_all(14)
+	sb.border_color = BRASS.darkened(0.15)
+	sb.set_border_width_all(2)
+	sb.border_width_left = 5
+	sb.set_corner_radius_all(3)
+	sb.content_margin_left = 18
+	sb.content_margin_right = 18
+	sb.content_margin_top = 6
+	sb.content_margin_bottom = 6
 	return sb
 
 
 func _panel_style(bg: Color) -> StyleBoxFlat:
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = bg
-	sb.border_color = Color(0.95, 0.85, 0.55)
-	sb.set_border_width_all(4)
-	sb.set_corner_radius_all(18)
+	sb.border_color = BRASS.darkened(0.1)
+	sb.set_border_width_all(2)
+	sb.border_width_top = 4
+	sb.set_corner_radius_all(4)
+	sb.shadow_color = Color(0, 0, 0, 0.45)
+	sb.shadow_size = 10
 	sb.content_margin_left = 28
 	sb.content_margin_right = 28
 	sb.content_margin_top = 16
@@ -197,7 +226,7 @@ func _panel_style(bg: Color) -> StyleBoxFlat:
 
 func _build_dialog() -> void:
 	dialog_panel = PanelContainer.new()
-	dialog_panel.add_theme_stylebox_override("panel", _panel_style(Color(0.08, 0.14, 0.3, 0.92)))
+	dialog_panel.add_theme_stylebox_override("panel", _panel_style(Color(WOOD.r, WOOD.g, WOOD.b, 0.94)))
 	dialog_panel.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
 	dialog_panel.offset_left = -440
 	dialog_panel.offset_right = 440
@@ -209,24 +238,28 @@ func _build_dialog() -> void:
 	root.add_child(dialog_panel)
 	var vb := VBoxContainer.new()
 	dialog_panel.add_child(vb)
-	dialog_name = _label(24, HORIZONTAL_ALIGNMENT_LEFT)
-	dialog_name.label_settings.font_color = Color(1.0, 0.85, 0.45)
+	dialog_name = _label(32, HORIZONTAL_ALIGNMENT_LEFT)
+	dialog_name.label_settings.font = TITLE_FONT
+	dialog_name.label_settings.font_color = BRASS
 	vb.add_child(dialog_name)
-	dialog_text = _label(22, HORIZONTAL_ALIGNMENT_LEFT)
+	dialog_text = _label(23, HORIZONTAL_ALIGNMENT_LEFT)
 	dialog_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	dialog_text.custom_minimum_size = Vector2(820, 0)
 	dialog_text.label_settings.outline_size = 0
+	dialog_text.label_settings.shadow_size = 0
+	dialog_text.label_settings.font_color = PARCH
 	vb.add_child(dialog_text)
 	dialog_choices = _label(22, HORIZONTAL_ALIGNMENT_LEFT)
 	dialog_choices.label_settings.outline_size = 0
-	dialog_choices.label_settings.font_color = Color(0.75, 0.9, 1.0)
+	dialog_choices.label_settings.shadow_size = 0
+	dialog_choices.label_settings.font_color = Color(0.95, 0.78, 0.45)
 	vb.add_child(dialog_choices)
 
 
 func _build_pause() -> void:
 	pause_panel = PanelContainer.new()
 	pause_panel.process_mode = Node.PROCESS_MODE_ALWAYS
-	pause_panel.add_theme_stylebox_override("panel", _panel_style(Color(0.08, 0.14, 0.3, 0.95)))
+	pause_panel.add_theme_stylebox_override("panel", _panel_style(Color(WOOD.r, WOOD.g, WOOD.b, 0.96)))
 	pause_panel.set_anchors_preset(Control.PRESET_CENTER)
 	pause_panel.offset_left = -520
 	pause_panel.offset_right = 520
@@ -240,8 +273,10 @@ func _build_pause() -> void:
 	var vb := VBoxContainer.new()
 	vb.add_theme_constant_override("separation", 12)
 	hb.add_child(vb)
-	var title := _label(40, HORIZONTAL_ALIGNMENT_CENTER)
+	var title := _label(48, HORIZONTAL_ALIGNMENT_CENTER)
 	title.text = "Paused"
+	title.label_settings.font = TITLE_FONT
+	title.label_settings.font_color = BRASS
 	vb.add_child(title)
 	var resume := Button.new()
 	resume.text = "Resume"
@@ -288,8 +323,10 @@ func _build_pause() -> void:
 	var side := VBoxContainer.new()
 	side.add_theme_constant_override("separation", 10)
 	hb.add_child(side)
-	var ptitle := _label(30, HORIZONTAL_ALIGNMENT_LEFT)
-	ptitle.text = "Adventure Log"
+	var ptitle := _label(38, HORIZONTAL_ALIGNMENT_LEFT)
+	ptitle.text = "Captain's Log"
+	ptitle.label_settings.font = TITLE_FONT
+	ptitle.label_settings.font_color = BRASS
 	side.add_child(ptitle)
 	var cols := HBoxContainer.new()
 	cols.add_theme_constant_override("separation", 26)
@@ -301,8 +338,10 @@ func _build_pause() -> void:
 	for pl in [progress_label, progress_label2]:
 		pl.vertical_alignment = VERTICAL_ALIGNMENT_TOP
 		pl.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-	var htitle := _label(22, HORIZONTAL_ALIGNMENT_LEFT)
+	var htitle := _label(28, HORIZONTAL_ALIGNMENT_LEFT)
 	htitle.text = "Where to next?"
+	htitle.label_settings.font = TITLE_FONT
+	htitle.label_settings.font_color = BRASS
 	side.add_child(htitle)
 	hint_label = _label(15, HORIZONTAL_ALIGNMENT_LEFT)
 	hint_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -343,9 +382,9 @@ func _refresh_dialog() -> void:
 	var lines := []
 	if last and dialog_options.size() > 0 and dialog_chars >= dialog_text.text.length():
 		for i in dialog_options.size():
-			lines.append(("▶ " if i == dialog_choice else "    ") + str(dialog_options[i]))
+			lines.append(("›  " if i == dialog_choice else "    ") + str(dialog_options[i]))
 	elif dialog_chars >= dialog_text.text.length():
-		lines.append("                                                                              ▼")
+		lines.append("                                                                                     ...")
 	dialog_choices.text = "\n".join(lines)
 
 
@@ -391,10 +430,14 @@ func set_boss(boss_title: String, frac: float) -> void:
 func _label(size: int, align: HorizontalAlignment) -> Label:
 	var l := Label.new()
 	var ls := LabelSettings.new()
+	ls.font = BODY_FONT
 	ls.font_size = size
-	ls.font_color = Color.WHITE
-	ls.outline_size = 8
-	ls.outline_color = Color(0.08, 0.12, 0.25)
+	ls.font_color = PARCH
+	ls.outline_size = 3
+	ls.outline_color = Color(0.05, 0.04, 0.03, 0.85)
+	ls.shadow_size = 5
+	ls.shadow_color = Color(0, 0, 0, 0.45)
+	ls.shadow_offset = Vector2(1, 3)
 	l.label_settings = ls
 	l.horizontal_alignment = align
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -463,7 +506,7 @@ func _draw_map() -> void:
 	var world := 520.0
 	var to_map := func(p: Vector3) -> Vector2:
 		return origin + Vector2((p.x / world + 0.5) * size, (p.z / world + 0.5 + 0.08) * size)
-	var font := ThemeDB.fallback_font
+	var font: Font = BODY_FONT
 	draw_layer.draw_rect(Rect2(origin - Vector2(10, 10), Vector2(size + 20, size + 20)), Color(0.35, 0.22, 0.12))
 	draw_layer.draw_rect(Rect2(origin, Vector2(size, size)), Color(0.93, 0.85, 0.65))
 	for i in 9:
@@ -485,7 +528,7 @@ func _draw_map() -> void:
 		draw_layer.draw_circle(c, pulse, Color(0.75, 0.92, 1.0))
 	for sv in get_tree().get_nodes_in_group("salvage"):
 		var c: Vector2 = to_map.call(sv.global_position)
-		draw_layer.draw_string(ThemeDB.fallback_font, c + Vector2(-5, 6), "x", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(0.7, 0.45, 0.1))
+		draw_layer.draw_string(BODY_FONT, c + Vector2(-5, 6), "x", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(0.7, 0.45, 0.1))
 	for wp in get_tree().get_nodes_in_group("whirlpools"):
 		var c: Vector2 = to_map.call(wp.global_position)
 		var rr: float = wp.radius * sc
@@ -542,7 +585,7 @@ func _draw_map() -> void:
 	var bc: Vector2 = to_map.call(main.boat.global_position)
 	if not main.player.in_boat:
 		draw_layer.draw_circle(bc, 4.0, Color(0.45, 0.28, 0.15))
-	draw_layer.draw_string_outline(font, origin + Vector2(0, -22), "SEA CHART", HORIZONTAL_ALIGNMENT_CENTER, size, 28, 8, Color(0.08, 0.12, 0.25))
+	draw_layer.draw_string_outline(font, origin + Vector2(0, -22), "SEA CHART", HORIZONTAL_ALIGNMENT_CENTER, size, 28, 8, INK)
 	draw_layer.draw_string(font, origin + Vector2(0, -22), "SEA CHART", HORIZONTAL_ALIGNMENT_CENTER, size, 28, Color.WHITE)
 	draw_layer.draw_string(font, origin + Vector2(12, 24), "N ^", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(0.6, 0.15, 0.15))
 	draw_layer.draw_string(font, origin + Vector2(0, size - 12), "Blue: Wind Pearls   Green: letters   x: sunken treasure   Red: you" + ("   Red X: chests" if main.treasure_chart else "") + "   (M closes)", HORIZONTAL_ALIGNMENT_CENTER, size, 15, Color(0.3, 0.2, 0.1))
@@ -562,56 +605,28 @@ func _draw_hud() -> void:
 		draw_layer.draw_line(vp * 0.5 - Vector2(0, 14), vp * 0.5 + Vector2(0, 14), Color(1, 1, 1, 0.5 * z), 2.0)
 	if map_open:
 		_draw_map()
+	_draw_backdrop(banner, 26, banner.modulate.a)
+	_draw_backdrop(prompt_label, 24, 1.0)
 	var p = main.player
-	# Hearts: each heart is 2 health.
-	var hearts := int(ceil(p.max_health / 2.0))
-	var per_row := 7
-	var extra_y := float((hearts - 1) / per_row) * 42.0
-	glass_label.position = Vector2(62, 72 + extra_y)
-	for i in hearts:
-		var c := Vector2(40 + (i % per_row) * 46, 40 + (i / per_row) * 42)
-		var hp_left: int = p.health - i * 2
-		var pulse := 1.0
-		if p.health <= 2 and hp_left > 0:
-			pulse = 1.0 + absf(sin(Time.get_ticks_msec() * 0.008)) * 0.18
-		var poly := _heart_poly(c, 1.2 * pulse)
-		var outline := _heart_poly(c, 1.45 * pulse)
-		draw_layer.draw_colored_polygon(outline, Color(0.1, 0.08, 0.15))
-		draw_layer.draw_colored_polygon(poly, Color(0.3, 0.25, 0.35))
-		var hp: int = p.health - i * 2
-		if hp >= 2:
-			draw_layer.draw_colored_polygon(poly, Color(0.95, 0.2, 0.3))
-		elif hp == 1:
-			var left := PackedVector2Array([c + Vector2(-40, -40), c + Vector2(0, -40), c + Vector2(0, 40), c + Vector2(-40, 40)])
-			for half in Geometry2D.intersect_polygons(poly, left):
-				draw_layer.draw_colored_polygon(half, Color(0.95, 0.2, 0.3))
-	# Sea glass icon.
-	var g := Vector2(38, 92 + extra_y)
-	var gem := PackedVector2Array([g + Vector2(0, -16), g + Vector2(10, 0), g + Vector2(0, 16), g + Vector2(-10, 0)])
-	draw_layer.draw_colored_polygon(PackedVector2Array([g + Vector2(0, -20), g + Vector2(13, 0), g + Vector2(0, 20), g + Vector2(-13, 0)]), Color(0.1, 0.08, 0.15))
-	draw_layer.draw_colored_polygon(gem, Color(0.35, 0.95, 0.45))
-	draw_layer.draw_line(g + Vector2(-4, -6), g + Vector2(0, -12), Color(1, 1, 1, 0.8), 2.0)
-
+	var stack_y := _draw_health(p)
+	_draw_coin(Vector2(40, stack_y + 22), 13.0)
+	glass_label.position = Vector2(62, stack_y + 4)
+	var iy := stack_y + 64.0
 	if main.bottles.size() > 0 and not main.bottle_reward:
-		var bp := Vector2(38, 134 + extra_y)
-		draw_layer.draw_rect(Rect2(bp - Vector2(7, 14), Vector2(14, 28)), Color(0.1, 0.08, 0.15))
-		draw_layer.draw_rect(Rect2(bp - Vector2(5, 12), Vector2(10, 24)), Color(0.45, 0.8, 0.55))
-		draw_layer.draw_rect(Rect2(bp - Vector2(3, 18), Vector2(6, 6)), Color(0.7, 0.5, 0.3))
-		var bt := "%d / %d" % [main.bottles.size(), main.BOTTLES_TOTAL]
-		draw_layer.draw_string_outline(ThemeDB.fallback_font, bp + Vector2(22, 9), bt, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, 6, Color(0.08, 0.12, 0.25))
-		draw_layer.draw_string(ThemeDB.fallback_font, bp + Vector2(22, 9), bt, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color.WHITE)
+		var bp := Vector2(40, iy)
+		draw_layer.draw_rect(Rect2(bp - Vector2(7, 13), Vector2(14, 26)), INK)
+		draw_layer.draw_rect(Rect2(bp - Vector2(5, 11), Vector2(10, 22)), Color(0.45, 0.7, 0.55))
+		draw_layer.draw_rect(Rect2(bp - Vector2(3, 17), Vector2(6, 6)), Color(0.6, 0.42, 0.25))
+		_hud_text(bp + Vector2(22, 8), "%d / %d" % [main.bottles.size(), main.BOTTLES_TOTAL], 20, PARCH)
+		iy += 40.0
 	if main.has_bombs:
-		var by := 134.0 + extra_y + (42.0 if main.bottles.size() > 0 and not main.bottle_reward else 0.0)
-		var bc := Vector2(38, by)
-		draw_layer.draw_circle(bc, 14, Color(0.1, 0.08, 0.15))
-		draw_layer.draw_circle(bc, 11.5, Color(0.22, 0.25, 0.42))
-		draw_layer.draw_circle(bc + Vector2(-4, -4), 3.5, Color(1, 1, 1, 0.5))
-		draw_layer.draw_line(bc + Vector2(6, -10), bc + Vector2(11, -17), Color(0.85, 0.75, 0.55), 3.0)
-		draw_layer.draw_circle(bc + Vector2(12, -18), 3.5, Color(1.0, 0.8, 0.3))
-		var btxt := str(main.bombs)
-		var bcol := Color.WHITE if main.bombs > 0 else Color(1.0, 0.5, 0.45)
-		draw_layer.draw_string_outline(ThemeDB.fallback_font, bc + Vector2(22, 9), btxt, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, 6, Color(0.08, 0.12, 0.25))
-		draw_layer.draw_string(ThemeDB.fallback_font, bc + Vector2(22, 9), btxt, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, bcol)
+		var bc := Vector2(40, iy)
+		draw_layer.draw_circle(bc, 13, INK)
+		draw_layer.draw_circle(bc, 10.5, Color(0.2, 0.2, 0.22))
+		draw_layer.draw_circle(bc + Vector2(-3.5, -3.5), 3.0, Color(1, 1, 1, 0.35))
+		draw_layer.draw_line(bc + Vector2(6, -9), bc + Vector2(10, -16), Color(0.75, 0.65, 0.45), 3.0)
+		draw_layer.draw_circle(bc + Vector2(11, -17), 3.0, Color(1.0, 0.7, 0.25))
+		_hud_text(bc + Vector2(22, 8), str(main.bombs), 20, PARCH if main.bombs > 0 else Color(1.0, 0.5, 0.45))
 	if main.state == "play" and not map_open:
 		_draw_item_bar()
 	var lt: Node3D = main.lock_target
@@ -634,52 +649,132 @@ func _draw_hud() -> void:
 				draw_layer.draw_colored_polygon(tri_o, Color(0.1, 0.08, 0.15))
 				draw_layer.draw_colored_polygon(tri, Color(1.0, 0.8, 0.25))
 	var vp := draw_layer.size
-	# Wind Pearls collected.
+	# Wind Pearls collected: brass sockets.
 	for i in main.PEARLS_TOTAL:
-		var c := Vector2(vp.x - 40 - (main.PEARLS_TOTAL - 1 - i) * 44, 40)
-		draw_layer.draw_circle(c, 17, Color(0.1, 0.08, 0.15))
+		var c := Vector2(vp.x - 40 - (main.PEARLS_TOTAL - 1 - i) * 40, 38)
+		draw_layer.draw_circle(c, 15, INK)
+		draw_layer.draw_arc(c, 13, 0, TAU, 24, BRASS.darkened(0.2), 3.0)
 		if i < main.pearls:
-			draw_layer.draw_circle(c, 14, Color(0.8, 0.93, 1.0))
-			draw_layer.draw_circle(c + Vector2(-4, -4), 4, Color.WHITE)
-		else:
-			draw_layer.draw_circle(c, 14, Color(0.3, 0.3, 0.4))
-	var font := ThemeDB.fallback_font
-	draw_layer.draw_string_outline(font, Vector2(vp.x - 190, 82), "WIND PEARLS", HORIZONTAL_ALIGNMENT_RIGHT, 170, 16, 6, Color(0.08, 0.12, 0.25))
-	draw_layer.draw_string(font, Vector2(vp.x - 190, 82), "WIND PEARLS", HORIZONTAL_ALIGNMENT_RIGHT, 170, 16, Color.WHITE)
-
-	# Wind compass (relative to the camera).
-	var cc := Vector2(vp.x - 90, vp.y - 90)
-	draw_layer.draw_circle(cc, 62, Color(0.1, 0.08, 0.15, 0.85))
-	draw_layer.draw_circle(cc, 56, Color(0.95, 0.88, 0.65))
-	draw_layer.draw_arc(cc, 48, 0, TAU, 48, Color(0.7, 0.55, 0.35), 2.0)
-	var yaw: float = main.cam_rig.yaw
-	var fwd := Vector3(-sin(yaw), 0, -cos(yaw))
-	var right := Vector3(cos(yaw), 0, -sin(yaw))
-	var w: Vector3 = main.wind_dir
-	var wd := Vector2(w.dot(right), -w.dot(fwd)).normalized()
-	var north := Vector2(Vector3(0, 0, -1).dot(right), -Vector3(0, 0, -1).dot(fwd))
-	draw_layer.draw_string(font, cc + north * 44 + Vector2(-7, 7), "N", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(0.75, 0.2, 0.2))
-	var tip := cc + wd * 40
-	var tail := cc - wd * 32
-	var side := Vector2(-wd.y, wd.x)
-	draw_layer.draw_line(tail, cc + wd * 22, Color(0.2, 0.45, 0.9), 8.0)
-	draw_layer.draw_colored_polygon(PackedVector2Array([tip, cc + wd * 16 + side * 14, cc + wd * 16 - side * 14]), Color(0.2, 0.45, 0.9))
-	draw_layer.draw_circle(cc, 5, Color(0.1, 0.08, 0.15))
-	if p.in_boat:
-		var bf: Vector3 = main.boat.forward()
-		var bd := Vector2(bf.dot(right), -bf.dot(fwd)).normalized()
-		draw_layer.draw_line(cc, cc + bd * 30, Color(0.85, 0.3, 0.2), 3.0)
-	draw_layer.draw_string_outline(font, cc + Vector2(-25, 82), "WIND", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, 6, Color(0.08, 0.12, 0.25))
-	draw_layer.draw_string(font, cc + Vector2(-25, 82), "WIND", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color.WHITE)
+			draw_layer.draw_circle(c, 10, Color(0.75, 0.9, 0.95))
+			draw_layer.draw_circle(c + Vector2(-3, -3), 3, Color(1, 1, 1, 0.9))
+	_hud_text(Vector2(vp.x - 200, 74), "WIND PEARLS", 15, BRASS, HORIZONTAL_ALIGNMENT_RIGHT, 180)
+	_draw_compass(Vector2(vp.x - 92, vp.y - 92), p)
 
 	if boss_name != "":
 		var bw := 560.0
 		var pos := Vector2((vp.x - bw) * 0.5, vp.y - 120)
-		draw_layer.draw_rect(Rect2(pos - Vector2(4, 4), Vector2(bw + 8, 26)), Color(0.08, 0.06, 0.12))
-		draw_layer.draw_rect(Rect2(pos, Vector2(bw, 18)), Color(0.3, 0.25, 0.35))
-		draw_layer.draw_rect(Rect2(pos, Vector2(bw * boss_frac, 18)), Color(0.85, 0.2, 0.35))
-		draw_layer.draw_string_outline(font, pos + Vector2(0, -10), boss_name, HORIZONTAL_ALIGNMENT_CENTER, bw, 22, 6, Color(0.08, 0.12, 0.25))
-		draw_layer.draw_string(font, pos + Vector2(0, -10), boss_name, HORIZONTAL_ALIGNMENT_CENTER, bw, 22, Color.WHITE)
+		draw_layer.draw_rect(Rect2(pos - Vector2(5, 5), Vector2(bw + 10, 26)), INK)
+		draw_layer.draw_rect(Rect2(pos - Vector2(3, 3), Vector2(bw + 6, 22)), BRASS.darkened(0.3), false, 2.0)
+		draw_layer.draw_rect(Rect2(pos, Vector2(bw, 16)), Color(0.2, 0.09, 0.08))
+		draw_layer.draw_rect(Rect2(pos, Vector2(bw * boss_frac, 16)), BLOOD)
+		draw_layer.draw_rect(Rect2(pos, Vector2(bw * boss_frac, 4)), BLOOD.lightened(0.3))
+		draw_layer.draw_string_outline(TITLE_FONT, pos + Vector2(0, -12), boss_name, HORIZONTAL_ALIGNMENT_CENTER, bw, 30, 5, INK)
+		draw_layer.draw_string(TITLE_FONT, pos + Vector2(0, -12), boss_name, HORIZONTAL_ALIGNMENT_CENTER, bw, 30, PARCH)
+
+
+func _hud_text(pos: Vector2, text: String, size: int, col: Color, align := HORIZONTAL_ALIGNMENT_LEFT, width := -1.0) -> void:
+	draw_layer.draw_string_outline(BODY_FONT, pos, text, align, width, size, 4, Color(0.04, 0.03, 0.02, 0.85 * col.a))
+	draw_layer.draw_string(BODY_FONT, pos, text, align, width, size, col)
+
+
+func _draw_backdrop(l: Label, size: int, alpha: float) -> void:
+	## A dark ink strip with brass edges behind a line of text.
+	if alpha <= 0.01 or l.text.strip_edges() == "" or not l.visible:
+		return
+	var w := l.size.x
+	var ts: Vector2 = BODY_FONT.get_multiline_string_size(l.text, HORIZONTAL_ALIGNMENT_CENTER, w, size)
+	var cx := l.global_position.x + w * 0.5
+	var top: float = l.global_position.y + (l.size.y - ts.y) * 0.5 if l == prompt_label else l.global_position.y
+	var rect := Rect2(Vector2(cx - ts.x * 0.5 - 26, top - 6), Vector2(ts.x + 52, ts.y + 12))
+	draw_layer.draw_rect(rect, Color(0.05, 0.045, 0.04, 0.72 * alpha))
+	draw_layer.draw_line(rect.position, rect.position + Vector2(rect.size.x, 0), Color(BRASS.r, BRASS.g, BRASS.b, 0.8 * alpha), 2.0)
+	draw_layer.draw_line(rect.position + Vector2(0, rect.size.y), rect.end, Color(BRASS.r, BRASS.g, BRASS.b, 0.8 * alpha), 2.0)
+
+
+func _draw_health(p) -> float:
+	## A segmented health bar in a brass frame. Each segment is 2 health.
+	var segs := int(ceil(p.max_health / 2.0))
+	var seg_w := 30.0
+	var gap := 4.0
+	var per_row := 10
+	var rows := int(ceil(segs / float(per_row)))
+	var origin := Vector2(24, 22)
+	var low: bool = p.health <= 2
+	var pulse := absf(sin(Time.get_ticks_msec() * 0.008)) if low else 0.0
+	for r in rows:
+		var n := mini(per_row, segs - r * per_row)
+		var y := origin.y + r * 24.0
+		var w := n * (seg_w + gap) - gap
+		draw_layer.draw_rect(Rect2(Vector2(origin.x - 5, y - 5), Vector2(w + 10, 26)), INK)
+		draw_layer.draw_rect(Rect2(Vector2(origin.x - 3, y - 3), Vector2(w + 6, 22)), BRASS.darkened(0.35), false, 2.0)
+		for k in n:
+			var i := r * per_row + k
+			var x := origin.x + k * (seg_w + gap)
+			var rect := Rect2(Vector2(x, y), Vector2(seg_w, 16))
+			draw_layer.draw_rect(rect, Color(0.2, 0.09, 0.08))
+			var hp: int = p.health - i * 2
+			if hp > 0:
+				var fw := seg_w if hp >= 2 else seg_w * 0.5
+				var col := BLOOD.lerp(Color(1.0, 0.45, 0.35), pulse * 0.6)
+				draw_layer.draw_rect(Rect2(rect.position, Vector2(fw, 16)), col)
+				draw_layer.draw_rect(Rect2(rect.position, Vector2(fw, 4)), col.lightened(0.3))
+				draw_layer.draw_rect(Rect2(rect.position + Vector2(0, 12), Vector2(fw, 4)), col.darkened(0.3))
+	return origin.y + rows * 24.0 + 10.0
+
+
+func _draw_coin(c: Vector2, r: float) -> void:
+	draw_layer.draw_circle(c, r + 2.5, INK)
+	draw_layer.draw_circle(c, r, Color(0.86, 0.66, 0.24))
+	draw_layer.draw_arc(c, r * 0.72, 0, TAU, 20, Color(0.62, 0.44, 0.14), 2.0)
+	draw_layer.draw_line(c + Vector2(-r * 0.3, -r * 0.35), c + Vector2(-r * 0.3, r * 0.35), Color(0.62, 0.44, 0.14), 2.5)
+	draw_layer.draw_arc(c + Vector2(-r * 0.3, 0), r * 0.35, -PI * 0.5, PI * 0.5, 10, Color(0.62, 0.44, 0.14), 2.5)
+	draw_layer.draw_arc(c + Vector2(-r * 0.25, -r * 0.25), r * 0.55, PI, PI * 1.5, 8, Color(1, 0.95, 0.75, 0.7), 2.0)
+
+
+func _draw_compass(cc: Vector2, p) -> void:
+	var yaw: float = main.cam_rig.yaw
+	var fwd := Vector3(-sin(yaw), 0, -cos(yaw))
+	var right := Vector3(cos(yaw), 0, -sin(yaw))
+	var to2 := func(v: Vector3) -> Vector2: return Vector2(v.dot(right), -v.dot(fwd))
+	draw_layer.draw_circle(cc, 64, Color(0, 0, 0, 0.35))
+	draw_layer.draw_circle(cc, 60, INK)
+	draw_layer.draw_arc(cc, 58, 0, TAU, 48, BRASS, 3.0)
+	draw_layer.draw_arc(cc, 50, 0, TAU, 48, BRASS.darkened(0.45), 1.0)
+	for k in 16:
+		var a: Vector2 = to2.call(Vector3(sin(k * TAU / 16.0), 0, -cos(k * TAU / 16.0)))
+		var l := 8.0 if k % 4 == 0 else 4.0
+		draw_layer.draw_line(cc + a * 50, cc + a * (50 - l), BRASS.darkened(0.2), 2.0)
+	var north: Vector2 = to2.call(Vector3(0, 0, -1))
+	_hud_text(cc + north * 38 + Vector2(-20, 7), "N", 18, Color(0.9, 0.35, 0.25), HORIZONTAL_ALIGNMENT_CENTER, 40)
+	# Wind: a streaming pennant blowing the way the wind goes.
+	var wd: Vector2 = (to2.call(main.wind_dir) as Vector2).normalized()
+	var side := Vector2(-wd.y, wd.x)
+	var t := Time.get_ticks_msec() * 0.006
+	var pts := PackedVector2Array()
+	for k in 7:
+		var f := k / 6.0
+		pts.append(cc - wd * 30 + wd * f * 64 + side * sin(t + f * 5.0) * 4.0 * f)
+	draw_layer.draw_polyline(pts, Color(0.92, 0.94, 0.95, 0.9), 5.0)
+	draw_layer.draw_colored_polygon(PackedVector2Array([cc + wd * 40, cc + wd * 26 + side * 9, cc + wd * 26 - side * 9]), Color(0.92, 0.94, 0.95))
+	if p.in_boat:
+		var b = main.boat
+		var bd: Vector2 = (to2.call(b.forward()) as Vector2).normalized()
+		var bs := Vector2(-bd.y, bd.x)
+		draw_layer.draw_colored_polygon(PackedVector2Array([cc + bd * 22, cc - bd * 14 + bs * 7, cc - bd * 9, cc - bd * 14 - bs * 7]), Color(0.86, 0.66, 0.24))
+		# Sail and speed readout, left of the compass.
+		var bx := cc + Vector2(-150, -36)
+		draw_layer.draw_rect(Rect2(bx - Vector2(10, 22), Vector2(78, 100)), Color(INK.r, INK.g, INK.b, 0.75))
+		draw_layer.draw_rect(Rect2(bx - Vector2(10, 22), Vector2(78, 100)), BRASS.darkened(0.35), false, 2.0)
+		_hud_text(bx + Vector2(0, -4), "SAIL", 15, BRASS)
+		for k in 2:
+			var on: bool = b.sail_level > k
+			draw_layer.draw_rect(Rect2(bx + Vector2(k * 30, 4), Vector2(24, 14)), Color(0.9, 0.85, 0.72) if on else Color(0.25, 0.22, 0.2))
+		var eff: float = b.sail_efficiency()
+		var trim := "GOOD WIND" if eff > 0.9 else ("FAIR" if eff > 0.5 else "IN IRONS")
+		if b.anchored:
+			trim = "ANCHORED"
+		_hud_text(bx + Vector2(0, 40), trim, 14, Color(0.9, 0.5, 0.4) if trim == "IN IRONS" or trim == "ANCHORED" else PARCH)
+		_hud_text(bx + Vector2(0, 66), "%d kn" % int(round(absf(b.speed) * 1.2)), 20, PARCH)
 
 
 func _draw_item_bar() -> void:
@@ -698,15 +793,16 @@ func _draw_item_bar() -> void:
 	if items.is_empty():
 		return
 	var vp := draw_layer.size
-	var font := ThemeDB.fallback_font
-	var x := vp.x - 180.0 - (items.size() - 1) * 62.0
+	var font: Font = BODY_FONT
+	var x := vp.x - 300.0 - (items.size() - 1) * 62.0
 	var y := vp.y - 70.0
 	for it in items:
 		var c := Vector2(x, y)
 		var ready: bool = it[2]
 		var a := 1.0 if ready else 0.4
-		draw_layer.draw_circle(c, 25, Color(0.1, 0.08, 0.15, 0.85))
-		draw_layer.draw_circle(c, 22, Color(0.95, 0.88, 0.68, 0.9 * a))
+		draw_layer.draw_rect(Rect2(c - Vector2(25, 25), Vector2(50, 50)), Color(INK.r, INK.g, INK.b, 0.82))
+		draw_layer.draw_rect(Rect2(c - Vector2(22, 22), Vector2(44, 44)), Color(0.85, 0.78, 0.62, 0.9 * a))
+		draw_layer.draw_rect(Rect2(c - Vector2(25, 25), Vector2(50, 50)), Color(BRASS.r, BRASS.g, BRASS.b, a), false, 2.0)
 		match it[0]:
 			"boomerang":
 				var col := Color(0.25, 0.45, 0.85, a)
@@ -735,6 +831,6 @@ func _draw_item_bar() -> void:
 				draw_layer.draw_circle(c + Vector2(-3, 1), 2.5, Color(1, 1, 1, 0.8 * a))
 		var key: String = it[1]
 		var kp := c + Vector2(-6, 42)
-		draw_layer.draw_string_outline(font, kp, key, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, 6, Color(0.08, 0.12, 0.25))
+		draw_layer.draw_string_outline(font, kp, key, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, 6, INK)
 		draw_layer.draw_string(font, kp, key, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color(1, 1, 1, a))
 		x += 62.0

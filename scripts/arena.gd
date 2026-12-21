@@ -1,6 +1,6 @@
 extends Node3D
 ## The Brawler's Ring: an island arena run by Marlo. Five waves of foes.
-## Win once for the Gale Blade (stronger sword), and again for sea glass.
+## Win once for the Gale Blade (stronger sword), and again for doubloons.
 
 const Toon = preload("res://scripts/toon.gd")
 
@@ -57,7 +57,7 @@ func talk() -> void:
 		pages = ["HAH! A challenger! Welcome to the Brawler's Ring.",
 			"Five waves of beasts. Beat them all without stepping out of the ring, and the Gale Blade is yours. A sword that cuts like the wind itself!"]
 	else:
-		pages = ["Back for more, champion? Clear the ring again and I'll pay you 50 sea glass."]
+		pages = ["Back for more, champion? Clear the ring again and I'll pay you 50 doubloons."]
 	main.open_dialog("Marlo", pages, ["Bring it on!", "Not yet"], func(choice):
 		if choice == 0:
 			start())
@@ -149,5 +149,5 @@ func _win() -> void:
 			func(_c): main.hud.show_message("You got the Gale Blade!\nYour sword slashes hit twice as hard.", 4.0))
 	else:
 		main.glass += 50
-		main.hud.show_message("Champion again! +50 sea glass", 3.0)
+		main.hud.show_message("Champion again! +50 doubloons", 3.0)
 	main.save_game()

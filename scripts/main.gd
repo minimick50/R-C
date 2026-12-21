@@ -66,13 +66,13 @@ const PEARLS_TOTAL := 3
 const HOME_SPAWN := Vector3(0, 2.5, 6)
 const BOAT_DOCK := Vector3(28, 0, 2.6)
 
-const SAND := Color(0.97, 0.87, 0.6)
-const GRASS := Color(0.45, 0.78, 0.3)
-const GRASS_DARK := Color(0.36, 0.68, 0.26)
-const ROCK := Color(0.52, 0.5, 0.54)
-const TRUNK := Color(0.62, 0.45, 0.28)
-const LEAF := Color(0.3, 0.68, 0.25)
-const WOOD := Color(0.6, 0.4, 0.22)
+const SAND := Color(0.86, 0.76, 0.56)
+const GRASS := Color(0.42, 0.58, 0.3)
+const GRASS_DARK := Color(0.34, 0.5, 0.26)
+const ROCK := Color(0.5, 0.48, 0.46)
+const TRUNK := Color(0.48, 0.36, 0.26)
+const LEAF := Color(0.3, 0.5, 0.24)
+const WOOD := Color(0.5, 0.34, 0.2)
 
 var state := "title"
 var time := 0.0
@@ -98,6 +98,10 @@ var sfx := {}
 var sfx_players: Array[AudioStreamPlayer] = []
 var sfx_index := 0
 var wind_cooldown := 0.0
+var wind_angle := 1.95
+var wind_target := 1.95
+var wind_timer := 90.0
+var wind_strength := 1.0
 var died_timer := -1.0
 var rng := RandomNumberGenerator.new()
 
@@ -274,16 +278,15 @@ var music_boss: AudioStreamPlayer
 var music_cave: AudioStreamPlayer
 var music_sky: AudioStreamPlayer
 const PALETTES := {
-	"day": {"top": Color(0.16, 0.45, 0.92), "hor": Color(0.7, 0.87, 1.0), "light": Color(1.0, 0.97, 0.9), "energy": 0.78,
-		"amb": Color(0.62, 0.7, 0.88), "amb_e": 0.3, "deep": Color(0.04, 0.3, 0.7), "crest": Color(0.14, 0.5, 0.88), "foam": Color(0.94, 0.98, 1.0)},
-	"dusk": {"top": Color(0.28, 0.32, 0.68), "hor": Color(1.0, 0.62, 0.38), "light": Color(1.0, 0.68, 0.45), "energy": 0.62,
-		"amb": Color(0.7, 0.55, 0.65), "amb_e": 0.3, "deep": Color(0.12, 0.22, 0.52), "crest": Color(0.55, 0.42, 0.55), "foam": Color(1.0, 0.85, 0.75)},
-	"night": {"top": Color(0.02, 0.04, 0.13), "hor": Color(0.1, 0.15, 0.32), "light": Color(0.55, 0.65, 1.0), "energy": 0.32,
-		"amb": Color(0.35, 0.42, 0.7), "amb_e": 0.38, "deep": Color(0.02, 0.07, 0.2), "crest": Color(0.06, 0.15, 0.35), "foam": Color(0.5, 0.6, 0.85)},
-	"storm": {"top": Color(0.22, 0.24, 0.32), "hor": Color(0.42, 0.45, 0.52), "light": Color(0.75, 0.8, 0.9), "energy": 0.4,
-		"amb": Color(0.5, 0.52, 0.62), "amb_e": 0.35, "deep": Color(0.08, 0.16, 0.3), "crest": Color(0.2, 0.28, 0.4), "foam": Color(0.75, 0.8, 0.85)},
+	"day": {"top": Color(0.24, 0.44, 0.68), "hor": Color(0.8, 0.84, 0.84), "light": Color(1.0, 0.95, 0.84), "energy": 0.86,
+		"amb": Color(0.6, 0.66, 0.78), "amb_e": 0.32, "deep": Color(0.03, 0.19, 0.29), "crest": Color(0.1, 0.44, 0.47), "foam": Color(0.9, 0.93, 0.9)},
+	"dusk": {"top": Color(0.2, 0.22, 0.42), "hor": Color(0.98, 0.58, 0.36), "light": Color(1.0, 0.62, 0.38), "energy": 0.7,
+		"amb": Color(0.66, 0.5, 0.58), "amb_e": 0.3, "deep": Color(0.06, 0.12, 0.24), "crest": Color(0.42, 0.32, 0.36), "foam": Color(1.0, 0.82, 0.7)},
+	"night": {"top": Color(0.02, 0.03, 0.09), "hor": Color(0.08, 0.12, 0.22), "light": Color(0.5, 0.62, 0.95), "energy": 0.32,
+		"amb": Color(0.32, 0.4, 0.66), "amb_e": 0.38, "deep": Color(0.01, 0.04, 0.1), "crest": Color(0.04, 0.12, 0.22), "foam": Color(0.45, 0.55, 0.75)},
+	"storm": {"top": Color(0.18, 0.2, 0.25), "hor": Color(0.4, 0.43, 0.46), "light": Color(0.72, 0.76, 0.82), "energy": 0.42,
+		"amb": Color(0.46, 0.5, 0.56), "amb_e": 0.35, "deep": Color(0.04, 0.1, 0.15), "crest": Color(0.14, 0.24, 0.28), "foam": Color(0.75, 0.8, 0.8)},
 }
-
 
 func _ready() -> void:
 	rng.seed = 20261221
@@ -383,7 +386,7 @@ func _setup_input() -> void:
 		"move_forward": [KEY_W, KEY_UP], "move_back": [KEY_S, KEY_DOWN],
 		"move_left": [KEY_A, KEY_LEFT], "move_right": [KEY_D, KEY_RIGHT],
 		"jump": [KEY_SPACE], "attack": [KEY_J], "roll": [KEY_SHIFT],
-		"interact": [KEY_E], "wind_call": [KEY_R], "map": [KEY_M, KEY_TAB], "boomerang": [KEY_Q], "bomb": [KEY_G], "lock": [KEY_C], "warp": [KEY_T], "shield": [KEY_F], "spyglass": [KEY_Z], "grapple": [KEY_X],
+		"interact": [KEY_E], "anchor": [KEY_R], "map": [KEY_M, KEY_TAB], "boomerang": [KEY_Q], "bomb": [KEY_G], "lock": [KEY_C], "warp": [KEY_T], "shield": [KEY_F], "spyglass": [KEY_Z], "grapple": [KEY_X],
 		"look_left": [], "look_right": [], "look_up": [], "look_down": [],
 	}
 	for action in keys:
@@ -406,7 +409,7 @@ func _setup_input() -> void:
 	mbr.button_index = MOUSE_BUTTON_RIGHT
 	InputMap.action_add_event("boomerang", mbr)
 	var buttons := {"jump": JOY_BUTTON_A, "attack": JOY_BUTTON_X, "roll": JOY_BUTTON_B,
-		"interact": JOY_BUTTON_Y, "wind_call": JOY_BUTTON_RIGHT_SHOULDER, "map": JOY_BUTTON_BACK,
+		"interact": JOY_BUTTON_Y, "anchor": JOY_BUTTON_RIGHT_SHOULDER, "map": JOY_BUTTON_BACK,
 		"boomerang": JOY_BUTTON_LEFT_SHOULDER, "warp": JOY_BUTTON_DPAD_UP, "spyglass": JOY_BUTTON_DPAD_DOWN, "grapple": JOY_BUTTON_DPAD_LEFT}
 	for action in buttons:
 		var jb := InputEventJoypadButton.new()
@@ -477,7 +480,7 @@ func _build_environment() -> void:
 	env.tonemap_mode = Environment.TONE_MAPPER_LINEAR
 	env.fog_enabled = true
 	env.fog_light_color = Color(0.72, 0.87, 1.0)
-	env.fog_density = 0.0032
+	env.fog_density = 0.0055
 	env.fog_sky_affect = 0.0
 	var we := WorldEnvironment.new()
 	we.environment = env
@@ -575,6 +578,8 @@ func _update_atmosphere(delta: float) -> void:
 	ocean_mat.set_shader_parameter("deep", pal.deep)
 	ocean_mat.set_shader_parameter("crest", pal.crest)
 	ocean_mat.set_shader_parameter("foam", pal.foam)
+	ocean_mat.set_shader_parameter("sky", pal.hor)
+	ocean_mat.set_shader_parameter("sun_col", pal.light * pal.energy * 1.3)
 	cloud_mat.set_shader_parameter("emission_color", Color(pal.hor.r, pal.hor.g, pal.hor.b, 0.35))
 	# Sun by day, moon by night. Keep it a bit above the horizon so shadows stay sane.
 	var a := (tod - 0.25) * TAU
@@ -584,6 +589,7 @@ func _update_atmosphere(delta: float) -> void:
 	v.y = maxf(v.y, 0.3)
 	v = v.normalized()
 	sun.look_at_from_position(Vector3.ZERO, -v, Vector3.UP if absf(v.y) < 0.99 else Vector3.FORWARD)
+	ocean_mat.set_shader_parameter("sun_dir", v)
 	star_mat.albedo_color.a = night
 	stars.global_position = cam_rig.global_position if cam_rig else Vector3.ZERO
 	lighthouse_light.light_energy = night * 0.9
@@ -627,7 +633,7 @@ func _build_ocean() -> void:
 func wave_height(x: float, z: float) -> float:
 	# Must match shaders/wave.gdshaderinc.
 	var t := time
-	return sin(x * 0.18 + t * 1.1) * 0.22 + sin(z * 0.23 + t * 0.8) * 0.18 + sin((x + z) * 0.11 + t * 1.4) * 0.12
+	return sin(x * 0.09 + t * 0.7) * 0.3 + sin(z * 0.12 + t * 0.55) * 0.24 + sin((x + z) * 0.07 + t * 0.9) * 0.16 + sin((x - z) * 0.21 + t * 1.6) * 0.07
 
 
 func _firefly_curve() -> Curve:
@@ -928,7 +934,7 @@ func _build_islands() -> void:
 			Toon.add(home, Toon.cyl(0.14, 0.14, 3.0, 8), Color(0.45, 0.3, 0.16), Vector3(16 + i * 3.8, -0.6, s * 1.15))
 	_collider(home, Vector3(21.2, 0.6, 0), _box_shape(Vector3(13.3, 0.3, 2.3)))
 	_sign(home, Vector3(11, 1.85, 2.5),
-		"\"Gale Isles Harbour\"\nBoard the boat with E. Hold W to raise the sail, A/D to steer.\nSailing WITH the wind is fastest. Press R to call the wind behind you!\nOr stand on the dock and press E to fish. Pell pays for a full fish log!")
+		"\"Gale Isles Harbour\"\nBoard with E. W raises the sail a notch, S lowers it, A/D turn the wheel, R drops anchor.\nWind on the beam is fastest. Dead into the wind, you barely crawl.\nOr stand on the dock and press E to fish. Pell pays for a full fish log!")
 	_sign(home, Vector3(-2, 1.85, 9),
 		"\"Wind Pearls\"\nOne lies to the east, one to the west, one far to the south.\nGloops guard them. Use your sword: click three times for a spin slash!")
 	for p in [Vector3(13, 0.7, -6), Vector3(-12, 0.7, 7), Vector3(-13.5, 0.7, -3), Vector3(4, 0.7, 13.5), Vector3(-4, 0.7, -13.5), Vector3(12.5, 0.7, 7.5)]:
@@ -1125,7 +1131,7 @@ func _build_sea() -> void:
 		sv.amount = [40, 50, 60, 80, 50, 100][i]
 		sv.position = spots[i]
 		add_child(sv)
-	# Floating barrels full of sea glass. Shoot them with the cannon.
+	# Floating barrels full of doubloons. Shoot them with the cannon.
 	for i in 14:
 		var a := rng.randf() * TAU
 		var d := rng.randf_range(45, 170)
@@ -1165,7 +1171,7 @@ func _fire_cannon() -> void:
 		c.main = self
 		c.velocity = d * 36.0 + Vector3.UP * 3.5 + boat.velocity
 		add_child(c)
-		c.global_position = boat.global_position + Vector3.UP * 1.6 + d * 1.5 + Vector3(-d.z, 0, d.x) * sp * 12.0
+		c.global_position = boat.cannon.global_position + Vector3.UP * 0.35 + d * 0.9 + Vector3(-d.z, 0, d.x) * sp * 12.0
 	boat.recoil()
 	play_sfx("boom")
 	shake_camera(0.15)
@@ -1294,7 +1300,7 @@ func _update_weather(delta: float) -> void:
 			spout_timer = rng.randf_range(25.0, 45.0)
 			_spawn_waterspout()
 	rain_fx.emitting = rain > 0.35 and not in_cave
-	wind_fx.visible = not in_cave
+	wind_fx.visible = false
 	rain_fx.global_position = cam_rig.global_position + Vector3.UP * 14.0 + Vector3(cam_rig.global_transform.basis.z.x, 0, cam_rig.global_transform.basis.z.z) * -8.0
 	if sea_ambience:
 		sea_ambience.volume_db = -30.0 if in_cave else lerpf(-10.0, -1.0, rain)
@@ -1406,7 +1412,7 @@ func on_flagship_won(ship: Node3D, pos: Vector3) -> void:
 	hat = "Tricorn"
 	apply_hat()
 	open_dialog("Captain Redmane", ["Gah! Beaten by a whelp with a bathtub boat...", "Keep the ship's strongbox, then. The Redsail are finished in these waters!", "(Redmane's Tricorn tumbles off his head. It fits you perfectly! Swap hats any time at Pell's shop.)"])
-	hud.show_message("Captain Redmane is beaten! +250 sea glass", 3.5)
+	hud.show_message("Captain Redmane is beaten! +250 doubloons", 3.5)
 	_flagship_spoils(ship)
 	save_game()
 
@@ -1435,12 +1441,12 @@ func on_merchant_rescued(ship: Node3D) -> void:
 		player.max_health += 2
 		player.health = player.max_health
 		play_sfx("heart")
-		open_dialog("Trader Juno", ["Thank the winds! Those Redsail brutes nearly had my whole cargo.", "Here, take this. I found it in a sunken chest off the Far Reefs. You've earned it more than I have.", "(You got a Heart Container! Your hearts grow stronger.)"])
+		open_dialog("Trader Juno", ["Thank the winds! Those Redsail brutes nearly had my whole cargo.", "Here, take this. I found it in a sunken chest off the Far Reefs. You've earned it more than I have.", "(You got a Vigor Charm! Your health grows.)"])
 	else:
 		glass += 80
 		bombs = bomb_cap() if has_bombs else bombs
 		play_sfx("pearl")
-		open_dialog("Trader Juno", ["You again! Saved by the same sailor twice. Here's 80 sea glass for your trouble%s." % (", and a crate of bombs" if has_bombs else "")])
+		open_dialog("Trader Juno", ["You again! Saved by the same sailor twice. Here's 80 doubloons for your trouble%s." % (", and a crate of bombs" if has_bombs else "")])
 	ship.heading = atan2(ship.global_position.x - boat.global_position.x, ship.global_position.z - boat.global_position.z)
 	save_game()
 
@@ -1470,7 +1476,7 @@ func on_waterspout_burst(pos: Vector3) -> void:
 	play_sfx("chime")
 	for i in 5:
 		spawn_pickup("glass", 5, pos + Vector3(randf_range(-4, 4), 0.5, randf_range(-4, 4)), false, true)
-	hud.show_message("The waterspout bursts! Sea glass rains down.", 2.5)
+	hud.show_message("The waterspout bursts! Doubloons rains down.", 2.5)
 
 
 func _build_wind_fx() -> void:
@@ -1636,7 +1642,7 @@ func on_stack_broken(st: Node3D) -> void:
 	for i in 3:
 		spawn_pickup("glass", 20, pos + Vector3(randf_range(-3, 3), 0.5, randf_range(-3, 3)), false, true)
 	if stacks_broken.size() >= STACK_SPOTS.size():
-		hud.show_message("The last cracked sea stack crumbles!\nA heap of sea glass floats up!", 3.5)
+		hud.show_message("The last cracked sea stack crumbles!\nA heap of doubloons floats up!", 3.5)
 	else:
 		hud.show_message("The sea stack crumbles! Treasure floats up!  (%d / %d)" % [stacks_broken.size(), STACK_SPOTS.size()], 3.0)
 	save_game()
@@ -1796,11 +1802,11 @@ func _read_bounty() -> void:
 		sail_dye = "Corsair"
 		apply_sail()
 		play_sfx("pearl")
-		open_dialog("Bounty Board", ["BOUNTY PAID: %d Redsail sloops sunk!" % sloops_sunk, "A purse of 150 sea glass is tucked behind the notice... and a captured Corsair sail, black and blood red. It's yours now!", "(Switch sails any time at Pell's shop.)", "A fresh notice is pinned below: \"WANTED: Captain Redmane. His flagship, the Crimson Maw, lies anchored far east of Redsail Fort.\""])
+		open_dialog("Bounty Board", ["BOUNTY PAID: %d Redsail sloops sunk!" % sloops_sunk, "A purse of 150 doubloons is tucked behind the notice... and a captured Corsair sail, black and blood red. It's yours now!", "(Switch sails any time at Pell's shop.)", "A fresh notice is pinned below: \"WANTED: Captain Redmane. His flagship, the Crimson Maw, lies anchored far east of Redsail Fort.\""])
 		_maybe_spawn_flagship()
 		save_game()
 	else:
-		open_dialog("Bounty Board", ["WANTED: Redsail sloops, sunk by cannon.", "Sunk so far: %d of %d. Reward: 150 sea glass and a captured Corsair sail." % [sloops_sunk, BOUNTY_GOAL]])
+		open_dialog("Bounty Board", ["WANTED: Redsail sloops, sunk by cannon.", "Sunk so far: %d of %d. Reward: 150 doubloons and a captured Corsair sail." % [sloops_sunk, BOUNTY_GOAL]])
 
 
 func _build_hammock(home: StaticBody3D, c: Vector3) -> void:
@@ -1858,13 +1864,13 @@ func _talk_nyx() -> void:
 	var options: Array = []
 	var actions: Array = []
 	if not treasure_chart:
-		options.append("Treasure Chart  (150 sea glass)")
+		options.append("Treasure Chart  (150 doubloons)")
 		actions.append("chart")
 	if not moon_charm:
-		options.append("Moon Charm  (250 sea glass)")
+		options.append("Moon Charm  (250 doubloons)")
 		actions.append("charm")
 	if not nyx_heart:
-		options.append("Heart Container  (350 sea glass)")
+		options.append("Vigor Charm  (350 doubloons)")
 		actions.append("heart")
 	options.append("Just looking")
 	actions.append("none")
@@ -1872,7 +1878,7 @@ func _talk_nyx() -> void:
 	if actions.size() == 1:
 		open_dialog("Nyx", [intro, "Alas, you've bought all I carry tonight. May the moon light your way, little sailor."])
 		return
-	open_dialog("Nyx", [intro, "The Treasure Chart marks every unopened chest on your sea chart. The Moon Charm doubles the sea glass you gather. And a heart is... always a heart."],
+	open_dialog("Nyx", [intro, "The Treasure Chart marks every unopened chest on your sea chart. The Moon Charm doubles the doubloons you gather. And a Vigor Charm is... always welcome."],
 		options, func(choice): _nyx_pick(actions[choice]))
 
 
@@ -1884,19 +1890,19 @@ func _nyx_pick(act: String) -> void:
 	elif act == "charm":
 		_nyx_buy(250, func():
 			moon_charm = true
-			hud.show_message("Moon Charm! Sea glass you pick up is worth double.", 3.5))
+			hud.show_message("Moon Charm! Doubloons you pick up is worth double.", 3.5))
 	elif act == "heart":
 		_nyx_buy(350, func():
 			nyx_heart = true
 			heart_upgrades += 1
 			player.max_health += 2
 			player.health = player.max_health
-			hud.show_message("You bought a Heart Container!\nYour hearts grow stronger.", 3.5))
+			hud.show_message("You bought a Vigor Charm!\nYour health grows.", 3.5))
 
 
 func _nyx_buy(cost: int, give: Callable) -> void:
 	if glass < cost:
-		open_dialog("Nyx", ["Hmm. Moonlight isn't free, little sailor. Come back with %d more sea glass." % (cost - glass)])
+		open_dialog("Nyx", ["Hmm. Moonlight isn't free, little sailor. Come back with %d more doubloons." % (cost - glass)])
 		return
 	glass -= cost
 	give.call()
@@ -1975,8 +1981,7 @@ func _build_emberwick() -> void:
 	var sq := QuadMesh.new()
 	sq.size = Vector2(1.0, 1.0)
 	smoke.mesh = sq
-	var sm := Toon.unshaded(Color(0.35, 0.33, 0.35, 0.45), true)
-	sm.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	var sm := Toon.soft(Color(0.35, 0.33, 0.35, 0.45))
 	smoke.material_override = sm
 	isl.add_child(smoke)
 	for a in 6:
@@ -2271,9 +2276,9 @@ func _talk_tess() -> void:
 			return
 		var intro := "Fancy some target practice? I've set floating targets all over the bay. You get %d seconds. Golden ones are worth 3!" % int(GalleryScript.LENGTH)
 		if gallery_won:
-			intro = "Back for more target practice? Your best is %d. I'll pay 2 sea glass a target." % gallery_best
+			intro = "Back for more target practice? Your best is %d. I'll pay 2 doubloons a target." % gallery_best
 		else:
-			intro += " Score %d or more and I'll pay you 200 sea glass." % GalleryScript.GOAL
+			intro += " Score %d or more and I'll pay you 200 doubloons." % GalleryScript.GOAL
 		open_dialog("Skipper Tess", ["Hold the spyglass to your eye with Z (or d-pad down). Great for spotting treasure glints and far-off isles!", intro],
 			["Start the Cannon Gallery", "Maybe later"], func(choice):
 				if choice == 0:
@@ -2305,11 +2310,11 @@ func on_gallery_done(score: int) -> void:
 	if not gallery_won and score >= GalleryScript.GOAL:
 		gallery_won = true
 		glass += 200
-		msg += "\nSkipper Tess pays you 200 sea glass. Fine shooting!"
+		msg += "\nSkipper Tess pays you 200 doubloons. Fine shooting!"
 		play_sfx("pearl")
 	elif gallery_won and score > 0:
 		glass += score * 2
-		msg += "\n+%d sea glass." % (score * 2)
+		msg += "\n+%d doubloons." % (score * 2)
 		play_sfx("heart")
 	elif score < GalleryScript.GOAL:
 		msg += "\nYou need %d to win Tess's prize. Talk to her to try again." % GalleryScript.GOAL
@@ -2332,7 +2337,7 @@ func on_tidecoil_slain(pos: Vector3) -> void:
 	tw.tween_callback(func():
 		open_dialog("", ["The Tidecoil sinks into the deep. The Coilwater falls calm.",
 			"Among the wreckage you find a second cannon barrel, polished smooth by the serpent's scales.",
-			"Your boat now has a TWIN CANNON! It fires two shots at once and reloads faster. (+200 sea glass)"]))
+			"Your boat now has a TWIN CANNON! It fires two shots at once and reloads faster. (+200 doubloons)"]))
 
 
 func on_phantom_sunk(pos: Vector3) -> void:
@@ -2344,7 +2349,7 @@ func on_phantom_sunk(pos: Vector3) -> void:
 	if not phantom_sunk:
 		phantom_sunk = true
 		glass += 150
-		hud.show_message("The Phantom Ship sinks beneath the waves!\n+150 sea glass from its haunted hold!", 4.5)
+		hud.show_message("The Phantom Ship sinks beneath the waves!\n+150 doubloons from its haunted hold!", 4.5)
 	else:
 		hud.show_message("The Phantom Ship sinks... until next night.", 3.5)
 	save_game()
@@ -2500,7 +2505,7 @@ func player_died() -> void:
 		play_sfx("heart")
 		hud.flash(Color(1.0, 0.75, 0.85, 0.8), 0.8)
 		spawn_burst(player.global_position + Vector3.UP, Color(1.0, 0.6, 0.75), 30, 0.2)
-		hud.show_message("Your Revive Tonic kicks in! Hearts restored.%s" % ("" if tonics > 0 else "\nBuy another from Pell."), 3.0)
+		hud.show_message("Your Revive Tonic kicks in! Health restored.%s" % ("" if tonics > 0 else "\nBuy another from Pell."), 3.0)
 		save_game()
 		return
 	died_timer = 2.2
@@ -2524,7 +2529,7 @@ func _respawn() -> void:
 	cam_rig.yaw = 0.0
 	cam_rig.snap()
 	hud.flash(Color(1, 1, 1, 1), 1.0)
-	hud.show_message("Back on Home Isle. Hearts restored!", 3.0)
+	hud.show_message("Back on Home Isle. Health restored!", 3.0)
 
 
 func _board_boat() -> void:
@@ -2532,7 +2537,7 @@ func _board_boat() -> void:
 	player.velocity = Vector3.ZERO
 	boat.occupied = true
 	player.reparent(boat.visual, false)
-	player.position = Vector3(0, 0.62, 0.9)
+	player.position = Vector3(0, 0.62 + 0.28, 2.35)
 	player.rotation = Vector3.ZERO
 	player.visual.rotation = Vector3.ZERO
 	player.visual.visible = true
@@ -2540,14 +2545,14 @@ func _board_boat() -> void:
 	player.leg_r.rotation.x = 0.0
 	player.arm_r.rotation = Vector3(1.0, 0, 0.2)
 	cam_rig.target = boat
-	cam_rig.distance = 15.0
-	cam_rig.height = 2.5
+	cam_rig.distance = 17.0
+	cam_rig.height = 3.2
 	cam_rig.auto_follow_heading = true
 	play_sfx("pop")
 
 
 func _leave_boat() -> void:
-	var out: Vector3 = boat.global_position + boat.forward() * 3.4 + Vector3.UP * 1.5
+	var out: Vector3 = boat.global_position + boat.forward() * 4.6 + Vector3.UP * 1.5
 	player.reparent(self, false)
 	player.global_position = out
 	player.rotation = Vector3.ZERO
@@ -2555,18 +2560,21 @@ func _leave_boat() -> void:
 	player.facing = boat.forward()
 	player.velocity = Vector3.ZERO
 	boat.occupied = false
+	boat.anchored = true
 	cam_rig.target = player
 	cam_rig.distance = 9.0
 	cam_rig.height = 1.6
 	cam_rig.auto_follow_heading = false
 
 
-func _call_wind() -> void:
-	wind_dir = boat.forward()
-	wind_fx.direction = wind_dir
-	wind_cooldown = 1.0
-	play_sfx("wind")
-	hud.show_message("The wind turns to follow you!", 2.0)
+func _update_wind(delta: float) -> void:
+	wind_timer -= delta
+	if wind_timer <= 0.0:
+		wind_timer = rng.randf_range(70.0, 130.0)
+		wind_target = wind_angle + rng.randf_range(0.5, 1.3) * (1.0 if rng.randf() < 0.5 else -1.0)
+	wind_angle = move_toward(wind_angle, wind_target, 0.03 * delta)
+	wind_dir = Vector3(sin(wind_angle), 0, cos(wind_angle))
+	wind_strength = 0.85 + 0.15 * sin(time * 0.11) * sin(time * 0.037 + 1.3)
 
 
 func _process(delta: float) -> void:
@@ -2603,6 +2611,9 @@ func _process(delta: float) -> void:
 	ocean.global_position = Vector3(snappedf(focus.x, 8.0), 0, snappedf(focus.z, 8.0))
 	wind_fx.global_position = focus - wind_dir * 12.0 + Vector3.UP * 2.0
 	wind_cooldown = maxf(wind_cooldown - delta, 0.0)
+	_update_wind(delta)
+	if player.in_boat:
+		boat.aim_cannon(cam_rig.yaw)
 	cannon_cooldown = maxf(cannon_cooldown - delta, 0.0)
 	for hub in windmill_blades:
 		hub.rotation.z += delta * (0.6 + 1.6 * absf(wind_dir.dot(Vector3(0, 0, -1))))
@@ -2672,7 +2683,7 @@ func _update_interaction() -> void:
 	if Engine.get_process_frames() == dialog_closed_frame:
 		return
 	if player.in_boat:
-		prompt = "E  Leave boat      R  Call the wind      Click  Fire cannon"
+		prompt = "E  Leave boat      R  %s      Click  Fire swivel gun" % ("Weigh anchor" if boat.anchored else "Drop anchor")
 		if has_conch:
 			prompt += "      T  Tide Conch"
 			if Input.is_action_just_pressed("warp"):
@@ -2709,8 +2720,8 @@ func _update_interaction() -> void:
 			_leave_boat()
 		elif Input.is_action_just_pressed("attack") and cannon_cooldown <= 0.0:
 			_fire_cannon()
-		elif Input.is_action_just_pressed("wind_call") and wind_cooldown <= 0.0:
-			_call_wind()
+		elif Input.is_action_just_pressed("anchor"):
+			boat.toggle_anchor()
 	else:
 		var best = null
 		var best_d := 999.0
@@ -2834,7 +2845,7 @@ func on_hawk_defeated() -> void:
 	sky.on_hawk_defeated()
 	play_sfx("pearl")
 	hud.flash(Color(1, 1, 1, 0.7), 1.0)
-	hud.show_message("The Thunderhawk is defeated!\n+200 sea glass. A treasure chest appears at the shrine.", 5.0)
+	hud.show_message("The Thunderhawk is defeated!\n+200 doubloons. A treasure chest appears at the shrine.", 5.0)
 	save_game()
 
 
@@ -2945,7 +2956,7 @@ func on_salvaged(sv: Node) -> void:
 	salvaged.append(sv.salvage_id)
 	glass += sv.amount
 	play_sfx("pearl")
-	hud.show_message("Sunken treasure! +%d sea glass" % sv.amount, 3.0)
+	hud.show_message("Sunken treasure! +%d doubloons" % sv.amount, 3.0)
 	save_game()
 
 
@@ -2970,7 +2981,7 @@ func on_chest_opened(c: Node) -> void:
 		hud.flash(Color(1, 1, 1, 0.6), 0.8)
 		open_dialog("", ["You got the GALE BOOMERANG!",
 			"Press Q (or right-click) to throw it. It flies toward whatever you're looking at, then comes back.",
-			"It stuns foes, snatches sea glass from afar and can strike targets far out of sword reach!"])
+			"It stuns foes, snatches doubloons from afar and can strike targets far out of sword reach!"])
 	elif c.contents == "hold_key":
 		hold_key = true
 		hud.show_message("You got the Rigger's Key!\nIt opens the locked door in this hold.", 3.5)
@@ -2994,10 +3005,10 @@ func on_chest_opened(c: Node) -> void:
 		heart_upgrades += 1
 		player.max_health += 2
 		player.health = player.max_health
-		hud.show_message("You found a Heart Container!\nYour hearts grow stronger.", 4.0)
+		hud.show_message("You found a Vigor Charm!\nYour health grows.", 4.0)
 	else:
 		glass += c.amount
-		hud.show_message("You found %d sea glass!" % c.amount, 3.0)
+		hud.show_message("You found %d doubloons!" % c.amount, 3.0)
 	save_game()
 
 
@@ -3050,7 +3061,7 @@ func _end_raid() -> void:
 	save_game()
 	open_dialog("Captain Brine", ["You sent them packing! Home Isle owes you one.",
 		"Those storm gloops worry me, though. The Squall King must be stirring. Find the last Wind Pearl, quickly!",
-		"Here, take this for your trouble. (+100 sea glass)"])
+		"Here, take this for your trouble. (+100 doubloons)"])
 
 
 func raid_hud_text() -> String:
@@ -3082,13 +3093,13 @@ func _talk_captain() -> void:
 	elif pearls > 0:
 		pages = ["You've got %d of the pearls already! Follow the beams of light to find the rest." % pearls,
 			"Press M to look at your sea chart. The pearls are marked in blue.",
-			"Remember: press R in the boat to call the wind behind you. Much faster!"]
+			"Mind the wind: watch the pennant on the masthead. With the wind on your beam she flies!"]
 	else:
 		pages = ["Ahoy there, young sailor! The winds have gone wild since the Wind Pearls were scattered.",
 			"Three pearls lie on the isles out there. See the beams of light in the sky? That's where they are.",
 			"My boat's tied up at the end of the dock. Hop in with E, hold W to sail, A and D to steer.",
-			"The sail loves a tailwind. Press R to call the wind behind you. And mind the Gloops!",
-			"Oh, and Pell at the hut sells handy things for sea glass. Smash barrels to find some!"]
+			"Raise the sail with W, a notch at a time. Never sail dead into the wind. And mind the Gloops!",
+			"Oh, and Pell at the hut sells handy things for doubloons. Smash barrels to find some!"]
 	var best := "" if race_best <= 0.0 else "  (best: %.1fs)" % race_best
 	open_dialog("Captain Brine", pages, ["Try the Ring Race!" + best, "Any tips, Captain?", "Thanks, Captain"], func(choice):
 		if choice == 0:
@@ -3115,8 +3126,8 @@ func _talk_quill() -> void:
 		play_sfx("pearl")
 		save_game()
 		open_dialog("Professor Quill", ["You've set foot on every one of the great isles! Remarkable!",
-			"Please accept 150 sea glass for your chart. Science thanks you!"], [],
-			func(_c): hud.show_message("Got 150 sea glass from Professor Quill!", 3.0))
+			"Please accept 150 doubloons for your chart. Science thanks you!"], [],
+			func(_c): hud.show_message("Got 150 doubloons from Professor Quill!", 3.0))
 		return
 	var hint := ""
 	if missing.size() <= 3:
@@ -3193,12 +3204,12 @@ func _talk_wren() -> void:
 		match wren_paid:
 			1:
 				glass += 60
-				pages = ["Oh my! Four Sky Feathers! The gulls shed them only in the windiest places.", "Here, 60 sea glass for your trouble. Bring me more!"]
+				pages = ["Oh my! Four Sky Feathers! The gulls shed them only in the windiest places.", "Here, 60 doubloons for your trouble. Bring me more!"]
 			2:
 				heart_upgrades += 1
 				player.max_health += 2
 				player.health = player.max_health
-				pages = ["Eight feathers! My, my. You climb like a gull.", "Take this Heart Container. I found it in a nest years ago!"]
+				pages = ["Eight feathers! My, my. You climb like a gull.", "Take this Vigor Charm. I found it in a nest years ago!"]
 			3:
 				has_glider = true
 				pages = ["All twelve Sky Feathers! I've waited my whole life to finish this...",
@@ -3245,7 +3256,7 @@ func captain_tips() -> Array:
 	if bounty_claimed and not flagship_beaten:
 		tips.append("The Crimson Maw is anchored east of Redsail Fort. Her guns only fire broadside, so come at her from an angle and keep moving. Then board her and mind Redmane's parries!")
 	if pearls >= 1 and sloops_sunk == 0:
-		tips.append("Redsail sloops prowl the open sea by day now. Keep moving so their shots fall short, and answer with your cannon. They carry sea glass!")
+		tips.append("Redsail sloops prowl the open sea by day now. Keep moving so their shots fall short, and answer with your cannon. They carry doubloons!")
 	if not has_boomerang:
 		tips.append("They say the old windsmith hid a boomerang on Gull Rock, far to the south-west. Handy for knocking birds out of the sky!")
 	if has_boomerang and not ember_solved:
@@ -3264,7 +3275,7 @@ func captain_tips() -> Array:
 		tips.append("Try fishing off the end of my dock. Some fish only bite at night, and the golden ones are rare!")
 	if stacks_broken.size() < STACK_SPOTS.size():
 		tips.append("See those cracked rocks standing in the sea? A couple of cannonballs will crack them open. Treasure inside!")
-	tips.append("Whirlpools drag boats in. Call the wind behind you with R and sail straight out!")
+	tips.append("Whirlpools drag boats in. Get full sail up with the wind on your beam and you'll break free.")
 	if not phantom_sunk:
 		tips.append("Sailors whisper of a Phantom Ship that rises on dark nights. Keep your cannon ready and keep moving, its shots are slow.")
 	if not fort_freed:
@@ -3297,15 +3308,15 @@ func captain_tips() -> Array:
 	if not arena_won:
 		tips.append("Far to the south-east there's an island with a fighting ring. Marlo runs it. Beat his five waves and he'll hand over a mighty fine sword!")
 	if shop_hearts < 2 or not swift_sail:
-		tips.append("Pell's Swift Sail and Heart Containers are worth every piece of glass.")
+		tips.append("Pell's Swift Sail and Vigor Charms are worth every piece of glass.")
 	if tonics == 0 and pearls >= 1:
-		tips.append("Heading into a tough fight? Pell sells Revive Tonics. If your hearts run out, one brings you right back on the spot.")
+		tips.append("Heading into a tough fight? Pell sells Revive Tonics. If your health runs out, one brings you right back on the spot.")
 	return tips
 
 
 # ---------------------------------------------------------------- ring race
 
-const RACE_LIMIT := 50.0
+const RACE_LIMIT := 65.0
 var race_best := 0.0
 var race_won := false
 var race_state := ""   # "", "armed", "running"
@@ -3418,7 +3429,7 @@ func _finish_race() -> void:
 	if not race_won:
 		race_won = true
 		glass += 150
-		msg += "\nCaptain Brine's prize: 150 sea glass!"
+		msg += "\nCaptain Brine's prize: 150 doubloons!"
 	play_sfx("pearl")
 	hud.show_message(msg, 5.0)
 	_clear_race()
@@ -3437,19 +3448,19 @@ func _talk_shop() -> void:
 	var options: Array = []
 	var actions: Array = []
 	if shop_hearts < 2:
-		options.append("Heart Container  (60 sea glass)")
+		options.append("Vigor Charm  (60 doubloons)")
 		actions.append("heart")
 	if not swift_sail:
-		options.append("Swift Sail  (80 sea glass)")
+		options.append("Swift Sail  (80 doubloons)")
 		actions.append("sail")
 	if not has_bombs:
-		options.append("Bomb Bag with 10 bombs  (70 sea glass)")
+		options.append("Bomb Bag with 10 bombs  (70 doubloons)")
 		actions.append("bombbag")
 	elif bombs < bomb_cap():
-		options.append("Refill bombs to %d  (20 sea glass)" % bomb_cap())
+		options.append("Refill bombs to %d  (20 doubloons)" % bomb_cap())
 		actions.append("bombs")
 	if tonics < TONIC_MAX:
-		options.append("Revive Tonic  (50 sea glass, you have %d / %d)" % [tonics, TONIC_MAX])
+		options.append("Revive Tonic  (50 doubloons, you have %d / %d)" % [tonics, TONIC_MAX])
 		actions.append("tonic")
 	options.append("Sail dyes...")
 	actions.append("dyes")
@@ -3466,8 +3477,8 @@ func _talk_shop() -> void:
 		save_game()
 		play_sfx("pearl")
 		open_dialog("Pell the Trader", ["All five letters! Oh, these are from my sister on the far isles. I thought they were lost forever!",
-			"Please, take this. A Heart Container and 100 sea glass. You've earned it!"],
-			[], func(_c): hud.show_message("Got a Heart Container and 100 sea glass!", 3.0))
+			"Please, take this. A Vigor Charm and 100 doubloons. You've earned it!"],
+			[], func(_c): hud.show_message("Got a Vigor Charm and 100 doubloons!", 3.0))
 		return
 	if fish_log.size() >= FishingScript.ORDER.size() and not fish_reward:
 		fish_reward = true
@@ -3475,10 +3486,10 @@ func _talk_shop() -> void:
 		save_game()
 		play_sfx("pearl")
 		open_dialog("Pell the Trader", ["Is that... a full fish log? Sardine, Snapper, Moonfish AND a Golden Galefish!",
-			"You're a true angler. Here, 120 sea glass for that log. Worth every piece!"],
-			[], func(_c): hud.show_message("Got 120 sea glass for the fish log!", 3.0))
+			"You're a true angler. Here, 120 doubloons for that log. Worth every piece!"],
+			[], func(_c): hud.show_message("Got 120 doubloons for the fish log!", 3.0))
 		return
-	var intro := "Welcome, welcome! Pell's Goods, finest on the isles. You have %d sea glass." % glass
+	var intro := "Welcome, welcome! Pell's Goods, finest on the isles. You have %d doubloons." % glass
 	if fish_log.size() < FishingScript.ORDER.size():
 		intro += "\n(Fish off the end of the dock! Show me all %d kinds and I'll pay well. Moonfish only bite at night.)" % FishingScript.ORDER.size()
 	if not bottle_reward:
@@ -3493,7 +3504,7 @@ func _talk_shop() -> void:
 					shop_hearts += 1
 					player.max_health += 2
 					player.health = player.max_health
-					hud.show_message("Heart Container bought! Max hearts up.", 3.0))
+					hud.show_message("Vigor Charm bought! Max health up.", 3.0))
 			elif act == "sail":
 				_buy(80, func():
 					swift_sail = true
@@ -3538,7 +3549,7 @@ func _hat_menu() -> void:
 			options.append(("Wear the %s" % n) + ("  (now)" if n == hat else ""))
 			actions.append(["use", n])
 		elif HAT_PRICES.has(n):
-			options.append("%s  (%d sea glass)" % [n, HAT_PRICES[n]])
+			options.append("%s  (%d doubloons)" % [n, HAT_PRICES[n]])
 			actions.append(["buy", n])
 	if hat != "":
 		options.append("Take off your hat")
@@ -3566,7 +3577,7 @@ func _hat_pick(choice: int, actions: Array) -> void:
 
 func _tonic_bought() -> void:
 	tonics += 1
-	hud.show_message("Revive Tonic bought! If your hearts run out, it brings you right back.", 3.5)
+	hud.show_message("Revive Tonic bought! If your health runs out, it brings you right back.", 3.5)
 
 
 func _hat_bought(n: String) -> void:
@@ -3599,7 +3610,7 @@ func _dye_menu() -> void:
 			options.append(("Use %s" % n) + ("  (now)" if n == sail_dye else ""))
 			actions.append(["use", n])
 		else:
-			options.append("%s dye  (%d sea glass)" % [n, DYE_PRICE])
+			options.append("%s dye  (%d doubloons)" % [n, DYE_PRICE])
 			actions.append(["buy", n])
 	options.append("Never mind")
 	actions.append(["none", ""])
@@ -3622,7 +3633,7 @@ func _dye_menu() -> void:
 
 func _buy(cost: int, give: Callable) -> void:
 	if glass < cost:
-		open_dialog("Pell the Trader", ["Ah... you'll need %d more sea glass for that one." % (cost - glass)])
+		open_dialog("Pell the Trader", ["Ah... you'll need %d more doubloons for that one." % (cost - glass)])
 		return
 	glass -= cost
 	give.call()
@@ -3715,7 +3726,7 @@ func _show_credits() -> void:
 	open_dialog("~ Gale Isles ~", [
 		"The Squall King is defeated, and gentle winds blow across the Gale Isles once more.",
 		"Captain Brine tells the tale of your voyage in every harbour. Pell even names a sail after you.",
-		"Your voyage:\n  Time at sea: %d min\n  Sea glass: %d\n  Bottled letters: %d / %d\n  Sunken treasures: %d / 6\n  Heart containers: %d / 4" % [mins, glass, bottles.size(), BOTTLES_TOTAL, salvaged.size(), heart_upgrades],
+		"Your voyage:\n  Time at sea: %d min\n  Doubloons: %d\n  Bottled letters: %d / %d\n  Sunken treasures: %d / 6\n  Vigor Charms: %d / 4" % [mins, glass, bottles.size(), BOTTLES_TOTAL, salvaged.size(), heart_upgrades],
 		"Thank you for playing GALE ISLES!\nThe sea is yours. Keep exploring for anything you missed."])
 
 

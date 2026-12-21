@@ -59,8 +59,7 @@ func _ready() -> void:
 	var qm := QuadMesh.new()
 	qm.size = Vector2(0.32, 0.32)
 	flame.mesh = qm
-	var fm := Toon.unshaded(Color(1.0, 0.55, 0.12, 0.85), true)
-	fm.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	var fm := Toon.soft(Color(1.0, 0.55, 0.12, 0.85))
 	flame.material_override = fm
 	var ramp := Gradient.new()
 	ramp.set_color(0, Color(1.0, 0.9, 0.4, 1.0))

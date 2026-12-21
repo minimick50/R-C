@@ -1,14 +1,23 @@
 extends CharacterBody3D
-## A little sailboat. Fastest when sailing with the wind.
+## The player's sloop. Set the sail with W/S, steer the rudder with A/D,
+## drop anchor with R. Speed depends on how the wind meets the sail.
 
 const Toon = preload("res://scripts/toon.gd")
+
+const MAX_SPEED := 19.0
+const DECK_Y := 0.62
+const SAIL_LEVELS := [0.0, 0.55, 1.0]
 
 var main: Node
 var heading := 0.0
 var speed := 0.0
 var occupied := false
+var sail_level := 0
 var sail_amount := 0.0
+var rudder := 0.0
+var anchored := true
 var speed_mult := 1.0
+var fill := 0.0
 var cannon: Node3D
 
 var visual: Node3D
@@ -16,7 +25,12 @@ var sail: Node3D
 var sail_cloth: MeshInstance3D
 var sail_stripe: MeshInstance3D
 var flag: Node3D
+var wheel: Node3D
 var wake: CPUParticles3D
+var spray: CPUParticles3D
+var lantern_mat: ShaderMaterial
+var lantern_light: OmniLight3D
+var luff := 0.0
 
 
 func _ready() -> void:
@@ -25,99 +39,389 @@ func _ready() -> void:
 	motion_mode = CharacterBody3D.MOTION_MODE_FLOATING
 	var cs := CollisionShape3D.new()
 	var sh := BoxShape3D.new()
-	sh.size = Vector3(2.0, 1.0, 4.6)
+	sh.size = Vector3(2.6, 1.2, 6.4)
 	cs.shape = sh
-	cs.position.y = 0.6
+	cs.position = Vector3(0, 0.6, -0.1)
 	add_child(cs)
 	_build_model()
 
 
+# ------------------------------------------------------------------ model
+
+func _half_width(z: float) -> float:
+	# z runs from the bow (-3.4) to the transom (2.8).
+	if z < -0.4:
+		var k := clampf((z + 3.4) / 3.0, 0.0, 1.0)
+		return 1.25 * sin(k * PI * 0.5)
+	return lerpf(1.25, 0.98, clampf((z + 0.4) / 3.2, 0.0, 1.0))
+
+
+func _sheer(z: float) -> float:
+	return 0.95 + pow(clampf((-z - 0.6) / 2.8, 0.0, 1.0), 2.0) * 0.55 + pow(clampf((z - 1.2) / 1.6, 0.0, 1.0), 2.0) * 0.2
+
+
+func _keel(z: float) -> float:
+	var mid := -0.62
+	if z < -1.0:
+		return lerpf(mid, _sheer(z) - 0.2, pow(clampf((-z - 1.0) / 2.4, 0.0, 1.0), 1.6))
+	return lerpf(mid, -0.3, clampf((z - 0.5) / 2.3, 0.0, 1.0))
+
+
+func _hull_point(z: float, u: float, side: float, inset := 0.0) -> Vector3:
+	var w := maxf(_half_width(z) - inset, 0.0)
+	var top := _sheer(z)
+	var bot := _keel(z)
+	var a := u * PI * 0.5
+	return Vector3(side * w * cos(a), top - (top - bot) * sin(a), z)
+
+
+func _stations() -> Array:
+	var zs: Array = []
+	for i in 19:
+		zs.append(lerpf(-3.4, 2.8, pow(i / 18.0, 0.85)))
+	return zs
+
+
+func _shell(u0: float, u1: float, rows: int, inset: float, inward: bool) -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var zs := _stations()
+	for side in [-1.0, 1.0]:
+		for i in zs.size() - 1:
+			for r in rows:
+				var ua := lerpf(u0, u1, float(r) / rows)
+				var ub := lerpf(u0, u1, float(r + 1) / rows)
+				var p00 := _hull_point(zs[i], ua, side, inset)
+				var p01 := _hull_point(zs[i], ub, side, inset)
+				var p10 := _hull_point(zs[i + 1], ua, side, inset)
+				var p11 := _hull_point(zs[i + 1], ub, side, inset)
+				var flip: bool = (side > 0.0) != inward
+				if flip:
+					st.add_vertex(p00); st.add_vertex(p10); st.add_vertex(p11)
+					st.add_vertex(p00); st.add_vertex(p11); st.add_vertex(p01)
+				else:
+					st.add_vertex(p00); st.add_vertex(p11); st.add_vertex(p10)
+					st.add_vertex(p00); st.add_vertex(p01); st.add_vertex(p11)
+	st.generate_normals()
+	return st.commit()
+
+
+func _deck_mesh() -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var zs := _stations()
+	for i in zs.size() - 1:
+		var wa := maxf(_half_width(zs[i]) - 0.08, 0.0)
+		var wb := maxf(_half_width(zs[i + 1]) - 0.08, 0.0)
+		var a0 := Vector3(-wa, DECK_Y - 0.02, zs[i])
+		var a1 := Vector3(wa, DECK_Y - 0.02, zs[i])
+		var b0 := Vector3(-wb, DECK_Y - 0.02, zs[i + 1])
+		var b1 := Vector3(wb, DECK_Y - 0.02, zs[i + 1])
+		st.add_vertex(a0); st.add_vertex(a1); st.add_vertex(b1)
+		st.add_vertex(a0); st.add_vertex(b1); st.add_vertex(b0)
+	st.generate_normals()
+	return st.commit()
+
+
+func _rim_mesh() -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var zs := _stations()
+	for side in [-1.0, 1.0]:
+		for i in zs.size() - 1:
+			var o0 := _hull_point(zs[i], 0.0, side, -0.03) + Vector3.UP * 0.06
+			var o1 := _hull_point(zs[i + 1], 0.0, side, -0.03) + Vector3.UP * 0.06
+			var n0 := _hull_point(zs[i], 0.0, side, 0.14) + Vector3.UP * 0.06
+			var n1 := _hull_point(zs[i + 1], 0.0, side, 0.14) + Vector3.UP * 0.06
+			if side > 0.0:
+				st.add_vertex(n0); st.add_vertex(o0); st.add_vertex(o1)
+				st.add_vertex(n0); st.add_vertex(o1); st.add_vertex(n1)
+			else:
+				st.add_vertex(n0); st.add_vertex(o1); st.add_vertex(o0)
+				st.add_vertex(n0); st.add_vertex(n1); st.add_vertex(o1)
+	st.generate_normals()
+	return st.commit()
+
+
+func _transom_mesh() -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var z := 2.8
+	var centre := Vector3(0, (_sheer(z) + _keel(z)) * 0.5, z)
+	var steps := 8
+	for side in [-1.0, 1.0]:
+		for k in steps:
+			var a := _hull_point(z, float(k) / steps, side)
+			var b := _hull_point(z, float(k + 1) / steps, side)
+			if side > 0.0:
+				st.add_vertex(centre); st.add_vertex(a); st.add_vertex(b)
+			else:
+				st.add_vertex(centre); st.add_vertex(b); st.add_vertex(a)
+	var tl := _hull_point(z, 0.0, -1.0)
+	var tr := _hull_point(z, 0.0, 1.0)
+	st.add_vertex(centre); st.add_vertex(tr); st.add_vertex(tl)
+	st.generate_normals()
+	return st.commit()
+
+
+func _sail_mesh(w: float, h: float, belly: float) -> ArrayMesh:
+	# A square sail hanging from its yard, bellied forward (local -z).
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var cols := 8
+	var rows := 6
+	var pts := []
+	for r in rows + 1:
+		var row := []
+		for c in cols + 1:
+			var u := float(c) / cols
+			var v := float(r) / rows
+			var bulge := sin(u * PI) * sin(v * PI * 0.85 + 0.15) * belly
+			row.append(Vector3((u - 0.5) * w * (1.0 - v * 0.08), -v * h, -bulge))
+		pts.append(row)
+	for r in rows:
+		for c in cols:
+			st.add_vertex(pts[r][c]); st.add_vertex(pts[r][c + 1]); st.add_vertex(pts[r + 1][c + 1])
+			st.add_vertex(pts[r][c]); st.add_vertex(pts[r + 1][c + 1]); st.add_vertex(pts[r + 1][c])
+	st.generate_normals()
+	return st.commit()
+
+
+func _add_mesh(parent: Node3D, mesh: Mesh, mat: Material, pos := Vector3.ZERO) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	mi.mesh = mesh
+	mi.material_override = mat
+	mi.position = pos
+	parent.add_child(mi)
+	return mi
+
+
 func _build_model() -> void:
-	var wood := Color(0.62, 0.38, 0.2)
-	var trim := Color(0.96, 0.92, 0.8)
-	var dark := Color(0.4, 0.24, 0.13)
+	var hull_col := Color(0.24, 0.17, 0.13)
+	var plank := Color(0.62, 0.47, 0.32)
+	var trim := Color(0.72, 0.56, 0.32)
+	var dark := Color(0.2, 0.14, 0.1)
+	var paint := Color(0.16, 0.32, 0.36)
 	visual = Node3D.new()
 	add_child(visual)
-	# Hull: a box with a pointed bow.
-	Toon.add(visual, Toon.box(Vector3(1.8, 0.8, 3.2)), wood, Vector3(0, 0.3, 0.4))
-	var bow := PrismMesh.new()
-	bow.size = Vector3(1.8, 1.4, 0.8)
-	Toon.add(visual, bow, wood, Vector3(0, 0.3, -1.6), Vector3(-90, 0, 0))
-	Toon.add(visual, Toon.box(Vector3(1.9, 0.12, 3.3)), trim, Vector3(0, 0.74, 0.4))
-	Toon.add(visual, Toon.box(Vector3(1.4, 0.1, 2.6)), dark, Vector3(0, 0.62, 0.5), Vector3.ZERO, Vector3.ONE, false)
-	Toon.add(visual, Toon.box(Vector3(1.4, 0.25, 0.5)), wood, Vector3(0, 0.8, 1.3))
-	# Mast and sail.
-	Toon.add(visual, Toon.cyl(0.07, 0.09, 4.2), dark, Vector3(0, 2.6, -0.3))
+	_add_mesh(visual, _shell(0.0, 1.0, 7, 0.0, false), Toon.mat(hull_col, false))
+	_add_mesh(visual, _shell(0.2, 0.42, 2, -0.015, false), Toon.mat(paint, false))
+	_add_mesh(visual, _shell(0.0, 0.3, 2, 0.1, true), Toon.mat(hull_col.lightened(0.15), false))
+	_add_mesh(visual, _rim_mesh(), Toon.mat(trim, false))
+	_add_mesh(visual, _deck_mesh(), Toon.mat(plank, false))
+	_add_mesh(visual, _transom_mesh(), Toon.mat(hull_col.darkened(0.1), false))
+	# Deck seams.
+	for k in 5:
+		var x := -0.8 + k * 0.4
+		Toon.add(visual, Toon.box(Vector3(0.025, 0.01, 4.6)), plank.darkened(0.3), Vector3(x, DECK_Y, 0.2), Vector3.ZERO, Vector3.ONE, false)
+	# Raised stern deck with the helm.
+	Toon.add(visual, Toon.box(Vector3(1.9, 0.3, 1.5)), plank.darkened(0.08), Vector3(0, DECK_Y + 0.13, 2.05), Vector3.ZERO, Vector3.ONE, false)
+	wheel = Node3D.new()
+	wheel.position = Vector3(0, DECK_Y + 1.15, 1.55)
+	visual.add_child(wheel)
+	Toon.add(visual, Toon.box(Vector3(0.16, 0.9, 0.16)), dark, Vector3(0, DECK_Y + 0.7, 1.62), Vector3.ZERO, Vector3.ONE, false)
+	Toon.add(wheel, Toon.torus(0.38, 0.46, 18, 6), trim, Vector3.ZERO, Vector3(90, 0, 0), Vector3.ONE, false)
+	for k in 8:
+		var a := k * TAU / 8.0
+		Toon.add(wheel, Toon.cyl(0.025, 0.025, 1.12, 5), dark, Vector3.ZERO, Vector3(0, 0, rad_to_deg(a)), Vector3.ONE, false)
+	Toon.add(wheel, Toon.cyl(0.08, 0.08, 0.14, 8), trim, Vector3.ZERO, Vector3(90, 0, 0), Vector3.ONE, false)
+	# Stern lantern.
+	Toon.add(visual, Toon.cyl(0.03, 0.03, 0.9, 5), dark, Vector3(0, _sheer(2.8) + 0.45, 2.72), Vector3.ZERO, Vector3.ONE, false)
+	var lantern := Toon.add(visual, Toon.box(Vector3(0.22, 0.3, 0.22)), Color(1.0, 0.8, 0.4), Vector3(0, _sheer(2.8) + 0.95, 2.72), Vector3.ZERO, Vector3.ONE, false)
+	lantern_mat = Toon.mat_unique(Color(1.0, 0.8, 0.4), false)
+	lantern.material_override = lantern_mat
+	Toon.add(visual, Toon.cyl(0.0, 0.18, 0.14, 4), dark, Vector3(0, _sheer(2.8) + 1.17, 2.72), Vector3(0, 45, 0), Vector3.ONE, false)
+	lantern_light = OmniLight3D.new()
+	lantern_light.light_color = Color(1.0, 0.72, 0.4)
+	lantern_light.omni_range = 7.0
+	lantern_light.light_energy = 0.0
+	lantern_light.position = Vector3(0, _sheer(2.8) + 0.95, 2.6)
+	visual.add_child(lantern_light)
+	# Cargo.
+	Toon.add(visual, Toon.cyl(0.26, 0.26, 0.62, 10), Color(0.5, 0.35, 0.22), Vector3(0.62, DECK_Y + 0.31, 0.6), Vector3.ZERO, Vector3.ONE, false)
+	Toon.add(visual, Toon.cyl(0.27, 0.27, 0.06, 10), dark, Vector3(0.62, DECK_Y + 0.45, 0.6), Vector3.ZERO, Vector3.ONE, false)
+	Toon.add(visual, Toon.box(Vector3(0.55, 0.45, 0.55)), Color(0.55, 0.42, 0.27), Vector3(-0.6, DECK_Y + 0.22, 0.75), Vector3(0, 12, 0), Vector3.ONE, false)
+	Toon.add(visual, Toon.torus(0.2, 0.32, 12, 6), Color(0.75, 0.66, 0.48), Vector3(-0.55, DECK_Y + 0.05, -1.4), Vector3.ZERO, Vector3(1, 0.6, 1), false)
+	# Bowsprit.
+	Toon.add(visual, Toon.cyl(0.05, 0.08, 2.0, 6), dark, Vector3(0, _sheer(-3.4) - 0.05, -4.0), Vector3(-75, 0, 0), Vector3.ONE, false)
+	# Mast, yard and sail.
+	var mast_z := -0.5
+	Toon.add(visual, Toon.cyl(0.08, 0.12, 6.6, 8), dark, Vector3(0, DECK_Y + 3.3, mast_z), Vector3.ZERO, Vector3.ONE, false)
+	Toon.add(visual, Toon.cyl(0.24, 0.2, 0.2, 8), dark, Vector3(0, DECK_Y + 5.6, mast_z), Vector3.ZERO, Vector3.ONE, false)
 	sail = Node3D.new()
-	sail.position = Vector3(0, 2.7, -0.3)
+	sail.position = Vector3(0, DECK_Y + 5.2, mast_z - 0.12)
 	visual.add_child(sail)
-	Toon.add(sail, Toon.box(Vector3(0.08, 0.08, 2.2)), dark, Vector3(0, -1.2, 1.05))
-	sail_cloth = Toon.add(sail, Toon.box(Vector3(0.06, 2.4, 2.0)), Color(0.98, 0.97, 0.92), Vector3(0, 0.05, 1.05))
-	sail_stripe = Toon.add(sail, Toon.box(Vector3(0.07, 0.4, 2.0)), Color(0.2, 0.45, 0.9), Vector3(0, 0.3, 1.05), Vector3.ZERO, Vector3.ONE, false)
-	# Wind flag on top of the mast.
+	Toon.add(sail, Toon.cyl(0.06, 0.06, 4.2, 6), dark, Vector3.ZERO, Vector3(0, 0, 90), Vector3.ONE, false)
+	var cloth_node := Node3D.new()
+	cloth_node.name = "Cloth"
+	sail.add_child(cloth_node)
+	sail_cloth = _add_mesh(cloth_node, _sail_mesh(3.9, 3.9, 1.0), Toon.mat_double(Color(0.88, 0.83, 0.7)))
+	sail_stripe = _add_mesh(cloth_node, _stripe_mesh(), Toon.mat_double(Color(0.6, 0.2, 0.16)))
+	# Rigging lines from the masthead to bow and stern.
+	_rope(Vector3(0, DECK_Y + 6.5, mast_z), Vector3(0, _sheer(-3.4) + 0.2, -4.8))
+	_rope(Vector3(0, DECK_Y + 6.5, mast_z), Vector3(0.9, _sheer(2.4), 2.4))
+	_rope(Vector3(0, DECK_Y + 6.5, mast_z), Vector3(-0.9, _sheer(2.4), 2.4))
+	for side in [-1.0, 1.0]:
+		_rope(Vector3(0, DECK_Y + 5.4, mast_z), Vector3(side * 1.2, _sheer(mast_z) + 0.05, mast_z + 0.4))
+		_rope(Vector3(0, DECK_Y + 5.4, mast_z), Vector3(side * 1.15, _sheer(mast_z - 1.0) + 0.05, mast_z - 1.0))
+	# Pennant on the masthead shows the wind.
 	flag = Node3D.new()
-	flag.position = Vector3(0, 4.7, -0.3)
+	flag.position = Vector3(0, DECK_Y + 6.6, mast_z)
 	visual.add_child(flag)
-	Toon.add(flag, Toon.box(Vector3(0.04, 0.35, 0.7)), Color(0.95, 0.3, 0.25), Vector3(0, 0, 0.35))
-
-	# Little bow cannon.
+	var pennant := PrismMesh.new()
+	pennant.size = Vector3(0.4, 1.3, 0.03)
+	Toon.add(flag, pennant, Color(0.75, 0.2, 0.16), Vector3(0, 0, 0.65), Vector3(90, 0, 0), Vector3.ONE, false)
+	# Bow swivel gun.
 	cannon = Node3D.new()
-	cannon.position = Vector3(0, 0.95, -1.5)
+	cannon.position = Vector3(0, _sheer(-2.6) + 0.05, -2.6)
 	visual.add_child(cannon)
-	Toon.add(cannon, Toon.box(Vector3(0.6, 0.25, 0.6)), Color(0.4, 0.24, 0.13), Vector3(0, -0.05, 0))
-	Toon.add(cannon, Toon.cyl(0.16, 0.2, 0.9, 10), Color(0.18, 0.18, 0.22), Vector3(0, 0.15, -0.3), Vector3(-80, 0, 0))
+	Toon.add(cannon, Toon.cyl(0.07, 0.09, 0.35, 6), dark, Vector3(0, 0.12, 0), Vector3.ZERO, Vector3.ONE, false)
+	Toon.add(cannon, Toon.cyl(0.11, 0.15, 0.95, 10), Color(0.22, 0.22, 0.24), Vector3(0, 0.32, -0.2), Vector3(-88, 0, 0), Vector3.ONE, false)
+	Toon.add(cannon, Toon.torus(0.11, 0.17, 10, 4), Color(0.6, 0.48, 0.25), Vector3(0, 0.32, -0.66), Vector3(90, 0, 0), Vector3.ONE, false)
 
 	wake = CPUParticles3D.new()
-	wake.amount = 60
-	wake.lifetime = 1.6
+	wake.amount = 70
+	wake.lifetime = 2.0
 	wake.local_coords = false
 	wake.emitting = false
-	var m := SphereMesh.new()
-	m.radius = 0.25
-	m.height = 0.3
-	m.radial_segments = 6
-	m.rings = 3
-	m.material = Toon.unshaded(Color(0.95, 0.98, 1.0))
-	wake.mesh = m
+	var qm := QuadMesh.new()
+	qm.size = Vector2(0.7, 0.7)
+	qm.material = Toon.soft(Color(0.92, 0.95, 0.95, 0.55))
+	wake.mesh = qm
 	wake.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
-	wake.emission_box_extents = Vector3(0.8, 0.0, 0.2)
-	wake.direction = Vector3(0, 0.2, 1)
-	wake.spread = 25.0
+	wake.emission_box_extents = Vector3(0.9, 0.0, 0.2)
+	wake.direction = Vector3(0, 0.1, 1)
+	wake.spread = 30.0
 	wake.gravity = Vector3.ZERO
-	wake.initial_velocity_min = 0.5
-	wake.initial_velocity_max = 1.5
+	wake.initial_velocity_min = 0.4
+	wake.initial_velocity_max = 1.4
 	wake.scale_amount_min = 0.6
-	wake.scale_amount_max = 1.4
+	wake.scale_amount_max = 1.6
 	var c := Curve.new()
-	c.add_point(Vector2(0, 1))
+	c.add_point(Vector2(0, 0.6))
+	c.add_point(Vector2(0.3, 1))
 	c.add_point(Vector2(1, 0))
 	wake.scale_amount_curve = c
-	wake.position = Vector3(0, 0.15, 2.2)
+	wake.position = Vector3(0, 0.1, 2.9)
 	add_child(wake)
+	spray = CPUParticles3D.new()
+	spray.amount = 40
+	spray.lifetime = 0.7
+	spray.local_coords = false
+	spray.emitting = false
+	var sq := QuadMesh.new()
+	sq.size = Vector2(0.3, 0.3)
+	sq.material = Toon.soft(Color(0.95, 0.97, 0.97, 0.8))
+	spray.mesh = sq
+	spray.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	spray.emission_box_extents = Vector3(0.5, 0.1, 0.3)
+	spray.direction = Vector3(0, 1, 0)
+	spray.spread = 50.0
+	spray.gravity = Vector3(0, -9.0, 0)
+	spray.initial_velocity_min = 2.0
+	spray.initial_velocity_max = 4.5
+	spray.scale_amount_curve = c
+	spray.position = Vector3(0, 0.3, -3.2)
+	add_child(spray)
 
+
+func _stripe_mesh() -> ArrayMesh:
+	var full := _sail_mesh(3.9, 3.9, 1.0)
+	var arr := full.surface_get_arrays(0)
+	var verts: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in range(0, verts.size(), 3):
+		var cy := (verts[i].y + verts[i + 1].y + verts[i + 2].y) / 3.0
+		if cy < -1.3 and cy > -2.0:
+			for k in 3:
+				st.add_vertex(verts[i + k] + Vector3(0, 0, -0.015))
+	st.generate_normals()
+	return st.commit()
+
+
+func _rope(a: Vector3, b: Vector3) -> void:
+	var len := a.distance_to(b)
+	var mi := Toon.add(visual, Toon.cyl(0.012, 0.012, len, 4), Color(0.3, 0.25, 0.18), (a + b) * 0.5, Vector3.ZERO, Vector3.ONE, false)
+	var dir := (b - a).normalized()
+	var axis := Vector3.UP.cross(dir)
+	if axis.length() > 0.001:
+		mi.basis = Basis(axis.normalized(), Vector3.UP.angle_to(dir))
+
+
+# ------------------------------------------------------------------ sailing
 
 func forward() -> Vector3:
 	return Vector3(-sin(heading), 0, -cos(heading))
 
 
+func point_of_sail() -> float:
+	## 1 = running before the wind, 0 = wind on the beam, -1 = straight into it.
+	return forward().dot(main.wind_dir)
+
+
+func sail_efficiency() -> float:
+	var c := point_of_sail()
+	if c < -0.2:
+		return lerpf(0.1, 0.85, smoothstep(-0.82, -0.4, c))
+	if c < 0.3:
+		return lerpf(0.85, 1.0, smoothstep(-0.2, 0.1, c))
+	return lerpf(1.0, 0.82, smoothstep(0.3, 1.0, c))
+
+
 func wind_alignment() -> float:
-	return clampf(forward().dot(main.wind_dir) * 0.5 + 0.5, 0.0, 1.0)
+	return sail_efficiency()
+
+
+func set_sail_level(n: int) -> void:
+	n = clampi(n, 0, SAIL_LEVELS.size() - 1)
+	if n == sail_level:
+		return
+	sail_level = n
+	if sail_level > 0 and anchored:
+		anchored = false
+	main.play_sfx("wind")
+
+
+func toggle_anchor() -> void:
+	anchored = not anchored
+	if anchored:
+		main.hud.show_message("Anchor dropped.", 1.5)
+		main.play_sfx("splash")
+	else:
+		main.hud.show_message("Anchor weighed.", 1.5)
+		main.play_sfx("clang")
 
 
 func _physics_process(delta: float) -> void:
 	var target := 0.0
+	var steer := 0.0
+	var wind_k: float = main.wind_strength if "wind_strength" in main else 1.0
 	if occupied and main.state == "play":
-		var steer := Input.get_axis("move_right", "move_left")
-		heading += steer * 1.3 * delta
-		var throttle := Input.get_axis("move_back", "move_forward")
-		if throttle > 0.1:
-			target = lerpf(4.0, 22.0, wind_alignment()) * throttle * speed_mult
-		elif throttle < -0.1:
-			target = -3.0
-		sail_amount = move_toward(sail_amount, 1.0 if throttle > 0.1 else 0.0, 2.0 * delta)
+		steer = Input.get_axis("move_right", "move_left")
+		if Input.is_action_just_pressed("move_forward"):
+			set_sail_level(sail_level + 1)
+		if Input.is_action_just_pressed("move_back"):
+			set_sail_level(sail_level - 1)
+		if sail_level == 0 and Input.is_action_pressed("move_back") and not anchored:
+			target = -2.0
 	else:
-		sail_amount = move_toward(sail_amount, 0.0, 2.0 * delta)
-	speed = move_toward(speed, target, (6.0 if absf(target) > absf(speed) else 8.0) * delta)
+		sail_level = 0
+	sail_amount = move_toward(sail_amount, SAIL_LEVELS[sail_level], 0.9 * delta)
+	if not anchored and sail_amount > 0.02:
+		target = MAX_SPEED * sail_efficiency() * sail_amount * wind_k * speed_mult
+	if anchored:
+		speed = move_toward(speed, 0.0, 7.0 * delta)
+	else:
+		speed = move_toward(speed, target, (2.2 if absf(target) > absf(speed) else 1.6) * delta)
+	if absf(steer) > 0.05:
+		rudder = move_toward(rudder, steer, 2.2 * delta)
+	else:
+		rudder = move_toward(rudder, 0.0, 1.4 * delta)
+	var turn := rudder * (0.32 + 0.75 * clampf(absf(speed) / 12.0, 0.0, 1.0))
+	if anchored:
+		turn *= 0.5
+	heading += turn * delta * signf(speed + 0.01)
 
 	rotation.y = heading
 	var drift := Vector3.ZERO
@@ -137,34 +441,51 @@ func _physics_process(delta: float) -> void:
 	global_position.y = main.wave_height(x, z) - 0.25
 	var f := forward()
 	var r := f.cross(Vector3.UP)
-	var pitch: float = (main.wave_height(x + f.x * 2.0, z + f.z * 2.0) - main.wave_height(x - f.x * 2.0, z - f.z * 2.0)) * 0.25
-	var roll: float = (main.wave_height(x + r.x, z + r.z) - main.wave_height(x - r.x, z - r.z)) * 0.4
-	visual.rotation = Vector3(pitch + speed * 0.004, 0, -roll)
-
-	# Sail swings to catch the wind; flag always points downwind.
+	var pitch: float = (main.wave_height(x + f.x * 3.0, z + f.z * 3.0) - main.wave_height(x - f.x * 3.0, z - f.z * 3.0)) * 0.16
+	var roll: float = (main.wave_height(x + r.x * 1.2, z + r.z * 1.2) - main.wave_height(x - r.x * 1.2, z - r.z * 1.2)) * 0.3
+	# Heel away from a wind on the beam.
 	var local_wind: Vector3 = global_transform.basis.inverse() * main.wind_dir
+	var heel := -local_wind.x * fill * 0.14
+	visual.rotation = Vector3(pitch + speed * 0.003, 0, lerp_angle(visual.rotation.z, -roll + heel, clampf(3.0 * delta, 0.0, 1.0)))
+
+	# The yard swings square to the wind; the sail fills or luffs.
 	var wind_ang := atan2(-local_wind.x, -local_wind.z)
 	flag.rotation.y = lerp_angle(flag.rotation.y, wind_ang + PI, clampf(5.0 * delta, 0.0, 1.0))
-	sail.rotation.y = lerp_angle(sail.rotation.y, clampf(wind_ang + PI, -1.2, 1.2) * 0.5, clampf(2.0 * delta, 0.0, 1.0))
-	sail.scale = Vector3(1.0 + sail_amount * 3.0 * wind_alignment(), lerpf(0.25, 1.0, sail_amount), 1.0)
-	sail.position.y = lerpf(3.6, 2.7, sail_amount)
+	var yard := clampf(wind_ang, -1.05, 1.05)
+	sail.rotation.y = lerp_angle(sail.rotation.y, yard * 0.9, clampf(1.5 * delta, 0.0, 1.0))
+	var in_irons := point_of_sail() < -0.6
+	fill = lerpf(fill, (0.15 if in_irons else sail_efficiency()) * sail_amount, clampf(2.5 * delta, 0.0, 1.0))
+	luff += delta * (14.0 if in_irons else 3.0)
+	var cloth: Node3D = sail.get_node("Cloth")
+	var belly := 0.12 + fill * 0.85 + (sin(luff) * 0.12 if in_irons and sail_amount > 0.1 else 0.0)
+	cloth.scale = Vector3(1.0, maxf(sail_amount, 0.06), belly)
 
+	if wheel:
+		wheel.rotation.z = lerp_angle(wheel.rotation.z, rudder * 2.4, clampf(6.0 * delta, 0.0, 1.0))
+	var n: float = main.night if "night" in main else 0.0
+	lantern_light.light_energy = n * 1.6
+	lantern_mat.set_shader_parameter("emission_color", Color(1.0, 0.7, 0.35, n * 0.9))
 	wake.emitting = absf(speed) > 3.0
+	spray.emitting = speed > 11.0
 
 
 func recoil() -> void:
 	var tw := create_tween()
-	tw.tween_property(cannon, "position:z", -1.2, 0.05)
-	tw.tween_property(cannon, "position:z", -1.5, 0.3)
+	tw.tween_property(cannon, "position:z", -2.35, 0.05)
+	tw.tween_property(cannon, "position:z", -2.6, 0.3)
+
+
+func aim_cannon(yaw_world: float) -> void:
+	cannon.rotation.y = clampf(wrapf(yaw_world - heading, -PI, PI), -1.3, 1.3)
 
 
 func set_golden(on: bool) -> void:
 	if not on:
 		return
-	sail_cloth.material_override = Toon.mat(Color(1.0, 0.86, 0.4), true, 0.035, Color(1.0, 0.8, 0.3, 0.25))
-	sail_stripe.material_override = Toon.mat(Color(0.95, 0.35, 0.25), false)
+	sail_cloth.material_override = Toon.mat_double(Color(1.0, 0.86, 0.4), Color(1.0, 0.8, 0.3, 0.25))
+	sail_stripe.material_override = Toon.mat_double(Color(0.95, 0.35, 0.25))
 
 
 func set_sail(cloth: Color, stripe: Color) -> void:
-	sail_cloth.material_override = Toon.mat(cloth, true, 0.035)
-	sail_stripe.material_override = Toon.mat(stripe, false)
+	sail_cloth.material_override = Toon.mat_double(cloth)
+	sail_stripe.material_override = Toon.mat_double(stripe)

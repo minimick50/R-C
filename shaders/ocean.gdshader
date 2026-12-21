@@ -4,33 +4,24 @@ render_mode unshaded, cull_disabled, shadows_disabled;
 #include "res://shaders/wave.gdshaderinc"
 
 uniform float t = 0.0;
-uniform vec4 deep : source_color = vec4(0.04, 0.30, 0.70, 1.0);
-uniform vec4 crest : source_color = vec4(0.14, 0.50, 0.88, 1.0);
-uniform vec4 foam : source_color = vec4(0.94, 0.98, 1.0, 1.0);
+uniform vec4 deep : source_color = vec4(0.03, 0.18, 0.28, 1.0);
+uniform vec4 crest : source_color = vec4(0.09, 0.42, 0.46, 1.0);
+uniform vec4 foam : source_color = vec4(0.9, 0.93, 0.9, 1.0);
+uniform vec4 sky : source_color = vec4(0.75, 0.82, 0.86, 1.0);
+uniform vec4 sun_col : source_color = vec4(1.0, 0.95, 0.85, 1.0);
+uniform vec3 sun_dir = vec3(0.4, 0.7, 0.3);
 
 varying vec3 wpos;
 
-vec2 hash2(vec2 p) {
-	p = vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(269.5, 183.3)));
-	return fract(sin(p) * 43758.5453);
+float hash(vec2 p) {
+	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
 }
 
-float voronoi_edge(vec2 x, float time) {
-	vec2 n = floor(x);
+float vnoise(vec2 x) {
+	vec2 i = floor(x);
 	vec2 f = fract(x);
-	float f1 = 8.0;
-	float f2 = 8.0;
-	for (int j = -1; j <= 1; j++) {
-		for (int i = -1; i <= 1; i++) {
-			vec2 g = vec2(float(i), float(j));
-			vec2 o = hash2(n + g);
-			o = 0.5 + 0.4 * sin(time * 0.6 + 6.2831 * o);
-			float d = length(g + o - f);
-			if (d < f1) { f2 = f1; f1 = d; }
-			else if (d < f2) { f2 = d; }
-		}
-	}
-	return f2 - f1;
+	f = f * f * (3.0 - 2.0 * f);
+	return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y);
 }
 
 void vertex() {
@@ -40,13 +31,29 @@ void vertex() {
 }
 
 void fragment() {
-	float e = voronoi_edge(wpos.xz * 0.07, t);
-	float lines = 1.0 - smoothstep(0.018, 0.04, e);
-	float n1 = sin(wpos.x * 0.043 + t * 0.3 + sin(wpos.z * 0.031) * 2.0) * 0.5 + 0.5;
-	float n2 = sin(wpos.z * 0.057 - t * 0.2 + sin(wpos.x * 0.027) * 2.0) * 0.5 + 0.5;
-	float mask = smoothstep(0.55, 0.8, n1 * n2 * 1.6);
 	float h = wave_h(wpos.xz, t);
-	vec3 col = mix(deep.rgb, crest.rgb, smoothstep(-0.2, 0.45, h));
-	col = mix(col, foam.rgb, lines * mask);
+	float e = 0.6;
+	// Small ripples ride on top of the big swells.
+	vec2 rp = wpos.xz * 0.55 + vec2(t * 0.35, t * 0.2);
+	float rx = vnoise(rp + vec2(e, 0.0)) - vnoise(rp - vec2(e, 0.0));
+	float rz = vnoise(rp + vec2(0.0, e)) - vnoise(rp - vec2(0.0, e));
+	vec3 n = normalize(vec3(
+		-(wave_h(wpos.xz + vec2(e, 0.0), t) - wave_h(wpos.xz - vec2(e, 0.0), t)) / (2.0 * e) - rx * 0.12,
+		1.0,
+		-(wave_h(wpos.xz + vec2(0.0, e), t) - wave_h(wpos.xz - vec2(0.0, e), t)) / (2.0 * e) - rz * 0.12));
+	vec3 v = normalize(CAMERA_POSITION_WORLD - wpos);
+	float fres = pow(1.0 - clamp(dot(n, v), 0.0, 1.0), 4.0);
+	// Light glows through the tops of the swells.
+	float through = smoothstep(-0.2, 0.7, h) * clamp(dot(-v.xz, sun_dir.xz) * 0.5 + 0.6, 0.0, 1.0);
+	vec3 col = mix(deep.rgb, crest.rgb, through * 0.85);
+	col = mix(col, sky.rgb, fres * 0.55);
+	vec3 l = normalize(sun_dir);
+	float glint = pow(max(dot(reflect(-l, n), v), 0.0), 220.0);
+	col += sun_col.rgb * glint * 1.4;
+	// Wind-blown streaks and whitecaps on the highest crests only.
+	float streak = vnoise(vec2(wpos.x * 0.06 + wpos.z * 0.02, wpos.z * 0.5) + vec2(t * 0.05, 0.0));
+	float caps = smoothstep(0.52, 0.72, h + (vnoise(wpos.xz * 0.35 + t * 0.15) - 0.5) * 0.35);
+	col = mix(col, foam.rgb, caps * 0.75);
+	col = mix(col, crest.rgb * 1.15, smoothstep(0.72, 0.9, streak) * 0.25);
 	ALBEDO = col;
 }

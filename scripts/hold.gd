@@ -240,7 +240,7 @@ func _win_r() -> void:
 	main.glass += 150
 	main.hud.set_boss("", 0.0)
 	main.play_sfx("pearl")
-	main.hud.show_message("Rigger's Hold is cleared! +150 sea glass\nA treasure chest appears.", 3.5)
+	main.hud.show_message("Rigger's Hold is cleared! +150 doubloons\nA treasure chest appears.", 3.5)
 	if is_instance_valid(shutter):
 		var tw := shutter.create_tween()
 		tw.tween_property(shutter, "position:y", 4.5, 0.8)

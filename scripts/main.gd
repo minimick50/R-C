@@ -32,6 +32,7 @@ const PirateScript = preload("res://scripts/pirate.gd")
 const FortTowerScript = preload("res://scripts/forttower.gd")
 const GalleryScript = preload("res://scripts/gallery.gd")
 const GrappleScript = preload("res://scripts/grapple.gd")
+const HoldScript = preload("res://scripts/hold.gd")
 const HOOK_C := Vector3(225, 0, 45)
 const HOOK_PILLARS := [[Vector3(20, 0, -14), 7.0, 2.6], [Vector3(33, 0, -30), 12.0, 2.4], [Vector3(22, 0, -46), 17.0, 2.4], [Vector3(4, 0, -53), 23.0, 3.6]]
 const FORT_C := Vector3(165, 0, -150)
@@ -120,6 +121,11 @@ var gallery_won := false
 var has_grapple := false
 var grapple: Node3D
 var grapple_spots: Array = []
+var hold: Node3D
+var hold_key := false
+var hold_door_open := false
+var hold_cleared := false
+var hold_lid: Node3D
 var raid_state := ""
 var raid_nodes: Array = []
 var raid_done := false
@@ -278,6 +284,9 @@ func _ready() -> void:
 	_build_coilwater()
 	_build_fort()
 	_build_hookspire()
+	hold = HoldScript.new()
+	hold.main = self
+	add_child(hold)
 	for i in STACK_SPOTS.size():
 		var sid := "stack_%d" % i
 		if stacks_broken.has(sid):
@@ -1522,6 +1531,42 @@ func _lighthouse_balcony(home: StaticBody3D, lh: Vector3) -> void:
 	_chest(lh + side * 2.15 + Vector3(0, deck_y + 0.13, 0), "lighthouse", "glass", 80)
 
 
+func _build_hold_hatch(isl: StaticBody3D) -> void:
+	var local := Vector3(3, 1.85, 5)
+	var wood := Color(0.5, 0.33, 0.18)
+	Toon.add(isl, Toon.box(Vector3(3.6, 0.3, 3.6)), wood.darkened(0.1), local + Vector3(0, 0.1, 0))
+	var hole := Toon.add(isl, Toon.box(Vector3(2.6, 0.05, 2.6)), Color(0.05, 0.05, 0.08), local + Vector3(0, 0.28, 0), Vector3.ZERO, Vector3.ONE, false)
+	hole.material_override = Toon.unshaded(Color(0.04, 0.04, 0.07))
+	var lid := Node3D.new()
+	lid.position = local + Vector3(0, 0.3, -1.3)
+	isl.add_child(lid)
+	for k in 4:
+		Toon.add(lid, Toon.box(Vector3(0.62, 0.12, 2.6)), wood.lightened(0.1), Vector3(-0.96 + k * 0.64, 0.06, 1.3))
+	var ring := Toon.add(lid, Toon.torus(0.15, 0.24), Color(0.95, 0.75, 0.3), Vector3(0, 0.15, 2.3), Vector3(0, 0, 0))
+	ring.material_override = Toon.mat(Color(0.95, 0.75, 0.3), false)
+	if has_grapple:
+		lid.rotation_degrees.x = -110.0
+	hold_lid = lid
+	var hatch := HOOK_C + local
+	add_interactable(hatch + Vector3(0, 0, 0.3), 2.4, "E  Enter Rigger's Hold", enter_hold, func(): return has_grapple)
+	add_interactable(hatch + Vector3(0, 0, 0.3), 2.4, "A heavy trapdoor. The pirates bolted it shut.", func(): play_sfx("tick"), func(): return not has_grapple)
+
+
+func enter_hold() -> void:
+	in_cave = true
+	_teleport(hold.to_global(Vector3(0, 0.3, 2.5)), 0.0)
+	hud.flash(Color(0, 0, 0, 1), 1.0)
+	hud.show_message("Rigger's Hold", 2.0)
+	if is_instance_valid(phantom):
+		phantom.leaving = true
+
+
+func exit_hold() -> void:
+	in_cave = false
+	_teleport(HOOK_C + Vector3(3, 2.4, 8), 0.0)
+	hud.flash(Color(0, 0, 0, 1), 1.0)
+
+
 func _hook_pirates_left() -> int:
 	var left := 0
 	for e in get_tree().get_nodes_in_group("enemies"):
@@ -1588,6 +1633,7 @@ func _build_hookspire() -> void:
 	var summit: Vector3 = c + HOOK_PILLARS[3][0] + Vector3(0.8, HOOK_PILLARS[3][1] + 0.2, -0.8)
 	_chest(summit, "hook_summit", "heart_container", 0)
 	_scatter_glass(c + HOOK_PILLARS[1][0], 1.2, 3, HOOK_PILLARS[1][1] + 0.6)
+	_build_hold_hatch(isl)
 	# The hook chest, chained until the pirates are gone.
 	var cpos := c + Vector3(-3, 1.85, 2)
 	var guarded := func(): return _hook_pirates_left() > 0
@@ -2371,12 +2417,19 @@ func on_chest_opened(c: Node) -> void:
 		open_dialog("", ["You got the GALE BOOMERANG!",
 			"Press Q (or right-click) to throw it. It flies toward whatever you're looking at, then comes back.",
 			"It stuns foes, snatches sea glass from afar and can strike targets far out of sword reach!"])
+	elif c.contents == "hold_key":
+		hold_key = true
+		hud.show_message("You got the Rigger's Key!\nIt opens the locked door in this hold.", 3.5)
 	elif c.contents == "grapple":
 		has_grapple = true
+		if is_instance_valid(hold_lid):
+			var lt := hold_lid.create_tween()
+			lt.tween_property(hold_lid, "rotation_degrees:x", -110.0, 0.8).set_trans(Tween.TRANS_BACK)
 		hud.flash(Color(1, 1, 1, 0.6), 0.8)
 		open_dialog("", ["You got the GRAPPLE HOOK!",
 			"Look toward a brass ring and press X (or d-pad left) to fire it. The hook bites and reels you right up!",
-			"Those sea pillars beside Hookspire are dotted with rings. Something is waiting at the top..."])
+			"Those sea pillars beside Hookspire are dotted with rings. Something is waiting at the top...",
+			"And the pirates' trapdoor has swung open. Rigger's Hold lies below!"])
 	elif c.contents == "heart_container":
 		heart_upgrades += 1
 		player.max_health += 2
@@ -2637,7 +2690,9 @@ func _captain_tip() -> String:
 		tips.append("Pirates! The Redsails have built a fort far to the north-east. Their cannon towers fire on any boat that comes close. Knock the towers down with your cannon and the gate should open.")
 	if not has_grapple and pearls >= 1:
 		tips.append("Way out east, past Breezy Isle, there's a rigger's camp called Hookspire. Pirates took it over. The rigger's Grapple Hook is still in there somewhere!")
-	elif has_grapple and not opened_chests.has("hook_summit"):
+	elif has_grapple and not hold_cleared:
+		tips.append("Rigger's Hold under Hookspire has a nasty tenant: the Barnacle King. They say swords just bounce off its shell. Maybe that hook of yours can pry it open?")
+	if has_grapple and not opened_chests.has("hook_summit"):
 		tips.append("Those tall sea pillars at Hookspire have brass rings on top. Hook from one to the next and see what's on the tallest!")
 	if has_grapple and not opened_chests.has("lighthouse"):
 		tips.append("See that brass ring up on my lighthouse? The old keeper used to stash his pay on the balcony. Hook on up!")
@@ -3027,14 +3082,14 @@ func completion() -> float:
 		if str(id) != "storm":
 			chests += 1
 	var parts := [
-		[pearls, PEARLS_TOTAL], [1 if boss_defeated else 0, 1], [chests, 18],
+		[pearls, PEARLS_TOTAL], [1 if boss_defeated else 0, 1], [chests, 20],
 		[rocks_broken.size(), ROCK_SPOTS.size()], [1 if arena_won else 0, 1], [1 if sky_cleared else 0, 1],
 		[1 if has_boomerang else 0, 1], [1 if phantom_sunk else 0, 1], [1 if cave_cleared else 0, 1],
 		[feathers.size(), FEATHER_SPOTS.size()], [1 if has_glider else 0, 1], [salvaged.size(), 6],
 		[stacks_broken.size(), STACK_SPOTS.size()], [bottles.size(), BOTTLES_TOTAL], [1 if bottle_reward else 0, 1],
 		[fish_log.size(), FishingScript.ORDER.size()], [1 if fish_reward else 0, 1], [1 if race_won else 0, 1],
 		[1 if has_bombs else 0, 1], [1 if swift_sail else 0, 1], [shop_hearts, 2],
-		[1 if quill_paid else 0, 1], [1 if tide_slain else 0, 1], [1 if vault_cleared else 0, 1], [fort_towers.size(), TOWER_SPOTS.size()], [1 if fort_freed else 0, 1], [1 if gallery_won else 0, 1], [1 if has_grapple else 0, 1],
+		[1 if quill_paid else 0, 1], [1 if tide_slain else 0, 1], [1 if vault_cleared else 0, 1], [fort_towers.size(), TOWER_SPOTS.size()], [1 if fort_freed else 0, 1], [1 if gallery_won else 0, 1], [1 if has_grapple else 0, 1], [1 if hold_cleared else 0, 1],
 	]
 	var got := 0.0
 	var total := 0.0
@@ -3065,7 +3120,7 @@ func progress_text() -> String:
 	var lines := [
 		"Completion  %d%%" % int(floor(completion() * 100.0)),
 		"Wind Pearls  %d / %d" % [pearls, PEARLS_TOTAL],
-		"Treasure chests  %d / 18" % chests,
+		"Treasure chests  %d / 20" % chests,
 		"Cracked boulders  %d / %d" % [rocks_broken.size(), ROCK_SPOTS.size()],
 		"Brawler's Ring  %s" % ("champion" if arena_won else "--"),
 		"Sky Temple  %s" % ("cleared" if sky_cleared else "--"),
@@ -3079,6 +3134,7 @@ func progress_text() -> String:
 		"Redsail Fort  %s" % ("freed" if fort_freed else ("%d / 3 towers" % fort_towers.size())),
 		"Cannon Gallery  %s" % (("best %d" % gallery_best) if gallery_best > 0 else "--"),
 		"Tidewell Vault  %s" % ("cleared" if vault_cleared else ("open" if vault_open else "--")),
+		"Rigger's Hold  %s" % ("cleared" if hold_cleared else ("open" if has_grapple else "--")),
 		"Gale Cave  %s" % ("cleared" if cave_cleared else "--"),
 		"Sky Feathers  %d / %d" % [feathers.size(), FEATHER_SPOTS.size()],
 		"Sunken treasure  %d / 6" % salvaged.size(),
@@ -3121,7 +3177,7 @@ func save_game() -> void:
 		"shop_hearts": shop_hearts, "bottles": bottles, "bottle_reward": bottle_reward, "letters_known": letters_known,
 		"salvaged": salvaged, "playtime": playtime, "credits_shown": credits_shown,
 		"race_best": race_best, "race_won": race_won,
-		"fish_log": fish_log, "fish_reward": fish_reward, "has_boomerang": has_boomerang, "has_grapple": has_grapple, "phantom_sunk": phantom_sunk, "tide_slain": tide_slain, "vault_open": vault_open, "vault_wall_open": vault_wall_open, "vault_bridge": vault_bridge, "vault_key": vault_key, "vault_door_open": vault_door_open, "vault_cleared": vault_cleared, "big_bag": big_bag, "fort_towers": fort_towers, "fort_freed": fort_freed, "gallery_best": gallery_best, "gallery_won": gallery_won, "raid_done": raid_done, "sail_dyes": sail_dyes, "sail_dye": sail_dye, "has_small_key": has_small_key, "cave_door_open": cave_door_open, "cave_cleared": cave_cleared, "feathers": feathers, "feathers_known": feathers_known, "wren_paid": wren_paid, "has_glider": has_glider, "stacks_broken": stacks_broken, "has_bombs": has_bombs, "bombs": bombs, "rocks_broken": rocks_broken, "arena_won": arena_won, "sky_cleared": sky_cleared, "golden": golden, "has_conch": has_conch, "quill_paid": quill_paid, "visited": visited, "sword_level": sword_level,
+		"fish_log": fish_log, "fish_reward": fish_reward, "has_boomerang": has_boomerang, "has_grapple": has_grapple, "phantom_sunk": phantom_sunk, "tide_slain": tide_slain, "vault_open": vault_open, "vault_wall_open": vault_wall_open, "vault_bridge": vault_bridge, "vault_key": vault_key, "vault_door_open": vault_door_open, "vault_cleared": vault_cleared, "hold_key": hold_key, "hold_door_open": hold_door_open, "hold_cleared": hold_cleared, "big_bag": big_bag, "fort_towers": fort_towers, "fort_freed": fort_freed, "gallery_best": gallery_best, "gallery_won": gallery_won, "raid_done": raid_done, "sail_dyes": sail_dyes, "sail_dye": sail_dye, "has_small_key": has_small_key, "cave_door_open": cave_door_open, "cave_cleared": cave_cleared, "feathers": feathers, "feathers_known": feathers_known, "wren_paid": wren_paid, "has_glider": has_glider, "stacks_broken": stacks_broken, "has_bombs": has_bombs, "bombs": bombs, "rocks_broken": rocks_broken, "arena_won": arena_won, "sky_cleared": sky_cleared, "golden": golden, "has_conch": has_conch, "quill_paid": quill_paid, "visited": visited, "sword_level": sword_level,
 		"boss_defeated": boss_defeated, "settings": settings,
 	}
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
@@ -3157,6 +3213,9 @@ func _load_game() -> void:
 	fish_reward = bool(data.get("fish_reward", false))
 	has_boomerang = bool(data.get("has_boomerang", false))
 	has_grapple = bool(data.get("has_grapple", false))
+	hold_key = bool(data.get("hold_key", false))
+	hold_door_open = bool(data.get("hold_door_open", false))
+	hold_cleared = bool(data.get("hold_cleared", false))
 	phantom_sunk = bool(data.get("phantom_sunk", false))
 	tide_slain = bool(data.get("tide_slain", false))
 	for k in ["vault_open", "vault_wall_open", "vault_bridge", "vault_key", "vault_door_open", "vault_cleared", "big_bag"]:

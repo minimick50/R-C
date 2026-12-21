@@ -94,7 +94,7 @@ func _physics_process(delta: float) -> void:
 	match mode:
 		"watch":
 			if aware:
-				face = face.slerp(to_p.normalized(), clampf(5.0 * delta, 0.0, 1.0)).normalized()
+				face = _turn(face, to_p.normalized(), clampf(5.0 * delta, 0.0, 1.0))
 				if timer <= 0.0:
 					mode = "windup"
 					timer = 0.75
@@ -104,11 +104,11 @@ func _physics_process(delta: float) -> void:
 				from_home.y = 0.0
 				if from_home.length() > 3.0:
 					move = from_home.normalized() * 2.0
-					face = face.slerp(move.normalized(), clampf(4.0 * delta, 0.0, 1.0)).normalized()
+					face = _turn(face, move.normalized(), clampf(4.0 * delta, 0.0, 1.0))
 					leg_speed = 10.0
 				timer = maxf(timer, 0.6)
 		"windup":
-			face = face.slerp(to_p.normalized() if to_p.length() > 0.1 else face, clampf(6.0 * delta, 0.0, 1.0)).normalized()
+			face = _turn(face, to_p.normalized() if to_p.length() > 0.1 else face, clampf(6.0 * delta, 0.0, 1.0))
 			leg_speed = 30.0
 			if int(t * 10.0) % 3 == 0:
 				main.spawn_burst(global_position + Vector3.UP * 0.2 - face * 0.5, Color(0.85, 0.8, 0.65), 2, 0.12)
@@ -212,3 +212,9 @@ func hit(dir: Vector3, dmg: int) -> void:
 		var tw := create_tween()
 		tw.tween_property(visual, "scale", Vector3(1.5, 0.1, 1.5), 0.14)
 		tw.tween_callback(queue_free)
+
+
+func _turn(from: Vector3, to: Vector3, w: float) -> Vector3:
+	if from.dot(to) > 0.9995 or from.length_squared() < 0.0001 or to.length_squared() < 0.0001:
+		return to.normalized() if to.length_squared() > 0.0001 else from
+	return from.slerp(to, w).normalized()

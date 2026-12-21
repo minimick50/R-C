@@ -94,11 +94,15 @@ func _find_target() -> Variant:
 func _yankable(e: Node) -> bool:
 	if not is_instance_valid(e) or not e.is_inside_tree() or e.get("dead"):
 		return false
+	if e.is_in_group("grapple_targets"):
+		return e.can_grapple() if e.has_method("can_grapple") else true
 	var sc = e.get_script()
 	return sc == main.EnemyScript or sc == main.CrabScript or sc == main.PirateScript
 
 
 func _enemy_pos(e: Node3D) -> Vector3:
+	if e.has_method("grapple_point"):
+		return e.grapple_point()
 	return e.global_position + Vector3.UP * 0.7 * float(e.get("size") if e.get("size") != null else 1.0)
 
 
@@ -114,7 +118,7 @@ func _find_enemy() -> Variant:
 	if main.lock_target != null and _yankable(main.lock_target):
 		cands = [main.lock_target]
 	else:
-		cands = get_tree().get_nodes_in_group("enemies")
+		cands = get_tree().get_nodes_in_group("enemies") + get_tree().get_nodes_in_group("grapple_targets")
 	var best = null
 	var best_score := 999.0
 	for e in cands:
@@ -237,6 +241,12 @@ func fire() -> bool:
 func _start_yank(e: Node3D) -> void:
 	var p: Node3D = main.player
 	p.grappling = false
+	if e.has_method("on_grappled"):
+		e.on_grappled()
+		mode = "idle"
+		rope.visible = false
+		hook.visible = false
+		return
 	mode = "yank"
 	yank_t = 0.0
 	yank_from = e.global_position

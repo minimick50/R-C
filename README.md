@@ -57,6 +57,7 @@ Download the zip for your system from a build, unzip it, and run:
 - The Adventure Log in the pause menu shows your completion percentage. Reach 100% for a golden sail.
 - Pell also sells sail dyes. Once you own a colour you can switch back to it any time.
 - Far east lies Hookspire, a rigger's camp the Redsail pirates have taken. Beat them to unchain the Grapple Hook, then face a brass ring and press X to be reeled up to it. Climb the sea pillars for a Heart Container. Aim the hook at a Gloop, crab or pirate to yank it right up to your sword, dazed.
+- Once you have the Grapple Hook, the pirates' trapdoor on Hookspire swings open: Rigger's Hold lies below. Hook across the chasm and up to the high ledge for the key. Down in the den, the Barnacle King's plates turn swords aside: shield its claw snap (or bat a foam ball back at it), then hook a plate while it reels and strike.
 - In heavy rain at sea, waterspouts can form. Steer clear of the pull, or burst one with two cannon shots for a shower of sea glass.
 - Smash barrels, salvage sunken treasure (golden glints on the water) and spend sea glass at
   Pell's shop on Home Isle.

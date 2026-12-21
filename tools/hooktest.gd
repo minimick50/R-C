@@ -86,7 +86,7 @@ func _process(d):
 				var land = m.grapple.points[ring + m.grapple_spots.size()].land
 				print(" landed at %s, want %s, dist %.2f, on_floor=%s" % [p.global_position, land, p.global_position.distance_to(land), p.is_on_floor()])
 				ring += 1
-				if ring + m.grapple_spots.size() < m.grapple.points.size():
+				if ring < m.HOOK_PILLARS.size():
 					step = 5; t = 0
 				else:
 					step = 9; t = 0

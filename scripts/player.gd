@@ -295,14 +295,14 @@ func _physics_process(delta: float) -> void:
 	block_flash = maxf(block_flash - delta, 0.0)
 	if blocking:
 		var cam_fwd := Vector3(-sin(yaw), 0, -cos(yaw))
-		facing = facing.slerp(cam_fwd, clampf(10.0 * delta, 0.0, 1.0)).normalized()
+		facing = _turn(facing, cam_fwd, clampf(10.0 * delta, 0.0, 1.0))
 	elif main.lock_target != null and is_instance_valid(main.lock_target) and attack_timer <= 0.0 and roll_timer <= 0.0:
 		var to_l: Vector3 = main.lock_target.global_position - global_position
 		to_l.y = 0.0
 		if to_l.length() > 0.3:
-			facing = facing.slerp(to_l.normalized(), clampf(12.0 * delta, 0.0, 1.0)).normalized()
+			facing = _turn(facing, to_l.normalized(), clampf(12.0 * delta, 0.0, 1.0))
 	elif dir.length() > 0.1 and attack_timer <= 0.0 and roll_timer <= 0.0:
-		facing = facing.slerp(dir.normalized(), clampf(14.0 * delta, 0.0, 1.0)).normalized()
+		facing = _turn(facing, dir.normalized(), clampf(14.0 * delta, 0.0, 1.0))
 
 	if swimming:
 		var float_y := water_y - 1.15
@@ -517,3 +517,9 @@ func respawn(pos: Vector3) -> void:
 	invuln = 1.5
 	roll_timer = 0.0
 	attack_timer = 0.0
+
+
+func _turn(from: Vector3, to: Vector3, w: float) -> Vector3:
+	if from.dot(to) > 0.9995 or from.length_squared() < 0.0001 or to.length_squared() < 0.0001:
+		return to.normalized() if to.length_squared() > 0.0001 else from
+	return from.slerp(to, w).normalized()

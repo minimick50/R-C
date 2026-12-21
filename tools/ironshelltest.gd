@@ -24,6 +24,10 @@ func _process(d):
 			if not is_instance_valid(b):
 				if m.vault_cleared:
 					print("WIN at t=%.1f hp=%d/%d" % [t, p.health, p.max_health]); get_tree().quit()
+				else:
+					for e in get_tree().get_nodes_in_group("enemies"):
+						if e.global_position.distance_to(m.vault.to_global(Vector3(0, 0, -74))) < 16: e.hit(Vector3.FORWARD, 10)
+				if t > 130: print("FAIL stuck after boss"); get_tree().quit()
 				return
 			if b.dead:
 				return

@@ -178,7 +178,34 @@ def cave_theme():
     return render(ev, len(prog) * 8 * e8)
 
 
+def sky_theme():
+    # Bright and airy: D major with a lifted (lydian) E chord, harp arpeggios.
+    e8 = 0.27
+    prog = [("D", 38, (62, 66, 69)), ("E/D", 38, (64, 68, 71)), ("Bm", 35, (62, 66, 71)), ("G", 43, (62, 67, 71)),
+            ("D", 38, (62, 66, 69)), ("E/D", 38, (64, 68, 71)), ("G", 43, (62, 67, 71)), ("A", 45, (61, 64, 69))]
+    melody = [[(78, 3), (81, 1), (78, 2), (76, 2)], [(80, 4), (76, 2), (-1, 2)], [(74, 2), (76, 2), (78, 2), (81, 2)], [(79, 6), (-1, 2)],
+              [(78, 3), (81, 1), (85, 2), (83, 2)], [(80, 4), (83, 2), (85, 2)], [(86, 3), (83, 1), (79, 2), (78, 2)], [(76, 6), (-1, 2)]]
+    ev = []
+    for b, (name, root, chord) in enumerate(prog):
+        t0 = b * 8 * e8
+        ev.append((t0, "bass", mtof(root - 12), 4 * e8, 0.22))
+        ev.append((t0 + 4 * e8, "bass", mtof(root - 5), 4 * e8, 0.16))
+        for m in chord:
+            ev.append((t0, "pad", mtof(m), 8 * e8, 0.07))
+        up = [chord[0], chord[1], chord[2], chord[0] + 12, chord[1] + 12, chord[2] + 12, chord[1] + 12, chord[0] + 12]
+        for k, m in enumerate(up):
+            ev.append((t0 + k * e8, "pluck", mtof(m), e8 * 1.6, 0.1))
+        pos = 0
+        for m, ln in melody[b]:
+            if m > 0:
+                ev.append((t0 + pos * e8, "flute", mtof(m), ln * e8 * 0.92, 0.19))
+                ev.append((t0 + pos * e8 + 2 * e8, "flute", mtof(m + 12), ln * e8 * 0.5, 0.04))
+            pos += ln
+    return render(ev, len(prog) * 8 * e8)
+
+
 np.random.seed(7)
 write("sea_theme.wav", sea_theme())
 write("boss_theme.wav", boss_theme())
 write("cave_theme.wav", cave_theme())
+write("sky_theme.wav", sky_theme())

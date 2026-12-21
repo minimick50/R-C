@@ -73,7 +73,7 @@ func _ready() -> void:
 	controls_label.offset_top = -225
 	controls_label.offset_right = 520
 	controls_label.offset_bottom = -16
-	controls_label.text = "WASD move   Mouse look   Space jump\nLeft click / J  sword (3-hit combo, hold to charge a spin)\nShift  roll   F  shield (hold)   C  lock on   E  talk / interact / board boat\nQ / Right click  boomerang   G  bomb (once found)\nIn the boat: W sail, A/D steer, R call wind, Click cannon, T conch\nM  sea chart\nEsc  pause menu      F1  show / hide this list"
+	controls_label.text = "WASD move   Mouse look   Space jump\nLeft click / J  sword (3-hit combo, hold to charge a spin)\nShift  roll   F  shield (hold)   C  lock on   E  talk / interact / board boat\nQ / Right click  boomerang   G  bomb   Z  spyglass (once found)\nIn the boat: W sail, A/D steer, R call wind, Click cannon, T conch\nM  sea chart\nEsc  pause menu      F1  show / hide this list"
 	controls_label.visible = false
 	root.add_child(controls_label)
 
@@ -512,6 +512,15 @@ func _draw_map() -> void:
 func _draw_hud() -> void:
 	if main.state == "title":
 		return
+	var z: float = main.cam_rig.zoom
+	if z > 0.01:
+		var vp := draw_layer.size
+		var r := minf(vp.x, vp.y) * lerpf(0.9, 0.46, z)
+		var w := vp.length()
+		draw_layer.draw_arc(vp * 0.5, r + w * 0.5, 0.0, TAU, 96, Color(0.02, 0.02, 0.04, z), w)
+		draw_layer.draw_arc(vp * 0.5, r, 0.0, TAU, 96, Color(0.55, 0.4, 0.2, z), 10.0)
+		draw_layer.draw_line(vp * 0.5 - Vector2(14, 0), vp * 0.5 + Vector2(14, 0), Color(1, 1, 1, 0.5 * z), 2.0)
+		draw_layer.draw_line(vp * 0.5 - Vector2(0, 14), vp * 0.5 + Vector2(0, 14), Color(1, 1, 1, 0.5 * z), 2.0)
 	if map_open:
 		_draw_map()
 	var p = main.player

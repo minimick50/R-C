@@ -28,6 +28,10 @@ const ShellbackScript = preload("res://scripts/shellback.gd")
 const GhostshipScript = preload("res://scripts/ghostship.gd")
 const TidecoilScript = preload("res://scripts/tidecoil.gd")
 const VaultScript = preload("res://scripts/vault.gd")
+const PirateScript = preload("res://scripts/pirate.gd")
+const FortTowerScript = preload("res://scripts/forttower.gd")
+const FORT_C := Vector3(165, 0, -150)
+const TOWER_SPOTS := [Vector3(-30, 0, 6), Vector3(-16, 0, 26), Vector3(8, 0, 29)]
 const V_TRIM_COLOR := Color(0.95, 0.6, 0.45)
 const VAULT_HATCH := Vector3(13.0, 1.85, 135.0)
 const DungeonScript = preload("res://scripts/dungeon.gd")
@@ -100,6 +104,10 @@ var vault_key := false
 var vault_door_open := false
 var vault_cleared := false
 var big_bag := false
+var fort_towers: Array = []
+var fort_freed := false
+var fort_gate: Node3D
+var tess_cage: Node3D
 var tidecoil: Node3D
 var dungeon: Node3D
 var in_cave := false
@@ -124,7 +132,7 @@ var has_conch := false
 var visited: Array = []
 var visit_tick := 0.0
 var quill_paid := false
-const CHART_ISLES := ["Home Isle", "Breezy Isle", "Stone Isle", "Ruin Isle", "Gull Rock", "Brawler's Ring", "Windspire Islet", "Storm Isle"]
+const CHART_ISLES := ["Home Isle", "Breezy Isle", "Stone Isle", "Ruin Isle", "Gull Rock", "Brawler's Ring", "Windspire Islet", "Redsail Fort", "Storm Isle"]
 var spawn_records: Array = []
 var recording_spawns := false
 var respawn_tick := 0.0
@@ -238,6 +246,7 @@ func _ready() -> void:
 		wp.position = wp_pos
 		add_child(wp)
 	_build_coilwater()
+	_build_fort()
 	for i in STACK_SPOTS.size():
 		var sid := "stack_%d" % i
 		if stacks_broken.has(sid):
@@ -291,7 +300,7 @@ func _setup_input() -> void:
 		"move_forward": [KEY_W, KEY_UP], "move_back": [KEY_S, KEY_DOWN],
 		"move_left": [KEY_A, KEY_LEFT], "move_right": [KEY_D, KEY_RIGHT],
 		"jump": [KEY_SPACE], "attack": [KEY_J], "roll": [KEY_SHIFT],
-		"interact": [KEY_E], "wind_call": [KEY_R], "map": [KEY_M, KEY_TAB], "boomerang": [KEY_Q], "bomb": [KEY_G], "lock": [KEY_C], "warp": [KEY_T], "shield": [KEY_F],
+		"interact": [KEY_E], "wind_call": [KEY_R], "map": [KEY_M, KEY_TAB], "boomerang": [KEY_Q], "bomb": [KEY_G], "lock": [KEY_C], "warp": [KEY_T], "shield": [KEY_F], "spyglass": [KEY_Z],
 		"look_left": [], "look_right": [], "look_up": [], "look_down": [],
 	}
 	for action in keys:
@@ -315,7 +324,7 @@ func _setup_input() -> void:
 	InputMap.action_add_event("boomerang", mbr)
 	var buttons := {"jump": JOY_BUTTON_A, "attack": JOY_BUTTON_X, "roll": JOY_BUTTON_B,
 		"interact": JOY_BUTTON_Y, "wind_call": JOY_BUTTON_RIGHT_SHOULDER, "map": JOY_BUTTON_BACK,
-		"boomerang": JOY_BUTTON_LEFT_SHOULDER, "warp": JOY_BUTTON_DPAD_UP}
+		"boomerang": JOY_BUTTON_LEFT_SHOULDER, "warp": JOY_BUTTON_DPAD_UP, "spyglass": JOY_BUTTON_DPAD_DOWN}
 	for action in buttons:
 		var jb := InputEventJoypadButton.new()
 		jb.button_index = buttons[action]
@@ -511,6 +520,16 @@ func _build_ocean() -> void:
 	ocean.material_override = ocean_mat
 	ocean.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(ocean)
+	var far_pm := PlaneMesh.new()
+	far_pm.size = Vector2(6000, 6000)
+	far_pm.subdivide_width = 6
+	far_pm.subdivide_depth = 6
+	var far_sea := MeshInstance3D.new()
+	far_sea.mesh = far_pm
+	far_sea.material_override = ocean_mat
+	far_sea.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	far_sea.position.y = -1.2
+	ocean.add_child(far_sea)
 	ring_mat = ShaderMaterial.new()
 	ring_mat.shader = RING_SHADER
 	ring_mat.set_shader_parameter("inner", 0.6)
@@ -1402,6 +1421,150 @@ func _build_coilwater() -> void:
 		add_child(tidecoil)
 
 
+func spawn_pirate(pos: Vector3, home_pos: Vector3, home_r: float) -> Node3D:
+	var b := PirateScript.new()
+	b.main = self
+	b.home = home_pos
+	b.home_radius = home_r
+	add_child.call_deferred(b)
+	b.position = pos
+	_record_spawn(spawn_pirate.bind(pos, home_pos, home_r), b, pos)
+	return b
+
+
+func _build_fort() -> void:
+	var c := FORT_C
+	var isl := _island(c, 15.0, false, "Redsail Fort")
+	var wood := Color(0.5, 0.33, 0.18)
+	var to_home := Vector3(-c.x, 0, -c.z).normalized()
+	var gate_a := atan2(to_home.z, to_home.x)
+	var wall_r := 10.0
+	var n := 40
+	for i in n:
+		var a := TAU * i / n
+		if absf(wrapf(a - gate_a, -PI, PI)) < 0.2:
+			continue
+		var p := Vector3(cos(a) * wall_r, 1.85, sin(a) * wall_r)
+		var h := 3.2 + (0.3 if i % 2 == 0 else 0.0)
+		Toon.add(isl, Toon.cyl(0.26, 0.3, h, 7), wood.darkened(0.05 * (i % 3)), p + Vector3(0, h * 0.5, 0))
+		Toon.add(isl, Toon.cyl(0.0, 0.26, 0.5, 7), wood.darkened(0.15), p + Vector3(0, h + 0.25, 0))
+		var a2 := TAU * (i + 0.5) / n
+		if absf(wrapf(a2 - gate_a, -PI, PI)) < 0.2:
+			continue
+		var sh := BoxShape3D.new()
+		sh.size = Vector3(0.6, 4.0, wall_r * TAU / n + 0.3)
+		_collider(isl, Vector3(cos(a2) * wall_r, 3.85, sin(a2) * wall_r), sh, Vector3(0, -rad_to_deg(a2), 0))
+	var gp := Vector3(cos(gate_a) * wall_r, 1.85, sin(gate_a) * wall_r)
+	for side in [-1.0, 1.0]:
+		var tp: Vector3 = gp + Vector3(-sin(gate_a), 0, cos(gate_a)) * 2.4 * side
+		Toon.add(isl, Toon.cyl(0.45, 0.5, 5.0, 8), wood.darkened(0.1), tp + Vector3(0, 2.5, 0))
+		Toon.add(isl, Toon.box(Vector3(1.2, 0.3, 1.2)), Color(0.85, 0.15, 0.15), tp + Vector3(0, 5.1, 0))
+	Toon.add(isl, Toon.box(Vector3(0.5, 0.5, 5.4)), wood.darkened(0.1), gp + Vector3(0, 4.6, 0), Vector3(0, -rad_to_deg(gate_a), 0))
+	if fort_towers.size() < TOWER_SPOTS.size():
+		fort_gate = StaticBody3D.new()
+		fort_gate.collision_layer = 1
+		fort_gate.position = c + gp
+		fort_gate.rotation.y = -gate_a
+		add_child(fort_gate)
+		var gs := BoxShape3D.new()
+		gs.size = Vector3(0.6, 4.2, 4.4)
+		var gcs := CollisionShape3D.new()
+		gcs.shape = gs
+		gcs.position.y = 2.1
+		fort_gate.add_child(gcs)
+		for k in 6:
+			Toon.add(fort_gate, Toon.box(Vector3(0.2, 4.0, 0.55)), wood.lightened(0.05), Vector3(0, 2.0, -1.8 + k * 0.72))
+		for y in [1.0, 3.0]:
+			Toon.add(fort_gate, Toon.box(Vector3(0.3, 0.3, 4.4)), Color(0.3, 0.3, 0.34), Vector3(0, y, 0))
+	_sign(isl, gp * 1.35 + Vector3(2.2, 0, 0), "\"Redsail Fort\"\nKEEP OUT. By order of the Redsail Pirates.\n(The gate only opens once the cannon towers stop guarding it.)")
+	# Inside: flag, tent, treasure, and the cage.
+	Toon.add(isl, Toon.cyl(0.12, 0.15, 9.0, 8), Color(0.35, 0.22, 0.12), Vector3(0, 6.35, 0))
+	var flag := Toon.add(isl, Toon.box(Vector3(0.06, 1.6, 2.4)), Color(0.85, 0.15, 0.15), Vector3(0, 9.8, 1.25))
+	flag.name = "fort_flag"
+	Toon.add(isl, Toon.sphere(0.3, 8, 4), Color(0.95, 0.92, 0.85), Vector3(0.05, 9.9, 1.2), Vector3.ZERO, Vector3(0.3, 1, 1), false)
+	var tent_p := -to_home * 5.5 + Vector3(0, 1.85, 0) + Vector3(to_home.z, 0, -to_home.x) * 3.0
+	var tent := PrismMesh.new()
+	tent.size = Vector3(4.0, 2.6, 3.5)
+	Toon.add(isl, tent, Color(0.85, 0.82, 0.7), tent_p + Vector3(0, 1.3, 0), Vector3(0, -rad_to_deg(gate_a), 0))
+	var ts := BoxShape3D.new()
+	ts.size = Vector3(3.0, 2.0, 3.0)
+	_collider(isl, tent_p + Vector3(0, 1.0, 0), ts)
+	_barrels(isl, [tent_p + Vector3(2.5, 0, 1.0), tent_p + Vector3(2.0, 0, 2.2)])
+	_chest(c + tent_p + Vector3(-2.6, 0, -0.5), "fort_chest", "glass", 100)
+	var cage_p := c - Vector3(to_home.z, 0, -to_home.x) * 5.0 - to_home * 2.0 + Vector3(0, 1.85, 0)
+	_npc("skipper", cage_p, "Skipper Tess", _talk_tess)
+	if not fort_freed:
+		tess_cage = Node3D.new()
+		tess_cage.position = cage_p
+		add_child(tess_cage)
+		for k in 10:
+			var a := TAU * k / 10.0
+			Toon.add(tess_cage, Toon.cyl(0.06, 0.06, 2.6, 6), Color(0.3, 0.3, 0.34), Vector3(cos(a) * 1.0, 1.3, sin(a) * 1.0))
+		Toon.add(tess_cage, Toon.cyl(1.1, 1.1, 0.15, 14), Color(0.3, 0.3, 0.34), Vector3(0, 2.65, 0))
+		Toon.add(tess_cage, Toon.cyl(1.1, 1.1, 0.15, 14), Color(0.3, 0.3, 0.34), Vector3(0, 0.05, 0))
+	for k in 4:
+		var a := TAU * k / 4.0 + 0.5
+		spawn_pirate(c + Vector3(cos(a) * 5.5, 2.6, sin(a) * 5.5), c, 8.6)
+	for i in TOWER_SPOTS.size():
+		var tid := "tower_%d" % i
+		if fort_towers.has(tid):
+			continue
+		var tw := FortTowerScript.new()
+		tw.main = self
+		tw.tower_id = tid
+		tw.position = c + TOWER_SPOTS[i]
+		add_child(tw)
+
+
+func on_tower_down(tid: String) -> void:
+	if fort_towers.has(tid):
+		return
+	fort_towers.append(tid)
+	if fort_towers.size() >= TOWER_SPOTS.size():
+		play_sfx("pearl")
+		hud.show_message("The last tower falls! Redsail Fort's gate swings open!", 3.5)
+		if is_instance_valid(fort_gate):
+			var tw := fort_gate.create_tween()
+			tw.tween_property(fort_gate, "position:y", fort_gate.position.y - 4.5, 1.5)
+			tw.tween_callback(fort_gate.queue_free)
+	else:
+		hud.show_message("Tower down! %d to go." % (TOWER_SPOTS.size() - fort_towers.size()), 2.5)
+	save_game()
+
+
+func _fort_pirates_left() -> int:
+	var left := 0
+	for e in get_tree().get_nodes_in_group("enemies"):
+		if e.get_script() == PirateScript:
+			var d: Vector3 = e.global_position - FORT_C
+			if Vector2(d.x, d.z).length() < 12.0:
+				left += 1
+	return left
+
+
+func _talk_tess() -> void:
+	if fort_freed:
+		open_dialog("Skipper Tess", ["Hold the spyglass to your eye with Z (or d-pad down). Great for spotting treasure glints and far-off isles!",
+			"I'll keep an eye on this old fort. Without their towers, the Redsails won't trouble anyone."])
+		return
+	var left := _fort_pirates_left()
+	if left > 0:
+		open_dialog("Skipper Tess", ["Psst! Over here! The Redsails locked me up when they took my ship.",
+			"Deal with the %d pirate%s still prowling the fort and I can slip the lock. Watch out: they parry plain sword swings. Block their slash with your shield, then strike!" % [left, "" if left == 1 else "s"]])
+		return
+	fort_freed = true
+	play_sfx("pearl")
+	hud.flash(Color(1, 1, 1, 0.6), 0.8)
+	if is_instance_valid(tess_cage):
+		var tw := tess_cage.create_tween()
+		tw.tween_property(tess_cage, "position:y", tess_cage.position.y + 4.0, 1.0)
+		tw.tween_callback(tess_cage.queue_free)
+	save_game()
+	open_dialog("Skipper Tess", ["You did it! The whole crew, sent packing! I'm free!",
+		"I've nothing left but this, my trusty old spyglass. Take it, sailor.",
+		"You got the SPYGLASS! Hold Z (or d-pad down) to look through it. It works on land and at sea."])
+
+
 func on_tidecoil_slain(pos: Vector3) -> void:
 	tide_slain = true
 	glass += 200
@@ -1645,6 +1808,10 @@ func _process(delta: float) -> void:
 	_update_atmosphere(delta)
 	_update_music(delta)
 	_update_lock()
+	cam_rig.zooming = fort_freed and state == "play" and not hud.dialog_panel.visible and not hud.map_open \
+		and player.health > 0 and Input.is_action_pressed("spyglass")
+	if player.in_boat:
+		player.visual.visible = cam_rig.zoom <= 0.2
 	if state == "play":
 		_update_respawns(delta)
 		_update_visited(delta)
@@ -2048,7 +2215,7 @@ func _talk_quill() -> void:
 		glass += 150
 		play_sfx("pearl")
 		save_game()
-		open_dialog("Professor Quill", ["You've set foot on every one of the eight great isles! Remarkable!",
+		open_dialog("Professor Quill", ["You've set foot on every one of the great isles! Remarkable!",
 			"Please accept 150 sea glass for your chart. Science thanks you!"], [],
 			func(_c): hud.show_message("Got 150 sea glass from Professor Quill!", 3.0))
 		return
@@ -2056,7 +2223,7 @@ func _talk_quill() -> void:
 	if missing.size() <= 3:
 		hint = "\nYou still need: " + ", ".join(missing) + "."
 	open_dialog("Professor Quill", ["Ah, a traveller! I am Professor Quill, scholar of the Windsmith ruins.",
-		"I'm charting the eight great isles of this sea, but I get terribly seasick. Would you visit them for me?",
+		"I'm charting the %d great isles of this sea, but I get terribly seasick. Would you visit them for me?" % CHART_ISLES.size(),
 		"Set foot on each one. So far you've been to %d of %d.%s Come back when you've seen them all!" % [seen, CHART_ISLES.size(), hint]])
 
 
@@ -2180,6 +2347,8 @@ func _captain_tip() -> String:
 	tips.append("Whirlpools drag boats in. Call the wind behind you with R and sail straight out!")
 	if not phantom_sunk:
 		tips.append("Sailors whisper of a Phantom Ship that rises on dark nights. Keep your cannon ready and keep moving, its shots are slow.")
+	if not fort_freed:
+		tips.append("Pirates! The Redsails have built a fort far to the north-east. Their cannon towers fire on any boat that comes close. Knock the towers down with your cannon and the gate should open.")
 	if not tide_slain and pearls >= 1:
 		tips.append("Stay clear of the Coilwater, that ring of black rocks north of Stone Isle. A great sea serpent lives there. Only a cannon can hurt it, and it only shows its head to spit.")
 	if not race_won:
@@ -2526,7 +2695,7 @@ func completion() -> float:
 		[stacks_broken.size(), STACK_SPOTS.size()], [bottles.size(), BOTTLES_TOTAL], [1 if bottle_reward else 0, 1],
 		[fish_log.size(), FishingScript.ORDER.size()], [1 if fish_reward else 0, 1], [1 if race_won else 0, 1],
 		[1 if has_bombs else 0, 1], [1 if swift_sail else 0, 1], [shop_hearts, 2],
-		[1 if quill_paid else 0, 1], [1 if tide_slain else 0, 1], [1 if vault_cleared else 0, 1],
+		[1 if quill_paid else 0, 1], [1 if tide_slain else 0, 1], [1 if vault_cleared else 0, 1], [fort_towers.size(), TOWER_SPOTS.size()], [1 if fort_freed else 0, 1],
 	]
 	var got := 0.0
 	var total := 0.0
@@ -2566,6 +2735,7 @@ func progress_text() -> String:
 		"Gale Boomerang  %s" % ("found" if has_boomerang else "--"),
 		"Phantom Ship  %s" % ("sunk" if phantom_sunk else "--"),
 		"Tidecoil  %s" % ("slain" if tide_slain else "--"),
+		"Redsail Fort  %s" % ("freed" if fort_freed else ("%d / 3 towers" % fort_towers.size())),
 		"Tidewell Vault  %s" % ("cleared" if vault_cleared else ("open" if vault_open else "--")),
 		"Gale Cave  %s" % ("cleared" if cave_cleared else "--"),
 		"Sky Feathers  %d / %d" % [feathers.size(), FEATHER_SPOTS.size()],
@@ -2609,7 +2779,7 @@ func save_game() -> void:
 		"shop_hearts": shop_hearts, "bottles": bottles, "bottle_reward": bottle_reward, "letters_known": letters_known,
 		"salvaged": salvaged, "playtime": playtime, "credits_shown": credits_shown,
 		"race_best": race_best, "race_won": race_won,
-		"fish_log": fish_log, "fish_reward": fish_reward, "has_boomerang": has_boomerang, "phantom_sunk": phantom_sunk, "tide_slain": tide_slain, "vault_open": vault_open, "vault_wall_open": vault_wall_open, "vault_bridge": vault_bridge, "vault_key": vault_key, "vault_door_open": vault_door_open, "vault_cleared": vault_cleared, "big_bag": big_bag, "has_small_key": has_small_key, "cave_door_open": cave_door_open, "cave_cleared": cave_cleared, "feathers": feathers, "feathers_known": feathers_known, "wren_paid": wren_paid, "has_glider": has_glider, "stacks_broken": stacks_broken, "has_bombs": has_bombs, "bombs": bombs, "rocks_broken": rocks_broken, "arena_won": arena_won, "sky_cleared": sky_cleared, "golden": golden, "has_conch": has_conch, "quill_paid": quill_paid, "visited": visited, "sword_level": sword_level,
+		"fish_log": fish_log, "fish_reward": fish_reward, "has_boomerang": has_boomerang, "phantom_sunk": phantom_sunk, "tide_slain": tide_slain, "vault_open": vault_open, "vault_wall_open": vault_wall_open, "vault_bridge": vault_bridge, "vault_key": vault_key, "vault_door_open": vault_door_open, "vault_cleared": vault_cleared, "big_bag": big_bag, "fort_towers": fort_towers, "fort_freed": fort_freed, "has_small_key": has_small_key, "cave_door_open": cave_door_open, "cave_cleared": cave_cleared, "feathers": feathers, "feathers_known": feathers_known, "wren_paid": wren_paid, "has_glider": has_glider, "stacks_broken": stacks_broken, "has_bombs": has_bombs, "bombs": bombs, "rocks_broken": rocks_broken, "arena_won": arena_won, "sky_cleared": sky_cleared, "golden": golden, "has_conch": has_conch, "quill_paid": quill_paid, "visited": visited, "sword_level": sword_level,
 		"boss_defeated": boss_defeated, "settings": settings,
 	}
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
@@ -2648,6 +2818,8 @@ func _load_game() -> void:
 	tide_slain = bool(data.get("tide_slain", false))
 	for k in ["vault_open", "vault_wall_open", "vault_bridge", "vault_key", "vault_door_open", "vault_cleared", "big_bag"]:
 		set(k, bool(data.get(k, false)))
+	fort_towers = data.get("fort_towers", [])
+	fort_freed = bool(data.get("fort_freed", false))
 	has_small_key = bool(data.get("has_small_key", false))
 	cave_door_open = bool(data.get("cave_door_open", false))
 	cave_cleared = bool(data.get("cave_cleared", false))

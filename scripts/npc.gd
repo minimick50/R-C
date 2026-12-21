@@ -122,7 +122,7 @@ func _ready() -> void:
 			Toon.add(head, Toon.sphere(0.05, 8, 4), Color(0.08, 0.06, 0.1), Vector3(0.12 * side, 0.02, -0.32), Vector3.ZERO, Vector3(1, 1.2, 0.5), false)
 			Toon.add(head, Toon.box(Vector3(0.14, 0.04, 0.02)), Color(0.3, 0.18, 0.1), Vector3(0.13 * side, 0.1, -0.33), Vector3(0, 0, -15 * side), Vector3.ONE, false)
 	else:
-		var shirt := Color(0.9, 0.45, 0.55)
+		var shirt := Color(0.9, 0.45, 0.55) if style != "skipper" else Color(0.25, 0.55, 0.6)
 		Toon.add(visual, Toon.sphere(0.55, 20, 10), shirt, Vector3(0, 0.75, 0), Vector3.ZERO, Vector3(1, 1.1, 1))
 		Toon.add(visual, Toon.box(Vector3(0.7, 0.8, 0.1)), Color(0.98, 0.95, 0.85), Vector3(0, 0.7, -0.5), Vector3(-8, 0, 0))
 		for side in [-1.0, 1.0]:
@@ -132,8 +132,13 @@ func _ready() -> void:
 		head.position.y = 1.55
 		visual.add_child(head)
 		Toon.add(head, Toon.sphere(0.38, 20, 10), skin)
-		Toon.add(head, Toon.sphere(0.3, 16, 8), Color(0.85, 0.35, 0.15), Vector3(0, 0.3, 0.1))
-		Toon.add(head, Toon.sphere(0.18, 12, 6), Color(0.85, 0.35, 0.15), Vector3(0, 0.5, 0.25))
+		var hair := Color(0.85, 0.35, 0.15) if style != "skipper" else Color(0.25, 0.15, 0.1)
+		Toon.add(head, Toon.sphere(0.3, 16, 8), hair, Vector3(0, 0.3, 0.1))
+		Toon.add(head, Toon.sphere(0.18, 12, 6), hair, Vector3(0, 0.5, 0.25))
+		if style == "skipper":
+			Toon.add(head, Toon.cyl(0.5, 0.5, 0.08, 3), Color(0.15, 0.15, 0.2), Vector3(0, 0.45, 0), Vector3(0, 60, 0))
+			Toon.add(head, Toon.cyl(0.25, 0.32, 0.3, 12), Color(0.15, 0.15, 0.2), Vector3(0, 0.6, 0))
+			Toon.add(head, Toon.sphere(0.06, 8, 4), Color(1.0, 0.8, 0.3), Vector3(0, 0.55, -0.32), Vector3.ZERO, Vector3.ONE, false)
 		for side in [-1.0, 1.0]:
 			Toon.add(head, Toon.sphere(0.06, 8, 4), Color(0.08, 0.06, 0.1), Vector3(0.13 * side, 0.03, -0.34), Vector3.ZERO, Vector3(1, 1.3, 0.5), false)
 			Toon.add(head, Toon.sphere(0.06, 8, 4), Color(1.0, 0.55, 0.55), Vector3(0.24 * side, -0.1, -0.28), Vector3.ZERO, Vector3(1, 0.6, 0.4), false)

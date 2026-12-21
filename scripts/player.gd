@@ -477,7 +477,7 @@ func _animate(delta: float, hspeed: float) -> void:
 	shield_arm.visible = blocking
 	shield_back.visible = not blocking and not gliding
 	# Blink while invulnerable after getting hit.
-	visual.visible = invuln <= 0.0 or fmod(invuln, 0.16) > 0.08
+	visual.visible = (invuln <= 0.0 or fmod(invuln, 0.16) > 0.08) and not (cam_rig and cam_rig.zoom > 0.2)
 
 
 func take_damage(amount: int, from_dir: Vector3, unblockable := false) -> bool:

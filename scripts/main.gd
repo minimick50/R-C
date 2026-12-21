@@ -126,6 +126,11 @@ var hold_key := false
 var hold_door_open := false
 var hold_cleared := false
 var hold_lid: Node3D
+var moon_charm := false
+var treasure_chart := false
+var nyx_heart := false
+var nyx: Node3D
+var nyx_skiff: Node3D
 var raid_state := ""
 var raid_nodes: Array = []
 var raid_done := false
@@ -549,6 +554,11 @@ func _update_atmosphere(delta: float) -> void:
 	lighthouse_light.light_energy = night * 0.9
 	beam_mat.albedo_color.a = night * 0.1
 	lighthouse_beam.visible = night > 0.02
+	if nyx:
+		var nyx_on := night > 0.5
+		if nyx_on != nyx.visible:
+			nyx.visible = nyx_on
+			nyx_skiff.visible = nyx_on
 	lighthouse_beam.rotation.y += delta * 0.8
 
 
@@ -891,6 +901,8 @@ func _build_islands() -> void:
 	_barrels(home, [Vector3(3.2, 1.85, -2.8), Vector3(2.4, 1.85, -3.6), Vector3(9.5, 1.85, -9.5), Vector3(-9, 1.85, -1)])
 	_npc("captain", Vector3(12.5, 1.85, -2.2), "Captain Brine", _talk_captain)
 	_npc("shopkeeper", Vector3(8.2, 1.85, -2.2), "Pell the Trader", _talk_shop)
+	_build_hammock(home, Vector3(8.5, 1.85, 6.5))
+	_build_nyx(home)
 	fishing = FishingScript.new()
 	fishing.main = self
 	add_child(fishing)
@@ -1567,6 +1579,107 @@ func exit_hold() -> void:
 	hud.flash(Color(0, 0, 0, 1), 1.0)
 
 
+func _build_hammock(home: StaticBody3D, c: Vector3) -> void:
+	var wood := Color(0.55, 0.38, 0.22)
+	for side in [-1.0, 1.0]:
+		Toon.add(home, Toon.cyl(0.12, 0.15, 2.0, 6), wood, c + Vector3(1.6 * side, 1.0, 0))
+		_collider(home, c + Vector3(1.6 * side, 1.0, 0), _cyl_shape(0.15, 2.0))
+	var cloth := Toon.add(home, Toon.box(Vector3(2.6, 0.08, 0.9)), Color(0.9, 0.45, 0.35), c + Vector3(0, 0.75, 0))
+	cloth.scale = Vector3(1, 1, 1)
+	for k in 3:
+		Toon.add(home, Toon.box(Vector3(2.62, 0.09, 0.12)), Color(0.98, 0.9, 0.75), c + Vector3(0, 0.76, -0.3 + k * 0.3), Vector3.ZERO, Vector3.ONE, false)
+	for side in [-1.0, 1.0]:
+		Toon.add(home, Toon.box(Vector3(0.35, 0.05, 0.05)), Color(0.8, 0.7, 0.5), c + Vector3(1.42 * side, 0.95, 0), Vector3(0, 0, -30 * side), Vector3.ONE, false)
+	add_interactable(c, 2.4, "E  Rest in the hammock", _rest)
+
+
+func _rest() -> void:
+	open_dialog("", ["The hammock sways in the sea breeze. Your eyes grow heavy..."],
+		["Rest until nightfall", "Rest until morning", "Stay up"], func(choice):
+			if choice == 2:
+				return
+			hud.flash(Color(0, 0, 0, 1), 1.6)
+			tod = 0.845 if choice == 0 else 0.27
+			player.health = player.max_health
+			play_sfx("chime")
+			hud.show_message("You wake rested as the stars come out." if choice == 0 else "You wake rested as the sun comes up.", 3.0)
+			save_game())
+
+
+func _build_nyx(home: StaticBody3D) -> void:
+	var pos := Vector3(-13.2, 0.7, 2.5)
+	nyx = NpcScript.new()
+	nyx.main = self
+	nyx.style = "merchant"
+	nyx.position = pos
+	add_child(nyx)
+	add_interactable(pos, 2.8, "E  Talk to Nyx", _talk_nyx, func(): return nyx.visible)
+	nyx_skiff = Node3D.new()
+	nyx_skiff.position = Vector3(-17.5, 0.05, 4.0)
+	nyx_skiff.rotation_degrees.y = 70
+	add_child(nyx_skiff)
+	var hull := Color(0.18, 0.16, 0.3)
+	Toon.add(nyx_skiff, Toon.box(Vector3(1.3, 0.45, 3.0)), hull, Vector3(0, 0.15, 0))
+	Toon.add(nyx_skiff, Toon.cyl(0.0, 0.65, 0.9, 4), hull, Vector3(0, 0.15, 1.9), Vector3(90, 45, 0), Vector3(1, 1, 0.7))
+	Toon.add(nyx_skiff, Toon.cyl(0.05, 0.05, 2.2, 6), Color(0.4, 0.3, 0.2), Vector3(0, 1.4, -0.4))
+	var lamp := Toon.add(nyx_skiff, Toon.sphere(0.16, 8, 4), Color(1.0, 0.8, 0.4), Vector3(0, 2.5, -0.4), Vector3.ZERO, Vector3.ONE, false)
+	lamp.material_override = Toon.unshaded(Color(1.0, 0.85, 0.45))
+	var sail := Toon.add(nyx_skiff, Toon.box(Vector3(0.05, 1.3, 1.0)), Color(0.3, 0.32, 0.6), Vector3(0, 1.45, 0.15))
+	sail.rotation_degrees.y = 8
+	nyx.visible = false
+	nyx_skiff.visible = false
+
+
+func _talk_nyx() -> void:
+	var options: Array = []
+	var actions: Array = []
+	if not treasure_chart:
+		options.append("Treasure Chart  (150 sea glass)")
+		actions.append("chart")
+	if not moon_charm:
+		options.append("Moon Charm  (250 sea glass)")
+		actions.append("charm")
+	if not nyx_heart:
+		options.append("Heart Container  (350 sea glass)")
+		actions.append("heart")
+	options.append("Just looking")
+	actions.append("none")
+	var intro := "Mmm, a night owl. I am Nyx. I sail only by moonlight, and I trade in things the daylight folk never find."
+	if actions.size() == 1:
+		open_dialog("Nyx", [intro, "Alas, you've bought all I carry tonight. May the moon light your way, little sailor."])
+		return
+	open_dialog("Nyx", [intro, "The Treasure Chart marks every unopened chest on your sea chart. The Moon Charm doubles the sea glass you gather. And a heart is... always a heart."],
+		options, func(choice): _nyx_pick(actions[choice]))
+
+
+func _nyx_pick(act: String) -> void:
+	if act == "chart":
+		_nyx_buy(150, func():
+			treasure_chart = true
+			hud.show_message("Treasure Chart! Unopened chests now show on your sea chart (M).", 3.5))
+	elif act == "charm":
+		_nyx_buy(250, func():
+			moon_charm = true
+			hud.show_message("Moon Charm! Sea glass you pick up is worth double.", 3.5))
+	elif act == "heart":
+		_nyx_buy(350, func():
+			nyx_heart = true
+			heart_upgrades += 1
+			player.max_health += 2
+			player.health = player.max_health
+			hud.show_message("You bought a Heart Container!\nYour hearts grow stronger.", 3.5))
+
+
+func _nyx_buy(cost: int, give: Callable) -> void:
+	if glass < cost:
+		open_dialog("Nyx", ["Hmm. Moonlight isn't free, little sailor. Come back with %d more sea glass." % (cost - glass)])
+		return
+	glass -= cost
+	give.call()
+	play_sfx("heart")
+	save_game()
+
+
 func _hook_pirates_left() -> int:
 	var left := 0
 	for e in get_tree().get_nodes_in_group("enemies"):
@@ -1942,7 +2055,7 @@ func spawn_burst(pos: Vector3, color: Color, count: int, size: float) -> void:
 func collect(p: Node) -> void:
 	match p.kind:
 		"glass":
-			glass += p.value
+			glass += p.value * (2 if moon_charm else 1)
 			play_sfx("chime")
 		"bomb":
 			bombs = mini(bombs + p.value, bomb_cap())
@@ -2696,6 +2809,8 @@ func _captain_tip() -> String:
 		tips.append("Those tall sea pillars at Hookspire have brass rings on top. Hook from one to the next and see what's on the tallest!")
 	if has_grapple and not opened_chests.has("lighthouse"):
 		tips.append("See that brass ring up on my lighthouse? The old keeper used to stash his pay on the balcony. Hook on up!")
+	if not (treasure_chart and moon_charm and nyx_heart):
+		tips.append("On clear nights a strange trader called Nyx moors her skiff on our west beach. Can't sleep? The hammock by my dock helps the hours pass.")
 	if not tide_slain and pearls >= 1:
 		tips.append("Stay clear of the Coilwater, that ring of black rocks north of Stone Isle. A great sea serpent lives there. Only a cannon can hurt it, and it only shows its head to spit.")
 	if not race_won:
@@ -3090,6 +3205,7 @@ func completion() -> float:
 		[fish_log.size(), FishingScript.ORDER.size()], [1 if fish_reward else 0, 1], [1 if race_won else 0, 1],
 		[1 if has_bombs else 0, 1], [1 if swift_sail else 0, 1], [shop_hearts, 2],
 		[1 if quill_paid else 0, 1], [1 if tide_slain else 0, 1], [1 if vault_cleared else 0, 1], [fort_towers.size(), TOWER_SPOTS.size()], [1 if fort_freed else 0, 1], [1 if gallery_won else 0, 1], [1 if has_grapple else 0, 1], [1 if hold_cleared else 0, 1],
+		[(1 if treasure_chart else 0) + (1 if moon_charm else 0) + (1 if nyx_heart else 0), 3],
 	]
 	var got := 0.0
 	var total := 0.0
@@ -3136,6 +3252,7 @@ func progress_text() -> String:
 		"Tidewell Vault  %s" % ("cleared" if vault_cleared else ("open" if vault_open else "--")),
 		"Rigger's Hold  %s" % ("cleared" if hold_cleared else ("open" if has_grapple else "--")),
 		"Gale Cave  %s" % ("cleared" if cave_cleared else "--"),
+		"Moonlit wares  %d / 3" % [(1 if treasure_chart else 0) + (1 if moon_charm else 0) + (1 if nyx_heart else 0)],
 		"Sky Feathers  %d / %d" % [feathers.size(), FEATHER_SPOTS.size()],
 		"Sunken treasure  %d / 6" % salvaged.size(),
 		"Cracked sea stacks  %d / %d" % [stacks_broken.size(), STACK_SPOTS.size()],
@@ -3177,7 +3294,7 @@ func save_game() -> void:
 		"shop_hearts": shop_hearts, "bottles": bottles, "bottle_reward": bottle_reward, "letters_known": letters_known,
 		"salvaged": salvaged, "playtime": playtime, "credits_shown": credits_shown,
 		"race_best": race_best, "race_won": race_won,
-		"fish_log": fish_log, "fish_reward": fish_reward, "has_boomerang": has_boomerang, "has_grapple": has_grapple, "phantom_sunk": phantom_sunk, "tide_slain": tide_slain, "vault_open": vault_open, "vault_wall_open": vault_wall_open, "vault_bridge": vault_bridge, "vault_key": vault_key, "vault_door_open": vault_door_open, "vault_cleared": vault_cleared, "hold_key": hold_key, "hold_door_open": hold_door_open, "hold_cleared": hold_cleared, "big_bag": big_bag, "fort_towers": fort_towers, "fort_freed": fort_freed, "gallery_best": gallery_best, "gallery_won": gallery_won, "raid_done": raid_done, "sail_dyes": sail_dyes, "sail_dye": sail_dye, "has_small_key": has_small_key, "cave_door_open": cave_door_open, "cave_cleared": cave_cleared, "feathers": feathers, "feathers_known": feathers_known, "wren_paid": wren_paid, "has_glider": has_glider, "stacks_broken": stacks_broken, "has_bombs": has_bombs, "bombs": bombs, "rocks_broken": rocks_broken, "arena_won": arena_won, "sky_cleared": sky_cleared, "golden": golden, "has_conch": has_conch, "quill_paid": quill_paid, "visited": visited, "sword_level": sword_level,
+		"fish_log": fish_log, "fish_reward": fish_reward, "has_boomerang": has_boomerang, "has_grapple": has_grapple, "phantom_sunk": phantom_sunk, "tide_slain": tide_slain, "vault_open": vault_open, "vault_wall_open": vault_wall_open, "vault_bridge": vault_bridge, "vault_key": vault_key, "vault_door_open": vault_door_open, "vault_cleared": vault_cleared, "hold_key": hold_key, "hold_door_open": hold_door_open, "hold_cleared": hold_cleared, "moon_charm": moon_charm, "treasure_chart": treasure_chart, "nyx_heart": nyx_heart, "big_bag": big_bag, "fort_towers": fort_towers, "fort_freed": fort_freed, "gallery_best": gallery_best, "gallery_won": gallery_won, "raid_done": raid_done, "sail_dyes": sail_dyes, "sail_dye": sail_dye, "has_small_key": has_small_key, "cave_door_open": cave_door_open, "cave_cleared": cave_cleared, "feathers": feathers, "feathers_known": feathers_known, "wren_paid": wren_paid, "has_glider": has_glider, "stacks_broken": stacks_broken, "has_bombs": has_bombs, "bombs": bombs, "rocks_broken": rocks_broken, "arena_won": arena_won, "sky_cleared": sky_cleared, "golden": golden, "has_conch": has_conch, "quill_paid": quill_paid, "visited": visited, "sword_level": sword_level,
 		"boss_defeated": boss_defeated, "settings": settings,
 	}
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
@@ -3216,6 +3333,9 @@ func _load_game() -> void:
 	hold_key = bool(data.get("hold_key", false))
 	hold_door_open = bool(data.get("hold_door_open", false))
 	hold_cleared = bool(data.get("hold_cleared", false))
+	moon_charm = bool(data.get("moon_charm", false))
+	treasure_chart = bool(data.get("treasure_chart", false))
+	nyx_heart = bool(data.get("nyx_heart", false))
 	phantom_sunk = bool(data.get("phantom_sunk", false))
 	tide_slain = bool(data.get("tide_slain", false))
 	for k in ["vault_open", "vault_wall_open", "vault_bridge", "vault_key", "vault_door_open", "vault_cleared", "big_bag"]:

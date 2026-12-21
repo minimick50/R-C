@@ -94,6 +94,36 @@ func _ready() -> void:
 			ring.inner_radius = 0.07
 			ring.outer_radius = 0.095
 			Toon.add(head, ring, Color(0.85, 0.7, 0.25), Vector3(0.12 * side, 0.03, -0.32), Vector3(90, 0, 0), Vector3.ONE, false)
+	elif style == "merchant":
+		var cloak := Color(0.16, 0.18, 0.38)
+		Toon.add(visual, Toon.cyl(0.22, 0.55, 1.25, 16), cloak, Vector3(0, 0.62, 0))
+		for k in 6:
+			var a := k * TAU / 6.0 + 0.4
+			var st := Toon.add(visual, Toon.sphere(0.04, 6, 3), Color(1.0, 0.92, 0.6), Vector3(cos(a) * 0.42, 0.35 + (k % 3) * 0.25, sin(a) * 0.42), Vector3.ZERO, Vector3.ONE, false)
+			st.material_override = Toon.unshaded(Color(1.0, 0.92, 0.6))
+		for side in [-1.0, 1.0]:
+			Toon.add(visual, Toon.capsule(0.1, 0.5), cloak, Vector3(0.3 * side, 0.95, -0.1), Vector3(-30, 0, 15 * side))
+		var lantern := Node3D.new()
+		lantern.position = Vector3(0.42, 0.75, -0.35)
+		visual.add_child(lantern)
+		Toon.add(lantern, Toon.box(Vector3(0.2, 0.26, 0.2)), Color(0.3, 0.25, 0.2), Vector3.ZERO)
+		var glow := Toon.add(lantern, Toon.sphere(0.09, 8, 4), Color(1.0, 0.8, 0.4), Vector3.ZERO, Vector3.ZERO, Vector3.ONE, false)
+		glow.material_override = Toon.unshaded(Color(1.0, 0.85, 0.45))
+		var ll := OmniLight3D.new()
+		ll.light_color = Color(1.0, 0.8, 0.5)
+		ll.omni_range = 5.0
+		ll.light_energy = 1.2
+		lantern.add_child(ll)
+		head_y = 1.5
+		head = Node3D.new()
+		head.position.y = head_y
+		visual.add_child(head)
+		Toon.add(head, Toon.sphere(0.32, 20, 10), Color(0.9, 0.75, 0.68))
+		Toon.add(head, Toon.sphere(0.4, 16, 8), cloak.lightened(0.05), Vector3(0, 0.08, 0.1), Vector3.ZERO, Vector3(1.05, 1.05, 1.1))
+		Toon.add(head, Toon.cyl(0.0, 0.25, 0.4, 12), cloak.lightened(0.05), Vector3(0, 0.5, 0.15), Vector3(-25, 0, 0))
+		for side in [-1.0, 1.0]:
+			var eye := Toon.add(head, Toon.sphere(0.05, 8, 4), Color(0.95, 0.85, 0.4), Vector3(0.11 * side, 0.02, -0.29), Vector3.ZERO, Vector3.ONE, false)
+			eye.material_override = Toon.unshaded(Color(0.95, 0.85, 0.4))
 	elif style == "brawler":
 		var vest := Color(0.85, 0.25, 0.2)
 		var tan := Color(0.88, 0.62, 0.45)

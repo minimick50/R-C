@@ -12,6 +12,7 @@ var lid: Node3D
 
 
 func _ready() -> void:
+	add_to_group("chests")
 	collision_layer = 1
 	collision_mask = 0
 	var cs := CollisionShape3D.new()

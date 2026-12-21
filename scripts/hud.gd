@@ -486,6 +486,18 @@ func _draw_map() -> void:
 		var c: Vector2 = to_map.call(bt.global_position)
 		draw_layer.draw_circle(c, 5.0, Color(0.2, 0.45, 0.25))
 		draw_layer.draw_circle(c, 3.5, Color(0.55, 0.9, 0.6))
+	if main.treasure_chart:
+		for ch in main.get_tree().get_nodes_in_group("chests"):
+			if ch.opened or not ch.is_inside_tree():
+				continue
+			var cp: Vector3 = ch.global_position
+			if absf(cp.x) > 400.0 or absf(cp.z) > 400.0 or cp.y > 100.0:
+				continue
+			var m: Vector2 = to_map.call(cp)
+			draw_layer.draw_line(m + Vector2(-6, -6), m + Vector2(6, 6), Color(0.1, 0.08, 0.15), 5.0)
+			draw_layer.draw_line(m + Vector2(-6, 6), m + Vector2(6, -6), Color(0.1, 0.08, 0.15), 5.0)
+			draw_layer.draw_line(m + Vector2(-5, -5), m + Vector2(5, 5), Color(0.9, 0.2, 0.2), 3.0)
+			draw_layer.draw_line(m + Vector2(-5, 5), m + Vector2(5, -5), Color(0.9, 0.2, 0.2), 3.0)
 	var cw: Vector2 = to_map.call(main.TidecoilScript.LAIR)
 	draw_layer.draw_arc(cw, main.TidecoilScript.LAIR_R * sc, 0.0, TAU, 32, Color(0.3, 0.3, 0.38), 2.0)
 	draw_layer.draw_string(font, cw + Vector2(-60, 4), "Coilwater", HORIZONTAL_ALIGNMENT_CENTER, 120, 14, Color(0.25, 0.25, 0.35))
@@ -506,7 +518,7 @@ func _draw_map() -> void:
 	draw_layer.draw_string_outline(font, origin + Vector2(0, -22), "SEA CHART", HORIZONTAL_ALIGNMENT_CENTER, size, 28, 8, Color(0.08, 0.12, 0.25))
 	draw_layer.draw_string(font, origin + Vector2(0, -22), "SEA CHART", HORIZONTAL_ALIGNMENT_CENTER, size, 28, Color.WHITE)
 	draw_layer.draw_string(font, origin + Vector2(12, 24), "N ^", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(0.6, 0.15, 0.15))
-	draw_layer.draw_string(font, origin + Vector2(0, size - 12), "Blue: Wind Pearls   Green: letters   x: treasure   Red: you   (M closes)", HORIZONTAL_ALIGNMENT_CENTER, size, 15, Color(0.3, 0.2, 0.1))
+	draw_layer.draw_string(font, origin + Vector2(0, size - 12), "Blue: Wind Pearls   Green: letters   x: sunken treasure   Red: you" + ("   Red X: chests" if main.treasure_chart else "") + "   (M closes)", HORIZONTAL_ALIGNMENT_CENTER, size, 15, Color(0.3, 0.2, 0.1))
 
 
 func _draw_hud() -> void:

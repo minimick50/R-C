@@ -207,8 +207,8 @@ func _build_pause() -> void:
 	pause_panel.set_anchors_preset(Control.PRESET_CENTER)
 	pause_panel.offset_left = -230
 	pause_panel.offset_right = 230
-	pause_panel.offset_top = -260
-	pause_panel.offset_bottom = 260
+	pause_panel.offset_top = -285
+	pause_panel.offset_bottom = 285
 	pause_panel.visible = false
 	root.add_child(pause_panel)
 	var vb := VBoxContainer.new()
@@ -234,6 +234,12 @@ func _build_pause() -> void:
 		var key: String = opt[1]
 		sl.value_changed.connect(func(v): main.set_setting(key, v))
 		vb.add_child(sl)
+	var inv := CheckButton.new()
+	inv.text = "Invert camera Y"
+	inv.add_theme_font_size_override("font_size", 18)
+	inv.button_pressed = main.settings.get("invert_y", 0.0) > 0.5
+	inv.toggled.connect(func(on): main.set_setting("invert_y", 1.0 if on else 0.0))
+	vb.add_child(inv)
 	var fs := CheckButton.new()
 	fs.text = "Fullscreen (F11)"
 	fs.add_theme_font_size_override("font_size", 18)
@@ -363,9 +369,9 @@ func _process(delta: float) -> void:
 	glass_shown = move_toward(glass_shown, main.glass, maxf(30.0 * delta, absf(main.glass - glass_shown) * 4.0 * delta))
 	glass_label.text = str(int(round(glass_shown)))
 	glass_label.visible = main.state != "title"
-	controls_label.visible = not dialog_open and main.state != "title" and controls_label.modulate.a > 0.0
+	controls_label.visible = not dialog_open and not get_tree().paused and main.state != "title" and controls_label.modulate.a > 0.0
 	objective_label.text = main.objective_text() if main.state != "title" and not map_open else ""
-	if map_open:
+	if map_open or get_tree().paused:
 		banner.modulate.a = 0.0
 	if dialog_open and dialog_chars < dialog_text.text.length():
 		dialog_chars += delta * 55.0
@@ -445,8 +451,12 @@ func _draw_hud() -> void:
 	var hearts := int(ceil(p.max_health / 2.0))
 	for i in hearts:
 		var c := Vector2(40 + i * 46, 40)
-		var poly := _heart_poly(c, 1.2)
-		var outline := _heart_poly(c, 1.45)
+		var hp_left: int = p.health - i * 2
+		var pulse := 1.0
+		if p.health <= 2 and hp_left > 0:
+			pulse = 1.0 + absf(sin(Time.get_ticks_msec() * 0.008)) * 0.18
+		var poly := _heart_poly(c, 1.2 * pulse)
+		var outline := _heart_poly(c, 1.45 * pulse)
 		draw_layer.draw_colored_polygon(outline, Color(0.1, 0.08, 0.15))
 		draw_layer.draw_colored_polygon(poly, Color(0.3, 0.25, 0.35))
 		var hp: int = p.health - i * 2

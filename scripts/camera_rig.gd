@@ -11,6 +11,7 @@ var auto_follow_heading := false
 var follow_heading := 0.0
 var idle_look := 10.0
 var sensitivity := 1.0
+var invert_y := false
 var shake := 0.0
 
 var spring: SpringArm3D
@@ -37,7 +38,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		yaw -= event.relative.x * 0.004 * sensitivity
-		pitch -= event.relative.y * 0.003 * sensitivity
+		pitch -= event.relative.y * 0.003 * sensitivity * (-1.0 if invert_y else 1.0)
 		idle_look = 0.0
 	elif event is InputEventMouseButton and event.pressed:
 		if event.button_index == MOUSE_BUTTON_WHEEL_UP:
@@ -59,7 +60,7 @@ func _process(delta: float) -> void:
 		var look := Input.get_vector("look_left", "look_right", "look_up", "look_down")
 		if look.length() > 0.0:
 			yaw -= look.x * 2.5 * delta
-			pitch -= look.y * 1.8 * delta
+			pitch -= look.y * 1.8 * delta * (-1.0 if invert_y else 1.0)
 			idle_look = 0.0
 		if auto_follow_heading and idle_look > 1.5:
 			yaw = lerp_angle(yaw, follow_heading, clampf(1.5 * delta, 0.0, 1.0))

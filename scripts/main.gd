@@ -81,7 +81,7 @@ var swift_sail := false
 var boss_defeated := false
 var storm_spawned := false
 var has_save := false
-var settings := {"sens": 1.0, "Music": 0.8, "SFX": 0.8}
+var settings := {"sens": 1.0, "Music": 0.8, "SFX": 0.8, "invert_y": 0.0}
 var storm_clouds: Array[Node3D] = []
 var lightning_timer := 4.0
 var autosave_timer := 30.0
@@ -1543,6 +1543,8 @@ func set_setting(key: String, v: float) -> void:
 	settings[key] = v
 	if key == "sens":
 		cam_rig.sensitivity = v
+	elif key == "invert_y":
+		cam_rig.invert_y = v > 0.5
 	else:
 		var idx := AudioServer.get_bus_index(key)
 		if idx >= 0:

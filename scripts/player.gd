@@ -256,6 +256,12 @@ func set_hat(hat_name: String) -> void:
 			Toon.add(hat_node, Toon.cyl(0.67, 0.67, 0.04, 3), gold, Vector3(0, 0.08, 0), Vector3(0, 60, 0), Vector3.ONE, false)
 			Toon.add(hat_node, Toon.cyl(0.3, 0.38, 0.32, 16), black, Vector3(0, 0.2, 0))
 			Toon.add(hat_node, Toon.box(Vector3(0.07, 0.36, 0.07)), Color(0.95, 0.95, 0.95), Vector3(0.26, 0.38, 0.12), Vector3(0, 0, -30), Vector3.ONE, false)
+		"Ember Circlet":
+			Toon.add(hat_node, Toon.torus(0.32, 0.4), Color(0.3, 0.22, 0.2), Vector3(0, 0.04, 0))
+			for i in 5:
+				var a := i * TAU / 5.0
+				var fl := Toon.add(hat_node, Toon.cyl(0.0, 0.07, 0.22, 6), Color(1.0, 0.5, 0.12), Vector3(cos(a) * 0.36, 0.16, sin(a) * 0.36), Vector3.ZERO, Vector3.ONE, false)
+				fl.material_override = Toon.unshaded(Color(1.0, 0.55 + 0.08 * (i % 2), 0.15))
 		"Gale Crown":
 			Toon.add(hat_node, Toon.cyl(0.38, 0.38, 0.18, 20), gold, Vector3(0, 0.08, 0))
 			for i in 6:

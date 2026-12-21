@@ -26,9 +26,9 @@ func _ready() -> void:
 	var skin := Color(0.98, 0.78, 0.62)
 	if style == "captain":
 		var coat := Color(0.2, 0.3, 0.6)
-		Toon.add(visual, Toon.box(Vector3(0.25, 0.4, 0.3)), Color(0.25, 0.18, 0.12), Vector3(-0.17, 0.2, 0))
-		Toon.add(visual, Toon.box(Vector3(0.25, 0.4, 0.3)), Color(0.25, 0.18, 0.12), Vector3(0.17, 0.2, 0))
-		Toon.add(visual, Toon.cyl(0.36, 0.48, 1.0), coat, Vector3(0, 0.85, 0))
+		for side in [-1.0, 1.0]:
+			Toon.add(visual, Toon.model("boot"), Color(0.25, 0.18, 0.12), Vector3(0.17 * side, 0.08, 0.06), Vector3.ZERO, Vector3(1.1, 0.85, 1.0))
+		Toon.add(visual, Toon.body(0.36, 0.48, 1.0), coat, Vector3(0, 0.85, 0))
 		for i in 3:
 			Toon.add(visual, Toon.sphere(0.045, 6, 3), Color(0.95, 0.8, 0.3), Vector3(0, 0.6 + i * 0.22, -0.42), Vector3.ZERO, Vector3.ONE, false)
 		for side in [-1.0, 1.0]:
@@ -48,7 +48,7 @@ func _ready() -> void:
 			Toon.add(head, Toon.sphere(0.07, 8, 4), Color(0.96, 0.96, 0.98), Vector3(0.15 * side, 0.18, -0.34), Vector3.ZERO, Vector3(1.2, 0.5, 0.5), false)
 	elif style == "wren":
 		var cloak := Color(0.3, 0.55, 0.38)
-		Toon.add(visual, Toon.cyl(0.22, 0.55, 1.15, 16), cloak, Vector3(0, 0.6, 0))
+		Toon.add(visual, Toon.body(0.22, 0.55, 1.15, 16), cloak, Vector3(0, 0.6, 0))
 		Toon.add(visual, Toon.cyl(0.3, 0.32, 0.12, 16), Color(0.55, 0.35, 0.2), Vector3(0, 0.75, 0))
 		for side in [-1.0, 1.0]:
 			Toon.add(visual, Toon.capsule(0.1, 0.5), cloak, Vector3(0.35 * side, 0.85, -0.1), Vector3(-30, 0, 20 * side))
@@ -72,7 +72,7 @@ func _ready() -> void:
 			Toon.add(head, Toon.cyl(0.075, 0.075, 0.03, 12), Color(0.3, 0.25, 0.2), Vector3(0.12 * side, 0.04, -0.33), Vector3(90, 0, 0), Vector3.ONE, false)
 	elif style == "scholar":
 		var robe := Color(0.45, 0.3, 0.6)
-		Toon.add(visual, Toon.cyl(0.25, 0.5, 1.2, 16), robe, Vector3(0, 0.6, 0))
+		Toon.add(visual, Toon.body(0.25, 0.5, 1.2, 16), robe, Vector3(0, 0.6, 0))
 		Toon.add(visual, Toon.cyl(0.28, 0.3, 0.1, 16), Color(0.95, 0.8, 0.3), Vector3(0, 0.95, 0))
 		for side in [-1.0, 1.0]:
 			Toon.add(visual, Toon.capsule(0.1, 0.5), robe, Vector3(0.3 * side, 0.95, -0.15), Vector3(-50, 0, 15 * side))
@@ -96,7 +96,7 @@ func _ready() -> void:
 			Toon.add(head, ring, Color(0.85, 0.7, 0.25), Vector3(0.12 * side, 0.03, -0.32), Vector3(90, 0, 0), Vector3.ONE, false)
 	elif style == "merchant":
 		var cloak := Color(0.16, 0.18, 0.38)
-		Toon.add(visual, Toon.cyl(0.22, 0.55, 1.25, 16), cloak, Vector3(0, 0.62, 0))
+		Toon.add(visual, Toon.body(0.22, 0.55, 1.25, 16), cloak, Vector3(0, 0.62, 0))
 		for k in 6:
 			var a := k * TAU / 6.0 + 0.4
 			var st := Toon.add(visual, Toon.sphere(0.04, 6, 3), Color(1.0, 0.92, 0.6), Vector3(cos(a) * 0.42, 0.35 + (k % 3) * 0.25, sin(a) * 0.42), Vector3.ZERO, Vector3.ONE, false)
@@ -130,7 +130,7 @@ func _ready() -> void:
 		for side in [-1.0, 1.0]:
 			Toon.add(visual, Toon.box(Vector3(0.3, 0.55, 0.35)), Color(0.25, 0.25, 0.35), Vector3(0.22 * side, 0.28, 0))
 		Toon.add(visual, Toon.sphere(0.62, 20, 10), tan, Vector3(0, 1.0, 0), Vector3.ZERO, Vector3(1.15, 0.85, 0.9))
-		Toon.add(visual, Toon.cyl(0.55, 0.6, 0.5, 18), vest, Vector3(0, 0.85, 0))
+		Toon.add(visual, Toon.body(0.55, 0.6, 0.5, 18), vest, Vector3(0, 0.85, 0))
 		Toon.add(visual, Toon.cyl(0.62, 0.62, 0.12, 18), Color(0.95, 0.8, 0.3), Vector3(0, 0.62, 0))
 		for side in [-1.0, 1.0]:
 			var arm := Node3D.new()
@@ -157,8 +157,8 @@ func _ready() -> void:
 			tunic = Color(0.3, 0.38, 0.34)
 		var leather := Color(0.32, 0.22, 0.15)
 		for side in [-1.0, 1.0]:
-			Toon.add(visual, Toon.box(Vector3(0.22, 0.5, 0.28)), leather.darkened(0.2), Vector3(0.15 * side, 0.25, 0))
-		Toon.add(visual, Toon.cyl(0.3, 0.4, 1.0, 12), tunic, Vector3(0, 0.95, 0))
+			Toon.add(visual, Toon.model("boot"), leather.darkened(0.2), Vector3(0.15 * side, 0.1, 0), Vector3.ZERO, Vector3(1.05, 1.1, 1.05))
+		Toon.add(visual, Toon.body(0.3, 0.4, 1.0, 12), tunic, Vector3(0, 0.95, 0))
 		Toon.add(visual, Toon.box(Vector3(0.52, 0.85, 0.06)), leather, Vector3(0, 0.82, -0.36), Vector3(-6, 0, 0))
 		Toon.add(visual, Toon.cyl(0.33, 0.36, 0.1, 12), leather.darkened(0.2), Vector3(0, 1.08, 0))
 		Toon.add(visual, Toon.box(Vector3(0.12, 0.16, 0.06)), Color(0.75, 0.6, 0.3), Vector3(-0.22, 0.95, -0.34))

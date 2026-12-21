@@ -266,7 +266,8 @@ func _build_model() -> void:
 	lantern_light.position = Vector3(0, _sheer(2.8) + 0.95, 2.6)
 	visual.add_child(lantern_light)
 	# Cargo.
-	Toon.add(visual, Toon.cyl(0.26, 0.26, 0.62, 10), Color(0.5, 0.35, 0.22), Vector3(0.62, DECK_Y + 0.31, 0.6), Vector3.ZERO, Vector3.ONE, false)
+	Toon.add(visual, Toon.model("barrel_body"), Color(0.5, 0.35, 0.22), Vector3(0.62, DECK_Y + 0.31, 0.6), Vector3.ZERO, Vector3(0.55, 0.62, 0.55), false)
+	Toon.add(visual, Toon.model("barrel_hoops"), Color(0.3, 0.28, 0.28), Vector3(0.62, DECK_Y + 0.31, 0.6), Vector3.ZERO, Vector3(0.55, 0.62, 0.55), false)
 	Toon.add(visual, Toon.cyl(0.27, 0.27, 0.06, 10), dark, Vector3(0.62, DECK_Y + 0.45, 0.6), Vector3.ZERO, Vector3.ONE, false)
 	Toon.add(visual, Toon.box(Vector3(0.55, 0.45, 0.55)), Color(0.55, 0.42, 0.27), Vector3(-0.6, DECK_Y + 0.22, 0.75), Vector3(0, 12, 0), Vector3.ONE, false)
 	Toon.add(visual, Toon.torus(0.2, 0.32, 12, 6), Color(0.75, 0.66, 0.48), Vector3(-0.55, DECK_Y + 0.05, -1.4), Vector3.ZERO, Vector3(1, 0.6, 1), false)
@@ -640,7 +641,7 @@ func set_deckhand(on: bool) -> void:
 	body.scale = Vector3.ONE * 0.75
 	for side in [-1, 1]:
 		Toon.add(body, Toon.box(Vector3(0.22, 0.5, 0.26)), Color(0.22, 0.2, 0.26), Vector3(0.15 * side, 0.25, 0))
-	Toon.add(body, Toon.cyl(0.34, 0.4, 0.75, 12), coat, Vector3(0, 0.85, 0))
+	Toon.add(body, Toon.body(0.34, 0.4, 0.75, 12), coat, Vector3(0, 0.85, 0))
 	Toon.add(body, Toon.box(Vector3(0.72, 0.08, 0.5)), Color(0.3, 0.2, 0.12), Vector3(0, 0.62, 0), Vector3.ZERO, Vector3.ONE, false)
 	Toon.add(body, Toon.capsule(0.1, 0.5), coat, Vector3(0.42, 0.95, 0), Vector3(0, 0, 14))
 	deckhand_arm = Node3D.new()

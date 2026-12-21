@@ -70,6 +70,12 @@ static func add(parent: Node, m: Mesh, color: Color, pos := Vector3.ZERO, rot :=
 	return mi
 
 
+static func maybe_eye(mi: MeshInstance3D, color: Color) -> void:
+	## For part-builders that don't go through add(): dress dark bead eyes.
+	if mi.mesh is SphereMesh and (mi.mesh as SphereMesh).radius <= 0.08 and color.is_equal_approx(EYE):
+		_dress_eye(mi, (mi.mesh as SphereMesh).radius)
+
+
 static func _dress_eye(eye: MeshInstance3D, r: float) -> void:
 	## Turn a plain dark bead into a lively eye: a white behind it and a catchlight.
 	var white := MeshInstance3D.new()
@@ -186,6 +192,49 @@ static func sphere(r: float, segments := 16, rings := 8) -> SphereMesh:
 	s.radial_segments = segments
 	s.rings = rings
 	return s
+
+
+static func body(top_r: float, bottom_r: float, h: float, segments := 18) -> ArrayMesh:
+	## A soft torso: rounded shoulders, a slight belly and a smooth hem.
+	## Same footprint as cyl(top_r, bottom_r, h), centred on the origin.
+	var key := "body|%s|%s|%s|%s" % [top_r, bottom_r, h, segments]
+	if _models.has(key):
+		return _models[key]
+	var prof: Array = []
+	var hy := h * 0.5
+	var steps := 7
+	for i in steps + 1:
+		var k := float(i) / steps
+		var r := lerpf(bottom_r, top_r, k) + sin(k * PI) * 0.06 * maxf(top_r, bottom_r)
+		prof.append(Vector2(r, lerpf(-hy + h * 0.04, hy - h * 0.16, k)))
+	prof.push_front(Vector2(bottom_r * 0.96, -hy))
+	prof.push_front(Vector2(0.0, -hy))
+	for a in [0.35, 0.65, 0.88]:
+		prof.append(Vector2(top_r * cos(a * PI * 0.5), hy - h * 0.16 + h * 0.16 * sin(a * PI * 0.5)))
+	prof.append(Vector2(0.0, hy))
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	st.set_smooth_group(0)
+	for i in prof.size() - 1:
+		var p0: Vector2 = prof[i]
+		var p1: Vector2 = prof[i + 1]
+		for j in segments:
+			var a0 := TAU * j / segments
+			var a1 := TAU * (j + 1) / segments
+			var v00 := Vector3(cos(a0) * p0.x, p0.y, sin(a0) * p0.x)
+			var v01 := Vector3(cos(a1) * p0.x, p0.y, sin(a1) * p0.x)
+			var v10 := Vector3(cos(a0) * p1.x, p1.y, sin(a0) * p1.x)
+			var v11 := Vector3(cos(a1) * p1.x, p1.y, sin(a1) * p1.x)
+			st.add_vertex(v00)
+			st.add_vertex(v11)
+			st.add_vertex(v01)
+			st.add_vertex(v00)
+			st.add_vertex(v10)
+			st.add_vertex(v11)
+	st.generate_normals()
+	var mesh := st.commit()
+	_models[key] = mesh
+	return mesh
 
 
 static func box(size: Vector3) -> BoxMesh:

@@ -21,9 +21,8 @@ func _ready() -> void:
 	cs.position.y = 0.55
 	add_child(cs)
 	rotation.y = randf() * TAU
-	Toon.add(self, Toon.cyl(0.42, 0.42, 1.1, 12), Color(0.68, 0.45, 0.25), Vector3(0, 0.55, 0))
-	for y in [0.2, 0.9]:
-		Toon.add(self, Toon.cyl(0.445, 0.445, 0.08, 12), Color(0.35, 0.3, 0.3), Vector3(0, y, 0), Vector3.ZERO, Vector3.ONE, false)
+	Toon.add(self, Toon.model("barrel_body"), Color(0.68, 0.45, 0.25), Vector3(0, 0.55, 0), Vector3.ZERO, Vector3(0.9, 1.1, 0.9))
+	Toon.add(self, Toon.model("barrel_hoops"), Color(0.35, 0.3, 0.3), Vector3(0, 0.55, 0), Vector3.ZERO, Vector3(0.9, 1.1, 0.9), false)
 
 
 func _process(_delta: float) -> void:

@@ -301,8 +301,47 @@ def sail_billow():
     export("sail_billow")
 
 
+# ---------------------------------------------------------------- barrel
+def _barrel_r(z):
+    return 0.42 + 0.08 * math.cos(z * math.pi)
+
+
+def barrel():
+    reset()
+    def shape(a, r, z):
+        if r <= 0.0:
+            return 0.0, 0.0, z
+        staves = 1.0 - 0.025 * abs(math.sin(a * 7.0)) ** 8
+        return math.cos(a) * r * staves, math.sin(a) * r * staves, z
+    prof = [(0.0, 0.44), (0.36, 0.44), (0.37, 0.47), (_barrel_r(0.5), 0.5)]
+    for i in range(1, 12):
+        z = 0.5 - i / 12.0
+        prof.append((_barrel_r(z), z))
+    prof += [(_barrel_r(-0.5), -0.5), (0.37, -0.47), (0.0, -0.47)]
+    obj = lathe("barrel", prof, 42, shape)
+    bpy.ops.object.shade_smooth()
+    obj.data.use_auto_smooth = True
+    obj.data.auto_smooth_angle = math.radians(40)
+    export("barrel_body")
+    reset()
+    bm_objs = []
+    for zc in (-0.33, 0.33):
+        prof = []
+        for (dz, out) in ((-0.045, 0.0), (-0.045, 0.018), (0.045, 0.018), (0.045, 0.0)):
+            prof.append((_barrel_r(zc + dz) + out, zc + dz))
+        o = lathe("hoop", prof, 32)
+        bm_objs.append(o)
+    for o in bm_objs:
+        o.select_set(True)
+    bpy.context.view_layer.objects.active = bm_objs[0]
+    bpy.ops.object.join()
+    bpy.ops.object.shade_smooth()
+    export("barrel_hoops")
+
+
 coat()
 boot()
+barrel()
 hull()
 deck()
 rail()

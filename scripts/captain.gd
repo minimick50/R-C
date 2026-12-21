@@ -62,10 +62,10 @@ func _ready() -> void:
 		var leg := Node3D.new()
 		leg.position = Vector3(0.17 * side, 0.6, 0)
 		visual.add_child(leg)
-		_part(leg, Toon.box(Vector3(0.24, 0.55, 0.26)), Color(0.15, 0.12, 0.15), Vector3(0, -0.28, 0))
-		_part(leg, Toon.box(Vector3(0.28, 0.2, 0.36)), Color(0.1, 0.08, 0.08), Vector3(0, -0.52, -0.04))
+		_part(leg, Toon.capsule(0.12, 0.58), Color(0.15, 0.12, 0.15), Vector3(0, -0.26, 0))
+		_part(leg, Toon.model("boot"), Color(0.1, 0.08, 0.08), Vector3(0, -0.52, 0), Vector3.ZERO, Vector3(1.15, 1.0, 1.15))
 		legs.append(leg)
-	_part(visual, Toon.cyl(0.38, 0.5, 0.95, 14), COAT, Vector3(0, 0.95, 0))
+	_part(visual, Toon.body(0.38, 0.5, 0.95, 14), COAT, Vector3(0, 0.95, 0))
 	_part(visual, Toon.box(Vector3(0.12, 0.8, 0.06)), GOLD, Vector3(0, 0.98, -0.42))
 	_part(visual, Toon.cyl(0.44, 0.44, 0.1, 14), Color(0.15, 0.1, 0.08), Vector3(0, 0.78, 0))
 	for side in [-1.0, 1.0]:
@@ -114,6 +114,7 @@ func _part(parent: Node3D, mesh: Mesh, color: Color, pos := Vector3.ZERO, rot :=
 	mi.rotation_degrees = rot
 	mi.scale = scl
 	parent.add_child(mi)
+	Toon.maybe_eye(mi, color)
 	mats.append(m)
 
 

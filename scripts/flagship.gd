@@ -85,7 +85,8 @@ func _ready() -> void:
 	var flag := Toon.add(self, Toon.box(Vector3(0.05, 0.8, 1.5)), Color(0.1, 0.08, 0.1), Vector3(0, DECK_Y + 11.6, -6.5 + 0.8), Vector3.ZERO, Vector3.ONE, false)
 	flag.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	for p in [Vector3(-2.2, DECK_Y, 5.0), Vector3(2.3, DECK_Y, -9.5)]:
-		Toon.add(self, Toon.cyl(0.4, 0.45, 0.9, 10), Color(0.55, 0.38, 0.22), p + Vector3(0, 0.45, 0))
+		Toon.add(self, Toon.model("barrel_body"), Color(0.55, 0.38, 0.22), p + Vector3(0, 0.45, 0), Vector3.ZERO, Vector3(0.9, 0.9, 0.9))
+		Toon.add(self, Toon.model("barrel_hoops"), Color(0.3, 0.28, 0.28), p + Vector3(0, 0.45, 0), Vector3.ZERO, Vector3(0.9, 0.9, 0.9), false)
 	for g in GUNS:
 		var gun := FlagGunScript.new()
 		gun.main = main

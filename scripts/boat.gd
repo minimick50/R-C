@@ -163,3 +163,8 @@ func set_golden(on: bool) -> void:
 		return
 	sail_cloth.material_override = Toon.mat(Color(1.0, 0.86, 0.4), true, 0.035, Color(1.0, 0.8, 0.3, 0.25))
 	sail_stripe.material_override = Toon.mat(Color(0.95, 0.35, 0.25), false)
+
+
+func set_sail(cloth: Color, stripe: Color) -> void:
+	sail_cloth.material_override = Toon.mat(cloth, true, 0.035)
+	sail_stripe.material_override = Toon.mat(stripe, false)

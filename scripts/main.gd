@@ -137,6 +137,17 @@ var arena: Node3D
 var lock_target: Node3D = null
 var sky_cleared := false
 var golden := false
+var sail_dyes: Array = []
+var sail_dye := "Classic"
+const DYE_PRICE := 40
+const SAIL_DYES := {
+	"Classic": [Color(0.98, 0.97, 0.92), Color(0.2, 0.45, 0.9)],
+	"Crimson": [Color(0.85, 0.2, 0.22), Color(0.98, 0.92, 0.8)],
+	"Seafoam": [Color(0.55, 0.9, 0.8), Color(0.12, 0.45, 0.5)],
+	"Royal": [Color(0.42, 0.26, 0.72), Color(1.0, 0.8, 0.3)],
+	"Midnight": [Color(0.16, 0.18, 0.27), Color(0.85, 0.87, 0.97)],
+	"Sunset": [Color(1.0, 0.62, 0.3), Color(0.9, 0.25, 0.45)],
+}
 var has_conch := false
 var visited: Array = []
 var visit_tick := 0.0
@@ -298,7 +309,7 @@ func _ready() -> void:
 	player.health = player.max_health
 	player.set_blade(sword_level)
 	boat.speed_mult = 1.35 if swift_sail else 1.0
-	boat.set_golden(golden)
+	apply_sail()
 	for k in settings:
 		set_setting(k, settings[k])
 	if pearls >= PEARLS_TOTAL:
@@ -2630,6 +2641,8 @@ func _talk_shop() -> void:
 	elif bombs < bomb_cap():
 		options.append("Refill bombs to %d  (20 sea glass)" % bomb_cap())
 		actions.append("bombs")
+	options.append("Sail dyes...")
+	actions.append("dyes")
 	options.append("Just looking, thanks")
 	actions.append("none")
 	if bottles.size() >= BOTTLES_TOTAL and not bottle_reward:
@@ -2679,10 +2692,51 @@ func _talk_shop() -> void:
 					has_bombs = true
 					bombs = bomb_cap()
 					hud.show_message("Bomb Bag! Press G to throw a bomb.\nCracked boulders hide secrets. Stand back!", 4.0))
+			elif act == "dyes":
+				_dye_menu.call_deferred()
 			elif act == "bombs":
 				_buy(20, func():
 					bombs = bomb_cap()
 					hud.show_message("Bombs refilled!", 2.0)))
+
+
+func apply_sail() -> void:
+	if sail_dye == "Golden" and golden:
+		boat.set_golden(true)
+	elif SAIL_DYES.has(sail_dye):
+		boat.set_sail(SAIL_DYES[sail_dye][0], SAIL_DYES[sail_dye][1])
+
+
+func _dye_menu() -> void:
+	var options: Array = []
+	var actions: Array = []
+	var names: Array = SAIL_DYES.keys()
+	if golden:
+		names.append("Golden")
+	for n in names:
+		if n == "Classic" or n == "Golden" or sail_dyes.has(n):
+			options.append(("Use %s" % n) + ("  (now)" if n == sail_dye else ""))
+			actions.append(["use", n])
+		else:
+			options.append("%s dye  (%d sea glass)" % [n, DYE_PRICE])
+			actions.append(["buy", n])
+	options.append("Never mind")
+	actions.append(["none", ""])
+	open_dialog("Pell the Trader", ["Sail dyes! Brighten up that boat of yours. Once you own a colour, you can switch back to it for free."],
+		options, func(choice):
+			var act: Array = actions[choice]
+			if act[0] == "use":
+				sail_dye = act[1]
+				apply_sail()
+				play_sfx("chime")
+				hud.show_message("Your sail is now %s!" % act[1], 2.0)
+				save_game()
+			elif act[0] == "buy":
+				_buy(DYE_PRICE, func():
+					sail_dyes.append(act[1])
+					sail_dye = act[1]
+					apply_sail()
+					hud.show_message("%s dye bought! Your sail has a fresh new look." % act[1], 3.0)))
 
 
 func _buy(cost: int, give: Callable) -> void:
@@ -2825,7 +2879,8 @@ func _check_completion() -> void:
 	if golden or completion() < 0.999:
 		return
 	golden = true
-	boat.set_golden(true)
+	sail_dye = "Golden"
+	apply_sail()
 	play_sfx("pearl")
 	hud.flash(Color(1.0, 0.9, 0.5, 0.7), 1.2)
 	open_dialog("The Gale Isles", ["100% complete! Every pearl, chest, feather, fish and secret of the Gale Isles is yours.",
@@ -2896,7 +2951,7 @@ func save_game() -> void:
 		"shop_hearts": shop_hearts, "bottles": bottles, "bottle_reward": bottle_reward, "letters_known": letters_known,
 		"salvaged": salvaged, "playtime": playtime, "credits_shown": credits_shown,
 		"race_best": race_best, "race_won": race_won,
-		"fish_log": fish_log, "fish_reward": fish_reward, "has_boomerang": has_boomerang, "phantom_sunk": phantom_sunk, "tide_slain": tide_slain, "vault_open": vault_open, "vault_wall_open": vault_wall_open, "vault_bridge": vault_bridge, "vault_key": vault_key, "vault_door_open": vault_door_open, "vault_cleared": vault_cleared, "big_bag": big_bag, "fort_towers": fort_towers, "fort_freed": fort_freed, "gallery_best": gallery_best, "gallery_won": gallery_won, "raid_done": raid_done, "has_small_key": has_small_key, "cave_door_open": cave_door_open, "cave_cleared": cave_cleared, "feathers": feathers, "feathers_known": feathers_known, "wren_paid": wren_paid, "has_glider": has_glider, "stacks_broken": stacks_broken, "has_bombs": has_bombs, "bombs": bombs, "rocks_broken": rocks_broken, "arena_won": arena_won, "sky_cleared": sky_cleared, "golden": golden, "has_conch": has_conch, "quill_paid": quill_paid, "visited": visited, "sword_level": sword_level,
+		"fish_log": fish_log, "fish_reward": fish_reward, "has_boomerang": has_boomerang, "phantom_sunk": phantom_sunk, "tide_slain": tide_slain, "vault_open": vault_open, "vault_wall_open": vault_wall_open, "vault_bridge": vault_bridge, "vault_key": vault_key, "vault_door_open": vault_door_open, "vault_cleared": vault_cleared, "big_bag": big_bag, "fort_towers": fort_towers, "fort_freed": fort_freed, "gallery_best": gallery_best, "gallery_won": gallery_won, "raid_done": raid_done, "sail_dyes": sail_dyes, "sail_dye": sail_dye, "has_small_key": has_small_key, "cave_door_open": cave_door_open, "cave_cleared": cave_cleared, "feathers": feathers, "feathers_known": feathers_known, "wren_paid": wren_paid, "has_glider": has_glider, "stacks_broken": stacks_broken, "has_bombs": has_bombs, "bombs": bombs, "rocks_broken": rocks_broken, "arena_won": arena_won, "sky_cleared": sky_cleared, "golden": golden, "has_conch": has_conch, "quill_paid": quill_paid, "visited": visited, "sword_level": sword_level,
 		"boss_defeated": boss_defeated, "settings": settings,
 	}
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
@@ -2940,6 +2995,7 @@ func _load_game() -> void:
 	gallery_best = int(data.get("gallery_best", 0))
 	gallery_won = bool(data.get("gallery_won", false))
 	raid_done = bool(data.get("raid_done", false))
+	sail_dyes = data.get("sail_dyes", [])
 	has_small_key = bool(data.get("has_small_key", false))
 	cave_door_open = bool(data.get("cave_door_open", false))
 	cave_cleared = bool(data.get("cave_cleared", false))
@@ -2954,6 +3010,7 @@ func _load_game() -> void:
 	arena_won = bool(data.get("arena_won", false))
 	sky_cleared = bool(data.get("sky_cleared", false))
 	golden = bool(data.get("golden", false))
+	sail_dye = str(data.get("sail_dye", "Golden" if golden else "Classic"))
 	has_conch = bool(data.get("has_conch", false))
 	quill_paid = bool(data.get("quill_paid", false))
 	visited = data.get("visited", [])

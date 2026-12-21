@@ -32,6 +32,7 @@ const DolphinsScript = preload("res://scripts/dolphins.gd")
 const SeaStackScript = preload("res://scripts/seastack.gd")
 const BombScript = preload("res://scripts/bomb.gd")
 const CrackRockScript = preload("res://scripts/crackrock.gd")
+const ArenaScript = preload("res://scripts/arena.gd")
 const SAVE_PATH := "user://gale_isles_save.json"
 const STORM_CENTER := Vector3(0, 0, -215)
 const OCEAN_SHADER = preload("res://shaders/ocean.gdshader")
@@ -99,6 +100,9 @@ var has_bombs := false
 var bombs := 0
 const BOMB_MAX := 10
 var rocks_broken: Array = []
+var arena_won := false
+var sword_level := 0
+var arena: Node3D
 const ROCK_SPOTS := [
 	{"id": "home", "pos": Vector3(0, 1.85, -10.5), "contents": "glass", "amount": 50},
 	{"id": "breezy", "pos": Vector3(102, 1.85, -59), "contents": "glass", "amount": 100},
@@ -179,6 +183,10 @@ func _ready() -> void:
 	_build_ocean()
 	_build_islands()
 	_build_gull_rock()
+	arena = ArenaScript.new()
+	arena.main = self
+	add_child(arena)
+	arena.build()
 	_build_sea()
 	_build_sky_props()
 	_spawn_actors()
@@ -227,6 +235,7 @@ func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	player.max_health = 6 + heart_upgrades * 2
 	player.health = player.max_health
+	player.set_blade(sword_level)
 	boat.speed_mult = 1.35 if swift_sail else 1.0
 	for k in settings:
 		set_setting(k, settings[k])
@@ -1109,7 +1118,7 @@ func spawn_pickup(kind: String, value: int, pos: Vector3, pop := false, floating
 	return p
 
 
-func spawn_enemy(pos: Vector3, home_pos: Vector3, home_r: float, color: Color, size := 1.0) -> void:
+func spawn_enemy(pos: Vector3, home_pos: Vector3, home_r: float, color: Color, size := 1.0) -> Node3D:
 	var e := EnemyScript.new()
 	e.main = self
 	e.player = player
@@ -1121,15 +1130,17 @@ func spawn_enemy(pos: Vector3, home_pos: Vector3, home_r: float, color: Color, s
 	e.damage = 2 if size >= 2.0 else 1
 	e.position = pos
 	add_child.call_deferred(e)
+	return e
 
 
-func spawn_crab(pos: Vector3, home_pos: Vector3, home_r: float) -> void:
+func spawn_crab(pos: Vector3, home_pos: Vector3, home_r: float) -> Node3D:
 	var c := CrabScript.new()
 	c.main = self
 	c.home = home_pos
 	c.home_radius = home_r
 	c.position = pos
 	add_child.call_deferred(c)
+	return c
 
 
 func enter_cave() -> void:
@@ -1206,7 +1217,7 @@ func on_phantom_sunk(pos: Vector3) -> void:
 	save_game()
 
 
-func spawn_divebird(home_pos: Vector3, home_r: float, ground := 1.85) -> void:
+func spawn_divebird(home_pos: Vector3, home_r: float, ground := 1.85) -> Node3D:
 	var b := DivebirdScript.new()
 	b.main = self
 	b.home = home_pos
@@ -1214,6 +1225,7 @@ func spawn_divebird(home_pos: Vector3, home_r: float, ground := 1.85) -> void:
 	b.ground_y = ground
 	b.circle_r = rng.randf_range(5.0, 8.0)
 	add_child.call_deferred(b)
+	return b
 
 
 func spawn_shellback(pos: Vector3, home_pos: Vector3, home_r: float) -> Node3D:
@@ -1751,6 +1763,8 @@ func _captain_tip() -> String:
 		tips.append("Pell has bombs for sale now. Good for cracked boulders. There's one right here on Home Isle, behind the lighthouse!")
 	elif rocks_broken.size() < ROCK_SPOTS.size():
 		tips.append("I've seen cracked boulders on Home Isle, Breezy Isle and the Ruins. A bomb will open 'em right up.")
+	if not arena_won:
+		tips.append("Far to the south-east there's an island with a fighting ring. Marlo runs it. Beat his five waves and he'll hand over a mighty fine sword!")
 	if shop_hearts < 2 or not swift_sail:
 		tips.append("Pell's Swift Sail and Heart Containers are worth every piece of glass.")
 	if tips.is_empty():
@@ -2077,6 +2091,7 @@ func progress_text() -> String:
 		"Wind Pearls  %d / %d" % [pearls, PEARLS_TOTAL],
 		"Treasure chests  %d / 12" % chests,
 		"Cracked boulders  %d / %d" % [rocks_broken.size(), ROCK_SPOTS.size()],
+		"Brawler's Ring  %s" % ("champion" if arena_won else "--"),
 		"Bomb Bag  %s" % ("%d bombs" % bombs if has_bombs else "--"),
 		"Gale Boomerang  %s" % ("found" if has_boomerang else "--"),
 		"Phantom Ship  %s" % ("sunk" if phantom_sunk else "--"),
@@ -2120,7 +2135,7 @@ func save_game() -> void:
 		"shop_hearts": shop_hearts, "bottles": bottles, "bottle_reward": bottle_reward, "letters_known": letters_known,
 		"salvaged": salvaged, "playtime": playtime, "credits_shown": credits_shown,
 		"race_best": race_best, "race_won": race_won,
-		"fish_log": fish_log, "fish_reward": fish_reward, "has_boomerang": has_boomerang, "phantom_sunk": phantom_sunk, "has_small_key": has_small_key, "cave_door_open": cave_door_open, "cave_cleared": cave_cleared, "feathers": feathers, "feathers_known": feathers_known, "wren_paid": wren_paid, "has_glider": has_glider, "stacks_broken": stacks_broken, "has_bombs": has_bombs, "bombs": bombs, "rocks_broken": rocks_broken,
+		"fish_log": fish_log, "fish_reward": fish_reward, "has_boomerang": has_boomerang, "phantom_sunk": phantom_sunk, "has_small_key": has_small_key, "cave_door_open": cave_door_open, "cave_cleared": cave_cleared, "feathers": feathers, "feathers_known": feathers_known, "wren_paid": wren_paid, "has_glider": has_glider, "stacks_broken": stacks_broken, "has_bombs": has_bombs, "bombs": bombs, "rocks_broken": rocks_broken, "arena_won": arena_won, "sword_level": sword_level,
 		"boss_defeated": boss_defeated, "settings": settings,
 	}
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
@@ -2167,6 +2182,8 @@ func _load_game() -> void:
 	has_bombs = bool(data.get("has_bombs", false))
 	bombs = int(data.get("bombs", 0))
 	rocks_broken = data.get("rocks_broken", [])
+	arena_won = bool(data.get("arena_won", false))
+	sword_level = int(data.get("sword_level", 0))
 	swift_sail = bool(data.get("swift_sail", false))
 	boss_defeated = bool(data.get("boss_defeated", false))
 	won = boss_defeated

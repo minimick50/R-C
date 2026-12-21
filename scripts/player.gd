@@ -37,6 +37,8 @@ var blocking := false
 var shield_arm: Node3D
 var shield_back: Node3D
 var block_flash := 0.0
+var blade: MeshInstance3D
+var sword_level := 0
 
 var visual: Node3D
 var body_root: Node3D
@@ -188,7 +190,7 @@ func _build_model() -> void:
 	arm_r.add_child(sword)
 	Toon.add(sword, Toon.box(Vector3(0.07, 0.07, 0.22)), boots, Vector3(0, 0, 0.02))
 	Toon.add(sword, Toon.box(Vector3(0.36, 0.07, 0.07)), Color(0.95, 0.78, 0.25), Vector3(0, 0, -0.1))
-	Toon.add(sword, Toon.box(Vector3(0.09, 0.03, 0.95)), Color(0.88, 0.92, 0.98), Vector3(0, 0, -0.6))
+	blade = Toon.add(sword, Toon.box(Vector3(0.09, 0.03, 0.95)), Color(0.88, 0.92, 0.98), Vector3(0, 0, -0.6))
 
 	# Big round head, cartoon style.
 	var head := Node3D.new()
@@ -216,6 +218,15 @@ func _make_shield() -> Node3D:
 	Toon.add(sh, Toon.cyl(0.47, 0.47, 0.06, 20), Color(0.2, 0.45, 0.9), Vector3(0, -0.01, 0), Vector3.ZERO, Vector3.ONE, false)
 	Toon.add(sh, Toon.sphere(0.1, 10, 5), Color(0.95, 0.85, 0.4), Vector3(0, -0.06, 0), Vector3.ZERO, Vector3(1, 0.5, 1), false)
 	return sh
+
+
+func set_blade(level: int) -> void:
+	sword_level = level
+	if level >= 1:
+		blade.material_override = Toon.mat(Color(0.55, 0.9, 1.0), true, 0.03, Color(0.4, 0.85, 1.0, 0.55))
+		blade.scale = Vector3(1.25, 1.0, 1.15)
+		var a := trail_mat.albedo_color.a
+		trail_mat.albedo_color = Color(0.55, 0.9, 1.0, a)
 
 
 func blocks(from_dir: Vector3) -> bool:
@@ -336,7 +347,7 @@ func _attack() -> void:
 		velocity.z += facing.z * 5.0
 	var spin := combo == 3
 	var reach := 3.0 if spin else 2.5
-	var dmg := 2 if spin else 1
+	var dmg := 2 if spin else 1 + sword_level
 	var hit_any := false
 	for e in get_tree().get_nodes_in_group("hittable"):
 		var d: Vector3 = e.global_position - global_position

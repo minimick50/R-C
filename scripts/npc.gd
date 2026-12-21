@@ -4,7 +4,7 @@ extends StaticBody3D
 const Toon = preload("res://scripts/toon.gd")
 
 var main: Node
-var style := "captain"   # "captain", "shopkeeper" or "wren"
+var style := "captain"   # "captain", "shopkeeper", "wren" or "brawler"
 var head_y := 1.55
 var visual: Node3D
 var head: Node3D
@@ -70,6 +70,33 @@ func _ready() -> void:
 		for side in [-1.0, 1.0]:
 			Toon.add(head, Toon.sphere(0.05, 8, 4), Color(0.08, 0.06, 0.1), Vector3(0.12 * side, 0.04, -0.3), Vector3.ZERO, Vector3(1, 1.2, 0.5), false)
 			Toon.add(head, Toon.cyl(0.075, 0.075, 0.03, 12), Color(0.3, 0.25, 0.2), Vector3(0.12 * side, 0.04, -0.33), Vector3(90, 0, 0), Vector3.ONE, false)
+	elif style == "brawler":
+		var vest := Color(0.85, 0.25, 0.2)
+		var tan := Color(0.88, 0.62, 0.45)
+		for side in [-1.0, 1.0]:
+			Toon.add(visual, Toon.box(Vector3(0.3, 0.55, 0.35)), Color(0.25, 0.25, 0.35), Vector3(0.22 * side, 0.28, 0))
+		Toon.add(visual, Toon.sphere(0.62, 20, 10), tan, Vector3(0, 1.0, 0), Vector3.ZERO, Vector3(1.15, 0.85, 0.9))
+		Toon.add(visual, Toon.cyl(0.55, 0.6, 0.5, 18), vest, Vector3(0, 0.85, 0))
+		Toon.add(visual, Toon.cyl(0.62, 0.62, 0.12, 18), Color(0.95, 0.8, 0.3), Vector3(0, 0.62, 0))
+		for side in [-1.0, 1.0]:
+			var arm := Node3D.new()
+			arm.position = Vector3(0.75 * side, 1.15, 0)
+			arm.rotation_degrees = Vector3(0, 0, 145 * side)
+			visual.add_child(arm)
+			Toon.add(arm, Toon.capsule(0.17, 0.7), tan, Vector3(0, -0.3, 0))
+			Toon.add(arm, Toon.sphere(0.2, 10, 5), tan, Vector3(0, -0.68, 0))
+			Toon.add(arm, Toon.cyl(0.19, 0.19, 0.12, 12), vest, Vector3(0, -0.5, 0))
+		head_y = 1.75
+		head = Node3D.new()
+		head.position.y = head_y
+		visual.add_child(head)
+		Toon.add(head, Toon.sphere(0.36, 20, 10), tan)
+		Toon.add(head, Toon.cyl(0.37, 0.37, 0.12, 18), vest, Vector3(0, 0.14, 0))
+		Toon.add(head, Toon.box(Vector3(0.1, 0.25, 0.04)), vest, Vector3(0.12, 0.02, 0.38), Vector3(0, 0, 20))
+		Toon.add(head, Toon.box(Vector3(0.42, 0.12, 0.1)), Color(0.3, 0.18, 0.1), Vector3(0, -0.16, -0.3), Vector3.ZERO, Vector3.ONE, false)
+		for side in [-1.0, 1.0]:
+			Toon.add(head, Toon.sphere(0.05, 8, 4), Color(0.08, 0.06, 0.1), Vector3(0.12 * side, 0.02, -0.32), Vector3.ZERO, Vector3(1, 1.2, 0.5), false)
+			Toon.add(head, Toon.box(Vector3(0.14, 0.04, 0.02)), Color(0.3, 0.18, 0.1), Vector3(0.13 * side, 0.1, -0.33), Vector3(0, 0, -15 * side), Vector3.ONE, false)
 	else:
 		var shirt := Color(0.9, 0.45, 0.55)
 		Toon.add(visual, Toon.sphere(0.55, 20, 10), shirt, Vector3(0, 0.75, 0), Vector3.ZERO, Vector3(1, 1.1, 1))

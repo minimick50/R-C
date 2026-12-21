@@ -73,7 +73,7 @@ func _ready() -> void:
 	controls_label.offset_top = -225
 	controls_label.offset_right = 520
 	controls_label.offset_bottom = -16
-	controls_label.text = "WASD move   Mouse look   Space jump\nLeft click / J  sword (3-hit combo)\nShift  roll   E  talk / interact / board boat\nQ / Right click  boomerang (once found)\nIn the boat: W sail, A/D steer, R call wind, Click cannon\nM  sea chart\nEsc  pause menu"
+	controls_label.text = "WASD move   Mouse look   Space jump\nLeft click / J  sword (3-hit combo)\nShift  roll   E  talk / interact / board boat\nQ / Right click  boomerang (once found)\nIn the boat: W sail, A/D steer, R call wind, Click cannon\nM  sea chart\nEsc  pause menu      F1  show / hide this list"
 	controls_label.visible = false
 	root.add_child(controls_label)
 
@@ -128,7 +128,7 @@ func build_title_menu(has_save: bool) -> void:
 	var entries: Array = []
 	if has_save:
 		entries.append(["Continue Voyage", func(): main.start_game()])
-		entries.append(["New Game", func(): main.new_game()])
+		entries.append(["New Game", _confirm_new_game])
 	else:
 		entries.append(["Set Sail", func(): main.start_game()])
 	entries.append(["Quit", func(): get_tree().quit()])
@@ -149,6 +149,26 @@ func build_title_menu(has_save: bool) -> void:
 		if first == null:
 			first = b
 	first.grab_focus.call_deferred()
+
+
+var new_game_armed := false
+
+
+func _confirm_new_game() -> void:
+	var b: Button = null
+	for c in title_box.get_node("Menu").get_children():
+		if c.text == "New Game" or c.text.begins_with("Erase"):
+			b = c
+	if new_game_armed:
+		main.new_game()
+		return
+	new_game_armed = true
+	b.text = "Erase your save? Click again"
+	main.play_sfx("tick")
+	get_tree().create_timer(3.0).timeout.connect(func():
+		new_game_armed = false
+		if is_instance_valid(b):
+			b.text = "New Game")
 
 
 func _button_style(bg: Color) -> StyleBoxFlat:
@@ -269,6 +289,9 @@ func _build_pause() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_F1 and main.state != "title":
+		controls_label.modulate.a = 0.0 if controls_label.modulate.a > 0.5 else 1.0
+		return
 	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_F11:
 		main.set_fullscreen(DisplayServer.window_get_mode() != DisplayServer.WINDOW_MODE_FULLSCREEN)
 		return
@@ -361,6 +384,7 @@ func hide_title() -> void:
 	var tw2 := create_tween()
 	tw2.tween_interval(25.0)
 	tw2.tween_property(controls_label, "modulate:a", 0.0, 2.0)
+	tw2.tween_callback(func(): show_message("Press F1 any time to see the controls again.", 3.0))
 
 
 func show_message(text: String, duration := 3.5) -> void:

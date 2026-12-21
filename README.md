@@ -34,6 +34,7 @@ Download the zip for your system from a build, unzip it, and run:
 | Sea chart | M / Tab | Back |
 | Pause menu | Esc | |
 | Fullscreen | F11 | |
+| Show / hide controls | F1 | |
 
 ## Tips
 

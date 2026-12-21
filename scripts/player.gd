@@ -198,7 +198,7 @@ func _attack() -> void:
 	var reach := 3.0 if spin else 2.5
 	var dmg := 2 if spin else 1
 	var hit_any := false
-	for e in get_tree().get_nodes_in_group("enemies"):
+	for e in get_tree().get_nodes_in_group("hittable"):
 		var d: Vector3 = e.global_position - global_position
 		if absf(d.y) > 2.5 * e.size:
 			continue

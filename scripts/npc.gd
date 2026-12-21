@@ -1,0 +1,73 @@
+extends StaticBody3D
+## A friendly islander you can talk to. Turns to face the player.
+
+const Toon = preload("res://scripts/toon.gd")
+
+var main: Node
+var style := "captain"   # "captain" or "shopkeeper"
+var visual: Node3D
+var head: Node3D
+var t := 0.0
+
+
+func _ready() -> void:
+	collision_layer = 1
+	collision_mask = 0
+	var cs := CollisionShape3D.new()
+	var cap := CapsuleShape3D.new()
+	cap.radius = 0.45
+	cap.height = 1.8
+	cs.shape = cap
+	cs.position.y = 0.9
+	add_child(cs)
+	visual = Node3D.new()
+	add_child(visual)
+	var skin := Color(0.98, 0.78, 0.62)
+	if style == "captain":
+		var coat := Color(0.2, 0.3, 0.6)
+		Toon.add(visual, Toon.box(Vector3(0.25, 0.4, 0.3)), Color(0.25, 0.18, 0.12), Vector3(-0.17, 0.2, 0))
+		Toon.add(visual, Toon.box(Vector3(0.25, 0.4, 0.3)), Color(0.25, 0.18, 0.12), Vector3(0.17, 0.2, 0))
+		Toon.add(visual, Toon.cyl(0.36, 0.48, 1.0), coat, Vector3(0, 0.85, 0))
+		for i in 3:
+			Toon.add(visual, Toon.sphere(0.045, 6, 3), Color(0.95, 0.8, 0.3), Vector3(0, 0.6 + i * 0.22, -0.42), Vector3.ZERO, Vector3.ONE, false)
+		for side in [-1.0, 1.0]:
+			Toon.add(visual, Toon.capsule(0.11, 0.6), coat, Vector3(0.45 * side, 0.95, 0), Vector3(0, 0, 12 * side))
+		head = Node3D.new()
+		head.position.y = 1.62
+		visual.add_child(head)
+		Toon.add(head, Toon.sphere(0.4, 20, 10), skin)
+		Toon.add(head, Toon.sphere(0.34, 16, 8), Color(0.96, 0.96, 0.98), Vector3(0, -0.22, -0.18), Vector3.ZERO, Vector3(1.1, 0.9, 0.8))
+		Toon.add(head, Toon.sphere(0.12, 10, 5), Color(1.0, 0.65, 0.55), Vector3(0, -0.02, -0.4))
+		Toon.add(head, Toon.cyl(0.44, 0.44, 0.08, 20), Color(0.12, 0.12, 0.2), Vector3(0, 0.25, 0))
+		Toon.add(head, Toon.cyl(0.3, 0.33, 0.3, 20), Color(0.12, 0.12, 0.2), Vector3(0, 0.42, 0))
+		Toon.add(head, Toon.sphere(0.06, 8, 4), Color(0.95, 0.8, 0.3), Vector3(0, 0.42, -0.32), Vector3.ZERO, Vector3.ONE, false)
+		for side in [-1.0, 1.0]:
+			Toon.add(head, Toon.box(Vector3(0.16, 0.04, 0.02)), Color(0.08, 0.06, 0.1), Vector3(0.14 * side, 0.08, -0.38), Vector3.ZERO, Vector3.ONE, false)
+			Toon.add(head, Toon.sphere(0.07, 8, 4), Color(0.96, 0.96, 0.98), Vector3(0.15 * side, 0.18, -0.34), Vector3.ZERO, Vector3(1.2, 0.5, 0.5), false)
+	else:
+		var shirt := Color(0.9, 0.45, 0.55)
+		Toon.add(visual, Toon.sphere(0.55, 20, 10), shirt, Vector3(0, 0.75, 0), Vector3.ZERO, Vector3(1, 1.1, 1))
+		Toon.add(visual, Toon.box(Vector3(0.7, 0.8, 0.1)), Color(0.98, 0.95, 0.85), Vector3(0, 0.7, -0.5), Vector3(-8, 0, 0))
+		for side in [-1.0, 1.0]:
+			Toon.add(visual, Toon.capsule(0.13, 0.5), shirt, Vector3(0.58 * side, 0.85, 0), Vector3(0, 0, 25 * side))
+			Toon.add(visual, Toon.box(Vector3(0.24, 0.25, 0.32)), Color(0.4, 0.25, 0.15), Vector3(0.2 * side, 0.12, 0))
+		head = Node3D.new()
+		head.position.y = 1.55
+		visual.add_child(head)
+		Toon.add(head, Toon.sphere(0.38, 20, 10), skin)
+		Toon.add(head, Toon.sphere(0.3, 16, 8), Color(0.85, 0.35, 0.15), Vector3(0, 0.3, 0.1))
+		Toon.add(head, Toon.sphere(0.18, 12, 6), Color(0.85, 0.35, 0.15), Vector3(0, 0.5, 0.25))
+		for side in [-1.0, 1.0]:
+			Toon.add(head, Toon.sphere(0.06, 8, 4), Color(0.08, 0.06, 0.1), Vector3(0.13 * side, 0.03, -0.34), Vector3.ZERO, Vector3(1, 1.3, 0.5), false)
+			Toon.add(head, Toon.sphere(0.06, 8, 4), Color(1.0, 0.55, 0.55), Vector3(0.24 * side, -0.1, -0.28), Vector3.ZERO, Vector3(1, 0.6, 0.4), false)
+		Toon.add(head, Toon.box(Vector3(0.14, 0.03, 0.02)), Color(0.5, 0.15, 0.15), Vector3(0, -0.14, -0.37), Vector3.ZERO, Vector3.ONE, false)
+
+
+func _process(delta: float) -> void:
+	t += delta
+	var p: Node3D = main.player
+	var d := p.global_position - global_position
+	d.y = 0.0
+	if d.length() < 8.0:
+		visual.rotation.y = lerp_angle(visual.rotation.y, atan2(-d.x, -d.z), clampf(5.0 * delta, 0.0, 1.0))
+	head.position.y += (sin(t * 2.0) * 0.02 - (head.position.y - (1.62 if style == "captain" else 1.55))) * 0.5

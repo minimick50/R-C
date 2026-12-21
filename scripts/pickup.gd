@@ -11,6 +11,7 @@ var model: Node3D
 var base_y := 0.0
 var t := 0.0
 var magnet := true
+var pearl_id := ""
 
 
 func _ready() -> void:
@@ -54,6 +55,16 @@ func _ready() -> void:
 			light.omni_range = 6.0
 			light.light_energy = 1.5
 			add_child(light)
+			# Tall beam of light so the pearl can be spotted from far away.
+			var beam := MeshInstance3D.new()
+			beam.mesh = Toon.cyl(0.6, 0.6, 160.0, 12)
+			var bm := Toon.unshaded(Color(0.75, 0.92, 1.0, 0.28), true)
+			bm.cull_mode = BaseMaterial3D.CULL_DISABLED
+			bm.disable_fog = true
+			beam.material_override = bm
+			beam.position.y = 80.0
+			beam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			add_child(beam)
 	base_y = position.y
 	t = randf() * TAU
 	body_entered.connect(_on_body_entered)

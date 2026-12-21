@@ -12,6 +12,23 @@ var controls_label: Label
 var fade: ColorRect
 var banner_time := 0.0
 var glass_shown := 0.0
+var objective_label: Label
+
+var dialog_panel: PanelContainer
+var dialog_name: Label
+var dialog_text: Label
+var dialog_choices: Label
+var dialog_pages: Array = []
+var dialog_page := 0
+var dialog_options: Array = []
+var dialog_choice := 0
+var dialog_callback: Callable
+var dialog_chars := 0.0
+var dialog_open := false
+
+var pause_panel: PanelContainer
+var boss_name := ""
+var boss_frac := 0.0
 
 
 func _ready() -> void:
@@ -54,7 +71,7 @@ func _ready() -> void:
 	controls_label.offset_top = -200
 	controls_label.offset_right = 520
 	controls_label.offset_bottom = -16
-	controls_label.text = "WASD move   Mouse look   Space jump\nLeft click / J  sword (3-hit combo)\nShift  roll   E  interact / board boat\nIn the boat: W sail, A/D steer, R call the wind\nEsc frees the mouse"
+	controls_label.text = "WASD move   Mouse look   Space jump\nLeft click / J  sword (3-hit combo)\nShift  roll   E  talk / interact / board boat\nIn the boat: W sail, A/D steer, R call the wind\nEsc  pause menu"
 	controls_label.visible = false
 	root.add_child(controls_label)
 
@@ -85,6 +102,165 @@ func _ready() -> void:
 	press.text = "Click or press Enter to set sail"
 	press.name = "Press"
 	title_box.add_child(press)
+
+	objective_label = _label(18, HORIZONTAL_ALIGNMENT_CENTER)
+	objective_label.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	objective_label.offset_left = -400
+	objective_label.offset_right = 400
+	objective_label.offset_top = 14
+	objective_label.offset_bottom = 40
+	objective_label.label_settings.font_color = Color(1.0, 0.95, 0.7)
+	root.add_child(objective_label)
+
+	_build_dialog()
+	_build_pause()
+
+
+func _panel_style(bg: Color) -> StyleBoxFlat:
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = bg
+	sb.border_color = Color(0.95, 0.85, 0.55)
+	sb.set_border_width_all(4)
+	sb.set_corner_radius_all(18)
+	sb.content_margin_left = 28
+	sb.content_margin_right = 28
+	sb.content_margin_top = 16
+	sb.content_margin_bottom = 18
+	return sb
+
+
+func _build_dialog() -> void:
+	dialog_panel = PanelContainer.new()
+	dialog_panel.add_theme_stylebox_override("panel", _panel_style(Color(0.08, 0.14, 0.3, 0.92)))
+	dialog_panel.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	dialog_panel.offset_left = -440
+	dialog_panel.offset_right = 440
+	dialog_panel.offset_top = -250
+	dialog_panel.offset_bottom = -30
+	dialog_panel.visible = false
+	dialog_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(dialog_panel)
+	var vb := VBoxContainer.new()
+	dialog_panel.add_child(vb)
+	dialog_name = _label(24, HORIZONTAL_ALIGNMENT_LEFT)
+	dialog_name.label_settings.font_color = Color(1.0, 0.85, 0.45)
+	vb.add_child(dialog_name)
+	dialog_text = _label(22, HORIZONTAL_ALIGNMENT_LEFT)
+	dialog_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	dialog_text.custom_minimum_size = Vector2(820, 0)
+	dialog_text.label_settings.outline_size = 0
+	vb.add_child(dialog_text)
+	dialog_choices = _label(22, HORIZONTAL_ALIGNMENT_LEFT)
+	dialog_choices.label_settings.outline_size = 0
+	dialog_choices.label_settings.font_color = Color(0.75, 0.9, 1.0)
+	vb.add_child(dialog_choices)
+
+
+func _build_pause() -> void:
+	pause_panel = PanelContainer.new()
+	pause_panel.process_mode = Node.PROCESS_MODE_ALWAYS
+	pause_panel.add_theme_stylebox_override("panel", _panel_style(Color(0.08, 0.14, 0.3, 0.95)))
+	pause_panel.set_anchors_preset(Control.PRESET_CENTER)
+	pause_panel.offset_left = -230
+	pause_panel.offset_right = 230
+	pause_panel.offset_top = -230
+	pause_panel.offset_bottom = 230
+	pause_panel.visible = false
+	root.add_child(pause_panel)
+	var vb := VBoxContainer.new()
+	vb.add_theme_constant_override("separation", 12)
+	pause_panel.add_child(vb)
+	var title := _label(40, HORIZONTAL_ALIGNMENT_CENTER)
+	title.text = "Paused"
+	vb.add_child(title)
+	var resume := Button.new()
+	resume.text = "Resume"
+	resume.pressed.connect(func(): main.set_paused(false))
+	vb.add_child(resume)
+	for opt in [["Mouse sensitivity", "sens", 0.2, 3.0, 1.0], ["Music volume", "Music", 0.0, 1.0, 0.8], ["Sound volume", "SFX", 0.0, 1.0, 0.8]]:
+		var l := _label(18, HORIZONTAL_ALIGNMENT_LEFT)
+		l.text = opt[0]
+		vb.add_child(l)
+		var sl := HSlider.new()
+		sl.min_value = opt[2]
+		sl.max_value = opt[3]
+		sl.step = 0.01
+		sl.value = opt[4]
+		sl.custom_minimum_size = Vector2(380, 24)
+		var key: String = opt[1]
+		sl.value_changed.connect(func(v): main.set_setting(key, v))
+		vb.add_child(sl)
+	var quit := Button.new()
+	quit.text = "Save & Quit"
+	quit.pressed.connect(func(): main.save_and_quit())
+	vb.add_child(quit)
+	for b in [resume, quit]:
+		b.custom_minimum_size = Vector2(0, 44)
+		b.add_theme_font_size_override("font_size", 22)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("ui_cancel") and main.state != "title":
+		main.set_paused(not get_tree().paused)
+		get_viewport().set_input_as_handled()
+
+
+func open_dialog(speaker: String, pages: Array, options: Array = [], callback := Callable()) -> void:
+	dialog_pages = pages
+	dialog_page = 0
+	dialog_options = options
+	dialog_choice = 0
+	dialog_callback = callback
+	dialog_chars = 0.0
+	dialog_name.text = speaker
+	dialog_open = true
+	dialog_panel.visible = true
+	_refresh_dialog()
+
+
+func _refresh_dialog() -> void:
+	dialog_text.text = dialog_pages[dialog_page]
+	dialog_text.visible_characters = int(dialog_chars)
+	var last := dialog_page == dialog_pages.size() - 1
+	var lines := []
+	if last and dialog_options.size() > 0 and dialog_chars >= dialog_text.text.length():
+		for i in dialog_options.size():
+			lines.append(("▶ " if i == dialog_choice else "    ") + str(dialog_options[i]))
+	elif dialog_chars >= dialog_text.text.length():
+		lines.append("                                                                              ▼")
+	dialog_choices.text = "\n".join(lines)
+
+
+func dialog_input(advance: bool, move: int) -> void:
+	# Called by main while a dialog is open.
+	var full: int = dialog_text.text.length()
+	if move != 0 and dialog_options.size() > 0:
+		dialog_choice = wrapi(dialog_choice + move, 0, dialog_options.size())
+		main.play_sfx("tick")
+	if advance:
+		if dialog_chars < full:
+			dialog_chars = full
+		elif dialog_page < dialog_pages.size() - 1:
+			dialog_page += 1
+			dialog_chars = 0.0
+			main.play_sfx("tick")
+		else:
+			dialog_open = false
+			dialog_panel.visible = false
+			var choice := dialog_choice if dialog_options.size() > 0 else -1
+			if dialog_callback.is_valid():
+				dialog_callback.call(choice)
+			return
+	_refresh_dialog()
+
+
+func show_pause(on: bool) -> void:
+	pause_panel.visible = on
+
+
+func set_boss(boss_title: String, frac: float) -> void:
+	boss_name = boss_title
+	boss_frac = frac
 
 
 func _label(size: int, align: HorizontalAlignment) -> Label:
@@ -135,6 +311,11 @@ func _process(delta: float) -> void:
 	glass_shown = move_toward(glass_shown, main.glass, maxf(30.0 * delta, absf(main.glass - glass_shown) * 4.0 * delta))
 	glass_label.text = str(int(round(glass_shown)))
 	glass_label.visible = main.state != "title"
+	controls_label.visible = not dialog_open and main.state != "title" and controls_label.modulate.a > 0.0
+	objective_label.text = main.objective_text() if main.state != "title" else ""
+	if dialog_open and dialog_chars < dialog_text.text.length():
+		dialog_chars += delta * 55.0
+		_refresh_dialog()
 	draw_layer.queue_redraw()
 
 
@@ -212,3 +393,12 @@ func _draw_hud() -> void:
 		draw_layer.draw_line(cc, cc + bd * 30, Color(0.85, 0.3, 0.2), 3.0)
 	draw_layer.draw_string_outline(font, cc + Vector2(-25, 82), "WIND", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, 6, Color(0.08, 0.12, 0.25))
 	draw_layer.draw_string(font, cc + Vector2(-25, 82), "WIND", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color.WHITE)
+
+	if boss_name != "":
+		var bw := 560.0
+		var pos := Vector2((vp.x - bw) * 0.5, vp.y - 120)
+		draw_layer.draw_rect(Rect2(pos - Vector2(4, 4), Vector2(bw + 8, 26)), Color(0.08, 0.06, 0.12))
+		draw_layer.draw_rect(Rect2(pos, Vector2(bw, 18)), Color(0.3, 0.25, 0.35))
+		draw_layer.draw_rect(Rect2(pos, Vector2(bw * boss_frac, 18)), Color(0.85, 0.2, 0.35))
+		draw_layer.draw_string_outline(font, pos + Vector2(0, -10), boss_name, HORIZONTAL_ALIGNMENT_CENTER, bw, 22, 6, Color(0.08, 0.12, 0.25))
+		draw_layer.draw_string(font, pos + Vector2(0, -10), boss_name, HORIZONTAL_ALIGNMENT_CENTER, bw, 22, Color.WHITE)

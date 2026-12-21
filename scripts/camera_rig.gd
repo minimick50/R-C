@@ -10,6 +10,8 @@ var orbit_mode := false   # title-screen slow orbit
 var auto_follow_heading := false
 var follow_heading := 0.0
 var idle_look := 10.0
+var sensitivity := 1.0
+var shake := 0.0
 
 var spring: SpringArm3D
 var cam: Camera3D
@@ -34,8 +36,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	if orbit_mode:
 		return
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-		yaw -= event.relative.x * 0.004
-		pitch -= event.relative.y * 0.003
+		yaw -= event.relative.x * 0.004 * sensitivity
+		pitch -= event.relative.y * 0.003 * sensitivity
 		idle_look = 0.0
 	elif event is InputEventMouseButton and event.pressed:
 		if event.button_index == MOUSE_BUTTON_WHEEL_UP:
@@ -44,8 +46,6 @@ func _unhandled_input(event: InputEvent) -> void:
 			distance = minf(distance + 0.8, 22.0)
 		elif Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-	elif event.is_action_pressed("ui_cancel"):
-		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 
 func _process(delta: float) -> void:
@@ -69,6 +69,9 @@ func _process(delta: float) -> void:
 	rotation = Vector3(0, yaw, 0)
 	spring.rotation = Vector3(pitch, 0, 0)
 	spring.spring_length = lerpf(spring.spring_length, distance, clampf(4.0 * delta, 0.0, 1.0))
+	shake = maxf(shake - delta * 1.5, 0.0)
+	cam.h_offset = randf_range(-1, 1) * shake * 0.4
+	cam.v_offset = randf_range(-1, 1) * shake * 0.4
 
 
 func snap() -> void:

@@ -8,6 +8,12 @@ const EnemyScript = preload("res://scripts/enemy.gd")
 const PickupScript = preload("res://scripts/pickup.gd")
 const CameraRigScript = preload("res://scripts/camera_rig.gd")
 const HudScript = preload("res://scripts/hud.gd")
+const NpcScript = preload("res://scripts/npc.gd")
+const ChestScript = preload("res://scripts/chest.gd")
+const BarrelScript = preload("res://scripts/barrel.gd")
+const BossScript = preload("res://scripts/boss.gd")
+const SAVE_PATH := "user://gale_isles_save.json"
+const STORM_CENTER := Vector3(0, 0, -215)
 const OCEAN_SHADER = preload("res://shaders/ocean.gdshader")
 const RING_SHADER = preload("res://shaders/foam_ring.gdshader")
 
@@ -50,9 +56,48 @@ var wind_cooldown := 0.0
 var died_timer := -1.0
 var rng := RandomNumberGenerator.new()
 
+var interactables: Array = []
+var collected_pearls: Array = []
+var opened_chests: Array = []
+var heart_upgrades := 0
+var swift_sail := false
+var boss_defeated := false
+var storm_spawned := false
+var has_save := false
+var settings := {"sens": 1.0, "Music": 0.8, "SFX": 0.8}
+var storm_clouds: Array[Node3D] = []
+var lightning_timer := 4.0
+var autosave_timer := 30.0
+
+# Atmosphere / day-night
+const DAY_LENGTH := 480.0
+var tod := 0.32
+var env: Environment
+var sky_mat: ProceduralSkyMaterial
+var sun: DirectionalLight3D
+var cloud_mat: ShaderMaterial
+var stars: MultiMeshInstance3D
+var star_mat: StandardMaterial3D
+var lighthouse_light: OmniLight3D
+var lighthouse_beam: Node3D
+var beam_mat: StandardMaterial3D
+var night := 0.0
+var boss_intro_done := false
+const PALETTES := {
+	"day": {"top": Color(0.16, 0.45, 0.92), "hor": Color(0.7, 0.87, 1.0), "light": Color(1.0, 0.97, 0.9), "energy": 0.78,
+		"amb": Color(0.62, 0.7, 0.88), "amb_e": 0.3, "deep": Color(0.04, 0.3, 0.7), "crest": Color(0.14, 0.5, 0.88), "foam": Color(0.94, 0.98, 1.0)},
+	"dusk": {"top": Color(0.28, 0.32, 0.68), "hor": Color(1.0, 0.62, 0.38), "light": Color(1.0, 0.68, 0.45), "energy": 0.62,
+		"amb": Color(0.7, 0.55, 0.65), "amb_e": 0.3, "deep": Color(0.12, 0.22, 0.52), "crest": Color(0.55, 0.42, 0.55), "foam": Color(1.0, 0.85, 0.75)},
+	"night": {"top": Color(0.02, 0.04, 0.13), "hor": Color(0.1, 0.15, 0.32), "light": Color(0.55, 0.65, 1.0), "energy": 0.32,
+		"amb": Color(0.35, 0.42, 0.7), "amb_e": 0.38, "deep": Color(0.02, 0.07, 0.2), "crest": Color(0.06, 0.15, 0.35), "foam": Color(0.5, 0.6, 0.85)},
+	"storm": {"top": Color(0.22, 0.24, 0.32), "hor": Color(0.42, 0.45, 0.52), "light": Color(0.75, 0.8, 0.9), "energy": 0.4,
+		"amb": Color(0.5, 0.52, 0.62), "amb_e": 0.35, "deep": Color(0.08, 0.16, 0.3), "crest": Color(0.2, 0.28, 0.4), "foam": Color(0.75, 0.8, 0.85)},
+}
+
 
 func _ready() -> void:
 	rng.seed = 20261221
+	_load_game()
 	_setup_input()
 	_build_environment()
 	_build_ocean()
@@ -63,7 +108,17 @@ func _ready() -> void:
 	_build_audio()
 	hud = HudScript.new()
 	hud.main = self
+	hud.process_mode = Node.PROCESS_MODE_ALWAYS
 	add_child(hud)
+	if has_save:
+		(hud.title_box.get_node("Press") as Label).text = "Click or press Enter to continue your voyage\nPress N for a new game"
+	player.max_health = 6 + heart_upgrades * 2
+	player.health = player.max_health
+	boat.speed_mult = 1.35 if swift_sail else 1.0
+	for k in settings:
+		set_setting(k, settings[k])
+	if pearls >= PEARLS_TOTAL:
+		_spawn_storm_isle()
 
 
 # ---------------------------------------------------------------- input
@@ -108,6 +163,10 @@ func _setup_input() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if state != "title":
 		return
+	if event is InputEventKey and event.pressed and event.physical_keycode == KEY_N and has_save:
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE_PATH))
+		get_tree().reload_current_scene()
+		return
 	var start := false
 	if event is InputEventMouseButton and event.pressed:
 		start = true
@@ -131,16 +190,20 @@ func start_game() -> void:
 	cam_rig.pitch = -0.35
 	player.controls_enabled = true
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-	hud.show_message("Welcome to the Gale Isles!\nThree Wind Pearls lie on the islands beyond. Take the boat at the dock and find them.", 7.0)
+	if not has_save:
+		hud.show_message("Welcome to the Gale Isles!\nTalk to Captain Brine by the dock (walk up and press E).", 6.0)
+	else:
+		hud.show_message("Welcome back, sailor!", 3.0)
 
 
 # ---------------------------------------------------------------- world
 
 func _build_environment() -> void:
-	var env := Environment.new()
+	env = Environment.new()
 	env.background_mode = Environment.BG_SKY
 	var sky := Sky.new()
-	var sm := ProceduralSkyMaterial.new()
+	sky_mat = ProceduralSkyMaterial.new()
+	var sm := sky_mat
 	sm.sky_top_color = Color(0.16, 0.45, 0.92)
 	sm.sky_horizon_color = Color(0.7, 0.87, 1.0)
 	sm.ground_bottom_color = Color(0.1, 0.35, 0.7)
@@ -161,13 +224,96 @@ func _build_environment() -> void:
 	we.environment = env
 	add_child(we)
 
-	var sun := DirectionalLight3D.new()
+	sun = DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-52, -35, 0)
 	sun.light_color = Color(1.0, 0.97, 0.9)
 	sun.light_energy = 0.78
 	sun.shadow_enabled = true
 	sun.directional_shadow_max_distance = 70.0
 	add_child(sun)
+	_build_stars()
+
+
+func _build_stars() -> void:
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	var q := QuadMesh.new()
+	q.size = Vector2(1.6, 1.6)
+	star_mat = StandardMaterial3D.new()
+	star_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	star_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	star_mat.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	star_mat.disable_fog = true
+	star_mat.albedo_color = Color(1, 1, 0.9, 0.0)
+	q.material = star_mat
+	mm.mesh = q
+	mm.instance_count = 450
+	var r := RandomNumberGenerator.new()
+	r.seed = 99
+	for i in mm.instance_count:
+		var dir := Vector3(r.randf_range(-1, 1), r.randf_range(0.08, 1.0), r.randf_range(-1, 1)).normalized()
+		var sc := r.randf_range(0.5, 1.6)
+		mm.set_instance_transform(i, Transform3D(Basis().scaled(Vector3.ONE * sc), dir * 600.0))
+	stars = MultiMeshInstance3D.new()
+	stars.multimesh = mm
+	stars.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(stars)
+
+
+func _mix_pal(a: Dictionary, b: Dictionary, w: float) -> Dictionary:
+	var out := {}
+	for k in a:
+		if a[k] is Color:
+			out[k] = (a[k] as Color).lerp(b[k], w)
+		else:
+			out[k] = lerpf(a[k], b[k], w)
+	return out
+
+
+func _update_atmosphere(delta: float) -> void:
+	tod = fmod(tod + delta / DAY_LENGTH, 1.0)
+	# Keyframes: night until 0.17, dawn 0.24, day 0.31-0.69, dusk 0.76, night from 0.83.
+	var pal: Dictionary
+	var keys := [[0.0, "night"], [0.17, "night"], [0.24, "dusk"], [0.31, "day"], [0.69, "day"], [0.76, "dusk"], [0.83, "night"], [1.0, "night"]]
+	for i in keys.size() - 1:
+		if tod >= keys[i][0] and tod <= keys[i + 1][0]:
+			var w: float = (tod - keys[i][0]) / maxf(keys[i + 1][0] - keys[i][0], 0.0001)
+			pal = _mix_pal(PALETTES[keys[i][1]], PALETTES[keys[i + 1][1]], smoothstep(0.0, 1.0, w))
+			break
+	night = clampf(inverse_lerp(0.28, 0.36, absf(tod - 0.5)), 0.0, 1.0)
+	# Storm gloom near Storm Isle while the Squall King lives.
+	if storm_clouds.size() > 0 and player:
+		var d := Vector2(player.global_position.x - STORM_CENTER.x, player.global_position.z - STORM_CENTER.z).length()
+		var storm := clampf(1.0 - (d - 50.0) / 110.0, 0.0, 1.0)
+		if storm > 0.0:
+			pal = _mix_pal(pal, PALETTES["storm"], storm * (1.0 - night * 0.6))
+	sky_mat.sky_top_color = pal.top
+	sky_mat.sky_horizon_color = pal.hor
+	sky_mat.ground_horizon_color = pal.hor
+	sky_mat.ground_bottom_color = pal.deep
+	env.fog_light_color = pal.hor
+	env.ambient_light_color = pal.amb
+	env.ambient_light_energy = pal.amb_e
+	sun.light_color = pal.light
+	sun.light_energy = pal.energy
+	ocean_mat.set_shader_parameter("deep", pal.deep)
+	ocean_mat.set_shader_parameter("crest", pal.crest)
+	ocean_mat.set_shader_parameter("foam", pal.foam)
+	cloud_mat.set_shader_parameter("emission_color", Color(pal.hor.r, pal.hor.g, pal.hor.b, 0.35))
+	# Sun by day, moon by night. Keep it a bit above the horizon so shadows stay sane.
+	var a := (tod - 0.25) * TAU
+	var v := Vector3(cos(a), sin(a), 0.45)
+	if v.y < 0.0:
+		v = -v
+	v.y = maxf(v.y, 0.3)
+	v = v.normalized()
+	sun.look_at_from_position(Vector3.ZERO, -v, Vector3.UP if absf(v.y) < 0.99 else Vector3.FORWARD)
+	star_mat.albedo_color.a = night
+	stars.global_position = cam_rig.global_position if cam_rig else Vector3.ZERO
+	lighthouse_light.light_energy = night * 0.9
+	beam_mat.albedo_color.a = night * 0.1
+	lighthouse_beam.visible = night > 0.02
+	lighthouse_beam.rotation.y += delta * 0.8
 
 
 func _build_ocean() -> void:
@@ -321,14 +467,16 @@ func _sign(body: StaticBody3D, pos: Vector3, text: String) -> void:
 	for i in 3:
 		Toon.add(body, Toon.box(Vector3(1.0 - i * 0.2, 0.06, 0.02)), Color(0.35, 0.22, 0.12), pos + Vector3(0, 1.6 - i * 0.18, -0.07), Vector3.ZERO, Vector3.ONE, false)
 	_collider(body, pos + Vector3(0, 0.7, 0), _box_shape(Vector3(0.3, 1.4, 0.3)))
-	signs.append({"pos": body.to_global(pos), "text": text})
+	add_interactable(body.to_global(pos), 2.6, "E  Read", func(): open_dialog("Signpost", [text]))
 
 
-func _pedestal(body: StaticBody3D, pos: Vector3) -> void:
+func _pedestal(body: StaticBody3D, pos: Vector3, pearl_id: String) -> void:
 	Toon.add(body, Toon.cyl(0.7, 0.9, 0.9, 12), Color(0.8, 0.8, 0.85), pos + Vector3(0, 0.45, 0))
 	Toon.add(body, Toon.cyl(0.85, 0.85, 0.15, 12), Color(0.9, 0.82, 0.45), pos + Vector3(0, 0.95, 0))
 	_collider(body, pos + Vector3(0, 0.5, 0), _cyl_shape(0.85, 1.0))
-	spawn_pickup("pearl", 1, body.to_global(pos + Vector3(0, 1.3, 0)))
+	if not collected_pearls.has(pearl_id):
+		var p := spawn_pickup("pearl", 1, body.to_global(pos + Vector3(0, 1.3, 0)))
+		p.pearl_id = pearl_id
 
 
 func _pillar(body: StaticBody3D, pos: Vector3, h: float, broken := false) -> void:
@@ -366,6 +514,26 @@ func _build_islands() -> void:
 	Toon.add(home, Toon.cyl(1.3, 1.3, 0.2, 16), WOOD, lh + Vector3(0, 7.6, 0))
 	var lamp := Toon.add(home, Toon.sphere(0.6), Color(1, 0.95, 0.6), lh + Vector3(0, 8.3, 0))
 	lamp.material_override = Toon.mat(Color(1, 0.95, 0.6), true, 0.04, Color(1, 0.85, 0.4, 0.8))
+	lighthouse_light = OmniLight3D.new()
+	lighthouse_light.position = lh + Vector3(0, 8.3, 0)
+	lighthouse_light.omni_range = 16.0
+	lighthouse_light.light_color = Color(1.0, 0.85, 0.5)
+	home.add_child(lighthouse_light)
+	lighthouse_beam = Node3D.new()
+	lighthouse_beam.position = lh + Vector3(0, 8.3, 0)
+	home.add_child(lighthouse_beam)
+	beam_mat = Toon.unshaded(Color(1.0, 0.92, 0.6, 0.0), true)
+	beam_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	beam_mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	beam_mat.disable_fog = true
+	for side in [-1.0, 1.0]:
+		var bm := MeshInstance3D.new()
+		bm.mesh = Toon.cyl(1.6, 0.25, 36.0, 12)
+		bm.material_override = beam_mat
+		bm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		bm.rotation_degrees = Vector3(0, 0, 90 * side)
+		bm.position = Vector3(-18.0 * side, 0, 0)
+		lighthouse_beam.add_child(bm)
 	Toon.add(home, Toon.cyl(0.0, 1.2, 1.2, 16), Color(0.9, 0.25, 0.22), lh + Vector3(0, 9.4, 0))
 	_collider(home, lh + Vector3(0, 4.5, 0), _cyl_shape(1.55, 9.0))
 	var hut := Vector3(6, 1.85, -6)
@@ -388,6 +556,9 @@ func _build_islands() -> void:
 		"\"Wind Pearls\"\nOne lies to the east, one to the west, one far to the south.\nGloops guard them. Use your sword: click three times for a spin slash!")
 	for p in [Vector3(13, 0.7, -6), Vector3(-12, 0.7, 7), Vector3(-13.5, 0.7, -3), Vector3(4, 0.7, 13.5), Vector3(-4, 0.7, -13.5), Vector3(12.5, 0.7, 7.5)]:
 		_palm(home, p, rng.randf_range(4.5, 6.5))
+	_barrels(home, [Vector3(3.2, 1.85, -2.8), Vector3(2.4, 1.85, -3.6), Vector3(9.5, 1.85, -9.5), Vector3(-9, 1.85, -1)])
+	_npc("captain", Vector3(12.5, 1.85, -2.2), "Captain Brine", _talk_captain)
+	_npc("shopkeeper", Vector3(8.2, 1.85, -2.2), "Pell the Trader", _talk_shop)
 	_rock(home, Vector3(-9, 1.85, 3), 1.0)
 	_rock(home, Vector3(9, 1.85, -1), 0.7)
 	_scatter_glass(Vector3.ZERO, 9.0, 6)
@@ -395,7 +566,8 @@ func _build_islands() -> void:
 	# --- Breezy Isle (east): hill with a pearl on top.
 	var east_c := Vector3(105, 0, -50)
 	var east := _island(east_c, 15.0, true)
-	_pedestal(east, Vector3(0, 3.8, 0))
+	_pedestal(east, Vector3(0, 3.8, 0), "east")
+	_barrels(east, [Vector3(4, 1.85, 8), Vector3(5.2, 1.85, 7.4)])
 	for a in 6:
 		var ang := a * TAU / 6.0 + 0.3
 		_palm(east, Vector3(cos(ang) * 12.5, 0.7, sin(ang) * 12.5), rng.randf_range(4.5, 6.0))
@@ -412,7 +584,8 @@ func _build_islands() -> void:
 		_rock(west, Vector3(cos(ang) * 6.5, 1.85, sin(ang) * 6.5), rng.randf_range(1.0, 1.6))
 	_rock(west, Vector3(9, 0.7, 8), 2.2)
 	_rock(west, Vector3(-10, 0.7, -6), 1.8)
-	_pedestal(west, Vector3(0, 1.85, 0))
+	_pedestal(west, Vector3(0, 1.85, 0), "west")
+	_barrels(west, [Vector3(-3, 1.85, -7.5), Vector3(-2, 1.85, -8.2), Vector3(-7, 1.85, 2)])
 	_palm(west, Vector3(-9, 0.7, 7))
 	_gloops(west_c, 13.0, 4, Color(0.95, 0.45, 0.25))
 	spawn_enemy(west_c + Vector3(2.5, 3, 2.5), west_c, 13.0 * 0.68, Color(0.9, 0.3, 0.2), 1.5)
@@ -424,7 +597,8 @@ func _build_islands() -> void:
 	for a in 8:
 		var ang := a * TAU / 8.0
 		_pillar(south, Vector3(cos(ang) * 10.5, 1.85, sin(ang) * 10.5), rng.randf_range(2.0, 3.0) if a % 3 == 0 else 4.5, a % 3 == 0)
-	_pedestal(south, Vector3(0, 3.8, 0))
+	_pedestal(south, Vector3(0, 3.8, 0), "south")
+	_barrels(south, [Vector3(7, 1.85, 4), Vector3(-6, 1.85, 7), Vector3(-5.2, 1.85, 7.8)])
 	for p in [Vector3(15, 0.7, 5), Vector3(-14, 0.7, 9), Vector3(5, 0.7, -16)]:
 		_palm(south, p)
 	_gloops(south_c, 18.0, 4, Color(0.2, 0.75, 0.7))
@@ -432,15 +606,18 @@ func _build_islands() -> void:
 	_scatter_glass(south_c, 12.0, 6)
 
 	# --- Little islets dotted around the sea.
-	for c in [Vector3(-45, 0, 65), Vector3(60, 0, 45), Vector3(-55, 0, -115), Vector3(145, 0, 50), Vector3(40, 0, -110)]:
+	var islets := [Vector3(-45, 0, 65), Vector3(60, 0, 45), Vector3(-55, 0, -115), Vector3(145, 0, 50), Vector3(40, 0, -110)]
+	for idx in islets.size():
+		var c: Vector3 = islets[idx]
 		var islet := _island(c, rng.randf_range(4.5, 6.0))
 		_palm(islet, Vector3(rng.randf_range(-1.5, 1.5), 1.85, rng.randf_range(-1.5, 1.5)))
+		_chest(c + Vector3(-0.5, 1.85, -2.0), "islet_%d" % idx, "heart_container" if idx == 2 else "glass", [40, 30, 0, 60, 50][idx])
 		spawn_pickup("glass", 20 if rng.randf() < 0.4 else 5, c + Vector3(2, 2.4, 0))
 		spawn_pickup("glass", 1, c + Vector3(-2, 2.4, 1))
 
 
 func _build_sky_props() -> void:
-	var cloud_mat := Toon.mat_unique(Color(1, 1, 1), false)
+	cloud_mat = Toon.mat_unique(Color(1, 1, 1), false)
 	cloud_mat.set_shader_parameter("shade_tint", Color(0.75, 0.82, 0.97))
 	cloud_mat.set_shader_parameter("emission_color", Color(0.3, 0.3, 0.35, 1.0))
 	for i in 18:
@@ -531,7 +708,7 @@ func _build_wind_fx() -> void:
 
 # ---------------------------------------------------------------- spawning & effects
 
-func spawn_pickup(kind: String, value: int, pos: Vector3, pop := false) -> void:
+func spawn_pickup(kind: String, value: int, pos: Vector3, pop := false) -> Node3D:
 	var p := PickupScript.new()
 	p.main = self
 	p.kind = kind
@@ -540,6 +717,7 @@ func spawn_pickup(kind: String, value: int, pos: Vector3, pop := false) -> void:
 	add_child(p)
 	if pop:
 		p.pop_from(pos)
+	return p
 
 
 func spawn_enemy(pos: Vector3, home_pos: Vector3, home_r: float, color: Color, size := 1.0) -> void:
@@ -610,18 +788,17 @@ func collect(p: Node) -> void:
 			play_sfx("heart")
 		"pearl":
 			pearls += 1
+			collected_pearls.append(p.pearl_id)
 			play_sfx("pearl")
 			hud.flash(Color(1, 1, 1, 0.7), 1.0)
 			spawn_burst(p.global_position, Color(0.8, 0.93, 1.0), 40, 0.18)
-			if pearls >= PEARLS_TOTAL and not won:
-				won = true
-				hud.show_message("All three Wind Pearls are yours!\nThe winds of the Gale Isles sing your name.\nThanks for playing! (Sea glass: %d)" % glass, 12.0)
-				for i in 6:
-					get_tree().create_timer(0.3 * i).timeout.connect(func():
-						spawn_burst(player.global_position + Vector3(rng.randf_range(-4, 4), rng.randf_range(4, 8), rng.randf_range(-4, 4)),
-							Color.from_hsv(rng.randf(), 0.6, 1.0), 30, 0.15))
+			if pearls >= PEARLS_TOTAL:
+				hud.show_message("All three Wind Pearls are yours!\nBut a dark storm gathers far to the NORTH...", 6.0)
+				_spawn_storm_isle()
+				shake_camera(0.6)
 			else:
 				hud.show_message("You found a Wind Pearl!  (%d / %d)" % [pearls, PEARLS_TOTAL], 4.0)
+			save_game()
 
 
 func on_player_hurt() -> void:
@@ -695,6 +872,7 @@ func _call_wind() -> void:
 
 func _process(delta: float) -> void:
 	time += delta
+	_update_atmosphere(delta)
 	ocean_mat.set_shader_parameter("t", time)
 	ring_mat.set_shader_parameter("t", time)
 	var focus: Vector3 = cam_rig.global_position
@@ -723,11 +901,33 @@ func _process(delta: float) -> void:
 		if died_timer < 0.0:
 			_respawn()
 
+	if state == "dialog" and hud.dialog_open:
+		var adv := Input.is_action_just_pressed("interact") or Input.is_action_just_pressed("attack") or Input.is_action_just_pressed("jump") or Input.is_action_just_pressed("ui_accept")
+		var mv := 0
+		if Input.is_action_just_pressed("move_back"):
+			mv = 1
+		elif Input.is_action_just_pressed("move_forward"):
+			mv = -1
+		if adv or mv != 0:
+			hud.dialog_input(adv, mv)
+	if storm_clouds.size() > 0:
+		lightning_timer -= delta
+		var near := player.global_position.distance_to(STORM_CENTER) < 140.0
+		if lightning_timer <= 0.0:
+			lightning_timer = rng.randf_range(3.0, 7.0)
+			if near:
+				hud.flash(Color(0.85, 0.9, 1.0, 0.45), 0.25)
+				play_sfx("thunder")
+	if state == "play":
+		autosave_timer -= delta
+		if autosave_timer <= 0.0:
+			autosave_timer = 30.0
+			save_game()
 	if state == "play" and died_timer < 0.0:
 		_update_interaction()
 		if player.in_boat:
 			cam_rig.follow_heading = boat.heading
-	else:
+	elif state != "dialog":
 		hud.set_prompt("")
 
 
@@ -740,19 +940,285 @@ func _update_interaction() -> void:
 		elif Input.is_action_just_pressed("wind_call") and wind_cooldown <= 0.0:
 			_call_wind()
 	else:
-		var sign_text := ""
-		for s in signs:
-			if player.global_position.distance_to(s.pos) < 2.6:
-				sign_text = s.text
-		if sign_text != "":
-			prompt = "E  Read"
+		var best = null
+		var best_d := 999.0
+		for it in interactables:
+			if it.has("valid") and not it.valid.call():
+				continue
+			var d: float = player.global_position.distance_to(it.pos)
+			if d < it.r and d < best_d:
+				best = it
+				best_d = d
+		if best != null:
+			prompt = best.prompt
 			if Input.is_action_just_pressed("interact"):
-				hud.show_message(sign_text, 8.0)
+				best.action.call()
 		elif player.global_position.distance_to(boat.global_position) < 5.0:
 			prompt = "E  Board boat"
 			if Input.is_action_just_pressed("interact"):
 				_board_boat()
 	hud.set_prompt(prompt)
+
+
+func add_interactable(pos: Vector3, r: float, prompt: String, action: Callable, valid := Callable()) -> void:
+	var it := {"pos": pos, "r": r, "prompt": prompt, "action": action}
+	if valid.is_valid():
+		it["valid"] = valid
+	interactables.append(it)
+
+
+func open_dialog(speaker: String, pages: Array, options: Array = [], callback := Callable()) -> void:
+	state = "dialog"
+	player.controls_enabled = false
+	player.velocity.x = 0.0
+	player.velocity.z = 0.0
+	hud.set_prompt("")
+	hud.open_dialog(speaker, pages, options, func(choice):
+		state = "play"
+		player.controls_enabled = true
+		if callback.is_valid():
+			callback.call(choice))
+
+
+func _barrels(body: StaticBody3D, positions: Array) -> void:
+	for pos in positions:
+		var b := BarrelScript.new()
+		b.main = self
+		b.position = body.to_global(pos)
+		add_child(b)
+
+
+func _npc(style: String, pos: Vector3, npc_name: String, talk: Callable) -> void:
+	var n := NpcScript.new()
+	n.main = self
+	n.style = style
+	n.position = pos
+	add_child(n)
+	add_interactable(pos, 2.8, "E  Talk to " + npc_name, talk)
+
+
+func _chest(pos: Vector3, id: String, contents: String, amount: int) -> void:
+	var c := ChestScript.new()
+	c.main = self
+	c.chest_id = id
+	c.contents = contents
+	c.amount = amount
+	c.opened = opened_chests.has(id)
+	c.position = pos
+	c.rotation.y = rng.randf() * TAU
+	add_child(c)
+	add_interactable(pos, 2.4, "E  Open chest", c.open, func(): return not c.opened)
+
+
+func on_chest_opened(c: Node) -> void:
+	opened_chests.append(c.chest_id)
+	play_sfx("pearl")
+	spawn_burst(c.global_position + Vector3.UP, Color(1, 0.9, 0.4), 30, 0.12)
+	if c.contents == "heart_container":
+		heart_upgrades += 1
+		player.max_health += 2
+		player.health = player.max_health
+		hud.show_message("You found a Heart Container!\nYour hearts grow stronger.", 4.0)
+	else:
+		glass += c.amount
+		hud.show_message("You found %d sea glass!" % c.amount, 3.0)
+	save_game()
+
+
+func _talk_captain() -> void:
+	if boss_defeated:
+		open_dialog("Captain Brine", ["Ha! The sky's clear as a bell. You did it, sailor!",
+			"The Gale Isles owe you one. Sail wherever the wind takes you!"])
+	elif pearls >= PEARLS_TOTAL:
+		open_dialog("Captain Brine", ["All three pearls! But that storm to the north... the Squall King has woken.",
+			"Sail NORTH to Storm Isle. When he leaps, JUMP over his shockwave with Space.",
+			"Strike when he lands. Go on, and may the wind be at your back!"])
+	elif pearls > 0:
+		open_dialog("Captain Brine", ["You've got %d of the pearls already! Follow the beams of light to find the rest." % pearls,
+			"Remember: press R in the boat to call the wind behind you. Much faster!"])
+	else:
+		open_dialog("Captain Brine", ["Ahoy there, young sailor! The winds have gone wild since the Wind Pearls were scattered.",
+			"Three pearls lie on the isles out there. See the beams of light in the sky? That's where they are.",
+			"My boat's tied up at the end of the dock. Hop in with E, hold W to sail, A and D to steer.",
+			"The sail loves a tailwind. Press R to call the wind behind you. And mind the Gloops!",
+			"Oh, and Pell at the hut sells handy things for sea glass. Smash barrels to find some!"])
+
+
+func _talk_shop() -> void:
+	var options: Array = []
+	var actions: Array = []
+	if heart_upgrades < 2 or (heart_upgrades < 3 and not opened_chests.has("islet_2")):
+		var shop_hearts := heart_upgrades - (1 if opened_chests.has("islet_2") else 0)
+		if shop_hearts < 2:
+			options.append("Heart Container  (60 sea glass)")
+			actions.append("heart")
+	if not swift_sail:
+		options.append("Swift Sail  (80 sea glass)")
+		actions.append("sail")
+	options.append("Just looking, thanks")
+	actions.append("none")
+	open_dialog("Pell the Trader", ["Welcome, welcome! Pell's Goods, finest on the isles. You have %d sea glass." % glass],
+		options, func(choice):
+			var act: String = actions[choice]
+			if act == "heart":
+				_buy(60, func():
+					heart_upgrades += 1
+					player.max_health += 2
+					player.health = player.max_health
+					hud.show_message("Heart Container bought! Max hearts up.", 3.0))
+			elif act == "sail":
+				_buy(80, func():
+					swift_sail = true
+					boat.speed_mult = 1.35
+					hud.show_message("Swift Sail fitted! Your boat is faster.", 3.0)))
+
+
+func _buy(cost: int, give: Callable) -> void:
+	if glass < cost:
+		open_dialog("Pell the Trader", ["Ah... you'll need %d more sea glass for that one." % (cost - glass)])
+		return
+	glass -= cost
+	give.call()
+	play_sfx("heart")
+	save_game()
+
+
+func objective_text() -> String:
+	if boss_defeated:
+		return "The Gale Isles are at peace. Explore freely!"
+	if pearls >= PEARLS_TOTAL:
+		return "Sail NORTH to Storm Isle and defeat the Squall King"
+	return "Find the Wind Pearls (%d/%d): follow the beams of light" % [pearls, PEARLS_TOTAL]
+
+
+func _spawn_storm_isle() -> void:
+	if storm_spawned:
+		return
+	storm_spawned = true
+	var body := _island(STORM_CENTER, 17.0)
+	for a in 10:
+		var ang := a * TAU / 10.0
+		_rock(body, Vector3(cos(ang) * 11.5, 1.85, sin(ang) * 11.5), rng.randf_range(1.0, 1.8))
+	for a in 6:
+		var ang := a * TAU / 6.0 + 0.2
+		_rock(body, Vector3(cos(ang) * 15.5, 0.7, sin(ang) * 15.5), rng.randf_range(1.5, 2.4))
+	if not boss_defeated:
+		var b := BossScript.new()
+		b.main = self
+		b.home = STORM_CENTER
+		b.home_radius = 17.0 * 0.68
+		b.size = 3.2
+		b.color = Color(0.3, 0.3, 0.5)
+		b.health = 30
+		b.damage = 2
+		b.position = STORM_CENTER + Vector3(0, 4, 0)
+		add_child.call_deferred(b)
+		var dark := Toon.mat_unique(Color(0.35, 0.37, 0.45), false)
+		dark.set_shader_parameter("shade_tint", Color(0.5, 0.5, 0.6))
+		for i in 7:
+			var c := Node3D.new()
+			c.position = STORM_CENTER + Vector3(rng.randf_range(-30, 30), rng.randf_range(30, 40), rng.randf_range(-30, 30))
+			add_child(c)
+			for j in 5:
+				var mi := MeshInstance3D.new()
+				mi.mesh = Toon.sphere(1.0, 12, 6)
+				mi.material_override = dark
+				var sc := rng.randf_range(6, 11)
+				mi.scale = Vector3(sc * 1.4, sc * 0.6, sc)
+				mi.position = Vector3(rng.randf_range(-12, 12), rng.randf_range(-2, 2), rng.randf_range(-8, 8))
+				c.add_child(mi)
+			storm_clouds.append(c)
+	else:
+		_chest(STORM_CENTER + Vector3(0, 1.85, 0), "storm", "glass", 200)
+
+
+func on_boss_defeated() -> void:
+	boss_defeated = true
+	won = true
+	play_sfx("pearl")
+	shake_camera(0.8)
+	hud.flash(Color(1, 1, 1, 1), 2.0)
+	hud.show_message("The Squall King is defeated!\nThe storm lifts and calm winds return to the Gale Isles.\n\nThank you for playing GALE ISLES!", 12.0)
+	for c in storm_clouds:
+		var tw := create_tween()
+		tw.tween_property(c, "position:y", 160.0, 6.0)
+		tw.tween_callback(c.queue_free)
+	storm_clouds.clear()
+	for i in 10:
+		get_tree().create_timer(0.35 * i).timeout.connect(func():
+			spawn_burst(player.global_position + Vector3(rng.randf_range(-6, 6), rng.randf_range(5, 10), rng.randf_range(-6, 6)),
+				Color.from_hsv(rng.randf(), 0.6, 1.0), 30, 0.15)
+			play_sfx("pop"))
+	_chest(STORM_CENTER + Vector3(0, 1.85, 0), "storm", "glass", 200)
+	save_game()
+
+
+func shake_camera(amount: float) -> void:
+	cam_rig.shake = maxf(cam_rig.shake, amount)
+
+
+func set_paused(on: bool) -> void:
+	if state == "title":
+		return
+	get_tree().paused = on
+	hud.show_pause(on)
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if on else Input.MOUSE_MODE_CAPTURED
+	if not on:
+		save_game()
+
+
+func set_setting(key: String, v: float) -> void:
+	settings[key] = v
+	if key == "sens":
+		cam_rig.sensitivity = v
+	else:
+		var idx := AudioServer.get_bus_index(key)
+		if idx >= 0:
+			AudioServer.set_bus_volume_db(idx, linear_to_db(maxf(v, 0.001)))
+
+
+func save_game() -> void:
+	var data := {
+		"glass": glass, "pearls": collected_pearls, "chests": opened_chests,
+		"heart_upgrades": heart_upgrades, "swift_sail": swift_sail,
+		"boss_defeated": boss_defeated, "settings": settings,
+	}
+	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
+	if f:
+		f.store_string(JSON.stringify(data))
+
+
+func _load_game() -> void:
+	if not FileAccess.file_exists(SAVE_PATH):
+		return
+	var f := FileAccess.open(SAVE_PATH, FileAccess.READ)
+	if not f:
+		return
+	var data = JSON.parse_string(f.get_as_text())
+	if typeof(data) != TYPE_DICTIONARY:
+		return
+	has_save = true
+	glass = int(data.get("glass", 0))
+	collected_pearls = data.get("pearls", [])
+	pearls = collected_pearls.size()
+	opened_chests = data.get("chests", [])
+	heart_upgrades = int(data.get("heart_upgrades", 0))
+	swift_sail = bool(data.get("swift_sail", false))
+	boss_defeated = bool(data.get("boss_defeated", false))
+	won = boss_defeated
+	var st: Dictionary = data.get("settings", {})
+	for k in st:
+		settings[k] = float(st[k])
+
+
+func save_and_quit() -> void:
+	save_game()
+	get_tree().quit()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST and state != "title":
+		save_game()
 
 
 # ---------------------------------------------------------------- audio
@@ -772,9 +1238,14 @@ func play_sfx(sfx_name: String) -> void:
 
 
 func _build_audio() -> void:
+	for bus in ["Music", "SFX"]:
+		if AudioServer.get_bus_index(bus) < 0:
+			AudioServer.add_bus()
+			AudioServer.set_bus_name(AudioServer.bus_count - 1, bus)
 	for i in 10:
 		var p := AudioStreamPlayer.new()
 		p.volume_db = -6.0
+		p.bus = "SFX"
 		add_child(p)
 		sfx_players.append(p)
 	var rate := 22050
@@ -799,6 +1270,14 @@ func _build_audio() -> void:
 		var f := lerpf(420.0, 140.0, t / 0.28)
 		hurt.append((1.0 if fmod(t * f, 1.0) < 0.5 else -1.0) * 0.25 * (1.0 - t / 0.28))
 	sfx["hurt"] = _wav(hurt, rate)
+	sfx["tick"] = _wav(_gen_notes([1046.5], 0.0, 0.08, 0.2), rate)
+	var thunder := PackedFloat32Array()
+	var ty := 0.0
+	for i in int(rate * 2.0):
+		var t := float(i) / rate
+		ty += 0.04 * (randf_range(-1, 1) - ty)
+		thunder.append(ty * 6.0 * exp(-t * 1.8) * (0.6 + 0.4 * sin(t * 23.0)))
+	sfx["thunder"] = _wav(thunder, rate)
 
 	# Ocean ambience loop.
 	var sea := PackedFloat32Array()
@@ -811,6 +1290,7 @@ func _build_audio() -> void:
 	var sea_p := AudioStreamPlayer.new()
 	sea_p.stream = _wav(sea, rate, true)
 	sea_p.volume_db = -10.0
+	sea_p.bus = "SFX"
 	sea_p.autoplay = true
 	add_child(sea_p)
 
@@ -818,6 +1298,7 @@ func _build_audio() -> void:
 	var music_p := AudioStreamPlayer.new()
 	music_p.stream = _wav(_gen_music(), rate, true)
 	music_p.volume_db = -15.0
+	music_p.bus = "Music"
 	music_p.autoplay = true
 	add_child(music_p)
 

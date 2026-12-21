@@ -1,63 +1,73 @@
 extends Node
-## Dev-only: loads the game, drives a few scenarios and saves screenshots.
+## Dev-only: drives scripted scenarios and saves screenshots.
 
 var main: Node
 var out := "/tmp/claude-0/s/611976034616/scratchpad/shots/"
-var step := 0
 var t := 0.0
+var steps: Array = []
+var idx := 0
+var wait := 0.0
 
 func _ready() -> void:
 	DirAccess.make_dir_recursive_absolute(out)
+	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://gale_isles_save.json"))
 	main = load("res://main.tscn").instantiate()
 	add_child(main)
-
-func _snap(name: String) -> void:
-	await RenderingServer.frame_post_draw
-	get_viewport().get_texture().get_image().save_png(out + name + ".png")
-	print("saved ", name, " player=", main.player.global_position, " hp=", main.player.health)
-
-func _process(delta: float) -> void:
-	t += delta
-	match step:
-		0:
-			if t > 2.0: _snap("01_title"); step += 1
-		1:
-			if t > 2.5:
-				main.start_game(); step += 1
-		2:
-			if t > 4.0: _snap("02_start"); step += 1
-		3:
-			Input.action_press("move_forward")
-			if t > 5.5:
-				Input.action_release("move_forward"); _snap("03_walk"); step += 1
-		4:
-			main.cam_rig.yaw = PI/2 + 0.4
-			main.player.global_position = Vector3(25.5, 1.5, 0.5)
-			if t > 6.5: _snap("04_dock"); step += 1
-		5:
-			main._board_boat(); step += 1
-		6:
-			Input.action_press("move_forward")
-			if t > 10.0: _snap("05_sailing"); step += 1
-		7:
+	steps = [
+		[2.0, func(): snap("01_title")],
+		[0.2, func(): main.start_game()],
+		[1.5, func(): snap("02_start")],
+		[0.1, func():
+			main.player.global_position = Vector3(11, 2.2, 0.5)
+			main.cam_rig.yaw = -0.6
+			main.cam_rig.snap()
+			main._talk_captain()],
+		[1.5, func(): snap("03_dialog")],
+		[0.1, func():
+			for i in 12: main.hud.dialog_input(true, 0)],
+		[0.3, func(): main._talk_shop()],
+		[1.5, func(): main.hud.dialog_input(false, 1)],
+		[0.3, func(): snap("04_shop")],
+		[0.1, func():
+			main.hud.dialog_input(false, 1)
+			main.hud.dialog_input(true, 0)],
+		[0.3, func():
+			main.player.global_position = Vector3(3.2, 2.2, -1.0)
+			main.player.facing = Vector3(0, 0, -1)
+			main.cam_rig.yaw = 0.3
+			main.cam_rig.snap()],
+		[0.8, func(): main.player._attack()],
+		[0.15, func(): snap("05_barrel")],
+		[0.1, func():
+			main._board_boat()
+			main.boat.speed = 15.0
+			Input.action_press("move_forward")],
+		[3.0, func(): snap("06_sail")],
+		[0.1, func():
 			Input.action_release("move_forward")
 			main._leave_boat()
-			main.player.global_position = Vector3(105, 5, -42)
+			main.pearls = 3
+			main._spawn_storm_isle()
+			main.player.global_position = main.STORM_CENTER + Vector3(0, 3, 9)
 			main.cam_rig.yaw = 0.0
-			main.cam_rig.snap()
-			step += 1
-		8:
-			if t > 11.5: _snap("06_enemies"); step += 1
-		9:
-			Input.action_press("attack")
-			if t > 11.6: Input.action_release("attack"); step += 1
-		10:
-			if t > 11.7: _snap("07_attack"); step += 1
-		11:
-			main.player.global_position = Vector3(25, 5, 128)
-			main.cam_rig.yaw = PI
-			main.cam_rig.snap(); step += 1
-		12:
-			if t > 13.5: _snap("08_ruins"); step += 1
-		13:
-			if t > 14.0: get_tree().quit()
+			main.cam_rig.snap()],
+		[2.5, func(): snap("07_boss")],
+		[2.5, func(): snap("08_boss2")],
+		[0.1, func(): main.player.global_position = Vector3(-45, 3, 63.5); main.cam_rig.yaw = PI; main.cam_rig.snap()],
+		[1.5, func(): snap("09_chest")],
+		[0.5, func(): get_tree().quit()],
+	]
+
+func snap(name: String) -> void:
+	await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_png(out + name + ".png")
+	print("saved ", name, " player=", main.player.global_position, " hp=", main.player.health, " glass=", main.glass)
+
+func _process(delta: float) -> void:
+	if idx >= steps.size():
+		return
+	wait += delta
+	if wait >= steps[idx][0]:
+		wait = 0.0
+		steps[idx][1].call()
+		idx += 1

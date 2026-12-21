@@ -8,6 +8,7 @@ var heading := 0.0
 var speed := 0.0
 var occupied := false
 var sail_amount := 0.0
+var speed_mult := 1.0
 
 var visual: Node3D
 var sail: Node3D
@@ -100,7 +101,7 @@ func _physics_process(delta: float) -> void:
 		heading += steer * 1.3 * delta
 		var throttle := Input.get_axis("move_back", "move_forward")
 		if throttle > 0.1:
-			target = lerpf(4.0, 22.0, wind_alignment()) * throttle
+			target = lerpf(4.0, 22.0, wind_alignment()) * throttle * speed_mult
 		elif throttle < -0.1:
 			target = -3.0
 		sail_amount = move_toward(sail_amount, 1.0 if throttle > 0.1 else 0.0, 2.0 * delta)

@@ -22,6 +22,7 @@ var face_dir := Vector3(0, 0, -1)
 
 func _ready() -> void:
 	player = main.player
+	add_to_group("hittable")
 	add_to_group("enemies")
 	collision_layer = 8
 	collision_mask = 1
@@ -125,6 +126,7 @@ func die(drop: bool) -> void:
 	if dead:
 		return
 	dead = true
+	remove_from_group("hittable")
 	remove_from_group("enemies")
 	main.spawn_burst(global_position + Vector3.UP * 0.5 * size, color.lightened(0.3), 24, 0.22 * size)
 	if drop:

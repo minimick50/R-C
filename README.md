@@ -25,6 +25,7 @@ Download the zip for your system from a build, unzip it, and run:
 | Camera | Mouse (scroll to zoom) | Right stick |
 | Jump (hold in the air to glide, once you have the Feather Cape) | Space | A |
 | Sword (3-hit combo, 3rd is a spin) | Left click / J | X |
+| Charged spin | Hold attack, then release | Hold X, then release |
 | Roll | Shift | B |
 | Shield (hold) | F | Left trigger |
 | Lock on to enemy | C or middle mouse | Right stick click |

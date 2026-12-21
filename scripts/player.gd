@@ -39,6 +39,10 @@ var shield_back: Node3D
 var block_flash := 0.0
 var blade: MeshInstance3D
 var sword_level := 0
+var charge := 0.0
+const CHARGE_TIME := 0.75
+var blade_mat: Material
+var glow_mat: Material
 
 var visual: Node3D
 var body_root: Node3D
@@ -191,6 +195,8 @@ func _build_model() -> void:
 	Toon.add(sword, Toon.box(Vector3(0.07, 0.07, 0.22)), boots, Vector3(0, 0, 0.02))
 	Toon.add(sword, Toon.box(Vector3(0.36, 0.07, 0.07)), Color(0.95, 0.78, 0.25), Vector3(0, 0, -0.1))
 	blade = Toon.add(sword, Toon.box(Vector3(0.09, 0.03, 0.95)), Color(0.88, 0.92, 0.98), Vector3(0, 0, -0.6))
+	blade_mat = blade.material_override
+	glow_mat = Toon.mat(Color(0.85, 0.97, 1.0), true, 0.03, Color(0.6, 0.9, 1.0, 0.9))
 
 	# Big round head, cartoon style.
 	var head := Node3D.new()
@@ -224,6 +230,7 @@ func set_blade(level: int) -> void:
 	sword_level = level
 	if level >= 1:
 		blade.material_override = Toon.mat(Color(0.55, 0.9, 1.0), true, 0.03, Color(0.4, 0.85, 1.0, 0.55))
+		blade_mat = blade.material_override
 		blade.scale = Vector3(1.25, 1.0, 1.15)
 		var a := trail_mat.albedo_color.a
 		trail_mat.albedo_color = Color(0.55, 0.9, 1.0, a)
@@ -317,6 +324,20 @@ func _physics_process(delta: float) -> void:
 			facing = roll_dir
 		if Input.is_action_just_pressed("attack") and attack_timer <= 0.05 and roll_timer <= 0.0 and not swimming:
 			_attack()
+			charge = 0.0
+		elif Input.is_action_pressed("attack") and attack_timer <= 0.0 and roll_timer <= 0.0 and not swimming and not blocking:
+			var was := charge
+			charge += delta
+			if was < CHARGE_TIME and charge >= CHARGE_TIME:
+				blade.material_override = glow_mat
+				main.play_sfx("tick")
+				main.spawn_burst(global_position + Vector3.UP * 1.0 + facing * 0.6, Color(0.7, 0.95, 1.0), 10, 0.08)
+		if Input.is_action_just_released("attack") or not Input.is_action_pressed("attack") or swimming or roll_timer > 0.0:
+			if charge >= CHARGE_TIME and Input.is_action_just_released("attack") and not swimming and roll_timer <= 0.0:
+				_attack(true)
+			if charge > 0.0:
+				blade.material_override = blade_mat
+			charge = 0.0
 
 	velocity.x += knock.x
 	velocity.z += knock.z
@@ -330,8 +351,10 @@ func _physics_process(delta: float) -> void:
 	_animate(delta, Vector2(velocity.x, velocity.z).length())
 
 
-func _attack() -> void:
+func _attack(charged := false) -> void:
 	combo = combo + 1 if combo_window > 0.0 and combo < 3 else 1
+	if charged:
+		combo = 3
 	# Soft auto-aim: turn toward the nearest enemy roughly in front of us.
 	var best: Node3D = null
 	var best_d := 5.0
@@ -354,6 +377,10 @@ func _attack() -> void:
 		velocity.z += facing.z * 5.0
 	var spin := combo == 3
 	var reach := 3.0 if spin else 2.5
+	if charged:
+		reach = 4.2
+		main.shake_camera(0.2)
+		main.spawn_burst(global_position + Vector3.UP * 0.8, Color(0.75, 0.95, 1.0), 26, 0.12)
 	var dmg := 2 if spin else 1 + sword_level
 	var hit_any := false
 	for e in get_tree().get_nodes_in_group("hittable"):
@@ -376,6 +403,9 @@ func _attack() -> void:
 	trail_time = 0.16 if not spin else 0.4
 	trail.visible = true
 	trail.scale = Vector3(1.6, 1, 1.6) if spin else Vector3.ONE
+	if charged:
+		trail.scale = Vector3(2.3, 1, 2.3)
+		trail_time = 0.5
 	trail.rotation = Vector3(0, 0, 0.35 if combo == 1 else -0.35)
 
 

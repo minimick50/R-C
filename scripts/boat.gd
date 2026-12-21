@@ -9,6 +9,7 @@ var speed := 0.0
 var occupied := false
 var sail_amount := 0.0
 var speed_mult := 1.0
+var cannon: Node3D
 
 var visual: Node3D
 var sail: Node3D
@@ -56,6 +57,13 @@ func _build_model() -> void:
 	flag.position = Vector3(0, 4.7, -0.3)
 	visual.add_child(flag)
 	Toon.add(flag, Toon.box(Vector3(0.04, 0.35, 0.7)), Color(0.95, 0.3, 0.25), Vector3(0, 0, 0.35))
+
+	# Little bow cannon.
+	cannon = Node3D.new()
+	cannon.position = Vector3(0, 0.95, -1.5)
+	visual.add_child(cannon)
+	Toon.add(cannon, Toon.box(Vector3(0.6, 0.25, 0.6)), Color(0.4, 0.24, 0.13), Vector3(0, -0.05, 0))
+	Toon.add(cannon, Toon.cyl(0.16, 0.2, 0.9, 10), Color(0.18, 0.18, 0.22), Vector3(0, 0.15, -0.3), Vector3(-80, 0, 0))
 
 	wake = CPUParticles3D.new()
 	wake.amount = 60
@@ -133,3 +141,9 @@ func _physics_process(delta: float) -> void:
 	sail.position.y = lerpf(3.6, 2.7, sail_amount)
 
 	wake.emitting = absf(speed) > 3.0
+
+
+func recoil() -> void:
+	var tw := create_tween()
+	tw.tween_property(cannon, "position:z", -1.2, 0.05)
+	tw.tween_property(cannon, "position:z", -1.5, 0.3)

@@ -12,6 +12,7 @@ var base_y := 0.0
 var t := 0.0
 var magnet := true
 var pearl_id := ""
+var floating := false
 
 
 func _ready() -> void:
@@ -86,10 +87,13 @@ func _process(delta: float) -> void:
 	t += delta
 	model.rotation.y += delta * (1.0 if kind == "pearl" else 2.5)
 	model.position.y = sin(t * 2.5) * 0.15 + 0.5
-	if magnet and main.player and not main.player.in_boat:
+	if floating:
+		global_position.y = main.wave_height(global_position.x, global_position.z) - 0.1
+	if magnet and main.player:
+		var range_ := 6.0 if main.player.in_boat else 3.0
 		var d: Vector3 = main.player.global_position + Vector3.UP * 0.8 - global_position
-		if d.length() < 3.0:
-			global_position += d.normalized() * minf(d.length(), 10.0 * delta)
+		if d.length() < range_:
+			global_position += d.normalized() * minf(d.length(), 12.0 * delta)
 
 
 func _on_body_entered(body: Node) -> void:

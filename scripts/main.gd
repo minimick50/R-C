@@ -12,6 +12,8 @@ const NpcScript = preload("res://scripts/npc.gd")
 const ChestScript = preload("res://scripts/chest.gd")
 const BarrelScript = preload("res://scripts/barrel.gd")
 const BossScript = preload("res://scripts/boss.gd")
+const CannonballScript = preload("res://scripts/cannonball.gd")
+const SnapfinScript = preload("res://scripts/snapfin.gd")
 const SAVE_PATH := "user://gale_isles_save.json"
 const STORM_CENTER := Vector3(0, 0, -215)
 const OCEAN_SHADER = preload("res://shaders/ocean.gdshader")
@@ -83,6 +85,7 @@ var lighthouse_beam: Node3D
 var beam_mat: StandardMaterial3D
 var night := 0.0
 var boss_intro_done := false
+var cannon_cooldown := 0.0
 const PALETTES := {
 	"day": {"top": Color(0.16, 0.45, 0.92), "hor": Color(0.7, 0.87, 1.0), "light": Color(1.0, 0.97, 0.9), "energy": 0.78,
 		"amb": Color(0.62, 0.7, 0.88), "amb_e": 0.3, "deep": Color(0.04, 0.3, 0.7), "crest": Color(0.14, 0.5, 0.88), "foam": Color(0.94, 0.98, 1.0)},
@@ -102,6 +105,7 @@ func _ready() -> void:
 	_build_environment()
 	_build_ocean()
 	_build_islands()
+	_build_sea()
 	_build_sky_props()
 	_spawn_actors()
 	_build_wind_fx()
@@ -616,6 +620,57 @@ func _build_islands() -> void:
 		spawn_pickup("glass", 1, c + Vector3(-2, 2.4, 1))
 
 
+func _build_sea() -> void:
+	# Snapfins patrol the open water between islands.
+	for c in [Vector3(55, 0, -30), Vector3(-60, 0, -20), Vector3(70, 0, 95), Vector3(-30, 0, 120), Vector3(0, 0, -120), Vector3(-90, 0, 60), Vector3(120, 0, -110)]:
+		var f := SnapfinScript.new()
+		f.main = self
+		f.center = c
+		f.position = c + Vector3(18, 0, 0)
+		add_child(f)
+	# Floating barrels full of sea glass. Shoot them with the cannon.
+	for i in 14:
+		var a := rng.randf() * TAU
+		var d := rng.randf_range(45, 170)
+		var pos := Vector3(cos(a) * d, 0, sin(a) * d)
+		var b := BarrelScript.new()
+		b.main = self
+		b.floating = true
+		b.position = pos
+		add_child(b)
+
+
+func sea_bite(dir: Vector3) -> void:
+	if player.in_boat:
+		if player.invuln > 0.0:
+			return
+		player.health = maxi(player.health - 1, 0)
+		player.invuln = 1.2
+		boat.speed *= 0.3
+		boat.heading += randf_range(-0.4, 0.4)
+		shake_camera(0.5)
+		on_player_hurt()
+		spawn_burst(boat.global_position + Vector3.UP, Color(0.9, 0.97, 1.0), 20, 0.25)
+		if player.health <= 0:
+			player_died()
+	else:
+		player.take_damage(1, dir)
+
+
+func _fire_cannon() -> void:
+	cannon_cooldown = 0.7
+	var yaw: float = cam_rig.yaw
+	var dir := Vector3(-sin(yaw), 0, -cos(yaw))
+	var c := CannonballScript.new()
+	c.main = self
+	c.velocity = dir * 36.0 + Vector3.UP * 3.5 + boat.velocity
+	add_child(c)
+	c.global_position = boat.global_position + Vector3.UP * 1.6 + dir * 1.5
+	boat.recoil()
+	play_sfx("boom")
+	shake_camera(0.15)
+
+
 func _build_sky_props() -> void:
 	cloud_mat = Toon.mat_unique(Color(1, 1, 1), false)
 	cloud_mat.set_shader_parameter("shade_tint", Color(0.75, 0.82, 0.97))
@@ -708,8 +763,9 @@ func _build_wind_fx() -> void:
 
 # ---------------------------------------------------------------- spawning & effects
 
-func spawn_pickup(kind: String, value: int, pos: Vector3, pop := false) -> Node3D:
+func spawn_pickup(kind: String, value: int, pos: Vector3, pop := false, floating := false) -> Node3D:
 	var p := PickupScript.new()
+	p.floating = floating
 	p.main = self
 	p.kind = kind
 	p.value = value
@@ -879,6 +935,7 @@ func _process(delta: float) -> void:
 	ocean.global_position = Vector3(snappedf(focus.x, 8.0), 0, snappedf(focus.z, 8.0))
 	wind_fx.global_position = focus - wind_dir * 12.0 + Vector3.UP * 2.0
 	wind_cooldown = maxf(wind_cooldown - delta, 0.0)
+	cannon_cooldown = maxf(cannon_cooldown - delta, 0.0)
 
 	for c in clouds:
 		c.position += wind_dir * 3.0 * delta
@@ -934,9 +991,11 @@ func _process(delta: float) -> void:
 func _update_interaction() -> void:
 	var prompt := ""
 	if player.in_boat:
-		prompt = "E  Leave boat      R  Call the wind"
+		prompt = "E  Leave boat      R  Call the wind      Click  Fire cannon"
 		if Input.is_action_just_pressed("interact"):
 			_leave_boat()
+		elif Input.is_action_just_pressed("attack") and cannon_cooldown <= 0.0:
+			_fire_cannon()
 		elif Input.is_action_just_pressed("wind_call") and wind_cooldown <= 0.0:
 			_call_wind()
 	else:
@@ -1270,6 +1329,14 @@ func _build_audio() -> void:
 		var f := lerpf(420.0, 140.0, t / 0.28)
 		hurt.append((1.0 if fmod(t * f, 1.0) < 0.5 else -1.0) * 0.25 * (1.0 - t / 0.28))
 	sfx["hurt"] = _wav(hurt, rate)
+	var boom := PackedFloat32Array()
+	var by := 0.0
+	for i in int(rate * 0.6):
+		var t := float(i) / rate
+		by += 0.08 * (randf_range(-1, 1) - by)
+		boom.append((by * 5.0 + sin(TAU * 60.0 * t) * 0.8) * exp(-t * 7.0))
+	sfx["boom"] = _wav(boom, rate)
+	sfx["splash"] = _wav(_gen_noise_sweep(0.45, 0.1, 0.5, 0.5), rate)
 	sfx["tick"] = _wav(_gen_notes([1046.5], 0.0, 0.08, 0.2), rate)
 	var thunder := PackedFloat32Array()
 	var ty := 0.0

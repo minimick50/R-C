@@ -6,11 +6,12 @@ const Toon = preload("res://scripts/toon.gd")
 var main: Node
 var size := 0.8
 var broken := false
+var floating := false
 
 
 func _ready() -> void:
 	add_to_group("hittable")
-	collision_layer = 1
+	collision_layer = 0 if floating else 1
 	collision_mask = 0
 	var cs := CollisionShape3D.new()
 	var sh := CylinderShape3D.new()
@@ -25,6 +26,15 @@ func _ready() -> void:
 		Toon.add(self, Toon.cyl(0.445, 0.445, 0.08, 12), Color(0.35, 0.3, 0.3), Vector3(0, y, 0), Vector3.ZERO, Vector3.ONE, false)
 
 
+func _process(_delta: float) -> void:
+	if floating:
+		var x := global_position.x
+		var z := global_position.z
+		global_position.y = main.wave_height(x, z) - 0.45
+		rotation.z = sin(main.time * 1.3 + x) * 0.15
+		rotation.x = cos(main.time * 1.1 + z) * 0.15
+
+
 func hit(_dir: Vector3, _dmg: int) -> void:
 	if broken:
 		return
@@ -35,6 +45,9 @@ func hit(_dir: Vector3, _dmg: int) -> void:
 	var roll := randf()
 	if roll < 0.15 and main.player.health < main.player.max_health:
 		main.spawn_pickup("heart", 1, global_position + Vector3.UP * 0.6, true)
+	elif floating:
+		for i in 2:
+			main.spawn_pickup("glass", 5, global_position + Vector3(randf_range(-1, 1), 0.6, randf_range(-1, 1)), false, true)
 	elif roll < 0.85:
 		main.spawn_pickup("glass", 5 if randf() < 0.25 else 1, global_position + Vector3.UP * 0.6, true)
 	queue_free()

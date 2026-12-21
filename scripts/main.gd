@@ -15,6 +15,8 @@ const BossScript = preload("res://scripts/boss.gd")
 const CannonballScript = preload("res://scripts/cannonball.gd")
 const SnapfinScript = preload("res://scripts/snapfin.gd")
 const CrabScript = preload("res://scripts/crab.gd")
+const UpdraftScript = preload("res://scripts/updraft.gd")
+const PuzzleScript = preload("res://scripts/crystal_puzzle.gd")
 const SAVE_PATH := "user://gale_isles_save.json"
 const STORM_CENTER := Vector3(0, 0, -215)
 const OCEAN_SHADER = preload("res://shaders/ocean.gdshader")
@@ -561,7 +563,17 @@ func _build_islands() -> void:
 	# --- Breezy Isle (east): hill with a pearl on top.
 	var east_c := Vector3(105, 0, -50)
 	var east := _island(east_c, 15.0, true, "Breezy Isle")
-	_pedestal(east, Vector3(0, 3.8, 0), "east")
+	# The pearl sits atop a tall spire. Ride the updraft to reach it.
+	var spire := Vector3(-2, 3.8, 2)
+	_terrain(east, Toon.cyl(1.9, 2.4, 9.0, 10), ROCK, spire + Vector3(0, 4.5, 0))
+	_terrain(east, Toon.cyl(2.7, 2.2, 0.6, 12), GRASS_DARK, spire + Vector3(0, 9.2, 0))
+	_pedestal(east, spire + Vector3(0, 9.5, 0), "east")
+	var vent := UpdraftScript.new()
+	vent.main = self
+	vent.height = 15.0
+	vent.position = east_c + Vector3(1.3, 3.8, -0.7)
+	add_child(vent)
+	_sign(east, Vector3(4.5, 1.85, 9), "\"Breezy Spire\"\nThe pearl rests high above. Step into the rising wind on the hilltop and let it carry you up!")
 	_barrels(east, [Vector3(4, 1.85, 8), Vector3(5.2, 1.85, 7.4)])
 	for a in 6:
 		var ang := a * TAU / 6.0 + 0.3
@@ -596,6 +608,17 @@ func _build_islands() -> void:
 		var ang := a * TAU / 8.0
 		_pillar(south, Vector3(cos(ang) * 10.5, 1.85, sin(ang) * 10.5), rng.randf_range(2.0, 3.0) if a % 3 == 0 else 4.5, a % 3 == 0)
 	_pedestal(south, Vector3(0, 3.8, 0), "south")
+	if not collected_pearls.has("south"):
+		var puzzle := PuzzleScript.new()
+		puzzle.main = self
+		puzzle.position = south_c + Vector3(0, 3.8, 0)
+		add_child(puzzle)
+		var cpos: Array = []
+		for k in 4:
+			var ang := PI / 8.0 + k * PI / 2.0
+			cpos.append(south_c + Vector3(cos(ang) * 9.8, 1.85, sin(ang) * 9.8))
+		puzzle.setup(cpos)
+		_sign(south, Vector3(3, 1.85, 13.5), "\"Ruins of the Four Winds\"\nStrike the four wind crystals. Only when all shine together will the barrier fall.\nBe quick, their light fades!")
 	_barrels(south, [Vector3(7, 1.85, 4), Vector3(-6, 1.85, 7), Vector3(-5.2, 1.85, 7.8)])
 	for p in [Vector3(15, 0.7, 5), Vector3(-14, 0.7, 9), Vector3(5, 0.7, -16)]:
 		_palm(south, p)
@@ -1104,6 +1127,7 @@ func _talk_captain() -> void:
 			"Strike when he lands. Go on, and may the wind be at your back!"])
 	elif pearls > 0:
 		open_dialog("Captain Brine", ["You've got %d of the pearls already! Follow the beams of light to find the rest." % pearls,
+			"Press M to look at your sea chart. The pearls are marked in blue.",
 			"Remember: press R in the boat to call the wind behind you. Much faster!"])
 	else:
 		open_dialog("Captain Brine", ["Ahoy there, young sailor! The winds have gone wild since the Wind Pearls were scattered.",

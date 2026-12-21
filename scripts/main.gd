@@ -312,12 +312,12 @@ func _ready() -> void:
 	arena.main = self
 	add_child(arena)
 	arena.build()
+	_build_sky_props()
 	sky = SkyTempleScript.new()
 	sky.main = self
 	add_child(sky)
 	sky.build()
 	_build_sea()
-	_build_sky_props()
 	_spawn_actors()
 	dungeon = DungeonScript.new()
 	dungeon.main = self
@@ -1960,10 +1960,10 @@ func _build_hammock(home: StaticBody3D, c: Vector3) -> void:
 	for side in [-1.0, 1.0]:
 		Toon.add(home, Toon.cyl(0.12, 0.15, 2.0, 6), wood, c + Vector3(1.6 * side, 1.0, 0))
 		_collider(home, c + Vector3(1.6 * side, 1.0, 0), _cyl_shape(0.15, 2.0))
-	var cloth := Toon.add(home, Toon.box(Vector3(2.6, 0.08, 0.9)), Color(0.9, 0.45, 0.35), c + Vector3(0, 0.75, 0))
+	var cloth := Toon.add(home, Toon.box(Vector3(2.6, 0.08, 0.9)), Color(0.64, 0.57, 0.44), c + Vector3(0, 0.75, 0))
 	cloth.scale = Vector3(1, 1, 1)
 	for k in 3:
-		Toon.add(home, Toon.box(Vector3(2.62, 0.09, 0.12)), Color(0.98, 0.9, 0.75), c + Vector3(0, 0.76, -0.3 + k * 0.3), Vector3.ZERO, Vector3.ONE, false)
+		Toon.add(home, Toon.box(Vector3(2.62, 0.09, 0.12)), Color(0.42, 0.34, 0.25), c + Vector3(0, 0.76, -0.3 + k * 0.3), Vector3.ZERO, Vector3.ONE, false)
 	for side in [-1.0, 1.0]:
 		Toon.add(home, Toon.box(Vector3(0.35, 0.05, 0.05)), Color(0.8, 0.7, 0.5), c + Vector3(1.42 * side, 0.95, 0), Vector3(0, 0, -30 * side), Vector3.ONE, false)
 	add_interactable(c, 2.4, "E  Rest in the hammock", _rest)

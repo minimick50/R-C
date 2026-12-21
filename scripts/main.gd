@@ -1068,6 +1068,7 @@ func _update_phantom() -> void:
 	phantom.position = pos
 	add_child(phantom)
 	hud.show_message("An eerie green light glows out at sea...", 3.5)
+	play_sfx("eerie")
 
 
 func on_phantom_sunk(pos: Vector3) -> void:
@@ -1502,9 +1503,34 @@ func _talk_captain() -> void:
 			"The sail loves a tailwind. Press R to call the wind behind you. And mind the Gloops!",
 			"Oh, and Pell at the hut sells handy things for sea glass. Smash barrels to find some!"]
 	var best := "" if race_best <= 0.0 else "  (best: %.1fs)" % race_best
-	open_dialog("Captain Brine", pages, ["Try the Ring Race!" + best, "Thanks, Captain"], func(choice):
+	open_dialog("Captain Brine", pages, ["Try the Ring Race!" + best, "Any tips, Captain?", "Thanks, Captain"], func(choice):
 		if choice == 0:
-			_arm_race())
+			_arm_race()
+		elif choice == 1:
+			open_dialog("Captain Brine", [_captain_tip()]))
+
+
+func _captain_tip() -> String:
+	var tips: Array = []
+	if not has_boomerang:
+		tips.append("They say the old windsmith hid a boomerang on Gull Rock, far to the south-west. Handy for knocking birds out of the sky!")
+	if has_boomerang and not opened_chests.has("gull_cage"):
+		tips.append("Those eyes on poles at Gull Rock... hit both with your boomerang and something opens up, I'd wager.")
+	if salvaged.size() < 6:
+		tips.append("Watch the water for golden glints. Sail over one and press E to haul up sunken treasure. %d of 6 still down there." % (6 - salvaged.size()))
+	if bottles.size() < BOTTLES_TOTAL and not bottle_reward:
+		tips.append("Pell lost some letters in bottles. They drift in the far corners of the sea.")
+	if fish_log.size() < FishingScript.ORDER.size():
+		tips.append("Try fishing off the end of my dock. Some fish only bite at night, and the golden ones are rare!")
+	if not phantom_sunk:
+		tips.append("Sailors whisper of a Phantom Ship that rises on dark nights. Keep your cannon ready and keep moving, its shots are slow.")
+	if not race_won:
+		tips.append("My Ring Race is a good test of sailing. Keep the wind at your back with R!")
+	if shop_hearts < 2 or not swift_sail:
+		tips.append("Pell's Swift Sail and Heart Containers are worth every piece of glass.")
+	if tips.is_empty():
+		return "Tips? You've done it all, sailor! Now you're teaching ME a thing or two."
+	return tips[rng.randi() % tips.size()]
 
 
 # ---------------------------------------------------------------- ring race
@@ -1971,6 +1997,27 @@ func _build_audio() -> void:
 		ty += 0.04 * (randf_range(-1, 1) - ty)
 		thunder.append(ty * 6.0 * exp(-t * 1.8) * (0.6 + 0.4 * sin(t * 23.0)))
 	sfx["thunder"] = _wav(thunder, rate)
+	var whirr := PackedFloat32Array()
+	var wy := 0.0
+	for i in int(rate * 0.7):
+		var t := float(i) / rate
+		wy += 0.25 * (randf_range(-1, 1) - wy)
+		var pulse := 0.5 + 0.5 * sin(TAU * 18.0 * t)
+		whirr.append(wy * 1.6 * pulse * minf(t * 12.0, 1.0) * (1.0 - t / 0.7))
+	sfx["whirr"] = _wav(whirr, rate)
+	var squawk := PackedFloat32Array()
+	for i in int(rate * 0.35):
+		var t := float(i) / rate
+		var f := 900.0 + sin(TAU * 7.0 * t) * 250.0 - t * 900.0
+		var saw := fmod(t * f, 1.0) * 2.0 - 1.0
+		squawk.append(saw * 0.22 * sin(PI * t / 0.35) + randf_range(-1, 1) * 0.05)
+	sfx["squawk"] = _wav(squawk, rate)
+	var eerie := PackedFloat32Array()
+	for i in int(rate * 2.5):
+		var t := float(i) / rate
+		var env := sin(PI * t / 2.5)
+		eerie.append((sin(TAU * 220.0 * t + sin(TAU * 3.0 * t) * 4.0) * 0.5 + sin(TAU * 277.2 * t + sin(TAU * 2.2 * t) * 5.0) * 0.4) * 0.3 * env)
+	sfx["eerie"] = _wav(eerie, rate)
 
 	# Ocean ambience loop.
 	var sea := PackedFloat32Array()

@@ -51,7 +51,7 @@ func launch(from: Vector3, to: Vector3, node: Node3D = null, off := 0.0) -> void
 	target_node = node
 	target_off = off
 	global_position = from
-	main.play_sfx("wind")
+	main.play_sfx("whirr")
 
 
 func _process(delta: float) -> void:

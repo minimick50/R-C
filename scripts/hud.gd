@@ -434,6 +434,12 @@ func _draw_map() -> void:
 	for sv in get_tree().get_nodes_in_group("salvage"):
 		var c: Vector2 = to_map.call(sv.global_position)
 		draw_layer.draw_string(ThemeDB.fallback_font, c + Vector2(-5, 6), "x", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(0.7, 0.45, 0.1))
+	if is_instance_valid(main.phantom) and not main.phantom.dead:
+		var c: Vector2 = to_map.call(main.phantom.global_position)
+		var pr := 7.0 + sin(Time.get_ticks_msec() * 0.008) * 2.0
+		draw_layer.draw_circle(c, pr + 2.0, Color(0.05, 0.2, 0.15))
+		draw_layer.draw_circle(c, pr, Color(0.4, 1.0, 0.7))
+		draw_layer.draw_string(font, c + Vector2(-60, 22), "Phantom Ship", HORIZONTAL_ALIGNMENT_CENTER, 120, 14, Color(0.1, 0.35, 0.25))
 	for bt in (get_tree().get_nodes_in_group("bottles") if main.letters_known else []):
 		var c: Vector2 = to_map.call(bt.global_position)
 		draw_layer.draw_circle(c, 5.0, Color(0.2, 0.45, 0.25))

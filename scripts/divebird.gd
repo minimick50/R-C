@@ -91,7 +91,7 @@ func _process(delta: float) -> void:
 				var flat := dive_to - dive_from
 				flat.y = 0.0
 				dive_to += flat.normalized() * 2.0 if flat.length() > 0.1 else Vector3.ZERO
-				main.play_sfx("wind")
+				main.play_sfx("squawk")
 		"dive":
 			dive_t += delta / 1.0
 			var k := clampf(dive_t, 0.0, 1.0)

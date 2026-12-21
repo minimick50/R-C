@@ -2783,9 +2783,11 @@ func _talk_tess() -> void:
 		else:
 			intro += " Score %d or more and I'll pay you 200 doubloons." % GalleryScript.GOAL
 		open_dialog("Skipper Tess", ["Hold the spyglass to your eye with Z (or d-pad down). Great for spotting treasure glints and far-off isles!", intro],
-			["Start the Cannon Gallery", "Maybe later"], func(choice):
+			["Start the Cannon Gallery", "Gun work", "Maybe later"], func(choice):
 				if choice == 0:
-					gallery.arm())
+					gallery.arm()
+				elif choice == 1:
+					_tess_gun_work())
 		return
 	var left := _fort_pirates_left()
 	if left > 0:
@@ -2803,6 +2805,37 @@ func _talk_tess() -> void:
 	open_dialog("Skipper Tess", ["You did it! The whole crew, sent packing! I'm free!",
 		"I've nothing left but this, my trusty old spyglass. Take it, sailor.",
 		"You got the SPYGLASS! Hold Z (or d-pad down) to look through it. It works on land and at sea."])
+
+
+func _tess_gun_work() -> void:
+	var picks: Array = []
+	var opts: Array = []
+	for g in weapons.ORDER:
+		if weapons.owned.has(g) and not weapons.upgraded.has(g):
+			var up: Dictionary = weapons.UPGRADES[g]
+			picks.append(g)
+			opts.append("%s: %s (%d)" % [g, up.name, up.price])
+	if picks.is_empty():
+		var msg := "Every gun you carry is already tuned up. Bring me something new and I'll see what I can do."
+		if weapons.upgraded.size() < weapons.ORDER.size():
+			msg = "That's all I can do for the guns you've got. Find more and come back."
+		open_dialog("Skipper Tess", [msg])
+		return
+	opts.append("Never mind")
+	open_dialog("Skipper Tess", ["I was a gunsmith before I was a skipper. One proper job per gun, and it'll never shoot the same again."], opts, func(choice):
+		if choice >= picks.size():
+			return
+		var g: String = picks[choice]
+		var up: Dictionary = weapons.UPGRADES[g]
+		if glass < int(up.price):
+			play_sfx("tick")
+			open_dialog("Skipper Tess", ["The %s costs %d doubloons. Come back when your purse is heavier." % [up.name, up.price]])
+			return
+		glass -= int(up.price)
+		weapons.upgraded.append(g)
+		play_sfx("pearl")
+		save_game()
+		open_dialog("Skipper Tess", ["There. Your %s now has a %s: %s." % [g, up.name, up.desc]]))
 
 
 func on_gallery_done(score: int) -> void:
@@ -4583,7 +4616,7 @@ func save_game() -> void:
 		"shop_hearts": shop_hearts, "bottles": bottles, "bottle_reward": bottle_reward, "letters_known": letters_known,
 		"salvaged": salvaged, "playtime": playtime, "credits_shown": credits_shown,
 		"race_best": race_best, "race_won": race_won,
-		"fish_log": fish_log, "fish_reward": fish_reward, "has_boomerang": has_boomerang, "has_grapple": has_grapple, "phantom_sunk": phantom_sunk, "tide_slain": tide_slain, "vault_open": vault_open, "vault_wall_open": vault_wall_open, "vault_bridge": vault_bridge, "vault_key": vault_key, "vault_door_open": vault_door_open, "vault_cleared": vault_cleared, "hold_key": hold_key, "hold_door_open": hold_door_open, "hold_cleared": hold_cleared, "sloops_sunk": sloops_sunk, "bounty_claimed": bounty_claimed, "merchant_rescues": merchant_rescues, "flagship_beaten": flagship_beaten, "ember_solved": ember_solved, "reach_cleared": reach_cleared, "voyages_done": voyages_done, "wanted_done": wanted_done, "wanted_active": wanted_active, "cargo_rolls": cargo_rolls, "cargo_job": cargo.job if cargo else {}, "brambles_burnt": brambles_burnt, "hats_owned": hats_owned, "guns": weapons.owned, "gun": weapons.current, "tonics": tonics, "planks": planks, "chain_shot": chain_shot, "fire_shot": fire_shot, "ironbound": ironbound, "has_jib": has_jib, "has_pump": has_pump, "deep_hold": deep_hold, "hat": hat, "moon_charm": moon_charm, "treasure_chart": treasure_chart, "nyx_heart": nyx_heart, "big_bag": big_bag, "fort_towers": fort_towers, "fort_freed": fort_freed, "gallery_best": gallery_best, "gallery_won": gallery_won, "raid_done": raid_done, "sail_dyes": sail_dyes, "sail_dye": sail_dye, "has_small_key": has_small_key, "cave_door_open": cave_door_open, "cave_cleared": cave_cleared, "feathers": feathers, "feathers_known": feathers_known, "wren_paid": wren_paid, "has_glider": has_glider, "stacks_broken": stacks_broken, "has_bombs": has_bombs, "bombs": bombs, "rocks_broken": rocks_broken, "arena_won": arena_won, "sky_cleared": sky_cleared, "golden": golden, "has_conch": has_conch, "quill_paid": quill_paid, "visited": visited, "sword_level": sword_level,
+		"fish_log": fish_log, "fish_reward": fish_reward, "has_boomerang": has_boomerang, "has_grapple": has_grapple, "phantom_sunk": phantom_sunk, "tide_slain": tide_slain, "vault_open": vault_open, "vault_wall_open": vault_wall_open, "vault_bridge": vault_bridge, "vault_key": vault_key, "vault_door_open": vault_door_open, "vault_cleared": vault_cleared, "hold_key": hold_key, "hold_door_open": hold_door_open, "hold_cleared": hold_cleared, "sloops_sunk": sloops_sunk, "bounty_claimed": bounty_claimed, "merchant_rescues": merchant_rescues, "flagship_beaten": flagship_beaten, "ember_solved": ember_solved, "reach_cleared": reach_cleared, "voyages_done": voyages_done, "wanted_done": wanted_done, "wanted_active": wanted_active, "cargo_rolls": cargo_rolls, "cargo_job": cargo.job if cargo else {}, "brambles_burnt": brambles_burnt, "hats_owned": hats_owned, "guns": weapons.owned, "gun_upgrades": weapons.upgraded, "gun": weapons.current, "tonics": tonics, "planks": planks, "chain_shot": chain_shot, "fire_shot": fire_shot, "ironbound": ironbound, "has_jib": has_jib, "has_pump": has_pump, "deep_hold": deep_hold, "hat": hat, "moon_charm": moon_charm, "treasure_chart": treasure_chart, "nyx_heart": nyx_heart, "big_bag": big_bag, "fort_towers": fort_towers, "fort_freed": fort_freed, "gallery_best": gallery_best, "gallery_won": gallery_won, "raid_done": raid_done, "sail_dyes": sail_dyes, "sail_dye": sail_dye, "has_small_key": has_small_key, "cave_door_open": cave_door_open, "cave_cleared": cave_cleared, "feathers": feathers, "feathers_known": feathers_known, "wren_paid": wren_paid, "has_glider": has_glider, "stacks_broken": stacks_broken, "has_bombs": has_bombs, "bombs": bombs, "rocks_broken": rocks_broken, "arena_won": arena_won, "sky_cleared": sky_cleared, "golden": golden, "has_conch": has_conch, "quill_paid": quill_paid, "visited": visited, "sword_level": sword_level,
 		"boss_defeated": boss_defeated, "settings": settings,
 	}
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
@@ -4631,6 +4664,7 @@ func _load_game() -> void:
 	brambles_burnt = data.get("brambles_burnt", [])
 	hats_owned = data.get("hats_owned", [])
 	weapons.owned = data.get("guns", ["Flintlock"])
+	weapons.upgraded = data.get("gun_upgrades", [])
 	weapons.current = str(data.get("gun", "Flintlock"))
 	if bool(data.get("quill_paid", false)) and not weapons.owned.has("Gale Blaster"):
 		weapons.owned.append("Gale Blaster")

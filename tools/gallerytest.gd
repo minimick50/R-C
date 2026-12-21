@@ -36,6 +36,7 @@ func _process(d):
 				step = 2; t = 0
 		2:
 			var g = m.gallery
+			m.boat.clear_damage()
 			if g.state == "running":
 				var best = null
 				for tg in g.targets:

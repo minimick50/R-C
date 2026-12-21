@@ -828,10 +828,10 @@ func _draw_compass(cc: Vector2, p) -> void:
 			_hud_text(c2 + Vector2(-80, 56), "Patching...", 18, PARCH, HORIZONTAL_ALIGNMENT_CENTER, 160)
 		elif b.bailing:
 			var c4 := vp_center()
-			_hud_text(c4 + Vector2(-160, 120), "Bailing..." if main.planks == 0 and not b.holes.is_empty() else "Bailing out the water...", 20, PARCH, HORIZONTAL_ALIGNMENT_CENTER, 320)
+			_hud_text(c4 + Vector2(-160, 160), "Bailing..." if main.planks == 0 and not b.holes.is_empty() else "Bailing out the water...", 20, PARCH, HORIZONTAL_ALIGNMENT_CENTER, 320)
 		elif not b.holes.is_empty():
 			var c3 := vp_center()
-			_hud_text(c3 + Vector2(-160, 120), "Hold H to patch a hole" if main.planks > 0 else "No planks! Hold H to bail", 20, PARCH if alarm else BRASS, HORIZONTAL_ALIGNMENT_CENTER, 320)
+			_hud_text(c3 + Vector2(-160, 160), "Hold H to patch a hole" if main.planks > 0 else "No planks! Hold H to bail", 20, PARCH if alarm else BRASS, HORIZONTAL_ALIGNMENT_CENTER, 320)
 
 
 func _draw_weapon(p) -> void:
@@ -854,7 +854,7 @@ func _draw_weapon(p) -> void:
 	var box := Rect2(Vector2(vp.x - 330, vp.y - 66), Vector2(170, 50))
 	draw_layer.draw_rect(box, Color(INK.r, INK.g, INK.b, 0.78))
 	draw_layer.draw_rect(box, BRASS.darkened(0.3), false, 2.0)
-	_hud_text(box.position + Vector2(12, 22), w.current.to_upper(), 16, PARCH if frac >= 1.0 else Color(PARCH.r, PARCH.g, PARCH.b, 0.6))
+	_hud_text(box.position + Vector2(12, 22), w.label(w.current).to_upper(), 16, PARCH if frac >= 1.0 else Color(PARCH.r, PARCH.g, PARCH.b, 0.6))
 	draw_layer.draw_rect(Rect2(box.position + Vector2(12, 32), Vector2(146, 6)), Color(0.2, 0.18, 0.15))
 	draw_layer.draw_rect(Rect2(box.position + Vector2(12, 32), Vector2(146 * frac, 6)), BRASS if frac >= 1.0 else Color(0.8, 0.5, 0.3))
 	if w.owned.size() > 1:

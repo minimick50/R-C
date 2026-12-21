@@ -84,7 +84,7 @@ Download the zip for your system from a build, unzip it, and run:
 - Stand at the end of the home dock and press E to fish. Press E again the moment the bobber dives.
 - At night a Phantom Ship may rise from the sea. Sink it with your cannon for a big haul of doubloons.
 - The Coilwater, a ring of black rocks far north-west, hides the Tidecoil sea serpent. Sail in, and when its head rises, hit it with the cannon. Keep moving: its water bombs are aimed ahead of you, and once hurt it lunges up from below (sail out of the churning ring!). Beat it to get the Twin Cannon.
-- Redsail Fort sits far to the north-east. Its three cannon towers fire on your boat: keep moving and knock them down with the cannon to open the gate. Inside, pirates parry plain sword swings, so block their slash with your shield, then strike while they reel. Free Skipper Tess for her Spyglass. Afterwards she runs a Cannon Gallery: 60 seconds of pop-up targets in the bay (golden ones are worth 3).
+- Redsail Fort sits far to the north-east. Its three cannon towers fire on your boat: keep moving and knock them down with the cannon to open the gate. Inside, pirates parry plain sword swings, so block their slash with your shield, then strike while they reel. Free Skipper Tess for her Spyglass. Afterwards she runs a Cannon Gallery: 60 seconds of pop-up targets in the bay (golden ones are worth 3). Ask her about "Gun work" too: she fits one upgrade to each gun you own (Rifled Barrel, Repeater Crank, Bell Mouth, Overcharge).
 - After your second Lodestone, keep an eye on Home Isle...
 - Divebirds circle out of sword reach. Hit them as they swoop, or use the boomerang.
 - Gale Cave on Stone Isle is a small dungeon: find the Small Key, open the locked door and beat the Bogtoad Mother.

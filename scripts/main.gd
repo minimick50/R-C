@@ -21,6 +21,8 @@ const SalvageScript = preload("res://scripts/salvage.gd")
 const TuftScript = preload("res://scripts/tuft.gd")
 const DummyScript = preload("res://scripts/dummy.gd")
 const FishingScript = preload("res://scripts/fishing.gd")
+const BoomerangScript = preload("res://scripts/boomerang.gd")
+const TargetScript = preload("res://scripts/target.gd")
 const SAVE_PATH := "user://gale_isles_save.json"
 const STORM_CENTER := Vector3(0, 0, -215)
 const OCEAN_SHADER = preload("res://shaders/ocean.gdshader")
@@ -69,6 +71,8 @@ var interactables: Array = []
 var fishing: Node3D
 var fish_log := {}
 var fish_reward := false
+var has_boomerang := false
+var boomerang_node: Node3D
 var collected_pearls: Array = []
 var opened_chests: Array = []
 var heart_upgrades := 0
@@ -137,6 +141,7 @@ func _ready() -> void:
 	_build_environment()
 	_build_ocean()
 	_build_islands()
+	_build_gull_rock()
 	_build_sea()
 	_build_sky_props()
 	_spawn_actors()
@@ -165,7 +170,7 @@ func _setup_input() -> void:
 		"move_forward": [KEY_W, KEY_UP], "move_back": [KEY_S, KEY_DOWN],
 		"move_left": [KEY_A, KEY_LEFT], "move_right": [KEY_D, KEY_RIGHT],
 		"jump": [KEY_SPACE], "attack": [KEY_J], "roll": [KEY_SHIFT],
-		"interact": [KEY_E], "wind_call": [KEY_R], "map": [KEY_M, KEY_TAB],
+		"interact": [KEY_E], "wind_call": [KEY_R], "map": [KEY_M, KEY_TAB], "boomerang": [KEY_Q],
 		"look_left": [], "look_right": [], "look_up": [], "look_down": [],
 	}
 	for action in keys:
@@ -178,8 +183,12 @@ func _setup_input() -> void:
 	var mb := InputEventMouseButton.new()
 	mb.button_index = MOUSE_BUTTON_LEFT
 	InputMap.action_add_event("attack", mb)
+	var mbr := InputEventMouseButton.new()
+	mbr.button_index = MOUSE_BUTTON_RIGHT
+	InputMap.action_add_event("boomerang", mbr)
 	var buttons := {"jump": JOY_BUTTON_A, "attack": JOY_BUTTON_X, "roll": JOY_BUTTON_B,
-		"interact": JOY_BUTTON_Y, "wind_call": JOY_BUTTON_RIGHT_SHOULDER, "map": JOY_BUTTON_BACK}
+		"interact": JOY_BUTTON_Y, "wind_call": JOY_BUTTON_RIGHT_SHOULDER, "map": JOY_BUTTON_BACK,
+		"boomerang": JOY_BUTTON_LEFT_SHOULDER}
 	for action in buttons:
 		var jb := InputEventJoypadButton.new()
 		jb.button_index = buttons[action]
@@ -626,6 +635,8 @@ func _build_islands() -> void:
 	fishing.main = self
 	add_child(fishing)
 	add_interactable(Vector3(23.5, 1.0, -0.6), 1.8, "E  Fish off the dock", fishing.start, func(): return not player.in_boat)
+	_sign(home, Vector3(-10.5, 1.85, -9),
+		"\"Gull Rock\"\nFar to the SOUTH-WEST stands Gull Rock, where the old windsmith hid his Gale Boomerang.")
 	var dummy := DummyScript.new()
 	dummy.main = self
 	dummy.position = Vector3(-5, 1.85, 5)
@@ -712,6 +723,57 @@ func _build_islands() -> void:
 		_chest(c + Vector3(-0.5, 1.85, -2.0), "islet_%d" % idx, "heart_container" if idx == 2 else "glass", [40, 30, 0, 60, 50][idx])
 		spawn_pickup("glass", 20 if rng.randf() < 0.4 else 5, c + Vector3(2, 2.4, 0))
 		spawn_pickup("glass", 1, c + Vector3(-2, 2.4, 1))
+
+
+func _build_gull_rock() -> void:
+	var c := Vector3(-150, 0, 110)
+	var gull := _island(c, 15.0, true, "Gull Rock")
+	for a in 7:
+		var ang := a * TAU / 7.0 + 0.3
+		_rock(gull, Vector3(cos(ang) * 8.5, 1.85, sin(ang) * 8.5), rng.randf_range(0.8, 1.4))
+	for p in [Vector3(11, 0.7, -6), Vector3(-12, 0.7, -4), Vector3(-6, 0.7, 12)]:
+		_palm(gull, p, rng.randf_range(4.5, 6.0))
+	_chest(c + Vector3(0, 3.8, 0), "boomerang", "boomerang", 0)
+	_sign(gull, Vector3(4, 1.85, 12.5), "\"Gull Rock\"\nThe old windsmith left his Gale Boomerang atop this rock.\nThe eyes on the poles watch over his last treasure. Only something thrown can reach them.")
+	_gloops(c, 15.0, 4, Color(0.95, 0.55, 0.2))
+	spawn_crab(c + Vector3(-7, 3, 6), c, 15.0 * 0.68)
+	spawn_crab(c + Vector3(7, 3, 6), c, 15.0 * 0.68)
+	if opened_chests.has("gull_cage"):
+		_chest(c + Vector3(9, 1.85, -3), "gull_cage", "heart_container", 0)
+		return
+	var cage := StaticBody3D.new()
+	cage.collision_layer = 1
+	cage.position = c + Vector3(9, 1.85, -3)
+	add_child(cage)
+	var cs := CollisionShape3D.new()
+	cs.shape = _box_shape(Vector3(3.4, 3.0, 3.4))
+	cs.position.y = 1.5
+	cage.add_child(cs)
+	for i in 4:
+		for k in 4:
+			var side := Vector3([1, -1, 0, 0][i], 0, [0, 0, 1, -1][i])
+			var along := Vector3(side.z, 0, side.x) * (-1.2 + k * 0.8)
+			Toon.add(cage, Toon.cyl(0.07, 0.07, 3.0, 6), Color(0.4, 0.4, 0.45), side * 1.65 + along + Vector3(0, 1.5, 0))
+	Toon.add(cage, Toon.box(Vector3(3.5, 0.2, 3.5)), Color(0.35, 0.35, 0.4), Vector3(0, 3.0, 0))
+	var lit := [0]
+	var chest_locked := func(): return lit[0] < 2
+	_chest(c + Vector3(9, 1.85, -3), "gull_cage", "heart_container", 0, chest_locked)
+	for tp in [Vector3(-9, 1.85, -6), Vector3(2, 3.8, -9.5)]:
+		var tg := TargetScript.new()
+		tg.main = self
+		tg.position = c + tp + Vector3.UP * 6.5
+		tg.on_lit = func():
+			lit[0] += 1
+			if lit[0] >= 2:
+				play_sfx("pearl")
+				hud.show_message("The cage creaks open!", 3.0)
+				shake_camera(0.3)
+				var tw := cage.create_tween()
+				tw.tween_property(cage, "position:y", cage.position.y + 8.0, 1.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
+				tw.tween_callback(cage.queue_free)
+			else:
+				hud.show_message("One eye closes... one more to go!", 2.5)
+		add_child(tg)
 
 
 func _build_sea() -> void:
@@ -1227,6 +1289,8 @@ func _update_interaction() -> void:
 			if d < it.r and d < best_d:
 				best = it
 				best_d = d
+		if Input.is_action_just_pressed("boomerang") and has_boomerang and boomerang_node == null and not player.swimming and player.input_lock <= 0.0:
+			_throw_boomerang()
 		if best != null:
 			prompt = best.prompt
 			if Input.is_action_just_pressed("interact"):
@@ -1236,6 +1300,38 @@ func _update_interaction() -> void:
 			if Input.is_action_just_pressed("interact"):
 				_board_boat()
 	hud.set_prompt(prompt)
+
+
+func _throw_boomerang() -> void:
+	var fwd := Vector3(-sin(cam_rig.yaw), 0, -cos(cam_rig.yaw))
+	var from := player.global_position + Vector3.UP * 1.1
+	var aim := from + fwd * 15.0
+	var best_score := 0.0
+	var cands: Array = get_tree().get_nodes_in_group("hittable") + get_tree().get_nodes_in_group("pickups")
+	for n in cands:
+		var off: float = float(n.get_meta("hit_offset", 0.6 * n.size)) if n.has_method("hit") else 0.3
+		var pos: Vector3 = n.global_position + Vector3.UP * off
+		var d := pos - from
+		var flat := Vector3(d.x, 0, d.z)
+		var dist := flat.length()
+		if dist < 1.5 or dist > BoomerangScript.RANGE or d.length() > BoomerangScript.RANGE + 2.0:
+			continue
+		var dot := fwd.dot(flat / dist)
+		if dot < 0.88:
+			continue
+		var score := dot * 2.0 - dist / BoomerangScript.RANGE + (0.6 if n is TargetScript else 0.0)
+		if score > best_score:
+			best_score = score
+			aim = pos
+	player.facing = Vector3(aim.x - from.x, 0, aim.z - from.z).normalized()
+	boomerang_node = BoomerangScript.new()
+	boomerang_node.main = self
+	add_child(boomerang_node)
+	boomerang_node.launch(from, aim)
+
+
+func boomerang_returned() -> void:
+	boomerang_node = null
 
 
 func add_interactable(pos: Vector3, r: float, prompt: String, action: Callable, valid := Callable()) -> void:
@@ -1277,7 +1373,7 @@ func _npc(style: String, pos: Vector3, npc_name: String, talk: Callable) -> void
 	add_interactable(pos, 2.8, "E  Talk to " + npc_name, talk)
 
 
-func _chest(pos: Vector3, id: String, contents: String, amount: int) -> void:
+func _chest(pos: Vector3, id: String, contents: String, amount: int, locked := Callable()) -> Node3D:
 	var c := ChestScript.new()
 	c.main = self
 	c.chest_id = id
@@ -1287,7 +1383,8 @@ func _chest(pos: Vector3, id: String, contents: String, amount: int) -> void:
 	c.position = pos
 	c.rotation.y = rng.randf() * TAU
 	add_child(c)
-	add_interactable(pos, 2.4, "E  Open chest", c.open, func(): return not c.opened)
+	add_interactable(pos, 2.4, "E  Open chest", c.open, func(): return not c.opened and not (locked.is_valid() and locked.call()))
+	return c
 
 
 func on_salvaged(sv: Node) -> void:
@@ -1302,7 +1399,13 @@ func on_chest_opened(c: Node) -> void:
 	opened_chests.append(c.chest_id)
 	play_sfx("pearl")
 	spawn_burst(c.global_position + Vector3.UP, Color(1, 0.9, 0.4), 30, 0.12)
-	if c.contents == "heart_container":
+	if c.contents == "boomerang":
+		has_boomerang = true
+		hud.flash(Color(1, 1, 1, 0.6), 0.8)
+		open_dialog("", ["You got the GALE BOOMERANG!",
+			"Press Q (or right-click) to throw it. It flies toward whatever you're looking at, then comes back.",
+			"It stuns foes, snatches sea glass from afar and can strike targets far out of sword reach!"])
+	elif c.contents == "heart_container":
 		heart_upgrades += 1
 		player.max_health += 2
 		player.health = player.max_health
@@ -1635,12 +1738,13 @@ func set_paused(on: bool) -> void:
 func progress_text() -> String:
 	var chests := 0
 	for id in opened_chests:
-		if str(id).begins_with("islet_"):
+		if str(id) != "storm":
 			chests += 1
 	var mins := int(playtime / 60.0)
 	var lines := [
 		"Wind Pearls  %d / %d" % [pearls, PEARLS_TOTAL],
-		"Treasure chests  %d / 5" % chests,
+		"Treasure chests  %d / 7" % chests,
+		"Gale Boomerang  %s" % ("found" if has_boomerang else "--"),
 		"Sunken treasure  %d / 6" % salvaged.size(),
 		"Letters in bottles  %d / %d" % [bottles.size(), BOTTLES_TOTAL],
 		"Fish log  %d / %d" % [fish_log.size(), FishingScript.ORDER.size()],
@@ -1673,7 +1777,7 @@ func save_game() -> void:
 		"shop_hearts": shop_hearts, "bottles": bottles, "bottle_reward": bottle_reward, "letters_known": letters_known,
 		"salvaged": salvaged, "playtime": playtime, "credits_shown": credits_shown,
 		"race_best": race_best, "race_won": race_won,
-		"fish_log": fish_log, "fish_reward": fish_reward,
+		"fish_log": fish_log, "fish_reward": fish_reward, "has_boomerang": has_boomerang,
 		"boss_defeated": boss_defeated, "settings": settings,
 	}
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
@@ -1707,6 +1811,7 @@ func _load_game() -> void:
 	race_won = bool(data.get("race_won", false))
 	fish_log = data.get("fish_log", {})
 	fish_reward = bool(data.get("fish_reward", false))
+	has_boomerang = bool(data.get("has_boomerang", false))
 	swift_sail = bool(data.get("swift_sail", false))
 	boss_defeated = bool(data.get("boss_defeated", false))
 	won = boss_defeated

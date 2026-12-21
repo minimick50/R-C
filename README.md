@@ -26,7 +26,8 @@ Download the zip for your system from a build, unzip it, and run:
 | Jump | Space | A |
 | Sword (3-hit combo, 3rd is a spin) | Left click / J | X |
 | Roll | Shift | B |
-| Talk / interact / board boat | E | Y |
+| Talk / interact / board boat / fish | E | Y |
+| Gale Boomerang (once found) | Q / Right click | LB |
 | Sail (in boat) | W to raise the sail, A/D to steer | Left stick |
 | Call the wind behind you | R | RB |
 | Fire cannon (in boat) | Left click | X |
@@ -43,6 +44,11 @@ Download the zip for your system from a build, unzip it, and run:
 - When the Squall King lands, his shockwave rolls outward. Jump over it.
 - Smash barrels, salvage sunken treasure (golden glints on the water) and spend sea glass at
   Pell's shop on Home Isle.
+- The Gale Boomerang waits on Gull Rock, far to the south-west. It stuns foes, grabs sea glass
+  from afar and hits targets the sword can't reach.
+- Stand at the end of the home dock and press E to fish. Press E again the moment the bobber dives.
+- Rain comes and goes. Look away from the sun when it stops.
+- The pause menu shows an Adventure Log of what you've found.
 - Your progress saves automatically.
 
 ## Building

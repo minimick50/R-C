@@ -70,10 +70,10 @@ func _ready() -> void:
 	controls_label = _label(18, HORIZONTAL_ALIGNMENT_LEFT)
 	controls_label.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
 	controls_label.offset_left = 20
-	controls_label.offset_top = -200
+	controls_label.offset_top = -225
 	controls_label.offset_right = 520
 	controls_label.offset_bottom = -16
-	controls_label.text = "WASD move   Mouse look   Space jump\nLeft click / J  sword (3-hit combo)\nShift  roll   E  talk / interact / board boat\nIn the boat: W sail, A/D steer, R call wind, Click cannon\nM  sea chart\nEsc  pause menu"
+	controls_label.text = "WASD move   Mouse look   Space jump\nLeft click / J  sword (3-hit combo)\nShift  roll   E  talk / interact / board boat\nQ / Right click  boomerang (once found)\nIn the boat: W sail, A/D steer, R call wind, Click cannon\nM  sea chart\nEsc  pause menu"
 	controls_label.visible = false
 	root.add_child(controls_label)
 

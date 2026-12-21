@@ -11,11 +11,13 @@ var model: Node3D
 var base_y := 0.0
 var t := 0.0
 var magnet := true
+var carried := false
 var pearl_id := ""
 var floating := false
 
 
 func _ready() -> void:
+	add_to_group("pickups")
 	collision_layer = 0
 	collision_mask = 4
 	monitoring = true
@@ -99,6 +101,8 @@ func _process(delta: float) -> void:
 	t += delta
 	model.rotation.y += delta * (1.0 if kind == "pearl" or kind == "bottle" else 2.5)
 	model.position.y = sin(t * 2.5) * 0.15 + 0.5
+	if carried:
+		return
 	if floating:
 		global_position.y = main.wave_height(global_position.x, global_position.z) - 0.1
 	if magnet and main.player:

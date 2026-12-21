@@ -14,6 +14,7 @@ const BarrelScript = preload("res://scripts/barrel.gd")
 const BossScript = preload("res://scripts/boss.gd")
 const CannonballScript = preload("res://scripts/cannonball.gd")
 const SnapfinScript = preload("res://scripts/snapfin.gd")
+const CrabScript = preload("res://scripts/crab.gd")
 const SAVE_PATH := "user://gale_isles_save.json"
 const STORM_CENTER := Vector3(0, 0, -215)
 const OCEAN_SHADER = preload("res://shaders/ocean.gdshader")
@@ -26,7 +27,7 @@ const BOAT_DOCK := Vector3(28, 0, 2.6)
 const SAND := Color(0.97, 0.87, 0.6)
 const GRASS := Color(0.45, 0.78, 0.3)
 const GRASS_DARK := Color(0.36, 0.68, 0.26)
-const ROCK := Color(0.62, 0.6, 0.62)
+const ROCK := Color(0.52, 0.5, 0.54)
 const TRUNK := Color(0.62, 0.45, 0.28)
 const LEAF := Color(0.3, 0.68, 0.25)
 const WOOD := Color(0.6, 0.4, 0.22)
@@ -86,6 +87,7 @@ var beam_mat: StandardMaterial3D
 var night := 0.0
 var boss_intro_done := false
 var cannon_cooldown := 0.0
+var islands: Array = []
 const PALETTES := {
 	"day": {"top": Color(0.16, 0.45, 0.92), "hor": Color(0.7, 0.87, 1.0), "light": Color(1.0, 0.97, 0.9), "energy": 0.78,
 		"amb": Color(0.62, 0.7, 0.88), "amb_e": 0.3, "deep": Color(0.04, 0.3, 0.7), "crest": Color(0.14, 0.5, 0.88), "foam": Color(0.94, 0.98, 1.0)},
@@ -132,7 +134,7 @@ func _setup_input() -> void:
 		"move_forward": [KEY_W, KEY_UP], "move_back": [KEY_S, KEY_DOWN],
 		"move_left": [KEY_A, KEY_LEFT], "move_right": [KEY_D, KEY_RIGHT],
 		"jump": [KEY_SPACE], "attack": [KEY_J], "roll": [KEY_SHIFT],
-		"interact": [KEY_E], "wind_call": [KEY_R],
+		"interact": [KEY_E], "wind_call": [KEY_R], "map": [KEY_M, KEY_TAB],
 		"look_left": [], "look_right": [], "look_up": [], "look_down": [],
 	}
 	for action in keys:
@@ -146,7 +148,7 @@ func _setup_input() -> void:
 	mb.button_index = MOUSE_BUTTON_LEFT
 	InputMap.action_add_event("attack", mb)
 	var buttons := {"jump": JOY_BUTTON_A, "attack": JOY_BUTTON_X, "roll": JOY_BUTTON_B,
-		"interact": JOY_BUTTON_Y, "wind_call": JOY_BUTTON_RIGHT_SHOULDER}
+		"interact": JOY_BUTTON_Y, "wind_call": JOY_BUTTON_RIGHT_SHOULDER, "map": JOY_BUTTON_BACK}
 	for action in buttons:
 		var jb := InputEventJoypadButton.new()
 		jb.button_index = buttons[action]
@@ -343,7 +345,8 @@ func wave_height(x: float, z: float) -> float:
 	return sin(x * 0.18 + t * 1.1) * 0.22 + sin(z * 0.23 + t * 0.8) * 0.18 + sin((x + z) * 0.11 + t * 1.4) * 0.12
 
 
-func _island(center: Vector3, r: float, hill := false) -> StaticBody3D:
+func _island(center: Vector3, r: float, hill := false, island_name := "") -> StaticBody3D:
+	islands.append({"pos": center, "r": r, "name": island_name})
 	var body := StaticBody3D.new()
 	body.position = center
 	body.collision_layer = 1
@@ -510,7 +513,7 @@ func _gloops(center: Vector3, r: float, count: int, color: Color, size := 1.0) -
 
 func _build_islands() -> void:
 	# --- Home Isle: lighthouse, hut, dock and the boat.
-	var home := _island(Vector3.ZERO, 16.0)
+	var home := _island(Vector3.ZERO, 16.0, false, "Home Isle")
 	var lh := Vector3(-6, 1.85, -6)
 	for i in 6:
 		var c := Color(0.97, 0.95, 0.9) if i % 2 == 0 else Color(0.9, 0.25, 0.22)
@@ -569,18 +572,19 @@ func _build_islands() -> void:
 
 	# --- Breezy Isle (east): hill with a pearl on top.
 	var east_c := Vector3(105, 0, -50)
-	var east := _island(east_c, 15.0, true)
+	var east := _island(east_c, 15.0, true, "Breezy Isle")
 	_pedestal(east, Vector3(0, 3.8, 0), "east")
 	_barrels(east, [Vector3(4, 1.85, 8), Vector3(5.2, 1.85, 7.4)])
 	for a in 6:
 		var ang := a * TAU / 6.0 + 0.3
 		_palm(east, Vector3(cos(ang) * 12.5, 0.7, sin(ang) * 12.5), rng.randf_range(4.5, 6.0))
 	_gloops(east_c, 15.0, 4, Color(0.62, 0.35, 0.9))
+	spawn_crab(east_c + Vector3(8, 3, -4), east_c, 15.0 * 0.68)
 	_scatter_glass(east_c, 10.0, 5)
 
 	# --- Stone Isle (west): ring of boulders.
 	var west_c := Vector3(-110, 0, -40)
-	var west := _island(west_c, 13.0)
+	var west := _island(west_c, 13.0, false, "Stone Isle")
 	for a in 9:
 		var ang := a * TAU / 9.0
 		if a == 2:
@@ -592,12 +596,14 @@ func _build_islands() -> void:
 	_barrels(west, [Vector3(-3, 1.85, -7.5), Vector3(-2, 1.85, -8.2), Vector3(-7, 1.85, 2)])
 	_palm(west, Vector3(-9, 0.7, 7))
 	_gloops(west_c, 13.0, 4, Color(0.95, 0.45, 0.25))
+	spawn_crab(west_c + Vector3(-6, 3, 5), west_c, 13.0 * 0.68)
+	spawn_crab(west_c + Vector3(6, 3, -5), west_c, 13.0 * 0.68)
 	spawn_enemy(west_c + Vector3(2.5, 3, 2.5), west_c, 13.0 * 0.68, Color(0.9, 0.3, 0.2), 1.5)
 	_scatter_glass(west_c, 8.0, 5)
 
 	# --- Ruin Isle (south): old pillars and a big guardian.
 	var south_c := Vector3(25, 0, 140)
-	var south := _island(south_c, 18.0, true)
+	var south := _island(south_c, 18.0, true, "Ruin Isle")
 	for a in 8:
 		var ang := a * TAU / 8.0
 		_pillar(south, Vector3(cos(ang) * 10.5, 1.85, sin(ang) * 10.5), rng.randf_range(2.0, 3.0) if a % 3 == 0 else 4.5, a % 3 == 0)
@@ -606,6 +612,8 @@ func _build_islands() -> void:
 	for p in [Vector3(15, 0.7, 5), Vector3(-14, 0.7, 9), Vector3(5, 0.7, -16)]:
 		_palm(south, p)
 	_gloops(south_c, 18.0, 4, Color(0.2, 0.75, 0.7))
+	spawn_crab(south_c + Vector3(9, 3, 9), south_c, 18.0 * 0.68)
+	spawn_crab(south_c + Vector3(-9, 3, 9), south_c, 18.0 * 0.68)
 	spawn_enemy(south_c + Vector3(-6, 3, -6), south_c, 18.0 * 0.68, Color(0.75, 0.15, 0.3), 2.2)
 	_scatter_glass(south_c, 12.0, 6)
 
@@ -788,6 +796,15 @@ func spawn_enemy(pos: Vector3, home_pos: Vector3, home_r: float, color: Color, s
 	e.damage = 2 if size >= 2.0 else 1
 	e.position = pos
 	add_child.call_deferred(e)
+
+
+func spawn_crab(pos: Vector3, home_pos: Vector3, home_r: float) -> void:
+	var c := CrabScript.new()
+	c.main = self
+	c.home = home_pos
+	c.home_radius = home_r
+	c.position = pos
+	add_child.call_deferred(c)
 
 
 func enemy_drop(pos: Vector3, size: float) -> void:
@@ -980,6 +997,11 @@ func _process(delta: float) -> void:
 		if autosave_timer <= 0.0:
 			autosave_timer = 30.0
 			save_game()
+	if state == "play" and Input.is_action_just_pressed("map"):
+		hud.map_open = not hud.map_open
+		play_sfx("tick")
+	if state != "play":
+		hud.map_open = false
 	if state == "play" and died_timer < 0.0:
 		_update_interaction()
 		if player.in_boat:
@@ -1154,7 +1176,7 @@ func _spawn_storm_isle() -> void:
 	if storm_spawned:
 		return
 	storm_spawned = true
-	var body := _island(STORM_CENTER, 17.0)
+	var body := _island(STORM_CENTER, 17.0, false, "Storm Isle")
 	for a in 10:
 		var ang := a * TAU / 10.0
 		_rock(body, Vector3(cos(ang) * 11.5, 1.85, sin(ang) * 11.5), rng.randf_range(1.0, 1.8))
@@ -1284,6 +1306,14 @@ func _notification(what: int) -> void:
 
 func play_swing(hit: bool) -> void:
 	play_sfx("hit" if hit else "swing")
+	if hit:
+		_hitstop(0.06)
+
+
+func _hitstop(duration: float) -> void:
+	Engine.time_scale = 0.05
+	await get_tree().create_timer(duration, true, false, true).timeout
+	Engine.time_scale = 1.0
 
 
 func play_sfx(sfx_name: String) -> void:

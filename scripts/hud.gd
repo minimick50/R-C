@@ -27,6 +27,7 @@ var dialog_chars := 0.0
 var dialog_open := false
 
 var pause_panel: PanelContainer
+var map_open := false
 var boss_name := ""
 var boss_frac := 0.0
 
@@ -312,7 +313,9 @@ func _process(delta: float) -> void:
 	glass_label.text = str(int(round(glass_shown)))
 	glass_label.visible = main.state != "title"
 	controls_label.visible = not dialog_open and main.state != "title" and controls_label.modulate.a > 0.0
-	objective_label.text = main.objective_text() if main.state != "title" else ""
+	objective_label.text = main.objective_text() if main.state != "title" and not map_open else ""
+	if map_open:
+		banner.modulate.a = 0.0
 	if dialog_open and dialog_chars < dialog_text.text.length():
 		dialog_chars += delta * 55.0
 		_refresh_dialog()
@@ -329,9 +332,56 @@ func _heart_poly(center: Vector2, s: float) -> PackedVector2Array:
 	return pts
 
 
+func _draw_map() -> void:
+	var vp := draw_layer.size
+	var size := minf(vp.y - 120.0, 600.0)
+	var origin := Vector2((vp.x - size) * 0.5, (vp.y - size) * 0.5 + 24.0)
+	var world := 520.0
+	var to_map := func(p: Vector3) -> Vector2:
+		return origin + Vector2((p.x / world + 0.5) * size, (p.z / world + 0.5 + 0.08) * size)
+	var font := ThemeDB.fallback_font
+	draw_layer.draw_rect(Rect2(origin - Vector2(10, 10), Vector2(size + 20, size + 20)), Color(0.35, 0.22, 0.12))
+	draw_layer.draw_rect(Rect2(origin, Vector2(size, size)), Color(0.93, 0.85, 0.65))
+	for i in 9:
+		var f := i / 8.0
+		draw_layer.draw_line(origin + Vector2(f * size, 0), origin + Vector2(f * size, size), Color(0.75, 0.65, 0.45, 0.5), 1.0)
+		draw_layer.draw_line(origin + Vector2(0, f * size), origin + Vector2(size, f * size), Color(0.75, 0.65, 0.45, 0.5), 1.0)
+	var sc := size / world
+	for isl in main.islands:
+		var c: Vector2 = to_map.call(isl.pos)
+		draw_layer.draw_circle(c, isl.r * sc * 1.15 + 2.0, Color(0.55, 0.42, 0.25))
+		draw_layer.draw_circle(c, isl.r * sc * 1.15, Color(0.97, 0.9, 0.65))
+		draw_layer.draw_circle(c, isl.r * sc * 0.75, Color(0.5, 0.72, 0.35))
+		if isl.name != "":
+			draw_layer.draw_string(font, c + Vector2(-60, isl.r * sc + 18), isl.name, HORIZONTAL_ALIGNMENT_CENTER, 120, 15, Color(0.3, 0.2, 0.1))
+	for p in get_tree().get_nodes_in_group("pearls"):
+		var c: Vector2 = to_map.call(p.global_position)
+		var pulse := 6.0 + sin(Time.get_ticks_msec() * 0.006) * 2.0
+		draw_layer.draw_circle(c, pulse + 2.0, Color(0.2, 0.3, 0.5))
+		draw_layer.draw_circle(c, pulse, Color(0.75, 0.92, 1.0))
+	if main.storm_clouds.size() > 0:
+		var c: Vector2 = to_map.call(main.STORM_CENTER)
+		draw_layer.draw_string(font, c + Vector2(-60, -26), "! DANGER !", HORIZONTAL_ALIGNMENT_CENTER, 120, 16, Color(0.7, 0.1, 0.1))
+	var p: Node3D = main.boat if main.player.in_boat else main.player
+	var pc: Vector2 = to_map.call(p.global_position)
+	var f3: Vector3 = main.boat.forward() if main.player.in_boat else main.player.facing
+	var fd := Vector2(f3.x, f3.z).normalized()
+	var side := Vector2(-fd.y, fd.x)
+	draw_layer.draw_colored_polygon(PackedVector2Array([pc + fd * 12, pc - fd * 7 + side * 7, pc - fd * 7 - side * 7]), Color(0.85, 0.15, 0.15))
+	var bc: Vector2 = to_map.call(main.boat.global_position)
+	if not main.player.in_boat:
+		draw_layer.draw_circle(bc, 4.0, Color(0.45, 0.28, 0.15))
+	draw_layer.draw_string_outline(font, origin + Vector2(0, -22), "SEA CHART", HORIZONTAL_ALIGNMENT_CENTER, size, 28, 8, Color(0.08, 0.12, 0.25))
+	draw_layer.draw_string(font, origin + Vector2(0, -22), "SEA CHART", HORIZONTAL_ALIGNMENT_CENTER, size, 28, Color.WHITE)
+	draw_layer.draw_string(font, origin + Vector2(12, 24), "N ^", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(0.6, 0.15, 0.15))
+	draw_layer.draw_string(font, origin + Vector2(0, size - 12), "Blue dots: Wind Pearls     Red arrow: you     (M to close)", HORIZONTAL_ALIGNMENT_CENTER, size, 15, Color(0.3, 0.2, 0.1))
+
+
 func _draw_hud() -> void:
 	if main.state == "title":
 		return
+	if map_open:
+		_draw_map()
 	var p = main.player
 	# Hearts: each heart is 2 health.
 	var hearts := int(ceil(p.max_health / 2.0))

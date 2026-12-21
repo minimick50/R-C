@@ -137,7 +137,11 @@ func _physics_process(delta: float) -> void:
 		dir = dir.normalized()
 
 	var water_y: float = main.wave_height(global_position.x, global_position.z)
+	var was_swimming := swimming
 	swimming = global_position.y < water_y - 0.85 and not is_on_floor()
+	if swimming and not was_swimming and velocity.y < -4.0:
+		main.spawn_burst(Vector3(global_position.x, water_y, global_position.z), Color(0.9, 0.97, 1.0), 18, 0.2)
+		main.play_sfx("splash")
 
 	if roll_timer > 0.0:
 		roll_timer -= delta
@@ -188,6 +192,20 @@ func _physics_process(delta: float) -> void:
 
 func _attack() -> void:
 	combo = combo + 1 if combo_window > 0.0 and combo < 3 else 1
+	# Soft auto-aim: turn toward the nearest enemy roughly in front of us.
+	var best: Node3D = null
+	var best_d := 5.0
+	for e in get_tree().get_nodes_in_group("enemies"):
+		var to_e: Vector3 = e.global_position - global_position
+		to_e.y = 0.0
+		var dist := to_e.length()
+		if dist < best_d and dist > 0.01 and facing.dot(to_e / dist) > -0.2:
+			best = e
+			best_d = dist
+	if best:
+		var to_b := best.global_position - global_position
+		to_b.y = 0.0
+		facing = to_b.normalized()
 	attack_len = 0.5 if combo == 3 else 0.28
 	attack_timer = attack_len
 	combo_window = attack_len + 0.35
@@ -207,6 +225,12 @@ func _attack() -> void:
 			continue
 		if spin or d.length() < 0.6 or facing.dot(d.normalized()) > 0.25:
 			e.hit(d.normalized() if d.length() > 0.01 else facing, dmg)
+			hit_any = true
+	for f in get_tree().get_nodes_in_group("projectiles"):
+		var d: Vector3 = f.global_position - global_position - Vector3.UP * 0.9
+		if d.length() < 2.8 and (spin or facing.dot(d.normalized()) > 0.0):
+			var cam_dir: Vector3 = Vector3(-sin(cam_rig.yaw), 0, -cos(cam_rig.yaw))
+			f.reflect(facing if spin else facing.lerp(cam_dir, 0.3).normalized())
 			hit_any = true
 	main.play_swing(hit_any)
 

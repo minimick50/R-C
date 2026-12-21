@@ -45,6 +45,7 @@ func _ready() -> void:
 			Toon.add(model, p, red, Vector3(0, -0.12, 0), Vector3(0, 0, 180))
 		"pearl":
 			magnet = false
+			add_to_group("pearls")
 			var mi := Toon.add(model, Toon.sphere(0.5, 24, 12), Color(0.85, 0.95, 1.0))
 			mi.material_override = Toon.mat(Color(0.85, 0.95, 1.0), true, 0.04, Color(0.5, 0.8, 1.0, 0.6))
 			var ring := TorusMesh.new()
@@ -102,6 +103,7 @@ func _on_body_entered(body: Node) -> void:
 	if kind == "heart" and main.player.health >= main.player.max_health:
 		return
 	collected = true
+	remove_from_group("pearls")
 	main.collect(self)
 	var tw := create_tween()
 	tw.tween_property(model, "scale", Vector3.ONE * 1.6, 0.08)

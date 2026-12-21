@@ -3,6 +3,7 @@ extends Node3D
 ## Win once for the Gale Blade (stronger sword), and again for doubloons.
 
 const Toon = preload("res://scripts/toon.gd")
+const TuftScript = preload("res://scripts/tuft.gd")
 
 const CENTER := Vector3(170, 0, 150)
 const R := 10.5
@@ -26,11 +27,18 @@ var t := 0.0
 func build() -> void:
 	var body: StaticBody3D = main._island(CENTER, 16.0, false, "Brawler's Ring")
 	# Trampled dirt floor inside a rope ring.
-	Toon.add(body, Toon.cyl(R, R, 0.05, 40), Color(0.5, 0.42, 0.33), Vector3(0, 1.86, 0), Vector3.ZERO, Vector3.ONE, false)
+	var sand := Color(0.66, 0.54, 0.4)
+	Toon.add(body, Toon.cyl(R, R + 0.1, 0.1, 48), sand, Vector3(0, 1.88, 0), Vector3.ZERO, Vector3.ONE, false).material_override = Toon.mat_surface(sand, 2)
+	for c in main.get_children():
+		if c.get_script() == TuftScript and Vector2(c.position.x - CENTER.x, c.position.z - CENTER.z).length() < R + 0.3:
+			c.queue_free()
+	for c in body.get_children():
+		if c.is_in_group("flowers") and Vector2(c.position.x, c.position.z).length() < R + 0.5:
+			c.queue_free()
 	var ring := TorusMesh.new()
 	ring.inner_radius = R - 0.25
 	ring.outer_radius = R + 0.1
-	Toon.add(body, ring, Color(0.62, 0.52, 0.36), Vector3(0, 1.88, 0), Vector3.ZERO, Vector3(1, 0.05, 1), false)
+	Toon.add(body, ring, Color(0.62, 0.52, 0.36), Vector3(0, 1.92, 0), Vector3.ZERO, Vector3(1, 0.3, 1), false)
 	for k in 8:
 		var a := k * TAU / 8.0 + PI / 8.0
 		var pp := Vector3(cos(a) * (R + 1.6), 1.85, sin(a) * (R + 1.6))
@@ -50,7 +58,7 @@ func build() -> void:
 		flag.position = pp + Vector3(0, 3.45, 0)
 		body.add_child(flag)
 		Toon.add(flag, Toon.cyl(0.04, 0.04, 1.6, 6), Color(0.45, 0.3, 0.16), Vector3(0, 0.8, 0))
-		Toon.add(flag, Toon.box(Vector3(0.9, 0.5, 0.04)), Color(0.58, 0.22, 0.18) if k % 2 == 0 else Color(0.7, 0.58, 0.32), Vector3(0.45, 1.3, 0), Vector3.ZERO, Vector3.ONE, false)
+		Toon.flag(flag, Vector2(1.25, 0.62), Color(0.76, 0.2, 0.17) if k % 2 == 0 else Color(0.92, 0.72, 0.3), Vector3(0.03, 1.28, 0), 0.0, Color(0.95, 0.9, 0.76) if k % 2 == 0 else Color(0.5, 0.14, 0.12), 2, Color(0.95, 0.9, 0.76), 0.0, 0.35)
 		flags.append(flag)
 	var host_pos := CENTER + Vector3(0, 1.85, R + 2.8)
 	main._npc("brawler", host_pos, "Marlo", talk)

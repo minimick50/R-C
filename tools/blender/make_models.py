@@ -1219,6 +1219,513 @@ def _stone_block(gm, a0, a1, y0, y1, rf, bulge=0.04, back=0.07):
     gm.f(*reversed(backs))
 
 
+def chest():
+    # Treasure chest: base at y 0, front faces -z. The lid is built around its hinge (0, 0.7, 0.45).
+    wood, iron = GM(), GM()
+    slab(wood, -0.62, 0.62, 0.06, 0.12, -0.42, 0.42)
+    for k in range(3):
+        y0, y1 = 0.08 + k * 0.207, 0.08 + (k + 1) * 0.207 - 0.014
+        for zz in (-1, 1):
+            slab(wood, -0.65, 0.65, y0, y1, min(zz * 0.45, zz * 0.38), max(zz * 0.45, zz * 0.38))
+        for xx in (-1, 1):
+            slab(wood, min(xx * 0.645, xx * 0.58), max(xx * 0.645, xx * 0.58), y0, y1, -0.39, 0.39)
+    wood.done("chest_box", 30)
+    for xx in (-0.4, 0.4):
+        for zz in (-1, 1):
+            slab(iron, xx - 0.06, xx + 0.06, 0.03, 0.71, min(zz * 0.47, zz * 0.44), max(zz * 0.47, zz * 0.44))
+            for y in (0.16, 0.38, 0.6):
+                cyl_ab(iron, (xx, y, zz * 0.465), (xx, y, zz * 0.495), 0.024, 6)
+    for xx in (-1, 1):
+        for zz in (-1, 1):
+            slab(iron, min(xx * 0.67, xx * 0.55), max(xx * 0.67, xx * 0.55), 0.0, 0.17, min(zz * 0.475, zz * 0.36), max(zz * 0.475, zz * 0.36))
+    for zz in (-1, 1):
+        slab(iron, -0.665, 0.665, 0.64, 0.71, min(zz * 0.468, zz * 0.43), max(zz * 0.468, zz * 0.43))
+    for xx in (-1, 1):
+        slab(iron, min(xx * 0.665, xx * 0.63), max(xx * 0.665, xx * 0.63), 0.64, 0.71, -0.45, 0.45)
+    iron.done("chest_iron", 30)
+    def arch(t, r):
+        a = t * math.pi
+        return (0.02 + math.sin(a) * r * 0.86, -0.45 - math.cos(a) * r)
+    wood = GM()
+    n = 7
+    for k in range(n):
+        t0, t1 = k / n + 0.006, (k + 1) / n - 0.006
+        rows = []
+        for r in (0.45, 0.39):
+            for t in (t0, (t0 + t1) / 2, t1):
+                y, z = arch(t, r)
+                rows.append((y, z))
+        order = [rows[0], rows[1], rows[2], rows[5], rows[4], rows[3]]
+        l = [wood.v((-0.65, y, z)) for (y, z) in order]
+        r_ = [wood.v((0.65, y, z)) for (y, z) in order]
+        wood.f(*l)
+        wood.f(*reversed(r_))
+        for i in range(6):
+            j = (i + 1) % 6
+            wood.f(l[i], r_[i], r_[j], l[j])
+    for xx in (-1, 1):
+        a = [wood.v((xx * 0.6, *arch(i / 10, 0.4))) for i in range(11)]
+        b = [wood.v((xx * 0.55, *arch(i / 10, 0.4))) for i in range(11)]
+        wood.f(*a)
+        wood.f(*reversed(b))
+        for i in range(11):
+            j = (i + 1) % 11
+            wood.f(a[i], b[i], b[j], a[j])
+    wood.done("chest_lid", 30)
+    iron = GM()
+    for (xx, w) in ((-0.4, 0.12), (0.4, 0.12), (-0.625, 0.08), (0.625, 0.08)):
+        path = [(xx, *arch(i / 14, 0.462)) for i in range(15)]
+        sweep(iron, path, w, 0.035, side_ref=(1, 0, 0))
+        if abs(xx) < 0.5:
+            for t in (0.12, 0.35, 0.65, 0.88):
+                y, z = arch(t, 0.475)
+                y2, z2 = arch(t, 0.505)
+                cyl_ab(iron, (xx, y, z), (xx, y2, z2), 0.024, 6)
+    for zz in (-0.918, 0.018):
+        slab(iron, -0.665, 0.665, 0.0, 0.06, zz - 0.018, zz + 0.018)
+    iron.done("chest_lidiron", 40)
+    gm = GM()
+    outline = [(-0.13, 0.1), (0.13, 0.1), (0.15, 0.02), (0.12, -0.12), (0.0, -0.22), (-0.12, -0.12), (-0.15, 0.02)]
+    f = [gm.v((x, y, -0.975)) for (x, y) in outline]
+    b = [gm.v((x * 1.12, y * 1.08, -0.93)) for (x, y) in outline]
+    gm.f(*f)
+    gm.f(*reversed(b))
+    for i in range(7):
+        j = (i + 1) % 7
+        gm.f(f[i], b[i], b[j], f[j])
+    gm.done("chest_lock", 30)
+    gm = GM()
+    lathe_at(gm, (0, 0, 0.972), [(0.0, 1.955), (0.04, 1.955), (0.04, 1.93), (0.0, 1.93)], 10, axis="z")
+    slab(gm, -0.018, 0.018, -0.1, 0.0, -0.985, -0.96)
+    gm.done("chest_key", 30)
+    # The loot that shows once the lid is up.
+    import random
+    rnd = random.Random(7)
+    gm = GM()
+    for i in range(34):
+        a, rr = rnd.uniform(0, math.tau), math.sqrt(rnd.random())
+        x, z = math.cos(a) * rr * 0.46, math.sin(a) * rr * 0.28
+        y = 0.42 + (1 - rr * rr) * 0.2 + rnd.uniform(-0.02, 0.02)
+        t = vnorm([rnd.uniform(-0.6, 0.6), 1.0, rnd.uniform(-0.6, 0.6)])
+        cyl_ab(gm, vadd([x, y, z], t, -0.014), vadd([x, y, z], t, 0.014), 0.085, 10)
+    lathe_at(gm, (0, 0, 0), [(0.5, 0.3), (0.36, 0.44), (0.0, 0.58)], 12)
+    gm.done("chest_loot", 30)
+
+
+def _arc_block(gm, a0, a1, r0, r1, y0, y1, ch=0.05):
+    """A chamfered kerb stone between two angles and two radii."""
+    cols = [0.0, 0.5, 1.0]
+    def P(t, r, y):
+        a = a0 + (a1 - a0) * t
+        return gm.v((math.cos(a) * r, y, math.sin(a) * r))
+    ca = ch / ((r0 + r1) * 0.5) / (a1 - a0)
+    rings = [[P(t, r1, y0) for t in cols] + [P(t, r0, y0) for t in reversed(cols)],
+             [P(t, r1, y1 - ch) for t in cols] + [P(t, r0, y1 - ch) for t in reversed(cols)],
+             [P(ca + (1 - 2 * ca) * t, r1 - ch, y1) for t in cols] + [P(ca + (1 - 2 * ca) * t, r0 + ch, y1) for t in reversed(cols)]]
+    for k in range(2):
+        for i in range(6):
+            j = (i + 1) % 6
+            gm.f(rings[k][i], rings[k][j], rings[k + 1][j], rings[k + 1][i])
+    gm.f(*reversed(rings[0]))
+    gm.f(*rings[2])
+
+
+def vent():
+    # Updraft ring: kerb stones around a dark well, and a pinwheel of wind lines that turns.
+    import random
+    rnd = random.Random(31)
+    gm = GM()
+    n = 11
+    for k in range(n):
+        g = 0.018
+        a0, a1 = k / n * math.tau + g, (k + 1) / n * math.tau - g
+        _arc_block(gm, a0, a1, 1.08 + rnd.uniform(-0.03, 0.03), 1.6 + rnd.uniform(-0.06, 0.1), -0.25, rnd.uniform(0.2, 0.36), 0.06)
+    gm.done("vent_stones", 30)
+    gm = GM()
+    for arm in range(3):
+        path = []
+        for i in range(19):
+            t = i / 18
+            a = arm / 3 * math.tau + t * 2.9
+            r = 0.12 + t * 0.82
+            path.append((math.cos(a) * r, 0.12, math.sin(a) * r))
+        rings = []
+        for i, p in enumerate(path):
+            w = 0.085 * math.sin(min(1.0, i / 18 * 1.15 + 0.08) * math.pi) + 0.012
+            d = vnorm([p[0], 0, p[2]])
+            rings.append((gm.v(vadd(list(p), d, w)), gm.v(vadd(list(p), d, -w))))
+        for i in range(18):
+            gm.f(rings[i][0], rings[i][1], rings[i + 1][1], rings[i + 1][0])
+    gm.done("vent_swirl", None)
+
+
+def cave_arch():
+    # Rough voussoirs round a cave mouth 2.3 wide and 2.65 tall; faces +-z, base at y 0.
+    import random
+    rnd = random.Random(17)
+    gm = GM()
+    stones = []
+    for sx in (-1, 1):
+        y = 0.0
+        for k in range(3):
+            h = rnd.uniform(0.46, 0.58)
+            stones.append((sx * 1.42, y + h * 0.5, 0.0, 0.29 + rnd.uniform(-0.02, 0.05), h * 0.5 - 0.02))
+            y += h
+    base = 1.52
+    for (x, y, rot, hw, hh) in stones:
+        j = rnd.uniform(-0.05, 0.05)
+        obox(gm, (x + j * 0.5, y, j), (hw, j * 0.2, 0), (-j * 0.2, hh, 0), (0, 0, 0.42 + rnd.uniform(-0.05, 0.08)))
+    m = 9
+    for k in range(m):
+        a = math.pi - (k + 0.5) / m * math.pi
+        r = 1.42 + (0.1 if k == m // 2 else 0.0)
+        c = (math.cos(a) * r, base + math.sin(a) * 1.3, rnd.uniform(-0.04, 0.04))
+        rad = (math.cos(a), math.sin(a), 0)
+        tan = (-math.sin(a), math.cos(a), 0)
+        hr = 0.3 + (0.1 if k == m // 2 else rnd.uniform(-0.03, 0.05))
+        ht = 1.42 * math.pi / m * 0.5 - 0.015
+        obox(gm, c, [v * hr for v in rad], [v * ht for v in tan], (0, 0, 0.42 + rnd.uniform(-0.05, 0.08)))
+    bmesh.ops.bevel(gm.bm, geom=gm.bm.edges[:], offset=0.05, segments=1, affect="EDGES", profile=0.5)
+    gm.done("cave_arch", 25)
+
+
+def windmill():
+    # Tower base at y 0; door faces -z. Arms are built along +y from the hub.
+    def rt(y):
+        return 1.66 - y * 0.068
+    gm = GM()
+    for i in range(9):
+        y0, y1 = i * 0.67 + 0.012, (i + 1) * 0.67 - 0.012
+        n = 9
+        off = 0.5 * (i % 2)
+        for j in range(n):
+            g = 0.018 / rt(y0)
+            _stone_block(gm, (j + off) / n * math.tau + g, (j + 1 + off) / n * math.tau - g, y0, y1, rt, 0.045)
+    gm.done("wm_stone", 36)
+    gm = GM()
+    lathe_at(gm, (0, 0, 0), [(rt(0) - 0.012, 0.0), (rt(6.03) - 0.012, 6.03)], 28)
+    gm.done("wm_core", 40)
+    a_, b_ = GM(), GM()
+    rows = 6
+    for r_ in range(rows):
+        t0, t1 = r_ / rows, (r_ + 1) / rows
+        R0 = 1.62 * (1 - t0) ** 0.85 + 0.05
+        R1 = 1.62 * (1 - t1) ** 0.85 + 0.05
+        y0, y1 = 6.0 + t0 * 1.95, 6.0 + t1 * 1.95 + 0.1
+        n = max(7, int(16 * (1 - t0 * 0.6)))
+        for j in range(n):
+            a0 = (j + 0.5 * (r_ % 2)) / n * math.tau + 0.02
+            a1 = (j + 1 + 0.5 * (r_ % 2)) / n * math.tau - 0.02
+            am = (a0 + a1) * 0.5
+            gm = a_ if (j * 7 + r_ * 3) % 5 < 3 else b_
+            lo = [(math.cos(a) * (R0 + 0.07), y0 - (0.07 if a == am else 0.0), math.sin(a) * (R0 + 0.07)) for a in (a0, am, a1)]
+            hi = [(math.cos(a) * R1, y1, math.sin(a) * R1) for a in (a0, am, a1)]
+            li = [(math.cos(a) * (R0 - 0.02), y0, math.sin(a) * (R0 - 0.02)) for a in (a0, am, a1)]
+            vl, vh, vi = [gm.v(p) for p in lo], [gm.v(p) for p in hi], [gm.v(p) for p in li]
+            for i in range(2):
+                gm.f(vl[i], vl[i + 1], vh[i + 1], vh[i])
+                gm.f(vi[i + 1], vi[i], vh[i], vh[i + 1])
+                gm.f(vi[i], vi[i + 1], vl[i + 1], vl[i])
+            gm.f(vl[0], vh[0], vi[0])
+            gm.f(vl[2], vi[2], vh[2])
+    a_.done("wm_cap_a", 30)
+    b_.done("wm_cap_b", 30)
+    gm = GM()
+    lathe_at(gm, (0, 0, 0), [(1.0, 5.88), (1.42, 5.88), (1.5, 5.95), (1.5, 6.06), (1.0, 6.06)], 24)
+    lathe_at(gm, (0, 0, 0), [(0.0, 7.8), (0.12, 7.86), (0.1, 7.98), (0.17, 8.08), (0.15, 8.2), (0.0, 8.28)], 12)
+    cyl_ab(gm, (0, 5.6, -0.6), (0, 5.6, -1.62), 0.17, 10)
+    gm.done("wm_trim", 35)
+    gm = GM()
+    sweep(gm, [(0, 0.0, 0), (0, 3.85, 0)], 0.11, 0.13, side_ref=(1, 0, 0))
+    for x in (0.52, 0.98):
+        slab(gm, x - 0.022, x + 0.022, 0.75, 3.72, 0.0, 0.05)
+    for k in range(8):
+        y = 0.78 + k * 0.417
+        slab(gm, 0.0, 1.0, y - 0.022, y + 0.022, -0.01, 0.04)
+    gm.done("wm_arm", 30)
+    gm = GM()
+    lathe_at(gm, (0, 0, 0), [(0.0, 0.3), (0.12, 0.27), (0.22, 0.16), (0.26, 0.0), (0.22, -0.1), (0.0, -0.1)], 14, axis="z")
+    gm.done("wm_hub", 40)
+
+
+def tents():
+    # Ridge tent: 4 wide (x), 2.6 tall, 3.6 deep (z), opening at +z. Striped into two meshes.
+    a_, b_ = GM(), GM()
+    W, H, D = 2.0, 2.6, 1.8
+    n = 8
+    def slope(u, z, side):
+        # u 0 at the ridge to 1 at the hem: the cloth hangs in a shallow curve.
+        ridge = H - 0.1 * math.sin((z + D) / (2 * D) * math.pi)
+        x = side * W * (u ** 0.92)
+        y = ridge * (1 - u) - 0.16 * math.sin(u * math.pi)
+        return (x, max(y, 0.0) if u < 1 else 0.02, z)
+    for k in range(n):
+        gm = a_ if k % 2 == 0 else b_
+        z0, z1 = -D + 2 * D * k / n, -D + 2 * D * (k + 1) / n
+        for side in (-1, 1):
+            for (off, flip) in ((0.0, False), (-0.03, True)):
+                prev = None
+                for i in range(9):
+                    u = i / 8
+                    row = []
+                    for m in range(5):
+                        z = z0 + (z1 - z0) * m / 4
+                        p = list(slope(u, z, side))
+                        if i == 8:
+                            p[1] = 0.1 - 0.12 * math.sin(m / 4 * math.pi)
+                        p[0] += side * off
+                        p[1] += off
+                        row.append(gm.v(p))
+                    if prev:
+                        for m in range(4):
+                            q = (prev[m], prev[m + 1], row[m + 1], row[m])
+                            gm.f(*(q if (side > 0) != flip else tuple(reversed(q))))
+                    prev = row
+    # End walls: closed at the back, two tied-back flaps at the front.
+    def wall(gm, z, pts, out):
+        f = [gm.v((x, y, z + out * 0.02)) for (x, y) in pts]
+        b = [gm.v((x, y, z - out * 0.02)) for (x, y) in pts]
+        gm.f(*f)
+        gm.f(*reversed(b))
+        for i in range(len(pts)):
+            j = (i + 1) % len(pts)
+            gm.f(f[i], b[i], b[j], f[j])
+    prof = [slope(i / 8, -D, 1) for i in range(9)]
+    pts = [(p[0] * 0.97, p[1] - 0.02) for p in prof]
+    wall(a_, -D + 0.08, [(-x, y) for (x, y) in reversed(pts)] + pts[1:], -1)
+    for side in (-1, 1):
+        inner = [(0.12, 2.1), (0.5, 1.45), (0.78, 0.85), (1.0, 0.03)]
+        poly = [(side * x, y) for (x, y) in pts] + [(side * x, y) for (x, y) in reversed(inner)]
+        wall(a_, D - 0.08, poly, 1)
+    a_.done("tent_a", 40, False)
+    b_.done("tent_b", 40, False)
+    gm = GM()
+    gm.f(gm.v((-1.4, 0.02, D - 0.5)), gm.v((1.4, 0.02, D - 0.5)), gm.v((0, 2.35, D - 0.5)))
+    gm.done("tent_dark", None, False)
+    gm = GM()
+    for zz in (-1, 1):
+        cyl_ab(gm, (0, 0, zz * (D + 0.03)), (0, H + 0.35, zz * (D + 0.03)), 0.06, 8)
+        lathe_at(gm, (0, H + 0.35, zz * (D + 0.03)), [(0.0, -0.02), (0.1, 0.02), (0.1, 0.1), (0.0, 0.16)], 8)
+    gm.done("tent_poles", 40)
+    gm = GM()
+    for zz in (-1, 1):
+        for xx in (-1, 1):
+            cyl_ab(gm, (0, H + 0.1, zz * (D + 0.03)), (xx * 1.7, 0.05, zz * (D + 1.1)), 0.016, 4)
+            cyl_ab(gm, (xx * 1.7, 0.18, zz * (D + 1.1)), (xx * 1.66, -0.1, zz * (D + 1.02)), 0.035, 5)
+    gm.done("tent_ropes", 40)
+    # Bell tent: radius 3, 3.4 tall, striped panels with a scalloped valance; door at +z.
+    a_, b_, v_ = GM(), GM(), GM()
+    n = 14
+    for k in range(n):
+        gm = a_ if k % 2 == 0 else b_
+        a0 = (k - 0.5) / n * math.tau + math.pi / 2
+        a1 = (k + 0.5) / n * math.tau + math.pi / 2
+        roof = [(0.06, 3.4), (0.55, 2.72), (1.15, 2.12), (1.8, 1.66), (2.45, 1.3), (2.9, 1.1)]
+        prev = None
+        for (r, y) in roof:
+            row = []
+            for m in range(4):
+                a = a0 + (a1 - a0) * m / 3
+                puff = 1.0 + 0.02 * math.sin(m / 3 * math.pi)
+                row.append(gm.v((math.cos(a) * r * puff, y, math.sin(a) * r * puff)))
+            if prev:
+                for m in range(3):
+                    gm.f(prev[m + 1], prev[m], row[m], row[m + 1])
+            prev = row
+        for (g2, r, yt, yb) in ((v_ if k % 2 == 0 else gm, 2.93, 1.13, 0.86),):
+            top = [g2.v((math.cos(a0 + (a1 - a0) * m / 6) * r, yt, math.sin(a0 + (a1 - a0) * m / 6) * r)) for m in range(7)]
+            bot = [g2.v((math.cos(a0 + (a1 - a0) * m / 6) * (r + 0.05), yb + 0.14 * (1 - math.sin(m / 6 * math.pi)), math.sin(a0 + (a1 - a0) * m / 6) * (r + 0.05))) for m in range(7)]
+            for m in range(6):
+                g2.f(top[m + 1], top[m], bot[m], bot[m + 1])
+        if k != 0:
+            w = a_
+            lo = [w.v((math.cos(a) * 2.75, 0.0, math.sin(a) * 2.75)) for a in (a0, (a0 + a1) / 2, a1)]
+            hi = [w.v((math.cos(a) * 2.68, 1.2, math.sin(a) * 2.68)) for a in (a0, (a0 + a1) / 2, a1)]
+            for m in range(2):
+                w.f(hi[m + 1], hi[m], lo[m], lo[m + 1])
+    a_.done("bell_a", 40, False)
+    b_.done("bell_b", 40, False)
+    v_.done("bell_v", 40, False)
+    gm = GM()
+    cyl_ab(gm, (0, 3.2, 0), (0, 4.1, 0), 0.06, 8)
+    lathe_at(gm, (0, 4.1, 0), [(0.0, -0.02), (0.12, 0.03), (0.12, 0.12), (0.0, 0.2)], 10)
+    gm.done("bell_pole", 40)
+    gm = GM()
+    lathe_at(gm, (0, 0, 0), [(2.6, 0.03), (2.55, 1.15)], 24)
+    gm.done("bell_dark", 40)
+
+
+def palisade():
+    # One wall segment: x points outward, 1.6 long in z, about 3.4 tall.
+    import random
+    for name, seed in (("pal_a", 3), ("pal_b", 14)):
+        rnd = random.Random(seed)
+        gm = GM()
+        for k in range(4):
+            z = -0.6 + k * 0.4 + rnd.uniform(-0.03, 0.03)
+            r = rnd.uniform(0.19, 0.22)
+            h = rnd.uniform(3.0, 3.5)
+            lean = rnd.uniform(-0.05, 0.05)
+            x = rnd.uniform(-0.03, 0.03)
+            segs = 7
+            turn = rnd.uniform(0, 1)
+            rings = []
+            for (yy, rr) in ((-0.3, r * 1.08), (h * 0.5, r), (h - 0.05, r * 0.95)):
+                rings.append([gm.v((x + math.cos(turn + i / segs * math.tau) * rr, yy, z + lean * yy / h + math.sin(turn + i / segs * math.tau) * rr)) for i in range(segs)])
+            tip = gm.v((x + rnd.uniform(-0.05, 0.05), h + 0.42, z + lean))
+            for a in range(2):
+                for i in range(segs):
+                    j = (i + 1) % segs
+                    gm.f(rings[a][i], rings[a][j], rings[a + 1][j], rings[a + 1][i])
+            for i in range(segs):
+                gm.f(rings[2][i], rings[2][(i + 1) % segs], tip)
+            gm.f(*reversed(rings[0]))
+        gm.done(name, 25)
+    gm, rope = GM(), GM()
+    for y in (0.95, 2.45):
+        cyl_ab(gm, (-0.27, y, -0.86), (-0.27, y + 0.04, 0.86), 0.085, 7)
+        for z in (-0.6, 0.2):
+            for d in (-0.045, 0.0, 0.045):
+                obox(rope, (-0.08, y + d, z), (0.3, 0, 0), (0, 0.02, 0), (0, 0, 0.215))
+    gm.done("pal_rails", 40)
+    rope.done("pal_rope", 30)
+
+
+def shack():
+    # Wreckers' stilt shack in its frame: deck at y 0.12, walls 2.6 x 2.2, door on +z.
+    import random
+    rnd = random.Random(9)
+    gm = GM()
+    x = -1.7
+    while x < 1.68:
+        w = min(rnd.uniform(0.26, 0.36), 1.7 - x)
+        obox(gm, (x + w * 0.5, 0.05 + rnd.uniform(-0.012, 0.012), rnd.uniform(-0.05, 0.05)), (w * 0.5 - 0.015, 0, 0), (0, 0.06, 0), (0, 0, 1.5 + rnd.uniform(-0.06, 0.12)))
+        x += w
+    gm.done("sh_deck", 30)
+    a_, b_ = GM(), GM()
+    def boards(p0, p1, nrm):
+        L = math.dist(p0, p1)
+        d = [(p1[0] - p0[0]) / L, 0, (p1[1] - p0[1]) / L]
+        t = 0.0
+        while t < L - 0.02:
+            w = min(rnd.uniform(0.2, 0.34), L - t)
+            top = 2.08 + rnd.uniform(-0.08, 0.1)
+            c = (p0[0] + d[0] * (t + w / 2) + nrm[0] * rnd.uniform(0, 0.03), 0.1 + top * 0.5, p0[1] + d[2] * (t + w / 2) + nrm[1] * rnd.uniform(0, 0.03))
+            lean = rnd.uniform(-0.012, 0.012)
+            obox(a_ if rnd.random() < 0.6 else b_, c, (d[0] * (w / 2 - 0.01), 0, d[2] * (w / 2 - 0.01)), (d[0] * lean, top * 0.5, d[2] * lean), (nrm[0] * 0.035, 0, nrm[1] * 0.035))
+            t += w
+    boards((-1.3, 1.1), (1.3, 1.1), (0, 1))
+    boards((-1.3, -1.1), (1.3, -1.1), (0, -1))
+    boards((-1.3, -1.1), (-1.3, 1.1), (-1, 0))
+    boards((1.3, -1.1), (1.3, 1.1), (1, 0))
+    a_.done("sh_wall_a", 30)
+    b_.done("sh_wall_b", 30)
+    a_, b_ = GM(), GM()
+    for r_ in range(4):
+        xx = -1.25 + r_ * 0.82
+        z = -1.55
+        while z < 1.5:
+            w = min(rnd.uniform(0.34, 0.6), 1.55 - z)
+            y = 2.42 - (xx + 1.25) * 0.16 + 0.02 * (3 - r_) + rnd.uniform(0, 0.025)
+            obox(a_ if rnd.random() < 0.55 else b_, (xx, y, z + w * 0.5), (0.5 + rnd.uniform(-0.03, 0.06), -0.08, rnd.uniform(-0.02, 0.02)), (0.004, 0.022, 0), (0, 0, w * 0.5 - 0.012))
+            z += w
+    a_.done("sh_roof_a", 30)
+    b_.done("sh_roof_b", 30)
+    gm = GM()
+    for px in (-1.45, 1.45):
+        for pz in (-1.25, 1.25):
+            cyl_ab(gm, (px + rnd.uniform(-0.05, 0.05), -3.3, pz), (px, 0.35 if pz < 0 else 1.0, pz), 0.12, 8, True, 0.1)
+    for pz in (-1.25, 1.25):
+        cyl_ab(gm, (-1.45, -2.2, pz), (1.45, -0.4, pz), 0.05, 6)
+        cyl_ab(gm, (1.45, -2.2, pz * 1.02), (-1.45, -0.4, pz * 1.02), 0.05, 6)
+    gm.done("sh_posts", 35)
+
+
+def brazier():
+    gm = GM()
+    lathe_at(gm, (0, 0, 0), [(0.0, 0.0), (0.72, 0.0), (0.72, 0.12), (0.62, 0.17), (0.6, 0.26), (0.4, 0.34), (0.26, 0.5), (0.22, 0.7), (0.25, 0.78), (0.32, 0.82), (0.32, 0.9), (0.25, 0.94), (0.24, 1.04), (0.4, 1.16), (0.66, 1.34), (0.78, 1.52), (0.84, 1.56), (0.84, 1.66), (0.7, 1.66), (0.66, 1.58), (0.0, 1.56)], 16)
+    gm.done("brazier_stand", 28)
+    gm = GM()
+    for k in range(8):
+        a = k / 8 * math.tau
+        cyl_ab(gm, (math.cos(a) * 0.8, 1.52, math.sin(a) * 0.8), (math.cos(a) * 0.86, 1.84, math.sin(a) * 0.86), 0.045, 5, True, 0.02)
+    ring_y(gm, 1.44, 0.75, 0.03, 24, 5)
+    gm.done("brazier_iron", 35)
+
+
+def fish_net():
+    # A net hung from its top corners, 1.7 wide and 1.4 tall, facing +-z.
+    gm = GM()
+    def P(u, v):
+        return (-0.85 + 1.7 * u, 0.7 - 1.35 * v - 0.2 * math.sin(math.pi * u) * (1 - 0.4 * v), 0.05 * math.sin(u * 11 + v * 3) * (0.3 + v))
+    n = 11
+    m = 9
+    for i in range(-m, n + 1):
+        for sgn in (1, -1):
+            pts = []
+            for k in range(m + 1):
+                u = (i + k) / n if sgn > 0 else (n - i - k) / n
+                if -1e-6 <= u <= 1 + 1e-6:
+                    pts.append(P(u, k / m))
+            for k in range(len(pts) - 1):
+                cyl_ab(gm, pts[k], pts[k + 1], 0.0085, 4, False)
+    for (fix, axis) in ((0.0, "v"), (1.0, "v")):
+        pts = [P(k / 14, fix) for k in range(15)]
+        for k in range(14):
+            cyl_ab(gm, pts[k], pts[k + 1], 0.018, 5, False)
+    for u in (0.0, 1.0):
+        pts = [P(u, k / 8) for k in range(9)]
+        for k in range(8):
+            cyl_ab(gm, pts[k], pts[k + 1], 0.016, 5, False)
+    gm.done("fish_net", 50)
+
+
+def flowers():
+    # A clump of small five-petalled flowers, base at y 0, about 0.45 across.
+    import random
+    rnd = random.Random(5)
+    pet, heart, leaf = GM(), GM(), GM()
+    for (fx, fz, h, s) in ((0.0, 0.02, 0.36, 0.105), (0.15, -0.08, 0.27, 0.09), (-0.14, 0.09, 0.29, 0.095), (0.05, 0.16, 0.22, 0.08), (-0.1, -0.13, 0.2, 0.08)):
+        up = vnorm([fx * 1.6 + rnd.uniform(-0.15, 0.15), 1.0, fz * 1.6 + rnd.uniform(-0.15, 0.15)])
+        side = vnorm(vcross(up, [0.0, 0.0, 1.0]))
+        fwd = vcross(side, up)
+        c = [fx, h, fz]
+        cyl_ab(leaf, (fx * 0.35, 0.0, fz * 0.35), vadd(c, up, -0.01), 0.013, 4, False)
+        for k in range(5):
+            a = k / 5 * math.tau + rnd.uniform(-0.1, 0.1)
+            d = vadd([v * math.cos(a) for v in side], fwd, math.sin(a))
+            t = vadd([-v * math.sin(a) for v in side], fwd, math.cos(a))
+            def P(r, w, lift):
+                return pet.v(vadd(vadd(vadd(c, d, r * s), t, w * s), up, lift * s))
+            v = [P(0.12, 0, 0.05), P(0.55, 0.36, 0.24), P(0.98, 0.3, 0.3), P(1.12, 0, 0.26), P(0.98, -0.3, 0.3), P(0.55, -0.36, 0.24)]
+            m = P(0.62, 0, 0.12)
+            for i in range(6):
+                pet.f(m, v[i], v[(i + 1) % 6])
+        lathe_at(heart, tuple(vadd(c, up, 0.05 * s)), [(0.0, 0.0), (0.26 * s, 0.05 * s), (0.2 * s, 0.24 * s), (0.0, 0.32 * s)], 7)
+    for k in range(9):
+        a = k / 9 * math.tau + rnd.uniform(-0.2, 0.2)
+        L = rnd.uniform(0.17, 0.27)
+        d = (math.cos(a), 0, math.sin(a))
+        t = (-d[2], 0, d[0])
+        def Q(r, w, y):
+            return leaf.v((d[0] * r + t[0] * w, y, d[2] * r + t[2] * w))
+        v = [Q(0.02, 0, 0.0), Q(L * 0.5, 0.045, 0.09), Q(L, 0, 0.06), Q(L * 0.5, -0.045, 0.09)]
+        m = Q(L * 0.5, 0, 0.065)
+        for i in range(4):
+            leaf.f(m, v[i], v[(i + 1) % 4])
+    pet.done("flower_petals", 60)
+    heart.done("flower_hearts", 60)
+    leaf.done("flower_leaves", 60)
+
+
+PROPS = (flowers, chest, vent, cave_arch, windmill, tents, palisade, shack, brazier, fish_net)
+
+
+def props():
+    for f in PROPS:
+        f()
+
+
 def fort_tower():
     # Redsail sea tower: origin at its centre at sea level.
     import random
@@ -1237,13 +1744,6 @@ def fort_tower():
     gm = GM()
     lathe_at(gm, (0, 0, 0), [(rt(0.4) - 0.015, 0.4), (rt(6.5) - 0.015, 6.5)], 32)
     gm.done("ft_core", 40)
-    parts = []
-    for k in range(9):
-        a = k / 9 * math.tau + rnd.uniform(-0.2, 0.2)
-        r = rnd.uniform(2.3, 2.9)
-        parts.append(((math.cos(a) * r, rnd.uniform(-0.6, 0.2), math.sin(a) * r), (rnd.uniform(0.9, 1.4), rnd.uniform(0.8, 1.2), rnd.uniform(0.9, 1.3))))
-    parts.append(((0, -0.6, 0), (2.6, 1.4, 2.6)))
-    blob("ft_base", parts, 0.09, 3, 0.18, floor=-2.0)
     gm = GM()
     for k in range(16):
         a = k / 16 * math.tau
@@ -1330,8 +1830,8 @@ def signpost():
     for k, (y0, y1) in enumerate(((1.05, 1.33), (1.35, 1.62), (1.64, 1.9))):
         x0, x1 = -0.72 + k * 0.02, 0.7 - k * 0.03
         pts = [(x0, y0), (x1, y0), (x1 + (0.05 if k == 1 else 0.0), y1), (x0 + (0.03 if k == 2 else 0.0), y1)]
-        f = [gm.v((px, py, 0.08)) for (px, py) in pts]
-        b = [gm.v((px, py, 0.02)) for (px, py) in pts]
+        f = [gm.v((px, py, 0.15)) for (px, py) in pts]
+        b = [gm.v((px, py, 0.09)) for (px, py) in pts]
         gm.f(*f)
         gm.f(*reversed(b))
         for i in range(4):
@@ -1340,7 +1840,7 @@ def signpost():
     gm.done("sign_board", 30)
     gm = GM()
     for (xx, yy) in ((-0.62, 1.2), (0.6, 1.2), (-0.62, 1.48), (0.6, 1.48), (-0.6, 1.77), (0.58, 1.77)):
-        cyl_ab(gm, (xx, yy, 0.08), (xx, yy, 0.1), 0.025, 6)
+        cyl_ab(gm, (xx, yy, 0.15), (xx, yy, 0.17), 0.025, 6)
     gm.done("sign_nails", 30)
 
 
@@ -1479,14 +1979,16 @@ def cottage():
     import random
     rnd = random.Random(4)
     logs, ends = GM(), GM()
-    for k in range(10):
-        y = 0.68 + k * 0.27
+    for k in range(20):
+        # Each wall is stacked tight; the side walls sit half a log higher, notched at the corners.
+        y = 0.66 + (k // 2) * 0.275 + (0.1375 if k % 2 else 0.0)
         for side in (-1, 1):
-            r = 0.15 + rnd.uniform(-0.012, 0.012)
+            r = 0.15 + rnd.uniform(-0.01, 0.012)
+            ln = rnd.uniform(-0.05, 0.05)
             if k % 2 == 0:
-                a, b = (-2.78, y, side * 1.95), (2.78, y, side * 1.95)
+                a, b = (-2.78 - ln, y, side * 1.95), (2.78 + ln, y, side * 1.95)
             else:
-                a, b = (side * 2.45, y, -2.3), (side * 2.45, y, 2.3)
+                a, b = (side * 2.45, y, -2.28 - ln), (side * 2.45, y, 2.28 + ln)
             cyl_ab(logs, a, b, r, 10)
             for e, d in ((a, vsub(a, b)), (b, vsub(b, a))):
                 dn = vnorm(d)
@@ -1660,6 +2162,7 @@ rocks()
 columns()
 clouds()
 trunks()
+props()
 fort_tower()
 dock()
 signpost()

@@ -115,6 +115,43 @@ static func fireball(root: Node3D, pos: Vector3, r: float) -> void:
 		tw.tween_callback(mi.queue_free)
 
 
+static func treasure(root: Node3D, pos: Vector3) -> void:
+	## An opening chest: a warm shaft of light, a glint and coins of light spraying up.
+	flash(root, pos + Vector3.UP * 0.3, Color(1.0, 0.85, 0.4), 1.6)
+	sparks(root, pos, Color(1.0, 0.82, 0.32), 22, 0.07)
+	var beam := MeshInstance3D.new()
+	var cone := CylinderMesh.new()
+	cone.top_radius = 1.3
+	cone.bottom_radius = 0.35
+	cone.height = 2.6
+	cone.cap_top = false
+	cone.cap_bottom = false
+	beam.mesh = cone
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var g := GradientTexture2D.new()
+	var gr := Gradient.new()
+	gr.set_color(0, Color(1.0, 0.85, 0.45, 0.0))
+	gr.set_color(1, Color(1.0, 0.85, 0.45, 0.6))
+	g.gradient = gr
+	g.fill_from = Vector2(0, 0)
+	g.fill_to = Vector2(0, 0.5)
+	m.albedo_texture = g
+	beam.material_override = m
+	beam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	root.add_child(beam)
+	beam.global_position = pos + Vector3.UP * 1.2
+	beam.scale = Vector3(0.5, 0.2, 0.5)
+	var tw := beam.create_tween()
+	tw.tween_property(beam, "scale", Vector3.ONE, 0.35).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_BACK)
+	tw.tween_interval(0.5)
+	tw.tween_property(beam, "transparency", 1.0, 0.7)
+	tw.tween_callback(beam.queue_free)
+
+
 static func shock_ring(root: Node3D, pos: Vector3, r: float) -> void:
 	var mi := MeshInstance3D.new()
 	mi.mesh = _ring_mesh()

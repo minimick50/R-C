@@ -2,10 +2,12 @@ extends Area3D
 ## Updraft vent: launches the player high into the air.
 
 const Toon = preload("res://scripts/toon.gd")
+const TuftScript = preload("res://scripts/tuft.gd")
 
 var main: Node
 var height := 14.0
 var inside := false
+var swirl: MeshInstance3D
 
 
 func _ready() -> void:
@@ -21,11 +23,12 @@ func _ready() -> void:
 	body_entered.connect(func(b): if b == main.player: inside = true)
 	body_exited.connect(func(b): if b == main.player: inside = false)
 	# Stone vent ring.
-	var ring := TorusMesh.new()
-	ring.inner_radius = 1.1
-	ring.outer_radius = 1.6
-	Toon.add(self, ring, Color(0.75, 0.72, 0.68), Vector3(0, 0.1, 0), Vector3.ZERO, Vector3(1, 1.5, 1))
-	Toon.add(self, Toon.cyl(1.15, 1.15, 0.08, 16), Color(0.25, 0.3, 0.4), Vector3(0, 0.05, 0), Vector3.ZERO, Vector3.ONE, false)
+	Toon.part(self, "vent_stones", Color(0.62, 0.6, 0.57), Vector3.ZERO, 3)
+	Toon.add(self, Toon.cyl(1.15, 1.15, 0.08, 24), Color(0.12, 0.2, 0.3), Vector3(0, 0.05, 0), Vector3.ZERO, Vector3.ONE, false)
+	swirl = Toon.part(self, "vent_swirl", Color(0.75, 0.97, 1.0), Vector3(0, 0.02, 0), -1, false)
+	var sm := Toon.unshaded(Color(0.72, 0.96, 1.0))
+	sm.cull_mode = BaseMaterial3D.CULL_DISABLED
+	swirl.material_override = sm
 	var p := CPUParticles3D.new()
 	p.amount = 40
 	p.lifetime = 1.4
@@ -49,7 +52,17 @@ func _ready() -> void:
 	add_child(p)
 
 
-func _physics_process(_delta: float) -> void:
+	_clear_grass.call_deferred()
+
+
+func _clear_grass() -> void:
+	for t in get_tree().get_nodes_in_group("hittable"):
+		if t.get_script() == TuftScript and t.global_position.distance_to(global_position) < 2.1:
+			t.queue_free()
+
+
+func _physics_process(delta: float) -> void:
+	swirl.rotation.y += delta * 3.2
 	if inside and not main.player.in_boat:
 		var p: CharacterBody3D = main.player
 		var rel := p.global_position.y - global_position.y

@@ -296,9 +296,7 @@ func _build_model() -> void:
 	flag = Node3D.new()
 	flag.position = Vector3(0, DECK_Y + 6.6, mast_z)
 	visual.add_child(flag)
-	var pennant := PrismMesh.new()
-	pennant.size = Vector3(0.4, 1.3, 0.03)
-	Toon.add(flag, pennant, Color(0.75, 0.2, 0.16), Vector3(0, 0, 0.65), Vector3(90, 0, 0), Vector3.ONE, false)
+	Toon.flag(flag, Vector2(1.7, 0.42), Color(0.84, 0.22, 0.17), Vector3(0, 0, 0.04), -90.0, Color(0, 0, 0, 0), -1, Color(0, 0, 0), 0.62, 0.22)
 	# Bow swivel gun.
 	cannon = Node3D.new()
 	cannon.position = Vector3(0, _sheer(-2.6) + 0.05, -2.6)

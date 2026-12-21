@@ -105,6 +105,17 @@ static func mat_sway(color: Color, amount := 0.25, floor_y := 0.0) -> ShaderMate
 	return m
 
 
+static func mat_double_sway(color: Color, amount: float, floor_y: float) -> ShaderMaterial:
+	var key := "dsway|%s|%s|%s" % [color, amount, floor_y]
+	if _cache.has(key):
+		return _cache[key]
+	var m := mat_double(color)
+	m.set_shader_parameter("sway", amount)
+	m.set_shader_parameter("sway_floor", floor_y)
+	_cache[key] = m
+	return m
+
+
 static func mat_double(color: Color, emission := Color(0, 0, 0, 0)) -> ShaderMaterial:
 	var m := ShaderMaterial.new()
 	m.shader = DOUBLE_SHADER
@@ -129,6 +140,34 @@ static func mat_cloth(color: Color, emblem := Color(0, 0, 0, 0), emission := Col
 	return m
 
 
+static func flag(parent: Node3D, size: Vector2, color: Color, pos := Vector3.ZERO, yaw_deg := 0.0, emblem := Color(0, 0, 0, 0), kind := -1, emblem2 := Color(0.1, 0.09, 0.11), taper := 0.0, notch := 0.0) -> MeshInstance3D:
+	## A rippling flag flying along its own +x from the pole edge at pos.
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var cols := 12
+	var rows := 4
+	for i in cols:
+		for j in rows:
+			for c in [[0, 0], [1, 0], [1, 1], [0, 0], [1, 1], [0, 1]]:
+				var u := float(i + c[0]) / cols
+				var v := float(j + c[1]) / rows
+				var x := u * size.x * (1.0 - notch * u * (1.0 - absf(v * 2.0 - 1.0)))
+				st.set_uv(Vector2(u, v))
+				st.set_normal(Vector3(0, 0, 1))
+				st.add_vertex(Vector3(x, (0.5 - v) * size.y * (1.0 - taper * u), 0))
+	var mi := MeshInstance3D.new()
+	mi.mesh = st.commit()
+	var m := mat_cloth(color, emblem, Color(0, 0, 0, 0), 2.0, kind, emblem2, false)
+	m.set_shader_parameter("flutter", size.x * 0.09)
+	m.set_shader_parameter("emblem_at", Vector2(0.45, 0.5))
+	mi.material_override = m
+	mi.position = pos
+	mi.rotation_degrees.y = yaw_deg
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	parent.add_child(mi)
+	return mi
+
+
 static func mat_bank(earth: Color, grass: Color, line_y: float) -> ShaderMaterial:
 	## An island bank: grass hangs over the edge, layered earth below line_y (world).
 	var key := "bank|%s|%s|%s" % [earth, grass, line_y]
@@ -140,6 +179,38 @@ static func mat_bank(earth: Color, grass: Color, line_y: float) -> ShaderMateria
 	m.set_shader_parameter("grass_line", line_y)
 	_cache[key] = m
 	return m
+
+
+static func mat_pal(colors: Array, face := {}) -> ShaderMaterial:
+	## For sculpted models: one colour per palette slot, and face settings
+	## (see shaders/face.gdshaderinc) when the model has a head.
+	var m := ShaderMaterial.new()
+	m.shader = TOON_SHADER
+	var list := PackedColorArray()
+	for c in colors:
+		list.append(c)
+	while list.size() < 16:
+		list.append(Color(1, 0, 1))
+	m.set_shader_parameter("use_pal", true)
+	m.set_shader_parameter("pal", list)
+	m.set_shader_parameter("grain", 0.0)
+	if not face.is_empty():
+		m.set_shader_parameter("has_face", true)
+		for k in face:
+			m.set_shader_parameter(k, face[k])
+	return m
+
+
+static func sculpt(parent: Node3D, model_name: String, colors: Array, pos := Vector3.ZERO, shadow := true) -> MeshInstance3D:
+	## A sculpted, many-coloured model from tools/blender (no joints).
+	var mi := MeshInstance3D.new()
+	mi.mesh = model(model_name)
+	mi.material_override = mat_pal(colors)
+	mi.position = pos
+	if not shadow:
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	parent.add_child(mi)
+	return mi
 
 
 static func mat_surface(color: Color, surface: int) -> ShaderMaterial:

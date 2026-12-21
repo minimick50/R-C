@@ -32,12 +32,20 @@ func _ready() -> void:
 	visual = Node3D.new()
 	add_child(visual)
 	var stone := Color(0.6, 0.55, 0.5)
-	_part(visual, Toon.cyl(2.6, 3.2, 3.0, 9), Color(0.45, 0.43, 0.42), Vector3(0, -0.6, 0))
-	_part(visual, Toon.cyl(1.7, 2.1, 6.0, 10), stone, Vector3(0, 3.5, 0))
-	_part(visual, Toon.cyl(2.2, 2.2, 0.6, 10), stone.darkened(0.1), Vector3(0, 6.8, 0))
-	for k in 6:
-		var a := k * TAU / 6.0
-		_part(visual, Toon.box(Vector3(0.6, 0.7, 0.6)), stone.darkened(0.1), Vector3(cos(a) * 1.9, 7.4, sin(a) * 1.9))
+	# Chiselled rocks heaped round the foot.
+	var rr := RandomNumberGenerator.new()
+	rr.seed = int(absf(position.x) * 13.0 + absf(position.z) * 7.0)
+	var rock_names := ["rock_a", "rock_b", "rock_c", "rock_d"]
+	for k in 11:
+		var ra := k * TAU / 11.0 + rr.randf_range(-0.15, 0.15)
+		var rd := rr.randf_range(2.0, 2.7)
+		var rs := rr.randf_range(1.0, 1.55)
+		_part(visual, Toon.model(rock_names[k % 4]), Color(0.45, 0.44, 0.45).darkened(rr.randf_range(0.0, 0.18)), Vector3(cos(ra) * rd, rr.randf_range(-0.35, 0.1), sin(ra) * rd), Vector3(0, rr.randf() * 360.0, 0))
+		visual.get_child(visual.get_child_count() - 1).scale = Vector3(rs, rs * 0.95, rs)
+	_part(visual, Toon.model("ft_core"), Color(0.36, 0.33, 0.31))
+	_part(visual, Toon.model("ft_stone"), stone)
+	_part(visual, Toon.model("ft_parapet"), stone.darkened(0.08))
+	_part(visual, Toon.model("ft_slits"), Color(0.08, 0.07, 0.09))
 	top = Node3D.new()
 	top.position = Vector3(0, 7.3, 0)
 	visual.add_child(top)
@@ -45,7 +53,7 @@ func _ready() -> void:
 	_part(top, Toon.box(Vector3(1.0, 0.5, 1.2)), Color(0.4, 0.25, 0.15), Vector3(0, -0.1, 0))
 	# A red pennant so it reads as part of the fort.
 	_part(visual, Toon.cyl(0.06, 0.06, 3.0, 6), Color(0.35, 0.22, 0.12), Vector3(1.4, 8.6, 1.4))
-	_part(visual, Toon.box(Vector3(0.05, 0.6, 1.0)), Color(0.85, 0.15, 0.15), Vector3(1.4, 9.6, 1.9))
+	Toon.flag(visual, Vector2(1.7, 1.0), Color(0.82, 0.16, 0.14), Vector3(1.4, 9.55, 1.44), -90.0, Color(0.95, 0.88, 0.7), 1, Color(0.12, 0.1, 0.12), 0.0, 0.3)
 
 
 func _part(parent: Node3D, mesh: Mesh, color: Color, pos := Vector3.ZERO, rot := Vector3.ZERO) -> void:

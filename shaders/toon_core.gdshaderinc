@@ -17,8 +17,16 @@ uniform float band_on = 1.0;
 uniform vec4 albedo2 : source_color = vec4(0.42, 0.58, 0.3, 1.0);
 uniform float grass_line = 1.45;
 uniform vec2 emblem_at = vec2(0.5, 0.4);
+// Sculpted models keep a palette slot in COLOR.r, baked soft shadow in COLOR.g
+// and brightness in COLOR.b (0.5 is as painted). Plain meshes read as white.
+uniform bool use_pal = false;
+uniform vec4 pal[16] : source_color;
+uniform float bake_depth = 1.0;
+// One palette slot can shine: slot number, strength.
+uniform vec2 pal_glow = vec2(-1.0, 0.0);
 
 #include "res://shaders/occlude.gdshaderinc"
+#include "res://shaders/face.gdshaderinc"
 
 varying vec3 world_pos;
 varying vec3 world_nrm;
@@ -39,6 +47,8 @@ float vnoise(vec3 x) {
 
 uniform float sway = 0.0;
 uniform float sway_floor = 0.0;
+// Flags ripple away from the pole edge (UV.x = 0).
+uniform float flutter = 0.0;
 
 void vertex() {
 	if (sway > 0.0) {
@@ -47,6 +57,13 @@ void vertex() {
 		float gust = sin(TIME * 1.7 + base.x * 0.35 + base.z * 0.21) * 0.6 + sin(TIME * 3.1 + base.z * 0.5) * 0.4;
 		VERTEX.x += gust * sway * h;
 		VERTEX.z += gust * sway * h * 0.5;
+	}
+	if (flutter > 0.0) {
+		vec3 fb = (MODEL_MATRIX * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
+		float ph = TIME * 6.5 - UV.x * 5.5 + UV.y * 0.8 + fb.x * 0.7 + fb.z * 0.4;
+		VERTEX.z += (sin(ph) + 0.35 * sin(ph * 1.7 + 1.0)) * flutter * UV.x;
+		VERTEX.y -= UV.x * UV.x * flutter * (0.6 + 0.3 * sin(TIME * 1.3 + fb.x));
+		NORMAL = normalize(NORMAL + vec3(cos(ph) * 0.75 * UV.x, 0.0, 0.0));
 	}
 	world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	world_nrm = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
@@ -79,9 +96,11 @@ vec3 cloth(vec3 col, vec2 uv) {
 	col *= 1.0 - stitch * 0.08;
 	float edge = min(min(uv.x, 1.0 - uv.x), min(uv.y, 1.0 - uv.y));
 	col *= 1.0 - (1.0 - smoothstep(0.018, 0.026, edge)) * 0.22;
-	vec2 rp = vec2(fract(uv.x * 14.0) - 0.5, (uv.y - 0.2) * 14.0);
-	col *= 1.0 - (1.0 - smoothstep(0.12, 0.18, length(rp))) * 0.35;
-	col *= 1.0 - (1.0 - smoothstep(0.0, 0.006, abs(uv.y - 0.2))) * 0.08;
+	if (flutter <= 0.0) {
+		vec2 rp = vec2(fract(uv.x * 14.0) - 0.5, (uv.y - 0.2) * 14.0);
+		col *= 1.0 - (1.0 - smoothstep(0.12, 0.18, length(rp))) * 0.35;
+		col *= 1.0 - (1.0 - smoothstep(0.0, 0.006, abs(uv.y - 0.2))) * 0.08;
+	}
 	if (emblem_color.a > 0.0) {
 		float aa = fwidth(uv.y) * 1.5;
 		float band = band_on * smoothstep(0.72 - aa, 0.72 + aa, uv.y) * (1.0 - smoothstep(0.85 - aa, 0.85 + aa, uv.y));
@@ -186,13 +205,27 @@ void fragment() {
 		discard;
 	}
 	float dist = length(world_pos - INV_VIEW_MATRIX[3].xyz);
-	ALBEDO = painted(albedo.rgb, world_pos, world_nrm, dist);
-	if (surface == 5) {
-		ALBEDO = cloth(albedo.rgb, UV);
+	vec3 base = albedo.rgb;
+	if (use_pal) {
+		vec4 slot = pal[clamp(int(COLOR.r * 15.9375), 0, 15)];
+		if (slot.a < 0.5) {
+			discard;
+		}
+		base = slot.rgb * COLOR.b * 2.0;
 	}
+	float shine = use_pal && abs(COLOR.r * 15.9375 - pal_glow.x - 0.5) < 0.45 ? pal_glow.y : 0.0;
+	vec3 col = painted(base, world_pos, world_nrm, dist);
+	if (surface == 5) {
+		col = cloth(albedo.rgb, UV);
+	}
+	float lit_up = 0.0;
+	if (has_face && abs(UV.x) < 1.0) {
+		col = face_paint(col, UV, TIME, lit_up);
+	}
+	ALBEDO = col * mix(vec3(1.0), mix(vec3(0.34, 0.31, 0.46), vec3(1.0), COLOR.g), bake_depth);
 	ROUGHNESS = 1.0;
 	SPECULAR = 0.0;
-	EMISSION = emission_color.rgb * emission_color.a + flash.rgb * flash.a;
+	EMISSION = emission_color.rgb * emission_color.a + flash.rgb * flash.a + ALBEDO * (lit_up + shine);
 }
 
 void light() {

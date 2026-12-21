@@ -54,8 +54,7 @@ func _ready() -> void:
 	sail.add_child(sm)
 	mats.append(smat)
 	Toon.add(sail, Toon.cyl(0.06, 0.06, 3.1, 6), Color(0.35, 0.25, 0.15), Vector3(0, 1.35, -0.02), Vector3(0, 0, 90), Vector3.ONE, false)
-	var flag := Toon.add(visual, Toon.box(Vector3(0.05, 0.4, 0.7)), Color(0.12, 0.1, 0.12), Vector3(0, 6.05, 0.05), Vector3.ZERO, Vector3.ONE, false)
-	flag.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	Toon.flag(visual, Vector2(1.15, 0.6), Color(0.12, 0.1, 0.13), Vector3(0, 6.05, -0.25), -90.0, Color(0.95, 0.9, 0.8), 1, Color(0.12, 0.1, 0.13), 0.0, 0.3)
 	for side in [-1.0, 1.0]:
 		_part(Toon.cyl(0.16, 0.2, 0.9, 8), Color(0.2, 0.2, 0.24), Vector3(1.12 * side, 0.95, -0.6), Vector3(0, 0, 90))
 	# A pirate at the tiller.

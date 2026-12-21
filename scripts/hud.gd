@@ -127,7 +127,7 @@ func build_title_menu(has_save: bool) -> void:
 	var menu := title_box.get_node("Menu") as VBoxContainer
 	var entries: Array = []
 	if has_save:
-		entries.append(["Continue Voyage", func(): main.start_game()])
+		entries.append(["Continue Voyage  (%d%%)" % int(floor(main.completion() * 100.0)), func(): main.start_game()])
 		entries.append(["New Game", _confirm_new_game])
 	else:
 		entries.append(["Set Sail", func(): main.start_game()])

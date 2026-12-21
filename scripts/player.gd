@@ -188,8 +188,9 @@ func _build_model() -> void:
 	# Torso: shirt under a long sea coat.
 	Toon.add(body_root, Toon.cyl(0.22, 0.27, 0.62, 12), shirt, Vector3(0, 1.08, -0.02))
 	for side in [-1.0, 1.0]:
-		Toon.add(body_root, Toon.box(Vector3(0.22, 0.66, 0.5)), coat, Vector3(0.16 * side, 1.08, 0.02), Vector3(0, 0, -4.0 * side))
-		Toon.add(body_root, Toon.box(Vector3(0.06, 0.6, 0.04)), coat.lightened(0.12), Vector3(0.07 * side, 1.08, -0.24), Vector3(0, 0, -4.0 * side), Vector3.ONE, false)
+		var half := Toon.add(body_root, Toon.cyl(0.26, 0.31, 0.68, 14), coat, Vector3(0.07 * side, 1.08, 0.03), Vector3(0, 0, -3.0 * side), Vector3(0.72, 1.0, 0.95))
+		half.rotation_degrees.y = 0.0
+		Toon.add(body_root, Toon.box(Vector3(0.07, 0.6, 0.04)), coat.lightened(0.14), Vector3(0.085 * side, 1.08, -0.255), Vector3(0, 0, -5.0 * side), Vector3.ONE, false)
 		for k in 3:
 			Toon.add(body_root, Toon.sphere(0.025, 6, 3), brass, Vector3(0.13 * side, 1.25 - k * 0.14, -0.245), Vector3.ZERO, Vector3.ONE, false)
 	Toon.add(body_root, Toon.cyl(0.29, 0.29, 0.1, 14), leather, Vector3(0, 0.86, 0), Vector3.ZERO, Vector3.ONE, false)
@@ -252,15 +253,16 @@ func _build_model() -> void:
 	head_node = head
 	Toon.add(body_root, Toon.cyl(0.08, 0.1, 0.14, 8), skin, Vector3(0, 1.48, 0))
 	Toon.add(head, Toon.sphere(0.27, 18, 10), skin, Vector3.ZERO, Vector3.ZERO, Vector3(0.92, 1.05, 0.98))
-	Toon.add(head, Toon.sphere(0.285, 18, 10), hair, Vector3(0, 0.05, 0.05), Vector3(-15, 0, 0), Vector3(0.95, 0.9, 0.95))
+	Toon.add(head, Toon.sphere(0.285, 18, 10), hair, Vector3(0, 0.07, 0.04), Vector3(-15, 0, 0), Vector3(0.97, 1.0, 0.97))
 	Toon.add(head, Toon.sphere(0.12, 10, 5), hair, Vector3(0, -0.02, 0.27), Vector3.ZERO, Vector3(0.8, 1.0, 0.8))
 	Toon.add(head, Toon.cyl(0.05, 0.03, 0.32, 6), hair, Vector3(0, -0.2, 0.32), Vector3(20, 0, 0))
 	Toon.add(head, Toon.sphere(0.29, 18, 10), band, Vector3(0, 0.1, 0.02), Vector3(-12, 0, 0), Vector3(0.97, 0.6, 0.97))
 	Toon.add(head, Toon.sphere(0.06, 8, 4), band, Vector3(0.12, 0.1, 0.28), Vector3.ZERO, Vector3(1, 0.7, 0.7), false)
 	Toon.add(head, Toon.box(Vector3(0.06, 0.24, 0.03)), band, Vector3(0.15, -0.02, 0.3), Vector3(20, 0, -20), Vector3.ONE, false)
 	for side in [-1.0, 1.0]:
-		Toon.add(head, Toon.sphere(0.03, 8, 4), Color(0.1, 0.08, 0.07), Vector3(0.095 * side, 0.0, -0.245), Vector3.ZERO, Vector3(1, 1.15, 0.6), false)
-		Toon.add(head, Toon.box(Vector3(0.08, 0.018, 0.02)), hair, Vector3(0.095 * side, 0.065, -0.25), Vector3(0, 0, 8 * side), Vector3.ONE, false)
+		Toon.add(head, Toon.sphere(0.042, 10, 5), Toon.EYE, Vector3(0.1 * side, 0.0, -0.25), Vector3.ZERO, Vector3(0.95, 1.25, 0.6), false)
+		Toon.add(head, Toon.box(Vector3(0.09, 0.022, 0.02)), hair, Vector3(0.1 * side, 0.085, -0.255), Vector3(0, 0, 10 * side), Vector3.ONE, false)
+		Toon.add(head, Toon.sphere(0.045, 8, 4), Color(0.94, 0.62, 0.55), Vector3(0.15 * side, -0.07, -0.21), Vector3.ZERO, Vector3(1.0, 0.6, 0.4), false)
 	Toon.add(head, Toon.cyl(0.0, 0.04, 0.09, 6), skin.darkened(0.08), Vector3(0, -0.04, -0.27), Vector3(-90, 0, 0), Vector3.ONE, false)
 	Toon.add(head, Toon.box(Vector3(0.07, 0.012, 0.02)), Color(0.45, 0.25, 0.2), Vector3(0, -0.13, -0.24), Vector3.ZERO, Vector3.ONE, false)
 

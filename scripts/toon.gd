@@ -6,6 +6,7 @@ const DOUBLE_SHADER = preload("res://shaders/toon_double.gdshader")
 const OUTLINE_SHADER = preload("res://shaders/outline.gdshader")
 
 const OUTLINES := false
+const EYE := Color(0.08, 0.06, 0.1)
 
 static var _cache := {}
 
@@ -24,12 +25,28 @@ static func mat_unique(color: Color, outline := true, width := 0.035, emission :
 	m.shader = TOON_SHADER
 	m.set_shader_parameter("albedo", color)
 	m.set_shader_parameter("emission_color", emission)
+	m.set_shader_parameter("surface", surface_of(color))
 	if outline and OUTLINES:
 		var o := ShaderMaterial.new()
 		o.shader = OUTLINE_SHADER
 		o.set_shader_parameter("thickness", width)
 		m.next_pass = o
 	return m
+
+
+static func surface_of(c: Color) -> int:
+	## Guess what a colour is painting so the shader can add the right detail:
+	## 1 grass, 2 sand, 3 stone, 4 wood, 0 plain.
+	var h := c.h
+	if c.s > 0.28 and h > 0.18 and h < 0.45 and c.v > 0.25:
+		return 1
+	if c.s > 0.12 and c.s < 0.42 and h > 0.07 and h < 0.17 and c.v > 0.6:
+		return 2
+	if c.s < 0.13 and c.v > 0.3 and c.v < 0.85:
+		return 3
+	if c.s > 0.3 and h > 0.03 and h < 0.12 and c.v > 0.18 and c.v < 0.62:
+		return 4
+	return 0
 
 
 static func add(parent: Node, m: Mesh, color: Color, pos := Vector3.ZERO, rot := Vector3.ZERO, scl := Vector3.ONE, outline := true) -> MeshInstance3D:
@@ -48,13 +65,45 @@ static func add(parent: Node, m: Mesh, color: Color, pos := Vector3.ZERO, rot :=
 	if extent < 0.7:
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	parent.add_child(mi)
+	if m is SphereMesh and (m as SphereMesh).radius <= 0.08 and color.is_equal_approx(EYE):
+		_dress_eye(mi, (m as SphereMesh).radius)
 	return mi
+
+
+static func _dress_eye(eye: MeshInstance3D, r: float) -> void:
+	## Turn a plain dark bead into a lively eye: a white behind it and a catchlight.
+	var white := MeshInstance3D.new()
+	white.mesh = sphere(r * 1.22, 12, 6)
+	white.material_override = mat(Color(0.97, 0.96, 0.93), false)
+	white.position = Vector3(0, 0, r * 0.6)
+	white.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	eye.add_child(white)
+	var glint := MeshInstance3D.new()
+	glint.mesh = sphere(r * 0.32, 6, 3)
+	glint.material_override = unshaded(Color(1, 1, 1))
+	glint.position = Vector3(r * 0.35, r * 0.4, -r * 0.8)
+	glint.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	eye.add_child(glint)
+	eye.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+
+static func mat_sway(color: Color, amount := 0.25, floor_y := 0.0) -> ShaderMaterial:
+	## Like mat(), but the mesh bends in the wind, more toward its top.
+	var key := "sway|%s|%s|%s" % [color, amount, floor_y]
+	if _cache.has(key):
+		return _cache[key]
+	var m := mat_unique(color, false)
+	m.set_shader_parameter("sway", amount)
+	m.set_shader_parameter("sway_floor", floor_y)
+	_cache[key] = m
+	return m
 
 
 static func mat_double(color: Color, emission := Color(0, 0, 0, 0)) -> ShaderMaterial:
 	var m := ShaderMaterial.new()
 	m.shader = DOUBLE_SHADER
 	m.set_shader_parameter("albedo", color)
+	m.set_shader_parameter("surface", surface_of(color))
 	m.set_shader_parameter("emission_color", emission)
 	return m
 

@@ -337,14 +337,14 @@ var music_boss: AudioStreamPlayer
 var music_cave: AudioStreamPlayer
 var music_sky: AudioStreamPlayer
 const PALETTES := {
-	"day": {"top": Color(0.24, 0.44, 0.68), "hor": Color(0.8, 0.84, 0.84), "light": Color(1.0, 0.95, 0.84), "energy": 0.86,
-		"amb": Color(0.6, 0.66, 0.78), "amb_e": 0.32, "deep": Color(0.03, 0.19, 0.29), "crest": Color(0.1, 0.44, 0.47), "foam": Color(0.9, 0.93, 0.9)},
-	"dusk": {"top": Color(0.2, 0.22, 0.42), "hor": Color(0.98, 0.58, 0.36), "light": Color(1.0, 0.62, 0.38), "energy": 0.7,
-		"amb": Color(0.66, 0.5, 0.58), "amb_e": 0.3, "deep": Color(0.06, 0.12, 0.24), "crest": Color(0.42, 0.32, 0.36), "foam": Color(1.0, 0.82, 0.7)},
+	"day": {"top": Color(0.13, 0.42, 0.86), "hor": Color(0.72, 0.86, 0.95), "light": Color(1.0, 0.95, 0.82), "energy": 0.95,
+		"amb": Color(0.58, 0.68, 0.9), "amb_e": 0.3, "deep": Color(0.02, 0.2, 0.42), "crest": Color(0.06, 0.48, 0.62), "foam": Color(0.95, 0.98, 1.0), "shallow": Color(0.22, 0.76, 0.74)},
+	"dusk": {"top": Color(0.2, 0.22, 0.42), "hor": Color(0.98, 0.58, 0.36), "light": Color(1.0, 0.72, 0.58), "energy": 0.74,
+		"amb": Color(0.55, 0.5, 0.78), "amb_e": 0.34, "deep": Color(0.06, 0.12, 0.24), "crest": Color(0.42, 0.32, 0.36), "foam": Color(1.0, 0.82, 0.7), "shallow": Color(0.4, 0.5, 0.52)},
 	"night": {"top": Color(0.02, 0.03, 0.09), "hor": Color(0.08, 0.12, 0.22), "light": Color(0.5, 0.62, 0.95), "energy": 0.32,
-		"amb": Color(0.32, 0.4, 0.66), "amb_e": 0.38, "deep": Color(0.01, 0.04, 0.1), "crest": Color(0.04, 0.12, 0.22), "foam": Color(0.45, 0.55, 0.75)},
+		"amb": Color(0.32, 0.4, 0.66), "amb_e": 0.38, "deep": Color(0.01, 0.04, 0.1), "crest": Color(0.04, 0.12, 0.22), "foam": Color(0.45, 0.55, 0.75), "shallow": Color(0.05, 0.2, 0.28)},
 	"storm": {"top": Color(0.18, 0.2, 0.25), "hor": Color(0.4, 0.43, 0.46), "light": Color(0.72, 0.76, 0.82), "energy": 0.42,
-		"amb": Color(0.46, 0.5, 0.56), "amb_e": 0.35, "deep": Color(0.04, 0.1, 0.15), "crest": Color(0.14, 0.24, 0.28), "foam": Color(0.75, 0.8, 0.8)},
+		"amb": Color(0.46, 0.5, 0.56), "amb_e": 0.35, "deep": Color(0.04, 0.1, 0.15), "crest": Color(0.14, 0.24, 0.28), "foam": Color(0.75, 0.8, 0.8), "shallow": Color(0.16, 0.34, 0.36)},
 }
 
 func _ready() -> void:
@@ -377,6 +377,7 @@ func _ready() -> void:
 	vault.main = self
 	add_child(vault)
 	recording_spawns = false
+	_send_isles_to_ocean()
 	_maybe_spawn_flagship()
 	for wp_pos in [Vector3(0, 0, -165), Vector3(-115, 0, 150), Vector3(122, 0, 100)]:
 		var wp := WhirlpoolScript.new()
@@ -559,18 +560,37 @@ func _build_environment() -> void:
 	env.tonemap_mode = Environment.TONE_MAPPER_LINEAR
 	env.fog_enabled = true
 	env.fog_light_color = Color(0.72, 0.87, 1.0)
-	env.fog_density = 0.0055
+	env.fog_density = 0.0045
 	env.fog_sky_affect = 0.0
+	env.adjustment_enabled = true
+	env.adjustment_saturation = 1.12
+	env.adjustment_contrast = 1.06
+	env.glow_enabled = true
+	env.glow_intensity = 0.55
+	env.glow_bloom = 0.04
+	env.glow_hdr_threshold = 0.95
+	env.glow_blend_mode = Environment.GLOW_BLEND_MODE_SCREEN
 	var we := WorldEnvironment.new()
 	we.environment = env
 	add_child(we)
+	var vig_layer := CanvasLayer.new()
+	vig_layer.layer = -1
+	add_child(vig_layer)
+	var vig := ColorRect.new()
+	vig.set_anchors_preset(Control.PRESET_FULL_RECT)
+	vig.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var vm := ShaderMaterial.new()
+	vm.shader = preload("res://shaders/vignette.gdshader")
+	vig.material = vm
+	vig_layer.add_child(vig)
 
 	sun = DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-52, -35, 0)
 	sun.light_color = Color(1.0, 0.97, 0.9)
 	sun.light_energy = 0.78
 	sun.shadow_enabled = true
-	sun.directional_shadow_max_distance = 70.0
+	sun.directional_shadow_max_distance = 80.0
+	sun.shadow_blur = 1.5
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
 	add_child(sun)
 	_build_stars()
@@ -649,7 +669,8 @@ func _update_atmosphere(delta: float) -> void:
 	sky_mat.sky_horizon_color = pal.hor
 	sky_mat.ground_horizon_color = pal.hor
 	sky_mat.ground_bottom_color = pal.deep
-	env.fog_light_color = pal.hor
+	env.fog_light_color = pal.hor.lerp(pal.top, 0.3)
+	env.adjustment_saturation = lerpf(1.12, 0.8, night)
 	env.ambient_light_color = pal.amb
 	env.ambient_light_energy = pal.amb_e
 	sun.light_color = pal.light
@@ -657,6 +678,7 @@ func _update_atmosphere(delta: float) -> void:
 	ocean_mat.set_shader_parameter("deep", pal.deep)
 	ocean_mat.set_shader_parameter("crest", pal.crest)
 	ocean_mat.set_shader_parameter("foam", pal.foam)
+	ocean_mat.set_shader_parameter("shallow", pal.shallow)
 	ocean_mat.set_shader_parameter("sky", pal.hor)
 	ocean_mat.set_shader_parameter("sun_col", pal.light * pal.energy * 1.3)
 	cloud_mat.set_shader_parameter("emission_color", Color(pal.hor.r, pal.hor.g, pal.hor.b, 0.35))
@@ -712,6 +734,18 @@ func _build_ocean() -> void:
 	ring_mat = ShaderMaterial.new()
 	ring_mat.shader = RING_SHADER
 	ring_mat.set_shader_parameter("inner", 0.6)
+
+
+func _send_isles_to_ocean() -> void:
+	var arr: Array = []
+	for isl in islands:
+		if arr.size() >= 40:
+			break
+		arr.append(Vector4(isl.pos.x, isl.pos.z, isl.r * 1.06, 0.0))
+	while arr.size() < 40:
+		arr.append(Vector4(0, 0, -1000, 0))
+	ocean_mat.set_shader_parameter("isles", arr)
+	ocean_mat.set_shader_parameter("isle_count", mini(islands.size(), 40))
 
 
 func wave_height(x: float, z: float) -> float:
@@ -933,7 +967,8 @@ func _palm(body: StaticBody3D, pos: Vector3, h := 5.5) -> void:
 		var needle := Color(0.18, 0.34, 0.24).lerp(Color(0.24, 0.38, 0.22), rng.randf())
 		for k in 5:
 			var tr := (2.1 - k * 0.38) * h / 5.5
-			Toon.add(top, Toon.cyl(0.0, tr, 1.5 * h / 5.5, 8), needle.lightened(k * 0.03), Vector3(0, -h * 0.62 + k * h * 0.2, 0), Vector3(0, k * 20, 0))
+			var tier := Toon.add(top, Toon.cyl(0.0, tr, 1.5 * h / 5.5, 8), needle.lightened(k * 0.03), Vector3(0, -h * 0.62 + k * h * 0.2, 0), Vector3(0, k * 20, 0))
+			tier.material_override = Toon.mat_sway(needle.lightened(k * 0.03), 0.02 + k * 0.006, -4.0)
 	else:
 		var leaf := LEAF.lerp(Color(0.5, 0.55, 0.25), rng.randf() * 0.6)
 		for k in 6:
@@ -941,7 +976,7 @@ func _palm(body: StaticBody3D, pos: Vector3, h := 5.5) -> void:
 			var off := Vector3(cos(ka) * 1.1, rng.randf_range(-0.3, 0.6), sin(ka) * 1.1) if k > 0 else Vector3(0, 0.7, 0)
 			var blob := MeshInstance3D.new()
 			blob.mesh = Landform.boulder(rng.randf_range(0.9, 1.4) * h / 5.5, rng.randf() * 40.0)
-			blob.material_override = Toon.mat(leaf.darkened(rng.randf_range(0.0, 0.15)), false)
+			blob.material_override = Toon.mat_sway(leaf.darkened(snappedf(rng.randf_range(0.0, 0.15), 0.05)), 0.02, -4.0)
 			blob.position = off * h / 5.5
 			blob.rotation.y = rng.randf() * TAU
 			top.add_child(blob)
@@ -3191,6 +3226,11 @@ func _process(delta: float) -> void:
 		if boom_fire > 0.0:
 			boom_fire = maxf(boom_fire - delta, 0.0)
 	ocean_mat.set_shader_parameter("t", time)
+	if boat:
+		var bf: Vector3 = boat.forward()
+		var stern: Vector3 = boat.global_position - bf * 2.6
+		ocean_mat.set_shader_parameter("wake_at", Vector4(stern.x, stern.z, bf.x, bf.z))
+		ocean_mat.set_shader_parameter("wake_k", clampf((absf(boat.speed) - 1.5) / 8.0, 0.0, 1.0))
 	ring_mat.set_shader_parameter("t", time)
 	if is_instance_valid(squall):
 		squall_vec = Vector4(squall.global_position.x, squall.global_position.z, squall.radius, squall.strength)
@@ -4652,8 +4692,9 @@ func set_setting(key: String, v: float) -> void:
 	elif key == "low_gfx":
 		var low := v > 0.5
 		sun.shadow_enabled = not low
-		get_viewport().msaa_3d = Viewport.MSAA_DISABLED if low else Viewport.MSAA_2X
+		get_viewport().msaa_3d = Viewport.MSAA_DISABLED if low else Viewport.MSAA_4X
 		get_viewport().scaling_3d_scale = 0.75 if low else 1.0
+		env.glow_enabled = not low
 	else:
 		var idx := AudioServer.get_bus_index(key)
 		if idx >= 0:

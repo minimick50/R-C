@@ -13,6 +13,7 @@ var color := Color(0.36, 0.68, 0.26)
 func _ready() -> void:
 	add_to_group("hittable")
 	var mi := Toon.add(self, TUFT_MESH, color, Vector3(0, 0.22, 0), Vector3.ZERO, Vector3.ONE, false)
+	mi.material_override = Toon.mat_sway(color, 0.3, -0.22)
 	mi.visibility_range_end = 90.0
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 

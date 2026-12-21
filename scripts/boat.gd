@@ -308,13 +308,13 @@ func _build_model() -> void:
 	Toon.add(cannon, Toon.torus(0.11, 0.17, 10, 4), Color(0.6, 0.48, 0.25), Vector3(0, 0.32, -0.66), Vector3(90, 0, 0), Vector3.ONE, false)
 
 	wake = CPUParticles3D.new()
-	wake.amount = 70
-	wake.lifetime = 2.0
+	wake.amount = 40
+	wake.lifetime = 1.1
 	wake.local_coords = false
 	wake.emitting = false
 	var qm := QuadMesh.new()
-	qm.size = Vector2(0.7, 0.7)
-	qm.material = Toon.soft(Color(0.92, 0.95, 0.95, 0.55))
+	qm.size = Vector2(0.5, 0.5)
+	qm.material = Toon.soft(Color(0.95, 0.97, 0.98, 0.4))
 	wake.mesh = qm
 	wake.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
 	wake.emission_box_extents = Vector3(0.9, 0.0, 0.2)

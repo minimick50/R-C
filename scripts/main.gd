@@ -3788,6 +3788,7 @@ func progress_text() -> String:
 		"Isles charted  %d / %d" % [CHART_ISLES.filter(func(n): return visited.has(n)).size(), CHART_ISLES.size()],
 		"Bomb Bag  %s" % ("%d bombs" % bombs if has_bombs else "--"),
 		"Gale Boomerang  %s" % ("found" if has_boomerang else "--"),
+		"Emberwick vault  %s" % ("open" if ember_solved else "--"),
 		"Grapple Hook  %s" % ("found" if has_grapple else "--"),
 		"Phantom Ship  %s" % ("sunk" if phantom_sunk else "--"),
 		"Tidecoil  %s" % ("slain" if tide_slain else "--"),

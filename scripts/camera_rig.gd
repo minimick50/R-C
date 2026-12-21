@@ -19,7 +19,7 @@ var cam: Camera3D
 
 func _ready() -> void:
 	spring = SpringArm3D.new()
-	spring.collision_mask = 1
+	spring.collision_mask = 1 | 32
 	spring.margin = 0.3
 	var sh := SphereShape3D.new()
 	sh.radius = 0.3

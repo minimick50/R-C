@@ -178,8 +178,9 @@ func _build_dialog() -> void:
 	dialog_panel.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
 	dialog_panel.offset_left = -440
 	dialog_panel.offset_right = 440
-	dialog_panel.offset_top = -250
+	dialog_panel.offset_top = -150
 	dialog_panel.offset_bottom = -30
+	dialog_panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	dialog_panel.visible = false
 	dialog_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(dialog_panel)

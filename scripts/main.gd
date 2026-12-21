@@ -18,6 +18,8 @@ const CrabScript = preload("res://scripts/crab.gd")
 const UpdraftScript = preload("res://scripts/updraft.gd")
 const PuzzleScript = preload("res://scripts/crystal_puzzle.gd")
 const SalvageScript = preload("res://scripts/salvage.gd")
+const TuftScript = preload("res://scripts/tuft.gd")
+const DummyScript = preload("res://scripts/dummy.gd")
 const SAVE_PATH := "user://gale_isles_save.json"
 const STORM_CENTER := Vector3(0, 0, -215)
 const OCEAN_SHADER = preload("res://shaders/ocean.gdshader")
@@ -390,7 +392,11 @@ func _island(center: Vector3, r: float, hill := false, island_name := "") -> Sta
 			Toon.add(body, Toon.cyl(0.02, 0.02, 0.3, 4), LEAF, p + Vector3(0, 0.15, 0), Vector3.ZERO, Vector3.ONE, false)
 			Toon.add(body, Toon.sphere(0.1, 8, 4), fc, p + Vector3(0, 0.32, 0), Vector3.ZERO, Vector3.ONE, false)
 		else:
-			Toon.add(body, Toon.cyl(0.0, 0.18, 0.45, 5), GRASS_DARK, p + Vector3(0, 0.2, 0), Vector3(rng.randf_range(-15, 15), 0, rng.randf_range(-15, 15)), Vector3.ONE, false)
+			var tuft := TuftScript.new()
+			tuft.main = self
+			tuft.position = body.to_global(p) if body.is_inside_tree() else center + p
+			tuft.rotation.y = rng.randf() * TAU
+			add_child(tuft)
 	return body
 
 
@@ -460,6 +466,37 @@ func _palm(body: StaticBody3D, pos: Vector3, h := 5.5) -> void:
 		var a := i * TAU / 3.0
 		Toon.add(top, Toon.sphere(0.17, 10, 5), Color(0.45, 0.3, 0.15), Vector3(cos(a) * 0.22, -0.2, sin(a) * 0.22))
 	_collider(body, pos + Vector3(0, h * 0.5, 0), _cyl_shape(0.3, h))
+	# Camera-only blocker so the camera doesn't end up inside the leaves.
+	var cam_block := StaticBody3D.new()
+	cam_block.collision_layer = 32
+	cam_block.collision_mask = 0
+	top.add_child(cam_block)
+	var sph := SphereShape3D.new()
+	sph.radius = 2.2
+	var cs := CollisionShape3D.new()
+	cs.shape = sph
+	cam_block.add_child(cs)
+
+
+var windmill_blades: Array[Node3D] = []
+
+
+func _windmill(body: StaticBody3D, pos: Vector3) -> void:
+	Toon.add(body, Toon.cyl(1.1, 1.6, 6.0, 10), Color(0.97, 0.94, 0.86), pos + Vector3(0, 3.0, 0))
+	Toon.add(body, Toon.cyl(0.0, 1.5, 1.6, 10), Color(0.75, 0.3, 0.25), pos + Vector3(0, 6.8, 0))
+	Toon.add(body, Toon.box(Vector3(0.9, 1.4, 0.1)), Color(0.45, 0.28, 0.15), pos + Vector3(0, 0.7, -1.55))
+	_collider(body, pos + Vector3(0, 3.0, 0), _cyl_shape(1.5, 6.0))
+	var hub := Node3D.new()
+	hub.position = pos + Vector3(0, 5.6, -1.4)
+	body.add_child(hub)
+	Toon.add(hub, Toon.sphere(0.3, 10, 5), Color(0.45, 0.28, 0.15))
+	for i in 4:
+		var arm := Node3D.new()
+		arm.rotation.z = i * PI / 2.0
+		hub.add_child(arm)
+		Toon.add(arm, Toon.box(Vector3(0.12, 3.6, 0.1)), Color(0.45, 0.28, 0.15), Vector3(0, 1.9, 0))
+		Toon.add(arm, Toon.box(Vector3(0.9, 2.8, 0.05)), Color(0.98, 0.97, 0.92), Vector3(0.5, 2.2, 0.05))
+	windmill_blades.append(hub)
 
 
 func _rock(body: StaticBody3D, pos: Vector3, s: float) -> void:
@@ -567,6 +604,10 @@ func _build_islands() -> void:
 	_barrels(home, [Vector3(3.2, 1.85, -2.8), Vector3(2.4, 1.85, -3.6), Vector3(9.5, 1.85, -9.5), Vector3(-9, 1.85, -1)])
 	_npc("captain", Vector3(12.5, 1.85, -2.2), "Captain Brine", _talk_captain)
 	_npc("shopkeeper", Vector3(8.2, 1.85, -2.2), "Pell the Trader", _talk_shop)
+	var dummy := DummyScript.new()
+	dummy.main = self
+	dummy.position = Vector3(-5, 1.85, 5)
+	add_child(dummy)
 	_rock(home, Vector3(-9, 1.85, 3), 1.0)
 	_rock(home, Vector3(9, 1.85, -1), 0.7)
 	_scatter_glass(Vector3.ZERO, 9.0, 6)
@@ -584,6 +625,7 @@ func _build_islands() -> void:
 	vent.height = 15.0
 	vent.position = east_c + Vector3(1.3, 3.8, -0.7)
 	add_child(vent)
+	_windmill(east, Vector3(-9, 1.85, -4))
 	_sign(east, Vector3(4.5, 1.85, 9), "\"Breezy Spire\"\nThe pearl rests high above. Step into the rising wind on the hilltop and let it carry you up!")
 	_barrels(east, [Vector3(4, 1.85, 8), Vector3(5.2, 1.85, 7.4)])
 	for a in 6:
@@ -1004,6 +1046,8 @@ func _process(delta: float) -> void:
 	wind_fx.global_position = focus - wind_dir * 12.0 + Vector3.UP * 2.0
 	wind_cooldown = maxf(wind_cooldown - delta, 0.0)
 	cannon_cooldown = maxf(cannon_cooldown - delta, 0.0)
+	for hub in windmill_blades:
+		hub.rotation.z += delta * (0.6 + 1.6 * absf(wind_dir.dot(Vector3(0, 0, -1))))
 
 	for c in clouds:
 		c.position += wind_dir * 3.0 * delta

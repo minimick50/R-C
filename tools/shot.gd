@@ -30,6 +30,7 @@ func _ready() -> void:
 		[0.3, func(): snap("04_shop")],
 		[0.1, func():
 			main.hud.dialog_input(false, 1)
+			main.hud.dialog_input(true, 0)
 			main.hud.dialog_input(true, 0)],
 		[0.3, func():
 			main.player.global_position = Vector3(3.2, 2.2, -1.0)

@@ -2,6 +2,7 @@ extends Node3D
 ## Builds the world (sea, islands, sky), spawns everything and runs the game rules.
 
 const Toon = preload("res://scripts/toon.gd")
+const Landform = preload("res://scripts/landform.gd")
 const PlayerScript = preload("res://scripts/player.gd")
 const BoatScript = preload("res://scripts/boat.gd")
 const EnemyScript = preload("res://scripts/enemy.gd")
@@ -67,10 +68,11 @@ const PEARLS_TOTAL := 3
 const HOME_SPAWN := Vector3(0, 2.5, 6)
 const BOAT_DOCK := Vector3(28, 0, 2.6)
 
-const SAND := Color(0.86, 0.76, 0.56)
+const SAND := Color(0.76, 0.69, 0.55)
 const GRASS := Color(0.42, 0.58, 0.3)
 const GRASS_DARK := Color(0.34, 0.5, 0.26)
-const ROCK := Color(0.5, 0.48, 0.46)
+const ROCK := Color(0.45, 0.43, 0.41)
+const EARTH := Color(0.46, 0.4, 0.32)
 const TRUNK := Color(0.48, 0.36, 0.26)
 const LEAF := Color(0.3, 0.5, 0.24)
 const WOOD := Color(0.5, 0.34, 0.2)
@@ -91,6 +93,7 @@ var title_target: Node3D
 var ocean: MeshInstance3D
 var ocean_mat: ShaderMaterial
 var ring_mat: ShaderMaterial
+var island_rings: Array[ShaderMaterial] = []
 var wind_fx: CPUParticles3D
 var clouds: Array[Node3D] = []
 var birds: Array = []
@@ -265,6 +268,8 @@ var env: Environment
 var sky_mat: ProceduralSkyMaterial
 var sun: DirectionalLight3D
 var cloud_mat: ShaderMaterial
+var cloud_top: StandardMaterial3D
+var cloud_base: StandardMaterial3D
 var stars: MultiMeshInstance3D
 var star_mat: StandardMaterial3D
 var lighthouse_light: OmniLight3D
@@ -589,6 +594,11 @@ func _update_atmosphere(delta: float) -> void:
 	ocean_mat.set_shader_parameter("sky", pal.hor)
 	ocean_mat.set_shader_parameter("sun_col", pal.light * pal.energy * 1.3)
 	cloud_mat.set_shader_parameter("emission_color", Color(pal.hor.r, pal.hor.g, pal.hor.b, 0.35))
+	if cloud_top:
+		var ct: Color = Color(1, 1, 1).lerp(pal.hor, 0.3).lerp(Color(0.25, 0.28, 0.38), night * 0.6)
+		cloud_top.albedo_color = Color(ct.r, ct.g, ct.b, 0.75)
+		var cb: Color = ct.lerp(pal.amb, 0.35).darkened(0.08)
+		cloud_base.albedo_color = Color(cb.r, cb.g, cb.b, 0.7)
 	# Sun by day, moon by night. Keep it a bit above the horizon so shadows stay sane.
 	var a := (tod - 0.25) * TAU
 	var v := Vector3(cos(a), sin(a), 0.45)
@@ -661,10 +671,41 @@ func _island(center: Vector3, r: float, hill := false, island_name := "") -> Sta
 	body.collision_layer = 1
 	body.collision_mask = 0
 	add_child(body)
-	_terrain(body, Toon.cyl(r, r * 1.45, 5.0, 28), SAND, Vector3(0, 0.7 - 2.5, 0))
-	_terrain(body, Toon.cyl(r * 0.72, r * 0.86, 1.2, 28), GRASS, Vector3(0, 1.25, 0))
+	# Collision keeps the simple tiers; what you see is a ragged shore and an earthy bank.
+	var iseed := rng.randf() * 100.0
+	_terrain_shape(body, Toon.cyl(r, r * 1.45, 5.0, 28), Vector3(0, 0.7 - 2.5, 0))
+	_terrain_shape(body, Toon.cyl(r * 0.72, r * 0.86, 1.2, 28), Vector3(0, 1.25, 0))
+	_terrain_look(body, Landform.bank(r, r * 1.45, 5.0, 44, minf(r * 0.06, 1.1), iseed), SAND, Vector3(0, 0.7 - 2.5, 0))
+	_terrain_look(body, Landform.bank(r * 0.73, r * 0.92, 1.2, 40, 0.32, iseed + 5.0), EARTH, Vector3(0, 1.24, 0))
+	# Rocks breaking up the bank.
+	for i in int(r * 0.7):
+		var ba := rng.randf() * TAU
+		var bs := rng.randf_range(0.5, 1.0)
+		var bk := MeshInstance3D.new()
+		bk.mesh = Landform.boulder(bs, rng.randf() * 50.0)
+		bk.material_override = Toon.mat(ROCK.lerp(EARTH, rng.randf() * 0.5).darkened(rng.randf_range(0.0, 0.15)), false)
+		bk.position = Vector3(cos(ba), 0, sin(ba)) * r * rng.randf_range(0.8, 0.88) + Vector3(0, rng.randf_range(0.7, 1.1), 0)
+		bk.rotation.y = rng.randf() * TAU
+		body.add_child(bk)
+	_terrain_look(body, Landform.bank(r * 0.715, r * 0.735, 0.1, 40, 0.3, iseed + 5.0), GRASS, Vector3(0, 1.82, 0))
 	if hill:
-		_terrain(body, Toon.cyl(r * 0.33, r * 0.5, 2.0, 24), GRASS_DARK, Vector3(0, 2.8, 0))
+		_terrain_shape(body, Toon.cyl(r * 0.33, r * 0.5, 2.0, 24), Vector3(0, 2.8, 0))
+		_terrain_look(body, Landform.bank(r * 0.34, r * 0.52, 2.0, 30, 0.22, iseed + 9.0), ROCK.lerp(EARTH, 0.5), Vector3(0, 2.79, 0))
+		_terrain_look(body, Landform.bank(r * 0.325, r * 0.345, 0.1, 30, 0.2, iseed + 9.0), GRASS_DARK, Vector3(0, 3.77, 0))
+	# Boulders along the waterline.
+	for i in int(r * 0.9):
+		var ra := rng.randf() * TAU
+		if center == Vector3.ZERO and absf(wrapf(ra, -PI, PI)) < 0.4:
+			continue
+		var rd := r * rng.randf_range(0.97, 1.2)
+		var ry := 0.7 - (rd - r) / (r * 0.45) * 5.0
+		var rs := rng.randf_range(0.45, 1.3)
+		var rock := MeshInstance3D.new()
+		rock.mesh = Landform.boulder(rs, rng.randf() * 50.0)
+		rock.material_override = Toon.mat(ROCK.darkened(rng.randf_range(0.0, 0.2)), false)
+		rock.position = Vector3(cos(ra) * rd, ry - rs * 0.1, sin(ra) * rd)
+		rock.rotation.y = rng.randf() * TAU
+		body.add_child(rock)
 	# Invisible wall that only the boat bumps into, so it can't beach itself.
 	var barrier := StaticBody3D.new()
 	barrier.collision_layer = 2
@@ -683,7 +724,11 @@ func _island(center: Vector3, r: float, hill := false, island_name := "") -> Sta
 	pm.subdivide_width = 24
 	pm.subdivide_depth = 24
 	ring.mesh = pm
-	ring.material_override = ring_mat
+	var rm: ShaderMaterial = ring_mat.duplicate()
+	rm.set_shader_parameter("shore_seed", iseed)
+	rm.set_shader_parameter("shore_jit", minf(r * 0.06, 1.1) / (r * 1.7))
+	ring.material_override = rm
+	island_rings.append(rm)
 	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	body.add_child(ring)
 	if r >= 8.0:
@@ -719,9 +764,11 @@ func _island(center: Vector3, r: float, hill := false, island_name := "") -> Sta
 		if hill and d < r * 0.5:
 			continue
 		if rng.randf() < 0.25:
-			var fc: Color = [Color(1, 0.95, 0.4), Color(1, 0.55, 0.7), Color(1, 1, 1)][rng.randi() % 3]
-			Toon.add(body, Toon.cyl(0.02, 0.02, 0.3, 4), LEAF, p + Vector3(0, 0.15, 0), Vector3.ZERO, Vector3.ONE, false)
-			Toon.add(body, Toon.sphere(0.1, 8, 4), fc, p + Vector3(0, 0.32, 0), Vector3.ZERO, Vector3.ONE, false)
+			# Heather and sea-thrift clumps.
+			var fc: Color = [Color(0.6, 0.38, 0.66), Color(0.82, 0.55, 0.62), Color(0.92, 0.9, 0.82)][rng.randi() % 3]
+			Toon.add(body, Toon.sphere(0.2, 6, 3), GRASS_DARK, p + Vector3(0, 0.08, 0), Vector3.ZERO, Vector3(1.2, 0.6, 1.0), false)
+			for k in 3:
+				Toon.add(body, Toon.sphere(0.07, 6, 3), fc, p + Vector3(rng.randf_range(-0.15, 0.15), 0.2 + k * 0.03, rng.randf_range(-0.15, 0.15)), Vector3.ZERO, Vector3(1, 1.5, 1), false)
 		else:
 			var tuft := TuftScript.new()
 			tuft.main = self
@@ -731,9 +778,29 @@ func _island(center: Vector3, r: float, hill := false, island_name := "") -> Sta
 	return body
 
 
+func _terrain_shape(body: StaticBody3D, mesh: Mesh, pos: Vector3) -> void:
+	var cs := CollisionShape3D.new()
+	cs.shape = mesh.create_convex_shape()
+	cs.position = pos
+	body.add_child(cs)
+
+
+func _terrain_look(body: StaticBody3D, mesh: Mesh, color: Color, pos: Vector3) -> void:
+	var mi := MeshInstance3D.new()
+	mi.mesh = mesh
+	mi.material_override = Toon.mat(color, false)
+	mi.position = pos
+	body.add_child(mi)
+
+
 func _terrain(body: StaticBody3D, mesh: Mesh, color: Color, pos: Vector3) -> void:
 	var mi := MeshInstance3D.new()
 	mi.mesh = mesh
+	if mesh is CylinderMesh and mesh.height > 0.5:
+		# Same collision, but the visible stone is faceted and uneven.
+		var cm: CylinderMesh = mesh
+		var jit := maxf(cm.top_radius, cm.bottom_radius) * 0.07
+		mi.mesh = Landform.bank(cm.top_radius, cm.bottom_radius, cm.height, clampi(cm.radial_segments, 7, 24), jit, rng.randf() * 60.0)
 	mi.material_override = Toon.mat(color, false)
 	mi.position = pos
 	body.add_child(mi)
@@ -765,37 +832,44 @@ func _box_shape(size: Vector3) -> BoxShape3D:
 
 
 func _palm(body: StaticBody3D, pos: Vector3, h := 5.5) -> void:
+	# Windswept pines and gnarled broadleaf trees (the name stays for the callers).
 	var root := Node3D.new()
 	root.position = pos
 	root.rotation.y = rng.randf() * TAU
 	body.add_child(root)
-	var segs := 5
+	var pine := rng.randf() < 0.6
+	var segs := 4
 	var seg_len := h / segs
-	var lean := rng.randf_range(0.05, 0.13)
+	var lean := rng.randf_range(0.03, 0.09)
 	var node: Node3D = root
+	var bark := TRUNK.darkened(0.15) if pine else Color(0.56, 0.52, 0.46)
 	for i in segs:
 		var s := Node3D.new()
 		s.position = Vector3(0, seg_len if i > 0 else 0.0, 0)
 		s.rotation.x = lean
+		s.rotation.z = rng.randf_range(-0.06, 0.06) if not pine else 0.0
 		node.add_child(s)
-		Toon.add(s, Toon.cyl(0.2 - i * 0.02, 0.25 - i * 0.02, seg_len * 1.08, 10), TRUNK, Vector3(0, seg_len * 0.5, 0))
+		Toon.add(s, Toon.cyl(0.17 - i * 0.03, 0.24 - i * 0.03, seg_len * 1.08, 7), bark, Vector3(0, seg_len * 0.5, 0))
 		node = s
 	var top := Node3D.new()
 	top.position.y = seg_len
 	node.add_child(top)
-	for i in 7:
-		var leaf := Node3D.new()
-		leaf.rotation = Vector3(-0.25, i * TAU / 7.0 + rng.randf_range(-0.2, 0.2), 0)
-		top.add_child(leaf)
-		Toon.add(leaf, Toon.box(Vector3(0.8, 0.06, 1.6)), LEAF, Vector3(0, 0, -0.8))
-		var tip := Node3D.new()
-		tip.position = Vector3(0, 0, -1.55)
-		tip.rotation.x = -0.6
-		leaf.add_child(tip)
-		Toon.add(tip, Toon.box(Vector3(0.6, 0.06, 1.3)), LEAF, Vector3(0, 0, -0.6))
-	for i in 3:
-		var a := i * TAU / 3.0
-		Toon.add(top, Toon.sphere(0.17, 10, 5), Color(0.45, 0.3, 0.15), Vector3(cos(a) * 0.22, -0.2, sin(a) * 0.22))
+	if pine:
+		var needle := Color(0.18, 0.34, 0.24).lerp(Color(0.24, 0.38, 0.22), rng.randf())
+		for k in 5:
+			var tr := (2.1 - k * 0.38) * h / 5.5
+			Toon.add(top, Toon.cyl(0.0, tr, 1.5 * h / 5.5, 8), needle.lightened(k * 0.03), Vector3(0, -h * 0.62 + k * h * 0.2, 0), Vector3(0, k * 20, 0))
+	else:
+		var leaf := LEAF.lerp(Color(0.5, 0.55, 0.25), rng.randf() * 0.6)
+		for k in 6:
+			var ka := k * TAU / 5.0 + rng.randf()
+			var off := Vector3(cos(ka) * 1.1, rng.randf_range(-0.3, 0.6), sin(ka) * 1.1) if k > 0 else Vector3(0, 0.7, 0)
+			var blob := MeshInstance3D.new()
+			blob.mesh = Landform.boulder(rng.randf_range(0.9, 1.4) * h / 5.5, rng.randf() * 40.0)
+			blob.material_override = Toon.mat(leaf.darkened(rng.randf_range(0.0, 0.15)), false)
+			blob.position = off * h / 5.5
+			blob.rotation.y = rng.randf() * TAU
+			top.add_child(blob)
 	_collider(body, pos + Vector3(0, h * 0.5, 0), _cyl_shape(0.3, h))
 	# Camera-only blocker so the camera doesn't end up inside the leaves.
 	var cam_block := StaticBody3D.new()
@@ -813,25 +887,32 @@ var windmill_blades: Array[Node3D] = []
 
 
 func _windmill(body: StaticBody3D, pos: Vector3) -> void:
-	Toon.add(body, Toon.cyl(1.1, 1.6, 6.0, 10), Color(0.97, 0.94, 0.86), pos + Vector3(0, 3.0, 0))
-	Toon.add(body, Toon.cyl(0.0, 1.5, 1.6, 10), Color(0.75, 0.3, 0.25), pos + Vector3(0, 6.8, 0))
-	Toon.add(body, Toon.box(Vector3(0.9, 1.4, 0.1)), Color(0.45, 0.28, 0.15), pos + Vector3(0, 0.7, -1.55))
+	# Fieldstone tower, tarred timber cap, patched canvas sails.
+	for i in 6:
+		Toon.add(body, Toon.cyl(1.55 - (i + 1) * 0.07, 1.6 - i * 0.07, 1.0, 8), ROCK.darkened(rng.randf_range(0.0, 0.15)), pos + Vector3(0, 0.5 + i * 1.0, 0), Vector3(0, i * 9, 0))
+	Toon.add(body, Toon.cyl(1.3, 1.3, 0.25, 8), Color(0.28, 0.2, 0.14), pos + Vector3(0, 6.1, 0))
+	Toon.add(body, Toon.cyl(0.0, 1.45, 1.5, 6), Color(0.22, 0.18, 0.15), pos + Vector3(0, 6.95, 0))
+	Toon.add(body, Toon.box(Vector3(0.9, 1.4, 0.1)), Color(0.24, 0.17, 0.11), pos + Vector3(0, 0.7, -1.55))
 	_collider(body, pos + Vector3(0, 3.0, 0), _cyl_shape(1.5, 6.0))
 	var hub := Node3D.new()
 	hub.position = pos + Vector3(0, 5.6, -1.4)
 	body.add_child(hub)
-	Toon.add(hub, Toon.sphere(0.3, 10, 5), Color(0.45, 0.28, 0.15))
+	Toon.add(hub, Toon.sphere(0.3, 8, 4), Color(0.24, 0.17, 0.11))
 	for i in 4:
 		var arm := Node3D.new()
 		arm.rotation.z = i * PI / 2.0
 		hub.add_child(arm)
-		Toon.add(arm, Toon.box(Vector3(0.12, 3.6, 0.1)), Color(0.45, 0.28, 0.15), Vector3(0, 1.9, 0))
-		Toon.add(arm, Toon.box(Vector3(0.9, 2.8, 0.05)), Color(0.98, 0.97, 0.92), Vector3(0.5, 2.2, 0.05))
+		Toon.add(arm, Toon.box(Vector3(0.12, 3.6, 0.1)), Color(0.3, 0.22, 0.15), Vector3(0, 1.9, 0))
+		var sail := Toon.add(arm, Toon.box(Vector3(0.9, 2.8, 0.04)), Color(0.82, 0.76, 0.64), Vector3(0.5, 2.2, 0.05))
+		sail.material_override = Toon.mat_double(Color(0.82, 0.76, 0.64).darkened(i * 0.04))
+		Toon.add(arm, Toon.box(Vector3(0.95, 0.05, 0.06)), Color(0.3, 0.22, 0.15), Vector3(0.5, 1.4, 0.08))
+		Toon.add(arm, Toon.box(Vector3(0.95, 0.05, 0.06)), Color(0.3, 0.22, 0.15), Vector3(0.5, 2.6, 0.08))
 	windmill_blades.append(hub)
 
 
 func _rock(body: StaticBody3D, pos: Vector3, s: float) -> void:
-	Toon.add(body, Toon.sphere(1.0, 7, 4), ROCK, pos, Vector3(rng.randf_range(-20, 20), rng.randf() * 360, 0), Vector3(s, s * 0.75, s * rng.randf_range(0.8, 1.2)))
+	var rk := Toon.add(body, Landform.boulder(1.0, rng.randf() * 50.0), ROCK, pos, Vector3(rng.randf_range(-20, 20), rng.randf() * 360, 0), Vector3(s, s * 0.85, s * rng.randf_range(0.8, 1.2)))
+	rk.material_override = Toon.mat(ROCK.darkened(rng.randf_range(0.0, 0.12)), false)
 	var sh := SphereShape3D.new()
 	sh.radius = s * 0.8
 	_collider(body, pos, sh)
@@ -839,7 +920,7 @@ func _rock(body: StaticBody3D, pos: Vector3, s: float) -> void:
 
 func _sign(body: StaticBody3D, pos: Vector3, text: String) -> void:
 	Toon.add(body, Toon.box(Vector3(0.15, 1.4, 0.15)), WOOD, pos + Vector3(0, 0.7, 0))
-	Toon.add(body, Toon.box(Vector3(1.4, 0.8, 0.12)), Color(0.78, 0.58, 0.35), pos + Vector3(0, 1.4, 0))
+	Toon.add(body, Toon.box(Vector3(1.4, 0.8, 0.12)), Color(0.52, 0.4, 0.28), pos + Vector3(0, 1.4, 0), Vector3(0, 0, rng.randf_range(-4, 4)))
 	for i in 3:
 		Toon.add(body, Toon.box(Vector3(1.0 - i * 0.2, 0.06, 0.02)), Color(0.35, 0.22, 0.12), pos + Vector3(0, 1.6 - i * 0.18, -0.07), Vector3.ZERO, Vector3.ONE, false)
 	_collider(body, pos + Vector3(0, 0.7, 0), _box_shape(Vector3(0.3, 1.4, 0.3)))
@@ -847,8 +928,10 @@ func _sign(body: StaticBody3D, pos: Vector3, text: String) -> void:
 
 
 func _pedestal(body: StaticBody3D, pos: Vector3, pearl_id: String) -> void:
-	Toon.add(body, Toon.cyl(0.7, 0.9, 0.9, 12), Color(0.8, 0.8, 0.85), pos + Vector3(0, 0.45, 0))
-	Toon.add(body, Toon.cyl(0.85, 0.85, 0.15, 12), Color(0.9, 0.82, 0.45), pos + Vector3(0, 0.95, 0))
+	Toon.add(body, Toon.cyl(0.7, 0.95, 0.9, 6), Color(0.28, 0.29, 0.31), pos + Vector3(0, 0.45, 0))
+	Toon.add(body, Toon.cyl(0.85, 0.85, 0.15, 6), Color(0.2, 0.2, 0.22), pos + Vector3(0, 0.95, 0))
+	var rune := Toon.add(body, Toon.cyl(0.72, 0.8, 0.06, 6), Color(0.45, 1.0, 0.85), pos + Vector3(0, 0.6, 0), Vector3.ZERO, Vector3.ONE, false)
+	rune.material_override = Toon.unshaded(Color(0.45, 1.0, 0.85))
 	_collider(body, pos + Vector3(0, 0.5, 0), _cyl_shape(0.85, 1.0))
 	if not collected_pearls.has(pearl_id):
 		var p := spawn_pickup("pearl", 1, body.to_global(pos + Vector3(0, 1.3, 0)))
@@ -856,9 +939,10 @@ func _pedestal(body: StaticBody3D, pos: Vector3, pearl_id: String) -> void:
 
 
 func _pillar(body: StaticBody3D, pos: Vector3, h: float, broken := false) -> void:
-	var stone := Color(0.85, 0.82, 0.74)
+	var stone := Color(0.55, 0.56, 0.52).darkened(rng.randf_range(0.0, 0.1))
 	var rot := Vector3(rng.randf_range(-8, 8), 0, rng.randf_range(-8, 8)) if broken else Vector3.ZERO
-	Toon.add(body, Toon.cyl(0.55, 0.6, h, 10), stone, pos + Vector3(0, h * 0.5, 0), rot)
+	Toon.add(body, Toon.cyl(0.55, 0.6, h, 8), stone, pos + Vector3(0, h * 0.5, 0), rot)
+	Toon.add(body, Toon.cyl(0.6, 0.63, h * 0.3, 8), Color(0.4, 0.5, 0.3), pos + Vector3(0, h * 0.15, 0), rot)
 	Toon.add(body, Toon.box(Vector3(1.5, 0.35, 1.5)), stone, pos + Vector3(0, 0.17, 0))
 	if not broken:
 		Toon.add(body, Toon.box(Vector3(1.5, 0.35, 1.5)), stone, pos + Vector3(0, h, 0))
@@ -1225,24 +1309,38 @@ func _fire_cannon() -> void:
 	shake_camera(0.15)
 
 
+func _cloud_material(col: Color) -> StandardMaterial3D:
+	var m := Toon.soft(col)
+	m.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	m.vertex_color_use_as_albedo = false
+	m.disable_receive_shadows = true
+	return m
+
+
 func _build_sky_props() -> void:
 	cloud_mat = Toon.mat_unique(Color(1, 1, 1), false)
 	cloud_mat.set_shader_parameter("shade_tint", Color(0.75, 0.82, 0.97))
 	cloud_mat.set_shader_parameter("emission_color", Color(0.3, 0.3, 0.35, 1.0))
+	cloud_top = _cloud_material(Color(1.0, 1.0, 1.0, 0.75))
+	cloud_base = _cloud_material(Color(0.82, 0.85, 0.9, 0.7))
 	for i in 18:
 		var c := Node3D.new()
 		var a := rng.randf() * TAU
 		var d := rng.randf_range(60, 420)
 		c.position = Vector3(cos(a) * d, rng.randf_range(55, 85), sin(a) * d)
 		add_child(c)
-		for j in rng.randi_range(4, 7):
+		# Soft, layered billboard puffs: bright tops, shaded bellies.
+		var w := rng.randf_range(12, 22)
+		for j in rng.randi_range(10, 16):
 			var mi := MeshInstance3D.new()
-			mi.mesh = Toon.sphere(1.0, 12, 6)
-			mi.material_override = cloud_mat
+			var qm := QuadMesh.new()
+			var sz := rng.randf_range(9, 17)
+			qm.size = Vector2(sz * 1.3, sz)
+			mi.mesh = qm
+			var py := rng.randf_range(-2.0, 3.5)
+			mi.material_override = cloud_top if py > 0.5 else cloud_base
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			var s := rng.randf_range(5, 10)
-			mi.scale = Vector3(s * 1.4, s * 0.7, s)
-			mi.position = Vector3(rng.randf_range(-14, 14), rng.randf_range(-2, 3), rng.randf_range(-7, 7))
+			mi.position = Vector3(rng.randf_range(-w, w), py, rng.randf_range(-w * 0.45, w * 0.45))
 			c.add_child(mi)
 		clouds.append(c)
 	for i in 6:
@@ -1982,7 +2080,7 @@ func _build_perches() -> void:
 		body.position = pc
 		add_child(body)
 		var h := top + 6.0
-		_terrain(body, Toon.cyl(pr, pr * 1.35, h, 12), ROCK.darkened(0.04), Vector3(0, top - h * 0.5, 0))
+		_terrain(body, Toon.cyl(pr, pr * 1.35, h, 12), ROCK.darkened(0.14), Vector3(0, top - h * 0.5, 0))
 		_terrain(body, Toon.cyl(pr * 1.02, pr * 1.02, 0.35, 12), GRASS_DARK, Vector3(0, top + 0.05, 0))
 		for k in 3:
 			var a := k * TAU / 3.0 + 0.6
@@ -2144,7 +2242,7 @@ func _build_hookspire() -> void:
 	var wood := Color(0.5, 0.33, 0.18)
 	var brass := Color(0.95, 0.75, 0.3)
 	# A rigger's camp: tent, crates and a rope rack.
-	Toon.add(isl, Toon.cyl(0.0, 3.0, 3.2, 6), Color(0.85, 0.3, 0.25), Vector3(-5, 3.45, -3))
+	Toon.add(isl, Toon.cyl(0.0, 3.0, 3.2, 6), Color(0.62, 0.55, 0.42), Vector3(-5, 3.45, -3))
 	Toon.add(isl, Toon.cyl(0.12, 0.12, 3.6, 6), wood, Vector3(-5, 3.6, -3))
 	for k in 3:
 		var bp := Vector3(-8.5 + k * 1.15, 2.35, 3.5)
@@ -2168,7 +2266,7 @@ func _build_hookspire() -> void:
 		body.position = pc
 		add_child(body)
 		var h := top + 6.0
-		_terrain(body, Toon.cyl(pr, pr * 1.3, h, 12), ROCK.darkened(0.05 * (i % 2)), Vector3(0, top - h * 0.5, 0))
+		_terrain(body, Toon.cyl(pr, pr * 1.3, h, 12), ROCK.darkened(0.12 + 0.05 * (i % 2)), Vector3(0, top - h * 0.5, 0))
 		_terrain(body, Toon.cyl(pr * 1.02, pr * 1.02, 0.35, 12), GRASS_DARK, Vector3(0, top + 0.05, 0))
 		for k in 4:
 			var a := k * TAU / 4.0 + i
@@ -2655,6 +2753,8 @@ func _process(delta: float) -> void:
 			boom_fire = maxf(boom_fire - delta, 0.0)
 	ocean_mat.set_shader_parameter("t", time)
 	ring_mat.set_shader_parameter("t", time)
+	for rm in island_rings:
+		rm.set_shader_parameter("t", time)
 	var focus: Vector3 = cam_rig.global_position
 	ocean.global_position = Vector3(snappedf(focus.x, 8.0), 0, snappedf(focus.z, 8.0))
 	wind_fx.global_position = focus - wind_dir * 12.0 + Vector3.UP * 2.0

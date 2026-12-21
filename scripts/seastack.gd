@@ -2,6 +2,7 @@ extends StaticBody3D
 ## A cracked sea stack. Only a cannonball can break it, spilling the treasure inside.
 
 const Toon = preload("res://scripts/toon.gd")
+const Landform = preload("res://scripts/landform.gd")
 
 var main: Node
 var stack_id := ""
@@ -26,9 +27,9 @@ func _ready() -> void:
 	add_child(cs)
 	visual = Node3D.new()
 	add_child(visual)
-	var rock := Color(0.55, 0.52, 0.5)
-	_part(Toon.cyl(1.6, 2.6, 6.0, 9), rock, Vector3(0, 1.0, 0), Vector3.ZERO)
-	_part(Toon.cyl(1.1, 1.7, 3.0, 9), rock.lightened(0.05), Vector3(0.2, 5.4, -0.1), Vector3(0, 20, 4))
+	var rock := Color(0.42, 0.41, 0.4)
+	_part(Landform.bank(1.6, 2.6, 6.0, 9, 0.3, randf() * 40.0), rock, Vector3(0, 1.0, 0), Vector3.ZERO)
+	_part(Landform.bank(1.1, 1.7, 3.0, 9, 0.2, randf() * 40.0), rock.lightened(0.05), Vector3(0.2, 5.4, -0.1), Vector3(0, 20, 4))
 	_part(Toon.sphere(0.9, 10, 5), Color(0.4, 0.65, 0.35), Vector3(0.1, 7.0, 0), Vector3.ZERO)
 	# Glowing cracks so it reads as breakable.
 	for c in [[Vector3(0, 1.8, -2.1), 25.0], [Vector3(1.6, 2.6, -1.4), -35.0], [Vector3(-1.5, 3.4, -1.2), 60.0], [Vector3(0.8, 1.0, 1.9), -15.0]]:

@@ -25,23 +25,32 @@ var t := 0.0
 
 func build() -> void:
 	var body: StaticBody3D = main._island(CENTER, 16.0, false, "Brawler's Ring")
-	# Sandy fighting floor with a painted ring.
-	Toon.add(body, Toon.cyl(R, R, 0.05, 40), Color(0.93, 0.85, 0.62), Vector3(0, 1.86, 0), Vector3.ZERO, Vector3.ONE, false)
+	# Trampled dirt floor inside a rope ring.
+	Toon.add(body, Toon.cyl(R, R, 0.05, 40), Color(0.5, 0.42, 0.33), Vector3(0, 1.86, 0), Vector3.ZERO, Vector3.ONE, false)
 	var ring := TorusMesh.new()
 	ring.inner_radius = R - 0.25
 	ring.outer_radius = R + 0.1
-	Toon.add(body, ring, Color(0.85, 0.25, 0.2), Vector3(0, 1.88, 0), Vector3.ZERO, Vector3(1, 0.05, 1), false)
+	Toon.add(body, ring, Color(0.62, 0.52, 0.36), Vector3(0, 1.88, 0), Vector3.ZERO, Vector3(1, 0.05, 1), false)
 	for k in 8:
 		var a := k * TAU / 8.0 + PI / 8.0
 		var pp := Vector3(cos(a) * (R + 1.6), 1.85, sin(a) * (R + 1.6))
-		Toon.add(body, Toon.cyl(0.45, 0.55, 3.2, 10), Color(0.82, 0.78, 0.72), pp + Vector3(0, 1.6, 0))
-		Toon.add(body, Toon.cyl(0.65, 0.65, 0.3, 10), Color(0.7, 0.66, 0.6), pp + Vector3(0, 3.3, 0))
+		Toon.add(body, Toon.cyl(0.3, 0.38, 3.2, 7), Color(0.34, 0.25, 0.18), pp + Vector3(0, 1.6, 0), Vector3(0, k * 25, 0))
+		Toon.add(body, Toon.cyl(0.5, 0.3, 0.35, 8), Color(0.2, 0.2, 0.22), pp + Vector3(0, 3.3, 0))
+		var ember := Toon.add(body, Toon.sphere(0.32, 8, 4), Color(1.0, 0.55, 0.2), pp + Vector3(0, 3.5, 0), Vector3.ZERO, Vector3(1, 0.6, 1), false)
+		ember.material_override = Toon.unshaded(Color(1.0, 0.6, 0.25))
+		for rh in [1.0, 2.0]:
+			var a2 := a + TAU / 8.0
+			var pq := Vector3(cos(a2) * (R + 1.6), 1.85, sin(a2) * (R + 1.6))
+			var mid := (pp + pq) * 0.5 + Vector3(0, rh - 0.15, 0)
+			var span := pq - pp
+			var rope := Toon.add(body, Toon.cyl(0.04, 0.04, span.length(), 5), Color(0.7, 0.6, 0.42), mid, Vector3.ZERO, Vector3.ONE, false)
+			rope.basis = Basis.looking_at(span.normalized(), Vector3.UP) * Basis(Vector3.RIGHT, PI / 2.0)
 		main._collider(body, pp + Vector3(0, 1.6, 0), main._cyl_shape(0.5, 3.2))
 		var flag := Node3D.new()
 		flag.position = pp + Vector3(0, 3.45, 0)
 		body.add_child(flag)
 		Toon.add(flag, Toon.cyl(0.04, 0.04, 1.6, 6), Color(0.45, 0.3, 0.16), Vector3(0, 0.8, 0))
-		Toon.add(flag, Toon.box(Vector3(0.9, 0.5, 0.04)), Color(0.85, 0.25, 0.2) if k % 2 == 0 else Color(0.95, 0.8, 0.3), Vector3(0.45, 1.3, 0), Vector3.ZERO, Vector3.ONE, false)
+		Toon.add(flag, Toon.box(Vector3(0.9, 0.5, 0.04)), Color(0.58, 0.22, 0.18) if k % 2 == 0 else Color(0.7, 0.58, 0.32), Vector3(0.45, 1.3, 0), Vector3.ZERO, Vector3.ONE, false)
 		flags.append(flag)
 	var host_pos := CENTER + Vector3(0, 1.85, R + 2.8)
 	main._npc("brawler", host_pos, "Marlo", talk)

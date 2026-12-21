@@ -1,0 +1,94 @@
+extends Area3D
+## Collectibles: sea glass (currency), hearts, and the Wind Pearls.
+
+const Toon = preload("res://scripts/toon.gd")
+
+var main: Node
+var kind := "glass"   # "glass", "heart", "pearl"
+var value := 1
+var collected := false
+var model: Node3D
+var base_y := 0.0
+var t := 0.0
+var magnet := true
+
+
+func _ready() -> void:
+	collision_layer = 0
+	collision_mask = 4
+	monitoring = true
+	var cs := CollisionShape3D.new()
+	var sh := SphereShape3D.new()
+	sh.radius = 0.9 if kind == "pearl" else 0.6
+	cs.shape = sh
+	add_child(cs)
+	model = Node3D.new()
+	add_child(model)
+	match kind:
+		"glass":
+			var col := Color(0.35, 0.95, 0.45)
+			if value >= 20:
+				col = Color(0.95, 0.3, 0.35)
+			elif value >= 5:
+				col = Color(0.3, 0.6, 1.0)
+			var gem := Toon.sphere(0.32, 4, 2)
+			var mi := Toon.add(model, gem, col, Vector3.ZERO, Vector3.ZERO, Vector3(0.7, 1.3, 0.7))
+			mi.material_override = Toon.mat(col, true, 0.03, Color(col.r, col.g, col.b, 0.35))
+		"heart":
+			var red := Color(0.95, 0.2, 0.3)
+			Toon.add(model, Toon.sphere(0.18), red, Vector3(-0.13, 0.1, 0))
+			Toon.add(model, Toon.sphere(0.18), red, Vector3(0.13, 0.1, 0))
+			var p := PrismMesh.new()
+			p.size = Vector3(0.6, 0.4, 0.3)
+			Toon.add(model, p, red, Vector3(0, -0.12, 0), Vector3(0, 0, 180))
+		"pearl":
+			magnet = false
+			var mi := Toon.add(model, Toon.sphere(0.5, 24, 12), Color(0.85, 0.95, 1.0))
+			mi.material_override = Toon.mat(Color(0.85, 0.95, 1.0), true, 0.04, Color(0.5, 0.8, 1.0, 0.6))
+			var ring := TorusMesh.new()
+			ring.inner_radius = 0.75
+			ring.outer_radius = 0.85
+			Toon.add(model, ring, Color(0.95, 0.85, 0.35), Vector3.ZERO, Vector3(70, 0, 0), Vector3.ONE, false)
+			var light := OmniLight3D.new()
+			light.light_color = Color(0.6, 0.85, 1.0)
+			light.omni_range = 6.0
+			light.light_energy = 1.5
+			add_child(light)
+	base_y = position.y
+	t = randf() * TAU
+	body_entered.connect(_on_body_entered)
+
+
+func pop_from(start: Vector3) -> void:
+	# Used for enemy drops: hop out of the defeated foe.
+	position = start
+	base_y = start.y - 0.3
+	var target := start + Vector3(randf_range(-1.5, 1.5), 0, randf_range(-1.5, 1.5))
+	var tw := create_tween()
+	tw.tween_property(self, "position:x", target.x, 0.5)
+	tw.parallel().tween_property(self, "position:z", target.z, 0.5)
+
+
+func _process(delta: float) -> void:
+	if collected:
+		return
+	t += delta
+	model.rotation.y += delta * (1.0 if kind == "pearl" else 2.5)
+	model.position.y = sin(t * 2.5) * 0.15 + 0.5
+	if magnet and main.player and not main.player.in_boat:
+		var d: Vector3 = main.player.global_position + Vector3.UP * 0.8 - global_position
+		if d.length() < 3.0:
+			global_position += d.normalized() * minf(d.length(), 10.0 * delta)
+
+
+func _on_body_entered(body: Node) -> void:
+	if collected or body != main.player:
+		return
+	if kind == "heart" and main.player.health >= main.player.max_health:
+		return
+	collected = true
+	main.collect(self)
+	var tw := create_tween()
+	tw.tween_property(model, "scale", Vector3.ONE * 1.6, 0.08)
+	tw.tween_property(model, "scale", Vector3.ZERO, 0.12)
+	tw.tween_callback(queue_free)

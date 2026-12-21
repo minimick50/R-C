@@ -1,0 +1,77 @@
+extends Node3D
+## Third-person orbit camera with collision.
+
+var target: Node3D
+var yaw := 0.0
+var pitch := -0.35
+var distance := 9.0
+var height := 1.6
+var orbit_mode := false   # title-screen slow orbit
+var auto_follow_heading := false
+var follow_heading := 0.0
+var idle_look := 10.0
+
+var spring: SpringArm3D
+var cam: Camera3D
+
+
+func _ready() -> void:
+	spring = SpringArm3D.new()
+	spring.collision_mask = 1
+	spring.margin = 0.3
+	var sh := SphereShape3D.new()
+	sh.radius = 0.3
+	spring.shape = sh
+	add_child(spring)
+	cam = Camera3D.new()
+	cam.fov = 65.0
+	cam.far = 900.0
+	spring.add_child(cam)
+	cam.make_current()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if orbit_mode:
+		return
+	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+		yaw -= event.relative.x * 0.004
+		pitch -= event.relative.y * 0.003
+		idle_look = 0.0
+	elif event is InputEventMouseButton and event.pressed:
+		if event.button_index == MOUSE_BUTTON_WHEEL_UP:
+			distance = maxf(distance - 0.8, 4.0)
+		elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+			distance = minf(distance + 0.8, 22.0)
+		elif Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	elif event.is_action_pressed("ui_cancel"):
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+
+func _process(delta: float) -> void:
+	if not target:
+		return
+	idle_look += delta
+	if orbit_mode:
+		yaw += delta * 0.08
+		pitch = -0.3
+	else:
+		var look := Input.get_vector("look_left", "look_right", "look_up", "look_down")
+		if look.length() > 0.0:
+			yaw -= look.x * 2.5 * delta
+			pitch -= look.y * 1.8 * delta
+			idle_look = 0.0
+		if auto_follow_heading and idle_look > 1.5:
+			yaw = lerp_angle(yaw, follow_heading, clampf(1.5 * delta, 0.0, 1.0))
+	pitch = clampf(pitch, -1.25, -0.04)
+	var goal := target.global_position + Vector3.UP * height
+	global_position = global_position.lerp(goal, clampf(10.0 * delta, 0.0, 1.0))
+	rotation = Vector3(0, yaw, 0)
+	spring.rotation = Vector3(pitch, 0, 0)
+	spring.spring_length = lerpf(spring.spring_length, distance, clampf(4.0 * delta, 0.0, 1.0))
+
+
+func snap() -> void:
+	if target:
+		global_position = target.global_position + Vector3.UP * height
+	spring.spring_length = distance

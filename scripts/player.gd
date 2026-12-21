@@ -1,0 +1,287 @@
+extends CharacterBody3D
+## The hero: walks, jumps, rolls, swims and swings a sword.
+
+const Toon = preload("res://scripts/toon.gd")
+
+const WALK_SPEED := 7.5
+const SWIM_SPEED := 4.5
+const ACCEL := 45.0
+const JUMP_VELOCITY := 9.0
+const GRAVITY := 24.0
+const ROLL_SPEED := 13.0
+const ROLL_TIME := 0.42
+
+var main: Node
+var cam_rig: Node3D
+
+var max_health := 6
+var health := 6
+var controls_enabled := false
+var in_boat := false
+var swimming := false
+
+var facing := Vector3(0, 0, -1)
+var invuln := 0.0
+var knock := Vector3.ZERO
+var roll_timer := 0.0
+var roll_dir := Vector3.ZERO
+var attack_timer := 0.0
+var attack_len := 0.3
+var combo := 0
+var combo_window := 0.0
+var anim_t := 0.0
+
+var visual: Node3D
+var body_root: Node3D
+var leg_l: Node3D
+var leg_r: Node3D
+var arm_l: Node3D
+var arm_r: Node3D
+var scarf: Node3D
+
+
+func _ready() -> void:
+	collision_layer = 4
+	collision_mask = 1
+	floor_snap_length = 0.3
+	var cs := CollisionShape3D.new()
+	var cap := CapsuleShape3D.new()
+	cap.radius = 0.4
+	cap.height = 1.7
+	cs.shape = cap
+	cs.position.y = 0.85
+	add_child(cs)
+	_build_model()
+
+
+func _build_model() -> void:
+	var skin := Color(1.0, 0.82, 0.66)
+	var tunic := Color(0.95, 0.5, 0.18)
+	var pants := Color(0.96, 0.94, 0.88)
+	var boots := Color(0.45, 0.28, 0.16)
+	var hair := Color(0.32, 0.2, 0.12)
+	var band := Color(0.2, 0.45, 0.9)
+
+	visual = Node3D.new()
+	add_child(visual)
+	body_root = Node3D.new()
+	visual.add_child(body_root)
+
+	leg_l = Node3D.new()
+	leg_l.position = Vector3(-0.17, 0.62, 0)
+	body_root.add_child(leg_l)
+	Toon.add(leg_l, Toon.capsule(0.13, 0.55), pants, Vector3(0, -0.22, 0))
+	Toon.add(leg_l, Toon.box(Vector3(0.24, 0.2, 0.36)), boots, Vector3(0, -0.52, -0.05))
+	leg_r = Node3D.new()
+	leg_r.position = Vector3(0.17, 0.62, 0)
+	body_root.add_child(leg_r)
+	Toon.add(leg_r, Toon.capsule(0.13, 0.55), pants, Vector3(0, -0.22, 0))
+	Toon.add(leg_r, Toon.box(Vector3(0.24, 0.2, 0.36)), boots, Vector3(0, -0.52, -0.05))
+
+	Toon.add(body_root, Toon.cyl(0.26, 0.38, 0.62), tunic, Vector3(0, 0.92, 0))
+	Toon.add(body_root, Toon.cyl(0.33, 0.35, 0.09), boots, Vector3(0, 0.78, 0), Vector3.ZERO, Vector3.ONE, false)
+
+	arm_l = Node3D.new()
+	arm_l.position = Vector3(-0.34, 1.15, 0)
+	body_root.add_child(arm_l)
+	Toon.add(arm_l, Toon.capsule(0.1, 0.45), tunic, Vector3(0, -0.18, 0))
+	Toon.add(arm_l, Toon.sphere(0.11), skin, Vector3(0, -0.42, 0))
+	arm_r = Node3D.new()
+	arm_r.position = Vector3(0.34, 1.15, 0)
+	body_root.add_child(arm_r)
+	Toon.add(arm_r, Toon.capsule(0.1, 0.45), tunic, Vector3(0, -0.18, 0))
+	Toon.add(arm_r, Toon.sphere(0.11), skin, Vector3(0, -0.42, 0))
+	# Sword held in the right hand, pointing forward.
+	var sword := Node3D.new()
+	sword.position = Vector3(0, -0.44, 0)
+	sword.rotation.x = -PI / 2.0
+	arm_r.add_child(sword)
+	Toon.add(sword, Toon.box(Vector3(0.07, 0.07, 0.22)), boots, Vector3(0, 0, 0.02))
+	Toon.add(sword, Toon.box(Vector3(0.36, 0.07, 0.07)), Color(0.95, 0.78, 0.25), Vector3(0, 0, -0.1))
+	Toon.add(sword, Toon.box(Vector3(0.09, 0.03, 0.95)), Color(0.88, 0.92, 0.98), Vector3(0, 0, -0.6))
+
+	# Big round head, cartoon style.
+	var head := Node3D.new()
+	head.position = Vector3(0, 1.62, 0)
+	body_root.add_child(head)
+	Toon.add(head, Toon.sphere(0.42, 24, 12), skin)
+	Toon.add(head, Toon.sphere(0.44, 24, 12), hair, Vector3(0, 0.1, 0.08), Vector3(-20, 0, 0), Vector3(1, 0.85, 1))
+	Toon.add(head, Toon.cyl(0.445, 0.445, 0.12, 24), band, Vector3(0, 0.12, 0), Vector3(-12, 0, 0))
+	for side in [-1.0, 1.0]:
+		Toon.add(head, Toon.sphere(0.075, 12, 6), Color(0.08, 0.06, 0.1), Vector3(0.15 * side, 0.0, -0.37), Vector3.ZERO, Vector3(0.8, 1.5, 0.5), false)
+		Toon.add(head, Toon.sphere(0.025, 8, 4), Color.WHITE, Vector3(0.15 * side + 0.02, 0.05, -0.41), Vector3.ZERO, Vector3.ONE, false)
+		Toon.add(head, Toon.sphere(0.06, 8, 4), Color(1.0, 0.6, 0.55), Vector3(0.27 * side, -0.14, -0.3), Vector3.ZERO, Vector3(1, 0.6, 0.4), false)
+	Toon.add(head, Toon.sphere(0.05, 8, 4), Color(1.0, 0.72, 0.58), Vector3(0, -0.08, -0.42), Vector3.ZERO, Vector3.ONE, false)
+	# Scarf tail that flaps behind.
+	scarf = Node3D.new()
+	scarf.position = Vector3(0, 1.28, 0.22)
+	body_root.add_child(scarf)
+	Toon.add(body_root, Toon.cyl(0.24, 0.27, 0.12), band, Vector3(0, 1.26, 0))
+	Toon.add(scarf, Toon.box(Vector3(0.18, 0.05, 0.6)), band, Vector3(0, 0, 0.3))
+
+
+func _physics_process(delta: float) -> void:
+	if in_boat:
+		return
+	invuln = maxf(invuln - delta, 0.0)
+	attack_timer = maxf(attack_timer - delta, 0.0)
+	combo_window = maxf(combo_window - delta, 0.0)
+	knock = knock.move_toward(Vector3.ZERO, 30.0 * delta)
+
+	var input := Vector2.ZERO
+	if controls_enabled:
+		input = Input.get_vector("move_left", "move_right", "move_forward", "move_back")
+	var yaw: float = cam_rig.yaw if cam_rig else 0.0
+	var dir := Vector3(input.x, 0, input.y).rotated(Vector3.UP, yaw)
+	if dir.length() > 1.0:
+		dir = dir.normalized()
+
+	var water_y: float = main.wave_height(global_position.x, global_position.z)
+	swimming = global_position.y < water_y - 0.85 and not is_on_floor()
+
+	if roll_timer > 0.0:
+		roll_timer -= delta
+		velocity.x = roll_dir.x * ROLL_SPEED
+		velocity.z = roll_dir.z * ROLL_SPEED
+	elif swimming:
+		var target := dir * SWIM_SPEED
+		velocity.x = move_toward(velocity.x, target.x, ACCEL * 0.5 * delta)
+		velocity.z = move_toward(velocity.z, target.z, ACCEL * 0.5 * delta)
+	else:
+		var speed := WALK_SPEED
+		if attack_timer > 0.0:
+			speed *= 0.25
+		var target := dir * speed
+		velocity.x = move_toward(velocity.x, target.x, ACCEL * delta)
+		velocity.z = move_toward(velocity.z, target.z, ACCEL * delta)
+
+	if dir.length() > 0.1 and attack_timer <= 0.0 and roll_timer <= 0.0:
+		facing = facing.slerp(dir.normalized(), clampf(14.0 * delta, 0.0, 1.0)).normalized()
+
+	if swimming:
+		var float_y := water_y - 1.15
+		velocity.y = lerpf(velocity.y, (float_y - global_position.y) * 6.0, clampf(8.0 * delta, 0.0, 1.0))
+	elif not is_on_floor():
+		velocity.y -= GRAVITY * delta
+
+	if controls_enabled:
+		if Input.is_action_just_pressed("jump") and is_on_floor() and roll_timer <= 0.0:
+			velocity.y = JUMP_VELOCITY
+		if Input.is_action_just_pressed("roll") and roll_timer <= 0.0 and not swimming and attack_timer <= 0.0:
+			roll_timer = ROLL_TIME
+			roll_dir = dir.normalized() if dir.length() > 0.1 else facing
+			facing = roll_dir
+		if Input.is_action_just_pressed("attack") and attack_timer <= 0.05 and roll_timer <= 0.0 and not swimming:
+			_attack()
+
+	velocity.x += knock.x
+	velocity.z += knock.z
+	move_and_slide()
+	velocity.x -= knock.x
+	velocity.z -= knock.z
+
+	if global_position.y < -30.0:
+		main.player_died()
+
+	_animate(delta, Vector2(velocity.x, velocity.z).length())
+
+
+func _attack() -> void:
+	combo = combo + 1 if combo_window > 0.0 and combo < 3 else 1
+	attack_len = 0.5 if combo == 3 else 0.28
+	attack_timer = attack_len
+	combo_window = attack_len + 0.35
+	if is_on_floor():
+		velocity.x += facing.x * 5.0
+		velocity.z += facing.z * 5.0
+	var spin := combo == 3
+	var reach := 3.0 if spin else 2.5
+	var dmg := 2 if spin else 1
+	var hit_any := false
+	for e in get_tree().get_nodes_in_group("enemies"):
+		var d: Vector3 = e.global_position - global_position
+		if absf(d.y) > 2.5 * e.size:
+			continue
+		d.y = 0.0
+		if d.length() > reach + e.size * 0.6:
+			continue
+		if spin or d.length() < 0.6 or facing.dot(d.normalized()) > 0.25:
+			e.hit(d.normalized() if d.length() > 0.01 else facing, dmg)
+			hit_any = true
+	main.play_swing(hit_any)
+
+
+func _animate(delta: float, hspeed: float) -> void:
+	anim_t += delta * (4.0 + hspeed * 1.3)
+	visual.rotation.y = atan2(-facing.x, -facing.z)
+	var walk := clampf(hspeed / WALK_SPEED, 0.0, 1.0)
+	var swing := sin(anim_t) * 0.8 * walk
+
+	if swimming:
+		leg_l.rotation.x = sin(anim_t * 1.5) * 0.5
+		leg_r.rotation.x = -sin(anim_t * 1.5) * 0.5
+		arm_l.rotation = Vector3(2.4 + sin(anim_t) * 0.6, 0, 0)
+		arm_r.rotation = Vector3(2.4 - sin(anim_t) * 0.6, 0, 0)
+		body_root.rotation.x = -0.5
+		body_root.position.z = 0.0
+		body_root.position.y = 0.2
+	else:
+		body_root.rotation.x = 0.0
+		body_root.position.z = 0.0
+		body_root.position.y = absf(sin(anim_t)) * 0.08 * walk
+		if not is_on_floor():
+			leg_l.rotation.x = -0.6
+			leg_r.rotation.x = 0.3
+		else:
+			leg_l.rotation.x = swing
+			leg_r.rotation.x = -swing
+		arm_l.rotation = Vector3(-swing * 0.8, 0, -0.15)
+		# Right arm: sword held out, or slashing.
+		if attack_timer > 0.0:
+			var p := 1.0 - attack_timer / attack_len
+			var e := 1.0 - pow(1.0 - p, 3.0)
+			match combo:
+				1:
+					arm_r.rotation = Vector3(1.45, lerpf(-1.6, 1.4, e), 0)
+				2:
+					arm_r.rotation = Vector3(1.45, lerpf(1.4, -1.6, e), 0)
+				_:
+					arm_r.rotation = Vector3(1.5, -1.5, 0)
+					visual.rotation.y += e * TAU
+		else:
+			arm_r.rotation = Vector3(0.35 + swing * 0.5, 0, 0.15)
+
+	if roll_timer > 0.0:
+		var b := Basis(Vector3.RIGHT, -(1.0 - roll_timer / ROLL_TIME) * TAU)
+		body_root.transform = Transform3D(b, Vector3(0, 0.75, 0) + b * Vector3(0, -0.75, 0))
+	scarf.rotation.x = 0.4 + sin(anim_t * 2.0) * 0.25 - walk * 0.5
+	scarf.rotation.y = sin(anim_t * 1.3) * 0.3
+
+	# Blink while invulnerable after getting hit.
+	visual.visible = invuln <= 0.0 or fmod(invuln, 0.16) > 0.08
+
+
+func take_damage(amount: int, from_dir: Vector3) -> void:
+	if invuln > 0.0 or roll_timer > 0.0 or in_boat or health <= 0:
+		return
+	health = maxi(health - amount, 0)
+	invuln = 1.2
+	knock = from_dir.normalized() * 9.0
+	velocity.y = 5.0
+	main.on_player_hurt()
+	if health <= 0:
+		main.player_died()
+
+
+func heal(amount: int) -> void:
+	health = mini(health + amount, max_health)
+
+
+func respawn(pos: Vector3) -> void:
+	global_position = pos
+	velocity = Vector3.ZERO
+	knock = Vector3.ZERO
+	health = max_health
+	invuln = 1.5
+	roll_timer = 0.0
+	attack_timer = 0.0

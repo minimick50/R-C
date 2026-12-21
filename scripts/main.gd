@@ -1040,6 +1040,8 @@ func _process(delta: float) -> void:
 	time += delta
 	_update_atmosphere(delta)
 	_update_music(delta)
+	if state == "play":
+		_update_race(delta)
 	ocean_mat.set_shader_parameter("t", time)
 	ring_mat.set_shader_parameter("t", time)
 	var focus: Vector3 = cam_rig.global_position
@@ -1226,23 +1228,158 @@ func on_chest_opened(c: Node) -> void:
 
 
 func _talk_captain() -> void:
+	var pages: Array
 	if boss_defeated:
-		open_dialog("Captain Brine", ["Ha! The sky's clear as a bell. You did it, sailor!",
-			"The Gale Isles owe you one. Sail wherever the wind takes you!"])
+		pages = ["Ha! The sky's clear as a bell. You did it, sailor!",
+			"The Gale Isles owe you one. Sail wherever the wind takes you!"]
 	elif pearls >= PEARLS_TOTAL:
-		open_dialog("Captain Brine", ["All three pearls! But that storm to the north... the Squall King has woken.",
+		pages = ["All three pearls! But that storm to the north... the Squall King has woken.",
 			"Sail NORTH to Storm Isle. When he leaps, JUMP over his shockwave with Space.",
-			"Strike when he lands. Go on, and may the wind be at your back!"])
+			"Strike when he lands. Go on, and may the wind be at your back!"]
 	elif pearls > 0:
-		open_dialog("Captain Brine", ["You've got %d of the pearls already! Follow the beams of light to find the rest." % pearls,
+		pages = ["You've got %d of the pearls already! Follow the beams of light to find the rest." % pearls,
 			"Press M to look at your sea chart. The pearls are marked in blue.",
-			"Remember: press R in the boat to call the wind behind you. Much faster!"])
+			"Remember: press R in the boat to call the wind behind you. Much faster!"]
 	else:
-		open_dialog("Captain Brine", ["Ahoy there, young sailor! The winds have gone wild since the Wind Pearls were scattered.",
+		pages = ["Ahoy there, young sailor! The winds have gone wild since the Wind Pearls were scattered.",
 			"Three pearls lie on the isles out there. See the beams of light in the sky? That's where they are.",
 			"My boat's tied up at the end of the dock. Hop in with E, hold W to sail, A and D to steer.",
 			"The sail loves a tailwind. Press R to call the wind behind you. And mind the Gloops!",
-			"Oh, and Pell at the hut sells handy things for sea glass. Smash barrels to find some!"])
+			"Oh, and Pell at the hut sells handy things for sea glass. Smash barrels to find some!"]
+	var best := "" if race_best <= 0.0 else "  (best: %.1fs)" % race_best
+	open_dialog("Captain Brine", pages, ["Try the Ring Race!" + best, "Thanks, Captain"], func(choice):
+		if choice == 0:
+			_arm_race())
+
+
+# ---------------------------------------------------------------- ring race
+
+const RACE_LIMIT := 50.0
+var race_best := 0.0
+var race_won := false
+var race_state := ""   # "", "armed", "running"
+var race_index := 0
+var race_time := 0.0
+var race_rings: Array[Node3D] = []
+var race_ring_mats: Array = []
+
+
+func _race_course() -> Array:
+	var pts: Array = []
+	for i in 8:
+		var a := -PI / 2.0 + i * TAU / 8.0
+		var r := 58.0 + (14.0 if i % 2 == 0 else -6.0)
+		pts.append(Vector3(cos(a) * r + 6.0, 0, sin(a) * r))
+	return pts
+
+
+func _arm_race() -> void:
+	_clear_race()
+	var pts := _race_course()
+	for i in pts.size():
+		var ring := Node3D.new()
+		add_child(ring)
+		ring.global_position = pts[i]
+		var nxt: Vector3 = pts[(i + 1) % pts.size()]
+		var prv: Vector3 = pts[(i - 1 + pts.size()) % pts.size()]
+		var dir := (nxt - prv).normalized()
+		ring.rotation.y = atan2(-dir.x, -dir.z)
+		var tm := TorusMesh.new()
+		tm.inner_radius = 3.6
+		tm.outer_radius = 4.2
+		tm.rings = 32
+		var mi := MeshInstance3D.new()
+		mi.mesh = tm
+		var mat := Toon.mat_unique(Color(0.95, 0.8, 0.3), true, 0.05)
+		mi.material_override = mat
+		mi.rotation_degrees = Vector3(90, 0, 0)
+		mi.position.y = 3.9
+		ring.add_child(mi)
+		race_rings.append(ring)
+		race_ring_mats.append(mat)
+	race_state = "armed"
+	race_index = 0
+	race_time = 0.0
+	_refresh_rings()
+	hud.show_message("Ring Race! Sail through all 8 golden rings in order within %d seconds.\nThe clock starts at the first ring." % int(RACE_LIMIT), 5.0)
+
+
+func _clear_race() -> void:
+	for r in race_rings:
+		r.queue_free()
+	race_rings.clear()
+	race_ring_mats.clear()
+	race_state = ""
+
+
+func _refresh_rings() -> void:
+	for i in race_rings.size():
+		var m: ShaderMaterial = race_ring_mats[i]
+		if i < race_index:
+			race_rings[i].visible = false
+		elif i == race_index:
+			race_rings[i].visible = true
+			m.set_shader_parameter("albedo", Color(1.0, 0.85, 0.3))
+			m.set_shader_parameter("emission_color", Color(1.0, 0.8, 0.3, 0.6))
+		else:
+			race_rings[i].visible = true
+			m.set_shader_parameter("albedo", Color(0.55, 0.6, 0.75))
+			m.set_shader_parameter("emission_color", Color(0, 0, 0, 0))
+
+
+func _update_race(delta: float) -> void:
+	if race_state == "":
+		return
+	if race_state == "running":
+		race_time += delta
+		if race_time > RACE_LIMIT:
+			hud.show_message("Out of time! Talk to Captain Brine to try again.", 3.5)
+			play_sfx("hurt")
+			_clear_race()
+			return
+	for ring in race_rings:
+		ring.position.y = wave_height(ring.position.x, ring.position.z)
+		ring.get_child(0).rotation.y += delta
+	if not player.in_boat or race_index >= race_rings.size():
+		return
+	var target: Node3D = race_rings[race_index]
+	var d := boat.global_position - target.global_position
+	if Vector2(d.x, d.z).length() < 4.5:
+		if race_state == "armed":
+			race_state = "running"
+			race_time = 0.0
+			hud.show_message("GO!", 1.0)
+		play_sfx("chime")
+		spawn_burst(target.global_position + Vector3.UP * 3.9, Color(1, 0.9, 0.4), 24, 0.15)
+		race_index += 1
+		if race_index >= race_rings.size():
+			_finish_race()
+		else:
+			_refresh_rings()
+
+
+func _finish_race() -> void:
+	var t := race_time
+	var msg := "Finished in %.1f seconds!" % t
+	if race_best <= 0.0 or t < race_best:
+		race_best = t
+		msg += "  New best!"
+	if not race_won:
+		race_won = true
+		glass += 150
+		msg += "\nCaptain Brine's prize: 150 sea glass!"
+	play_sfx("pearl")
+	hud.show_message(msg, 5.0)
+	_clear_race()
+	save_game()
+
+
+func race_hud_text() -> String:
+	if race_state == "running":
+		return "Ring %d / %d     %.1f s" % [race_index + 1, race_rings.size(), RACE_LIMIT - race_time]
+	elif race_state == "armed":
+		return "Ring Race: sail through the first golden ring!"
+	return ""
 
 
 func _talk_shop() -> void:
@@ -1300,6 +1437,9 @@ func _buy(cost: int, give: Callable) -> void:
 
 
 func objective_text() -> String:
+	var race := race_hud_text()
+	if race != "":
+		return race
 	if boss_defeated:
 		return "The Gale Isles are at peace. Explore freely!"
 	if pearls >= PEARLS_TOTAL:
@@ -1415,6 +1555,7 @@ func save_game() -> void:
 		"heart_upgrades": heart_upgrades, "swift_sail": swift_sail,
 		"shop_hearts": shop_hearts, "bottles": bottles, "bottle_reward": bottle_reward, "letters_known": letters_known,
 		"salvaged": salvaged, "playtime": playtime, "credits_shown": credits_shown,
+		"race_best": race_best, "race_won": race_won,
 		"boss_defeated": boss_defeated, "settings": settings,
 	}
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
@@ -1444,6 +1585,8 @@ func _load_game() -> void:
 	salvaged = data.get("salvaged", [])
 	playtime = float(data.get("playtime", 0.0))
 	credits_shown = bool(data.get("credits_shown", false))
+	race_best = float(data.get("race_best", 0.0))
+	race_won = bool(data.get("race_won", false))
 	swift_sail = bool(data.get("swift_sail", false))
 	boss_defeated = bool(data.get("boss_defeated", false))
 	won = boss_defeated

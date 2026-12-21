@@ -1361,10 +1361,10 @@ func on_boss_defeated() -> void:
 				Color.from_hsv(rng.randf(), 0.6, 1.0), 30, 0.15)
 			play_sfx("pop"))
 	_chest(STORM_CENTER + Vector3(0, 1.85, 0), "storm", "glass", 200)
-	save_game()
 	if not credits_shown:
 		credits_shown = true
 		get_tree().create_timer(9.0).timeout.connect(_show_credits)
+	save_game()
 
 
 func _show_credits() -> void:

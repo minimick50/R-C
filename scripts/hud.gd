@@ -498,6 +498,11 @@ func _draw_map() -> void:
 			draw_layer.draw_line(m + Vector2(-6, 6), m + Vector2(6, -6), Color(0.1, 0.08, 0.15), 5.0)
 			draw_layer.draw_line(m + Vector2(-5, -5), m + Vector2(5, 5), Color(0.9, 0.2, 0.2), 3.0)
 			draw_layer.draw_line(m + Vector2(-5, 5), m + Vector2(5, -5), Color(0.9, 0.2, 0.2), 3.0)
+	if is_instance_valid(main.flagship) and not main.flagship_beaten:
+		var fc: Vector2 = to_map.call(main.flagship.global_position)
+		draw_layer.draw_colored_polygon(PackedVector2Array([fc + Vector2(-9, -2), fc + Vector2(9, -2), fc + Vector2(6, 4), fc + Vector2(-6, 4)]), Color(0.35, 0.18, 0.1))
+		draw_layer.draw_colored_polygon(PackedVector2Array([fc + Vector2(-1, -3), fc + Vector2(-1, -13), fc + Vector2(7, -5)]), Color(0.85, 0.15, 0.15))
+		draw_layer.draw_string(font, fc + Vector2(-100, 20), "Crimson Maw", HORIZONTAL_ALIGNMENT_CENTER, 120, 14, Color(0.6, 0.12, 0.12))
 	var cw: Vector2 = to_map.call(main.TidecoilScript.LAIR)
 	draw_layer.draw_arc(cw, main.TidecoilScript.LAIR_R * sc, 0.0, TAU, 32, Color(0.3, 0.3, 0.38), 2.0)
 	draw_layer.draw_string(font, cw + Vector2(-60, 4), "Coilwater", HORIZONTAL_ALIGNMENT_CENTER, 120, 14, Color(0.25, 0.25, 0.35))

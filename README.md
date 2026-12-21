@@ -107,6 +107,8 @@ Download the zip for your system from a build, unzip it, and run:
 
 ## Building
 
+The smooth models in `models/` (hero coat, boots, pine tiers, leaf canopies) are made in Blender from a script. To rebuild them: `blender -b --python tools/blender/make_models.py`
+
 Install Godot 4.3 and its export templates, then run:
 
 ```bash

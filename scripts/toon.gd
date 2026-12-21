@@ -135,6 +135,30 @@ static func soft(color: Color) -> StandardMaterial3D:
 	return m
 
 
+static var _models := {}
+
+
+static func model(model_name: String) -> Mesh:
+	## A mesh made in Blender (see tools/blender/make_models.py), loaded once.
+	if _models.has(model_name):
+		return _models[model_name]
+	var scene: PackedScene = load("res://models/%s.glb" % model_name)
+	var mesh: Mesh = null
+	if scene:
+		var inst := scene.instantiate()
+		var stack: Array = [inst]
+		while not stack.is_empty() and mesh == null:
+			var n: Node = stack.pop_back()
+			if n is MeshInstance3D:
+				mesh = (n as MeshInstance3D).mesh
+			stack.append_array(n.get_children())
+		inst.free()
+	if mesh == null:
+		mesh = sphere(0.5)
+	_models[model_name] = mesh
+	return mesh
+
+
 static func sphere(r: float, segments := 16, rings := 8) -> SphereMesh:
 	var s := SphereMesh.new()
 	s.radius = r

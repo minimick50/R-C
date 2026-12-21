@@ -967,7 +967,7 @@ func _palm(body: StaticBody3D, pos: Vector3, h := 5.5) -> void:
 		var needle := Color(0.18, 0.34, 0.24).lerp(Color(0.24, 0.38, 0.22), rng.randf())
 		for k in 5:
 			var tr := (2.1 - k * 0.38) * h / 5.5
-			var tier := Toon.add(top, Toon.cyl(0.0, tr, 1.5 * h / 5.5, 8), needle.lightened(k * 0.03), Vector3(0, -h * 0.62 + k * h * 0.2, 0), Vector3(0, k * 20, 0))
+			var tier := Toon.add(top, Toon.model("pine_tier"), needle.lightened(k * 0.03), Vector3(0, -h * 0.62 + k * h * 0.2, 0), Vector3(0, k * 20, 0), Vector3(tr, 1.5 * h / 5.5, tr))
 			tier.material_override = Toon.mat_sway(needle.lightened(k * 0.03), 0.02 + k * 0.006, -4.0)
 	else:
 		var leaf := LEAF.lerp(Color(0.5, 0.55, 0.25), rng.randf() * 0.6)
@@ -975,7 +975,8 @@ func _palm(body: StaticBody3D, pos: Vector3, h := 5.5) -> void:
 			var ka := k * TAU / 5.0 + rng.randf()
 			var off := Vector3(cos(ka) * 1.1, rng.randf_range(-0.3, 0.6), sin(ka) * 1.1) if k > 0 else Vector3(0, 0.7, 0)
 			var blob := MeshInstance3D.new()
-			blob.mesh = Landform.boulder(rng.randf_range(0.9, 1.4) * h / 5.5, rng.randf() * 40.0)
+			blob.mesh = Toon.model("canopy_a" if rng.randf() < 0.5 else "canopy_b")
+			blob.scale = Vector3.ONE * rng.randf_range(0.9, 1.3) * h / 5.5
 			blob.material_override = Toon.mat_sway(leaf.darkened(snappedf(rng.randf_range(0.0, 0.15), 0.05)), 0.02, -4.0)
 			blob.position = off * h / 5.5
 			blob.rotation.y = rng.randf() * TAU

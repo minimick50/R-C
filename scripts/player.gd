@@ -177,9 +177,8 @@ func _build_model() -> void:
 		leg.position = Vector3(0.15 * side, 0.7, 0)
 		body_root.add_child(leg)
 		Toon.add(leg, Toon.capsule(0.11, 0.62), pants, Vector3(0, -0.22, 0))
-		Toon.add(leg, Toon.cyl(0.13, 0.12, 0.38, 10), boots, Vector3(0, -0.46, 0))
-		Toon.add(leg, Toon.cyl(0.15, 0.15, 0.07, 10), boots.lightened(0.15), Vector3(0, -0.27, 0))
-		Toon.add(leg, Toon.box(Vector3(0.2, 0.1, 0.34)), boots, Vector3(0, -0.64, -0.06))
+		Toon.add(leg, Toon.model("boot"), boots, Vector3(0, -0.59, 0))
+		Toon.add(leg, Toon.cyl(0.135, 0.14, 0.08, 12), boots.lightened(0.15), Vector3(0, -0.2, 0))
 		if side < 0.0:
 			leg_l = leg
 		else:
@@ -187,10 +186,9 @@ func _build_model() -> void:
 
 	# Torso: shirt under a long sea coat.
 	Toon.add(body_root, Toon.cyl(0.22, 0.27, 0.62, 12), shirt, Vector3(0, 1.08, -0.02))
+	Toon.add(body_root, Toon.model("hero_coat"), coat, Vector3(0, 0.9, 0.02))
 	for side in [-1.0, 1.0]:
-		var half := Toon.add(body_root, Toon.cyl(0.26, 0.31, 0.68, 14), coat, Vector3(0.07 * side, 1.08, 0.03), Vector3(0, 0, -3.0 * side), Vector3(0.72, 1.0, 0.95))
-		half.rotation_degrees.y = 0.0
-		Toon.add(body_root, Toon.box(Vector3(0.07, 0.6, 0.04)), coat.lightened(0.14), Vector3(0.085 * side, 1.08, -0.255), Vector3(0, 0, -5.0 * side), Vector3.ONE, false)
+		Toon.add(body_root, Toon.box(Vector3(0.06, 0.5, 0.04)), coat.lightened(0.14), Vector3(0.085 * side, 1.1, -0.225), Vector3(0, 0, -5.0 * side), Vector3.ONE, false)
 		for k in 3:
 			Toon.add(body_root, Toon.sphere(0.025, 6, 3), brass, Vector3(0.13 * side, 1.25 - k * 0.14, -0.245), Vector3.ZERO, Vector3.ONE, false)
 	Toon.add(body_root, Toon.cyl(0.29, 0.29, 0.1, 14), leather, Vector3(0, 0.86, 0), Vector3.ZERO, Vector3.ONE, false)

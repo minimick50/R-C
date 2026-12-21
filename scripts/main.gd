@@ -28,6 +28,7 @@ const GhostshipScript = preload("res://scripts/ghostship.gd")
 const DungeonScript = preload("res://scripts/dungeon.gd")
 const WhirlpoolScript = preload("res://scripts/whirlpool.gd")
 const DolphinsScript = preload("res://scripts/dolphins.gd")
+const SeaStackScript = preload("res://scripts/seastack.gd")
 const SAVE_PATH := "user://gale_isles_save.json"
 const STORM_CENTER := Vector3(0, 0, -215)
 const OCEAN_SHADER = preload("res://shaders/ocean.gdshader")
@@ -90,6 +91,8 @@ var feathers: Array = []
 var feathers_known := false
 var wren_paid := 0
 var has_glider := false
+var stacks_broken: Array = []
+const STACK_SPOTS := [Vector3(-80, 0, 95), Vector3(150, 0, -60), Vector3(-170, 0, -20), Vector3(70, 0, -160)]
 const FEATHER_SPOTS := [Vector3(-6, 11.0, -6), Vector3(6, 7.2, -6), Vector3(104.5, 14.2, -47), Vector3(96, 10.4, -54),
 	Vector3(-101, 4.6, -32), Vector3(-108.5, 5.2, -28), Vector3(15, 6.0, 134), Vector3(-150, 5.4, 107),
 	Vector3(-45, 7.0, 65), Vector3(145, 7.0, 50), Vector3(40, 7.0, -110), Vector3(674.5, 306.5, 674.5)]
@@ -175,6 +178,15 @@ func _ready() -> void:
 		wp.main = self
 		wp.position = wp_pos
 		add_child(wp)
+	for i in STACK_SPOTS.size():
+		var sid := "stack_%d" % i
+		if stacks_broken.has(sid):
+			continue
+		var st := SeaStackScript.new()
+		st.main = self
+		st.stack_id = sid
+		st.position = STACK_SPOTS[i]
+		add_child(st)
 	var pod := DolphinsScript.new()
 	pod.main = self
 	add_child(pod)
@@ -1145,6 +1157,18 @@ func _update_phantom() -> void:
 	play_sfx("eerie")
 
 
+func on_stack_broken(st: Node3D) -> void:
+	stacks_broken.append(st.stack_id)
+	var pos := st.global_position
+	for i in 3:
+		spawn_pickup("glass", 20, pos + Vector3(randf_range(-3, 3), 0.5, randf_range(-3, 3)), false, true)
+	if stacks_broken.size() >= STACK_SPOTS.size():
+		hud.show_message("The last cracked sea stack crumbles!\nA heap of sea glass floats up!", 3.5)
+	else:
+		hud.show_message("The sea stack crumbles! Treasure floats up!  (%d / %d)" % [stacks_broken.size(), STACK_SPOTS.size()], 3.0)
+	save_game()
+
+
 func on_phantom_sunk(pos: Vector3) -> void:
 	play_sfx("pearl")
 	shake_camera(0.6)
@@ -1650,6 +1674,8 @@ func _captain_tip() -> String:
 		tips.append("Pell lost some letters in bottles. They drift in the far corners of the sea.")
 	if fish_log.size() < FishingScript.ORDER.size():
 		tips.append("Try fishing off the end of my dock. Some fish only bite at night, and the golden ones are rare!")
+	if stacks_broken.size() < STACK_SPOTS.size():
+		tips.append("See those cracked rocks standing in the sea? A couple of cannonballs will crack them open. Treasure inside!")
 	tips.append("Whirlpools drag boats in. Call the wind behind you with R and sail straight out!")
 	if not phantom_sunk:
 		tips.append("Sailors whisper of a Phantom Ship that rises on dark nights. Keep your cannon ready and keep moving, its shots are slow.")
@@ -1970,6 +1996,7 @@ func progress_text() -> String:
 		"Gale Cave  %s" % ("cleared" if cave_cleared else "--"),
 		"Sky Feathers  %d / %d" % [feathers.size(), FEATHER_SPOTS.size()],
 		"Sunken treasure  %d / 6" % salvaged.size(),
+		"Cracked sea stacks  %d / %d" % [stacks_broken.size(), STACK_SPOTS.size()],
 		"Letters in bottles  %d / %d" % [bottles.size(), BOTTLES_TOTAL],
 		"Fish log  %d / %d" % [fish_log.size(), FishingScript.ORDER.size()],
 		"Ring Race best  %s" % ("%.1f s" % race_best if race_best > 0.0 else "--"),
@@ -2006,7 +2033,7 @@ func save_game() -> void:
 		"shop_hearts": shop_hearts, "bottles": bottles, "bottle_reward": bottle_reward, "letters_known": letters_known,
 		"salvaged": salvaged, "playtime": playtime, "credits_shown": credits_shown,
 		"race_best": race_best, "race_won": race_won,
-		"fish_log": fish_log, "fish_reward": fish_reward, "has_boomerang": has_boomerang, "phantom_sunk": phantom_sunk, "has_small_key": has_small_key, "cave_door_open": cave_door_open, "cave_cleared": cave_cleared, "feathers": feathers, "feathers_known": feathers_known, "wren_paid": wren_paid, "has_glider": has_glider,
+		"fish_log": fish_log, "fish_reward": fish_reward, "has_boomerang": has_boomerang, "phantom_sunk": phantom_sunk, "has_small_key": has_small_key, "cave_door_open": cave_door_open, "cave_cleared": cave_cleared, "feathers": feathers, "feathers_known": feathers_known, "wren_paid": wren_paid, "has_glider": has_glider, "stacks_broken": stacks_broken,
 		"boss_defeated": boss_defeated, "settings": settings,
 	}
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
@@ -2049,6 +2076,7 @@ func _load_game() -> void:
 	feathers_known = bool(data.get("feathers_known", false))
 	wren_paid = int(data.get("wren_paid", 0))
 	has_glider = bool(data.get("has_glider", false))
+	stacks_broken = data.get("stacks_broken", [])
 	swift_sail = bool(data.get("swift_sail", false))
 	boss_defeated = bool(data.get("boss_defeated", false))
 	won = boss_defeated

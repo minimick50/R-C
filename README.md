@@ -53,6 +53,7 @@ Download the zip for your system from a build, unzip it, and run:
 - Gale Cave on Stone Isle is a small dungeon: find the Small Key, open the locked door and beat the Gloop Queen.
 - Sky Feathers hide in high places. Bring them to Old Wren on Breezy Isle. Collect all 12 for the Feather Cape (hold Jump in the air to glide).
 - Whirlpools drag your boat toward their centre. Call the wind with R and sail straight out.
+- Four cracked sea stacks stand out at sea. Swords bounce off, but two cannon shots break them open for floating treasure.
 - Rain comes and goes. Look away from the sun when it stops.
 - The pause menu shows an Adventure Log of what you've found.
 - If the game runs slowly, turn on Low graphics in the pause menu (Esc).

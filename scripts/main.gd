@@ -31,6 +31,7 @@ const VaultScript = preload("res://scripts/vault.gd")
 const PirateScript = preload("res://scripts/pirate.gd")
 const FortTowerScript = preload("res://scripts/forttower.gd")
 const GalleryScript = preload("res://scripts/gallery.gd")
+const SloopScript = preload("res://scripts/sloop.gd")
 const GrappleScript = preload("res://scripts/grapple.gd")
 const HoldScript = preload("res://scripts/hold.gd")
 const HOOK_C := Vector3(225, 0, 45)
@@ -208,6 +209,8 @@ var rainbow_mat: ShaderMaterial
 var rainbow_time := 0.0
 var spout: Node3D
 var spout_timer := 8.0
+var sloop_timer := 45.0
+var sloops_sunk := 0
 var vr_zoomed := false
 var sea_ambience: AudioStreamPlayer
 const BOTTLES_TOTAL := 5
@@ -1288,6 +1291,56 @@ func _spawn_waterspout() -> void:
 		return
 
 
+func _update_sloops(delta: float) -> void:
+	if not player.in_boat or night > 0.3 or pearls < 1 or in_cave or race_state != "":
+		return
+	if is_instance_valid(gallery) and gallery.state != "":
+		return
+	if get_tree().get_nodes_in_group("sloops").size() > 0:
+		return
+	sloop_timer -= delta
+	if sloop_timer > 0.0:
+		return
+	sloop_timer = rng.randf_range(60.0, 100.0)
+	spawn_sloop()
+
+
+func spawn_sloop() -> Node3D:
+	var fwd: Vector3 = boat.forward()
+	for i in 12:
+		var dir := fwd.rotated(Vector3.UP, rng.randf_range(-1.6, 1.6))
+		var p: Vector3 = boat.global_position + dir * rng.randf_range(60.0, 70.0)
+		var ok := true
+		for isl in islands:
+			var d: Vector3 = p - isl.pos
+			d.y = 0.0
+			if d.length() < isl.r + 14.0:
+				ok = false
+				break
+		if Vector2(p.x - STORM_CENTER.x, p.z - STORM_CENTER.z).length() < 60.0:
+			ok = false
+		if Vector2(p.x + 150.0, p.z + 165.0).length() < 50.0:
+			ok = false
+		if not ok:
+			continue
+		var s: Node3D = SloopScript.new()
+		s.main = self
+		s.position = Vector3(p.x, 0, p.z)
+		s.heading = atan2(p.x - boat.global_position.x, p.z - boat.global_position.z)
+		add_child(s)
+		return s
+	return null
+
+
+func on_sloop_sunk(pos: Vector3) -> void:
+	play_sfx("pearl")
+	for i in 3:
+		spawn_pickup("glass", 5, pos + Vector3(randf_range(-3, 3), 0.5, randf_range(-3, 3)), false, true)
+	sloops_sunk += 1
+	hud.show_message("Sloop sunk! Its loot bobs to the surface.", 2.5)
+	save_game()
+
+
 func on_waterspout_burst(pos: Vector3) -> void:
 	play_sfx("chime")
 	for i in 5:
@@ -2194,6 +2247,7 @@ func _process(delta: float) -> void:
 	RenderingServer.global_shader_parameter_set("player_pos", fade_at)
 	if state == "play":
 		_update_race(delta)
+		_update_sloops(delta)
 	ocean_mat.set_shader_parameter("t", time)
 	ring_mat.set_shader_parameter("t", time)
 	var focus: Vector3 = cam_rig.global_position
@@ -2801,6 +2855,8 @@ func _talk_wren() -> void:
 
 func _captain_tip() -> String:
 	var tips: Array = []
+	if pearls >= 1 and sloops_sunk == 0:
+		tips.append("Redsail sloops prowl the open sea by day now. Keep moving so their shots fall short, and answer with your cannon. They carry sea glass!")
 	if not has_boomerang:
 		tips.append("They say the old windsmith hid a boomerang on Gull Rock, far to the south-west. Handy for knocking birds out of the sky!")
 	if has_boomerang and not opened_chests.has("gull_cage"):
@@ -3272,6 +3328,7 @@ func progress_text() -> String:
 		"Cannon Gallery  %s" % (("best %d" % gallery_best) if gallery_best > 0 else "--"),
 		"Tidewell Vault  %s" % ("cleared" if vault_cleared else ("open" if vault_open else "--")),
 		"Rigger's Hold  %s" % ("cleared" if hold_cleared else ("open" if has_grapple else "--")),
+		"Pirate sloops sunk  %d" % sloops_sunk,
 		"Gale Cave  %s" % ("cleared" if cave_cleared else "--"),
 		"Moonlit wares  %d / 3" % [(1 if treasure_chart else 0) + (1 if moon_charm else 0) + (1 if nyx_heart else 0)],
 		"Sky Feathers  %d / %d" % [feathers.size(), FEATHER_SPOTS.size()],
@@ -3315,7 +3372,7 @@ func save_game() -> void:
 		"shop_hearts": shop_hearts, "bottles": bottles, "bottle_reward": bottle_reward, "letters_known": letters_known,
 		"salvaged": salvaged, "playtime": playtime, "credits_shown": credits_shown,
 		"race_best": race_best, "race_won": race_won,
-		"fish_log": fish_log, "fish_reward": fish_reward, "has_boomerang": has_boomerang, "has_grapple": has_grapple, "phantom_sunk": phantom_sunk, "tide_slain": tide_slain, "vault_open": vault_open, "vault_wall_open": vault_wall_open, "vault_bridge": vault_bridge, "vault_key": vault_key, "vault_door_open": vault_door_open, "vault_cleared": vault_cleared, "hold_key": hold_key, "hold_door_open": hold_door_open, "hold_cleared": hold_cleared, "moon_charm": moon_charm, "treasure_chart": treasure_chart, "nyx_heart": nyx_heart, "big_bag": big_bag, "fort_towers": fort_towers, "fort_freed": fort_freed, "gallery_best": gallery_best, "gallery_won": gallery_won, "raid_done": raid_done, "sail_dyes": sail_dyes, "sail_dye": sail_dye, "has_small_key": has_small_key, "cave_door_open": cave_door_open, "cave_cleared": cave_cleared, "feathers": feathers, "feathers_known": feathers_known, "wren_paid": wren_paid, "has_glider": has_glider, "stacks_broken": stacks_broken, "has_bombs": has_bombs, "bombs": bombs, "rocks_broken": rocks_broken, "arena_won": arena_won, "sky_cleared": sky_cleared, "golden": golden, "has_conch": has_conch, "quill_paid": quill_paid, "visited": visited, "sword_level": sword_level,
+		"fish_log": fish_log, "fish_reward": fish_reward, "has_boomerang": has_boomerang, "has_grapple": has_grapple, "phantom_sunk": phantom_sunk, "tide_slain": tide_slain, "vault_open": vault_open, "vault_wall_open": vault_wall_open, "vault_bridge": vault_bridge, "vault_key": vault_key, "vault_door_open": vault_door_open, "vault_cleared": vault_cleared, "hold_key": hold_key, "hold_door_open": hold_door_open, "hold_cleared": hold_cleared, "sloops_sunk": sloops_sunk, "moon_charm": moon_charm, "treasure_chart": treasure_chart, "nyx_heart": nyx_heart, "big_bag": big_bag, "fort_towers": fort_towers, "fort_freed": fort_freed, "gallery_best": gallery_best, "gallery_won": gallery_won, "raid_done": raid_done, "sail_dyes": sail_dyes, "sail_dye": sail_dye, "has_small_key": has_small_key, "cave_door_open": cave_door_open, "cave_cleared": cave_cleared, "feathers": feathers, "feathers_known": feathers_known, "wren_paid": wren_paid, "has_glider": has_glider, "stacks_broken": stacks_broken, "has_bombs": has_bombs, "bombs": bombs, "rocks_broken": rocks_broken, "arena_won": arena_won, "sky_cleared": sky_cleared, "golden": golden, "has_conch": has_conch, "quill_paid": quill_paid, "visited": visited, "sword_level": sword_level,
 		"boss_defeated": boss_defeated, "settings": settings,
 	}
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
@@ -3354,6 +3411,7 @@ func _load_game() -> void:
 	hold_key = bool(data.get("hold_key", false))
 	hold_door_open = bool(data.get("hold_door_open", false))
 	hold_cleared = bool(data.get("hold_cleared", false))
+	sloops_sunk = int(data.get("sloops_sunk", 0))
 	moon_charm = bool(data.get("moon_charm", false))
 	treasure_chart = bool(data.get("treasure_chart", false))
 	nyx_heart = bool(data.get("nyx_heart", false))

@@ -90,6 +90,9 @@ func _process(d):
 			print("hearts max=", main.player.max_health, " opened=", main.opened_chests)
 			main.player.global_position = Vector3(30, 0.6, 30)
 			main.player.global_position = C + Vector3(-3, 2.4, 9)
+			for n in main.get_children():
+				if n.get_script() == preload("res://scripts/divebird.gd"):
+					n.queue_free()
 			g0 = main.glass
 			main.spawn_pickup("glass", 20, main.player.global_position + Vector3(0, 0.3, -10))
 			wait = 0.4

@@ -33,6 +33,12 @@ var anim_t := 0.0
 var input_lock := 0.0
 var gliding := false
 var grappling := false
+var countering := 0.0
+var counter_from := Vector3.ZERO
+var counter_to := Vector3.ZERO
+var counter_side := Vector3.ZERO
+var counter_foe: Node3D = null
+const COUNTER_TIME := 0.32
 var cape: Node3D
 var blocking := false
 var shield_arm: Node3D
@@ -251,6 +257,9 @@ func _physics_process(delta: float) -> void:
 	if grappling:
 		_animate(delta, 0.0)
 		return
+	if countering > 0.0:
+		_update_counter(delta)
+		return
 	attack_timer = maxf(attack_timer - delta, 0.0)
 	combo_window = maxf(combo_window - delta, 0.0)
 	knock = knock.move_toward(Vector3.ZERO, 30.0 * delta)
@@ -356,6 +365,11 @@ func _physics_process(delta: float) -> void:
 
 
 func _attack(charged := false) -> void:
+	if not charged and is_on_floor() and not swimming:
+		var foe: Node3D = main.counter_target()
+		if foe != null:
+			_start_counter(foe)
+			return
 	combo = combo + 1 if combo_window > 0.0 and combo < 3 else 1
 	if charged:
 		combo = 3
@@ -520,6 +534,76 @@ func respawn(pos: Vector3) -> void:
 
 
 func _turn(from: Vector3, to: Vector3, w: float) -> Vector3:
-	if from.dot(to) > 0.9995 or from.length_squared() < 0.0001 or to.length_squared() < 0.0001:
+	if from.length_squared() < 0.0001 or to.length_squared() < 0.0001:
 		return to.normalized() if to.length_squared() > 0.0001 else from
+	if from.dot(to) > 0.9995:
+		return to.normalized()
+	if from.dot(to) < -0.999:
+		from = from.rotated(Vector3.UP, 0.15)
 	return from.slerp(to, w).normalized()
+
+
+func _start_counter(e: Node3D) -> void:
+	counter_foe = e
+	countering = COUNTER_TIME
+	invuln = maxf(invuln, COUNTER_TIME + 0.3)
+	input_lock = COUNTER_TIME + 0.1
+	attack_timer = 0.0
+	counter_from = global_position
+	var ef = e.get("face")
+	if ef == null:
+		ef = e.get("facing")
+	var efv: Vector3 = ef if ef is Vector3 else (e.global_position - global_position)
+	efv.y = 0.0
+	if efv.length() < 0.01:
+		efv = -facing
+	efv = efv.normalized()
+	var sz: float = float(e.get("size")) if e.get("size") != null else 1.0
+	var behind: Vector3 = e.global_position - efv * (1.4 + sz * 0.8)
+	behind.y = global_position.y
+	var from_c: Vector3 = e.global_position + Vector3.UP
+	var q := PhysicsRayQueryParameters3D.create(from_c, behind + Vector3.UP, 1)
+	var blocked := get_world_3d().direct_space_state.intersect_ray(q)
+	if not blocked.is_empty():
+		behind = global_position
+	counter_to = behind
+	var across := counter_to - counter_from
+	across.y = 0.0
+	counter_side = across.cross(Vector3.UP).normalized() * minf(across.length() * 0.45, 2.0) if across.length() > 0.1 else Vector3.ZERO
+	main.play_sfx("whirr")
+	main.hud.flash(Color(1, 1, 1, 0.25), 0.15)
+
+
+func _update_counter(delta: float) -> void:
+	countering -= delta
+	var f := clampf(1.0 - countering / COUNTER_TIME, 0.0, 1.0)
+	var pos := counter_from.lerp(counter_to, f) + counter_side * sin(f * PI) + Vector3.UP * sin(f * PI) * 1.1
+	velocity = Vector3.ZERO
+	global_position = pos
+	visual.rotation.y += delta * 28.0
+	var e := counter_foe
+	if is_instance_valid(e):
+		var to_e: Vector3 = e.global_position - global_position
+		to_e.y = 0.0
+		if to_e.length() > 0.1:
+			facing = to_e.normalized()
+	if countering <= 0.0:
+		global_position = counter_to
+		combo = 3
+		trail_time = 0.4
+		trail.visible = true
+		trail.scale = Vector3(1.6, 1, 1.6)
+		if is_instance_valid(e) and not e.get("dead"):
+			var d: Vector3 = e.global_position - global_position
+			d.y = 0.0
+			var dir: Vector3 = d.normalized() if d.length() > 0.01 else facing
+			var dmg := 3 + sword_level
+			if e.has_method("counter_hit"):
+				e.counter_hit(dir, dmg)
+			else:
+				e.hit(dir, dmg)
+			main.play_sfx("hit")
+			main.shake_camera(0.3)
+			main.spawn_burst(e.global_position + Vector3.UP * 1.0, Color(1.0, 0.95, 0.6), 24, 0.14)
+		counter_foe = null
+		_animate(delta, 0.0)

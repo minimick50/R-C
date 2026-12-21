@@ -106,6 +106,18 @@ func _part(mesh: Mesh, color: Color, pos: Vector3, rot: Vector3, scl: Vector3) -
 	mats.append(m)
 
 
+func counter_window() -> bool:
+	return not dead and mode == "windup"
+
+
+func counter_hit(_dir: Vector3, dmg: int) -> void:
+	if plates == 0:
+		hit(_dir, dmg)
+	else:
+		main.play_sfx("clang")
+		_reel(facing)
+
+
 func can_grapple() -> bool:
 	return not dead and (mode == "recoil" or plates == 0)
 

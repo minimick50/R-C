@@ -2318,7 +2318,9 @@ func _update_interaction() -> void:
 				hud.show_message("Out of bombs! Pell sells more, and foes sometimes drop them.", 2.5)
 			elif get_tree().get_nodes_in_group("bombs").size() < 3:
 				_throw_bomb()
-		if best != null:
+		if counter_target() != null:
+			prompt = "Click / J  Counter!"
+		elif best != null:
 			prompt = best.prompt
 			if Input.is_action_just_pressed("interact"):
 				best.action.call()
@@ -2327,6 +2329,25 @@ func _update_interaction() -> void:
 			if Input.is_action_just_pressed("interact"):
 				_board_boat()
 	hud.set_prompt(prompt)
+
+
+func counter_target() -> Node3D:
+	if player.in_boat or player.swimming or state != "play":
+		return null
+	var best: Node3D = null
+	var best_d := 999.0
+	for e in get_tree().get_nodes_in_group("enemies"):
+		if not e.has_method("counter_window") or not e.counter_window():
+			continue
+		var d: Vector3 = e.global_position - player.global_position
+		if absf(d.y) > 2.0:
+			continue
+		d.y = 0.0
+		var sz: float = float(e.get("size")) if e.get("size") != null else 1.0
+		if d.length() < 3.6 + sz * 0.6 and d.length() < best_d:
+			best = e
+			best_d = d.length()
+	return best
 
 
 func _find_lock_target() -> Node3D:

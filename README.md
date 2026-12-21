@@ -49,6 +49,7 @@ Download the zip for your system from a build, unzip it, and run:
 - Beams of light in the sky mark Wind Pearls.
 - Swing at a crab's foam ball to send it back.
 - When the Squall King lands, his shockwave rolls outward. Jump over it. Once he's badly hurt he calls down lightning: step out of the glowing circles.
+- When a pirate raises its cutlass, a Shellback charges at you, or the Barnacle King winds up its claw, "Counter!" flashes. Attack right then to flip behind it and land a heavy blow.
 - Hold F to raise your shield. It blocks hits from the front and bounces crab spit straight back. Lightning goes right through it.
 - Shellback beetles on Stone Isle and the Ruins charge in a straight line, and their horned fronts shrug off your sword. Block the charge with your shield (or bonk them with the boomerang) and they get dizzy. Then strike!
 - Pell sells a Bomb Bag. Press G to throw a bomb, then stand back! Bombs break the cracked boulders on Home Isle, Breezy Isle and the Ruins (treasure underneath), crack sea stacks, and blast Shellbacks from any side.

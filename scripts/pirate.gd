@@ -133,15 +133,15 @@ func _physics_process(delta: float) -> void:
 				mode = "idle"
 			elif dist > 2.1:
 				move = to_p.normalized() * 3.4
-				face = face.slerp(to_p.normalized(), clampf(8.0 * delta, 0.0, 1.0)).normalized()
+				face = _turn(face, to_p.normalized(), clampf(8.0 * delta, 0.0, 1.0))
 			elif timer <= 0.0:
 				mode = "windup"
 				timer = 0.55
 			else:
-				face = face.slerp(to_p.normalized(), clampf(8.0 * delta, 0.0, 1.0)).normalized()
+				face = _turn(face, to_p.normalized(), clampf(8.0 * delta, 0.0, 1.0))
 		"windup":
 			arm_goal = -2.6
-			face = face.slerp(to_p.normalized() if dist > 0.1 else face, clampf(5.0 * delta, 0.0, 1.0)).normalized()
+			face = _turn(face, to_p.normalized() if dist > 0.1 else face, clampf(5.0 * delta, 0.0, 1.0))
 			if timer <= 0.0:
 				_slash(to_p, dist)
 		"slash":
@@ -198,6 +198,24 @@ func _slash(to_p: Vector3, dist: float) -> void:
 			hurt = 0.2
 
 
+func counter_window() -> bool:
+	return not dead and mode == "windup"
+
+
+func counter_hit(dir: Vector3, dmg: int) -> void:
+	hurt = 0.0
+	mode = "staggered"
+	health -= dmg
+	main.spawn_burst(global_position + Vector3.UP * 1.0, Color(1, 0.95, 0.5), 12, 0.12)
+	if health <= 0:
+		_die(true)
+		return
+	timer = 1.4
+	stars.visible = true
+	hurt = 0.35
+	velocity = dir * 5.0 + Vector3.UP * 3.0
+
+
 func grapple_stun() -> void:
 	if dead:
 		return
@@ -251,3 +269,13 @@ func _die(drop: bool) -> void:
 	tw.tween_property(visual, "rotation:x", -1.4, 0.25)
 	tw.parallel().tween_property(visual, "scale", Vector3(1.1, 0.2, 1.1), 0.3)
 	tw.tween_callback(queue_free)
+
+
+func _turn(from: Vector3, to: Vector3, w: float) -> Vector3:
+	if from.length_squared() < 0.0001 or to.length_squared() < 0.0001:
+		return to.normalized() if to.length_squared() > 0.0001 else from
+	if from.dot(to) > 0.9995:
+		return to.normalized()
+	if from.dot(to) < -0.999:
+		from = from.rotated(Vector3.UP, 0.15)
+	return from.slerp(to, w).normalized()

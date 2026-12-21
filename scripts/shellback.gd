@@ -174,6 +174,16 @@ func _physics_process(delta: float) -> void:
 		queue_free()
 
 
+func counter_window() -> bool:
+	return not dead and mode == "charge"
+
+
+func counter_hit(dir: Vector3, dmg: int) -> void:
+	hurt = 0.0
+	_stun(1.8)
+	hit(dir, dmg)
+
+
 func _stun(time: float) -> void:
 	mode = "stunned"
 	timer = time
@@ -215,6 +225,10 @@ func hit(dir: Vector3, dmg: int) -> void:
 
 
 func _turn(from: Vector3, to: Vector3, w: float) -> Vector3:
-	if from.dot(to) > 0.9995 or from.length_squared() < 0.0001 or to.length_squared() < 0.0001:
+	if from.length_squared() < 0.0001 or to.length_squared() < 0.0001:
 		return to.normalized() if to.length_squared() > 0.0001 else from
+	if from.dot(to) > 0.9995:
+		return to.normalized()
+	if from.dot(to) < -0.999:
+		from = from.rotated(Vector3.UP, 0.15)
 	return from.slerp(to, w).normalized()

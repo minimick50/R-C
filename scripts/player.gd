@@ -244,9 +244,9 @@ func blocks(from_dir: Vector3) -> bool:
 
 
 func _physics_process(delta: float) -> void:
+	invuln = maxf(invuln - delta, 0.0)
 	if in_boat:
 		return
-	invuln = maxf(invuln - delta, 0.0)
 	attack_timer = maxf(attack_timer - delta, 0.0)
 	combo_window = maxf(combo_window - delta, 0.0)
 	knock = knock.move_toward(Vector3.ZERO, 30.0 * delta)

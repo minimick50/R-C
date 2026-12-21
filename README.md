@@ -59,11 +59,13 @@ Download the zip for your system from a build, unzip it, and run:
   from afar and hits targets the sword can't reach.
 - Stand at the end of the home dock and press E to fish. Press E again the moment the bobber dives.
 - At night a Phantom Ship may rise from the sea. Sink it with your cannon for a big haul of sea glass.
+- The Coilwater, a ring of black rocks far north-west, hides the Tidecoil sea serpent. Sail in, and when its head rises, hit it with the cannon. Keep moving: its water bombs are aimed ahead of you, and once hurt it lunges up from below (sail out of the churning ring!). Beat it to get the Twin Cannon.
 - Divebirds circle out of sword reach. Hit them as they swoop, or use the boomerang.
 - Gale Cave on Stone Isle is a small dungeon: find the Small Key, open the locked door and beat the Gloop Queen.
 - Sky Feathers hide in high places. Bring them to Old Wren on Breezy Isle. Collect all 12 for the Feather Cape (hold Jump in the air to glide).
 - Whirlpools drag your boat toward their centre. Call the wind with R and sail straight out.
 - Four cracked sea stacks stand out at sea. Swords bounce off, but two cannon shots break them open for floating treasure.
+- **Professor Quill** on Ruin Isle pays 150 sea glass once you've set foot on all eight named isles. Check *Isles charted* in the pause menu.
 - Rain comes and goes. Look away from the sun when it stops.
 - The pause menu shows an Adventure Log of what you've found.
 - If the game runs slowly, turn on Low graphics in the pause menu (Esc).
@@ -81,4 +83,3 @@ The zips appear in `build/dist/`. You can also open the folder in the Godot edit
 press F5 to play.
 
 `tools/` holds dev-only test and screenshot scenes, which are left out of exports.
-- **Professor Quill** on Ruin Isle pays 150 sea glass once you've set foot on all eight named isles. Check *Isles charted* in the pause menu.

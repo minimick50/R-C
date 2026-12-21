@@ -26,6 +26,7 @@ const TargetScript = preload("res://scripts/target.gd")
 const DivebirdScript = preload("res://scripts/divebird.gd")
 const ShellbackScript = preload("res://scripts/shellback.gd")
 const GhostshipScript = preload("res://scripts/ghostship.gd")
+const TidecoilScript = preload("res://scripts/tidecoil.gd")
 const DungeonScript = preload("res://scripts/dungeon.gd")
 const WhirlpoolScript = preload("res://scripts/whirlpool.gd")
 const DolphinsScript = preload("res://scripts/dolphins.gd")
@@ -87,6 +88,8 @@ var boomerang_node: Node3D
 var phantom: Node3D
 var phantom_tonight := false
 var phantom_sunk := false
+var tide_slain := false
+var tidecoil: Node3D
 var dungeon: Node3D
 var in_cave := false
 var has_small_key := false
@@ -221,6 +224,7 @@ func _ready() -> void:
 		wp.main = self
 		wp.position = wp_pos
 		add_child(wp)
+	_build_coilwater()
 	for i in STACK_SPOTS.size():
 		var sid := "stack_%d" % i
 		if stacks_broken.has(sid):
@@ -1023,14 +1027,17 @@ func sea_bite(dir: Vector3) -> void:
 
 
 func _fire_cannon() -> void:
-	cannon_cooldown = 0.7
+	cannon_cooldown = 0.5 if tide_slain else 0.7
 	var yaw: float = cam_rig.yaw
 	var dir := Vector3(-sin(yaw), 0, -cos(yaw))
-	var c := CannonballScript.new()
-	c.main = self
-	c.velocity = dir * 36.0 + Vector3.UP * 3.5 + boat.velocity
-	add_child(c)
-	c.global_position = boat.global_position + Vector3.UP * 1.6 + dir * 1.5
+	var spreads := [-0.045, 0.045] if tide_slain else [0.0]
+	for sp in spreads:
+		var d := dir.rotated(Vector3.UP, sp)
+		var c := CannonballScript.new()
+		c.main = self
+		c.velocity = d * 36.0 + Vector3.UP * 3.5 + boat.velocity
+		add_child(c)
+		c.global_position = boat.global_position + Vector3.UP * 1.6 + d * 1.5 + Vector3(-d.z, 0, d.x) * sp * 12.0
 	boat.recoil()
 	play_sfx("boom")
 	shake_camera(0.15)
@@ -1290,6 +1297,71 @@ func on_stack_broken(st: Node3D) -> void:
 	else:
 		hud.show_message("The sea stack crumbles! Treasure floats up!  (%d / %d)" % [stacks_broken.size(), STACK_SPOTS.size()], 3.0)
 	save_game()
+
+
+func _build_coilwater() -> void:
+	var lair: Vector3 = TidecoilScript.LAIR
+	var body := StaticBody3D.new()
+	body.collision_layer = 1 | 2
+	body.collision_mask = 0
+	body.position = lair
+	add_child(body)
+	var dark := Color(0.32, 0.36, 0.42)
+	var n := 14
+	for i in n:
+		var a := TAU * i / n + rng.randf_range(-0.08, 0.08)
+		# Gaps to the south-east and north-west so the boat can sail in.
+		if i == 3 or i == 10:
+			continue
+		var r: float = TidecoilScript.LAIR_R + rng.randf_range(-1.5, 2.5)
+		var p := Vector3(cos(a) * r, 0, sin(a) * r)
+		var h := rng.randf_range(7.0, 13.0)
+		var w := rng.randf_range(2.2, 3.2)
+		Toon.add(body, Toon.cyl(w * 0.35, w, h, 7), dark, p + Vector3(0, h * 0.5 - 2.0, 0), Vector3(rng.randf_range(-8, 8), rng.randf() * 360, rng.randf_range(-8, 8)))
+		Toon.add(body, Toon.cyl(0.0, w * 0.4, 2.5, 6), dark.darkened(0.15), p + Vector3(0, h - 2.0 + 1.2, 0), Vector3(0, rng.randf() * 360, 0))
+		var sh := CylinderShape3D.new()
+		sh.radius = w * 0.85
+		sh.height = h + 4.0
+		_collider(body, p + Vector3(0, h * 0.5 - 2.0, 0), sh)
+	var a_in := TAU * 3.0 / n
+	var sign_pos := Vector3(cos(a_in), 0, sin(a_in)) * (TidecoilScript.LAIR_R + 8.0)
+	var buoy := Node3D.new()
+	buoy.position = lair + sign_pos
+	add_child(buoy)
+	Toon.add(buoy, Toon.cyl(0.6, 0.9, 1.6, 10), Color(0.85, 0.2, 0.2), Vector3(0, 0.3, 0))
+	Toon.add(buoy, Toon.cyl(0.08, 0.08, 2.4, 6), Color(0.3, 0.3, 0.32), Vector3(0, 2.0, 0))
+	var bl := Toon.add(buoy, Toon.sphere(0.3, 10, 5), Color(1.0, 0.85, 0.4), Vector3(0, 3.3, 0))
+	bl.material_override = Toon.unshaded(Color(1.0, 0.85, 0.4))
+	var lbl := Label3D.new()
+	lbl.text = "COILWATER\nTurn back, sailor!" if not tide_slain else "COILWATER\nNow peaceful"
+	lbl.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	lbl.font_size = 64
+	lbl.outline_size = 14
+	lbl.pixel_size = 0.01
+	lbl.position = Vector3(0, 4.6, 0)
+	lbl.name = "label"
+	buoy.add_child(lbl)
+	if not tide_slain:
+		tidecoil = TidecoilScript.new()
+		tidecoil.main = self
+		add_child(tidecoil)
+
+
+func on_tidecoil_slain(pos: Vector3) -> void:
+	tide_slain = true
+	glass += 200
+	play_sfx("pearl")
+	shake_camera(0.7)
+	hud.flash(Color(0.7, 0.9, 1.0, 0.6), 0.8)
+	for i in 8:
+		spawn_pickup("glass", 5, pos + Vector3(randf_range(-5, 5), 0.5, randf_range(-5, 5)), false, true)
+	save_game()
+	var tw := create_tween()
+	tw.tween_interval(2.0)
+	tw.tween_callback(func():
+		open_dialog("", ["The Tidecoil sinks into the deep. The Coilwater falls calm.",
+			"Among the wreckage you find a second cannon barrel, polished smooth by the serpent's scales.",
+			"Your boat now has a TWIN CANNON! It fires two shots at once and reloads faster. (+200 sea glass)"]))
 
 
 func on_phantom_sunk(pos: Vector3) -> void:
@@ -2040,6 +2112,8 @@ func _captain_tip() -> String:
 	tips.append("Whirlpools drag boats in. Call the wind behind you with R and sail straight out!")
 	if not phantom_sunk:
 		tips.append("Sailors whisper of a Phantom Ship that rises on dark nights. Keep your cannon ready and keep moving, its shots are slow.")
+	if not tide_slain and pearls >= 1:
+		tips.append("Stay clear of the Coilwater, that ring of black rocks north of Stone Isle. A great sea serpent lives there. Only a cannon can hurt it, and it only shows its head to spit.")
 	if not race_won:
 		tips.append("My Ring Race is a good test of sailing. Keep the wind at your back with R!")
 	if not has_bombs:
@@ -2382,7 +2456,7 @@ func completion() -> float:
 		[stacks_broken.size(), STACK_SPOTS.size()], [bottles.size(), BOTTLES_TOTAL], [1 if bottle_reward else 0, 1],
 		[fish_log.size(), FishingScript.ORDER.size()], [1 if fish_reward else 0, 1], [1 if race_won else 0, 1],
 		[1 if has_bombs else 0, 1], [1 if swift_sail else 0, 1], [shop_hearts, 2],
-		[1 if quill_paid else 0, 1],
+		[1 if quill_paid else 0, 1], [1 if tide_slain else 0, 1],
 	]
 	var got := 0.0
 	var total := 0.0
@@ -2421,6 +2495,7 @@ func progress_text() -> String:
 		"Bomb Bag  %s" % ("%d bombs" % bombs if has_bombs else "--"),
 		"Gale Boomerang  %s" % ("found" if has_boomerang else "--"),
 		"Phantom Ship  %s" % ("sunk" if phantom_sunk else "--"),
+		"Tidecoil  %s" % ("slain" if tide_slain else "--"),
 		"Gale Cave  %s" % ("cleared" if cave_cleared else "--"),
 		"Sky Feathers  %d / %d" % [feathers.size(), FEATHER_SPOTS.size()],
 		"Sunken treasure  %d / 6" % salvaged.size(),
@@ -2463,7 +2538,7 @@ func save_game() -> void:
 		"shop_hearts": shop_hearts, "bottles": bottles, "bottle_reward": bottle_reward, "letters_known": letters_known,
 		"salvaged": salvaged, "playtime": playtime, "credits_shown": credits_shown,
 		"race_best": race_best, "race_won": race_won,
-		"fish_log": fish_log, "fish_reward": fish_reward, "has_boomerang": has_boomerang, "phantom_sunk": phantom_sunk, "has_small_key": has_small_key, "cave_door_open": cave_door_open, "cave_cleared": cave_cleared, "feathers": feathers, "feathers_known": feathers_known, "wren_paid": wren_paid, "has_glider": has_glider, "stacks_broken": stacks_broken, "has_bombs": has_bombs, "bombs": bombs, "rocks_broken": rocks_broken, "arena_won": arena_won, "sky_cleared": sky_cleared, "golden": golden, "has_conch": has_conch, "quill_paid": quill_paid, "visited": visited, "sword_level": sword_level,
+		"fish_log": fish_log, "fish_reward": fish_reward, "has_boomerang": has_boomerang, "phantom_sunk": phantom_sunk, "tide_slain": tide_slain, "has_small_key": has_small_key, "cave_door_open": cave_door_open, "cave_cleared": cave_cleared, "feathers": feathers, "feathers_known": feathers_known, "wren_paid": wren_paid, "has_glider": has_glider, "stacks_broken": stacks_broken, "has_bombs": has_bombs, "bombs": bombs, "rocks_broken": rocks_broken, "arena_won": arena_won, "sky_cleared": sky_cleared, "golden": golden, "has_conch": has_conch, "quill_paid": quill_paid, "visited": visited, "sword_level": sword_level,
 		"boss_defeated": boss_defeated, "settings": settings,
 	}
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
@@ -2499,6 +2574,7 @@ func _load_game() -> void:
 	fish_reward = bool(data.get("fish_reward", false))
 	has_boomerang = bool(data.get("has_boomerang", false))
 	phantom_sunk = bool(data.get("phantom_sunk", false))
+	tide_slain = bool(data.get("tide_slain", false))
 	has_small_key = bool(data.get("has_small_key", false))
 	cave_door_open = bool(data.get("cave_door_open", false))
 	cave_cleared = bool(data.get("cave_cleared", false))
@@ -2635,6 +2711,15 @@ func _build_audio() -> void:
 		var env := sin(PI * t / 2.5)
 		eerie.append((sin(TAU * 220.0 * t + sin(TAU * 3.0 * t) * 4.0) * 0.5 + sin(TAU * 277.2 * t + sin(TAU * 2.2 * t) * 5.0) * 0.4) * 0.3 * env)
 	sfx["eerie"] = _wav(eerie, rate)
+	var roar := PackedFloat32Array()
+	var ry := 0.0
+	for i in int(rate * 1.2):
+		var t := float(i) / rate
+		ry += 0.08 * (randf_range(-1, 1) - ry)
+		var f := 95.0 - t * 30.0
+		var growl := (fmod(t * f, 1.0) * 2.0 - 1.0) * (0.6 + 0.4 * sin(TAU * 11.0 * t))
+		roar.append((growl * 0.3 + ry * 2.5) * minf(t * 8.0, 1.0) * (1.0 - t / 1.2))
+	sfx["roar"] = _wav(roar, rate)
 
 	# Ocean ambience loop.
 	var sea := PackedFloat32Array()

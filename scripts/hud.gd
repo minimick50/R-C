@@ -486,6 +486,11 @@ func _draw_map() -> void:
 		var c: Vector2 = to_map.call(bt.global_position)
 		draw_layer.draw_circle(c, 5.0, Color(0.2, 0.45, 0.25))
 		draw_layer.draw_circle(c, 3.5, Color(0.55, 0.9, 0.6))
+	var cw: Vector2 = to_map.call(main.TidecoilScript.LAIR)
+	draw_layer.draw_arc(cw, main.TidecoilScript.LAIR_R * sc, 0.0, TAU, 32, Color(0.3, 0.3, 0.38), 2.0)
+	draw_layer.draw_string(font, cw + Vector2(-60, 4), "Coilwater", HORIZONTAL_ALIGNMENT_CENTER, 120, 14, Color(0.25, 0.25, 0.35))
+	if not main.tide_slain:
+		draw_layer.draw_string(font, cw + Vector2(-60, -12), "~ serpent ~", HORIZONTAL_ALIGNMENT_CENTER, 120, 12, Color(0.6, 0.15, 0.15))
 	if main.storm_clouds.size() > 0:
 		var c: Vector2 = to_map.call(main.STORM_CENTER)
 		draw_layer.draw_string(font, c + Vector2(-60, -26), "! DANGER !", HORIZONTAL_ALIGNMENT_CENTER, 120, 16, Color(0.7, 0.1, 0.1))

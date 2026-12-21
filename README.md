@@ -81,3 +81,4 @@ The zips appear in `build/dist/`. You can also open the folder in the Godot edit
 press F5 to play.
 
 `tools/` holds dev-only test and screenshot scenes, which are left out of exports.
+- **Professor Quill** on Ruin Isle pays 150 sea glass once you've set foot on all eight named isles. Check *Isles charted* in the pause menu.

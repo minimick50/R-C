@@ -110,6 +110,8 @@ var golden := false
 var has_conch := false
 var visited: Array = []
 var visit_tick := 0.0
+var quill_paid := false
+const CHART_ISLES := ["Home Isle", "Breezy Isle", "Stone Isle", "Ruin Isle", "Gull Rock", "Brawler's Ring", "Windspire Islet", "Storm Isle"]
 var spawn_records: Array = []
 var recording_spawns := false
 var respawn_tick := 0.0
@@ -888,6 +890,7 @@ func _build_islands() -> void:
 			var ang := PI / 8.0 + k * PI / 2.0
 			cpos.append(south_c + Vector3(cos(ang) * 9.8, 1.85, sin(ang) * 9.8))
 		puzzle.setup(cpos)
+		_npc("scholar", south_c + Vector3(5, 1.85, 10), "Professor Quill", _talk_quill)
 		_sign(south, Vector3(3, 1.85, 13.5), "\"Ruins of the Four Winds\"\nStrike the four wind crystals. Only when all shine together will the barrier fall.\nBe quick, their light fades!")
 	_barrels(south, [Vector3(7, 1.85, 4), Vector3(-6, 1.85, 7), Vector3(-5.2, 1.85, 7.8)])
 	for p in [Vector3(15, 0.7, 5), Vector3(-14, 0.7, 9), Vector3(5, 0.7, -16)]:
@@ -1888,6 +1891,35 @@ func _talk_captain() -> void:
 			open_dialog("Captain Brine", [_captain_tip()]))
 
 
+func _talk_quill() -> void:
+	var seen := 0
+	var missing: Array = []
+	for n in CHART_ISLES:
+		if visited.has(n):
+			seen += 1
+		else:
+			missing.append(n)
+	if quill_paid:
+		open_dialog("Professor Quill", ["Your chart of the isles is the finest I've seen! I read it every night.",
+			"Did you know? These ruins were built by the Windsmiths, who sang to the gales. The Wind Pearls were their greatest work."])
+		return
+	if missing.is_empty():
+		quill_paid = true
+		glass += 150
+		play_sfx("pearl")
+		save_game()
+		open_dialog("Professor Quill", ["You've set foot on every one of the eight great isles! Remarkable!",
+			"Please accept 150 sea glass for your chart. Science thanks you!"], [],
+			func(_c): hud.show_message("Got 150 sea glass from Professor Quill!", 3.0))
+		return
+	var hint := ""
+	if missing.size() <= 3:
+		hint = "\nYou still need: " + ", ".join(missing) + "."
+	open_dialog("Professor Quill", ["Ah, a traveller! I am Professor Quill, scholar of the Windsmith ruins.",
+		"I'm charting the eight great isles of this sea, but I get terribly seasick. Would you visit them for me?",
+		"Set foot on each one. So far you've been to %d of %d.%s Come back when you've seen them all!" % [seen, CHART_ISLES.size(), hint]])
+
+
 func _update_visited(delta: float) -> void:
 	visit_tick -= delta
 	if visit_tick > 0.0:
@@ -2350,6 +2382,7 @@ func completion() -> float:
 		[stacks_broken.size(), STACK_SPOTS.size()], [bottles.size(), BOTTLES_TOTAL], [1 if bottle_reward else 0, 1],
 		[fish_log.size(), FishingScript.ORDER.size()], [1 if fish_reward else 0, 1], [1 if race_won else 0, 1],
 		[1 if has_bombs else 0, 1], [1 if swift_sail else 0, 1], [shop_hearts, 2],
+		[1 if quill_paid else 0, 1],
 	]
 	var got := 0.0
 	var total := 0.0
@@ -2383,7 +2416,8 @@ func progress_text() -> String:
 		"Cracked boulders  %d / %d" % [rocks_broken.size(), ROCK_SPOTS.size()],
 		"Brawler's Ring  %s" % ("champion" if arena_won else "--"),
 		"Sky Temple  %s" % ("cleared" if sky_cleared else "--"),
-		"Tide Conch  %s" % ("%d isles" % visited.size() if has_conch else "--"),
+		"Tide Conch  %s" % ("found" if has_conch else "--"),
+		"Isles charted  %d / %d" % [CHART_ISLES.filter(func(n): return visited.has(n)).size(), CHART_ISLES.size()],
 		"Bomb Bag  %s" % ("%d bombs" % bombs if has_bombs else "--"),
 		"Gale Boomerang  %s" % ("found" if has_boomerang else "--"),
 		"Phantom Ship  %s" % ("sunk" if phantom_sunk else "--"),
@@ -2429,7 +2463,7 @@ func save_game() -> void:
 		"shop_hearts": shop_hearts, "bottles": bottles, "bottle_reward": bottle_reward, "letters_known": letters_known,
 		"salvaged": salvaged, "playtime": playtime, "credits_shown": credits_shown,
 		"race_best": race_best, "race_won": race_won,
-		"fish_log": fish_log, "fish_reward": fish_reward, "has_boomerang": has_boomerang, "phantom_sunk": phantom_sunk, "has_small_key": has_small_key, "cave_door_open": cave_door_open, "cave_cleared": cave_cleared, "feathers": feathers, "feathers_known": feathers_known, "wren_paid": wren_paid, "has_glider": has_glider, "stacks_broken": stacks_broken, "has_bombs": has_bombs, "bombs": bombs, "rocks_broken": rocks_broken, "arena_won": arena_won, "sky_cleared": sky_cleared, "golden": golden, "has_conch": has_conch, "visited": visited, "sword_level": sword_level,
+		"fish_log": fish_log, "fish_reward": fish_reward, "has_boomerang": has_boomerang, "phantom_sunk": phantom_sunk, "has_small_key": has_small_key, "cave_door_open": cave_door_open, "cave_cleared": cave_cleared, "feathers": feathers, "feathers_known": feathers_known, "wren_paid": wren_paid, "has_glider": has_glider, "stacks_broken": stacks_broken, "has_bombs": has_bombs, "bombs": bombs, "rocks_broken": rocks_broken, "arena_won": arena_won, "sky_cleared": sky_cleared, "golden": golden, "has_conch": has_conch, "quill_paid": quill_paid, "visited": visited, "sword_level": sword_level,
 		"boss_defeated": boss_defeated, "settings": settings,
 	}
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
@@ -2480,6 +2514,7 @@ func _load_game() -> void:
 	sky_cleared = bool(data.get("sky_cleared", false))
 	golden = bool(data.get("golden", false))
 	has_conch = bool(data.get("has_conch", false))
+	quill_paid = bool(data.get("quill_paid", false))
 	visited = data.get("visited", [])
 	sword_level = int(data.get("sword_level", 0))
 	swift_sail = bool(data.get("swift_sail", false))

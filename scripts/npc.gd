@@ -70,6 +70,30 @@ func _ready() -> void:
 		for side in [-1.0, 1.0]:
 			Toon.add(head, Toon.sphere(0.05, 8, 4), Color(0.08, 0.06, 0.1), Vector3(0.12 * side, 0.04, -0.3), Vector3.ZERO, Vector3(1, 1.2, 0.5), false)
 			Toon.add(head, Toon.cyl(0.075, 0.075, 0.03, 12), Color(0.3, 0.25, 0.2), Vector3(0.12 * side, 0.04, -0.33), Vector3(90, 0, 0), Vector3.ONE, false)
+	elif style == "scholar":
+		var robe := Color(0.45, 0.3, 0.6)
+		Toon.add(visual, Toon.cyl(0.25, 0.5, 1.2, 16), robe, Vector3(0, 0.6, 0))
+		Toon.add(visual, Toon.cyl(0.28, 0.3, 0.1, 16), Color(0.95, 0.8, 0.3), Vector3(0, 0.95, 0))
+		for side in [-1.0, 1.0]:
+			Toon.add(visual, Toon.capsule(0.1, 0.5), robe, Vector3(0.3 * side, 0.95, -0.15), Vector3(-50, 0, 15 * side))
+		# Open book held in front.
+		Toon.add(visual, Toon.box(Vector3(0.5, 0.05, 0.35)), Color(0.98, 0.95, 0.85), Vector3(0, 0.95, -0.42), Vector3(-25, 0, 0))
+		Toon.add(visual, Toon.box(Vector3(0.54, 0.04, 0.38)), Color(0.55, 0.2, 0.2), Vector3(0, 0.92, -0.42), Vector3(-25, 0, 0))
+		head_y = 1.5
+		head = Node3D.new()
+		head.position.y = head_y
+		visual.add_child(head)
+		Toon.add(head, Toon.sphere(0.34, 20, 10), skin)
+		Toon.add(head, Toon.sphere(0.36, 16, 8), Color(0.75, 0.75, 0.78), Vector3(0, 0.1, 0.08), Vector3.ZERO, Vector3(1, 0.7, 1))
+		Toon.add(head, Toon.sphere(0.14, 10, 5), Color(0.75, 0.75, 0.78), Vector3(0, -0.24, -0.22), Vector3.ZERO, Vector3(1.2, 1.4, 0.8))
+		Toon.add(head, Toon.cyl(0.38, 0.42, 0.06, 18), robe.darkened(0.2), Vector3(0, 0.3, 0))
+		Toon.add(head, Toon.cyl(0.0, 0.3, 0.5, 18), robe.darkened(0.2), Vector3(0, 0.58, 0))
+		for side in [-1.0, 1.0]:
+			Toon.add(head, Toon.sphere(0.045, 8, 4), Color(0.08, 0.06, 0.1), Vector3(0.12 * side, 0.03, -0.3), Vector3.ZERO, Vector3.ONE, false)
+			var ring := TorusMesh.new()
+			ring.inner_radius = 0.07
+			ring.outer_radius = 0.095
+			Toon.add(head, ring, Color(0.85, 0.7, 0.25), Vector3(0.12 * side, 0.03, -0.32), Vector3(90, 0, 0), Vector3.ONE, false)
 	elif style == "brawler":
 		var vest := Color(0.85, 0.25, 0.2)
 		var tan := Color(0.88, 0.62, 0.45)

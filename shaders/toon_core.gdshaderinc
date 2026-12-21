@@ -7,6 +7,13 @@ uniform float rim_strength = 0.22;
 uniform float grain = 0.14;
 uniform int surface = 0;
 uniform bool can_fade = true;
+uniform vec4 emblem_color : source_color = vec4(0.0);
+uniform float seam_count = 7.0;
+// 0 gull crest, 1 crossed bones on a disc, 2 diamond, 3 disc and ring, 4 ring and cross, -1 none.
+uniform int emblem_kind = 0;
+uniform vec4 emblem_color2 : source_color = vec4(0.1, 0.09, 0.11, 1.0);
+uniform float band_on = 1.0;
+uniform vec2 emblem_at = vec2(0.5, 0.4);
 
 #include "res://shaders/occlude.gdshaderinc"
 
@@ -40,6 +47,71 @@ void vertex() {
 	}
 	world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	world_nrm = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
+}
+
+float gull_crest(vec2 uv) {
+	// A ring with a seabird in it, centred on the cloth. 1 inside the paint.
+	vec2 p = (uv - emblem_at) / 0.2;
+	p.y = -p.y;
+	float ring = abs(length(p) - 1.0) - 0.055;
+	vec2 w = vec2(-abs(p.x), p.y + 0.12);
+	vec2 c = vec2(-0.4, -0.18);
+	float d;
+	if (w.y > c.y && w.x > -0.82) {
+		d = abs(length(w - c) - 0.4);
+	} else {
+		d = min(length(w - vec2(-0.8, c.y)), length(w - vec2(0.0, c.y)));
+	}
+	float thick = mix(0.09, 0.03, clamp(-w.x / 0.8, 0.0, 1.0));
+	float bird = d - thick;
+	return 1.0 - smoothstep(-0.015, 0.015, min(ring, bird));
+}
+
+vec3 cloth(vec3 col, vec2 uv) {
+	// Sailcloth: stitched panels, a darker hem, a row of reef points, the crest.
+	float su = fract(uv.x * seam_count);
+	float seam = 1.0 - smoothstep(0.0, 0.025, min(su, 1.0 - su));
+	col *= 1.0 - seam * 0.12;
+	float stitch = step(0.5, fract(uv.y * 60.0)) * (1.0 - smoothstep(0.0, 0.01, abs(su - 0.05)));
+	col *= 1.0 - stitch * 0.08;
+	float edge = min(min(uv.x, 1.0 - uv.x), min(uv.y, 1.0 - uv.y));
+	col *= 1.0 - (1.0 - smoothstep(0.018, 0.026, edge)) * 0.22;
+	vec2 rp = vec2(fract(uv.x * 14.0) - 0.5, (uv.y - 0.2) * 14.0);
+	col *= 1.0 - (1.0 - smoothstep(0.12, 0.18, length(rp))) * 0.35;
+	col *= 1.0 - (1.0 - smoothstep(0.0, 0.006, abs(uv.y - 0.2))) * 0.08;
+	if (emblem_color.a > 0.0) {
+		float aa = fwidth(uv.y) * 1.5;
+		float band = band_on * smoothstep(0.72 - aa, 0.72 + aa, uv.y) * (1.0 - smoothstep(0.85 - aa, 0.85 + aa, uv.y));
+		vec2 ep = (uv - emblem_at) / 0.2;
+		ep.y = -ep.y;
+		float ea = fwidth(ep.x) * 1.2;
+		float shape = 0.0;
+		float inner = 0.0;
+		if (emblem_kind == 0) {
+			shape = gull_crest(uv);
+		} else if (emblem_kind == 1) {
+			shape = 1.0 - smoothstep(1.0 - ea, 1.0 + ea, length(ep));
+			float bones = min(abs(ep.x - ep.y), abs(ep.x + ep.y)) * 0.7071;
+			float ends = length(abs(ep) - vec2(0.52)) - 0.13;
+			inner = (1.0 - smoothstep(0.1 - ea, 0.1 + ea, min(bones, ends))) * step(length(ep), 0.78);
+		} else if (emblem_kind == 2) {
+			shape = 1.0 - smoothstep(1.0 - ea, 1.0 + ea, abs(ep.x) * 1.15 + abs(ep.y));
+			inner = 1.0 - smoothstep(0.32 - ea, 0.32 + ea, abs(ep.x) * 1.15 + abs(ep.y));
+		} else if (emblem_kind == 3) {
+			shape = 1.0 - smoothstep(1.0 - ea, 1.0 + ea, length(ep));
+			inner = 1.0 - smoothstep(0.06 - ea, 0.06 + ea, abs(length(ep) - 0.62));
+		} else if (emblem_kind == 4) {
+			float ring = abs(length(ep) - 1.0) - 0.08;
+			float cross_ = min(abs(ep.x - ep.y), abs(ep.x + ep.y)) * 0.7071 - 0.09;
+			cross_ = max(cross_, length(ep) - 0.92);
+			shape = 1.0 - smoothstep(-ea, ea, min(ring, cross_));
+		}
+		col = mix(col, emblem_color.rgb * (1.0 - seam * 0.12), max(band, shape) * emblem_color.a);
+		col = mix(col, emblem_color2.rgb, inner * shape);
+		float edge_line = (1.0 - smoothstep(0.0, aa * 1.5, abs(uv.y - 0.735))) + (1.0 - smoothstep(0.0, aa * 1.5, abs(uv.y - 0.835)));
+		col = mix(col, col * 1.25 + 0.08, edge_line * 0.5 * emblem_color.a * band_on);
+	}
+	return col;
 }
 
 vec3 painted(vec3 base, vec3 p, vec3 nrm, float dist) {
@@ -92,6 +164,9 @@ void fragment() {
 	}
 	float dist = length(world_pos - INV_VIEW_MATRIX[3].xyz);
 	ALBEDO = painted(albedo.rgb, world_pos, world_nrm, dist);
+	if (surface == 5) {
+		ALBEDO = cloth(albedo.rgb, UV);
+	}
 	ROUGHNESS = 1.0;
 	SPECULAR = 0.0;
 	EMISSION = emission_color.rgb * emission_color.a + flash.rgb * flash.a;
@@ -111,5 +186,9 @@ void light() {
 		// Back rim of light on silhouettes so characters pop off the background.
 		float rim = smoothstep(0.6, 0.85, 1.0 - dot(NORMAL, VIEW)) * smoothstep(-0.2, 0.3, ndl) * rim_strength;
 		DIFFUSE_LIGHT += vec3(rim) * LIGHT_COLOR / PI;
+		if (surface == 5) {
+			// Sun through the cloth: the shaded side of a sail glows warm.
+			DIFFUSE_LIGHT += smoothstep(0.0, -0.5, ndl) * 0.45 * vec3(1.0, 0.95, 0.85) * LIGHT_COLOR / PI;
+		}
 	}
 }

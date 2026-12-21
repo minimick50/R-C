@@ -3,6 +3,7 @@ extends Node3D
 ## with your cannon. Phase two: pull alongside, board, and duel Captain Redmane.
 
 const Toon = preload("res://scripts/toon.gd")
+const WakeTrail = preload("res://scripts/wake_trail.gd")
 const FlagGunScript = preload("res://scripts/flaggun.gd")
 const CaptainScript = preload("res://scripts/captain.gd")
 
@@ -31,6 +32,7 @@ func _ready() -> void:
 	for pair in [["galleon_hull", hull], ["galleon_rail", hull.lightened(0.12)]]:
 		var mi := Toon.add(self, Toon.model(pair[0]), pair[1], Vector3(0, DECK_Y - 2.3, -1.6), Vector3.ZERO, Vector3(7.0, 4.6, 27.0), false)
 		mi.visibility_range_end = 0.0
+	WakeTrail.attach(main, self, 12.0, 3.0, WakeTrail.ship_outline(12.5, 3.3, -1.8, 0.25), 2.2)
 	Toon.add(self, Toon.box(Vector3(7.05, 0.3, 20.0)), trim, Vector3(0, 1.9, -0.5), Vector3.ZERO, Vector3.ONE, false)
 	Toon.add(self, Toon.box(Vector3(6.2, 0.06, 21.6)), Color(0.62, 0.45, 0.28), Vector3(0, DECK_Y + 0.02, 0), Vector3.ZERO, Vector3.ONE, false)
 	for k in 9:
@@ -47,6 +49,9 @@ func _ready() -> void:
 	for side in [-1.0, 1.0]:
 		_rail(body, Vector3(0.18, 1.0, 17.4), Vector3(3.05 * side, DECK_Y + 0.5, -2.1), hull.lightened(0.12))
 	_rail(body, Vector3(6.2, 1.0, 0.18), Vector3(0, DECK_Y + 0.5, -10.8), hull.lightened(0.12))
+	_rail(body, Vector3(6.2, 1.0, 0.18), Vector3(0, DECK_Y + 1.3, 10.95), hull.lightened(0.12))
+	for side in [-1.0, 1.0]:
+		_rail(body, Vector3(0.18, 1.0, 4.4), Vector3(3.05 * side, DECK_Y + 1.3, 8.7), hull.lightened(0.12))
 	# Tall invisible walls (player-only layer) so knockback can't throw you overboard mid-duel.
 	var walls := StaticBody3D.new()
 	walls.collision_layer = 64
@@ -74,14 +79,44 @@ func _ready() -> void:
 		var sail := Node3D.new()
 		sail.position = Vector3(0, DECK_Y + h * 0.62, z + 0.25)
 		add_child(sail)
-		Toon.add(sail, Toon.box(Vector3(5.6 - k * 0.8, 4.4 - k * 0.6, 0.08)), Color(0.82, 0.14, 0.14))
-		var emblem := Toon.add(sail, Toon.torus(0.55, 0.85, 20, 6), Color(0.96, 0.94, 0.88), Vector3(0, 0, 0.06), Vector3(90, 0, 0), Vector3.ONE, false)
-		emblem.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		for s in [-1.0, 1.0]:
-			var x := Toon.add(sail, Toon.box(Vector3(0.14, 1.5, 0.04)), Color(0.96, 0.94, 0.88), Vector3(0, 0, 0.07), Vector3(0, 0, 40 * s), Vector3.ONE, false)
-			x.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		Toon.add(sail, Toon.cyl(0.08, 0.08, 6.2 - k * 0.8, 6), Color(0.3, 0.2, 0.12), Vector3(0, 2.3 - k * 0.3, -0.1), Vector3(0, 0, 90))
+		var cloth := Toon.add(sail, Toon.sail_mesh(), Color(0.82, 0.14, 0.14), Vector3.ZERO, Vector3(0, 180, 0), Vector3(7.4 - k * 1.0, 5.6 - k * 0.7, 3.6))
+		cloth.material_override = Toon.mat_cloth(Color(0.82, 0.14, 0.14), Color(0.96, 0.94, 0.88), Color(0, 0, 0, 0), 8.0, 4, Color(0.1, 0.08, 0.1), true)
+		cloth.visibility_range_end = 0.0
+		Toon.add(sail, Toon.cyl(0.09, 0.12, 8.0 - k * 1.0, 8), Color(0.3, 0.2, 0.12), Vector3(0, 2.85 - k * 0.35, -0.1), Vector3(0, 0, 90))
+		var nest := Toon.add(self, Toon.model("crows_nest"), Color(0.42, 0.26, 0.16), Vector3(0, DECK_Y + h - 1.6, z), Vector3.ZERO, Vector3.ONE * 1.7, false)
+		nest.visibility_range_end = 0.0
+		Toon.add(self, Toon.cyl(0.82, 0.82, 0.14, 20), Color(0.75, 0.12, 0.12), Vector3(0, DECK_Y + h - 1.0, z), Vector3.ZERO, Vector3.ONE, false)
+		var head := Vector3(0, DECK_Y + h - 0.2, z)
+		for side in [-1.0, 1.0]:
+			for dz in [-1.2, 0.0, 1.2]:
+				_rope(head + Vector3(0, -1.0, 0), Vector3(3.1 * side, DECK_Y + 1.0, z + dz))
 		sails.append(sail)
+	_rope(Vector3(0, DECK_Y + 10.8, -6.5), Vector3(0, DECK_Y + 0.9, -13.8))
+	_rope(Vector3(0, DECK_Y + 9.3, 0.5), Vector3(0, DECK_Y + 10.0, -6.5))
+	_rope(Vector3(0, DECK_Y + 9.3, 0.5), Vector3(0, DECK_Y + 1.6, 10.6))
+	# The sea-beast figurehead that gives the Maw its name.
+	var maw := Node3D.new()
+	maw.position = Vector3(0, 3.3, -15.7)
+	maw.scale = Vector3.ONE * 1.9
+	add_child(maw)
+	for pair in [["maw_head", Color(0.72, 0.14, 0.12)], ["maw_teeth", Color(0.95, 0.9, 0.78)]]:
+		var mm := Toon.add(maw, Toon.model(pair[0]), pair[1], Vector3.ZERO, Vector3.ZERO, Vector3.ONE, false)
+		mm.visibility_range_end = 0.0
+	for side in [-1.0, 1.0]:
+		var eye := Toon.add(maw, Toon.sphere(0.16, 10, 5), Color(1.0, 0.85, 0.2), Vector3(0.5 * side, 0.6, -0.42), Vector3.ZERO, Vector3.ONE, false)
+		eye.material_override = Toon.unshaded(Color(1.0, 0.86, 0.25))
+		Toon.add(maw, Toon.sphere(0.07, 8, 4), Color(0.1, 0.05, 0.05), Vector3(0.53 * side, 0.6, -0.55), Vector3.ZERO, Vector3(0.6, 1.4, 0.6), false)
+	# Stern lanterns.
+	for side in [-1.0, 1.0]:
+		var lp := Vector3(2.7 * side, DECK_Y + 0.8, 10.8)
+		Toon.add(self, Toon.cyl(0.07, 0.09, 2.2, 8), Color(0.18, 0.18, 0.2), lp + Vector3(0, 1.1, 0), Vector3.ZERO, Vector3.ONE, false)
+		var lan := Node3D.new()
+		lan.position = lp + Vector3(0, 2.5, 0)
+		lan.scale = Vector3.ONE * 1.8
+		add_child(lan)
+		Toon.add(lan, Toon.model("lantern_frame"), Color(0.18, 0.18, 0.2), Vector3.ZERO, Vector3.ZERO, Vector3.ONE, false)
+		var gl := Toon.add(lan, Toon.model("lantern_glass"), Color(1.0, 0.8, 0.4), Vector3.ZERO, Vector3.ZERO, Vector3.ONE, false)
+		gl.material_override = Toon.unshaded(Color(1.0, 0.82, 0.45))
 	var flag := Toon.add(self, Toon.box(Vector3(0.05, 0.8, 1.5)), Color(0.1, 0.08, 0.1), Vector3(0, DECK_Y + 11.6, -6.5 + 0.8), Vector3.ZERO, Vector3.ONE, false)
 	flag.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	for p in [Vector3(-2.2, DECK_Y, 5.0), Vector3(2.3, DECK_Y, -9.5)]:
@@ -106,6 +141,15 @@ func _block(body: StaticBody3D, size: Vector3, pos: Vector3, color: Color, visib
 	cs.shape = bx
 	cs.position = pos
 	body.add_child(cs)
+
+
+func _rope(a: Vector3, b: Vector3) -> void:
+	var mi := Toon.add(self, Toon.cyl(0.025, 0.025, a.distance_to(b), 4), Color(0.25, 0.2, 0.15), (a + b) * 0.5, Vector3.ZERO, Vector3.ONE, false)
+	var dir := (b - a).normalized()
+	var axis := Vector3.UP.cross(dir)
+	if axis.length() > 0.001:
+		mi.basis = Basis(axis.normalized(), Vector3.UP.angle_to(dir))
+	mi.visibility_range_end = 260.0
 
 
 func _rail(body: StaticBody3D, size: Vector3, pos: Vector3, color: Color) -> void:

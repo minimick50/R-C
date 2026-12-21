@@ -100,6 +100,7 @@ var ocean: MeshInstance3D
 var ocean_mat: ShaderMaterial
 var ring_mat: ShaderMaterial
 var island_rings: Array[ShaderMaterial] = []
+var foam_mats: Array = []
 var wind_fx: CPUParticles3D
 var clouds: Array[Node3D] = []
 var birds: Array = []
@@ -3227,11 +3228,6 @@ func _process(delta: float) -> void:
 		if boom_fire > 0.0:
 			boom_fire = maxf(boom_fire - delta, 0.0)
 	ocean_mat.set_shader_parameter("t", time)
-	if boat:
-		var bf: Vector3 = boat.forward()
-		var stern: Vector3 = boat.global_position - bf * 2.6
-		ocean_mat.set_shader_parameter("wake_at", Vector4(stern.x, stern.z, bf.x, bf.z))
-		ocean_mat.set_shader_parameter("wake_k", clampf((absf(boat.speed) - 1.5) / 8.0, 0.0, 1.0))
 	ring_mat.set_shader_parameter("t", time)
 	if is_instance_valid(squall):
 		squall_vec = Vector4(squall.global_position.x, squall.global_position.z, squall.radius, squall.strength)
@@ -3241,6 +3237,9 @@ func _process(delta: float) -> void:
 	ring_mat.set_shader_parameter("squall", squall_vec)
 	for rm in island_rings:
 		rm.set_shader_parameter("t", time)
+	for fm in foam_mats:
+		fm.set_shader_parameter("t", time)
+		fm.set_shader_parameter("squall", squall_vec)
 	var focus: Vector3 = cam_rig.global_position
 	ocean.global_position = Vector3(snappedf(focus.x, 8.0), 0, snappedf(focus.z, 8.0))
 	wind_fx.global_position = focus - wind_dir * 12.0 + Vector3.UP * 2.0

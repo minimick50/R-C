@@ -114,6 +114,40 @@ static func mat_double(color: Color, emission := Color(0, 0, 0, 0)) -> ShaderMat
 	return m
 
 
+static func mat_cloth(color: Color, emblem := Color(0, 0, 0, 0), emission := Color(0, 0, 0, 0), seams := 7.0, kind := 0, emblem2 := Color(0.1, 0.09, 0.11), band := true) -> ShaderMaterial:
+	## Double-sided sailcloth: stitched panels, hem, reef points and a painted
+	## emblem (0 gull crest, 1 crossed bones, 2 diamond, 3 disc, 4 ring and cross).
+	var m := mat_double(color, emission)
+	m.set_shader_parameter("surface", 5)
+	m.set_shader_parameter("emblem_color", emblem)
+	m.set_shader_parameter("emblem_color2", emblem2)
+	m.set_shader_parameter("emblem_kind", kind)
+	m.set_shader_parameter("band_on", 1.0 if band else 0.0)
+	m.set_shader_parameter("seam_count", seams)
+	if kind != 0:
+		m.set_shader_parameter("emblem_at", Vector2(0.5, 0.42))
+	return m
+
+
+static func mat_surface(color: Color, surface: int) -> ShaderMaterial:
+	## A unique toon material with the detail type chosen by hand.
+	var m := mat_unique(color, false)
+	m.set_shader_parameter("surface", surface)
+	return m
+
+
+static func part(parent: Node3D, model_name: String, color: Color, pos := Vector3.ZERO, surface := -1, shadow := true) -> MeshInstance3D:
+	## A Blender model already built in its parent's coordinates.
+	var mi := MeshInstance3D.new()
+	mi.mesh = model(model_name)
+	mi.material_override = mat(color, false) if surface < 0 else mat_surface(color, surface)
+	mi.position = pos
+	if not shadow:
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	parent.add_child(mi)
+	return mi
+
+
 static var _soft_tex: GradientTexture2D
 
 
@@ -167,12 +201,14 @@ static func model(model_name: String) -> Mesh:
 
 static func ship_parts(parent: Node3D, beam: float, height: float, length: float, center: Vector3, hull_col: Color, rail_col: Color, deck_col: Color) -> Array:
 	## The smooth Blender hull with its deck and raised rail, sized to fit.
-	## Returns [hull, deck, rail] MeshInstance3Ds (each with its own material).
+	## Returns [hull, deck, rail, band] MeshInstance3Ds (each with its own material).
 	var out: Array = []
-	for pair in [["ship_hull", hull_col], ["ship_deck", deck_col], ["ship_rail", rail_col]]:
+	for pair in [["ship_hull", hull_col], ["ship_deck", deck_col], ["ship_rail", rail_col], ["ship_band", rail_col.darkened(0.08)]]:
 		var mi := MeshInstance3D.new()
 		mi.mesh = model(pair[0])
 		mi.material_override = mat_unique(pair[1], false)
+		if pair[0] != "ship_band" and surface_of(pair[1]) == 0 and pair[1].h > 0.03 and pair[1].h < 0.12 and pair[1].s > 0.3:
+			mi.material_override.set_shader_parameter("surface", 4)
 		mi.position = center
 		mi.scale = Vector3(beam, height, length)
 		parent.add_child(mi)

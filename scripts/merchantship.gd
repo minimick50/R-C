@@ -3,6 +3,7 @@ extends Node3D
 ## alongside and hail it for a reward.
 
 const Toon = preload("res://scripts/toon.gd")
+const WakeTrail = preload("res://scripts/wake_trail.gd")
 
 var main: Node
 var guards: Array = []
@@ -30,15 +31,16 @@ func _ready() -> void:
 	hull_body.add_child(cs)
 	var hull := Color(0.55, 0.38, 0.22)
 	Toon.ship_parts(visual, 3.0, 1.4, 8.6, Vector3(0, 0.4, -0.6), hull, Color(0.2, 0.45, 0.75), Color(0.7, 0.55, 0.36))
-	Toon.add(visual, Toon.box(Vector3(2.5, 0.9, 1.8)), hull.lightened(0.15), Vector3(0, 1.4, 2.4))
+	WakeTrail.attach(main, self, 3.5, 1.0, WakeTrail.ship_outline(4.0, 1.35, -0.7))
+	for pair in [["cabin_walls", hull.lightened(0.15)], ["cabin_roof", Color(0.2, 0.45, 0.75)], ["cabin_trim", Color(0.35, 0.25, 0.16)], ["cabin_glass", Color(1.0, 0.86, 0.55)]]:
+		Toon.add(visual, Toon.model(pair[0]), pair[1], Vector3(0, 0.95, 2.4), Vector3.ZERO, Vector3(2.4, 1.0, 1.8), false)
 	var canvas := Color(0.95, 0.9, 0.75)
 	for k in 2:
 		var z := -1.6 + k * 2.4
 		Toon.add(visual, Toon.cyl(0.11, 0.14, 5.8 - k, 8), Color(0.38, 0.26, 0.15), Vector3(0, 3.6 - k * 0.5, z))
 		var sail := Toon.add(visual, Toon.sail_mesh(), canvas, Vector3(0, 3.9 - k * 0.5, z - 0.05), Vector3.ZERO, Vector3(3.3 - k * 0.6, 2.7 - k * 0.4, 2.2))
-		sail.material_override = Toon.mat_double(canvas)
+		sail.material_override = Toon.mat_cloth(canvas, Color(0.2, 0.45, 0.75), Color(0, 0, 0, 0), 6.0, 3, Color(0.95, 0.9, 0.75), k == 0)
 		Toon.add(visual, Toon.cyl(0.05, 0.05, 3.4 - k * 0.6, 6), Color(0.38, 0.26, 0.15), Vector3(0, 5.3 - k * 0.7, z), Vector3(0, 0, 90), Vector3.ONE, false)
-		Toon.add(visual, Toon.cyl(0.32, 0.32, 0.03, 14), Color(0.2, 0.45, 0.75), Vector3(0, 3.95 - k * 0.5, z - 0.4), Vector3(90, 0, 0), Vector3.ONE, false)
 	for k in 3:
 		Toon.add(visual, Toon.box(Vector3(0.7, 0.7, 0.7)), Color(0.7, 0.52, 0.3), Vector3(-0.6 + k * 0.55, 1.45, -1.0 + (k % 2) * 0.8), Vector3(0, k * 25, 0))
 	# The trader, waving from the stern.

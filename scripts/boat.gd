@@ -3,6 +3,7 @@ extends CharacterBody3D
 ## drop anchor with R. Speed depends on how the wind meets the sail.
 
 const Toon = preload("res://scripts/toon.gd")
+const WakeTrail = preload("res://scripts/wake_trail.gd")
 
 const MAX_SPEED := 19.0
 const DECK_Y := 0.62
@@ -23,7 +24,6 @@ var cannon: Node3D
 var visual: Node3D
 var sail: Node3D
 var sail_cloth: MeshInstance3D
-var sail_stripe: MeshInstance3D
 var flag: Node3D
 var wheel: Node3D
 var wake: CPUParticles3D
@@ -45,6 +45,9 @@ var deckhand_arm: Node3D
 var deckhand_work := 0.0
 var deckhand_t := 0.0
 var bilge: MeshInstance3D
+var rudder_node: Node3D
+var anchor_node: Node3D
+var anchor_rode: MeshInstance3D
 
 const MAX_HOLES := 6
 
@@ -72,6 +75,25 @@ func _ready() -> void:
 	bilge.position = Vector3(0, DECK_Y, 0.2)
 	bilge.visible = false
 	visual.add_child(bilge)
+	WakeTrail.attach(main, self, 2.7, 0.85, _waterline())
+
+
+func _waterline() -> PackedVector2Array:
+	## The hull's outline where it meets the sea (right side, bow to stern).
+	var out := PackedVector2Array()
+	var yw := 0.25
+	for i in 25:
+		var z := lerpf(-3.4, 2.8, float(i) / 24.0)
+		var top := _sheer(z)
+		var bot := _keel(z)
+		if bot >= yw:
+			continue
+		var sa := clampf((top - yw) / (top - bot), 0.0, 1.0)
+		var w := _half_width(z) * cos(asin(sa))
+		if out.is_empty():
+			out.append(Vector2(0.0, z - 0.12))
+		out.append(Vector2(w + 0.03, z))
+	return out
 
 
 # ------------------------------------------------------------------ model
@@ -103,114 +125,31 @@ func _hull_point(z: float, u: float, side: float, inset := 0.0) -> Vector3:
 	return Vector3(side * w * cos(a), top - (top - bot) * sin(a), z)
 
 
-func _stations() -> Array:
-	var zs: Array = []
-	for i in 19:
-		zs.append(lerpf(-3.4, 2.8, pow(i / 18.0, 0.85)))
-	return zs
-
-
-func _shell(u0: float, u1: float, rows: int, inset: float, inward: bool) -> ArrayMesh:
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var zs := _stations()
-	for side in [-1.0, 1.0]:
-		for i in zs.size() - 1:
-			for r in rows:
-				var ua := lerpf(u0, u1, float(r) / rows)
-				var ub := lerpf(u0, u1, float(r + 1) / rows)
-				var p00 := _hull_point(zs[i], ua, side, inset)
-				var p01 := _hull_point(zs[i], ub, side, inset)
-				var p10 := _hull_point(zs[i + 1], ua, side, inset)
-				var p11 := _hull_point(zs[i + 1], ub, side, inset)
-				var flip: bool = (side > 0.0) != inward
-				if flip:
-					st.add_vertex(p00); st.add_vertex(p10); st.add_vertex(p11)
-					st.add_vertex(p00); st.add_vertex(p11); st.add_vertex(p01)
-				else:
-					st.add_vertex(p00); st.add_vertex(p11); st.add_vertex(p10)
-					st.add_vertex(p00); st.add_vertex(p01); st.add_vertex(p11)
-	st.generate_normals()
-	return st.commit()
-
-
-func _deck_mesh() -> ArrayMesh:
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var zs := _stations()
-	for i in zs.size() - 1:
-		var wa := maxf(_half_width(zs[i]) - 0.08, 0.0)
-		var wb := maxf(_half_width(zs[i + 1]) - 0.08, 0.0)
-		var a0 := Vector3(-wa, DECK_Y - 0.02, zs[i])
-		var a1 := Vector3(wa, DECK_Y - 0.02, zs[i])
-		var b0 := Vector3(-wb, DECK_Y - 0.02, zs[i + 1])
-		var b1 := Vector3(wb, DECK_Y - 0.02, zs[i + 1])
-		st.add_vertex(a0); st.add_vertex(a1); st.add_vertex(b1)
-		st.add_vertex(a0); st.add_vertex(b1); st.add_vertex(b0)
-	st.generate_normals()
-	return st.commit()
-
-
-func _rim_mesh() -> ArrayMesh:
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var zs := _stations()
-	for side in [-1.0, 1.0]:
-		for i in zs.size() - 1:
-			var o0 := _hull_point(zs[i], 0.0, side, -0.03) + Vector3.UP * 0.06
-			var o1 := _hull_point(zs[i + 1], 0.0, side, -0.03) + Vector3.UP * 0.06
-			var n0 := _hull_point(zs[i], 0.0, side, 0.14) + Vector3.UP * 0.06
-			var n1 := _hull_point(zs[i + 1], 0.0, side, 0.14) + Vector3.UP * 0.06
-			if side > 0.0:
-				st.add_vertex(n0); st.add_vertex(o0); st.add_vertex(o1)
-				st.add_vertex(n0); st.add_vertex(o1); st.add_vertex(n1)
-			else:
-				st.add_vertex(n0); st.add_vertex(o1); st.add_vertex(o0)
-				st.add_vertex(n0); st.add_vertex(n1); st.add_vertex(o1)
-	st.generate_normals()
-	return st.commit()
-
-
-func _transom_mesh() -> ArrayMesh:
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var z := 2.8
-	var centre := Vector3(0, (_sheer(z) + _keel(z)) * 0.5, z)
-	var steps := 8
-	for side in [-1.0, 1.0]:
-		for k in steps:
-			var a := _hull_point(z, float(k) / steps, side)
-			var b := _hull_point(z, float(k + 1) / steps, side)
-			if side > 0.0:
-				st.add_vertex(centre); st.add_vertex(a); st.add_vertex(b)
-			else:
-				st.add_vertex(centre); st.add_vertex(b); st.add_vertex(a)
-	var tl := _hull_point(z, 0.0, -1.0)
-	var tr := _hull_point(z, 0.0, 1.0)
-	st.add_vertex(centre); st.add_vertex(tr); st.add_vertex(tl)
-	st.generate_normals()
-	return st.commit()
-
-
 func _sail_mesh(w: float, h: float, belly: float) -> ArrayMesh:
 	# A square sail hanging from its yard, bellied forward (local -z).
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var cols := 8
-	var rows := 6
+	var cols := 10
+	var rows := 8
 	var pts := []
+	var uvs := []
 	for r in rows + 1:
 		var row := []
+		var urow := []
 		for c in cols + 1:
 			var u := float(c) / cols
 			var v := float(r) / rows
 			var bulge := sin(u * PI) * sin(v * PI * 0.85 + 0.15) * belly
-			row.append(Vector3((u - 0.5) * w * (1.0 - v * 0.08), -v * h, -bulge))
+			var foot := sin(u * PI) * 0.18 * v * v
+			row.append(Vector3((u - 0.5) * w * (1.0 - v * 0.08), -v * h - foot, -bulge))
+			urow.append(Vector2(u, v))
 		pts.append(row)
+		uvs.append(urow)
 	for r in rows:
 		for c in cols:
-			st.add_vertex(pts[r][c]); st.add_vertex(pts[r][c + 1]); st.add_vertex(pts[r + 1][c + 1])
-			st.add_vertex(pts[r][c]); st.add_vertex(pts[r + 1][c + 1]); st.add_vertex(pts[r + 1][c])
+			for q in [[r, c], [r, c + 1], [r + 1, c + 1], [r, c], [r + 1, c + 1], [r + 1, c]]:
+				st.set_uv(uvs[q[0]][q[1]])
+				st.add_vertex(pts[q[0]][q[1]])
 	st.generate_normals()
 	return st.commit()
 
@@ -225,74 +164,134 @@ func _add_mesh(parent: Node3D, mesh: Mesh, mat: Material, pos := Vector3.ZERO) -
 
 
 func _build_model() -> void:
-	var hull_col := Color(0.24, 0.17, 0.13)
-	var plank := Color(0.62, 0.47, 0.32)
-	var trim := Color(0.72, 0.56, 0.32)
-	var dark := Color(0.2, 0.14, 0.1)
-	var paint := Color(0.16, 0.32, 0.36)
+	var hull_col := Color(0.36, 0.23, 0.15)
+	var paint := Color(0.12, 0.4, 0.45)
+	var cream := Color(0.9, 0.8, 0.58)
+	var trim := Color(0.62, 0.43, 0.26)
+	var plank := Color(0.6, 0.45, 0.3)
+	var dark := Color(0.22, 0.15, 0.11)
+	var iron := Color(0.2, 0.2, 0.23)
+	var gold := Color(0.86, 0.66, 0.3)
 	visual = Node3D.new()
 	add_child(visual)
-	_add_mesh(visual, _shell(0.0, 1.0, 7, 0.0, false), Toon.mat(hull_col, false))
-	_add_mesh(visual, _shell(0.2, 0.42, 2, -0.015, false), Toon.mat(paint, false))
-	_add_mesh(visual, _shell(0.0, 0.3, 2, 0.1, true), Toon.mat(hull_col.lightened(0.15), false))
-	_add_mesh(visual, _rim_mesh(), Toon.mat(trim, false))
-	_add_mesh(visual, _deck_mesh(), Toon.mat(plank, false))
-	_add_mesh(visual, _transom_mesh(), Toon.mat(hull_col.darkened(0.1), false))
-	# Deck seams.
-	for k in 5:
-		var x := -0.8 + k * 0.4
-		Toon.add(visual, Toon.box(Vector3(0.025, 0.01, 4.6)), plank.darkened(0.3), Vector3(x, DECK_Y, 0.2), Vector3.ZERO, Vector3.ONE, false)
-	# Raised stern deck with the helm.
-	Toon.add(visual, Toon.box(Vector3(1.9, 0.3, 1.5)), plank.darkened(0.08), Vector3(0, DECK_Y + 0.13, 2.05), Vector3.ZERO, Vector3.ONE, false)
+	Toon.part(visual, "skiff_hull", hull_col, Vector3.ZERO, 4)
+	Toon.part(visual, "skiff_paint", paint)
+	Toon.part(visual, "skiff_sheer", cream)
+	Toon.part(visual, "skiff_inner", Color(0.5, 0.36, 0.24), Vector3.ZERO, 4, false)
+	Toon.part(visual, "skiff_ribs", Color(0.4, 0.28, 0.18), Vector3.ZERO, 4, false)
+	Toon.part(visual, "skiff_rail", trim, Vector3.ZERO, 4)
+	Toon.part(visual, "skiff_keel", dark)
+	Toon.part(visual, "skiff_transom", paint)
+	Toon.part(visual, "skiff_moulding", gold, Vector3.ZERO, -1, false)
+	Toon.part(visual, "skiff_deckbase", Color(0.16, 0.11, 0.08), Vector3.ZERO, -1, false)
+	Toon.part(visual, "skiff_deck", plank, Vector3.ZERO, 4, false)
+	Toon.part(visual, "skiff_qdeck", Color(0.42, 0.29, 0.19), Vector3.ZERO, 4)
+	Toon.part(visual, "skiff_balusters", cream, Vector3.ZERO, -1, false)
+	Toon.part(visual, "skiff_handrail", trim, Vector3.ZERO, 4)
+	# Seabird figurehead under the bowsprit.
+	Toon.part(visual, "figure_bird", Color(0.96, 0.95, 0.9))
+	Toon.part(visual, "figure_beak", Color(0.96, 0.62, 0.2), Vector3.ZERO, -1, false)
+	Toon.part(visual, "figure_tips", Color(0.28, 0.33, 0.42), Vector3.ZERO, -1, false)
+	for side in [-1, 1]:
+		Toon.add(visual, Toon.sphere(0.035, 8, 4), Toon.EYE, Vector3(0.105 * side, 1.38, -3.93), Vector3(0, -62 * side, 0), Vector3.ONE, false)
+	# Rudder: swings with the helm.
+	rudder_node = Node3D.new()
+	rudder_node.position = Vector3(0, 0.5, 2.84)
+	visual.add_child(rudder_node)
+	Toon.part(rudder_node, "skiff_rudder", Color(0.3, 0.2, 0.13), Vector3.ZERO, 4)
+	for y in [0.45, -0.05, -0.45]:
+		Toon.add(rudder_node, Toon.box(Vector3(0.13, 0.07, 0.42)), Color(0.2, 0.2, 0.23), Vector3(0, y, 0.27), Vector3.ZERO, Vector3.ONE, false)
+	# Helm on the raised stern deck.
 	wheel = Node3D.new()
 	wheel.position = Vector3(0, DECK_Y + 1.15, 1.55)
 	visual.add_child(wheel)
-	Toon.add(visual, Toon.box(Vector3(0.16, 0.9, 0.16)), dark, Vector3(0, DECK_Y + 0.7, 1.62), Vector3.ZERO, Vector3.ONE, false)
-	Toon.add(wheel, Toon.torus(0.38, 0.46, 18, 6), trim, Vector3.ZERO, Vector3(90, 0, 0), Vector3.ONE, false)
+	Toon.add(visual, Toon.cyl(0.07, 0.11, 0.85, 8), dark, Vector3(0, DECK_Y + 0.72, 1.62), Vector3.ZERO, Vector3.ONE, false)
+	Toon.add(visual, Toon.cyl(0.14, 0.16, 0.08, 8), gold, Vector3(0, DECK_Y + 0.33, 1.62), Vector3.ZERO, Vector3.ONE, false)
+	Toon.add(wheel, Toon.torus(0.38, 0.46, 20, 6), trim, Vector3.ZERO, Vector3(90, 0, 0), Vector3.ONE, false)
 	for k in 8:
 		var a := k * TAU / 8.0
-		Toon.add(wheel, Toon.cyl(0.025, 0.025, 1.12, 5), dark, Vector3.ZERO, Vector3(0, 0, rad_to_deg(a)), Vector3.ONE, false)
-	Toon.add(wheel, Toon.cyl(0.08, 0.08, 0.14, 8), trim, Vector3.ZERO, Vector3(90, 0, 0), Vector3.ONE, false)
-	# Stern lantern.
-	Toon.add(visual, Toon.cyl(0.03, 0.03, 0.9, 5), dark, Vector3(0, _sheer(2.8) + 0.45, 2.72), Vector3.ZERO, Vector3.ONE, false)
-	var lantern := Toon.add(visual, Toon.box(Vector3(0.22, 0.3, 0.22)), Color(1.0, 0.8, 0.4), Vector3(0, _sheer(2.8) + 0.95, 2.72), Vector3.ZERO, Vector3.ONE, false)
-	lantern_mat = Toon.mat_unique(Color(1.0, 0.8, 0.4), false)
-	lantern.material_override = lantern_mat
-	Toon.add(visual, Toon.cyl(0.0, 0.18, 0.14, 4), dark, Vector3(0, _sheer(2.8) + 1.17, 2.72), Vector3(0, 45, 0), Vector3.ONE, false)
+		Toon.add(wheel, Toon.cyl(0.025, 0.025, 1.0, 5), dark, Vector3.ZERO, Vector3(0, 0, rad_to_deg(a)), Vector3.ONE, false)
+		Toon.add(wheel, Toon.capsule(0.035, 0.16), trim, Vector3(sin(a) * 0.56, cos(a) * 0.56, 0), Vector3(0, 0, -rad_to_deg(a)), Vector3.ONE, false)
+	Toon.add(wheel, Toon.cyl(0.1, 0.1, 0.14, 10), gold, Vector3.ZERO, Vector3(90, 0, 0), Vector3.ONE, false)
+	# Stern lantern on a curled iron arm.
+	var ly := _sheer(2.8)
+	Toon.add(visual, Toon.cyl(0.035, 0.045, 1.1, 6), iron, Vector3(0, ly + 0.55, 2.86), Vector3.ZERO, Vector3.ONE, false)
+	Toon.add(visual, Toon.box(Vector3(0.05, 0.05, 0.42)), iron, Vector3(0, ly + 1.08, 3.05), Vector3.ZERO, Vector3.ONE, false)
+	Toon.add(visual, Toon.torus(0.06, 0.1, 10, 4), iron, Vector3(0, ly + 1.0, 3.26), Vector3(0, 0, 90), Vector3.ONE, false)
+	var lantern := Node3D.new()
+	lantern.position = Vector3(0, ly + 0.7, 3.24)
+	visual.add_child(lantern)
+	Toon.part(lantern, "lantern_frame", iron, Vector3.ZERO, -1, false)
+	var glass := Toon.part(lantern, "lantern_glass", Color(1.0, 0.82, 0.45), Vector3.ZERO, -1, false)
+	lantern_mat = Toon.mat_unique(Color(1.0, 0.82, 0.45), false)
+	glass.material_override = lantern_mat
 	lantern_light = OmniLight3D.new()
 	lantern_light.light_color = Color(1.0, 0.72, 0.4)
 	lantern_light.omni_range = 7.0
 	lantern_light.light_energy = 0.0
-	lantern_light.position = Vector3(0, _sheer(2.8) + 0.95, 2.6)
+	lantern_light.position = Vector3(0, ly + 0.7, 3.1)
 	visual.add_child(lantern_light)
-	# Cargo.
+	# Cargo and gear on deck.
 	Toon.add(visual, Toon.model("barrel_body"), Color(0.5, 0.35, 0.22), Vector3(0.62, DECK_Y + 0.31, 0.6), Vector3.ZERO, Vector3(0.55, 0.62, 0.55), false)
 	Toon.add(visual, Toon.model("barrel_hoops"), Color(0.3, 0.28, 0.28), Vector3(0.62, DECK_Y + 0.31, 0.6), Vector3.ZERO, Vector3(0.55, 0.62, 0.55), false)
-	Toon.add(visual, Toon.cyl(0.27, 0.27, 0.06, 10), dark, Vector3(0.62, DECK_Y + 0.45, 0.6), Vector3.ZERO, Vector3.ONE, false)
-	Toon.add(visual, Toon.box(Vector3(0.55, 0.45, 0.55)), Color(0.55, 0.42, 0.27), Vector3(-0.6, DECK_Y + 0.22, 0.75), Vector3(0, 12, 0), Vector3.ONE, false)
-	Toon.add(visual, Toon.torus(0.2, 0.32, 12, 6), Color(0.75, 0.66, 0.48), Vector3(-0.55, DECK_Y + 0.05, -1.4), Vector3.ZERO, Vector3(1, 0.6, 1), false)
+	Toon.add(visual, Toon.model("crate_frame"), Color(0.58, 0.42, 0.26), Vector3(-0.6, DECK_Y + 0.25, 0.75), Vector3(0, 12, 0), Vector3.ONE * 0.5, false)
+	Toon.add(visual, Toon.model("crate_frame"), Color(0.62, 0.47, 0.3), Vector3(-0.62, DECK_Y + 0.67, 0.78), Vector3(0, -8, 0), Vector3.ONE * 0.34, false)
+	Toon.add(visual, Toon.torus(0.16, 0.3, 14, 6), Color(0.8, 0.7, 0.5), Vector3(-0.5, DECK_Y + 0.04, -1.5), Vector3.ZERO, Vector3(1, 0.7, 1), false)
+	Toon.add(visual, Toon.torus(0.12, 0.25, 14, 6), Color(0.8, 0.7, 0.5), Vector3(-0.5, DECK_Y + 0.1, -1.5), Vector3.ZERO, Vector3(1, 0.7, 1), false)
+	Toon.add(visual, Toon.torus(0.12, 0.24, 14, 6), Color(0.8, 0.7, 0.5), Vector3(0.62, 0.9 + 0.04, 2.25), Vector3.ZERO, Vector3(1, 0.7, 1), false)
+	for k in 2:
+		var ox := -0.72 - k * 0.1
+		Toon.add(visual, Toon.cyl(0.035, 0.035, 2.4, 6), trim.lightened(0.1), Vector3(ox, DECK_Y + 0.08 + k * 0.06, -0.3), Vector3(90, 0, 0), Vector3.ONE, false)
+		Toon.add(visual, Toon.box(Vector3(0.05, 0.2, 0.6)), trim.lightened(0.1), Vector3(ox, DECK_Y + 0.08 + k * 0.06, -1.75), Vector3(0, 0, 90), Vector3.ONE, false)
+	# Anchor on its cathead (it goes over the side when anchored).
+	Toon.add(visual, Toon.box(Vector3(0.5, 0.1, 0.12)), dark, Vector3(_half_width(-2.0) + 0.05, _sheer(-2.0) + 0.04, -2.0), Vector3.ZERO, Vector3.ONE, false)
+	anchor_node = Node3D.new()
+	anchor_node.position = Vector3(_half_width(-2.0) + 0.16, _sheer(-2.0) - 0.42, -2.0)
+	anchor_node.rotation_degrees = Vector3(0, 90, -12)
+	anchor_node.scale = Vector3.ONE * 0.62
+	visual.add_child(anchor_node)
+	Toon.part(anchor_node, "anchor_iron", iron)
+	Toon.part(anchor_node, "anchor_ring", iron, Vector3.ZERO, -1, false)
+	anchor_rode = Toon.add(visual, Toon.cyl(0.025, 0.025, 3.2, 5), Color(0.55, 0.45, 0.3), Vector3(_half_width(-2.0) + 0.45, _sheer(-2.0) - 1.3, -2.3), Vector3(-12, 0, -16), Vector3.ONE, false)
 	# Bowsprit.
-	Toon.add(visual, Toon.cyl(0.05, 0.08, 2.0, 6), dark, Vector3(0, _sheer(-3.4) - 0.05, -4.0), Vector3(-75, 0, 0), Vector3.ONE, false)
-	# Mast, yard and sail.
+	var sprit_a := Vector3(0, 1.62, -3.0)
+	var sprit_b := Vector3(0, 2.1, -5.0)
+	var sp := Toon.add(visual, Toon.cyl(0.05, 0.085, sprit_a.distance_to(sprit_b), 8), dark, (sprit_a + sprit_b) * 0.5, Vector3.ZERO, Vector3.ONE, false)
+	sp.basis = Basis(Vector3.RIGHT, Vector3.UP.angle_to(sprit_a - sprit_b))
+	Toon.add(visual, Toon.cyl(0.1, 0.1, 0.08, 8), gold, sprit_b.lerp(sprit_a, 0.04), Vector3(-76, 0, 0), Vector3.ONE, false)
+	# Mast, crow's nest, yard and sail.
 	var mast_z := -0.5
-	Toon.add(visual, Toon.cyl(0.08, 0.12, 6.6, 8), dark, Vector3(0, DECK_Y + 3.3, mast_z), Vector3.ZERO, Vector3.ONE, false)
-	Toon.add(visual, Toon.cyl(0.24, 0.2, 0.2, 8), dark, Vector3(0, DECK_Y + 5.6, mast_z), Vector3.ZERO, Vector3.ONE, false)
+	Toon.add(visual, Toon.cyl(0.075, 0.13, 6.6, 10), dark, Vector3(0, DECK_Y + 3.3, mast_z), Vector3.ZERO, Vector3.ONE, false)
+	Toon.add(visual, Toon.cyl(0.2, 0.22, 0.14, 10), trim, Vector3(0, DECK_Y + 0.06, mast_z), Vector3.ZERO, Vector3.ONE, false)
+	for k in 3:
+		Toon.add(visual, Toon.torus(0.09, 0.13, 12, 4), gold, Vector3(0, DECK_Y + 1.2 + k * 1.3, mast_z), Vector3.ZERO, Vector3.ONE, false)
+	Toon.part(visual, "crows_nest", trim, Vector3(0, DECK_Y + 5.42, mast_z), 4)
+	Toon.add(visual, Toon.cyl(0.47, 0.47, 0.1, 20), paint, Vector3(0, DECK_Y + 5.6, mast_z), Vector3.ZERO, Vector3.ONE, false)
+	Toon.add(visual, Toon.sphere(0.1, 10, 5), gold, Vector3(0, DECK_Y + 6.62, mast_z), Vector3.ZERO, Vector3.ONE, false)
 	sail = Node3D.new()
 	sail.position = Vector3(0, DECK_Y + 5.2, mast_z - 0.12)
 	visual.add_child(sail)
-	Toon.add(sail, Toon.cyl(0.06, 0.06, 4.2, 6), dark, Vector3.ZERO, Vector3(0, 0, 90), Vector3.ONE, false)
+	Toon.add(sail, Toon.cyl(0.05, 0.075, 4.3, 8), dark, Vector3.ZERO, Vector3(0, 0, 90), Vector3.ONE, false)
+	for side in [-1, 1]:
+		Toon.add(sail, Toon.sphere(0.07, 8, 4), gold, Vector3(2.15 * side, 0, 0), Vector3.ZERO, Vector3.ONE, false)
 	var cloth_node := Node3D.new()
 	cloth_node.name = "Cloth"
 	sail.add_child(cloth_node)
-	sail_cloth = _add_mesh(cloth_node, _sail_mesh(3.9, 3.9, 1.0), Toon.mat_double(Color(0.88, 0.83, 0.7)))
-	sail_stripe = _add_mesh(cloth_node, _stripe_mesh(), Toon.mat_double(Color(0.6, 0.2, 0.16)))
-	# Rigging lines from the masthead to bow and stern.
-	_rope(Vector3(0, DECK_Y + 6.5, mast_z), Vector3(0, _sheer(-3.4) + 0.2, -4.8))
-	_rope(Vector3(0, DECK_Y + 6.5, mast_z), Vector3(0.9, _sheer(2.4), 2.4))
-	_rope(Vector3(0, DECK_Y + 6.5, mast_z), Vector3(-0.9, _sheer(2.4), 2.4))
+	sail_cloth = _add_mesh(cloth_node, _sail_mesh(3.9, 3.9, 1.0), Toon.mat_cloth(Color(0.92, 0.88, 0.76), Color(0.6, 0.2, 0.16)))
+	# Standing rigging: stays to the bowsprit and stern, shrouds with ratlines.
+	var head := Vector3(0, DECK_Y + 6.5, mast_z)
+	_rope(head, sprit_b + Vector3(0, 0.05, 0))
+	_rope(head, Vector3(0.9, _sheer(2.4) + 0.06, 2.4))
+	_rope(head, Vector3(-0.9, _sheer(2.4) + 0.06, 2.4))
+	var top := Vector3(0, DECK_Y + 5.35, mast_z)
 	for side in [-1.0, 1.0]:
-		_rope(Vector3(0, DECK_Y + 5.4, mast_z), Vector3(side * 1.2, _sheer(mast_z) + 0.05, mast_z + 0.4))
-		_rope(Vector3(0, DECK_Y + 5.4, mast_z), Vector3(side * 1.15, _sheer(mast_z - 1.0) + 0.05, mast_z - 1.0))
+		var feet := [Vector3(side * (_half_width(mast_z + 0.45) + 0.06), _sheer(mast_z + 0.45) - 0.05, mast_z + 0.45), Vector3(side * (_half_width(mast_z - 0.5) + 0.06), _sheer(mast_z - 0.5) - 0.05, mast_z - 0.5)]
+		for f in feet:
+			_rope(top, f)
+			Toon.add(visual, Toon.cyl(0.07, 0.07, 0.05, 8), dark, f + Vector3(0, 0.12, 0), Vector3(0, 0, 90 * side), Vector3.ONE, false)
+		for k in 8:
+			var t := 0.12 + k * 0.1
+			_rope(feet[0].lerp(top, t), feet[1].lerp(top, t))
 	# Pennant on the masthead shows the wind.
 	flag = Node3D.new()
 	flag.position = Vector3(0, DECK_Y + 6.6, mast_z)
@@ -304,18 +303,19 @@ func _build_model() -> void:
 	cannon = Node3D.new()
 	cannon.position = Vector3(0, _sheer(-2.6) + 0.05, -2.6)
 	visual.add_child(cannon)
-	Toon.add(cannon, Toon.cyl(0.07, 0.09, 0.35, 6), dark, Vector3(0, 0.12, 0), Vector3.ZERO, Vector3.ONE, false)
-	Toon.add(cannon, Toon.cyl(0.11, 0.15, 0.95, 10), Color(0.22, 0.22, 0.24), Vector3(0, 0.32, -0.2), Vector3(-88, 0, 0), Vector3.ONE, false)
-	Toon.add(cannon, Toon.torus(0.11, 0.17, 10, 4), Color(0.6, 0.48, 0.25), Vector3(0, 0.32, -0.66), Vector3(90, 0, 0), Vector3.ONE, false)
+	Toon.add(cannon, Toon.cyl(0.06, 0.09, 0.3, 8), dark, Vector3(0, 0.0, 0), Vector3.ZERO, Vector3.ONE, false)
+	Toon.part(cannon, "swivel_yoke", iron, Vector3(0, 0.36, 0), -1, false)
+	Toon.part(cannon, "swivel_barrel", iron, Vector3(0, 0.36, -0.1))
+	Toon.add(cannon, Toon.torus(0.11, 0.15, 12, 4), gold, Vector3(0, 0.36, -0.72), Vector3(90, 0, 0), Vector3.ONE, false)
 
 	wake = CPUParticles3D.new()
-	wake.amount = 40
-	wake.lifetime = 1.1
+	wake.amount = 18
+	wake.lifetime = 0.9
 	wake.local_coords = false
 	wake.emitting = false
 	var qm := QuadMesh.new()
-	qm.size = Vector2(0.5, 0.5)
-	qm.material = Toon.soft(Color(0.95, 0.97, 0.98, 0.4))
+	qm.size = Vector2(0.45, 0.45)
+	qm.material = Toon.soft(Color(0.95, 0.97, 0.98, 0.3))
 	wake.mesh = qm
 	wake.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
 	wake.emission_box_extents = Vector3(0.9, 0.0, 0.2)
@@ -334,39 +334,26 @@ func _build_model() -> void:
 	wake.position = Vector3(0, 0.1, 2.9)
 	add_child(wake)
 	spray = CPUParticles3D.new()
-	spray.amount = 40
-	spray.lifetime = 0.7
+	spray.amount = 60
+	spray.lifetime = 0.6
 	spray.local_coords = false
 	spray.emitting = false
 	var sq := QuadMesh.new()
-	sq.size = Vector2(0.3, 0.3)
-	sq.material = Toon.soft(Color(0.95, 0.97, 0.97, 0.8))
+	sq.size = Vector2(0.12, 0.12)
+	sq.material = Toon.soft(Color(0.95, 0.98, 1.0, 0.9))
 	spray.mesh = sq
 	spray.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
-	spray.emission_box_extents = Vector3(0.5, 0.1, 0.3)
-	spray.direction = Vector3(0, 1, 0)
-	spray.spread = 50.0
+	spray.emission_box_extents = Vector3(0.35, 0.05, 0.4)
+	spray.direction = Vector3(0, 1, 0.3)
+	spray.spread = 35.0
 	spray.gravity = Vector3(0, -9.0, 0)
 	spray.initial_velocity_min = 2.0
 	spray.initial_velocity_max = 4.5
 	spray.scale_amount_curve = c
-	spray.position = Vector3(0, 0.3, -3.2)
+	spray.position = Vector3(0, 0.3, -2.7)
+	spray.scale_amount_min = 0.6
+	spray.scale_amount_max = 1.8
 	add_child(spray)
-
-
-func _stripe_mesh() -> ArrayMesh:
-	var full := _sail_mesh(3.9, 3.9, 1.0)
-	var arr := full.surface_get_arrays(0)
-	var verts: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for i in range(0, verts.size(), 3):
-		var cy := (verts[i].y + verts[i + 1].y + verts[i + 2].y) / 3.0
-		if cy < -1.3 and cy > -2.0:
-			for k in 3:
-				st.add_vertex(verts[i + k] + Vector3(0, 0, -0.015))
-	st.generate_normals()
-	return st.commit()
 
 
 func _rope(a: Vector3, b: Vector3) -> void:
@@ -505,6 +492,9 @@ func _physics_process(delta: float) -> void:
 	var belly := 0.12 + fill * 0.85 + (sin(luff) * 0.12 if in_irons and sail_amount > 0.1 else 0.0)
 	cloth.scale = Vector3(1.0, maxf(sail_amount, 0.06), belly)
 
+	rudder_node.rotation.y = lerp_angle(rudder_node.rotation.y, -rudder * 0.5, clampf(5.0 * delta, 0.0, 1.0))
+	anchor_node.visible = not anchored
+	anchor_rode.visible = anchored
 	if wheel:
 		wheel.rotation.z = lerp_angle(wheel.rotation.z, rudder * 2.4, clampf(6.0 * delta, 0.0, 1.0))
 	var n: float = main.night if "night" in main else 0.0
@@ -594,8 +584,7 @@ func aim_cannon(yaw_world: float) -> void:
 func set_golden(on: bool) -> void:
 	if not on:
 		return
-	sail_cloth.material_override = Toon.mat_double(Color(1.0, 0.86, 0.4), Color(1.0, 0.8, 0.3, 0.25))
-	sail_stripe.material_override = Toon.mat_double(Color(0.95, 0.35, 0.25))
+	sail_cloth.material_override = Toon.mat_cloth(Color(1.0, 0.86, 0.4), Color(0.95, 0.35, 0.25), Color(1.0, 0.8, 0.3, 0.25))
 
 
 func set_jib(on: bool) -> void:
@@ -608,7 +597,7 @@ func set_jib(on: bool) -> void:
 	jib_node = Node3D.new()
 	visual.add_child(jib_node)
 	var top := Vector3(0, DECK_Y + 5.3, -0.62)
-	var fore := Vector3(0, DECK_Y + 0.75, -3.05)
+	var fore := Vector3(0, 1.98, -4.5)
 	var aft := Vector3(0, DECK_Y + 1.1, -0.85)
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -616,12 +605,11 @@ func set_jib(on: bool) -> void:
 	for v in [top, fore, aft]:
 		st.set_normal(n)
 		st.add_vertex(v + Vector3(0.05, 0, 0))
-	_add_mesh(jib_node, st.commit(), Toon.mat_double(Color(0.9, 0.86, 0.74)))
+	_add_mesh(jib_node, st.commit(), Toon.mat_double(Color(0.92, 0.88, 0.76)))
 	var line := top.distance_to(fore)
 	var stay := Toon.add(jib_node, Toon.cyl(0.015, 0.015, line, 4), Color(0.25, 0.2, 0.15), (top + fore) * 0.5, Vector3.ZERO, Vector3.ONE, false)
 	stay.look_at_from_position(stay.position, fore, Vector3.RIGHT)
 	stay.rotate_object_local(Vector3.RIGHT, PI * 0.5)
-	Toon.add(jib_node, Toon.cyl(0.05, 0.06, 1.0, 6), Color(0.3, 0.22, 0.14), Vector3(0, DECK_Y + 0.7, -3.1), Vector3(-75, 0, 0), Vector3.ONE, false)
 
 
 func set_deckhand(on: bool) -> void:
@@ -663,5 +651,4 @@ func set_deckhand(on: bool) -> void:
 
 
 func set_sail(cloth: Color, stripe: Color) -> void:
-	sail_cloth.material_override = Toon.mat_double(cloth)
-	sail_stripe.material_override = Toon.mat_double(stripe)
+	sail_cloth.material_override = Toon.mat_cloth(cloth, stripe)

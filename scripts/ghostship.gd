@@ -45,7 +45,7 @@ func _ready() -> void:
 		var m := MeshInstance3D.new()
 		m.mesh = Toon.sail_mesh()
 		m.scale = Vector3(3.7 - k * 0.8, 2.2, 1.8)
-		var sm: ShaderMaterial = Toon.mat_double(sail_c, sail_glow)
+		var sm: ShaderMaterial = Toon.mat_cloth(sail_c, Color(0, 0, 0, 0), sail_glow, 5.0, -1)
 		m.material_override = sm
 		holder.add_child(m)
 		mats.append(sm)

@@ -67,4 +67,5 @@ func _ready():
 	f.position = base + Vector3(0, 0, -40)
 	main.add_child(f)
 	await snap("flag_" + tag, base + Vector3(0, 0, -40), 2.3, 34.0)
+	await snap("flagbow_" + tag, base + Vector3(0, 1.0, -56), PI - 0.9, 9.0)
 	get_tree().quit()

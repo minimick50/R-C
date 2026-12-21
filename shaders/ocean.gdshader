@@ -14,9 +14,6 @@ uniform vec3 sun_dir = vec3(0.4, 0.7, 0.3);
 // Islands: x, z = centre, z = shoreline radius.
 uniform vec4 isles[40];
 uniform int isle_count = 0;
-// The player's boat: x, z = stern position, z, w = forward direction; wake_k = 0..1 by speed.
-uniform vec4 wake_at = vec4(0.0, 0.0, 0.0, -1.0);
-uniform float wake_k = 0.0;
 
 varying vec3 wpos;
 
@@ -72,30 +69,17 @@ void fragment() {
 	vec2 warp = vec2(vnoise(sp * 1.7 + 4.0), vnoise(sp * 1.7 + 9.0)) * 1.6;
 	float iso = vnoise(sp * 2.0 + warp + vec2(t * 0.02, 0.0));
 	float band = abs(fract(iso * 3.0) - 0.5);
-	float line = 1.0 - smoothstep(0.035, 0.07, band);
+	float px = band / max(fwidth(iso * 3.0), 1e-5);
+	float lw = clamp(90.0 / dist, 0.7, 7.0);
+	float line = 1.0 - smoothstep(lw * 0.5, lw, px);
 	line *= smoothstep(0.3, 0.6, vnoise(sp * 3.0 - warp)) * near;
 	col = mix(col, mix(col, foam.rgb, 0.55), line * (0.55 + shoal * 0.3));
 
-	// A foam V and a churned trail behind the boat.
-	if (wake_k > 0.01) {
-		vec2 rel = wpos.xz - wake_at.xy;
-		vec2 fwd = normalize(wake_at.zw);
-		float back = -dot(rel, fwd);
-		float side = abs(dot(rel, vec2(-fwd.y, fwd.x)));
-		if (back > -1.0 && back < 45.0) {
-			float fade = (1.0 - smoothstep(4.0, 45.0, back)) * smoothstep(-1.0, 0.5, back) * wake_k;
-			float arm = abs(side - (0.9 + back * 0.32));
-			float churn = vnoise(vec2(back * 1.3 - t * 2.0, side * 2.0));
-			float v_line = (1.0 - smoothstep(0.15, 0.55 + back * 0.03, arm)) * smoothstep(0.25, 0.6, churn + 0.25);
-			float trail = (1.0 - smoothstep(0.4, 1.1 + back * 0.06, side)) * smoothstep(0.45, 0.7, churn) * (1.0 - smoothstep(2.0, 22.0, back));
-			col = mix(col, foam.rgb, clamp(v_line * 0.85 + trail * 0.7, 0.0, 1.0) * fade);
-		}
-	}
-
 	// Whitecaps on the highest crests.
-	float caps = smoothstep(0.55, 0.72, h + (vnoise(wpos.xz * 0.35 + t * 0.15) - 0.5) * 0.35);
-	caps *= smoothstep(0.35, 0.6, vnoise(wpos.xz * vec2(1.1, 0.7) + vec2(t * 0.4, -t * 0.2))) * 0.6 + 0.25 * smoothstep(0.6, 0.75, vnoise(wpos.xz * 2.4 - t * 0.3));
-	col = mix(col, foam.rgb, caps * 0.8);
+	float crest_k = smoothstep(0.5, 0.75, h + (vnoise(wpos.xz * 0.35 + t * 0.15) - 0.5) * 0.35);
+	float lace_n = vnoise(wpos.xz * vec2(1.6, 1.1) + vec2(t * 0.4, -t * 0.2)) * 0.6 + vnoise(wpos.xz * 4.2 - t * 0.3) * 0.4;
+	float caps = smoothstep(1.0 - crest_k * 0.55, 1.05 - crest_k * 0.55, lace_n) * crest_k;
+	col = mix(col, foam.rgb, caps * 0.85);
 
 	// Crisp sun sparkles rather than a smooth smear.
 	vec3 l = normalize(sun_dir);

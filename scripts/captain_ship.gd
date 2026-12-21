@@ -28,11 +28,10 @@ func _ready() -> void:
 	var am := MeshInstance3D.new()
 	am.mesh = Toon.sail_mesh()
 	am.scale = Vector3(2.2, 1.9, 1.6)
-	var amat: ShaderMaterial = Toon.mat_double(sail_color)
+	var amat: ShaderMaterial = Toon.mat_cloth(sail_color, Color(0.92, 0.88, 0.78), Color(0, 0, 0, 0), 5.0, 2, sail_color, false)
 	am.material_override = amat
 	aft.add_child(am)
 	mats.append(amat)
-	Toon.add(aft, Toon.box(Vector3(0.5, 0.5, 0.07)), Color(0.92, 0.88, 0.78), Vector3(0, 0.1, -0.24), Vector3(0, 0, 45), Vector3.ONE, false)
 	Toon.add(visual, Toon.sphere(0.28, 10, 5), Color(0.75, 0.6, 0.25), Vector3(0, 0.75, -3.6))
 	for side in [-1.0, 1.0]:
 		for k in 3:

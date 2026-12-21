@@ -573,6 +573,8 @@ func _draw_hud() -> void:
 		var bcol := Color.WHITE if main.bombs > 0 else Color(1.0, 0.5, 0.45)
 		draw_layer.draw_string_outline(ThemeDB.fallback_font, bc + Vector2(22, 9), btxt, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, 6, Color(0.08, 0.12, 0.25))
 		draw_layer.draw_string(ThemeDB.fallback_font, bc + Vector2(22, 9), btxt, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, bcol)
+	if main.state == "play" and not map_open:
+		_draw_item_bar()
 	var lt: Node3D = main.lock_target
 	if lt != null and is_instance_valid(lt):
 		var cam := get_viewport().get_camera_3d()
@@ -639,3 +641,53 @@ func _draw_hud() -> void:
 		draw_layer.draw_rect(Rect2(pos, Vector2(bw * boss_frac, 18)), Color(0.85, 0.2, 0.35))
 		draw_layer.draw_string_outline(font, pos + Vector2(0, -10), boss_name, HORIZONTAL_ALIGNMENT_CENTER, bw, 22, 6, Color(0.08, 0.12, 0.25))
 		draw_layer.draw_string(font, pos + Vector2(0, -10), boss_name, HORIZONTAL_ALIGNMENT_CENTER, bw, 22, Color.WHITE)
+
+
+func _draw_item_bar() -> void:
+	var p = main.player
+	var items: Array = []
+	if main.has_boomerang:
+		items.append(["boomerang", "Q", not p.in_boat and main.boomerang_node == null])
+	if main.has_grapple:
+		items.append(["grapple", "X", not p.in_boat and not main.grapple.busy()])
+	if main.fort_freed:
+		items.append(["spyglass", "Z", true])
+	if main.has_conch:
+		items.append(["conch", "T", p.in_boat])
+	if items.is_empty():
+		return
+	var vp := draw_layer.size
+	var font := ThemeDB.fallback_font
+	var x := vp.x - 180.0 - (items.size() - 1) * 62.0
+	var y := vp.y - 70.0
+	for it in items:
+		var c := Vector2(x, y)
+		var ready: bool = it[2]
+		var a := 1.0 if ready else 0.4
+		draw_layer.draw_circle(c, 25, Color(0.1, 0.08, 0.15, 0.85))
+		draw_layer.draw_circle(c, 22, Color(0.95, 0.88, 0.68, 0.9 * a))
+		match it[0]:
+			"boomerang":
+				var col := Color(0.25, 0.45, 0.85, a)
+				draw_layer.draw_polyline(PackedVector2Array([c + Vector2(-12, -8), c + Vector2(0, 8), c + Vector2(12, -8)]), Color(0.1, 0.08, 0.15, a), 9.0)
+				draw_layer.draw_polyline(PackedVector2Array([c + Vector2(-12, -8), c + Vector2(0, 8), c + Vector2(12, -8)]), col, 5.5)
+			"grapple":
+				var col := Color(0.45, 0.45, 0.5, a)
+				draw_layer.draw_line(c + Vector2(0, -14), c + Vector2(0, 6), Color(0.45, 0.3, 0.15, a), 3.0)
+				draw_layer.draw_arc(c + Vector2(0, 6), 7.0, 0.0, PI, 10, col, 4.0)
+				draw_layer.draw_line(c + Vector2(-7, 6), c + Vector2(-9, 1), col, 4.0)
+				draw_layer.draw_arc(c + Vector2(0, -14), 3.5, 0.0, TAU, 10, Color(0.95, 0.75, 0.3, a), 2.5)
+			"spyglass":
+				var tube := PackedVector2Array([c + Vector2(-13, 7), c + Vector2(9, -9), c + Vector2(12, -4), c + Vector2(-10, 12)])
+				draw_layer.draw_colored_polygon(tube, Color(0.8, 0.6, 0.25, a))
+				draw_layer.draw_polyline(PackedVector2Array([tube[0], tube[1], tube[2], tube[3], tube[0]]), Color(0.1, 0.08, 0.15, a), 2.0)
+				draw_layer.draw_circle(c + Vector2(11, -7), 3.5, Color(0.6, 0.85, 1.0, a))
+			"conch":
+				draw_layer.draw_circle(c + Vector2(2, 2), 11, Color(1.0, 0.7, 0.75, a))
+				draw_layer.draw_arc(c + Vector2(2, 2), 6.5, 0.0, PI * 1.5, 10, Color(0.75, 0.4, 0.45, a), 2.5)
+				draw_layer.draw_colored_polygon(PackedVector2Array([c + Vector2(-6, -6), c + Vector2(-14, -14), c + Vector2(-2, -10)]), Color(1.0, 0.85, 0.85, a))
+		var key: String = it[1]
+		var kp := c + Vector2(-6, 42)
+		draw_layer.draw_string_outline(font, kp, key, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, 6, Color(0.08, 0.12, 0.25))
+		draw_layer.draw_string(font, kp, key, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color(1, 1, 1, a))
+		x += 62.0

@@ -206,8 +206,8 @@ func _build_pause() -> void:
 	pause_panel.set_anchors_preset(Control.PRESET_CENTER)
 	pause_panel.offset_left = -230
 	pause_panel.offset_right = 230
-	pause_panel.offset_top = -230
-	pause_panel.offset_bottom = 230
+	pause_panel.offset_top = -260
+	pause_panel.offset_bottom = 260
 	pause_panel.visible = false
 	root.add_child(pause_panel)
 	var vb := VBoxContainer.new()
@@ -233,6 +233,12 @@ func _build_pause() -> void:
 		var key: String = opt[1]
 		sl.value_changed.connect(func(v): main.set_setting(key, v))
 		vb.add_child(sl)
+	var fs := CheckButton.new()
+	fs.text = "Fullscreen (F11)"
+	fs.add_theme_font_size_override("font_size", 18)
+	fs.button_pressed = DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN
+	fs.toggled.connect(func(on): main.set_fullscreen(on))
+	vb.add_child(fs)
 	var quit := Button.new()
 	quit.text = "Save & Quit"
 	quit.pressed.connect(func(): main.save_and_quit())
@@ -243,6 +249,9 @@ func _build_pause() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_F11:
+		main.set_fullscreen(DisplayServer.window_get_mode() != DisplayServer.WINDOW_MODE_FULLSCREEN)
+		return
 	if event.is_action_pressed("ui_cancel") and main.state != "title":
 		main.set_paused(not get_tree().paused)
 		get_viewport().set_input_as_handled()

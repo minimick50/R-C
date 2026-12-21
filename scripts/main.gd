@@ -95,6 +95,8 @@ var night := 0.0
 var boss_intro_done := false
 var cannon_cooldown := 0.0
 var islands: Array = []
+var music_sea: AudioStreamPlayer
+var music_boss: AudioStreamPlayer
 const PALETTES := {
 	"day": {"top": Color(0.16, 0.45, 0.92), "hor": Color(0.7, 0.87, 1.0), "light": Color(1.0, 0.97, 0.9), "energy": 0.78,
 		"amb": Color(0.62, 0.7, 0.88), "amb_e": 0.3, "deep": Color(0.04, 0.3, 0.7), "crest": Color(0.14, 0.5, 0.88), "foam": Color(0.94, 0.98, 1.0)},
@@ -978,6 +980,7 @@ func _call_wind() -> void:
 func _process(delta: float) -> void:
 	time += delta
 	_update_atmosphere(delta)
+	_update_music(delta)
 	ocean_mat.set_shader_parameter("t", time)
 	ring_mat.set_shader_parameter("t", time)
 	var focus: Vector3 = cam_rig.global_position
@@ -1296,6 +1299,10 @@ func set_paused(on: bool) -> void:
 		save_game()
 
 
+func set_fullscreen(on: bool) -> void:
+	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if on else DisplayServer.WINDOW_MODE_WINDOWED)
+
+
 func set_setting(key: String, v: float) -> void:
 	settings[key] = v
 	if key == "sens":
@@ -1444,13 +1451,29 @@ func _build_audio() -> void:
 	sea_p.autoplay = true
 	add_child(sea_p)
 
-	# A little sea-shanty melody loop.
-	var music_p := AudioStreamPlayer.new()
-	music_p.stream = _wav(_gen_music(), rate, true)
-	music_p.volume_db = -15.0
-	music_p.bus = "Music"
-	music_p.autoplay = true
-	add_child(music_p)
+	# Music: a sea shanty while exploring, a battle theme during the boss fight.
+	music_sea = AudioStreamPlayer.new()
+	music_sea.stream = load("res://audio/sea_theme.wav")
+	music_sea.volume_db = -12.0
+	music_sea.bus = "Music"
+	music_sea.autoplay = true
+	add_child(music_sea)
+	music_boss = AudioStreamPlayer.new()
+	music_boss.stream = load("res://audio/boss_theme.wav")
+	music_boss.volume_db = -80.0
+	music_boss.bus = "Music"
+	add_child(music_boss)
+
+
+func _update_music(delta: float) -> void:
+	var boss_on: bool = hud.boss_name != ""
+	if boss_on and not music_boss.playing:
+		music_boss.play()
+	var k := clampf(delta * 1.5, 0.0, 1.0)
+	music_boss.volume_db = lerpf(music_boss.volume_db, -10.0 if boss_on else -80.0, k)
+	music_sea.volume_db = lerpf(music_sea.volume_db, -80.0 if boss_on else -12.0, k)
+	if not boss_on and music_boss.playing and music_boss.volume_db < -60.0:
+		music_boss.stop()
 
 
 func _wav(samples: PackedFloat32Array, rate: int, loop := false) -> AudioStreamWAV:
@@ -1493,35 +1516,4 @@ func _gen_notes(freqs: Array, gap: float, length: float, amp: float) -> PackedFl
 		for i in range(start, out.size()):
 			var t := float(i - start) / rate
 			out[i] += (sin(TAU * freqs[k] * t) + 0.3 * sin(TAU * freqs[k] * 2.0 * t)) * exp(-t * 7.0) * amp
-	return out
-
-
-func _gen_music() -> PackedFloat32Array:
-	var rate := 22050
-	var beat := 0.42
-	# Semitones from D4; -99 is a rest. Two notes per beat.
-	var melody := [
-		0, 4, 7, 4, 9, 7, 4, 2,   0, 2, 4, 7, 4, 2, 0, -99,
-		2, 4, 7, 9, 12, 9, 7, 4,  2, 4, 2, 0, -3, -99, -99, -99,
-		0, 4, 7, 4, 9, 7, 12, 9,  7, 9, 7, 4, 2, 4, 7, -99,
-		9, 7, 4, 2, 0, 2, 4, 2,   0, -99, -5, -3, 0, -99, -99, -99,
-	]
-	var bass := [0, 0, 7, 7, 0, 5, 7, 0, 0, 0, 5, 5, 7, 7, 0, 0]
-	var total := int(melody.size() * beat * 0.5 * rate)
-	var out := PackedFloat32Array()
-	out.resize(total)
-	for k in melody.size():
-		if melody[k] == -99:
-			continue
-		var f := 293.66 * pow(2.0, melody[k] / 12.0)
-		var start := int(k * beat * 0.5 * rate)
-		for i in range(start, mini(start + int(rate * 0.6), total)):
-			var t := float(i - start) / rate
-			out[i] += (sin(TAU * f * t) + 0.35 * sin(TAU * f * 2.0 * t) + 0.1 * sin(TAU * f * 3.0 * t)) * exp(-t * 5.5) * 0.28
-	for k in bass.size():
-		var f := 73.42 * pow(2.0, bass[k] / 12.0)
-		var start := int(k * beat * 2.0 * rate)
-		for i in range(start, mini(start + int(rate * beat * 2.0), total)):
-			var t := float(i - start) / rate
-			out[i] += (sin(TAU * f * t) + 0.5 * sin(TAU * f * 2.0 * t)) * exp(-t * 2.5) * 0.22
 	return out

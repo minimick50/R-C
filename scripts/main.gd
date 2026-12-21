@@ -240,8 +240,9 @@ var hitting_shot: Node = null
 var flagship_beaten := false
 var hats_owned: Array = []
 var tonics := 0
-var planks := 6
+var planks := 8
 var ironbound := false
+var bail_hint := false
 const PLANK_CAP := 15
 var patch_timer := -1.0
 var holed_hint := false
@@ -1292,7 +1293,7 @@ func sea_bite(dir: Vector3) -> void:
 		# Hits on the water hole the hull instead of hurting you.
 		player.invuln = 1.0
 		boat.punch_hole(dir)
-		boat.speed *= 0.4
+		boat.speed *= 0.65
 		boat.heading += randf_range(-0.3, 0.3)
 		shake_camera(0.5)
 		play_sfx("boom")
@@ -1305,6 +1306,7 @@ func sea_bite(dir: Vector3) -> void:
 
 
 func _update_hull(delta: float) -> void:
+	boat.bailing = false
 	if not player.in_boat or state != "play":
 		patch_timer = -1.0
 		return
@@ -1322,11 +1324,14 @@ func _update_hull(delta: float) -> void:
 				spawn_burst(boat.global_position + Vector3.UP * 1.2, Color(0.7, 0.55, 0.35), 12, 0.1)
 				if boat.holes.is_empty():
 					hud.show_message("Hull patched. The bilge pump will clear the water.", 2.5)
-	elif Input.is_action_pressed("repair") and not boat.holes.is_empty():
-		if planks > 0:
+	elif Input.is_action_pressed("repair") and (not boat.holes.is_empty() or boat.water > 0.0):
+		if planks > 0 and not boat.holes.is_empty():
 			patch_timer = 0.0
-		elif Input.is_action_just_pressed("repair") or not holed_hint:
-			hud.show_message("No planks left! Pell and Wreckers' Reach sell them,\nand wrecks drop them.", 3.0)
+		else:
+			boat.bailing = true
+			if not boat.holes.is_empty() and not bail_hint:
+				bail_hint = true
+				hud.show_message("No planks left! You bail with a bucket, but it won't keep up for long.\nPell, Tamsin and sunken sloops have planks.", 3.5)
 	if boat.water >= 1.0:
 		_founder()
 
@@ -1673,6 +1678,7 @@ func on_waterspout_burst(pos: Vector3) -> void:
 	play_sfx("chime")
 	for i in 5:
 		spawn_pickup("glass", 5, pos + Vector3(randf_range(-4, 4), 0.5, randf_range(-4, 4)), false, true)
+	spawn_pickup("plank", 2, pos + Vector3(randf_range(-4, 4), 0.5, randf_range(-4, 4)), false, true)
 	hud.show_message("The waterspout bursts! Doubloons rain down.", 2.5)
 
 
@@ -2543,6 +2549,7 @@ func on_phantom_sunk(pos: Vector3) -> void:
 	hud.flash(Color(0.7, 1.0, 0.85, 0.5), 0.6)
 	for i in 6:
 		spawn_pickup("glass", 5, pos + Vector3(randf_range(-4, 4), 0.5, randf_range(-4, 4)), false, true)
+	spawn_pickup("plank", 3, pos + Vector3(randf_range(-4, 4), 0.5, randf_range(-4, 4)), false, true)
 	if not phantom_sunk:
 		phantom_sunk = true
 		glass += 150
@@ -4254,7 +4261,7 @@ func _load_game() -> void:
 	if not weapons.owned.has(weapons.current):
 		weapons.current = weapons.owned[0]
 	tonics = int(data.get("tonics", 0))
-	planks = int(data.get("planks", 6))
+	planks = int(data.get("planks", 8))
 	ironbound = bool(data.get("ironbound", false))
 	if boat:
 		boat.ironbound = ironbound

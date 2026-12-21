@@ -33,6 +33,9 @@ var lantern_light: OmniLight3D
 var luff := 0.0
 var holes: Array[Node3D] = []
 var water := 0.0
+var bailing := false
+var patches: Array[Node3D] = []
+const MAX_PATCHES := 8
 var ironbound := false
 var bilge: MeshInstance3D
 
@@ -429,9 +432,11 @@ func _physics_process(delta: float) -> void:
 	if not anchored and sail_amount > 0.02:
 		target = MAX_SPEED * sail_efficiency() * sail_amount * wind_k * speed_mult * (1.0 - water * 0.55)
 	if holes.is_empty():
-		water = maxf(water - 0.035 * delta, 0.0)
-	else:
+		water = maxf(water - 0.05 * delta, 0.0)
+	elif occupied:
 		water = minf(water + leak_rate() * delta, 1.0)
+	if bailing and occupied:
+		water = maxf(water - 0.045 * delta, 0.0)
 	visual.position.y = -water * 0.5
 	bilge.visible = water > 0.3
 	bilge.position.y = DECK_Y - 0.2 + (water - 0.3) * 0.5
@@ -540,18 +545,25 @@ func patch_hole() -> bool:
 	for k in 4:
 		Toon.add(patch, Toon.sphere(0.03, 4, 2), Color(0.3, 0.3, 0.32), Vector3(-0.25 + (k % 2) * 0.5, -0.15 + (k / 2) * 0.3, 0.07), Vector3.ZERO, Vector3.ONE, false)
 	h.queue_free()
+	patches.append(patch)
+	if patches.size() > MAX_PATCHES:
+		patches.pop_front().queue_free()
 	return true
 
 
 func leak_rate() -> float:
-	return holes.size() * (0.006 if ironbound else 0.011)
+	return holes.size() * (0.0045 if ironbound else 0.009)
 
 
 func clear_damage() -> void:
 	for h in holes:
 		h.queue_free()
 	holes.clear()
+	for pt in patches:
+		pt.queue_free()
+	patches.clear()
 	water = 0.0
+	bailing = false
 
 
 func recoil() -> void:

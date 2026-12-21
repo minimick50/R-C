@@ -92,7 +92,7 @@ Download the zip for your system from a build, unzip it, and run:
 - Whirlpools drag your boat toward their centre. Call the wind with R and sail straight out.
 - Four cracked sea stacks stand out at sea. Swords bounce off, but two cannon shots break them open for floating treasure.
 - **Professor Quill** on Ruin Isle pays 150 doubloons once you've set foot on all eight named isles. Check *Isles charted* in the pause menu.
-- Cannon fire and musket balls hole your hull instead of hurting you. Water pours in and slows the boat; fill up completely and you founder and get towed home, dropping some doubloons. Hold H to nail a plank over each hole. Planks come from Pell, sunken sloops and floating barrels.
+- Cannon fire and musket balls hole your hull instead of hurting you. Water pours in and slows the boat; fill up completely and you founder and get towed home, dropping some doubloons. Hold H to nail a plank over each hole. Out of planks? Holding H bails water with a bucket instead, which buys time but won't keep up with many holes. Your boat only takes on water while you're aboard. Planks come from Pell, Tamsin, sunken sloops, floating barrels, waterspouts and the Phantom Ship.
 - Wreckers' Reach lies far to the north, east of Storm Isle. Its five Wreckers fire muskets: watch for the red sight line and roll or raise your shield. Clear them for a reward, then the shipwright Tamsin sells cheap planks and an Ironbound Hull that leaks much slower.
 - Rain comes and goes. Look away from the sun when it stops.
 - The pause menu shows an Adventure Log of what you've found.

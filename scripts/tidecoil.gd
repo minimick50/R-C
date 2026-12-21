@@ -339,7 +339,11 @@ func hit(_dir: Vector3, dmg: int) -> void:
 	if health <= 0:
 		_die()
 	elif health <= MAX_HP / 2 and health + dmg > MAX_HP / 2:
-		main.hud.show_message("The Tidecoil thrashes in fury!", 2.0)
+		main.hud.show_message("The Tidecoil thrashes in fury!\nOld wreckage churns up from the deep.", 2.5)
+		var bp: Vector3 = main.boat.global_position
+		for k in 2:
+			var off := Vector3(randf_range(-6, 6), 0.5, randf_range(-6, 6))
+			main.spawn_pickup("plank", 2, bp + off, false, true)
 
 
 func _die() -> void:

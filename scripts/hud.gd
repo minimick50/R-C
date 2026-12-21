@@ -798,9 +798,12 @@ func _draw_compass(cc: Vector2, p) -> void:
 			var c2 := vp_center()
 			draw_layer.draw_arc(c2, 30, -PI * 0.5, -PI * 0.5 + TAU * clampf(main.patch_timer / 1.1, 0.0, 1.0), 32, BRASS, 5.0)
 			_hud_text(c2 + Vector2(-80, 56), "Patching...", 18, PARCH, HORIZONTAL_ALIGNMENT_CENTER, 160)
+		elif b.bailing:
+			var c4 := vp_center()
+			_hud_text(c4 + Vector2(-160, 120), "Bailing..." if main.planks == 0 and not b.holes.is_empty() else "Bailing out the water...", 20, PARCH, HORIZONTAL_ALIGNMENT_CENTER, 320)
 		elif not b.holes.is_empty():
 			var c3 := vp_center()
-			_hud_text(c3 + Vector2(-160, 120), "Hold H to patch a hole", 20, PARCH if alarm else BRASS, HORIZONTAL_ALIGNMENT_CENTER, 320)
+			_hud_text(c3 + Vector2(-160, 120), "Hold H to patch a hole" if main.planks > 0 else "No planks! Hold H to bail", 20, PARCH if alarm else BRASS, HORIZONTAL_ALIGNMENT_CENTER, 320)
 
 
 func _draw_weapon(p) -> void:

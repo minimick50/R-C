@@ -29,6 +29,7 @@ Download the zip for your system from a build, unzip it, and run:
 | Roll | Shift | B |
 | Shield (hold) | F | Left trigger |
 | Lock on to enemy | C or middle mouse | Right stick click |
+| Tide Conch (in boat, after your first pearl) | T | D-pad up |
 | Talk / interact / board boat / fish | E | Y |
 | Gale Boomerang (once found) | Q / Right click | LB |
 | Sail (in boat) | W to raise the sail, A/D to steer | Left stick |

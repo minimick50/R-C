@@ -107,6 +107,9 @@ var arena: Node3D
 var lock_target: Node3D = null
 var sky_cleared := false
 var golden := false
+var has_conch := false
+var visited: Array = []
+var visit_tick := 0.0
 var spawn_records: Array = []
 var recording_spawns := false
 var respawn_tick := 0.0
@@ -269,7 +272,7 @@ func _setup_input() -> void:
 		"move_forward": [KEY_W, KEY_UP], "move_back": [KEY_S, KEY_DOWN],
 		"move_left": [KEY_A, KEY_LEFT], "move_right": [KEY_D, KEY_RIGHT],
 		"jump": [KEY_SPACE], "attack": [KEY_J], "roll": [KEY_SHIFT],
-		"interact": [KEY_E], "wind_call": [KEY_R], "map": [KEY_M, KEY_TAB], "boomerang": [KEY_Q], "bomb": [KEY_G], "lock": [KEY_C], "shield": [KEY_F],
+		"interact": [KEY_E], "wind_call": [KEY_R], "map": [KEY_M, KEY_TAB], "boomerang": [KEY_Q], "bomb": [KEY_G], "lock": [KEY_C], "warp": [KEY_T], "shield": [KEY_F],
 		"look_left": [], "look_right": [], "look_up": [], "look_down": [],
 	}
 	for action in keys:
@@ -293,7 +296,7 @@ func _setup_input() -> void:
 	InputMap.action_add_event("boomerang", mbr)
 	var buttons := {"jump": JOY_BUTTON_A, "attack": JOY_BUTTON_X, "roll": JOY_BUTTON_B,
 		"interact": JOY_BUTTON_Y, "wind_call": JOY_BUTTON_RIGHT_SHOULDER, "map": JOY_BUTTON_BACK,
-		"boomerang": JOY_BUTTON_LEFT_SHOULDER}
+		"boomerang": JOY_BUTTON_LEFT_SHOULDER, "warp": JOY_BUTTON_DPAD_UP}
 	for action in buttons:
 		var jb := InputEventJoypadButton.new()
 		jb.button_index = buttons[action]
@@ -1429,6 +1432,8 @@ func collect(p: Node) -> void:
 				hud.show_message("All three Wind Pearls are yours!\nBut a dark storm gathers far to the NORTH...", 6.0)
 				_spawn_storm_isle()
 				shake_camera(0.6)
+			elif pearls == 1 and not has_conch:
+				hud.show_message("You found a Wind Pearl!  (1 / %d)\nCaptain Brine has something for you back on Home Isle." % PEARLS_TOTAL, 5.0)
 			else:
 				hud.show_message("You found a Wind Pearl!  (%d / %d)" % [pearls, PEARLS_TOTAL], 4.0)
 			save_game()
@@ -1512,6 +1517,7 @@ func _process(delta: float) -> void:
 	_update_lock()
 	if state == "play":
 		_update_respawns(delta)
+		_update_visited(delta)
 	var fade_at: Vector3 = player.global_position
 	if player.in_boat or state == "title" or cam_rig.cam == null:
 		fade_at = cam_rig.global_position
@@ -1594,6 +1600,11 @@ func _update_interaction() -> void:
 		return
 	if player.in_boat:
 		prompt = "E  Leave boat      R  Call the wind      Click  Fire cannon"
+		if has_conch:
+			prompt += "      T  Tide Conch"
+			if Input.is_action_just_pressed("warp"):
+				_open_conch()
+				return
 		var spot = null
 		for sv in get_tree().get_nodes_in_group("salvage"):
 			var dd: Vector3 = sv.global_position - boat.global_position
@@ -1843,6 +1854,14 @@ func on_chest_opened(c: Node) -> void:
 
 
 func _talk_captain() -> void:
+	if pearls >= 1 and not has_conch:
+		has_conch = true
+		play_sfx("pearl")
+		save_game()
+		open_dialog("Captain Brine", ["A Wind Pearl! You're the real thing, sailor. Here, take my old TIDE CONCH.",
+			"Blow it from your boat (press T) and the tide will carry you to any island you've already set foot on. Saves a lot of sailing!"],
+			[], func(_c): hud.show_message("You got the Tide Conch!\nPress T in your boat to travel to islands you've visited.", 4.0))
+		return
 	var pages: Array
 	if boss_defeated:
 		pages = ["Ha! The sky's clear as a bell. You did it, sailor!",
@@ -1867,6 +1886,63 @@ func _talk_captain() -> void:
 			_arm_race()
 		elif choice == 1:
 			open_dialog("Captain Brine", [_captain_tip()]))
+
+
+func _update_visited(delta: float) -> void:
+	visit_tick -= delta
+	if visit_tick > 0.0:
+		return
+	visit_tick = 1.0
+	var pp := player.global_position
+	for isl in islands:
+		if isl.name == "" or visited.has(isl.name):
+			continue
+		var d: Vector3 = pp - isl.pos
+		d.y = 0.0
+		if d.length() < isl.r * 1.2 and pp.y < 20.0:
+			visited.append(isl.name)
+
+
+func _conch_spot(isl: Dictionary) -> Vector3:
+	var out: Vector3 = -isl.pos
+	out.y = 0.0
+	if out.length() < 1.0:
+		out = Vector3(1, 0, 0)
+	return isl.pos + out.normalized() * (isl.r * 1.45 + 5.0)
+
+
+func _open_conch() -> void:
+	if race_state == "running" or (arena and arena.active) or phantom_engaged():
+		hud.show_message("The conch won't sound right now!", 2.0)
+		return
+	var names: Array = []
+	var spots: Array = []
+	for isl in islands:
+		if isl.name != "" and visited.has(isl.name):
+			names.append(isl.name)
+			spots.append(_conch_spot(isl))
+	if names.is_empty():
+		hud.show_message("Set foot on an island first, then the conch can take you back.", 3.0)
+		return
+	names.append("Never mind")
+	play_sfx("whirr")
+	open_dialog("Tide Conch", ["The conch hums with the sound of the sea. Where should the tide carry you?"], names, func(choice):
+		if choice < 0 or choice >= spots.size():
+			return
+		var spot: Vector3 = spots[choice]
+		var to_isl: Vector3 = islands.filter(func(i): return i.name == names[choice])[0].pos - spot
+		hud.flash(Color(0.75, 0.9, 1.0, 1.0), 1.0)
+		play_sfx("splash")
+		boat.global_position = Vector3(spot.x, boat.global_position.y, spot.z)
+		boat.heading = atan2(-to_isl.x, -to_isl.z)
+		boat.speed = 0.0
+		cam_rig.yaw = boat.heading
+		cam_rig.snap()
+		hud.show_message("The tide carries you to %s." % names[choice], 2.5))
+
+
+func phantom_engaged() -> bool:
+	return phantom != null and is_instance_valid(phantom) and "engaged" in phantom and phantom.engaged
 
 
 func _talk_wren() -> void:
@@ -2307,6 +2383,7 @@ func progress_text() -> String:
 		"Cracked boulders  %d / %d" % [rocks_broken.size(), ROCK_SPOTS.size()],
 		"Brawler's Ring  %s" % ("champion" if arena_won else "--"),
 		"Sky Temple  %s" % ("cleared" if sky_cleared else "--"),
+		"Tide Conch  %s" % ("%d isles" % visited.size() if has_conch else "--"),
 		"Bomb Bag  %s" % ("%d bombs" % bombs if has_bombs else "--"),
 		"Gale Boomerang  %s" % ("found" if has_boomerang else "--"),
 		"Phantom Ship  %s" % ("sunk" if phantom_sunk else "--"),
@@ -2352,7 +2429,7 @@ func save_game() -> void:
 		"shop_hearts": shop_hearts, "bottles": bottles, "bottle_reward": bottle_reward, "letters_known": letters_known,
 		"salvaged": salvaged, "playtime": playtime, "credits_shown": credits_shown,
 		"race_best": race_best, "race_won": race_won,
-		"fish_log": fish_log, "fish_reward": fish_reward, "has_boomerang": has_boomerang, "phantom_sunk": phantom_sunk, "has_small_key": has_small_key, "cave_door_open": cave_door_open, "cave_cleared": cave_cleared, "feathers": feathers, "feathers_known": feathers_known, "wren_paid": wren_paid, "has_glider": has_glider, "stacks_broken": stacks_broken, "has_bombs": has_bombs, "bombs": bombs, "rocks_broken": rocks_broken, "arena_won": arena_won, "sky_cleared": sky_cleared, "golden": golden, "sword_level": sword_level,
+		"fish_log": fish_log, "fish_reward": fish_reward, "has_boomerang": has_boomerang, "phantom_sunk": phantom_sunk, "has_small_key": has_small_key, "cave_door_open": cave_door_open, "cave_cleared": cave_cleared, "feathers": feathers, "feathers_known": feathers_known, "wren_paid": wren_paid, "has_glider": has_glider, "stacks_broken": stacks_broken, "has_bombs": has_bombs, "bombs": bombs, "rocks_broken": rocks_broken, "arena_won": arena_won, "sky_cleared": sky_cleared, "golden": golden, "has_conch": has_conch, "visited": visited, "sword_level": sword_level,
 		"boss_defeated": boss_defeated, "settings": settings,
 	}
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
@@ -2402,6 +2479,8 @@ func _load_game() -> void:
 	arena_won = bool(data.get("arena_won", false))
 	sky_cleared = bool(data.get("sky_cleared", false))
 	golden = bool(data.get("golden", false))
+	has_conch = bool(data.get("has_conch", false))
+	visited = data.get("visited", [])
 	sword_level = int(data.get("sword_level", 0))
 	swift_sail = bool(data.get("swift_sail", false))
 	boss_defeated = bool(data.get("boss_defeated", false))

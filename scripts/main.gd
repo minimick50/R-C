@@ -35,6 +35,8 @@ const SloopScript = preload("res://scripts/sloop.gd")
 const MossguardScript = preload("res://scripts/mossguard.gd")
 const MerchantShipScript = preload("res://scripts/merchantship.gd")
 const FlagshipScript = preload("res://scripts/flagship.gd")
+const BrazierScript = preload("res://scripts/brazier.gd")
+const EMBER_POS := Vector3(-205, 0, 35)
 const FLAGSHIP_POS := Vector3(240, 0, -115)
 const GrappleScript = preload("res://scripts/grapple.gd")
 const HoldScript = preload("res://scripts/hold.gd")
@@ -175,7 +177,7 @@ var has_conch := false
 var visited: Array = []
 var visit_tick := 0.0
 var quill_paid := false
-const CHART_ISLES := ["Home Isle", "Breezy Isle", "Stone Isle", "Ruin Isle", "Gull Rock", "Brawler's Ring", "Windspire Islet", "Redsail Fort", "Hookspire", "Storm Isle"]
+const CHART_ISLES := ["Home Isle", "Breezy Isle", "Stone Isle", "Ruin Isle", "Gull Rock", "Brawler's Ring", "Windspire Islet", "Redsail Fort", "Hookspire", "Storm Isle", "Emberwick Isle"]
 var spawn_records: Array = []
 var recording_spawns := false
 var respawn_tick := 0.0
@@ -217,6 +219,8 @@ var sloop_timer := 45.0
 var sloops_sunk := 0
 var bounty_claimed := false
 var merchant_rescues := 0
+var boom_fire := 0.0
+var ember_solved := false
 var flagship_beaten := false
 var hats_owned: Array = []
 var tonics := 0
@@ -225,7 +229,7 @@ var hat := ""
 const HAT_PRICES := {"Straw Hat": 80, "Sailor Cap": 120}
 var flagship: Node3D
 const BOUNTY_GOAL := 5
-const CHEST_TOTAL := 24
+const CHEST_TOTAL := 25
 # Grapple perches off the old islands: [island centre, outward angle (deg), top height, chest id, contents, amount]
 const PERCHES := [
 	[Vector3(-110, 0, -40), 200.0, 11.0, "perch_stone", "heart_container", 0],
@@ -316,6 +320,7 @@ func _ready() -> void:
 	_build_fort()
 	_build_hookspire()
 	_build_perches()
+	_build_emberwick()
 	hold = HoldScript.new()
 	hold.main = self
 	add_child(hold)
@@ -1942,6 +1947,125 @@ func _build_perches() -> void:
 		mark.rotation.y = atan2(out.x, out.z)
 
 
+func _build_emberwick() -> void:
+	var c := EMBER_POS
+	var r := 17.0
+	var isl := _island(c, r, false, "Emberwick Isle")
+	var basalt := Color(0.3, 0.27, 0.28)
+	_terrain(isl, Toon.cyl(2.2, 7.0, 8.0, 14), basalt, Vector3(0, 1.85 + 4.0, -4.5))
+	_terrain(isl, Toon.cyl(1.2, 2.3, 1.4, 14), basalt.darkened(0.2), Vector3(0, 1.85 + 8.6, -4.5))
+	var lava := Toon.add(isl, Toon.cyl(1.55, 1.55, 0.1, 14), Color(1.0, 0.45, 0.1), Vector3(0, 1.85 + 8.0, -4.5), Vector3.ZERO, Vector3.ONE, false)
+	lava.material_override = Toon.unshaded(Color(1.0, 0.5, 0.12))
+	var smoke := CPUParticles3D.new()
+	smoke.amount = 18
+	smoke.lifetime = 4.0
+	smoke.preprocess = 4.0
+	smoke.position = Vector3(0, 1.85 + 9.2, -4.5)
+	smoke.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+	smoke.emission_sphere_radius = 0.8
+	smoke.direction = Vector3.UP
+	smoke.spread = 12.0
+	smoke.gravity = Vector3(0.4, 0.6, 0)
+	smoke.initial_velocity_min = 1.0
+	smoke.initial_velocity_max = 2.0
+	smoke.scale_amount_min = 1.2
+	smoke.scale_amount_max = 2.4
+	var sq := QuadMesh.new()
+	sq.size = Vector2(1.0, 1.0)
+	smoke.mesh = sq
+	var sm := Toon.unshaded(Color(0.35, 0.33, 0.35, 0.45), true)
+	sm.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	smoke.material_override = sm
+	isl.add_child(smoke)
+	for a in 6:
+		var ang := a * TAU / 6.0 + 0.5
+		var rp := Vector3(cos(ang) * 11.0, 1.85, sin(ang) * 11.0)
+		if rp.z > 6.0:
+			continue
+		_rock(isl, rp, rng.randf_range(0.8, 1.3))
+	_palm(isl, Vector3(-11, 0.7, 9), 5.0)
+	_palm(isl, Vector3(12, 0.7, 7), 4.6)
+	# The vault: a niche in the volcano's south face, sealed by a stone door.
+	var niche := Vector3(0, 1.85, 3.2)
+	for sx in [-1.0, 1.0]:
+		Toon.add(isl, Toon.box(Vector3(0.9, 3.4, 2.2)), basalt.lightened(0.08), niche + Vector3(sx * 1.75, 1.7, -0.2))
+		_collider(isl, niche + Vector3(sx * 1.75, 1.7, -0.2), _box_shape(Vector3(0.9, 3.4, 2.2)))
+	Toon.add(isl, Toon.box(Vector3(4.4, 0.6, 2.4)), basalt.lightened(0.08), niche + Vector3(0, 3.6, -0.2))
+	_collider(isl, niche + Vector3(0, 3.6, -0.2), _box_shape(Vector3(4.4, 0.6, 2.4)))
+	_sign(isl, Vector3(4.5, 1.85, 9.5), "\"Emberwick Isle\"\nThe old fire never dies here. Four braziers guard the vault.\nCarry the flame on the wind and light them all at once.")
+	_gloops(c, r, 3, Color(0.95, 0.35, 0.15))
+	var lit := [0]
+	var door: StaticBody3D = null
+	var spots := [Vector3(-9, 1.85, 2), Vector3(-6.5, 1.85, -9.5), Vector3(6.5, 1.85, -9.5), Vector3(9, 1.85, 2)]
+	var braziers: Array = []
+	var src := BrazierScript.new()
+	src.main = self
+	src.eternal = true
+	src.position = c + Vector3(-2.5, 1.85, 11)
+	add_child(src)
+	var chest_pos := c + niche + Vector3(0, 0, -0.3)
+	if ember_solved:
+		_chest(chest_pos, "ember_vault", "heart_container", 0)
+		for sp in spots:
+			var b := BrazierScript.new()
+			b.main = self
+			b.eternal = true
+			b.position = c + sp
+			add_child(b)
+		return
+	door = StaticBody3D.new()
+	door.collision_layer = 1
+	door.position = c + niche + Vector3(0, 0, 1.05)
+	add_child(door)
+	Toon.add(door, Toon.box(Vector3(2.7, 3.2, 0.4)), Color(0.5, 0.42, 0.38), Vector3(0, 1.6, 0))
+	Toon.add(door, Toon.torus(0.35, 0.55), Color(1.0, 0.55, 0.2), Vector3(0, 2.1, 0.22), Vector3(90, 0, 0))
+	var gems: Array = []
+	for k in 4:
+		gems.append(Toon.add(door, Toon.sphere(0.13), Color(0.25, 0.22, 0.22), Vector3(-0.75 + k * 0.5, 0.8, 0.22)))
+	_collider(door, Vector3(0, 1.6, 0), _box_shape(Vector3(2.7, 3.2, 0.4)))
+	var chest_locked := func(): return not ember_solved
+	_chest(chest_pos, "ember_vault", "heart_container", 0, chest_locked)
+	for i in spots.size():
+		var b := BrazierScript.new()
+		b.main = self
+		b.position = c + spots[i]
+		b.on_lit = _ember_lit.bind(braziers, gems, door)
+		b.on_out = _ember_gems.bind(braziers, gems)
+		add_child(b)
+		braziers.append(b)
+
+
+func _ember_gems(braziers: Array, gems: Array) -> int:
+	var n := 0
+	for b in braziers:
+		if b.lit:
+			n += 1
+	for k in gems.size():
+		if is_instance_valid(gems[k]):
+			gems[k].material_override = Toon.unshaded(Color(1.0, 0.6, 0.2)) if k < n else Toon.mat(Color(0.25, 0.22, 0.22))
+	return n
+
+
+func _ember_lit(braziers: Array, gems: Array, door: Node3D) -> void:
+	if ember_solved:
+		return
+	var n := _ember_gems(braziers, gems)
+	if n < braziers.size():
+		hud.show_message("A brazier blazes! (%d / %d)" % [n, braziers.size()], 2.0)
+		return
+	ember_solved = true
+	for b in braziers:
+		b.keep_lit()
+	save_game()
+	play_sfx("pearl")
+	shake_camera(0.4)
+	hud.show_message("The volcano rumbles... the vault door sinks into the earth!", 3.5)
+	var tw := door.create_tween()
+	tw.tween_interval(0.6)
+	tw.tween_property(door, "position:y", door.position.y - 3.6, 1.8).set_trans(Tween.TRANS_SINE)
+	tw.tween_callback(door.queue_free)
+
+
 func _build_hookspire() -> void:
 	var c := HOOK_C
 	var isl := _island(c, 14.0, false, "Hookspire")
@@ -2457,6 +2581,8 @@ func _process(delta: float) -> void:
 	if state == "play":
 		_update_race(delta)
 		_update_sloops(delta)
+		if boom_fire > 0.0:
+			boom_fire = maxf(boom_fire - delta, 0.0)
 	ocean_mat.set_shader_parameter("t", time)
 	ring_mat.set_shader_parameter("t", time)
 	var focus: Vector3 = cam_rig.global_position
@@ -3102,6 +3228,8 @@ func captain_tips() -> Array:
 		tips.append("Redsail sloops prowl the open sea by day now. Keep moving so their shots fall short, and answer with your cannon. They carry sea glass!")
 	if not has_boomerang:
 		tips.append("They say the old windsmith hid a boomerang on Gull Rock, far to the south-west. Handy for knocking birds out of the sky!")
+	if has_boomerang and not ember_solved:
+		tips.append("Far to the WEST smokes Emberwick Isle. Throw your boomerang through its undying fire, then carry the flame to the other braziers.")
 	if has_boomerang and not opened_chests.has("gull_cage"):
 		tips.append("Those eyes on poles at Gull Rock... hit both with your boomerang and something opens up, I'd wager.")
 	if not cave_cleared:
@@ -3693,7 +3821,7 @@ func save_game() -> void:
 		"shop_hearts": shop_hearts, "bottles": bottles, "bottle_reward": bottle_reward, "letters_known": letters_known,
 		"salvaged": salvaged, "playtime": playtime, "credits_shown": credits_shown,
 		"race_best": race_best, "race_won": race_won,
-		"fish_log": fish_log, "fish_reward": fish_reward, "has_boomerang": has_boomerang, "has_grapple": has_grapple, "phantom_sunk": phantom_sunk, "tide_slain": tide_slain, "vault_open": vault_open, "vault_wall_open": vault_wall_open, "vault_bridge": vault_bridge, "vault_key": vault_key, "vault_door_open": vault_door_open, "vault_cleared": vault_cleared, "hold_key": hold_key, "hold_door_open": hold_door_open, "hold_cleared": hold_cleared, "sloops_sunk": sloops_sunk, "bounty_claimed": bounty_claimed, "merchant_rescues": merchant_rescues, "flagship_beaten": flagship_beaten, "hats_owned": hats_owned, "tonics": tonics, "hat": hat, "moon_charm": moon_charm, "treasure_chart": treasure_chart, "nyx_heart": nyx_heart, "big_bag": big_bag, "fort_towers": fort_towers, "fort_freed": fort_freed, "gallery_best": gallery_best, "gallery_won": gallery_won, "raid_done": raid_done, "sail_dyes": sail_dyes, "sail_dye": sail_dye, "has_small_key": has_small_key, "cave_door_open": cave_door_open, "cave_cleared": cave_cleared, "feathers": feathers, "feathers_known": feathers_known, "wren_paid": wren_paid, "has_glider": has_glider, "stacks_broken": stacks_broken, "has_bombs": has_bombs, "bombs": bombs, "rocks_broken": rocks_broken, "arena_won": arena_won, "sky_cleared": sky_cleared, "golden": golden, "has_conch": has_conch, "quill_paid": quill_paid, "visited": visited, "sword_level": sword_level,
+		"fish_log": fish_log, "fish_reward": fish_reward, "has_boomerang": has_boomerang, "has_grapple": has_grapple, "phantom_sunk": phantom_sunk, "tide_slain": tide_slain, "vault_open": vault_open, "vault_wall_open": vault_wall_open, "vault_bridge": vault_bridge, "vault_key": vault_key, "vault_door_open": vault_door_open, "vault_cleared": vault_cleared, "hold_key": hold_key, "hold_door_open": hold_door_open, "hold_cleared": hold_cleared, "sloops_sunk": sloops_sunk, "bounty_claimed": bounty_claimed, "merchant_rescues": merchant_rescues, "flagship_beaten": flagship_beaten, "ember_solved": ember_solved, "hats_owned": hats_owned, "tonics": tonics, "hat": hat, "moon_charm": moon_charm, "treasure_chart": treasure_chart, "nyx_heart": nyx_heart, "big_bag": big_bag, "fort_towers": fort_towers, "fort_freed": fort_freed, "gallery_best": gallery_best, "gallery_won": gallery_won, "raid_done": raid_done, "sail_dyes": sail_dyes, "sail_dye": sail_dye, "has_small_key": has_small_key, "cave_door_open": cave_door_open, "cave_cleared": cave_cleared, "feathers": feathers, "feathers_known": feathers_known, "wren_paid": wren_paid, "has_glider": has_glider, "stacks_broken": stacks_broken, "has_bombs": has_bombs, "bombs": bombs, "rocks_broken": rocks_broken, "arena_won": arena_won, "sky_cleared": sky_cleared, "golden": golden, "has_conch": has_conch, "quill_paid": quill_paid, "visited": visited, "sword_level": sword_level,
 		"boss_defeated": boss_defeated, "settings": settings,
 	}
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
@@ -3736,6 +3864,7 @@ func _load_game() -> void:
 	bounty_claimed = bool(data.get("bounty_claimed", false))
 	merchant_rescues = int(data.get("merchant_rescues", 0))
 	flagship_beaten = bool(data.get("flagship_beaten", false))
+	ember_solved = bool(data.get("ember_solved", false))
 	hats_owned = data.get("hats_owned", [])
 	tonics = int(data.get("tonics", 0))
 	hat = str(data.get("hat", ""))

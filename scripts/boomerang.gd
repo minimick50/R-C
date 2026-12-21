@@ -18,6 +18,9 @@ var hit_list: Array = []
 var carried: Array = []
 var model: Node3D
 var trail: CPUParticles3D
+var trail_mat: StandardMaterial3D
+var fire_mat: StandardMaterial3D
+var fire_shown := false
 
 
 func _ready() -> void:
@@ -37,9 +40,11 @@ func _ready() -> void:
 	var qm := QuadMesh.new()
 	qm.size = Vector2(0.18, 0.18)
 	trail.mesh = qm
-	var m := Toon.unshaded(Color(0.85, 0.95, 1.0, 0.7), true)
-	m.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
-	trail.material_override = m
+	trail_mat = Toon.unshaded(Color(0.85, 0.95, 1.0, 0.7), true)
+	trail_mat.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	fire_mat = Toon.unshaded(Color(1.0, 0.5, 0.12, 0.9), true)
+	fire_mat.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	trail.material_override = trail_mat
 	trail.scale_amount_min = 0.5
 	trail.scale_amount_max = 1.0
 	add_child(trail)
@@ -56,6 +61,11 @@ func launch(from: Vector3, to: Vector3, node: Node3D = null, off := 0.0) -> void
 
 func _process(delta: float) -> void:
 	t += delta
+	var aflame: bool = main.boom_fire > 0.0
+	if aflame != fire_shown:
+		fire_shown = aflame
+		trail.material_override = fire_mat if aflame else trail_mat
+		trail.amount = 40 if aflame else 24
 	model.rotation.y += delta * 28.0
 	var p: Node3D = main.player
 	var hand := p.global_position + Vector3.UP * 1.1
@@ -94,7 +104,7 @@ func _check_hits() -> void:
 			e.hit(dir.normalized() if dir.length() > 0.01 else Vector3.FORWARD, 1)
 			main.spawn_burst(global_position, Color(0.85, 0.95, 1.0), 8, 0.1)
 			main.play_sfx("hit")
-			if not returning and (e.is_in_group("enemies") or e.has_meta("hit_offset")):
+			if not returning and not e.is_in_group("pass_through") and (e.is_in_group("enemies") or e.has_meta("hit_offset")):
 				returning = true
 	for pk in get_tree().get_nodes_in_group("pickups"):
 		if pk in carried or pk.collected or pk.kind == "pearl" or pk.kind == "bottle":

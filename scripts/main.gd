@@ -166,6 +166,8 @@ var lighthouse_light: OmniLight3D
 var lighthouse_beam: Node3D
 var beam_mat: StandardMaterial3D
 var night := 0.0
+var fireflies: Array = []
+var window_mat: StandardMaterial3D
 var boss_intro_done := false
 var cannon_cooldown := 0.0
 var islands: Array = []
@@ -424,6 +426,14 @@ func _update_atmosphere(delta: float) -> void:
 			pal = _mix_pal(PALETTES[keys[i][1]], PALETTES[keys[i + 1][1]], smoothstep(0.0, 1.0, w))
 			break
 	night = clampf(inverse_lerp(0.28, 0.36, absf(tod - 0.5)), 0.0, 1.0)
+	var bugs_on := night > 0.55 and not in_cave
+	for ff in fireflies:
+		if ff.emitting != bugs_on:
+			ff.emitting = bugs_on
+			if bugs_on:
+				ff.visible = true
+	if window_mat:
+		window_mat.albedo_color = Color(0.35, 0.45, 0.6).lerp(Color(1.0, 0.85, 0.45), night)
 	if rain > 0.0:
 		pal = _mix_pal(pal, PALETTES["storm"], rain * 0.65 * (1.0 - night * 0.7))
 	# Storm gloom near Storm Isle while the Squall King lives.
@@ -490,6 +500,16 @@ func wave_height(x: float, z: float) -> float:
 	return sin(x * 0.18 + t * 1.1) * 0.22 + sin(z * 0.23 + t * 0.8) * 0.18 + sin((x + z) * 0.11 + t * 1.4) * 0.12
 
 
+func _firefly_curve() -> Curve:
+	var c := Curve.new()
+	c.add_point(Vector2(0.0, 0.0))
+	c.add_point(Vector2(0.2, 1.0))
+	c.add_point(Vector2(0.5, 0.4))
+	c.add_point(Vector2(0.75, 1.0))
+	c.add_point(Vector2(1.0, 0.0))
+	return c
+
+
 func _island(center: Vector3, r: float, hill := false, island_name := "") -> StaticBody3D:
 	islands.append({"pos": center, "r": r, "name": island_name})
 	var body := StaticBody3D.new()
@@ -522,6 +542,31 @@ func _island(center: Vector3, r: float, hill := false, island_name := "") -> Sta
 	ring.material_override = ring_mat
 	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	body.add_child(ring)
+	if r >= 8.0:
+		var ff := CPUParticles3D.new()
+		ff.amount = int(r * 1.6)
+		ff.lifetime = 5.0
+		ff.preprocess = 5.0
+		var fm := SphereMesh.new()
+		fm.radius = 0.085
+		fm.height = 0.17
+		fm.radial_segments = 6
+		fm.rings = 3
+		fm.material = Toon.unshaded(Color(0.85, 1.0, 0.45))
+		ff.mesh = fm
+		ff.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+		ff.emission_box_extents = Vector3(r * 0.55, 1.0, r * 0.55)
+		ff.position = Vector3(0, 3.0, 0)
+		ff.gravity = Vector3.ZERO
+		ff.direction = Vector3.UP
+		ff.spread = 180.0
+		ff.initial_velocity_min = 0.1
+		ff.initial_velocity_max = 0.45
+		ff.scale_amount_curve = _firefly_curve()
+		ff.emitting = false
+		ff.visible = false
+		body.add_child(ff)
+		fireflies.append(ff)
 	# Grass tufts and flowers.
 	for i in int(r * 2.5):
 		var a := rng.randf() * TAU
@@ -729,6 +774,20 @@ func _build_islands() -> void:
 	roof.size = Vector3(5.8, 1.8, 4.8)
 	Toon.add(home, roof, Color(0.92, 0.5, 0.25), hut + Vector3(0, 3.9, 0), Vector3(0, -20, 0))
 	Toon.add(home, Toon.box(Vector3(1.1, 1.9, 0.1)), Color(0.45, 0.28, 0.15), hut + Vector3(0.7, 0.95, 2.0), Vector3(0, -20, 0))
+	var hut_frame := Node3D.new()
+	hut_frame.position = hut
+	hut_frame.rotation_degrees.y = -20.0
+	home.add_child(hut_frame)
+	window_mat = StandardMaterial3D.new()
+	window_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	window_mat.albedo_color = Color(0.35, 0.45, 0.6)
+	for wx in [-1.3, 1.9]:
+		var wmi := MeshInstance3D.new()
+		wmi.mesh = Toon.box(Vector3(0.8, 0.7, 0.06))
+		wmi.material_override = window_mat
+		wmi.position = Vector3(wx, 1.75, 2.02)
+		hut_frame.add_child(wmi)
+		Toon.add(hut_frame, Toon.box(Vector3(0.95, 0.1, 0.1)), Color(0.45, 0.28, 0.15), Vector3(wx, 1.35, 2.05))
 	_collider(home, hut + Vector3(0, 1.5, 0), _box_shape(Vector3(5, 3, 4)), Vector3(0, -20, 0))
 	# Dock out to the east with the boat moored at the end.
 	for i in 7:

@@ -34,29 +34,30 @@ func _ready() -> void:
 	visual = Node3D.new()
 	add_child(visual)
 	var hull := Color(0.45, 0.28, 0.16)
-	_part(Toon.box(Vector3(2.0, 1.0, 5.2)), hull, Vector3(0, 0.3, 0), Vector3.ZERO)
-	var bow := PrismMesh.new()
-	bow.size = Vector3(2.0, 1.6, 1.0)
-	_part(bow, hull, Vector3(0, 0.3, -3.1), Vector3(-90, 0, 0))
-	_part(Toon.box(Vector3(2.1, 0.18, 5.3)), Color(0.85, 0.15, 0.15), Vector3(0, 0.85, 0), Vector3.ZERO)
-	_part(Toon.box(Vector3(1.8, 0.6, 1.3)), hull.lightened(0.12), Vector3(0, 1.1, 1.8), Vector3.ZERO)
+	for mi in Toon.ship_parts(visual, 2.3, 1.1, 6.4, Vector3(0, 0.3, -0.5), hull, Color(0.82, 0.16, 0.14), Color(0.66, 0.5, 0.32)):
+		mats.append(mi.material_override)
+	_part(Toon.box(Vector3(1.5, 0.6, 1.2)), hull.lightened(0.12), Vector3(0, 1.05, 1.7), Vector3.ZERO)
+	_part(Toon.box(Vector3(1.6, 0.08, 1.3)), Color(0.82, 0.16, 0.14), Vector3(0, 1.38, 1.7), Vector3.ZERO)
 	_part(Toon.cyl(0.1, 0.13, 5.2, 8), Color(0.35, 0.25, 0.15), Vector3(0, 3.3, -0.3), Vector3.ZERO)
 	sail = Node3D.new()
 	sail.position = Vector3(0, 3.4, -0.25)
 	visual.add_child(sail)
 	var sm := MeshInstance3D.new()
-	sm.mesh = Toon.box(Vector3(2.8, 2.6, 0.06))
-	var smat: ShaderMaterial = Toon.mat_unique(Color(0.85, 0.18, 0.16), true, 0.03)
+	sm.mesh = Toon.sail_mesh()
+	sm.scale = Vector3(2.9, 2.7, 2.2)
+	var smat: ShaderMaterial = Toon.mat_double(Color(0.85, 0.18, 0.16))
 	sm.material_override = smat
 	sail.add_child(sm)
 	mats.append(smat)
-	for k in 2:
-		var stripe := Toon.add(sail, Toon.box(Vector3(2.82, 0.22, 0.07)), Color(0.95, 0.92, 0.85), Vector3(0, -0.55 + k * 1.1, 0), Vector3.ZERO, Vector3.ONE, false)
-		stripe.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var emblem := Toon.add(sail, Toon.cyl(0.42, 0.42, 0.04, 16), Color(0.95, 0.92, 0.85), Vector3(0, 0.1, -0.34), Vector3(90, 0, 0), Vector3.ONE, false)
+	emblem.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	for a in [40, -40]:
+		Toon.add(sail, Toon.box(Vector3(0.7, 0.1, 0.03)), Color(0.12, 0.1, 0.12), Vector3(0, 0.1, -0.37), Vector3(0, 0, a), Vector3.ONE, false)
+	Toon.add(sail, Toon.cyl(0.06, 0.06, 3.1, 6), Color(0.35, 0.25, 0.15), Vector3(0, 1.35, -0.02), Vector3(0, 0, 90), Vector3.ONE, false)
 	var flag := Toon.add(visual, Toon.box(Vector3(0.05, 0.4, 0.7)), Color(0.12, 0.1, 0.12), Vector3(0, 6.05, 0.05), Vector3.ZERO, Vector3.ONE, false)
 	flag.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	for side in [-1.0, 1.0]:
-		_part(Toon.cyl(0.16, 0.2, 0.9, 8), Color(0.2, 0.2, 0.24), Vector3(0.95 * side, 0.95, -0.6), Vector3(0, 0, 90))
+		_part(Toon.cyl(0.16, 0.2, 0.9, 8), Color(0.2, 0.2, 0.24), Vector3(1.12 * side, 0.95, -0.6), Vector3(0, 0, 90))
 	# A pirate at the tiller.
 	var crew := Node3D.new()
 	crew.position = Vector3(0, 1.4, 2.2)

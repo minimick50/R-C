@@ -159,6 +159,26 @@ static func model(model_name: String) -> Mesh:
 	return mesh
 
 
+static func ship_parts(parent: Node3D, beam: float, height: float, length: float, center: Vector3, hull_col: Color, rail_col: Color, deck_col: Color) -> Array:
+	## The smooth Blender hull with its deck and raised rail, sized to fit.
+	## Returns [hull, deck, rail] MeshInstance3Ds (each with its own material).
+	var out: Array = []
+	for pair in [["ship_hull", hull_col], ["ship_deck", deck_col], ["ship_rail", rail_col]]:
+		var mi := MeshInstance3D.new()
+		mi.mesh = model(pair[0])
+		mi.material_override = mat_unique(pair[1], false)
+		mi.position = center
+		mi.scale = Vector3(beam, height, length)
+		parent.add_child(mi)
+		out.append(mi)
+	return out
+
+
+static func sail_mesh() -> Mesh:
+	## A cloth sail with a belly: x width, y height, bulging toward -z. Unit size.
+	return model("sail_billow")
+
+
 static func sphere(r: float, segments := 16, rings := 8) -> SphereMesh:
 	var s := SphereMesh.new()
 	s.radius = r

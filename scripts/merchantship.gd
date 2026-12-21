@@ -29,19 +29,16 @@ func _ready() -> void:
 	cs.position = Vector3(0, 0.5, -0.4)
 	hull_body.add_child(cs)
 	var hull := Color(0.55, 0.38, 0.22)
-	Toon.add(visual, Toon.box(Vector3(2.8, 1.3, 7.0)), hull, Vector3(0, 0.35, 0))
-	var bow := PrismMesh.new()
-	bow.size = Vector3(2.8, 1.8, 1.3)
-	Toon.add(visual, bow, hull, Vector3(0, 0.35, -4.15), Vector3(-90, 0, 0))
-	Toon.add(visual, Toon.box(Vector3(2.9, 0.18, 7.1)), Color(0.2, 0.45, 0.75), Vector3(0, 1.05, 0))
+	Toon.ship_parts(visual, 3.0, 1.4, 8.6, Vector3(0, 0.4, -0.6), hull, Color(0.2, 0.45, 0.75), Color(0.7, 0.55, 0.36))
 	Toon.add(visual, Toon.box(Vector3(2.5, 0.9, 1.8)), hull.lightened(0.15), Vector3(0, 1.4, 2.4))
 	var canvas := Color(0.95, 0.9, 0.75)
 	for k in 2:
 		var z := -1.6 + k * 2.4
 		Toon.add(visual, Toon.cyl(0.11, 0.14, 5.8 - k, 8), Color(0.38, 0.26, 0.15), Vector3(0, 3.6 - k * 0.5, z))
-		var sail := Toon.add(visual, Toon.box(Vector3(3.2 - k * 0.6, 2.6 - k * 0.4, 0.06)), canvas, Vector3(0, 3.9 - k * 0.5, z + 0.12))
-		sail.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
-		Toon.add(visual, Toon.box(Vector3(3.22 - k * 0.6, 0.28, 0.07)), Color(0.2, 0.45, 0.75), Vector3(0, 3.9 - k * 0.5, z + 0.13), Vector3.ZERO, Vector3.ONE, false)
+		var sail := Toon.add(visual, Toon.sail_mesh(), canvas, Vector3(0, 3.9 - k * 0.5, z - 0.05), Vector3.ZERO, Vector3(3.3 - k * 0.6, 2.7 - k * 0.4, 2.2))
+		sail.material_override = Toon.mat_double(canvas)
+		Toon.add(visual, Toon.cyl(0.05, 0.05, 3.4 - k * 0.6, 6), Color(0.38, 0.26, 0.15), Vector3(0, 5.3 - k * 0.7, z), Vector3(0, 0, 90), Vector3.ONE, false)
+		Toon.add(visual, Toon.cyl(0.32, 0.32, 0.03, 14), Color(0.2, 0.45, 0.75), Vector3(0, 3.95 - k * 0.5, z - 0.4), Vector3(90, 0, 0), Vector3.ONE, false)
 	for k in 3:
 		Toon.add(visual, Toon.box(Vector3(0.7, 0.7, 0.7)), Color(0.7, 0.52, 0.3), Vector3(-0.6 + k * 0.55, 1.45, -1.0 + (k % 2) * 0.8), Vector3(0, k * 25, 0))
 	# The trader, waving from the stern.

@@ -27,11 +27,11 @@ func _ready() -> void:
 	var body := StaticBody3D.new()
 	body.collision_layer = 1
 	add_child(body)
-	_block(body, Vector3(6.4, 4.2, 22.0), Vector3(0, 0.5, 0), hull)
-	var bow := PrismMesh.new()
-	bow.size = Vector3(6.4, 3.0, 2.4)
-	Toon.add(self, bow, hull, Vector3(0, 1.1, -12.2), Vector3(-90, 0, 0))
-	Toon.add(self, Toon.box(Vector3(6.5, 0.3, 22.1)), trim, Vector3(0, 1.6, 0), Vector3.ZERO, Vector3.ONE, false)
+	_block(body, Vector3(6.4, 4.2, 22.0), Vector3(0, 0.5, 0), hull, false)
+	for pair in [["galleon_hull", hull], ["galleon_rail", hull.lightened(0.12)]]:
+		var mi := Toon.add(self, Toon.model(pair[0]), pair[1], Vector3(0, DECK_Y - 2.3, -1.6), Vector3.ZERO, Vector3(7.0, 4.6, 27.0), false)
+		mi.visibility_range_end = 0.0
+	Toon.add(self, Toon.box(Vector3(7.05, 0.3, 20.0)), trim, Vector3(0, 1.9, -0.5), Vector3.ZERO, Vector3.ONE, false)
 	Toon.add(self, Toon.box(Vector3(6.2, 0.06, 21.6)), Color(0.62, 0.45, 0.28), Vector3(0, DECK_Y + 0.02, 0), Vector3.ZERO, Vector3.ONE, false)
 	for k in 9:
 		Toon.add(self, Toon.box(Vector3(6.1, 0.02, 0.05)), Color(0.45, 0.3, 0.18), Vector3(0, DECK_Y + 0.05, -10 + k * 2.4), Vector3.ZERO, Vector3.ONE, false)
@@ -41,7 +41,7 @@ func _ready() -> void:
 	Toon.add(self, Toon.box(Vector3(6.52, 0.22, 4.72)), trim, Vector3(0, DECK_Y + 0.6, 8.7), Vector3.ZERO, Vector3.ONE, false)
 	for side in [-1.0, 1.0]:
 		for k in 3:
-			var win := Toon.add(self, Toon.box(Vector3(0.05, 0.45, 0.6)), Color(1.0, 0.8, 0.4), Vector3(3.22 * side, DECK_Y - 0.6, 7.4 + k * 1.3), Vector3.ZERO, Vector3.ONE, false)
+			var win := Toon.add(self, Toon.box(Vector3(0.05, 0.45, 0.6)), Color(1.0, 0.8, 0.4), Vector3(3.5 * side, DECK_Y - 0.6, 7.4 + k * 1.3), Vector3.ZERO, Vector3.ONE, false)
 			win.material_override = Toon.unshaded(Color(1.0, 0.8, 0.4))
 	# Rails keep everyone on deck.
 	for side in [-1.0, 1.0]:
@@ -96,8 +96,9 @@ func _ready() -> void:
 		guns.append(gun)
 
 
-func _block(body: StaticBody3D, size: Vector3, pos: Vector3, color: Color) -> void:
-	Toon.add(self, Toon.box(size), color, pos)
+func _block(body: StaticBody3D, size: Vector3, pos: Vector3, color: Color, visible_box := true) -> void:
+	if visible_box:
+		Toon.add(self, Toon.box(size), color, pos)
 	var cs := CollisionShape3D.new()
 	var bx := BoxShape3D.new()
 	bx.size = size

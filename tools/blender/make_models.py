@@ -154,8 +154,162 @@ def canopy(name, seed):
     export(name)
 
 
+# ---------------------------------------------------------------- ships
+# A unit hull: beam 1 (x), length 1 (y, bow at +y), keel at z -0.5, deck at z 0.5.
+FULL = [False]
+
+
+def _half_width(y):
+    if FULL[0]:
+        # Galleon: full beam almost to the bow, then a short round taper.
+        if y > 0.32:
+            k = (y - 0.32) / 0.18
+            return max(0.5 * (1.0 - k ** 2) ** 0.5, 0.02)
+        if y < -0.35:
+            return 0.5 - 0.06 * ((-0.35 - y) / 0.15) ** 2
+        return 0.5
+    if y > -0.1:
+        k = (y + 0.1) / 0.6
+        return max(0.5 * (1.0 - k ** 2.2) ** 0.6, 0.015)
+    k = (-0.1 - y) / 0.4
+    return 0.5 - 0.09 * k ** 2
+
+
+def _deck_z(y):
+    return 0.5 + 0.1 * max(0.0, (y - 0.15) / 0.35) ** 2 + 0.05 * max(0.0, (-0.25 - y) / 0.25) ** 2
+
+
+def _keel_z(y):
+    return -0.5 + 0.55 * max(0.0, (y - 0.25) / 0.25) ** 2 + 0.12 * max(0.0, (-0.3 - y) / 0.2) ** 2
+
+
+STATIONS = [(-0.5 + i / 30.0) for i in range(31)]
+
+
+def _mesh_obj(name, bm, smooth_angle=None):
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    me = bpy.data.meshes.new(name)
+    bm.to_mesh(me)
+    obj = bpy.data.objects.new(name, me)
+    bpy.context.collection.objects.link(obj)
+    bpy.context.view_layer.objects.active = obj
+    obj.select_set(True)
+    bpy.ops.object.shade_smooth()
+    if smooth_angle is not None:
+        me.use_auto_smooth = True
+        me.auto_smooth_angle = math.radians(smooth_angle)
+    return obj
+
+
+def hull(name="ship_hull", full=False):
+    FULL[0] = full
+    reset()
+    bm = bmesh.new()
+    U = 10
+    rings = []
+    for y in STATIONS:
+        w = _half_width(y)
+        zt = _deck_z(y)
+        zb = _keel_z(y)
+        ring = []
+        # Left deck edge down to the keel, then up to the right deck edge.
+        for side in (-1, 1):
+            rng = range(U, -1, -1) if side < 0 else range(1, U + 1)
+            for u in rng:
+                th = u / U * math.pi / 2
+                x = side * w * math.sin(th) ** 0.55
+                z = zb + (zt - zb) * (1 - math.cos(th)) ** 0.8
+                ring.append(bm.verts.new((x, y, z)))
+        rings.append(ring)
+    n = len(rings[0])
+    for k in range(len(rings) - 1):
+        for i in range(n):
+            j = (i + 1) % n
+            bm.faces.new((rings[k][i], rings[k][j], rings[k + 1][j], rings[k + 1][i]))
+    bm.faces.new(list(reversed(rings[0])))
+    bm.faces.new(rings[-1])
+    obj = _mesh_obj("hull", bm, 55)
+    export(name)
+
+
+def _outline(inset=0.0):
+    right = [(max(_half_width(y) - inset, 0.005), y) for y in STATIONS]
+    left = [(-x, y) for (x, y) in reversed(right)]
+    return right + left
+
+
+def deck():
+    reset()
+    bm = bmesh.new()
+    rows = []
+    for y in STATIONS[:-1]:
+        w = max(_half_width(y) - 0.02, 0.01)
+        z = _deck_z(y) - 0.07
+        rows.append((bm.verts.new((-w, y, z)), bm.verts.new((w, y, z))))
+    for k in range(len(rows) - 1):
+        a, b = rows[k]
+        c, d = rows[k + 1]
+        bm.faces.new((a, b, d, c))
+    _mesh_obj("deck", bm)
+    export("ship_deck")
+
+
+def rail(name="ship_rail", full=False):
+    FULL[0] = full
+    reset()
+    bm = bmesh.new()
+    pts = _outline(0.0)
+    m = len(pts)
+    ring_out_lo, ring_out_hi, ring_in_hi, ring_in_lo = [], [], [], []
+    for (x, y) in pts:
+        zt = _deck_z(y)
+        nx = 1.0 if x >= 0 else -1.0
+        ring_out_lo.append(bm.verts.new((x + nx * 0.012, y, zt - 0.1)))
+        ring_out_hi.append(bm.verts.new((x + nx * 0.012, y, zt + 0.14)))
+        ring_in_hi.append(bm.verts.new((x - nx * 0.035, y, zt + 0.14)))
+        ring_in_lo.append(bm.verts.new((x - nx * 0.035, y, zt - 0.07)))
+    loops = [ring_out_lo, ring_out_hi, ring_in_hi, ring_in_lo]
+    for li in range(4):
+        A = loops[li]
+        B = loops[(li + 1) % 4]
+        for i in range(m - 1):
+            try:
+                bm.faces.new((A[i], A[i + 1], B[i + 1], B[i]))
+            except ValueError:
+                pass
+    _mesh_obj("rail", bm, 50)
+    export(name)
+
+
+def sail_billow():
+    reset()
+    bm = bmesh.new()
+    N = 10
+    grid = []
+    for i in range(N + 1):
+        row = []
+        for j in range(N + 1):
+            x = i / N - 0.5
+            z = j / N - 0.5
+            belly = (1 - (2 * x) ** 2) * (1 - (2 * z) ** 2 * 0.7) * 0.14 * (1.15 - z * 0.3)
+            row.append(bm.verts.new((x, belly, z)))
+        grid.append(row)
+    for i in range(N):
+        for j in range(N):
+            bm.faces.new((grid[i][j], grid[i + 1][j], grid[i + 1][j + 1], grid[i][j + 1]))
+    _mesh_obj("sail", bm)
+    export("sail_billow")
+
+
 coat()
 boot()
+hull()
+deck()
+rail()
+hull("galleon_hull", True)
+rail("galleon_rail", True)
+FULL[0] = False
+sail_billow()
 pine_tier()
 canopy("canopy_a", 3)
 canopy("canopy_b", 11)

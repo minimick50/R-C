@@ -94,6 +94,7 @@ void fragment() {
 
 	// Whitecaps on the highest crests.
 	float caps = smoothstep(0.55, 0.72, h + (vnoise(wpos.xz * 0.35 + t * 0.15) - 0.5) * 0.35);
+	caps *= smoothstep(0.35, 0.6, vnoise(wpos.xz * vec2(1.1, 0.7) + vec2(t * 0.4, -t * 0.2))) * 0.6 + 0.25 * smoothstep(0.6, 0.75, vnoise(wpos.xz * 2.4 - t * 0.3));
 	col = mix(col, foam.rgb, caps * 0.8);
 
 	// Crisp sun sparkles rather than a smooth smear.

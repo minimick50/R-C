@@ -56,6 +56,17 @@ func _ready() -> void:
 			glow.light_color = Color(0.6, 1.0, 0.7)
 			glow.omni_range = 4.0
 			add_child(glow)
+		"feather":
+			add_to_group("feathers")
+			var fm := Toon.add(model, Toon.sphere(0.3, 10, 5), Color(0.98, 0.98, 1.0), Vector3.ZERO, Vector3(0, 0, 25), Vector3(0.35, 1.5, 0.1))
+			fm.material_override = Toon.mat(Color(0.98, 0.98, 1.0), true, 0.03, Color(0.7, 0.9, 1.0, 0.5))
+			Toon.add(model, Toon.sphere(0.12, 8, 4), Color(0.4, 0.75, 1.0), Vector3(0.12, 0.28, 0), Vector3(0, 0, 25), Vector3(0.6, 1.4, 0.3), false)
+			Toon.add(model, Toon.cyl(0.015, 0.015, 0.9, 4), Color(0.85, 0.8, 0.7), Vector3(0, -0.05, 0.03), Vector3(0, 0, 25), Vector3.ONE, false)
+			var fl := OmniLight3D.new()
+			fl.light_color = Color(0.75, 0.9, 1.0)
+			fl.omni_range = 3.0
+			fl.light_energy = 0.8
+			add_child(fl)
 		"pearl":
 			magnet = false
 			add_to_group("pearls")
@@ -99,7 +110,7 @@ func _process(delta: float) -> void:
 	if collected:
 		return
 	t += delta
-	model.rotation.y += delta * (1.0 if kind == "pearl" or kind == "bottle" else 2.5)
+	model.rotation.y += delta * (1.0 if kind == "pearl" or kind == "bottle" or kind == "feather" else 2.5)
 	model.position.y = sin(t * 2.5) * 0.15 + 0.5
 	if carried:
 		return
@@ -120,6 +131,7 @@ func _on_body_entered(body: Node) -> void:
 	collected = true
 	remove_from_group("pearls")
 	remove_from_group("bottles")
+	remove_from_group("feathers")
 	main.collect(self)
 	var tw := create_tween()
 	tw.tween_property(model, "scale", Vector3.ONE * 1.6, 0.08)

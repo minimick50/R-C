@@ -31,6 +31,8 @@ var combo := 0
 var combo_window := 0.0
 var anim_t := 0.0
 var input_lock := 0.0
+var gliding := false
+var cape: Node3D
 
 var visual: Node3D
 var body_root: Node3D
@@ -134,6 +136,14 @@ func _build_model() -> void:
 	add_child(visual)
 	body_root = Node3D.new()
 	visual.add_child(body_root)
+	cape = Node3D.new()
+	cape.position = Vector3(0, 1.25, 0.2)
+	cape.visible = false
+	body_root.add_child(cape)
+	for side in [-1.0, 1.0]:
+		for k in 3:
+			var fw := Toon.add(cape, Toon.sphere(0.3, 10, 5), Color(0.97, 0.97, 1.0) if k < 2 else Color(0.45, 0.75, 1.0),
+				Vector3(side * (0.35 + k * 0.38), 0.12 - k * 0.06, 0.05 + k * 0.06), Vector3(0, 0, side * (70 - k * 8)), Vector3(0.45, 1.3, 0.08))
 
 	leg_l = Node3D.new()
 	leg_l.position = Vector3(-0.17, 0.62, 0)
@@ -235,6 +245,14 @@ func _physics_process(delta: float) -> void:
 		velocity.y = lerpf(velocity.y, (float_y - global_position.y) * 6.0, clampf(8.0 * delta, 0.0, 1.0))
 	elif not is_on_floor():
 		velocity.y -= GRAVITY * delta
+	gliding = main.has_glider and controls_enabled and not swimming and not is_on_floor() and velocity.y < 0.0 \
+		and roll_timer <= 0.0 and Input.is_action_pressed("jump")
+	if gliding:
+		velocity.y = maxf(velocity.y, -2.2)
+		var gtarget := dir * WALK_SPEED * 1.35
+		velocity.x = move_toward(velocity.x, gtarget.x, ACCEL * 0.6 * delta)
+		velocity.z = move_toward(velocity.z, gtarget.z, ACCEL * 0.6 * delta)
+	cape.visible = gliding
 
 	input_lock = maxf(input_lock - delta, 0.0)
 	if controls_enabled and input_lock <= 0.0:
@@ -355,6 +373,13 @@ func _animate(delta: float, hspeed: float) -> void:
 					visual.rotation.y += e * TAU
 		else:
 			arm_r.rotation = Vector3(0.35 + swing * 0.5, 0, 0.15)
+		if gliding:
+			arm_l.rotation = Vector3(0.2, 0, -1.35 + sin(anim_t * 0.6) * 0.08)
+			arm_r.rotation = Vector3(0.2, 0, 1.35 - sin(anim_t * 0.6) * 0.08)
+			leg_l.rotation.x = 0.25
+			leg_r.rotation.x = 0.35
+			body_root.rotation.x = -0.25
+			cape.rotation.z = sin(anim_t * 0.6) * 0.06
 
 	if roll_timer > 0.0:
 		var b := Basis(Vector3.RIGHT, -(1.0 - roll_timer / ROLL_TIME) * TAU)

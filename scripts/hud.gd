@@ -440,6 +440,12 @@ func _draw_map() -> void:
 		draw_layer.draw_circle(c, pr + 2.0, Color(0.05, 0.2, 0.15))
 		draw_layer.draw_circle(c, pr, Color(0.4, 1.0, 0.7))
 		draw_layer.draw_string(font, c + Vector2(-60, 22), "Phantom Ship", HORIZONTAL_ALIGNMENT_CENTER, 120, 14, Color(0.1, 0.35, 0.25))
+	for ft in (get_tree().get_nodes_in_group("feathers") if main.feathers_known else []):
+		if absf(ft.global_position.x) > 400.0:
+			continue
+		var c: Vector2 = to_map.call(ft.global_position)
+		draw_layer.draw_circle(c, 4.5, Color(0.25, 0.4, 0.6))
+		draw_layer.draw_circle(c, 3.0, Color(0.95, 0.97, 1.0))
 	for bt in (get_tree().get_nodes_in_group("bottles") if main.letters_known else []):
 		var c: Vector2 = to_map.call(bt.global_position)
 		draw_layer.draw_circle(c, 5.0, Color(0.2, 0.45, 0.25))

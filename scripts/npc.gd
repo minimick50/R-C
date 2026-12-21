@@ -4,7 +4,8 @@ extends StaticBody3D
 const Toon = preload("res://scripts/toon.gd")
 
 var main: Node
-var style := "captain"   # "captain" or "shopkeeper"
+var style := "captain"   # "captain", "shopkeeper" or "wren"
+var head_y := 1.55
 var visual: Node3D
 var head: Node3D
 var t := 0.0
@@ -32,6 +33,7 @@ func _ready() -> void:
 			Toon.add(visual, Toon.sphere(0.045, 6, 3), Color(0.95, 0.8, 0.3), Vector3(0, 0.6 + i * 0.22, -0.42), Vector3.ZERO, Vector3.ONE, false)
 		for side in [-1.0, 1.0]:
 			Toon.add(visual, Toon.capsule(0.11, 0.6), coat, Vector3(0.45 * side, 0.95, 0), Vector3(0, 0, 12 * side))
+		head_y = 1.62
 		head = Node3D.new()
 		head.position.y = 1.62
 		visual.add_child(head)
@@ -44,6 +46,30 @@ func _ready() -> void:
 		for side in [-1.0, 1.0]:
 			Toon.add(head, Toon.box(Vector3(0.16, 0.04, 0.02)), Color(0.08, 0.06, 0.1), Vector3(0.14 * side, 0.08, -0.38), Vector3.ZERO, Vector3.ONE, false)
 			Toon.add(head, Toon.sphere(0.07, 8, 4), Color(0.96, 0.96, 0.98), Vector3(0.15 * side, 0.18, -0.34), Vector3.ZERO, Vector3(1.2, 0.5, 0.5), false)
+	elif style == "wren":
+		var cloak := Color(0.3, 0.55, 0.38)
+		Toon.add(visual, Toon.cyl(0.22, 0.55, 1.15, 16), cloak, Vector3(0, 0.6, 0))
+		Toon.add(visual, Toon.cyl(0.3, 0.32, 0.12, 16), Color(0.55, 0.35, 0.2), Vector3(0, 0.75, 0))
+		for side in [-1.0, 1.0]:
+			Toon.add(visual, Toon.capsule(0.1, 0.5), cloak, Vector3(0.35 * side, 0.85, -0.1), Vector3(-30, 0, 20 * side))
+		# Walking stick.
+		Toon.add(visual, Toon.cyl(0.04, 0.05, 1.6, 6), Color(0.5, 0.34, 0.2), Vector3(0.55, 0.8, -0.15), Vector3(0, 0, -6))
+		# Little bird friend on the shoulder.
+		Toon.add(visual, Toon.sphere(0.12, 10, 5), Color(0.95, 0.75, 0.3), Vector3(-0.32, 1.25, 0), Vector3.ZERO, Vector3(1, 0.9, 1.3))
+		var bk := PrismMesh.new()
+		bk.size = Vector3(0.06, 0.1, 0.06)
+		Toon.add(visual, bk, Color(1.0, 0.55, 0.2), Vector3(-0.32, 1.27, -0.15), Vector3(-90, 0, 0), Vector3.ONE, false)
+		head_y = 1.42
+		head = Node3D.new()
+		head.position.y = head_y
+		visual.add_child(head)
+		Toon.add(head, Toon.sphere(0.34, 20, 10), skin)
+		Toon.add(head, Toon.sphere(0.36, 16, 8), Color(0.92, 0.92, 0.95), Vector3(0, 0.12, 0.08), Vector3.ZERO, Vector3(1, 0.85, 1))
+		Toon.add(head, Toon.sphere(0.16, 12, 6), Color(0.92, 0.92, 0.95), Vector3(0, 0.38, 0.18))
+		Toon.add(head, Toon.sphere(0.1, 8, 4), Color(1.0, 0.68, 0.58), Vector3(0, -0.03, -0.33))
+		for side in [-1.0, 1.0]:
+			Toon.add(head, Toon.sphere(0.05, 8, 4), Color(0.08, 0.06, 0.1), Vector3(0.12 * side, 0.04, -0.3), Vector3.ZERO, Vector3(1, 1.2, 0.5), false)
+			Toon.add(head, Toon.cyl(0.075, 0.075, 0.03, 12), Color(0.3, 0.25, 0.2), Vector3(0.12 * side, 0.04, -0.33), Vector3(90, 0, 0), Vector3.ONE, false)
 	else:
 		var shirt := Color(0.9, 0.45, 0.55)
 		Toon.add(visual, Toon.sphere(0.55, 20, 10), shirt, Vector3(0, 0.75, 0), Vector3.ZERO, Vector3(1, 1.1, 1))
@@ -70,4 +96,4 @@ func _process(delta: float) -> void:
 	d.y = 0.0
 	if d.length() < 8.0:
 		visual.rotation.y = lerp_angle(visual.rotation.y, atan2(-d.x, -d.z), clampf(5.0 * delta, 0.0, 1.0))
-	head.position.y += (sin(t * 2.0) * 0.02 - (head.position.y - (1.62 if style == "captain" else 1.55))) * 0.5
+	head.position.y += (sin(t * 2.0) * 0.02 - (head.position.y - head_y)) * 0.5

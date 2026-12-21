@@ -84,6 +84,13 @@ var in_cave := false
 var has_small_key := false
 var cave_door_open := false
 var cave_cleared := false
+var feathers: Array = []
+var feathers_known := false
+var wren_paid := 0
+var has_glider := false
+const FEATHER_SPOTS := [Vector3(-6, 11.0, -6), Vector3(6, 7.2, -6), Vector3(104.5, 14.2, -47), Vector3(96, 10.4, -54),
+	Vector3(-101, 4.6, -32), Vector3(-108.5, 5.2, -28), Vector3(15, 6.0, 134), Vector3(-150, 5.4, 107),
+	Vector3(-45, 7.0, 65), Vector3(145, 7.0, 50), Vector3(40, 7.0, -110), Vector3(674.5, 306.5, 674.5)]
 const CAVE_MOUTH := Vector3(-108.5, 1.85, -29.4)
 var collected_pearls: Array = []
 var opened_chests: Array = []
@@ -160,6 +167,11 @@ func _ready() -> void:
 	dungeon = DungeonScript.new()
 	dungeon.main = self
 	add_child(dungeon)
+	for i in FEATHER_SPOTS.size():
+		var fid := "feather_%d" % i
+		if not feathers.has(fid):
+			var f := spawn_pickup("feather", 1, FEATHER_SPOTS[i])
+			f.pearl_id = fid
 	_build_wind_fx()
 	_build_weather()
 	_build_audio()
@@ -680,6 +692,7 @@ func _build_islands() -> void:
 	vent.position = east_c + Vector3(1.3, 3.8, -0.7)
 	add_child(vent)
 	_windmill(east, Vector3(-9, 1.85, -4))
+	_npc("wren", east_c + Vector3(-6.5, 1.85, 5.5), "Old Wren", _talk_wren)
 	_sign(east, Vector3(4.5, 1.85, 9), "\"Breezy Spire\"\nThe pearl rests high above. Step into the rising wind on the hilltop and let it carry you up!")
 	_barrels(east, [Vector3(4, 1.85, 8), Vector3(5.2, 1.85, 7.4)])
 	for a in 6:
@@ -1201,6 +1214,13 @@ func collect(p: Node) -> void:
 			else:
 				hud.show_message("A message in a bottle!  (%d / %d)\nPell the Trader might want this." % [bottles.size(), BOTTLES_TOTAL], 3.5)
 			save_game()
+		"feather":
+			feathers.append(p.pearl_id)
+			play_sfx("chime")
+			spawn_burst(p.global_position, Color(0.85, 0.95, 1.0), 16, 0.12)
+			var hint := "" if feathers_known else "\nOld Wren on Breezy Isle collects these."
+			hud.show_message("Sky Feather!  (%d / %d)%s" % [feathers.size(), FEATHER_SPOTS.size(), hint], 3.0)
+			save_game()
 		"pearl":
 			pearls += 1
 			collected_pearls.append(p.pearl_id)
@@ -1561,6 +1581,43 @@ func _talk_captain() -> void:
 			open_dialog("Captain Brine", [_captain_tip()]))
 
 
+func _talk_wren() -> void:
+	feathers_known = true
+	var n := feathers.size()
+	var tiers := mini(n / 4, 3)
+	if wren_paid < tiers:
+		wren_paid += 1
+		var pages: Array
+		match wren_paid:
+			1:
+				glass += 60
+				pages = ["Oh my! Four Sky Feathers! The gulls shed them only in the windiest places.", "Here, 60 sea glass for your trouble. Bring me more!"]
+			2:
+				heart_upgrades += 1
+				player.max_health += 2
+				player.health = player.max_health
+				pages = ["Eight feathers! My, my. You climb like a gull.", "Take this Heart Container. I found it in a nest years ago!"]
+			3:
+				has_glider = true
+				pages = ["All twelve Sky Feathers! I've waited my whole life to finish this...",
+					"I've sewn them into a FEATHER CAPE for you. It's yours!",
+					"Hold JUMP while falling to glide on the wind. Try leaping off something high!"]
+		play_sfx("pearl")
+		save_game()
+		open_dialog("Old Wren", pages, [], func(_c):
+			if wren_paid < mini(feathers.size() / 4, 3):
+				_talk_wren())
+		return
+	var left := FEATHER_SPOTS.size() - n
+	if left <= 0:
+		open_dialog("Old Wren", ["How's the Feather Cape? Remember: hold JUMP in the air to glide. Off the lighthouse is lovely!"])
+		return
+	open_dialog("Old Wren", ["Hello, dearie. I'm Old Wren, and I collect Sky Feathers.",
+		"There are %d of them about, always somewhere high. You've found %d so far." % [FEATHER_SPOTS.size(), n],
+		"Some are too high to reach. A thrown boomerang might snatch them down! I'll mark them on your sea chart.",
+		"Every 4 you bring earns a gift. All 12... well, that's a surprise!"])
+
+
 func _captain_tip() -> String:
 	var tips: Array = []
 	if not has_boomerang:
@@ -1569,6 +1626,8 @@ func _captain_tip() -> String:
 		tips.append("Those eyes on poles at Gull Rock... hit both with your boomerang and something opens up, I'd wager.")
 	if not cave_cleared:
 		tips.append("There's a cave on Stone Isle, the old windsmith's workshop. A Gloop Queen lives at the bottom. Bring the boomerang!")
+	if feathers.size() < FEATHER_SPOTS.size():
+		tips.append("Old Wren on Breezy Isle collects Sky Feathers. Look up high on every island!")
 	if salvaged.size() < 6:
 		tips.append("Watch the water for golden glints. Sail over one and press E to haul up sunken treasure. %d of 6 still down there." % (6 - salvaged.size()))
 	if bottles.size() < BOTTLES_TOTAL and not bottle_reward:
@@ -1892,6 +1951,7 @@ func progress_text() -> String:
 		"Gale Boomerang  %s" % ("found" if has_boomerang else "--"),
 		"Phantom Ship  %s" % ("sunk" if phantom_sunk else "--"),
 		"Gale Cave  %s" % ("cleared" if cave_cleared else "--"),
+		"Sky Feathers  %d / %d" % [feathers.size(), FEATHER_SPOTS.size()],
 		"Sunken treasure  %d / 6" % salvaged.size(),
 		"Letters in bottles  %d / %d" % [bottles.size(), BOTTLES_TOTAL],
 		"Fish log  %d / %d" % [fish_log.size(), FishingScript.ORDER.size()],
@@ -1924,7 +1984,7 @@ func save_game() -> void:
 		"shop_hearts": shop_hearts, "bottles": bottles, "bottle_reward": bottle_reward, "letters_known": letters_known,
 		"salvaged": salvaged, "playtime": playtime, "credits_shown": credits_shown,
 		"race_best": race_best, "race_won": race_won,
-		"fish_log": fish_log, "fish_reward": fish_reward, "has_boomerang": has_boomerang, "phantom_sunk": phantom_sunk, "has_small_key": has_small_key, "cave_door_open": cave_door_open, "cave_cleared": cave_cleared,
+		"fish_log": fish_log, "fish_reward": fish_reward, "has_boomerang": has_boomerang, "phantom_sunk": phantom_sunk, "has_small_key": has_small_key, "cave_door_open": cave_door_open, "cave_cleared": cave_cleared, "feathers": feathers, "feathers_known": feathers_known, "wren_paid": wren_paid, "has_glider": has_glider,
 		"boss_defeated": boss_defeated, "settings": settings,
 	}
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
@@ -1963,6 +2023,10 @@ func _load_game() -> void:
 	has_small_key = bool(data.get("has_small_key", false))
 	cave_door_open = bool(data.get("cave_door_open", false))
 	cave_cleared = bool(data.get("cave_cleared", false))
+	feathers = data.get("feathers", [])
+	feathers_known = bool(data.get("feathers_known", false))
+	wren_paid = int(data.get("wren_paid", 0))
+	has_glider = bool(data.get("has_glider", false))
 	swift_sail = bool(data.get("swift_sail", false))
 	boss_defeated = bool(data.get("boss_defeated", false))
 	won = boss_defeated

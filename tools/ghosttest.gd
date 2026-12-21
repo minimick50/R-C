@@ -55,10 +55,13 @@ func _process(d):
 				return
 			# Line the boat up close and fire.
 			main.boat.global_position = ph.global_position + Vector3(0, 0, 14)
-			var dd: Vector3 = ph.global_position - (main.boat.global_position + Vector3.UP * 1.6)
+			var lead: Vector3 = Vector3(-sin(ph.heading), 0, -cos(ph.heading)) * 9.0 * 0.45
+			var dd: Vector3 = ph.global_position + lead - main.boat.cannon.global_position
 			main.cam_rig.yaw = atan2(-dd.x, -dd.z)
+			main.cam_rig.follow_heading = main.cam_rig.yaw
+			main.cam_rig.auto_follow_heading = false
 			if main.cannon_cooldown <= 0.0:
-				tap("attack")
+				main._fire_cannon()
 				shots += 1
 			wait = 0.3
 		3:
@@ -68,3 +71,4 @@ func _process(d):
 	if t > 60:
 		print("TIMEOUT step=", step)
 		get_tree().quit()
+

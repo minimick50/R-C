@@ -31,7 +31,8 @@ void vertex() {
 }
 
 void fragment() {
-	float h = wave_h(wpos.xz, t);
+	float sf = squall_f(wpos.xz);
+	float h = wave_h(wpos.xz, t) / (1.0 + sf * 2.2);
 	float e = 0.6;
 	// Small ripples ride on top of the big swells.
 	vec2 rp = wpos.xz * 0.55 + vec2(t * 0.35, t * 0.2);
@@ -54,6 +55,7 @@ void fragment() {
 	float streak = vnoise(vec2(wpos.x * 0.06 + wpos.z * 0.02, wpos.z * 0.5) + vec2(t * 0.05, 0.0));
 	float caps = smoothstep(0.52, 0.72, h + (vnoise(wpos.xz * 0.35 + t * 0.15) - 0.5) * 0.35);
 	col = mix(col, foam.rgb, caps * 0.75);
+	col = mix(col, col * vec3(0.62, 0.68, 0.72), sf * 0.6);
 	col = mix(col, crest.rgb * 1.15, smoothstep(0.72, 0.9, streak) * 0.25);
 	ALBEDO = col;
 }

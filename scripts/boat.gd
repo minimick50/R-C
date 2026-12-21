@@ -430,7 +430,7 @@ func _physics_process(delta: float) -> void:
 		sail_level = 0
 	sail_amount = move_toward(sail_amount, SAIL_LEVELS[sail_level], 0.9 * delta)
 	if not anchored and sail_amount > 0.02:
-		target = MAX_SPEED * sail_efficiency() * sail_amount * wind_k * speed_mult * (1.0 - water * 0.55) * (0.92 if main.cargo != null and main.cargo.active() else 1.0)
+		target = MAX_SPEED * sail_efficiency() * sail_amount * wind_k * speed_mult * (1.0 - water * 0.55) * (0.92 if main.cargo != null and main.cargo.active() else 1.0) * (1.0 + 0.45 * main.squall_at(global_position))
 	if holes.is_empty():
 		water = maxf(water - 0.05 * delta, 0.0)
 	elif occupied:

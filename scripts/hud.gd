@@ -568,6 +568,13 @@ func _draw_map() -> void:
 		draw_layer.draw_colored_polygon(PackedVector2Array([fc + Vector2(-9, -2), fc + Vector2(9, -2), fc + Vector2(6, 4), fc + Vector2(-6, 4)]), Color(0.35, 0.18, 0.1))
 		draw_layer.draw_colored_polygon(PackedVector2Array([fc + Vector2(-1, -3), fc + Vector2(-1, -13), fc + Vector2(7, -5)]), Color(0.85, 0.15, 0.15))
 		draw_layer.draw_string(font, fc + Vector2(-100, 20), "Crimson Maw", HORIZONTAL_ALIGNMENT_CENTER, 120, 14, Color(0.6, 0.12, 0.12))
+	if is_instance_valid(main.squall):
+		var sqc: Vector2 = to_map.call(main.squall.global_position)
+		var sqr: float = main.squall.radius * sc
+		for k in 5:
+			var ang := k * TAU / 5.0 + Time.get_ticks_msec() * 0.0004
+			draw_layer.draw_circle(sqc + Vector2(cos(ang), sin(ang)) * sqr * 0.45, sqr * 0.5, Color(0.25, 0.27, 0.32, 0.35))
+		draw_layer.draw_string(font, sqc + Vector2(-60, 5), "Squall", HORIZONTAL_ALIGNMENT_CENTER, 120, 15, Color(0.15, 0.16, 0.22))
 	if main.cargo and main.cargo.active():
 		var gc: Vector2 = to_map.call(main.cargo.target_pos())
 		var gp := 8.0 + sin(Time.get_ticks_msec() * 0.007) * 2.0

@@ -47,6 +47,7 @@ func _process(d):
 		2:
 			main.player.invuln = 5.0
 			main.player.health = main.player.max_health
+			main.boat.clear_damage()
 			if not is_instance_valid(ph) or ph.dead:
 				print("phantom sunk after %d shots, glass=%d, flag=%s, bar='%s'" % [shots, main.glass, main.phantom_sunk, main.hud.boss_name])
 				step = 3

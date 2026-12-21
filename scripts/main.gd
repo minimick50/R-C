@@ -62,6 +62,7 @@ const CrackRockScript = preload("res://scripts/crackrock.gd")
 const ArenaScript = preload("res://scripts/arena.gd")
 const SkyTempleScript = preload("res://scripts/skytemple.gd")
 const CargoScript = preload("res://scripts/cargo.gd")
+const SquallScript = preload("res://scripts/squall.gd")
 const SAVE_PATH := "user://gale_isles_save.json"
 const STORM_CENTER := Vector3(0, 0, -215)
 const OCEAN_SHADER = preload("res://shaders/ocean.gdshader")
@@ -235,6 +236,10 @@ var boom_fire := 0.0
 var ember_solved := false
 var reach_cleared := false
 var cargo: Node3D
+var squall: Node3D
+var squall_vec := Vector4(0, 0, 1, 0)
+var squall_timer := 150.0
+var squall_hint := false
 var voyages_done := 0
 var cargo_rolls := 0
 var cargo_saved: Dictionary = {}
@@ -673,7 +678,16 @@ func _build_ocean() -> void:
 func wave_height(x: float, z: float) -> float:
 	# Must match shaders/wave.gdshaderinc.
 	var t := time
-	return sin(x * 0.09 + t * 0.7) * 0.3 + sin(z * 0.12 + t * 0.55) * 0.24 + sin((x + z) * 0.07 + t * 0.9) * 0.16 + sin((x - z) * 0.21 + t * 1.6) * 0.07
+	var base := sin(x * 0.09 + t * 0.7) * 0.3 + sin(z * 0.12 + t * 0.55) * 0.24 + sin((x + z) * 0.07 + t * 0.9) * 0.16 + sin((x - z) * 0.21 + t * 1.6) * 0.07
+	if squall_vec.w <= 0.0:
+		return base
+	var f := squall_at(Vector3(x, 0, z))
+	return base * (1.0 + f * 1.3) + f * sin(x * 0.045 + z * 0.03 + t * 1.05) * 0.7
+
+
+func squall_at(p: Vector3) -> float:
+	var d := Vector2(p.x - squall_vec.x, p.z - squall_vec.y).length()
+	return squall_vec.w * (1.0 - smoothstep(squall_vec.z * 0.4, squall_vec.z, d))
 
 
 func _firefly_curve() -> Curve:
@@ -1508,7 +1522,9 @@ func _update_weather(delta: float) -> void:
 			weather_timer = rng.randf_range(45.0, 80.0)
 			if state == "play":
 				hud.show_message("Rain is coming...", 2.0)
-	rain = move_toward(rain, rain_target, delta * 0.12)
+	var storm_here := squall_at(cam_rig.global_position) if squall_vec.w > 0.0 else 0.0
+	rain = move_toward(rain, maxf(rain_target, storm_here), delta * 0.12)
+	_update_squall(delta)
 	if rain > 0.7 and state == "play" and player.in_boat and not is_instance_valid(spout):
 		spout_timer -= delta
 		if spout_timer <= 0.0:
@@ -1523,6 +1539,41 @@ func _update_weather(delta: float) -> void:
 	var rb := clampf(rainbow_time / 6.0, 0.0, 1.0) * clampf((40.0 - rainbow_time) / 6.0, 0.0, 1.0)
 	rainbow.visible = rb > 0.0
 	rainbow_mat.set_shader_parameter("strength", rb)
+
+
+func _update_squall(delta: float) -> void:
+	if is_instance_valid(squall) or state != "play" or not player.in_boat or in_cave or pearls < 1 or race_state != "":
+		return
+	if is_instance_valid(gallery) and gallery.state != "":
+		return
+	squall_timer -= delta
+	if squall_timer > 0.0:
+		return
+	squall_timer = rng.randf_range(160.0, 260.0)
+	var fwd: Vector3 = boat.forward()
+	for i in 30:
+		var spread := 0.8 if i < 10 else PI
+		var p: Vector3 = boat.global_position + fwd.rotated(Vector3.UP, rng.randf_range(-spread, spread)) * rng.randf_range(70.0, 140.0)
+		p.y = 0.0
+		var ok := absf(p.x) < 270.0 and absf(p.z) < 270.0
+		for isl in islands:
+			var d: Vector3 = p - isl.pos
+			d.y = 0.0
+			if d.length() < 45.0 + isl.r + 10.0:
+				ok = false
+				break
+		if not ok:
+			continue
+		squall = SquallScript.new()
+		squall.main = self
+		squall.position = p
+		add_child(squall)
+		if not squall_hint:
+			squall_hint = true
+			hud.show_message("A squall is building ahead! Big swells and a hard wind inside...\nand lightning. Watch for the glow on the water.", 4.5)
+		else:
+			hud.show_message("A squall is building on the horizon.", 2.5)
+		return
 
 
 func _spawn_waterspout() -> void:
@@ -2891,6 +2942,12 @@ func _process(delta: float) -> void:
 			boom_fire = maxf(boom_fire - delta, 0.0)
 	ocean_mat.set_shader_parameter("t", time)
 	ring_mat.set_shader_parameter("t", time)
+	if is_instance_valid(squall):
+		squall_vec = Vector4(squall.global_position.x, squall.global_position.z, squall.radius, squall.strength)
+	else:
+		squall_vec.w = 0.0
+	ocean_mat.set_shader_parameter("squall", squall_vec)
+	ring_mat.set_shader_parameter("squall", squall_vec)
 	for rm in island_rings:
 		rm.set_shader_parameter("t", time)
 	var focus: Vector3 = cam_rig.global_position
@@ -3683,6 +3740,8 @@ func captain_tips() -> Array:
 		tips.append("Wreckers have dug in on a beached hulk far to the north, east of Storm Isle: Wreckers' Reach. Their muskets punch holes in hulls. Go ashore and clear them out, and the shipwright there will owe you.")
 	if voyages_done < VOYAGE_GOAL:
 		tips.append("See the trade board by my dock? Haul cargo to the other isles for coin. Keep your hull dry and your hold won't spoil. Do five runs and the Traders' Guild will give you their colours.")
+	if pearls >= 1:
+		tips.append("Squalls roll across the open sea. The wind inside will fill your sail like nothing else, but lightning hunts boats. When the water glows under you, turn hard!")
 	if planks < 3:
 		tips.append("Keep planks aboard! A hit holes your hull and water pours in. Hold H in the boat to nail a plank over each hole before you founder.")
 	if reach_cleared and not ironbound:

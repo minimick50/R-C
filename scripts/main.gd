@@ -458,8 +458,8 @@ func start_game() -> void:
 	if not has_save and get_parent() != get_tree().root:
 		hud.show_message("Welcome to the Gale Isles!\nTalk to Captain Brine by the dock (walk up and press E).", 6.0)
 	elif not has_save:
-		open_dialog("", ["Long ago, three Wind Pearls kept the breezes of the Gale Isles gentle and kind.",
-			"But one stormy night the pearls were scattered across the sea, and the winds grew wild.",
+		open_dialog("", ["Long ago, three Lodestones kept the breezes of the Gale Isles gentle and kind.",
+			"But one stormy night the lodestones were scattered across the sea, and the winds grew wild.",
 			"Now a dark squall gathers far to the north... and a young sailor on Home Isle is about to set out."],
 			[], func(_c): hud.show_message("Welcome to the Gale Isles!\nTalk to Captain Brine by the dock (walk up and press E).", 6.0))
 	else:
@@ -984,7 +984,7 @@ func _build_islands() -> void:
 	_sign(home, Vector3(11, 1.85, 2.5),
 		"\"Gale Isles Harbour\"\nBoard with E. W raises the sail a notch, S lowers it, A/D turn the wheel, R drops anchor.\nWind on the beam is fastest. Dead into the wind, you barely crawl.\nOr stand on the dock and press E to fish. Pell pays for a full fish log!")
 	_sign(home, Vector3(-2, 1.85, 9),
-		"\"Wind Pearls\"\nOne lies to the east, one to the west, one far to the south.\nBogtoads guard them. Use your sword: click three times for a spin slash!")
+		"\"Lodestones\"\nOne lies to the east, one to the west, one far to the south.\nBogtoads guard them. Use your sword: click three times for a spin slash!")
 	for p in [Vector3(13, 0.7, -6), Vector3(-12, 0.7, 7), Vector3(-13.5, 0.7, -3), Vector3(4, 0.7, 13.5), Vector3(-4, 0.7, -13.5), Vector3(12.5, 0.7, 7.5)]:
 		_palm(home, p, rng.randf_range(4.5, 6.5))
 	_barrels(home, [Vector3(3.2, 1.85, -2.8), Vector3(2.4, 1.85, -3.6), Vector3(9.5, 1.85, -9.5), Vector3(-9, 1.85, -1)])
@@ -1022,7 +1022,7 @@ func _build_islands() -> void:
 	add_child(vent)
 	_windmill(east, Vector3(-9, 1.85, -4))
 	_npc("wren", east_c + Vector3(-6.5, 1.85, 5.5), "Old Wren", _talk_wren)
-	_sign(east, Vector3(4.5, 1.85, 9), "\"Breezy Spire\"\nThe pearl rests high above. Step into the rising wind on the hilltop and let it carry you up!")
+	_sign(east, Vector3(4.5, 1.85, 9), "\"Breezy Spire\"\nThe lodestone rests high above. Step into the rising wind on the hilltop and let it carry you up!")
 	_barrels(east, [Vector3(4, 1.85, 8), Vector3(5.2, 1.85, 7.4)])
 	for a in 6:
 		var ang := a * TAU / 6.0 + 0.3
@@ -2528,13 +2528,13 @@ func collect(p: Node) -> void:
 			hud.flash(Color(1, 1, 1, 0.7), 1.0)
 			spawn_burst(p.global_position, Color(0.8, 0.93, 1.0), 40, 0.18)
 			if pearls >= PEARLS_TOTAL:
-				hud.show_message("All three Wind Pearls are yours!\nBut a dark storm gathers far to the NORTH...", 6.0)
+				hud.show_message("All three Lodestones are yours!\nBut a dark storm gathers far to the NORTH...", 6.0)
 				_spawn_storm_isle()
 				shake_camera(0.6)
 			elif pearls == 1 and not has_conch:
-				hud.show_message("You found a Wind Pearl!  (1 / %d)\nCaptain Brine has something for you back on Home Isle." % PEARLS_TOTAL, 5.0)
+				hud.show_message("You found a Lodestone!  (1 / %d)\nCaptain Brine has something for you back on Home Isle." % PEARLS_TOTAL, 5.0)
 			else:
-				hud.show_message("You found a Wind Pearl!  (%d / %d)" % [pearls, PEARLS_TOTAL], 4.0)
+				hud.show_message("You found a Lodestone!  (%d / %d)" % [pearls, PEARLS_TOTAL], 4.0)
 			save_game()
 
 
@@ -3099,7 +3099,7 @@ func _start_raid() -> void:
 		var g := spawn_enemy(Vector3(cos(a) * 7.0, 3.0, sin(a) * 7.0), Vector3.ZERO, 13.0, Color(0.3, 0.32, 0.45), 1.2)
 		raid_nodes.append(g)
 	open_dialog("Captain Brine", ["Sailor! Thank the winds you're back! Raiders! Redsail pirates, and bogtoads black as storm clouds!",
-		"They must have heard about the pearls. Drive them off Home Isle!"])
+		"They must have heard about the lodestones. Drive them off Home Isle!"])
 
 
 func _end_raid() -> void:
@@ -3109,7 +3109,7 @@ func _end_raid() -> void:
 	play_sfx("pearl")
 	save_game()
 	open_dialog("Captain Brine", ["You sent them packing! Home Isle owes you one.",
-		"Those storm toads worry me, though. The Squall King must be stirring. Find the last Wind Pearl, quickly!",
+		"Those storm toads worry me, though. The Squall King must be stirring. Find the last Lodestone, quickly!",
 		"Here, take this for your trouble. (+100 doubloons)"])
 
 
@@ -3127,7 +3127,7 @@ func _talk_captain() -> void:
 		has_conch = true
 		play_sfx("pearl")
 		save_game()
-		open_dialog("Captain Brine", ["A Wind Pearl! You're the real thing, sailor. Here, take my old TIDE CONCH.",
+		open_dialog("Captain Brine", ["A Lodestone! You're the real thing, sailor. Here, take my old TIDE CONCH.",
 			"Blow it from your boat (press T) and the tide will carry you to any island you've already set foot on. Saves a lot of sailing!"],
 			[], func(_c): hud.show_message("You got the Tide Conch!\nPress T in your boat to travel to islands you've visited.", 4.0))
 		return
@@ -3136,16 +3136,16 @@ func _talk_captain() -> void:
 		pages = ["Ha! The sky's clear as a bell. You did it, sailor!",
 			"The Gale Isles owe you one. Sail wherever the wind takes you!"]
 	elif pearls >= PEARLS_TOTAL:
-		pages = ["All three pearls! But that storm to the north... the Squall King has woken.",
+		pages = ["All three lodestones! But that storm to the north... the Squall King has woken.",
 			"Sail NORTH to Storm Isle. When he leaps, JUMP over his shockwave with Space.",
 			"Strike when he lands. Go on, and may the wind be at your back!"]
 	elif pearls > 0:
-		pages = ["You've got %d of the pearls already! Follow the beams of light to find the rest." % pearls,
-			"Press M to look at your sea chart. The pearls are marked in blue.",
+		pages = ["You've got %d of the lodestones already! Follow the beams of light to find the rest." % pearls,
+			"Press M to look at your sea chart. The lodestones are marked in teal.",
 			"Mind the wind: watch the pennant on the masthead. With the wind on your beam she flies!"]
 	else:
-		pages = ["Ahoy there, young sailor! The winds have gone wild since the Wind Pearls were scattered.",
-			"Three pearls lie on the isles out there. See the beams of light in the sky? That's where they are.",
+		pages = ["Ahoy there, young sailor! The winds have gone wild since the Lodestones were scattered.",
+			"Three lodestones lie on the isles out there. See the beams of light in the sky? That's where they are.",
 			"My boat's tied up at the end of the dock. Hop in with E, hold W to sail, A and D to steer.",
 			"Raise the sail with W, a notch at a time. Never sail dead into the wind. And mind the Bogtoads!",
 			"Oh, and Pell at the hut sells handy things for doubloons. Smash barrels to find some!"]
@@ -3167,7 +3167,7 @@ func _talk_quill() -> void:
 			missing.append(n)
 	if quill_paid:
 		open_dialog("Professor Quill", ["Your chart of the isles is the finest I've seen! I read it every night.",
-			"Did you know? These ruins were built by the Windsmiths, who sang to the gales. The Wind Pearls were their greatest work."])
+			"Did you know? These ruins were built by the Windsmiths, who sang to the gales. The Lodestones were their greatest work."])
 		return
 	if missing.is_empty():
 		quill_paid = true
@@ -3722,7 +3722,7 @@ func objective_text() -> String:
 		return "The Gale Isles are at peace. Explore freely!"
 	if pearls >= PEARLS_TOTAL:
 		return "Sail NORTH to Storm Isle and defeat the Squall King"
-	return "Find the Wind Pearls (%d/%d): follow the beams of light" % [pearls, PEARLS_TOTAL]
+	return "Find the Lodestones (%d/%d): follow the beams of light" % [pearls, PEARLS_TOTAL]
 
 
 func _spawn_storm_isle() -> void:
@@ -3847,7 +3847,7 @@ func _check_completion() -> void:
 	apply_hat()
 	play_sfx("pearl")
 	hud.flash(Color(1.0, 0.9, 0.5, 0.7), 1.2)
-	open_dialog("The Gale Isles", ["100% complete! Every pearl, chest, feather, fish and secret of the Gale Isles is yours.",
+	open_dialog("The Gale Isles", ["100% complete! Every lodestone, chest, feather, fish and secret of the Gale Isles is yours.",
 		"The winds themselves salute you. Your sail now shines GOLD, and the Gale Crown is yours to wear. Thank you for playing!"])
 
 
@@ -3859,7 +3859,7 @@ func progress_text() -> String:
 	var mins := int(playtime / 60.0)
 	var lines := [
 		"Completion  %d%%" % int(floor(completion() * 100.0)),
-		"Wind Pearls  %d / %d" % [pearls, PEARLS_TOTAL],
+		"Lodestones  %d / %d" % [pearls, PEARLS_TOTAL],
 		"Treasure chests  %d / %d" % [chests, CHEST_TOTAL],
 		"Cracked boulders  %d / %d" % [rocks_broken.size(), ROCK_SPOTS.size()],
 		"Brawler's Ring  %s" % ("champion" if arena_won else "--"),

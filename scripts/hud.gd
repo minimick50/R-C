@@ -1,5 +1,5 @@
 extends CanvasLayer
-## On-screen display: health, doubloons, pearls, wind and sail, messages.
+## On-screen display: health, doubloons, lodestones, wind and sail, messages.
 
 const INK := Color(0.06, 0.06, 0.07)
 const WOOD := Color(0.12, 0.09, 0.07)
@@ -524,8 +524,8 @@ func _draw_map() -> void:
 	for p in get_tree().get_nodes_in_group("pearls"):
 		var c: Vector2 = to_map.call(p.global_position)
 		var pulse := 6.0 + sin(Time.get_ticks_msec() * 0.006) * 2.0
-		draw_layer.draw_circle(c, pulse + 2.0, Color(0.2, 0.3, 0.5))
-		draw_layer.draw_circle(c, pulse, Color(0.75, 0.92, 1.0))
+		draw_layer.draw_circle(c, pulse + 2.0, Color(0.1, 0.3, 0.28))
+		draw_layer.draw_circle(c, pulse, Color(0.45, 1.0, 0.85))
 	for sv in get_tree().get_nodes_in_group("salvage"):
 		var c: Vector2 = to_map.call(sv.global_position)
 		draw_layer.draw_string(BODY_FONT, c + Vector2(-5, 6), "x", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(0.7, 0.45, 0.1))
@@ -588,7 +588,7 @@ func _draw_map() -> void:
 	draw_layer.draw_string_outline(font, origin + Vector2(0, -22), "SEA CHART", HORIZONTAL_ALIGNMENT_CENTER, size, 28, 8, INK)
 	draw_layer.draw_string(font, origin + Vector2(0, -22), "SEA CHART", HORIZONTAL_ALIGNMENT_CENTER, size, 28, Color.WHITE)
 	draw_layer.draw_string(font, origin + Vector2(12, 24), "N ^", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(0.6, 0.15, 0.15))
-	draw_layer.draw_string(font, origin + Vector2(0, size - 12), "Blue: Wind Pearls   Green: letters   x: sunken treasure   Red: you" + ("   Red X: chests" if main.treasure_chart else "") + "   (M closes)", HORIZONTAL_ALIGNMENT_CENTER, size, 15, Color(0.3, 0.2, 0.1))
+	draw_layer.draw_string(font, origin + Vector2(0, size - 12), "Teal: Lodestones   Green: letters   x: sunken treasure   Red: you" + ("   Red X: chests" if main.treasure_chart else "") + "   (M closes)", HORIZONTAL_ALIGNMENT_CENTER, size, 15, Color(0.3, 0.2, 0.1))
 
 
 func _draw_hud() -> void:
@@ -651,15 +651,17 @@ func _draw_hud() -> void:
 				draw_layer.draw_colored_polygon(tri_o, Color(0.1, 0.08, 0.15))
 				draw_layer.draw_colored_polygon(tri, Color(1.0, 0.8, 0.25))
 	var vp := draw_layer.size
-	# Wind Pearls collected: brass sockets.
+	# Lodestones collected: brass sockets with a glowing rune stone.
 	for i in main.PEARLS_TOTAL:
 		var c := Vector2(vp.x - 40 - (main.PEARLS_TOTAL - 1 - i) * 40, 38)
 		draw_layer.draw_circle(c, 15, INK)
 		draw_layer.draw_arc(c, 13, 0, TAU, 24, BRASS.darkened(0.2), 3.0)
 		if i < main.pearls:
-			draw_layer.draw_circle(c, 10, Color(0.75, 0.9, 0.95))
-			draw_layer.draw_circle(c + Vector2(-3, -3), 3, Color(1, 1, 1, 0.9))
-	_hud_text(Vector2(vp.x - 200, 74), "WIND PEARLS", 15, BRASS, HORIZONTAL_ALIGNMENT_RIGHT, 180)
+			var stone := PackedVector2Array([c + Vector2(-6, -9), c + Vector2(5, -10), c + Vector2(9, -1), c + Vector2(6, 9), c + Vector2(-5, 9), c + Vector2(-9, 1)])
+			draw_layer.draw_colored_polygon(stone, Color(0.22, 0.24, 0.28))
+			draw_layer.draw_line(c + Vector2(-7, -3), c + Vector2(8, -4), Color(0.45, 1.0, 0.85), 2.0)
+			draw_layer.draw_line(c + Vector2(-6, 4), c + Vector2(7, 3), Color(0.45, 1.0, 0.85), 2.0)
+	_hud_text(Vector2(vp.x - 200, 74), "LODESTONES", 15, BRASS, HORIZONTAL_ALIGNMENT_RIGHT, 180)
 	_draw_compass(Vector2(vp.x - 92, vp.y - 92), p)
 
 	if boss_name != "":

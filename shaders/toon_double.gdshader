@@ -50,11 +50,16 @@ void fragment() {
 
 void light() {
 	float ndl = dot(NORMAL, LIGHT);
-	// Soft three-step ramp instead of a hard cel band.
-	float lit = smoothstep(-0.15, 0.1, ndl) * 0.55 + smoothstep(0.25, 0.6, ndl) * 0.45;
-	lit *= mix(0.25, 1.0, smoothstep(0.2, 0.55, ATTENUATION));
-	vec3 band = mix(shade_tint.rgb, vec3(1.0), lit);
-	DIFFUSE_LIGHT += band * LIGHT_COLOR / PI;
-	float rim = smoothstep(0.55, 0.8, 1.0 - dot(NORMAL, VIEW)) * smoothstep(0.0, 0.3, ndl) * rim_strength;
-	DIFFUSE_LIGHT += vec3(rim) * LIGHT_COLOR / PI;
+	if (!LIGHT_IS_DIRECTIONAL) {
+		// Lamps and fires: soft falloff, no flat fill across their whole range.
+		DIFFUSE_LIGHT += smoothstep(-0.2, 0.4, ndl) * ATTENUATION * LIGHT_COLOR / PI;
+	} else {
+		// Soft three-step ramp instead of a hard cel band.
+		float lit = smoothstep(-0.15, 0.1, ndl) * 0.55 + smoothstep(0.25, 0.6, ndl) * 0.45;
+		lit *= mix(0.25, 1.0, smoothstep(0.2, 0.55, ATTENUATION));
+		vec3 band = mix(shade_tint.rgb, vec3(1.0), lit);
+		DIFFUSE_LIGHT += band * LIGHT_COLOR / PI;
+		float rim = smoothstep(0.55, 0.8, 1.0 - dot(NORMAL, VIEW)) * smoothstep(0.0, 0.3, ndl) * rim_strength;
+		DIFFUSE_LIGHT += vec3(rim) * LIGHT_COLOR / PI;
+	}
 }

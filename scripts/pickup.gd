@@ -76,21 +76,32 @@ func _ready() -> void:
 		"pearl":
 			magnet = false
 			add_to_group("pearls")
-			var mi := Toon.add(model, Toon.sphere(0.5, 24, 12), Color(0.85, 0.95, 1.0))
-			mi.material_override = Toon.mat(Color(0.85, 0.95, 1.0), true, 0.04, Color(0.5, 0.8, 1.0, 0.6))
-			var ring := TorusMesh.new()
-			ring.inner_radius = 0.75
-			ring.outer_radius = 0.85
-			Toon.add(model, ring, Color(0.95, 0.85, 0.35), Vector3.ZERO, Vector3(70, 0, 0), Vector3.ONE, false)
+			# A rough, dark lodestone wrapped in glowing rune bands, held in an iron cradle.
+			Toon.add(model, Toon.sphere(0.5, 7, 4), Color(0.2, 0.22, 0.26), Vector3.ZERO, Vector3(12, 30, 8), Vector3(0.85, 1.15, 0.8))
+			Toon.add(model, Toon.sphere(0.36, 6, 3), Color(0.26, 0.28, 0.32), Vector3(0.18, 0.25, -0.1), Vector3(40, 10, 0), Vector3(0.9, 1.0, 0.8))
+			for k in 3:
+				var band := TorusMesh.new()
+				band.inner_radius = 0.43 - absf(k - 1) * 0.1
+				band.outer_radius = band.inner_radius + 0.05
+				band.rings = 16
+				var bi := Toon.add(model, band, Color(0.4, 1.0, 0.85), Vector3(0, (k - 1) * 0.28, 0), Vector3(0, k * 40, 0), Vector3(1, 1, 0.9), false)
+				bi.material_override = Toon.unshaded(Color(0.45, 1.0, 0.85))
+			for k in 4:
+				var ka := k * TAU / 4.0 + 0.4
+				Toon.add(model, Toon.cyl(0.035, 0.035, 1.3, 5), Color(0.18, 0.18, 0.2), Vector3(cos(ka) * 0.5, 0.0, sin(ka) * 0.5), Vector3(0, -rad_to_deg(ka), 10), Vector3.ONE, false)
+			var cradle := TorusMesh.new()
+			cradle.inner_radius = 0.48
+			cradle.outer_radius = 0.56
+			Toon.add(model, cradle, Color(0.18, 0.18, 0.2), Vector3(0, -0.5, 0), Vector3.ZERO, Vector3.ONE, false)
 			var light := OmniLight3D.new()
-			light.light_color = Color(0.6, 0.85, 1.0)
-			light.omni_range = 6.0
-			light.light_energy = 1.5
+			light.light_color = Color(0.45, 1.0, 0.85)
+			light.omni_range = 5.0
+			light.light_energy = 0.6
 			add_child(light)
 			# Tall beam of light so the pearl can be spotted from far away.
 			var beam := MeshInstance3D.new()
 			beam.mesh = Toon.cyl(0.6, 0.6, 160.0, 12)
-			var bm := Toon.unshaded(Color(0.75, 0.92, 1.0, 0.28), true)
+			var bm := Toon.unshaded(Color(0.5, 1.0, 0.85, 0.24), true)
 			bm.cull_mode = BaseMaterial3D.CULL_DISABLED
 			bm.disable_fog = true
 			beam.material_override = bm

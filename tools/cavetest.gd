@@ -52,7 +52,7 @@ func _process(d):
 		4:
 			var tg = []
 			for n in main.get_children():
-				if n.get_script() == TS and n.global_position.x > 500: tg.append(n)
+				if n.get_script() == TS and n.global_position.x > 500 and n.global_position.z < 900: tg.append(n)
 			for x in tg:
 				if not x.lit and main.boomerang_node == null:
 					face(x.global_position); tap("boomerang"); wait = 1.6

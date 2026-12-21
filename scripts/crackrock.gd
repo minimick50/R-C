@@ -8,6 +8,7 @@ var main: Node
 var rock_id := ""
 var radius := 1.5
 var broken := false
+var on_blast := Callable()
 var model: Node3D
 
 
@@ -24,6 +25,7 @@ func _ready() -> void:
 	cs.position.y = 0.6
 	add_child(cs)
 	model = Node3D.new()
+	model.scale = Vector3.ONE * radius / 1.5
 	add_child(model)
 	var rock := Color(0.72, 0.66, 0.6)
 	Toon.add(model, Toon.sphere(1.0, 9, 5), rock, Vector3(0, 0.7, 0), Vector3(8, 25, 0), Vector3(1.6, 1.25, 1.5))
@@ -53,8 +55,8 @@ func hit(_dir: Vector3, dmg: int) -> void:
 		return
 	main.play_sfx("tick")
 	main.spawn_burst(global_position + Vector3.UP * 1.0, Color(0.8, 0.78, 0.75), 6, 0.1)
-	main.hud.show_message("A cracked boulder. Something explosive could break it..." if not main.has_bombs \
-		else "A cracked boulder! Throw a bomb at it (G).", 2.5)
+	main.hud.show_message("Cracked rock. Something explosive could break it..." if not main.has_bombs \
+		else "Cracked rock! Throw a bomb at it (G).", 2.5)
 
 
 func blast() -> void:
@@ -74,5 +76,8 @@ func blast() -> void:
 		tw.parallel().tween_property(chunk, "position:y", to.y - 1.2, 0.6).set_ease(Tween.EASE_IN)
 		tw.tween_property(chunk, "scale", Vector3.ZERO, 0.3)
 		tw.tween_callback(chunk.queue_free)
-	main.on_rock_blasted(self)
+	if on_blast.is_valid():
+		on_blast.call()
+	else:
+		main.on_rock_blasted(self)
 	queue_free()

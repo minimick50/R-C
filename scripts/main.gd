@@ -27,6 +27,9 @@ const DivebirdScript = preload("res://scripts/divebird.gd")
 const ShellbackScript = preload("res://scripts/shellback.gd")
 const GhostshipScript = preload("res://scripts/ghostship.gd")
 const TidecoilScript = preload("res://scripts/tidecoil.gd")
+const VaultScript = preload("res://scripts/vault.gd")
+const V_TRIM_COLOR := Color(0.95, 0.6, 0.45)
+const VAULT_HATCH := Vector3(13.0, 1.85, 135.0)
 const DungeonScript = preload("res://scripts/dungeon.gd")
 const WhirlpoolScript = preload("res://scripts/whirlpool.gd")
 const DolphinsScript = preload("res://scripts/dolphins.gd")
@@ -89,6 +92,14 @@ var phantom: Node3D
 var phantom_tonight := false
 var phantom_sunk := false
 var tide_slain := false
+var vault: Node3D
+var vault_open := false
+var vault_wall_open := false
+var vault_bridge := false
+var vault_key := false
+var vault_door_open := false
+var vault_cleared := false
+var big_bag := false
 var tidecoil: Node3D
 var dungeon: Node3D
 var in_cave := false
@@ -102,7 +113,6 @@ var has_glider := false
 var stacks_broken: Array = []
 var has_bombs := false
 var bombs := 0
-const BOMB_MAX := 10
 var rocks_broken: Array = []
 var arena_won := false
 var sword_level := 0
@@ -218,6 +228,9 @@ func _ready() -> void:
 	dungeon = DungeonScript.new()
 	dungeon.main = self
 	add_child(dungeon)
+	vault = VaultScript.new()
+	vault.main = self
+	add_child(vault)
 	recording_spawns = false
 	for wp_pos in [Vector3(0, 0, -165), Vector3(-115, 0, 150), Vector3(122, 0, 100)]:
 		var wp := WhirlpoolScript.new()
@@ -894,8 +907,9 @@ func _build_islands() -> void:
 			var ang := PI / 8.0 + k * PI / 2.0
 			cpos.append(south_c + Vector3(cos(ang) * 9.8, 1.85, sin(ang) * 9.8))
 		puzzle.setup(cpos)
-		_npc("scholar", south_c + Vector3(5, 1.85, 10), "Professor Quill", _talk_quill)
 		_sign(south, Vector3(3, 1.85, 13.5), "\"Ruins of the Four Winds\"\nStrike the four wind crystals. Only when all shine together will the barrier fall.\nBe quick, their light fades!")
+	_npc("scholar", south_c + Vector3(5, 1.85, 10), "Professor Quill", _talk_quill)
+	_build_vault_hatch(south)
 	_barrels(south, [Vector3(7, 1.85, 4), Vector3(-6, 1.85, 7), Vector3(-5.2, 1.85, 7.8)])
 	for p in [Vector3(15, 0.7, 5), Vector3(-14, 0.7, 9), Vector3(5, 0.7, -16)]:
 		_palm(south, p)
@@ -1240,6 +1254,47 @@ func spawn_crab(pos: Vector3, home_pos: Vector3, home_r: float) -> Node3D:
 	return c
 
 
+func _build_vault_hatch(south: StaticBody3D) -> void:
+	var local := VAULT_HATCH - Vector3(25, 0, 140)
+	# Stone frame around a dark stairwell.
+	var stone := Color(0.62, 0.6, 0.58)
+	Toon.add(south, Toon.box(Vector3(4.2, 0.4, 4.2)), stone, local + Vector3(0, 0.15, 0))
+	var hole := Toon.add(south, Toon.box(Vector3(3.0, 0.05, 3.0)), Color(0.05, 0.05, 0.08), local + Vector3(0, 0.38, 0), Vector3.ZERO, Vector3.ONE, false)
+	hole.material_override = Toon.unshaded(Color(0.04, 0.04, 0.07))
+	for k in 3:
+		Toon.add(south, Toon.box(Vector3(2.6, 0.06, 0.5)), stone.darkened(0.3 + k * 0.15), local + Vector3(0, 0.42, -0.9 + k * 0.6), Vector3.ZERO, Vector3.ONE, false)
+	for side in [-1.0, 1.0]:
+		Toon.add(south, Toon.box(Vector3(0.5, 2.2, 0.5)), stone, local + Vector3(1.9 * side, 1.1, 1.9))
+	Toon.add(south, Toon.box(Vector3(4.4, 0.5, 0.7)), V_TRIM_COLOR, local + Vector3(0, 2.4, 1.9))
+	_sign(south, local + Vector3(3.2, 0, 2.6), "\"Tidewell Vault\"\nThe windsmiths sealed their powder store with cracked stone.\nOnly a blast will open it.")
+	if not vault_open:
+		var cr := CrackRockScript.new()
+		cr.main = self
+		cr.radius = 1.9
+		cr.position = VAULT_HATCH + Vector3(0, -0.2, 0)
+		cr.on_blast = func():
+			vault_open = true
+			hud.show_message("The seal shatters! Stairs lead down into the dark.", 3.0)
+			save_game()
+		add_child.call_deferred(cr)
+	add_interactable(VAULT_HATCH + Vector3(0, 0, 0.2), 2.4, "E  Enter Tidewell Vault", enter_vault, func(): return vault_open)
+
+
+func enter_vault() -> void:
+	in_cave = true
+	_teleport(vault.to_global(Vector3(0, 0.3, 2.5)), 0.0)
+	hud.flash(Color(0, 0, 0, 1), 1.0)
+	hud.show_message("Tidewell Vault", 2.0)
+	if is_instance_valid(phantom):
+		phantom.leaving = true
+
+
+func exit_vault() -> void:
+	in_cave = false
+	_teleport(VAULT_HATCH + Vector3(0, 0.5, 3.4), 0.0)
+	hud.flash(Color(0, 0, 0, 1), 1.0)
+
+
 func enter_cave() -> void:
 	in_cave = true
 	_teleport(dungeon.to_global(Vector3(0, 0.3, 2.5)), 0.0)
@@ -1425,7 +1480,7 @@ func _update_respawns(delta: float) -> void:
 
 
 func enemy_drop(pos: Vector3, size: float) -> void:
-	if has_bombs and bombs < BOMB_MAX and rng.randf() < 0.15:
+	if has_bombs and bombs < bomb_cap() and rng.randf() < 0.15:
 		spawn_pickup("bomb", 3, pos, true)
 		return
 	if size >= 2.0:
@@ -1477,7 +1532,7 @@ func collect(p: Node) -> void:
 			glass += p.value
 			play_sfx("chime")
 		"bomb":
-			bombs = mini(bombs + p.value, BOMB_MAX)
+			bombs = mini(bombs + p.value, bomb_cap())
 			play_sfx("chime")
 		"heart":
 			player.heal(2)
@@ -1769,6 +1824,10 @@ func _update_lock() -> void:
 		set_lock(null)
 
 
+func bomb_cap() -> int:
+	return 20 if big_bag else 10
+
+
 func _throw_bomb() -> void:
 	bombs -= 1
 	var fwd := Vector3(-sin(cam_rig.yaw), 0, -cos(cam_rig.yaw))
@@ -1908,7 +1967,16 @@ func on_chest_opened(c: Node) -> void:
 	opened_chests.append(c.chest_id)
 	play_sfx("pearl")
 	spawn_burst(c.global_position + Vector3.UP, Color(1, 0.9, 0.4), 30, 0.12)
-	if c.contents == "small_key":
+	if c.contents == "vault_key":
+		vault_key = true
+		hud.show_message("You got the Vault Key!\nIt opens the locked door past the pit.", 3.5)
+	elif c.contents == "big_bomb_bag":
+		big_bag = true
+		bombs = bomb_cap()
+		hud.flash(Color(1, 1, 1, 0.6), 0.8)
+		open_dialog("", ["You got the BIG BOMB BAG!",
+			"You can now carry 20 bombs, and it came already full!"])
+	elif c.contents == "small_key":
 		has_small_key = true
 		hud.show_message("You got a Small Key!\nIt opens a locked door in this cave.", 3.5)
 	elif c.contents == "boomerang":
@@ -2118,7 +2186,9 @@ func _captain_tip() -> String:
 		tips.append("My Ring Race is a good test of sailing. Keep the wind at your back with R!")
 	if not has_bombs:
 		tips.append("Pell has bombs for sale now. Good for cracked boulders. There's one right here on Home Isle, behind the lighthouse!")
-	elif rocks_broken.size() < ROCK_SPOTS.size():
+	elif not vault_cleared:
+		tips.append("There's an old sealed hatch on Ruin Isle, the Tidewell Vault. Now that you've got bombs, why not blast it open?")
+	if has_bombs and rocks_broken.size() < ROCK_SPOTS.size():
 		tips.append("I've seen cracked boulders on Home Isle, Breezy Isle and the Ruins. A bomb will open 'em right up.")
 	if not sky_cleared:
 		if has_glider:
@@ -2276,8 +2346,8 @@ func _talk_shop() -> void:
 	if not has_bombs:
 		options.append("Bomb Bag with 10 bombs  (70 sea glass)")
 		actions.append("bombbag")
-	elif bombs < BOMB_MAX:
-		options.append("Refill bombs to %d  (20 sea glass)" % BOMB_MAX)
+	elif bombs < bomb_cap():
+		options.append("Refill bombs to %d  (20 sea glass)" % bomb_cap())
 		actions.append("bombs")
 	options.append("Just looking, thanks")
 	actions.append("none")
@@ -2326,11 +2396,11 @@ func _talk_shop() -> void:
 			elif act == "bombbag":
 				_buy(70, func():
 					has_bombs = true
-					bombs = BOMB_MAX
+					bombs = bomb_cap()
 					hud.show_message("Bomb Bag! Press G to throw a bomb.\nCracked boulders hide secrets. Stand back!", 4.0))
 			elif act == "bombs":
 				_buy(20, func():
-					bombs = BOMB_MAX
+					bombs = bomb_cap()
 					hud.show_message("Bombs refilled!", 2.0)))
 
 
@@ -2449,14 +2519,14 @@ func completion() -> float:
 		if str(id) != "storm":
 			chests += 1
 	var parts := [
-		[pearls, PEARLS_TOTAL], [1 if boss_defeated else 0, 1], [chests, 13],
+		[pearls, PEARLS_TOTAL], [1 if boss_defeated else 0, 1], [chests, 15],
 		[rocks_broken.size(), ROCK_SPOTS.size()], [1 if arena_won else 0, 1], [1 if sky_cleared else 0, 1],
 		[1 if has_boomerang else 0, 1], [1 if phantom_sunk else 0, 1], [1 if cave_cleared else 0, 1],
 		[feathers.size(), FEATHER_SPOTS.size()], [1 if has_glider else 0, 1], [salvaged.size(), 6],
 		[stacks_broken.size(), STACK_SPOTS.size()], [bottles.size(), BOTTLES_TOTAL], [1 if bottle_reward else 0, 1],
 		[fish_log.size(), FishingScript.ORDER.size()], [1 if fish_reward else 0, 1], [1 if race_won else 0, 1],
 		[1 if has_bombs else 0, 1], [1 if swift_sail else 0, 1], [shop_hearts, 2],
-		[1 if quill_paid else 0, 1], [1 if tide_slain else 0, 1],
+		[1 if quill_paid else 0, 1], [1 if tide_slain else 0, 1], [1 if vault_cleared else 0, 1],
 	]
 	var got := 0.0
 	var total := 0.0
@@ -2486,7 +2556,7 @@ func progress_text() -> String:
 	var lines := [
 		"Completion  %d%%" % int(floor(completion() * 100.0)),
 		"Wind Pearls  %d / %d" % [pearls, PEARLS_TOTAL],
-		"Treasure chests  %d / 13" % chests,
+		"Treasure chests  %d / 15" % chests,
 		"Cracked boulders  %d / %d" % [rocks_broken.size(), ROCK_SPOTS.size()],
 		"Brawler's Ring  %s" % ("champion" if arena_won else "--"),
 		"Sky Temple  %s" % ("cleared" if sky_cleared else "--"),
@@ -2496,6 +2566,7 @@ func progress_text() -> String:
 		"Gale Boomerang  %s" % ("found" if has_boomerang else "--"),
 		"Phantom Ship  %s" % ("sunk" if phantom_sunk else "--"),
 		"Tidecoil  %s" % ("slain" if tide_slain else "--"),
+		"Tidewell Vault  %s" % ("cleared" if vault_cleared else ("open" if vault_open else "--")),
 		"Gale Cave  %s" % ("cleared" if cave_cleared else "--"),
 		"Sky Feathers  %d / %d" % [feathers.size(), FEATHER_SPOTS.size()],
 		"Sunken treasure  %d / 6" % salvaged.size(),
@@ -2538,7 +2609,7 @@ func save_game() -> void:
 		"shop_hearts": shop_hearts, "bottles": bottles, "bottle_reward": bottle_reward, "letters_known": letters_known,
 		"salvaged": salvaged, "playtime": playtime, "credits_shown": credits_shown,
 		"race_best": race_best, "race_won": race_won,
-		"fish_log": fish_log, "fish_reward": fish_reward, "has_boomerang": has_boomerang, "phantom_sunk": phantom_sunk, "tide_slain": tide_slain, "has_small_key": has_small_key, "cave_door_open": cave_door_open, "cave_cleared": cave_cleared, "feathers": feathers, "feathers_known": feathers_known, "wren_paid": wren_paid, "has_glider": has_glider, "stacks_broken": stacks_broken, "has_bombs": has_bombs, "bombs": bombs, "rocks_broken": rocks_broken, "arena_won": arena_won, "sky_cleared": sky_cleared, "golden": golden, "has_conch": has_conch, "quill_paid": quill_paid, "visited": visited, "sword_level": sword_level,
+		"fish_log": fish_log, "fish_reward": fish_reward, "has_boomerang": has_boomerang, "phantom_sunk": phantom_sunk, "tide_slain": tide_slain, "vault_open": vault_open, "vault_wall_open": vault_wall_open, "vault_bridge": vault_bridge, "vault_key": vault_key, "vault_door_open": vault_door_open, "vault_cleared": vault_cleared, "big_bag": big_bag, "has_small_key": has_small_key, "cave_door_open": cave_door_open, "cave_cleared": cave_cleared, "feathers": feathers, "feathers_known": feathers_known, "wren_paid": wren_paid, "has_glider": has_glider, "stacks_broken": stacks_broken, "has_bombs": has_bombs, "bombs": bombs, "rocks_broken": rocks_broken, "arena_won": arena_won, "sky_cleared": sky_cleared, "golden": golden, "has_conch": has_conch, "quill_paid": quill_paid, "visited": visited, "sword_level": sword_level,
 		"boss_defeated": boss_defeated, "settings": settings,
 	}
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
@@ -2575,6 +2646,8 @@ func _load_game() -> void:
 	has_boomerang = bool(data.get("has_boomerang", false))
 	phantom_sunk = bool(data.get("phantom_sunk", false))
 	tide_slain = bool(data.get("tide_slain", false))
+	for k in ["vault_open", "vault_wall_open", "vault_bridge", "vault_key", "vault_door_open", "vault_cleared", "big_bag"]:
+		set(k, bool(data.get(k, false)))
 	has_small_key = bool(data.get("has_small_key", false))
 	cave_door_open = bool(data.get("cave_door_open", false))
 	cave_cleared = bool(data.get("cave_cleared", false))

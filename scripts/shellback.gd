@@ -35,9 +35,9 @@ func _ready() -> void:
 	timer = randf_range(1.0, 2.5)
 	var cs := CollisionShape3D.new()
 	var sh := SphereShape3D.new()
-	sh.radius = 0.7
+	sh.radius = 0.7 * size / 1.2
 	cs.shape = sh
-	cs.position.y = 0.7
+	cs.position.y = 0.7 * size / 1.2
 	add_child(cs)
 
 	visual = Node3D.new()

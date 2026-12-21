@@ -62,6 +62,7 @@ Download the zip for your system from a build, unzip it, and run:
 - The Coilwater, a ring of black rocks far north-west, hides the Tidecoil sea serpent. Sail in, and when its head rises, hit it with the cannon. Keep moving: its water bombs are aimed ahead of you, and once hurt it lunges up from below (sail out of the churning ring!). Beat it to get the Twin Cannon.
 - Divebirds circle out of sword reach. Hit them as they swoop, or use the boomerang.
 - Gale Cave on Stone Isle is a small dungeon: find the Small Key, open the locked door and beat the Gloop Queen.
+- A sealed hatch on Ruin Isle leads down into the Tidewell Vault, the second dungeon. Bomb the seal to get in. Inside: bomb cracked walls, hit the eye across the pit to raise the bridge, find the Vault Key, and beat the Ironshell (shield its charge or let it ram a pillar, then strike). The prize is the Big Bomb Bag (20 bombs).
 - Sky Feathers hide in high places. Bring them to Old Wren on Breezy Isle. Collect all 12 for the Feather Cape (hold Jump in the air to glide).
 - Whirlpools drag your boat toward their centre. Call the wind with R and sail straight out.
 - Four cracked sea stacks stand out at sea. Swords bounce off, but two cannon shots break them open for floating treasure.

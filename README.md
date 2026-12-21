@@ -26,6 +26,7 @@ Download the zip for your system from a build, unzip it, and run:
 | Jump (hold in the air to glide, once you have the Feather Cape) | Space | A |
 | Sword (3-hit combo, 3rd is a spin) | Left click / J | X |
 | Roll | Shift | B |
+| Shield (hold) | F | Left trigger |
 | Talk / interact / board boat / fish | E | Y |
 | Gale Boomerang (once found) | Q / Right click | LB |
 | Sail (in boat) | W to raise the sail, A/D to steer | Left stick |
@@ -43,6 +44,7 @@ Download the zip for your system from a build, unzip it, and run:
 - Beams of light in the sky mark Wind Pearls.
 - Swing at a crab's foam ball to send it back.
 - When the Squall King lands, his shockwave rolls outward. Jump over it. Once he's badly hurt he calls down lightning: step out of the glowing circles.
+- Hold F to raise your shield. It blocks hits from the front and bounces crab spit straight back. Lightning goes right through it.
 - Smash barrels, salvage sunken treasure (golden glints on the water) and spend sea glass at
   Pell's shop on Home Isle.
 - The Gale Boomerang waits on Gull Rock, far to the south-west. It stuns foes, grabs sea glass

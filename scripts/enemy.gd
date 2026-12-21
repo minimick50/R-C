@@ -105,7 +105,9 @@ func _physics_process(delta: float) -> void:
 
 	var dist := (player.global_position - global_position)
 	if player_here and Vector2(dist.x, dist.z).length() < 0.7 * size + 0.4 and dist.y > -0.5 and dist.y < 1.4 * size:
-		player.take_damage(damage, to_p)
+		if player.take_damage(damage, to_p):
+			velocity = -Vector3(to_p.x, 0, to_p.z).normalized() * 9.0 / sqrt(size) + Vector3.UP * 4.0
+			hurt_timer = 0.3
 
 	if global_position.y < -4.0:
 		die(false)

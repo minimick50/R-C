@@ -41,6 +41,11 @@ func _physics_process(delta: float) -> void:
 	else:
 		var p: Node3D = main.player
 		if not p.in_boat and (p.global_position + Vector3.UP * 0.9 - global_position).length() < 0.9:
+			if p.blocks(velocity * Vector3(1, 0, 1)) and p.invuln <= 0.0:
+				p.block_flash = 0.25
+				main.play_sfx("clang")
+				reflect(p.facing)
+				return
 			p.take_damage(1, velocity * Vector3(1, 0, 1))
 			_pop()
 			return

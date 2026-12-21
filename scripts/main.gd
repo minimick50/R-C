@@ -220,7 +220,7 @@ func _setup_input() -> void:
 		"move_forward": [KEY_W, KEY_UP], "move_back": [KEY_S, KEY_DOWN],
 		"move_left": [KEY_A, KEY_LEFT], "move_right": [KEY_D, KEY_RIGHT],
 		"jump": [KEY_SPACE], "attack": [KEY_J], "roll": [KEY_SHIFT],
-		"interact": [KEY_E], "wind_call": [KEY_R], "map": [KEY_M, KEY_TAB], "boomerang": [KEY_Q],
+		"interact": [KEY_E], "wind_call": [KEY_R], "map": [KEY_M, KEY_TAB], "boomerang": [KEY_Q], "shield": [KEY_F],
 		"look_left": [], "look_right": [], "look_up": [], "look_down": [],
 	}
 	for action in keys:
@@ -248,6 +248,7 @@ func _setup_input() -> void:
 		"move_forward": [JOY_AXIS_LEFT_Y, -1.0], "move_back": [JOY_AXIS_LEFT_Y, 1.0],
 		"look_left": [JOY_AXIS_RIGHT_X, -1.0], "look_right": [JOY_AXIS_RIGHT_X, 1.0],
 		"look_up": [JOY_AXIS_RIGHT_Y, -1.0], "look_down": [JOY_AXIS_RIGHT_Y, 1.0],
+		"shield": [JOY_AXIS_TRIGGER_LEFT, 1.0],
 	}
 	for action in axes:
 		var jm := InputEventJoypadMotion.new()
@@ -2176,6 +2177,12 @@ func _build_audio() -> void:
 		var pulse := 0.5 + 0.5 * sin(TAU * 18.0 * t)
 		whirr.append(wy * 1.6 * pulse * minf(t * 12.0, 1.0) * (1.0 - t / 0.7))
 	sfx["whirr"] = _wav(whirr, rate)
+	var clang := PackedFloat32Array()
+	for i in int(rate * 0.4):
+		var t := float(i) / rate
+		var v := sin(TAU * 523.0 * t) * 0.5 + sin(TAU * 1307.0 * t) * 0.3 + sin(TAU * 2213.0 * t) * 0.2
+		clang.append(v * 0.4 * exp(-t * 11.0) + randf_range(-1, 1) * 0.25 * exp(-t * 60.0))
+	sfx["clang"] = _wav(clang, rate)
 	var squawk := PackedFloat32Array()
 	for i in int(rate * 0.35):
 		var t := float(i) / rate

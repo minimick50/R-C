@@ -142,7 +142,7 @@ func _update_shock(delta: float) -> void:
 	var flat := Vector2(d.x, d.z).length()
 	if not shock_hit and absf(flat - shock_r) < 0.9 and d.y < 0.9 and player.is_on_floor():
 		shock_hit = true
-		player.take_damage(2, Vector3(d.x, 0, d.z).normalized())
+		player.take_damage(2, Vector3(d.x, 0, d.z).normalized(), true)
 	if shock_r > home_radius + 3.0:
 		shock_r = -1.0
 		shock.visible = false
@@ -190,7 +190,7 @@ func _update_strikes(delta: float) -> void:
 			main.shake_camera(0.3)
 			var d: Vector3 = player.global_position - st.pos
 			if Vector2(d.x, d.z).length() < 1.9 and d.y < 3.0 and not dead:
-				player.take_damage(2, Vector3(d.x, 0, d.z).normalized() if Vector2(d.x, d.z).length() > 0.1 else Vector3.FORWARD)
+				player.take_damage(2, Vector3(d.x, 0, d.z).normalized() if Vector2(d.x, d.z).length() > 0.1 else Vector3.FORWARD, true)
 		elif st.t < -0.2:
 			st.bolt.queue_free()
 			strikes.erase(st)

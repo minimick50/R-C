@@ -33,6 +33,10 @@ var anim_t := 0.0
 var input_lock := 0.0
 var gliding := false
 var cape: Node3D
+var blocking := false
+var shield_arm: Node3D
+var shield_back: Node3D
+var block_flash := 0.0
 
 var visual: Node3D
 var body_root: Node3D
@@ -164,6 +168,14 @@ func _build_model() -> void:
 	body_root.add_child(arm_l)
 	Toon.add(arm_l, Toon.capsule(0.1, 0.45), tunic, Vector3(0, -0.18, 0))
 	Toon.add(arm_l, Toon.sphere(0.11), skin, Vector3(0, -0.42, 0))
+	shield_arm = _make_shield()
+	shield_arm.position = Vector3(0.05, -0.5, 0)
+	shield_arm.visible = false
+	arm_l.add_child(shield_arm)
+	shield_back = _make_shield()
+	shield_back.position = Vector3(0, 1.0, 0.33)
+	shield_back.rotation.x = PI / 2.0
+	body_root.add_child(shield_back)
 	arm_r = Node3D.new()
 	arm_r.position = Vector3(0.34, 1.15, 0)
 	body_root.add_child(arm_r)
@@ -196,6 +208,21 @@ func _build_model() -> void:
 	body_root.add_child(scarf)
 	Toon.add(body_root, Toon.cyl(0.24, 0.27, 0.12), band, Vector3(0, 1.26, 0))
 	Toon.add(scarf, Toon.box(Vector3(0.18, 0.05, 0.6)), band, Vector3(0, 0, 0.3))
+
+
+func _make_shield() -> Node3D:
+	var sh := Node3D.new()
+	Toon.add(sh, Toon.cyl(0.42, 0.42, 0.08, 20), Color(0.55, 0.35, 0.2))
+	Toon.add(sh, Toon.cyl(0.47, 0.47, 0.06, 20), Color(0.2, 0.45, 0.9), Vector3(0, -0.01, 0), Vector3.ZERO, Vector3.ONE, false)
+	Toon.add(sh, Toon.sphere(0.1, 10, 5), Color(0.95, 0.85, 0.4), Vector3(0, -0.06, 0), Vector3.ZERO, Vector3(1, 0.5, 1), false)
+	return sh
+
+
+func blocks(from_dir: Vector3) -> bool:
+	var d := Vector3(from_dir.x, 0, from_dir.z)
+	if not blocking or d.length() < 0.01:
+		return false
+	return facing.dot(-d.normalized()) > 0.3
 
 
 func _physics_process(delta: float) -> void:
@@ -231,13 +258,21 @@ func _physics_process(delta: float) -> void:
 		velocity.z = move_toward(velocity.z, target.z, ACCEL * 0.5 * delta)
 	else:
 		var speed := WALK_SPEED
+		if blocking:
+			speed *= 0.35
 		if attack_timer > 0.0:
 			speed *= 0.25
 		var target := dir * speed
 		velocity.x = move_toward(velocity.x, target.x, ACCEL * delta)
 		velocity.z = move_toward(velocity.z, target.z, ACCEL * delta)
 
-	if dir.length() > 0.1 and attack_timer <= 0.0 and roll_timer <= 0.0:
+	blocking = controls_enabled and Input.is_action_pressed("shield") and not swimming \
+		and roll_timer <= 0.0 and attack_timer <= 0.0 and not gliding
+	block_flash = maxf(block_flash - delta, 0.0)
+	if blocking:
+		var cam_fwd := Vector3(-sin(yaw), 0, -cos(yaw))
+		facing = facing.slerp(cam_fwd, clampf(10.0 * delta, 0.0, 1.0)).normalized()
+	elif dir.length() > 0.1 and attack_timer <= 0.0 and roll_timer <= 0.0:
 		facing = facing.slerp(dir.normalized(), clampf(14.0 * delta, 0.0, 1.0)).normalized()
 
 	if swimming:
@@ -359,6 +394,10 @@ func _animate(delta: float, hspeed: float) -> void:
 			leg_l.rotation.x = swing
 			leg_r.rotation.x = -swing
 		arm_l.rotation = Vector3(-swing * 0.8, 0, -0.15)
+		if blocking:
+			var kick := block_flash * 1.2
+			arm_l.rotation = Vector3(1.3 - kick, -0.2, -0.25)
+			arm_r.rotation = Vector3(0.6, 0, 0.3)
 		# Right arm: sword held out, or slashing.
 		if attack_timer > 0.0:
 			var p := 1.0 - attack_timer / attack_len
@@ -371,7 +410,7 @@ func _animate(delta: float, hspeed: float) -> void:
 				_:
 					arm_r.rotation = Vector3(1.5, -1.5, 0)
 					visual.rotation.y += e * TAU
-		else:
+		elif not blocking:
 			arm_r.rotation = Vector3(0.35 + swing * 0.5, 0, 0.15)
 		if gliding:
 			arm_l.rotation = Vector3(0.2, 0, -1.35 + sin(anim_t * 0.6) * 0.08)
@@ -387,13 +426,23 @@ func _animate(delta: float, hspeed: float) -> void:
 	scarf.rotation.x = 0.4 + sin(anim_t * 2.0) * 0.25 - walk * 0.5
 	scarf.rotation.y = sin(anim_t * 1.3) * 0.3
 
+	shield_arm.visible = blocking
+	shield_back.visible = not blocking and not gliding
 	# Blink while invulnerable after getting hit.
 	visual.visible = invuln <= 0.0 or fmod(invuln, 0.16) > 0.08
 
 
-func take_damage(amount: int, from_dir: Vector3) -> void:
+func take_damage(amount: int, from_dir: Vector3, unblockable := false) -> bool:
 	if invuln > 0.0 or roll_timer > 0.0 or in_boat or health <= 0:
-		return
+		return false
+	if not unblockable and blocks(from_dir):
+		knock = Vector3(from_dir.x, 0, from_dir.z).normalized() * 6.0
+		invuln = 0.0
+		block_flash = 0.25
+		main.play_sfx("clang")
+		main.spawn_burst(global_position + Vector3.UP * 1.0 + facing * 0.7, Color(1.0, 0.95, 0.6), 12, 0.12)
+		main.shake_camera(0.15)
+		return true
 	health = maxi(health - amount, 0)
 	invuln = 1.2
 	knock = from_dir.normalized() * 9.0
@@ -401,6 +450,7 @@ func take_damage(amount: int, from_dir: Vector3) -> void:
 	main.on_player_hurt()
 	if health <= 0:
 		main.player_died()
+	return false
 
 
 func heal(amount: int) -> void:

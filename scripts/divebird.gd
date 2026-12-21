@@ -102,7 +102,8 @@ func _process(delta: float) -> void:
 			if dp.length() < 1.1 and p.invuln <= 0.0:
 				var dir := -dp
 				dir.y = 0.0
-				p.take_damage(1, dir.normalized() if dir.length() > 0.01 else Vector3.FORWARD)
+				if p.take_damage(1, dir.normalized() if dir.length() > 0.01 else Vector3.FORWARD):
+					hit(-dir.normalized() if dir.length() > 0.01 else Vector3.BACK, 1)
 				_start_climb()
 			elif k >= 1.0:
 				_start_climb()

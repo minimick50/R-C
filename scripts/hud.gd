@@ -27,6 +27,7 @@ var dialog_chars := 0.0
 var dialog_open := false
 
 var pause_panel: PanelContainer
+var progress_label: Label
 var map_open := false
 var boss_name := ""
 var boss_frac := 0.0
@@ -205,15 +206,18 @@ func _build_pause() -> void:
 	pause_panel.process_mode = Node.PROCESS_MODE_ALWAYS
 	pause_panel.add_theme_stylebox_override("panel", _panel_style(Color(0.08, 0.14, 0.3, 0.95)))
 	pause_panel.set_anchors_preset(Control.PRESET_CENTER)
-	pause_panel.offset_left = -230
-	pause_panel.offset_right = 230
+	pause_panel.offset_left = -440
+	pause_panel.offset_right = 440
 	pause_panel.offset_top = -285
 	pause_panel.offset_bottom = 285
 	pause_panel.visible = false
 	root.add_child(pause_panel)
+	var hb := HBoxContainer.new()
+	hb.add_theme_constant_override("separation", 40)
+	pause_panel.add_child(hb)
 	var vb := VBoxContainer.new()
 	vb.add_theme_constant_override("separation", 12)
-	pause_panel.add_child(vb)
+	hb.add_child(vb)
 	var title := _label(40, HORIZONTAL_ALIGNMENT_CENTER)
 	title.text = "Paused"
 	vb.add_child(title)
@@ -253,6 +257,15 @@ func _build_pause() -> void:
 	for b in [resume, quit]:
 		b.custom_minimum_size = Vector2(0, 44)
 		b.add_theme_font_size_override("font_size", 22)
+	var side := VBoxContainer.new()
+	side.add_theme_constant_override("separation", 12)
+	side.custom_minimum_size = Vector2(360, 0)
+	hb.add_child(side)
+	var ptitle := _label(30, HORIZONTAL_ALIGNMENT_LEFT)
+	ptitle.text = "Adventure Log"
+	side.add_child(ptitle)
+	progress_label = _label(21, HORIZONTAL_ALIGNMENT_LEFT)
+	side.add_child(progress_label)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -315,6 +328,8 @@ func dialog_input(advance: bool, move: int) -> void:
 
 func show_pause(on: bool) -> void:
 	pause_panel.visible = on
+	if on:
+		progress_label.text = main.progress_text()
 
 
 func set_boss(boss_title: String, frac: float) -> void:

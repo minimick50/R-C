@@ -1632,6 +1632,24 @@ func set_paused(on: bool) -> void:
 		save_game()
 
 
+func progress_text() -> String:
+	var chests := 0
+	for id in opened_chests:
+		if str(id).begins_with("islet_"):
+			chests += 1
+	var mins := int(playtime / 60.0)
+	var lines := [
+		"Wind Pearls  %d / %d" % [pearls, PEARLS_TOTAL],
+		"Treasure chests  %d / 5" % chests,
+		"Sunken treasure  %d / 6" % salvaged.size(),
+		"Letters in bottles  %d / %d" % [bottles.size(), BOTTLES_TOTAL],
+		"Fish log  %d / %d" % [fish_log.size(), FishingScript.ORDER.size()],
+		"Ring Race best  %s" % ("%.1f s" % race_best if race_best > 0.0 else "--"),
+		"Time played  %dh %02dm" % [mins / 60, mins % 60],
+	]
+	return "\n".join(lines)
+
+
 func set_fullscreen(on: bool) -> void:
 	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if on else DisplayServer.WINDOW_MODE_WINDOWED)
 

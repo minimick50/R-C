@@ -14,7 +14,7 @@ func _process(d):
 		var m = main
 		m.pearls = 3; m.boss_defeated = true
 		m.opened_chests = []
-		for i in 23: m.opened_chests.append("c%d" % i)
+		for i in 24: m.opened_chests.append("c%d" % i)
 		m.rocks_broken = ["a","b","c"]; m.arena_won = true; m.sky_cleared = true; m.has_boomerang = true
 		m.phantom_sunk = true; m.cave_cleared = true; m.has_glider = true
 		m.feathers = []; for i in 12: m.feathers.append("f%d" % i)

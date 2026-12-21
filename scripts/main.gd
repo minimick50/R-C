@@ -220,7 +220,7 @@ var merchant_rescues := 0
 var flagship_beaten := false
 var flagship: Node3D
 const BOUNTY_GOAL := 5
-const CHEST_TOTAL := 23
+const CHEST_TOTAL := 24
 # Grapple perches off the old islands: [island centre, outward angle (deg), top height, chest id, contents, amount]
 const PERCHES := [
 	[Vector3(-110, 0, -40), 200.0, 11.0, "perch_stone", "heart_container", 0],
@@ -1373,12 +1373,17 @@ func spawn_merchant_raid() -> Node3D:
 
 
 func _maybe_spawn_flagship() -> void:
-	if not bounty_claimed or flagship_beaten or is_instance_valid(flagship):
+	if not bounty_claimed or is_instance_valid(flagship):
+		return
+	if flagship_beaten and opened_chests.has("flagship"):
 		return
 	flagship = FlagshipScript.new()
 	flagship.main = self
 	flagship.position = FLAGSHIP_POS
 	add_child(flagship)
+	if flagship_beaten:
+		flagship.set_beaten()
+		_flagship_spoils(flagship)
 
 
 func on_flagship_won(ship: Node3D, pos: Vector3) -> void:
@@ -1387,10 +1392,15 @@ func on_flagship_won(ship: Node3D, pos: Vector3) -> void:
 	play_sfx("pearl")
 	open_dialog("Captain Redmane", ["Gah! Beaten by a whelp with a bathtub boat...", "Keep the ship's strongbox, then. The Redsail are finished in these waters!"])
 	hud.show_message("Captain Redmane is beaten! +250 sea glass", 3.5)
+	_flagship_spoils(ship)
+	save_game()
+
+
+func _flagship_spoils(ship: Node3D) -> void:
 	var deck: Vector3 = ship.global_position + Vector3(0, ship.DECK_Y, 0)
 	_chest(deck + Vector3(0, 0, -3.0), "flagship", "heart_container", 0)
-	add_interactable(deck + Vector3(ship.board_side * 2.2, 0.5, 3.0), 2.6, "E  Return to your boat", _flagship_return.bind(ship), _flagship_return_ok.bind(ship))
-	save_game()
+	for side in [-1.0, 1.0]:
+		add_interactable(deck + Vector3(side * 2.2, 0.5, 2.0), 2.6, "E  Return to your boat", _flagship_return.bind(ship), _flagship_return_ok.bind(ship))
 
 
 func _flagship_return(ship: Node3D) -> void:

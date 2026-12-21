@@ -159,7 +159,15 @@ func on_gun_lost() -> void:
 
 
 func can_board() -> bool:
-	return phase == "board"
+	return phase == "board" or (phase == "won" and main.player.in_boat)
+
+
+func set_beaten() -> void:
+	phase = "won"
+	for g in guns:
+		g.dead = true
+		g.remove_from_group("hittable")
+		g.barrel.rotation_degrees = Vector3(0, 0, -25 * g.side)
 
 
 func board() -> void:
@@ -172,7 +180,8 @@ func board() -> void:
 	main.player.velocity = Vector3.ZERO
 	main.player.facing = Vector3(0, 0, -1)
 	main.cam_rig.yaw = 0.0
-	_start_duel()
+	if phase == "board":
+		_start_duel()
 
 
 func _start_duel() -> void:

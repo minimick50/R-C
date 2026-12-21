@@ -213,6 +213,13 @@ var sloop_timer := 45.0
 var sloops_sunk := 0
 var bounty_claimed := false
 const BOUNTY_GOAL := 5
+const CHEST_TOTAL := 23
+# Grapple perches off the old islands: [island centre, outward angle (deg), top height, chest id, contents, amount]
+const PERCHES := [
+	[Vector3(-110, 0, -40), 200.0, 11.0, "perch_stone", "heart_container", 0],
+	[Vector3(105, 0, -50), 20.0, 10.0, "perch_breezy", "glass", 60],
+	[Vector3(25, 0, 140), 120.0, 11.0, "perch_ruin", "glass", 80],
+]
 const PRIZE_DYE := [Color(0.72, 0.1, 0.12), Color(0.1, 0.08, 0.1)]
 var vr_zoomed := false
 var sea_ambience: AudioStreamPlayer
@@ -295,6 +302,7 @@ func _ready() -> void:
 	_build_coilwater()
 	_build_fort()
 	_build_hookspire()
+	_build_perches()
 	hold = HoldScript.new()
 	hold.main = self
 	add_child(hold)
@@ -1779,6 +1787,41 @@ func _hook_pirates_left() -> int:
 	return left
 
 
+func _build_perches() -> void:
+	var brass := Color(0.95, 0.75, 0.3)
+	for info in PERCHES:
+		var ic: Vector3 = info[0]
+		var isl: Dictionary = islands.filter(func(i): return i.pos.distance_to(ic) < 1.0)[0]
+		var out := Vector3.FORWARD.rotated(Vector3.UP, deg_to_rad(info[1]))
+		var pr := 2.3
+		var pc: Vector3 = ic + out * (isl.r * 1.45 + pr + 1.0)
+		var top: float = info[2]
+		var body := StaticBody3D.new()
+		body.collision_layer = 1
+		body.position = pc
+		add_child(body)
+		var h := top + 6.0
+		_terrain(body, Toon.cyl(pr, pr * 1.35, h, 12), ROCK.darkened(0.04), Vector3(0, top - h * 0.5, 0))
+		_terrain(body, Toon.cyl(pr * 1.02, pr * 1.02, 0.35, 12), GRASS_DARK, Vector3(0, top + 0.05, 0))
+		for k in 3:
+			var a := k * TAU / 3.0 + 0.6
+			Toon.add(body, Toon.box(Vector3(0.35, 2.2, 0.2)), Color(0.25, 0.5, 0.3), Vector3(cos(a) * pr * 1.25, 0.2, sin(a) * pr * 1.25), Vector3(0, -rad_to_deg(a), 8), Vector3.ONE, false)
+		var to_isl := -out
+		var post := out * 0.9
+		Toon.add(body, Toon.cyl(0.13, 0.16, 2.6, 6), WOOD, post + Vector3(0, top + 1.3, 0))
+		_collider(body, post + Vector3(0, top + 1.2, 0), _cyl_shape(0.18, 2.4))
+		var ring := Toon.add(body, Toon.torus(0.38, 0.58), brass, post + Vector3(0, top + 3.15, 0), Vector3(90, 0, 0))
+		ring.material_override = Toon.mat(brass, false)
+		ring.rotation.y = atan2(to_isl.x, to_isl.z)
+		grapple.add_point(pc + post + Vector3(0, top + 3.15, 0), pc - out * 0.5 + Vector3(0, top + 0.25, 0))
+		_chest(pc + Vector3(-out.z, 0, out.x) * 1.3 + out * 0.2 + Vector3(0, top + 0.2, 0), info[3], info[4], info[5])
+		# A brass ring on a stake at the shore marks the spot.
+		var stake: Vector3 = ic + out * (isl.r * 0.8) + Vector3(0, 1.85, 0)
+		Toon.add(self, Toon.cyl(0.08, 0.1, 1.1, 6), WOOD, stake + Vector3(0, 0.55, 0))
+		var mark := Toon.add(self, Toon.torus(0.14, 0.24), brass, stake + Vector3(0, 1.2, 0), Vector3(90, 0, 0))
+		mark.rotation.y = atan2(out.x, out.z)
+
+
 func _build_hookspire() -> void:
 	var c := HOOK_C
 	var isl := _island(c, 14.0, false, "Hookspire")
@@ -2891,6 +2934,8 @@ func _talk_wren() -> void:
 
 func _captain_tip() -> String:
 	var tips: Array = []
+	if has_grapple and not (opened_chests.has("perch_stone") and opened_chests.has("perch_breezy") and opened_chests.has("perch_ruin")):
+		tips.append("Brass rings on stakes have turned up along the shores of Stone, Breezy and Ruin Isle. Look out to sea from them... and bring your Grapple Hook.")
 	if pearls >= 1 and sloops_sunk == 0:
 		tips.append("Redsail sloops prowl the open sea by day now. Keep moving so their shots fall short, and answer with your cannon. They carry sea glass!")
 	if not has_boomerang:
@@ -3314,7 +3359,7 @@ func completion() -> float:
 		if str(id) != "storm":
 			chests += 1
 	var parts := [
-		[pearls, PEARLS_TOTAL], [1 if boss_defeated else 0, 1], [chests, 20],
+		[pearls, PEARLS_TOTAL], [1 if boss_defeated else 0, 1], [chests, CHEST_TOTAL],
 		[rocks_broken.size(), ROCK_SPOTS.size()], [1 if arena_won else 0, 1], [1 if sky_cleared else 0, 1],
 		[1 if has_boomerang else 0, 1], [1 if phantom_sunk else 0, 1], [1 if cave_cleared else 0, 1],
 		[feathers.size(), FEATHER_SPOTS.size()], [1 if has_glider else 0, 1], [salvaged.size(), 6],
@@ -3353,7 +3398,7 @@ func progress_text() -> String:
 	var lines := [
 		"Completion  %d%%" % int(floor(completion() * 100.0)),
 		"Wind Pearls  %d / %d" % [pearls, PEARLS_TOTAL],
-		"Treasure chests  %d / 20" % chests,
+		"Treasure chests  %d / %d" % [chests, CHEST_TOTAL],
 		"Cracked boulders  %d / %d" % [rocks_broken.size(), ROCK_SPOTS.size()],
 		"Brawler's Ring  %s" % ("champion" if arena_won else "--"),
 		"Sky Temple  %s" % ("cleared" if sky_cleared else "--"),

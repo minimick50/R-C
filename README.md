@@ -59,6 +59,7 @@ Download the zip for your system from a build, unzip it, and run:
 - Pell also sells sail dyes. Once you own a colour you can switch back to it any time.
 - Far east lies Hookspire, a rigger's camp the Redsail pirates have taken. Beat them to unchain the Grapple Hook, then face a brass ring and press X to be reeled up to it. Climb the sea pillars for a Heart Container. Aim the hook at a Gloop, crab or pirate to yank it right up to your sword, dazed.
 - Once you have the Grapple Hook, the pirates' trapdoor on Hookspire swings open: Rigger's Hold lies below. Hook across the chasm and up to the high ledge for the key. Down in the den, the Barnacle King's plates turn swords aside: shield its claw snap (or bat a foam ball back at it), then hook a plate while it reels and strike.
+- Small brass rings on stakes along the shores of Stone, Breezy and Ruin Isle point out to sea, toward tall rock perches. Grapple up to each one for a chest.
 - Can't wait for night? Rest in the hammock by the dock on Home Isle. On clear nights the trader Nyx moors on Home Isle's west beach, selling a Treasure Chart (marks unopened chests on your sea chart), a Moon Charm (double sea glass) and a Heart Container.
 - In heavy rain at sea, waterspouts can form. Steer clear of the pull, or burst one with two cannon shots for a shower of sea glass.
 - After your first Wind Pearl, Redsail pirate sloops hunt you on the open sea by day. Keep the boat moving and sink them with two cannon hits for sea glass. The bounty board on Home Isle pays out after 5 sloops, with a Corsair sail as a prize.

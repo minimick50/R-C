@@ -211,6 +211,9 @@ var spout: Node3D
 var spout_timer := 8.0
 var sloop_timer := 45.0
 var sloops_sunk := 0
+var bounty_claimed := false
+const BOUNTY_GOAL := 5
+const PRIZE_DYE := [Color(0.72, 0.1, 0.12), Color(0.1, 0.08, 0.1)]
 var vr_zoomed := false
 var sea_ambience: AudioStreamPlayer
 const BOTTLES_TOTAL := 5
@@ -906,6 +909,7 @@ func _build_islands() -> void:
 	_npc("shopkeeper", Vector3(8.2, 1.85, -2.2), "Pell the Trader", _talk_shop)
 	_build_hammock(home, Vector3(8.5, 1.85, 6.5))
 	_build_nyx(home)
+	_build_bounty_board(home, Vector3(2.5, 1.85, 5.5))
 	fishing = FishingScript.new()
 	fishing.main = self
 	add_child(fishing)
@@ -1630,6 +1634,38 @@ func exit_hold() -> void:
 	in_cave = false
 	_teleport(HOOK_C + Vector3(3, 2.4, 8), 0.0)
 	hud.flash(Color(0, 0, 0, 1), 1.0)
+
+
+func _build_bounty_board(home: StaticBody3D, c: Vector3) -> void:
+	for side in [-1.0, 1.0]:
+		Toon.add(home, Toon.box(Vector3(0.16, 2.2, 0.16)), WOOD, c + Vector3(0.95 * side, 1.1, 0))
+	Toon.add(home, Toon.box(Vector3(2.3, 1.3, 0.12)), Color(0.6, 0.42, 0.24), c + Vector3(0, 1.55, 0))
+	Toon.add(home, Toon.box(Vector3(2.5, 0.14, 0.3)), Color(0.85, 0.2, 0.18), c + Vector3(0, 2.28, 0))
+	var notes := [Vector3(-0.6, 1.65, 0.08), Vector3(0.05, 1.45, 0.08), Vector3(0.65, 1.7, 0.08)]
+	for i in notes.size():
+		var n: Vector3 = notes[i]
+		Toon.add(home, Toon.box(Vector3(0.5, 0.62, 0.02)), Color(0.96, 0.92, 0.8), c + n, Vector3(0, 0, (i - 1) * 6.0), Vector3.ONE, false)
+		Toon.add(home, Toon.box(Vector3(0.22, 0.2, 0.02)), Color(0.85, 0.2, 0.18), c + n + Vector3(0, 0.08, 0.012), Vector3(0, 0, (i - 1) * 6.0), Vector3.ONE, false)
+		Toon.add(home, Toon.box(Vector3(0.3, 0.03, 0.02)), Color(0.3, 0.22, 0.15), c + n + Vector3(0, -0.16, 0.012), Vector3.ZERO, Vector3.ONE, false)
+	_collider(home, c + Vector3(0, 1.1, 0), _box_shape(Vector3(2.3, 2.2, 0.3)))
+	add_interactable(home.to_global(c + Vector3(0, 0, 0.8)), 2.6, "E  Read bounty board", _read_bounty)
+
+
+func _read_bounty() -> void:
+	if pearls < 1 and sloops_sunk == 0:
+		open_dialog("Bounty Board", ["WANTED: Redsail sloops. None have been sighted yet... but keep your cannon ready once you sail the open sea."])
+	elif bounty_claimed:
+		open_dialog("Bounty Board", ["Redsail sloops sunk: %d. The bounty is paid. The sea lanes are safer thanks to you!" % sloops_sunk])
+	elif sloops_sunk >= BOUNTY_GOAL:
+		bounty_claimed = true
+		glass += 150
+		sail_dye = "Corsair"
+		apply_sail()
+		play_sfx("pearl")
+		open_dialog("Bounty Board", ["BOUNTY PAID: %d Redsail sloops sunk!" % sloops_sunk, "A purse of 150 sea glass is tucked behind the notice... and a captured Corsair sail, black and blood red. It's yours now!", "(Switch sails any time at Pell's shop.)"])
+		save_game()
+	else:
+		open_dialog("Bounty Board", ["WANTED: Redsail sloops, sunk by cannon.", "Sunk so far: %d of %d. Reward: 150 sea glass and a captured Corsair sail." % [sloops_sunk, BOUNTY_GOAL]])
 
 
 func _build_hammock(home: StaticBody3D, c: Vector3) -> void:
@@ -3119,6 +3155,8 @@ func _talk_shop() -> void:
 func apply_sail() -> void:
 	if sail_dye == "Golden" and golden:
 		boat.set_golden(true)
+	elif sail_dye == "Corsair" and bounty_claimed:
+		boat.set_sail(PRIZE_DYE[0], PRIZE_DYE[1])
 	elif SAIL_DYES.has(sail_dye):
 		boat.set_sail(SAIL_DYES[sail_dye][0], SAIL_DYES[sail_dye][1])
 
@@ -3129,8 +3167,10 @@ func _dye_menu() -> void:
 	var names: Array = SAIL_DYES.keys()
 	if golden:
 		names.append("Golden")
+	if bounty_claimed:
+		names.append("Corsair")
 	for n in names:
-		if n == "Classic" or n == "Golden" or sail_dyes.has(n):
+		if n == "Classic" or n == "Golden" or n == "Corsair" or sail_dyes.has(n):
 			options.append(("Use %s" % n) + ("  (now)" if n == sail_dye else ""))
 			actions.append(["use", n])
 		else:
@@ -3328,7 +3368,7 @@ func progress_text() -> String:
 		"Cannon Gallery  %s" % (("best %d" % gallery_best) if gallery_best > 0 else "--"),
 		"Tidewell Vault  %s" % ("cleared" if vault_cleared else ("open" if vault_open else "--")),
 		"Rigger's Hold  %s" % ("cleared" if hold_cleared else ("open" if has_grapple else "--")),
-		"Pirate sloops sunk  %d" % sloops_sunk,
+		"Pirate sloops sunk  %d%s" % [sloops_sunk, "  (bounty paid)" if bounty_claimed else "  (bounty %d)" % BOUNTY_GOAL],
 		"Gale Cave  %s" % ("cleared" if cave_cleared else "--"),
 		"Moonlit wares  %d / 3" % [(1 if treasure_chart else 0) + (1 if moon_charm else 0) + (1 if nyx_heart else 0)],
 		"Sky Feathers  %d / %d" % [feathers.size(), FEATHER_SPOTS.size()],
@@ -3372,7 +3412,7 @@ func save_game() -> void:
 		"shop_hearts": shop_hearts, "bottles": bottles, "bottle_reward": bottle_reward, "letters_known": letters_known,
 		"salvaged": salvaged, "playtime": playtime, "credits_shown": credits_shown,
 		"race_best": race_best, "race_won": race_won,
-		"fish_log": fish_log, "fish_reward": fish_reward, "has_boomerang": has_boomerang, "has_grapple": has_grapple, "phantom_sunk": phantom_sunk, "tide_slain": tide_slain, "vault_open": vault_open, "vault_wall_open": vault_wall_open, "vault_bridge": vault_bridge, "vault_key": vault_key, "vault_door_open": vault_door_open, "vault_cleared": vault_cleared, "hold_key": hold_key, "hold_door_open": hold_door_open, "hold_cleared": hold_cleared, "sloops_sunk": sloops_sunk, "moon_charm": moon_charm, "treasure_chart": treasure_chart, "nyx_heart": nyx_heart, "big_bag": big_bag, "fort_towers": fort_towers, "fort_freed": fort_freed, "gallery_best": gallery_best, "gallery_won": gallery_won, "raid_done": raid_done, "sail_dyes": sail_dyes, "sail_dye": sail_dye, "has_small_key": has_small_key, "cave_door_open": cave_door_open, "cave_cleared": cave_cleared, "feathers": feathers, "feathers_known": feathers_known, "wren_paid": wren_paid, "has_glider": has_glider, "stacks_broken": stacks_broken, "has_bombs": has_bombs, "bombs": bombs, "rocks_broken": rocks_broken, "arena_won": arena_won, "sky_cleared": sky_cleared, "golden": golden, "has_conch": has_conch, "quill_paid": quill_paid, "visited": visited, "sword_level": sword_level,
+		"fish_log": fish_log, "fish_reward": fish_reward, "has_boomerang": has_boomerang, "has_grapple": has_grapple, "phantom_sunk": phantom_sunk, "tide_slain": tide_slain, "vault_open": vault_open, "vault_wall_open": vault_wall_open, "vault_bridge": vault_bridge, "vault_key": vault_key, "vault_door_open": vault_door_open, "vault_cleared": vault_cleared, "hold_key": hold_key, "hold_door_open": hold_door_open, "hold_cleared": hold_cleared, "sloops_sunk": sloops_sunk, "bounty_claimed": bounty_claimed, "moon_charm": moon_charm, "treasure_chart": treasure_chart, "nyx_heart": nyx_heart, "big_bag": big_bag, "fort_towers": fort_towers, "fort_freed": fort_freed, "gallery_best": gallery_best, "gallery_won": gallery_won, "raid_done": raid_done, "sail_dyes": sail_dyes, "sail_dye": sail_dye, "has_small_key": has_small_key, "cave_door_open": cave_door_open, "cave_cleared": cave_cleared, "feathers": feathers, "feathers_known": feathers_known, "wren_paid": wren_paid, "has_glider": has_glider, "stacks_broken": stacks_broken, "has_bombs": has_bombs, "bombs": bombs, "rocks_broken": rocks_broken, "arena_won": arena_won, "sky_cleared": sky_cleared, "golden": golden, "has_conch": has_conch, "quill_paid": quill_paid, "visited": visited, "sword_level": sword_level,
 		"boss_defeated": boss_defeated, "settings": settings,
 	}
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
@@ -3412,6 +3452,7 @@ func _load_game() -> void:
 	hold_door_open = bool(data.get("hold_door_open", false))
 	hold_cleared = bool(data.get("hold_cleared", false))
 	sloops_sunk = int(data.get("sloops_sunk", 0))
+	bounty_claimed = bool(data.get("bounty_claimed", false))
 	moon_charm = bool(data.get("moon_charm", false))
 	treasure_chart = bool(data.get("treasure_chart", false))
 	nyx_heart = bool(data.get("nyx_heart", false))

@@ -32,6 +32,7 @@ const PirateScript = preload("res://scripts/pirate.gd")
 const FortTowerScript = preload("res://scripts/forttower.gd")
 const GalleryScript = preload("res://scripts/gallery.gd")
 const SloopScript = preload("res://scripts/sloop.gd")
+const MossguardScript = preload("res://scripts/mossguard.gd")
 const GrappleScript = preload("res://scripts/grapple.gd")
 const HoldScript = preload("res://scripts/hold.gd")
 const HOOK_C := Vector3(225, 0, 45)
@@ -917,7 +918,7 @@ func _build_islands() -> void:
 	_npc("shopkeeper", Vector3(8.2, 1.85, -2.2), "Pell the Trader", _talk_shop)
 	_build_hammock(home, Vector3(8.5, 1.85, 6.5))
 	_build_nyx(home)
-	_build_bounty_board(home, Vector3(2.5, 1.85, 5.5))
+	_build_bounty_board(home, Vector3(-10.5, 1.85, -7.5))
 	fishing = FishingScript.new()
 	fishing.main = self
 	add_child(fishing)
@@ -1008,6 +1009,7 @@ func _build_islands() -> void:
 	spawn_crab(south_c + Vector3(9, 3, 9), south_c, 18.0 * 0.68)
 	spawn_shellback(south_c + Vector3(-9, 2.5, 9), south_c, 18.0 * 0.68)
 	spawn_enemy(south_c + Vector3(-6, 3, -6), south_c, 18.0 * 0.68, Color(0.75, 0.15, 0.3), 2.2)
+	spawn_mossguard(south_c + Vector3(7, 3, -7), south_c, 18.0 * 0.68)
 	_scatter_glass(south_c, 12.0, 6)
 
 	# --- Little islets dotted around the sea.
@@ -1034,6 +1036,7 @@ func _build_gull_rock() -> void:
 	_gloops(c, 15.0, 4, Color(0.95, 0.55, 0.2))
 	spawn_crab(c + Vector3(-7, 3, 6), c, 15.0 * 0.68)
 	spawn_crab(c + Vector3(7, 3, 6), c, 15.0 * 0.68)
+	spawn_mossguard(c + Vector3(-3, 3, 7), c, 15.0 * 0.68)
 	spawn_divebird(c, 15.0 * 0.68)
 	spawn_divebird(c, 15.0 * 0.68)
 	if opened_chests.has("gull_cage"):
@@ -1575,6 +1578,17 @@ func _build_coilwater() -> void:
 		tidecoil = TidecoilScript.new()
 		tidecoil.main = self
 		add_child(tidecoil)
+
+
+func spawn_mossguard(pos: Vector3, home_pos: Vector3, home_r: float) -> Node3D:
+	var b := MossguardScript.new()
+	b.main = self
+	b.home = home_pos
+	b.home_radius = home_r
+	add_child.call_deferred(b)
+	b.position = pos
+	_record_spawn(spawn_mossguard.bind(pos, home_pos, home_r), b, pos)
+	return b
 
 
 func spawn_pirate(pos: Vector3, home_pos: Vector3, home_r: float) -> Node3D:

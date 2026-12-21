@@ -18,8 +18,8 @@ func _process(d):
 	match step:
 		0:
 			if t > 1.0:
-				p.global_position = Vector3(2.5, 2.5, 8.5)
-				m.cam_rig.yaw = 0.0
+				p.global_position = Vector3(-9.5, 2.5, -3.0)
+				m.cam_rig.yaw = atan2(1.0, 4.5)
 				step = 1; t = 0
 		1:
 			if t > 1.0:

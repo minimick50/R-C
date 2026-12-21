@@ -75,6 +75,7 @@ var letters_known := false
 var salvaged: Array = []
 var playtime := 0.0
 var credits_shown := false
+var dialog_closed_frame := -1
 const BOTTLES_TOTAL := 5
 var swift_sail := false
 var boss_defeated := false
@@ -1108,6 +1109,8 @@ func _process(delta: float) -> void:
 
 func _update_interaction() -> void:
 	var prompt := ""
+	if Engine.get_process_frames() == dialog_closed_frame:
+		return
 	if player.in_boat:
 		prompt = "E  Leave boat      R  Call the wind      Click  Fire cannon"
 		var spot = null
@@ -1163,6 +1166,8 @@ func open_dialog(speaker: String, pages: Array, options: Array = [], callback :=
 	hud.open_dialog(speaker, pages, options, func(choice):
 		state = "play"
 		player.controls_enabled = true
+		player.input_lock = 0.2
+		dialog_closed_frame = Engine.get_process_frames()
 		if callback.is_valid():
 			callback.call(choice))
 

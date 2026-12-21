@@ -30,6 +30,7 @@ var attack_len := 0.3
 var combo := 0
 var combo_window := 0.0
 var anim_t := 0.0
+var input_lock := 0.0
 
 var visual: Node3D
 var body_root: Node3D
@@ -235,7 +236,8 @@ func _physics_process(delta: float) -> void:
 	elif not is_on_floor():
 		velocity.y -= GRAVITY * delta
 
-	if controls_enabled:
+	input_lock = maxf(input_lock - delta, 0.0)
+	if controls_enabled and input_lock <= 0.0:
 		if Input.is_action_just_pressed("jump") and is_on_floor() and roll_timer <= 0.0:
 			velocity.y = JUMP_VELOCITY
 		if Input.is_action_just_pressed("roll") and roll_timer <= 0.0 and not swimming and attack_timer <= 0.0:

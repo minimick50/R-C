@@ -7,11 +7,13 @@ func _ready():
 	add_child(main)
 	main.start_game()
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	main.player.health = 2
 func _process(d):
 	t += d
-	if t > 1.0 and not get_tree().paused: main.set_paused(true)
-	if t > 2.0:
+	if t > 1.0 and not has_meta("p"):
+		set_meta("p", 1)
+		main.pearls = 1; main.has_grapple = true; main.bounty_claimed = true
+		main.set_paused(true)
+		await get_tree().create_timer(0.5).timeout
 		await RenderingServer.frame_post_draw
 		get_viewport().get_texture().get_image().save_png("/tmp/claude-0/s/611976034616/scratchpad/shots/pause.png")
 		get_tree().quit()

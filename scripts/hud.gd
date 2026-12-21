@@ -27,6 +27,8 @@ var dialog_chars := 0.0
 var dialog_open := false
 
 var pause_panel: PanelContainer
+var progress_label2: Label
+var hint_label: Label
 var progress_label: Label
 var map_open := false
 var boss_name := ""
@@ -226,14 +228,14 @@ func _build_pause() -> void:
 	pause_panel.process_mode = Node.PROCESS_MODE_ALWAYS
 	pause_panel.add_theme_stylebox_override("panel", _panel_style(Color(0.08, 0.14, 0.3, 0.95)))
 	pause_panel.set_anchors_preset(Control.PRESET_CENTER)
-	pause_panel.offset_left = -440
-	pause_panel.offset_right = 440
-	pause_panel.offset_top = -305
-	pause_panel.offset_bottom = 305
+	pause_panel.offset_left = -520
+	pause_panel.offset_right = 520
+	pause_panel.offset_top = -330
+	pause_panel.offset_bottom = 330
 	pause_panel.visible = false
 	root.add_child(pause_panel)
 	var hb := HBoxContainer.new()
-	hb.add_theme_constant_override("separation", 40)
+	hb.add_theme_constant_override("separation", 30)
 	pause_panel.add_child(hb)
 	var vb := VBoxContainer.new()
 	vb.add_theme_constant_override("separation", 12)
@@ -254,7 +256,7 @@ func _build_pause() -> void:
 		sl.max_value = opt[3]
 		sl.step = 0.01
 		sl.value = opt[4]
-		sl.custom_minimum_size = Vector2(380, 24)
+		sl.custom_minimum_size = Vector2(340, 24)
 		var key: String = opt[1]
 		sl.value_changed.connect(func(v): main.set_setting(key, v))
 		vb.add_child(sl)
@@ -284,14 +286,29 @@ func _build_pause() -> void:
 		b.custom_minimum_size = Vector2(0, 44)
 		b.add_theme_font_size_override("font_size", 22)
 	var side := VBoxContainer.new()
-	side.add_theme_constant_override("separation", 12)
-	side.custom_minimum_size = Vector2(360, 0)
+	side.add_theme_constant_override("separation", 10)
 	hb.add_child(side)
 	var ptitle := _label(30, HORIZONTAL_ALIGNMENT_LEFT)
 	ptitle.text = "Adventure Log"
 	side.add_child(ptitle)
-	progress_label = _label(21, HORIZONTAL_ALIGNMENT_LEFT)
-	side.add_child(progress_label)
+	var cols := HBoxContainer.new()
+	cols.add_theme_constant_override("separation", 26)
+	side.add_child(cols)
+	progress_label = _label(16, HORIZONTAL_ALIGNMENT_LEFT)
+	cols.add_child(progress_label)
+	progress_label2 = _label(16, HORIZONTAL_ALIGNMENT_LEFT)
+	cols.add_child(progress_label2)
+	for pl in [progress_label, progress_label2]:
+		pl.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+		pl.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	var htitle := _label(22, HORIZONTAL_ALIGNMENT_LEFT)
+	htitle.text = "Where to next?"
+	side.add_child(htitle)
+	hint_label = _label(15, HORIZONTAL_ALIGNMENT_LEFT)
+	hint_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	hint_label.custom_minimum_size = Vector2(560, 0)
+	hint_label.add_theme_color_override("font_color", Color(1.0, 0.92, 0.7))
+	side.add_child(hint_label)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -358,7 +375,12 @@ func dialog_input(advance: bool, move: int) -> void:
 func show_pause(on: bool) -> void:
 	pause_panel.visible = on
 	if on:
-		progress_label.text = main.progress_text()
+		var lines: PackedStringArray = main.progress_text().split("\n")
+		var half := int(ceil(lines.size() / 2.0))
+		progress_label.text = "\n".join(lines.slice(0, half))
+		progress_label2.text = "\n".join(lines.slice(half))
+		var hints: Array = main.pause_hints()
+		hint_label.text = "\n\n".join(hints) if not hints.is_empty() else "You've done it all, sailor! Sail wherever the wind takes you."
 
 
 func set_boss(boss_title: String, frac: float) -> void:

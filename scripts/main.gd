@@ -3068,6 +3068,19 @@ func _talk_wren() -> void:
 
 
 func _captain_tip() -> String:
+	var tips := captain_tips()
+	if tips.is_empty():
+		return "Tips? You've done it all, sailor! Now you're teaching ME a thing or two."
+	return tips[rng.randi() % tips.size()]
+
+
+func pause_hints() -> Array:
+	var tips := captain_tips()
+	tips.shuffle()
+	return tips.slice(0, 2)
+
+
+func captain_tips() -> Array:
 	var tips: Array = []
 	if has_grapple and not (opened_chests.has("perch_stone") and opened_chests.has("perch_breezy") and opened_chests.has("perch_ruin")):
 		tips.append("Brass rings on stakes have turned up along the shores of Stone, Breezy and Ruin Isle. Look out to sea from them... and bring your Grapple Hook.")
@@ -3125,9 +3138,7 @@ func _captain_tip() -> String:
 		tips.append("Far to the south-east there's an island with a fighting ring. Marlo runs it. Beat his five waves and he'll hand over a mighty fine sword!")
 	if shop_hearts < 2 or not swift_sail:
 		tips.append("Pell's Swift Sail and Heart Containers are worth every piece of glass.")
-	if tips.is_empty():
-		return "Tips? You've done it all, sailor! Now you're teaching ME a thing or two."
-	return tips[rng.randi() % tips.size()]
+	return tips
 
 
 # ---------------------------------------------------------------- ring race

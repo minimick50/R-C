@@ -11,6 +11,7 @@ var home_radius := 10.0
 var size := 1.0
 var health := 2
 var dead := false
+var stun := 0.0
 var hurt_timer := 0.0
 var spit_timer := 2.0
 var strafe := 1.0
@@ -68,6 +69,7 @@ func _physics_process(delta: float) -> void:
 		return
 	t += delta
 	hurt_timer = maxf(hurt_timer - delta, 0.0)
+	stun = maxf(stun - delta, 0.0)
 	velocity.y -= 24.0 * delta
 	var to_p := player.global_position - global_position
 	to_p.y = 0.0
@@ -89,13 +91,15 @@ func _physics_process(delta: float) -> void:
 			move += fwd * 2.5
 		visual.rotation.y = lerp_angle(visual.rotation.y, atan2(-fwd.x, -fwd.z), clampf(8.0 * delta, 0.0, 1.0))
 		spit_timer -= delta
-		if spit_timer <= 0.0 and hurt_timer <= 0.0:
+		if spit_timer <= 0.0 and hurt_timer <= 0.0 and stun <= 0.0:
 			spit_timer = randf_range(2.2, 3.2)
 			_spit(to_p)
 	var from_home := global_position - home
 	from_home.y = 0.0
 	if from_home.length() > home_radius:
 		move += -from_home.normalized() * 4.0
+	if stun > 0.0:
+		move = Vector3.ZERO
 	if hurt_timer <= 0.0:
 		velocity.x = move_toward(velocity.x, move.x, 20.0 * delta)
 		velocity.z = move_toward(velocity.z, move.z, 20.0 * delta)
@@ -126,6 +130,10 @@ func _spit(to_p: Vector3) -> void:
 		tw.tween_property(c, "rotation:x", -0.8, 0.1)
 		tw.tween_property(c, "rotation:x", 0.0, 0.25)
 	main.play_sfx("pop")
+
+
+func grapple_stun() -> void:
+	stun = 1.4
 
 
 func hit(dir: Vector3, dmg: int) -> void:

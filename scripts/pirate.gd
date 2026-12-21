@@ -198,6 +198,15 @@ func _slash(to_p: Vector3, dist: float) -> void:
 			hurt = 0.2
 
 
+func grapple_stun() -> void:
+	if dead:
+		return
+	mode = "staggered"
+	timer = 1.4
+	stars.visible = true
+	hurt = 0.3
+
+
 func hit(dir: Vector3, dmg: int) -> void:
 	if dead or hurt > 0.2:
 		return

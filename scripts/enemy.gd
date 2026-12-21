@@ -113,6 +113,10 @@ func _physics_process(delta: float) -> void:
 		die(false)
 
 
+func grapple_stun() -> void:
+	hop_timer = maxf(hop_timer, 1.3)
+
+
 func hit(dir: Vector3, dmg: int) -> void:
 	if dead or hurt_timer > 0.2:
 		return

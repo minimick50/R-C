@@ -34,7 +34,9 @@ func _ready() -> void:
 	for c in [[Vector3(0, 1.8, -2.1), 25.0], [Vector3(1.6, 2.6, -1.4), -35.0], [Vector3(-1.5, 3.4, -1.2), 60.0], [Vector3(0.8, 1.0, 1.9), -15.0]]:
 		var cr := Toon.add(visual, Toon.box(Vector3(0.12, 1.6, 0.1)), Color(1.0, 0.8, 0.35), c[0], Vector3(0, 0, c[1]), Vector3.ONE, false)
 		cr.material_override = Toon.unshaded(Color(1.0, 0.8, 0.35))
-		cr.look_at_from_position(cr.position, Vector3(0, cr.position.y, 0) * 2.0 - cr.position, Vector3.UP)
+		var inward := Vector3(-cr.position.x, 0, -cr.position.z)
+		cr.basis = Basis.looking_at(inward, Vector3.UP)
+		cr.position += -inward.normalized() * 0.15
 		cr.rotate_object_local(Vector3.FORWARD, deg_to_rad(c[1]))
 
 

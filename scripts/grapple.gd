@@ -6,6 +6,7 @@ const Toon = preload("res://scripts/toon.gd")
 const RANGE := 30.0
 const SHOOT_SPEED := 70.0
 const PULL_SPEED := 24.0
+const ENEMY_RANGE := 18.0
 
 var main: Node
 var points: Array = []          # {"pos": ring world pos, "land": landing spot}
@@ -18,6 +19,9 @@ var rope_mesh: ImmediateMesh
 var hook: Node3D
 var marker: Node3D
 var marker_t := 0.0
+var yank_t := 0.0
+var yank_from := Vector3.ZERO
+var yank_to := Vector3.ZERO
 
 
 func _ready() -> void:
@@ -83,7 +87,56 @@ func _find_target() -> Variant:
 		var score := ang * 10.0 + d * 0.05
 		if score < best_score:
 			best_score = score
-			best = pt
+			best = {"pos": pt.pos, "land": pt.land, "score": score}
+	return best
+
+
+func _yankable(e: Node) -> bool:
+	if not is_instance_valid(e) or not e.is_inside_tree() or e.get("dead"):
+		return false
+	var sc = e.get_script()
+	return sc == main.EnemyScript or sc == main.CrabScript or sc == main.PirateScript
+
+
+func _enemy_pos(e: Node3D) -> Vector3:
+	return e.global_position + Vector3.UP * 0.7 * float(e.get("size") if e.get("size") != null else 1.0)
+
+
+func _find_enemy() -> Variant:
+	var p: Node3D = main.player
+	var eye: Vector3 = p.global_position + Vector3.UP * 1.2
+	var cam := get_viewport().get_camera_3d()
+	if cam == null:
+		return null
+	var fwd := -cam.global_transform.basis.z
+	var flat_fwd := Vector3(fwd.x, 0, fwd.z).normalized()
+	var cands: Array = []
+	if main.lock_target != null and _yankable(main.lock_target):
+		cands = [main.lock_target]
+	else:
+		cands = get_tree().get_nodes_in_group("enemies")
+	var best = null
+	var best_score := 999.0
+	for e in cands:
+		if not _yankable(e):
+			continue
+		var ep := _enemy_pos(e)
+		var to: Vector3 = ep - eye
+		var d := to.length()
+		if d > ENEMY_RANGE or d < 3.0:
+			continue
+		var flat := Vector3(to.x, 0, to.z)
+		var ang := flat_fwd.angle_to(flat.normalized()) if flat.length() > 0.5 else 0.0
+		if ang > deg_to_rad(30.0) and e != main.lock_target:
+			continue
+		var space := get_world_3d().direct_space_state
+		if not space.intersect_ray(PhysicsRayQueryParameters3D.create(eye, ep, 1)).is_empty() \
+				and not space.intersect_ray(PhysicsRayQueryParameters3D.create(eye, ep + Vector3.UP * 0.8, 1)).is_empty():
+			continue
+		var score := ang * 10.0 + d * 0.05
+		if score < best_score:
+			best_score = score
+			best = {"pos": ep, "enemy": e, "score": -1.0 if e == main.lock_target else score}
 	return best
 
 
@@ -99,11 +152,17 @@ func _physics_process(delta: float) -> void:
 		return
 	marker_t += delta
 	if mode == "idle":
-		target = _find_target() if can_use() else null
+		target = null
+		if can_use():
+			var ring = _find_target()
+			var foe = _find_enemy()
+			target = ring
+			if foe != null and (ring == null or foe.score < ring.score):
+				target = foe
 		marker.visible = target != null
 		if target != null:
 			var cam := get_viewport().get_camera_3d()
-			marker.global_position = target.pos
+			marker.global_position = _enemy_pos(target.enemy) if target.has("enemy") else target.pos
 			if cam:
 				marker.look_at(cam.global_position, Vector3.UP)
 			marker.rotate_object_local(Vector3.FORWARD, marker_t * 2.0)
@@ -114,11 +173,34 @@ func _physics_process(delta: float) -> void:
 	marker.visible = false
 	var hand: Vector3 = p.global_position + Vector3.UP * 1.1
 	if mode == "shoot":
+		if active.has("enemy"):
+			if not _yankable(active.enemy):
+				cancel()
+				return
+			active.pos = _enemy_pos(active.enemy)
 		tip = tip.move_toward(active.pos, SHOOT_SPEED * delta)
-		if tip.distance_to(active.pos) < 0.05:
+		if tip.distance_to(active.pos) < 0.05 and active.has("enemy"):
+			_start_yank(active.enemy)
+		elif tip.distance_to(active.pos) < 0.05:
 			mode = "pull"
 			main.play_sfx("clang")
 			main.spawn_burst(active.pos, Color(1, 0.9, 0.5), 10, 0.08)
+	elif mode == "yank":
+		var e = active.enemy
+		yank_t += delta
+		if not is_instance_valid(e) or yank_t >= 0.3:
+			if is_instance_valid(e):
+				e.velocity = Vector3.ZERO
+			mode = "idle"
+			rope.visible = false
+			hook.visible = false
+			return
+		var f := yank_t / 0.3
+		var np := yank_from.lerp(yank_to, 1.0 - (1.0 - f) * (1.0 - f))
+		np.y = yank_from.y + sin(f * PI) * 1.2
+		e.global_position = np
+		e.velocity = Vector3.ZERO
+		tip = _enemy_pos(e)
 	elif mode == "pull":
 		tip = active.pos
 		var dest: Vector3 = active.land
@@ -150,6 +232,24 @@ func fire() -> bool:
 	main.player.velocity = Vector3.ZERO
 	main.play_sfx("whirr")
 	return true
+
+
+func _start_yank(e: Node3D) -> void:
+	var p: Node3D = main.player
+	p.grappling = false
+	mode = "yank"
+	yank_t = 0.0
+	yank_from = e.global_position
+	var away: Vector3 = e.global_position - p.global_position
+	away.y = 0.0
+	yank_to = p.global_position + away.normalized() * 1.9
+	yank_to.y = maxf(yank_from.y, p.global_position.y)
+	main.play_sfx("hit")
+	main.spawn_burst(_enemy_pos(e), Color(1, 0.95, 0.6), 10, 0.1)
+	if e.has_method("grapple_stun"):
+		e.grapple_stun()
+	elif "hurt_timer" in e:
+		e.hurt_timer = 1.2
 
 
 func cancel() -> void:

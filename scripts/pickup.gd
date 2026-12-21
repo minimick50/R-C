@@ -43,6 +43,17 @@ func _ready() -> void:
 			var p := PrismMesh.new()
 			p.size = Vector3(0.6, 0.4, 0.3)
 			Toon.add(model, p, red, Vector3(0, -0.12, 0), Vector3(0, 0, 180))
+		"bottle":
+			var glass_col := Color(0.45, 0.8, 0.55)
+			Toon.add(model, Toon.cyl(0.22, 0.22, 0.6, 12), glass_col, Vector3(0, 0, 0), Vector3(0, 0, 80))
+			Toon.add(model, Toon.cyl(0.08, 0.2, 0.2, 12), glass_col, Vector3(-0.38, 0.05, 0), Vector3(0, 0, 80))
+			Toon.add(model, Toon.cyl(0.07, 0.07, 0.14, 8), Color(0.7, 0.5, 0.3), Vector3(-0.53, 0.08, 0), Vector3(0, 0, 80))
+			Toon.add(model, Toon.box(Vector3(0.35, 0.18, 0.18)), Color(0.98, 0.95, 0.8), Vector3(0.02, 0, 0), Vector3(0, 0, -10), Vector3.ONE, false)
+			add_to_group("bottles")
+			var glow := OmniLight3D.new()
+			glow.light_color = Color(0.6, 1.0, 0.7)
+			glow.omni_range = 4.0
+			add_child(glow)
 		"pearl":
 			magnet = false
 			add_to_group("pearls")
@@ -86,7 +97,7 @@ func _process(delta: float) -> void:
 	if collected:
 		return
 	t += delta
-	model.rotation.y += delta * (1.0 if kind == "pearl" else 2.5)
+	model.rotation.y += delta * (1.0 if kind == "pearl" or kind == "bottle" else 2.5)
 	model.position.y = sin(t * 2.5) * 0.15 + 0.5
 	if floating:
 		global_position.y = main.wave_height(global_position.x, global_position.z) - 0.1
@@ -104,6 +115,7 @@ func _on_body_entered(body: Node) -> void:
 		return
 	collected = true
 	remove_from_group("pearls")
+	remove_from_group("bottles")
 	main.collect(self)
 	var tw := create_tween()
 	tw.tween_property(model, "scale", Vector3.ONE * 1.6, 0.08)

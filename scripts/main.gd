@@ -65,6 +65,11 @@ var interactables: Array = []
 var collected_pearls: Array = []
 var opened_chests: Array = []
 var heart_upgrades := 0
+var shop_hearts := 0
+var bottles: Array = []
+var bottle_reward := false
+var letters_known := false
+const BOTTLES_TOTAL := 5
 var swift_sail := false
 var boss_defeated := false
 var storm_spawned := false
@@ -647,6 +652,14 @@ func _build_sea() -> void:
 		f.center = c
 		f.position = c + Vector3(18, 0, 0)
 		add_child(f)
+	# Five bottled letters drift in far-flung waters.
+	var bottle_spots := [Vector3(-150, 0, 10), Vector3(170, 0, -10), Vector3(-20, 0, 190), Vector3(90, 0, 170), Vector3(-130, 0, -150)]
+	for i in bottle_spots.size():
+		var id := "bottle_%d" % i
+		if bottles.has(id):
+			continue
+		var b := spawn_pickup("bottle", 1, bottle_spots[i], false, true)
+		b.pearl_id = id
 	# Floating barrels full of sea glass. Shoot them with the cannon.
 	for i in 14:
 		var a := rng.randf() * TAU
@@ -870,6 +883,14 @@ func collect(p: Node) -> void:
 		"heart":
 			player.heal(2)
 			play_sfx("heart")
+		"bottle":
+			bottles.append(p.pearl_id)
+			play_sfx("pearl")
+			if bottles.size() >= BOTTLES_TOTAL:
+				hud.show_message("All 5 bottled letters found!\nBring them to Pell on Home Isle.", 4.0)
+			else:
+				hud.show_message("A message in a bottle!  (%d / %d)\nPell the Trader might want this." % [bottles.size(), BOTTLES_TOTAL], 3.5)
+			save_game()
 		"pearl":
 			pearls += 1
 			collected_pearls.append(p.pearl_id)
@@ -1140,22 +1161,37 @@ func _talk_captain() -> void:
 func _talk_shop() -> void:
 	var options: Array = []
 	var actions: Array = []
-	if heart_upgrades < 2 or (heart_upgrades < 3 and not opened_chests.has("islet_2")):
-		var shop_hearts := heart_upgrades - (1 if opened_chests.has("islet_2") else 0)
-		if shop_hearts < 2:
-			options.append("Heart Container  (60 sea glass)")
-			actions.append("heart")
+	if shop_hearts < 2:
+		options.append("Heart Container  (60 sea glass)")
+		actions.append("heart")
 	if not swift_sail:
 		options.append("Swift Sail  (80 sea glass)")
 		actions.append("sail")
 	options.append("Just looking, thanks")
 	actions.append("none")
-	open_dialog("Pell the Trader", ["Welcome, welcome! Pell's Goods, finest on the isles. You have %d sea glass." % glass],
+	if bottles.size() >= BOTTLES_TOTAL and not bottle_reward:
+		bottle_reward = true
+		heart_upgrades += 1
+		player.max_health += 2
+		player.health = player.max_health
+		glass += 100
+		save_game()
+		play_sfx("pearl")
+		open_dialog("Pell the Trader", ["All five letters! Oh, these are from my sister on the far isles. I thought they were lost forever!",
+			"Please, take this. A Heart Container and 100 sea glass. You've earned it!"],
+			[], func(_c): hud.show_message("Got a Heart Container and 100 sea glass!", 3.0))
+		return
+	var intro := "Welcome, welcome! Pell's Goods, finest on the isles. You have %d sea glass." % glass
+	if not bottle_reward:
+		letters_known = true
+		intro += "\n(Psst, I've lost 5 letters in bottles out at sea. You've found %d. Bring me all 5 for a reward!)" % bottles.size()
+	open_dialog("Pell the Trader", [intro],
 		options, func(choice):
 			var act: String = actions[choice]
 			if act == "heart":
 				_buy(60, func():
 					heart_upgrades += 1
+					shop_hearts += 1
 					player.max_health += 2
 					player.health = player.max_health
 					hud.show_message("Heart Container bought! Max hearts up.", 3.0))
@@ -1274,6 +1310,7 @@ func save_game() -> void:
 	var data := {
 		"glass": glass, "pearls": collected_pearls, "chests": opened_chests,
 		"heart_upgrades": heart_upgrades, "swift_sail": swift_sail,
+		"shop_hearts": shop_hearts, "bottles": bottles, "bottle_reward": bottle_reward, "letters_known": letters_known,
 		"boss_defeated": boss_defeated, "settings": settings,
 	}
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
@@ -1296,6 +1333,10 @@ func _load_game() -> void:
 	pearls = collected_pearls.size()
 	opened_chests = data.get("chests", [])
 	heart_upgrades = int(data.get("heart_upgrades", 0))
+	shop_hearts = int(data.get("shop_hearts", 0))
+	bottles = data.get("bottles", [])
+	bottle_reward = bool(data.get("bottle_reward", false))
+	letters_known = bool(data.get("letters_known", false))
 	swift_sail = bool(data.get("swift_sail", false))
 	boss_defeated = bool(data.get("boss_defeated", false))
 	won = boss_defeated

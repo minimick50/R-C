@@ -400,6 +400,10 @@ func _draw_map() -> void:
 		var pulse := 6.0 + sin(Time.get_ticks_msec() * 0.006) * 2.0
 		draw_layer.draw_circle(c, pulse + 2.0, Color(0.2, 0.3, 0.5))
 		draw_layer.draw_circle(c, pulse, Color(0.75, 0.92, 1.0))
+	for bt in (get_tree().get_nodes_in_group("bottles") if main.letters_known else []):
+		var c: Vector2 = to_map.call(bt.global_position)
+		draw_layer.draw_circle(c, 5.0, Color(0.2, 0.45, 0.25))
+		draw_layer.draw_circle(c, 3.5, Color(0.55, 0.9, 0.6))
 	if main.storm_clouds.size() > 0:
 		var c: Vector2 = to_map.call(main.STORM_CENTER)
 		draw_layer.draw_string(font, c + Vector2(-60, -26), "! DANGER !", HORIZONTAL_ALIGNMENT_CENTER, 120, 16, Color(0.7, 0.1, 0.1))
@@ -415,7 +419,7 @@ func _draw_map() -> void:
 	draw_layer.draw_string_outline(font, origin + Vector2(0, -22), "SEA CHART", HORIZONTAL_ALIGNMENT_CENTER, size, 28, 8, Color(0.08, 0.12, 0.25))
 	draw_layer.draw_string(font, origin + Vector2(0, -22), "SEA CHART", HORIZONTAL_ALIGNMENT_CENTER, size, 28, Color.WHITE)
 	draw_layer.draw_string(font, origin + Vector2(12, 24), "N ^", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(0.6, 0.15, 0.15))
-	draw_layer.draw_string(font, origin + Vector2(0, size - 12), "Blue dots: Wind Pearls     Red arrow: you     (M to close)", HORIZONTAL_ALIGNMENT_CENTER, size, 15, Color(0.3, 0.2, 0.1))
+	draw_layer.draw_string(font, origin + Vector2(0, size - 12), "Blue: Wind Pearls    Green: letters you've heard of    Red: you    (M to close)", HORIZONTAL_ALIGNMENT_CENTER, size, 15, Color(0.3, 0.2, 0.1))
 
 
 func _draw_hud() -> void:
@@ -446,6 +450,14 @@ func _draw_hud() -> void:
 	draw_layer.draw_colored_polygon(gem, Color(0.35, 0.95, 0.45))
 	draw_layer.draw_line(g + Vector2(-4, -6), g + Vector2(0, -12), Color(1, 1, 1, 0.8), 2.0)
 
+	if main.bottles.size() > 0 and not main.bottle_reward:
+		var bp := Vector2(38, 134)
+		draw_layer.draw_rect(Rect2(bp - Vector2(7, 14), Vector2(14, 28)), Color(0.1, 0.08, 0.15))
+		draw_layer.draw_rect(Rect2(bp - Vector2(5, 12), Vector2(10, 24)), Color(0.45, 0.8, 0.55))
+		draw_layer.draw_rect(Rect2(bp - Vector2(3, 18), Vector2(6, 6)), Color(0.7, 0.5, 0.3))
+		var bt := "%d / %d" % [main.bottles.size(), main.BOTTLES_TOTAL]
+		draw_layer.draw_string_outline(ThemeDB.fallback_font, bp + Vector2(22, 9), bt, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, 6, Color(0.08, 0.12, 0.25))
+		draw_layer.draw_string(ThemeDB.fallback_font, bp + Vector2(22, 9), bt, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color.WHITE)
 	var vp := draw_layer.size
 	# Wind Pearls collected.
 	for i in main.PEARLS_TOTAL:

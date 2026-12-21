@@ -38,6 +38,10 @@ var leg_r: Node3D
 var arm_l: Node3D
 var arm_r: Node3D
 var scarf: Node3D
+var trail: MeshInstance3D
+var trail_mat: StandardMaterial3D
+var trail_time := 0.0
+var dust: CPUParticles3D
 
 
 func _ready() -> void:
@@ -52,6 +56,69 @@ func _ready() -> void:
 	cs.position.y = 0.85
 	add_child(cs)
 	_build_model()
+	_build_trail()
+	_build_dust()
+
+
+func _build_trail() -> void:
+	# A crescent "swoosh" shown briefly when slashing.
+	var im := ImmediateMesh.new()
+	im.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
+	var seg := 18
+	for i in seg:
+		var a0 := lerpf(-1.4, 1.4, float(i) / seg)
+		var a1 := lerpf(-1.4, 1.4, float(i + 1) / seg)
+		var w0 := sin(PI * float(i) / seg)
+		var w1 := sin(PI * float(i + 1) / seg)
+		var r_in0 := 1.6 - 0.6 * w0
+		var r_in1 := 1.6 - 0.6 * w1
+		var p0 := Vector3(sin(a0), 0, -cos(a0))
+		var p1 := Vector3(sin(a1), 0, -cos(a1))
+		im.surface_add_vertex(p0 * r_in0)
+		im.surface_add_vertex(p0 * 1.7)
+		im.surface_add_vertex(p1 * 1.7)
+		im.surface_add_vertex(p0 * r_in0)
+		im.surface_add_vertex(p1 * 1.7)
+		im.surface_add_vertex(p1 * r_in1)
+	im.surface_end()
+	trail = MeshInstance3D.new()
+	trail.mesh = im
+	trail_mat = StandardMaterial3D.new()
+	trail_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	trail_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	trail_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	trail_mat.albedo_color = Color(1, 1, 1, 0)
+	trail.material_override = trail_mat
+	trail.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	trail.position.y = 1.0
+	trail.visible = false
+	visual.add_child(trail)
+
+
+func _build_dust() -> void:
+	dust = CPUParticles3D.new()
+	dust.amount = 16
+	dust.lifetime = 0.5
+	dust.local_coords = false
+	var m := SphereMesh.new()
+	m.radius = 0.12
+	m.height = 0.24
+	m.radial_segments = 6
+	m.rings = 3
+	m.material = Toon.unshaded(Color(0.95, 0.95, 0.9, 0.8), true)
+	dust.mesh = m
+	dust.direction = Vector3.UP
+	dust.spread = 60.0
+	dust.gravity = Vector3(0, 1.0, 0)
+	dust.initial_velocity_min = 0.5
+	dust.initial_velocity_max = 1.5
+	var c := Curve.new()
+	c.add_point(Vector2(0, 1))
+	c.add_point(Vector2(1, 0))
+	dust.scale_amount_curve = c
+	dust.emitting = false
+	dust.position.y = 0.1
+	add_child(dust)
 
 
 func _build_model() -> void:
@@ -233,9 +300,21 @@ func _attack() -> void:
 			f.reflect(facing if spin else facing.lerp(cam_dir, 0.3).normalized())
 			hit_any = true
 	main.play_swing(hit_any)
+	trail_time = 0.16 if not spin else 0.4
+	trail.visible = true
+	trail.scale = Vector3(1.6, 1, 1.6) if spin else Vector3.ONE
+	trail.rotation = Vector3(0, 0, 0.35 if combo == 1 else -0.35)
 
 
 func _animate(delta: float, hspeed: float) -> void:
+	if trail_time > 0.0:
+		trail_time -= delta
+		trail_mat.albedo_color.a = clampf(trail_time * 5.0, 0.0, 0.7)
+		if combo == 3:
+			trail.rotation.y += delta * 25.0
+		if trail_time <= 0.0:
+			trail.visible = false
+	dust.emitting = is_on_floor() and hspeed > 5.5 and not swimming
 	anim_t += delta * (4.0 + hspeed * 1.3)
 	visual.rotation.y = atan2(-facing.x, -facing.z)
 	var walk := clampf(hspeed / WALK_SPEED, 0.0, 1.0)

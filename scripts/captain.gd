@@ -32,6 +32,9 @@ var legs: Array = []
 var mats: Array = []
 var stars: Node3D
 var hinted := false
+var stuck := 0.0
+var sidestep := 0.0
+var sidestep_dir := Vector3.ZERO
 
 const COAT := Color(0.7, 0.1, 0.12)
 const GOLD := Color(0.95, 0.75, 0.3)
@@ -188,6 +191,10 @@ func _physics_process(delta: float) -> void:
 				timer = 0.6
 				stars.visible = false
 				visual.rotation.z = 0.0
+	if sidestep > 0.0:
+		sidestep -= delta
+		if mode == "approach":
+			move = sidestep_dir * 3.6
 	if mode == "lunge":
 		velocity.x = move.x
 		velocity.z = move.z
@@ -197,7 +204,21 @@ func _physics_process(delta: float) -> void:
 	else:
 		velocity.x = move_toward(velocity.x, 0.0, 10.0 * delta)
 		velocity.z = move_toward(velocity.z, 0.0, 10.0 * delta)
+	var before := global_position
 	move_and_slide()
+	var moved := Vector2(global_position.x - before.x, global_position.z - before.z).length()
+	if move.length() > 1.0 and moved < move.length() * delta * 0.25 and hurt <= 0.0:
+		stuck += delta
+		if stuck > 0.3:
+			stuck = 0.0
+			sidestep = 0.7
+			var side := move.normalized().cross(Vector3.UP)
+			sidestep_dir = side if randf() < 0.5 else -side
+			if mode == "lunge":
+				mode = "approach"
+				timer = 0.6
+	else:
+		stuck = maxf(stuck - delta, 0.0)
 	var local := global_position - area_center
 	var cx := clampf(local.x, -area_half.x, area_half.x)
 	var cz := clampf(local.z, -area_half.y, area_half.y)

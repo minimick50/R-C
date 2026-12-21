@@ -10,6 +10,8 @@ const RANGE := 18.0
 var main: Node
 var start := Vector3.ZERO
 var target := Vector3.ZERO
+var target_node: Node3D
+var target_off := 0.0
 var returning := false
 var t := 0.0
 var hit_list: Array = []
@@ -43,9 +45,11 @@ func _ready() -> void:
 	add_child(trail)
 
 
-func launch(from: Vector3, to: Vector3) -> void:
+func launch(from: Vector3, to: Vector3, node: Node3D = null, off := 0.0) -> void:
 	start = from
 	target = to
+	target_node = node
+	target_off = off
 	global_position = from
 	main.play_sfx("wind")
 
@@ -56,6 +60,8 @@ func _process(delta: float) -> void:
 	var p: Node3D = main.player
 	var hand := p.global_position + Vector3.UP * 1.1
 	if not returning:
+		if is_instance_valid(target_node) and target_node.is_inside_tree():
+			target = target_node.global_position + Vector3.UP * target_off
 		var d := target - global_position
 		var step := SPEED * delta
 		if d.length() <= step or t > 1.4:

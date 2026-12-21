@@ -23,6 +23,7 @@ const DummyScript = preload("res://scripts/dummy.gd")
 const FishingScript = preload("res://scripts/fishing.gd")
 const BoomerangScript = preload("res://scripts/boomerang.gd")
 const TargetScript = preload("res://scripts/target.gd")
+const DivebirdScript = preload("res://scripts/divebird.gd")
 const SAVE_PATH := "user://gale_isles_save.json"
 const STORM_CENTER := Vector3(0, 0, -215)
 const OCEAN_SHADER = preload("res://shaders/ocean.gdshader")
@@ -666,6 +667,7 @@ func _build_islands() -> void:
 		_palm(east, Vector3(cos(ang) * 12.5, 0.7, sin(ang) * 12.5), rng.randf_range(4.5, 6.0))
 	_gloops(east_c, 15.0, 4, Color(0.62, 0.35, 0.9))
 	spawn_crab(east_c + Vector3(8, 3, -4), east_c, 15.0 * 0.68)
+	spawn_divebird(east_c, 15.0 * 0.68)
 	_scatter_glass(east_c, 10.0, 5)
 
 	# --- Stone Isle (west): ring of boulders.
@@ -682,6 +684,7 @@ func _build_islands() -> void:
 	_barrels(west, [Vector3(-3, 1.85, -7.5), Vector3(-2, 1.85, -8.2), Vector3(-7, 1.85, 2)])
 	_palm(west, Vector3(-9, 0.7, 7))
 	_gloops(west_c, 13.0, 4, Color(0.95, 0.45, 0.25))
+	spawn_divebird(west_c, 13.0 * 0.68)
 	spawn_crab(west_c + Vector3(-6, 3, 5), west_c, 13.0 * 0.68)
 	spawn_crab(west_c + Vector3(6, 3, -5), west_c, 13.0 * 0.68)
 	spawn_enemy(west_c + Vector3(2.5, 3, 2.5), west_c, 13.0 * 0.68, Color(0.9, 0.3, 0.2), 1.5)
@@ -738,6 +741,8 @@ func _build_gull_rock() -> void:
 	_gloops(c, 15.0, 4, Color(0.95, 0.55, 0.2))
 	spawn_crab(c + Vector3(-7, 3, 6), c, 15.0 * 0.68)
 	spawn_crab(c + Vector3(7, 3, 6), c, 15.0 * 0.68)
+	spawn_divebird(c, 15.0 * 0.68)
+	spawn_divebird(c, 15.0 * 0.68)
 	if opened_chests.has("gull_cage"):
 		_chest(c + Vector3(9, 1.85, -3), "gull_cage", "heart_container", 0)
 		return
@@ -1039,6 +1044,16 @@ func spawn_crab(pos: Vector3, home_pos: Vector3, home_r: float) -> void:
 	add_child.call_deferred(c)
 
 
+func spawn_divebird(home_pos: Vector3, home_r: float, ground := 1.85) -> void:
+	var b := DivebirdScript.new()
+	b.main = self
+	b.home = home_pos
+	b.home_radius = home_r
+	b.ground_y = ground
+	b.circle_r = rng.randf_range(5.0, 8.0)
+	add_child.call_deferred(b)
+
+
 func enemy_drop(pos: Vector3, size: float) -> void:
 	if size >= 2.0:
 		for i in 3:
@@ -1307,6 +1322,8 @@ func _throw_boomerang() -> void:
 	var from := player.global_position + Vector3.UP * 1.1
 	var aim := from + fwd * 15.0
 	var best_score := 0.0
+	var best_node: Node3D = null
+	var best_off := 0.0
 	var cands: Array = get_tree().get_nodes_in_group("hittable") + get_tree().get_nodes_in_group("pickups")
 	for n in cands:
 		var off: float = float(n.get_meta("hit_offset", 0.6 * n.size)) if n.has_method("hit") else 0.3
@@ -1319,15 +1336,22 @@ func _throw_boomerang() -> void:
 		var dot := fwd.dot(flat / dist)
 		if dot < 0.88:
 			continue
-		var score := dot * 2.0 - dist / BoomerangScript.RANGE + (0.6 if n is TargetScript else 0.0)
+		var bonus := 0.0
+		if n is TargetScript or n.is_in_group("enemies"):
+			bonus = 0.6
+		elif not n.has_method("hit"):
+			bonus = 0.3
+		var score := (dot - 0.88) / 0.12 * 2.0 - dist / BoomerangScript.RANGE * 0.5 + bonus
 		if score > best_score:
 			best_score = score
 			aim = pos
+			best_node = n
+			best_off = off
 	player.facing = Vector3(aim.x - from.x, 0, aim.z - from.z).normalized()
 	boomerang_node = BoomerangScript.new()
 	boomerang_node.main = self
 	add_child(boomerang_node)
-	boomerang_node.launch(from, aim)
+	boomerang_node.launch(from, aim, best_node, best_off)
 
 
 func boomerang_returned() -> void:

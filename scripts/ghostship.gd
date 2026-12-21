@@ -77,6 +77,7 @@ func _ready() -> void:
 	status.sail = sail_nodes[0] if sail_nodes.size() > 0 else null
 	add_child(status)
 
+
 func _part(mesh: Mesh, color: Color, pos: Vector3, rot: Vector3, glow: Color) -> void:
 	var mi := MeshInstance3D.new()
 	mi.mesh = mesh

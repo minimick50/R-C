@@ -70,6 +70,7 @@ func _ready() -> void:
 	status.sail = sail
 	add_child(status)
 
+
 func _part(mesh: Mesh, color: Color, pos: Vector3, rot: Vector3) -> void:
 	var mi := MeshInstance3D.new()
 	mi.mesh = mesh

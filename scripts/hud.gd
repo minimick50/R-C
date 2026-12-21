@@ -568,6 +568,13 @@ func _draw_map() -> void:
 		draw_layer.draw_colored_polygon(PackedVector2Array([fc + Vector2(-9, -2), fc + Vector2(9, -2), fc + Vector2(6, 4), fc + Vector2(-6, 4)]), Color(0.35, 0.18, 0.1))
 		draw_layer.draw_colored_polygon(PackedVector2Array([fc + Vector2(-1, -3), fc + Vector2(-1, -13), fc + Vector2(7, -5)]), Color(0.85, 0.15, 0.15))
 		draw_layer.draw_string(font, fc + Vector2(-100, 20), "Crimson Maw", HORIZONTAL_ALIGNMENT_CENTER, 120, 14, Color(0.6, 0.12, 0.12))
+	if main.wanted_active != "":
+		var wi: Dictionary = main.wanted_info(main.wanted_active)
+		if not wi.is_empty():
+			var wc: Vector2 = to_map.call(wi.lair)
+			draw_layer.draw_line(wc + Vector2(-8, -8), wc + Vector2(8, 8), Color(0.08, 0.06, 0.06), 6.0)
+			draw_layer.draw_line(wc + Vector2(-8, 8), wc + Vector2(8, -8), Color(0.08, 0.06, 0.06), 6.0)
+			draw_layer.draw_string(font, wc + Vector2(-80, 24), str(wi.ship), HORIZONTAL_ALIGNMENT_CENTER, 160, 14, Color(0.12, 0.08, 0.08))
 	if is_instance_valid(main.squall):
 		var sqc: Vector2 = to_map.call(main.squall.global_position)
 		var sqr: float = main.squall.radius * sc
@@ -813,7 +820,9 @@ func _draw_compass(cc: Vector2, p) -> void:
 		draw_layer.draw_rect(Rect2(sx - Vector2(10, 22), Vector2(78, 50)), shot_col.darkened(0.3) if main.ammo != "round" else BRASS.darkened(0.35), false, 2.0)
 		_hud_text(sx + Vector2(0, -4), "SHOT  B", 13, BRASS)
 		_hud_text(sx + Vector2(0, 18), main.ammo_label(), 14, shot_col)
-		if main.patch_timer >= 0.0:
+		if map_open:
+			pass
+		elif main.patch_timer >= 0.0:
 			var c2 := vp_center()
 			draw_layer.draw_arc(c2, 30, -PI * 0.5, -PI * 0.5 + TAU * clampf(main.patch_timer / 1.1, 0.0, 1.0), 32, BRASS, 5.0)
 			_hud_text(c2 + Vector2(-80, 56), "Patching...", 18, PARCH, HORIZONTAL_ALIGNMENT_CENTER, 160)

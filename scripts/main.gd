@@ -40,6 +40,8 @@ const BrazierScript = preload("res://scripts/brazier.gd")
 const BrambleScript = preload("res://scripts/bramble.gd")
 const WeaponsScript = preload("res://scripts/weapons.gd")
 const EMBER_POS := Vector3(-205, 0, 35)
+const REACH_POS := Vector3(90, 0, -255)
+const MusketeerScript = preload("res://scripts/musketeer.gd")
 const FLAGSHIP_POS := Vector3(240, 0, -115)
 const GrappleScript = preload("res://scripts/grapple.gd")
 const HoldScript = preload("res://scripts/hold.gd")
@@ -230,12 +232,19 @@ var bounty_claimed := false
 var merchant_rescues := 0
 var boom_fire := 0.0
 var ember_solved := false
+var reach_cleared := false
+var wreckers_left := 0
 var brambles_burnt: Array = []
 var weapons: Node
 var hitting_shot: Node = null
 var flagship_beaten := false
 var hats_owned: Array = []
 var tonics := 0
+var planks := 6
+var ironbound := false
+const PLANK_CAP := 15
+var patch_timer := -1.0
+var holed_hint := false
 const TONIC_MAX := 2
 var hat := ""
 const HAT_PRICES := {"Straw Hat": 80, "Sailor Cap": 120}
@@ -337,6 +346,7 @@ func _ready() -> void:
 	_build_hookspire()
 	_build_perches()
 	_build_emberwick()
+	_build_reach()
 	hold = HoldScript.new()
 	hold.main = self
 	add_child(hold)
@@ -399,7 +409,7 @@ func _setup_input() -> void:
 		"move_left": [KEY_A, KEY_LEFT], "move_right": [KEY_D, KEY_RIGHT],
 		"jump": [KEY_SPACE], "attack": [KEY_J], "roll": [KEY_SHIFT],
 		"interact": [KEY_E], "anchor": [KEY_R], "map": [KEY_M, KEY_TAB], "boomerang": [KEY_Q], "bomb": [KEY_G], "lock": [KEY_C], "warp": [KEY_T], "shield": [KEY_F], "spyglass": [KEY_Z], "grapple": [KEY_X],
-		"aim": [KEY_V], "weapon_1": [KEY_1], "weapon_2": [KEY_2], "weapon_3": [KEY_3], "weapon_4": [KEY_4], "weapon_next": [],
+		"repair": [KEY_H], "aim": [KEY_V], "weapon_1": [KEY_1], "weapon_2": [KEY_2], "weapon_3": [KEY_3], "weapon_4": [KEY_4], "weapon_next": [],
 		"look_left": [], "look_right": [], "look_up": [], "look_down": [],
 	}
 	for action in keys:
@@ -423,7 +433,7 @@ func _setup_input() -> void:
 	InputMap.action_add_event("aim", mbr)
 	var buttons := {"jump": JOY_BUTTON_A, "attack": JOY_BUTTON_X, "roll": JOY_BUTTON_B,
 		"interact": JOY_BUTTON_Y, "anchor": JOY_BUTTON_RIGHT_SHOULDER, "map": JOY_BUTTON_BACK,
-		"boomerang": JOY_BUTTON_LEFT_SHOULDER, "warp": JOY_BUTTON_DPAD_UP, "spyglass": JOY_BUTTON_DPAD_DOWN, "grapple": JOY_BUTTON_DPAD_LEFT, "weapon_next": JOY_BUTTON_DPAD_RIGHT, "shield": JOY_BUTTON_RIGHT_SHOULDER}
+		"boomerang": JOY_BUTTON_LEFT_SHOULDER, "warp": JOY_BUTTON_DPAD_UP, "spyglass": JOY_BUTTON_DPAD_DOWN, "grapple": JOY_BUTTON_DPAD_LEFT, "weapon_next": JOY_BUTTON_DPAD_RIGHT, "shield": JOY_BUTTON_RIGHT_SHOULDER, "repair": JOY_BUTTON_LEFT_STICK}
 	for action in buttons:
 		var jb := InputEventJoypadButton.new()
 		jb.button_index = buttons[action]
@@ -1279,17 +1289,56 @@ func sea_bite(dir: Vector3) -> void:
 	if player.in_boat:
 		if player.invuln > 0.0:
 			return
-		player.health = maxi(player.health - 1, 0)
-		player.invuln = 1.2
-		boat.speed *= 0.3
-		boat.heading += randf_range(-0.4, 0.4)
+		# Hits on the water hole the hull instead of hurting you.
+		player.invuln = 1.0
+		boat.punch_hole(dir)
+		boat.speed *= 0.4
+		boat.heading += randf_range(-0.3, 0.3)
 		shake_camera(0.5)
-		on_player_hurt()
-		spawn_burst(boat.global_position + Vector3.UP, Color(0.9, 0.97, 1.0), 20, 0.25)
-		if player.health <= 0:
-			player_died()
+		play_sfx("boom")
+		spawn_burst(boat.global_position + Vector3.UP, Color(0.75, 0.6, 0.45), 20, 0.2)
+		if not holed_hint:
+			holed_hint = true
+			hud.show_message("You're holed! Water's pouring in.\nHold H to nail a plank over it (%d planks)." % planks, 4.0)
 	else:
 		player.take_damage(1, dir)
+
+
+func _update_hull(delta: float) -> void:
+	if not player.in_boat or state != "play":
+		patch_timer = -1.0
+		return
+	if patch_timer >= 0.0:
+		if not Input.is_action_pressed("repair") or boat.holes.is_empty():
+			patch_timer = -1.0
+		else:
+			patch_timer += delta
+			if int(patch_timer * 6.0) != int((patch_timer - delta) * 6.0):
+				play_sfx("clang")
+			if patch_timer >= 1.1:
+				patch_timer = -1.0
+				boat.patch_hole()
+				planks -= 1
+				spawn_burst(boat.global_position + Vector3.UP * 1.2, Color(0.7, 0.55, 0.35), 12, 0.1)
+				if boat.holes.is_empty():
+					hud.show_message("Hull patched. The bilge pump will clear the water.", 2.5)
+	elif Input.is_action_pressed("repair") and not boat.holes.is_empty():
+		if planks > 0:
+			patch_timer = 0.0
+		elif Input.is_action_just_pressed("repair") or not holed_hint:
+			hud.show_message("No planks left! Pell and Wreckers' Reach sell them,\nand wrecks drop them.", 3.0)
+	if boat.water >= 1.0:
+		_founder()
+
+
+func _founder() -> void:
+	var lost := mini(glass, 25)
+	glass -= lost
+	boat.clear_damage()
+	play_sfx("splash")
+	hud.flash(Color(0.1, 0.25, 0.35, 1.0), 1.4)
+	_respawn()
+	hud.show_message("Your sloop was swamped! The harbour crew towed her home.%s" % ("" if lost == 0 else "\nThe salvage fee: %d doubloons." % lost), 4.5)
 
 
 func _fire_cannon() -> void:
@@ -1372,6 +1421,7 @@ func _spawn_actors() -> void:
 
 	boat = BoatScript.new()
 	boat.main = self
+	boat.ironbound = ironbound
 	boat.position = BOAT_DOCK
 	boat.heading = -PI / 2.0
 	add_child(boat)
@@ -1613,6 +1663,7 @@ func on_sloop_sunk(pos: Vector3) -> void:
 	play_sfx("pearl")
 	for i in 3:
 		spawn_pickup("glass", 5, pos + Vector3(randf_range(-3, 3), 0.5, randf_range(-3, 3)), false, true)
+	spawn_pickup("plank", 2, pos + Vector3(randf_range(-3, 3), 0.5, randf_range(-3, 3)), false, true)
 	sloops_sunk += 1
 	hud.show_message("Sloop sunk! Its loot bobs to the surface.", 2.5)
 	save_game()
@@ -1622,7 +1673,7 @@ func on_waterspout_burst(pos: Vector3) -> void:
 	play_sfx("chime")
 	for i in 5:
 		spawn_pickup("glass", 5, pos + Vector3(randf_range(-4, 4), 0.5, randf_range(-4, 4)), false, true)
-	hud.show_message("The waterspout bursts! Doubloons rains down.", 2.5)
+	hud.show_message("The waterspout bursts! Doubloons rain down.", 2.5)
 
 
 func _build_wind_fx() -> void:
@@ -2604,6 +2655,10 @@ func collect(p: Node) -> void:
 		"heart":
 			player.heal(2)
 			play_sfx("heart")
+		"plank":
+			planks = mini(planks + p.value, PLANK_CAP)
+			play_sfx("chime")
+			hud.show_message("+%d plank%s  (%d)" % [p.value, "" if p.value == 1 else "s", planks], 1.5)
 		"bottle":
 			bottles.append(p.pearl_id)
 			play_sfx("pearl")
@@ -2668,6 +2723,7 @@ func _respawn() -> void:
 	if grapple:
 		grapple.cancel()
 	player.respawn(HOME_SPAWN)
+	boat.clear_damage()
 	boat.global_position = BOAT_DOCK
 	boat.heading = -PI / 2.0
 	boat.speed = 0.0
@@ -2787,6 +2843,7 @@ func _process(delta: float) -> void:
 		died_timer -= delta
 		if died_timer < 0.0:
 			_respawn()
+	_update_hull(delta)
 
 	if state == "dialog" and hud.dialog_open:
 		var adv := Input.is_action_just_pressed("interact") or Input.is_action_just_pressed("attack") or Input.is_action_just_pressed("jump") or Input.is_action_just_pressed("ui_accept")
@@ -3076,6 +3133,114 @@ func _barrels(body: StaticBody3D, positions: Array) -> void:
 		b.main = self
 		b.position = body.to_global(pos)
 		add_child(b)
+
+
+func _build_reach() -> void:
+	# Wreckers' Reach: a salvage camp built around a beached hulk, far to the north, east of Storm Isle.
+	var c := REACH_POS
+	var isl := _island(c, 16.0, false, "Wreckers' Reach")
+	var timber := Color(0.38, 0.28, 0.2)
+	var old_wood := Color(0.46, 0.4, 0.33)
+	# The hulk: a keel and ribs arching out of the sand.
+	var hulk := Node3D.new()
+	hulk.position = Vector3(-2.0, 1.85, -1.0)
+	hulk.rotation.y = 0.5
+	isl.add_child(hulk)
+	Toon.add(hulk, Toon.box(Vector3(0.5, 0.5, 11.0)), timber.darkened(0.2), Vector3(0, 0.1, 0), Vector3(4, 0, 0))
+	for k in 8:
+		var rz := -4.5 + k * 1.3
+		var rr := 2.3 - absf(rz) * 0.18
+		var rib := Toon.add(hulk, Toon.torus(rr - 0.14, rr, 16, 4), old_wood.darkened(k * 0.02), Vector3(0, -0.2, rz), Vector3(0, 90, 90 + k * 2), Vector3(1, 1, 0.7))
+		rib.scale = Vector3(1, 1, 1)
+	for k in 5:
+		Toon.add(hulk, Toon.box(Vector3(0.08, 0.3, 5.0)), old_wood, Vector3(1.85 - k * 0.05, 0.6 + k * 0.32, -1.6), Vector3(0, 0, -50 + k * 8))
+	Toon.add(hulk, Toon.cyl(0.14, 0.2, 6.5, 7), timber, Vector3(-1.2, 1.9, 2.2), Vector3(30, 0, 25))
+	_collider(isl, Vector3(-2.0, 2.6, -1.0), _box_shape(Vector3(0.6, 1.6, 9.0)), Vector3(0, rad_to_deg(0.5), 0))
+	# Stilt shacks at the shore.
+	for sh in [[Vector3(9.5, 0, -6.5), -40.0], [Vector3(-10.5, 0, 5.0), 120.0]]:
+		var f := Node3D.new()
+		f.position = sh[0] + Vector3(0, 2.4, 0)
+		f.rotation_degrees.y = sh[1]
+		isl.add_child(f)
+		for px in [-1.4, 1.4]:
+			for pz in [-1.2, 1.2]:
+				Toon.add(f, Toon.cyl(0.1, 0.12, 3.4, 6), timber.darkened(0.2), Vector3(px, -1.6, pz))
+		Toon.add(f, Toon.box(Vector3(3.4, 0.15, 3.0)), old_wood, Vector3(0, 0.05, 0))
+		Toon.add(f, Toon.box(Vector3(2.6, 1.9, 2.2)), timber, Vector3(0, 1.1, 0))
+		Toon.add(f, Toon.box(Vector3(3.2, 0.1, 2.9)), Color(0.3, 0.32, 0.3), Vector3(0, 2.2, 0), Vector3(0, 0, 9))
+		Toon.add(f, Toon.box(Vector3(0.7, 1.3, 0.06)), Color(0.15, 0.11, 0.08), Vector3(0.4, 0.8, 1.12))
+		var lamp := Toon.add(f, Toon.sphere(0.12, 6, 3), Color(1.0, 0.7, 0.3), Vector3(-1.2, 1.6, 1.25), Vector3.ZERO, Vector3.ONE, false)
+		lamp.material_override = Toon.unshaded(Color(1.0, 0.75, 0.35))
+		_collider(isl, sh[0] + Vector3(0, 3.5, 0), _box_shape(Vector3(2.6, 2.0, 2.6)))
+	# A salvage crane with a net of loot hanging off it.
+	var crane := Vector3(5.5, 1.85, 4.5)
+	Toon.add(isl, Toon.cyl(0.18, 0.24, 5.0, 7), timber, crane + Vector3(0, 2.5, 0))
+	Toon.add(isl, Toon.box(Vector3(0.16, 0.16, 4.2)), timber, crane + Vector3(0, 4.8, -1.5), Vector3(-12, 0, 0))
+	Toon.add(isl, Toon.cyl(0.02, 0.02, 2.2, 4), Color(0.7, 0.62, 0.45), crane + Vector3(0, 4.0, -3.4))
+	Toon.add(isl, Toon.sphere(0.6, 7, 4), Color(0.35, 0.33, 0.25), crane + Vector3(0, 2.7, -3.4), Vector3.ZERO, Vector3(1, 0.85, 1))
+	_collider(isl, crane + Vector3(0, 2.5, 0), _cyl_shape(0.25, 5.0))
+	for cp in [Vector3(-6, 1.85, -7), Vector3(-5, 1.85, -8), Vector3(3, 1.85, 8), Vector3(7.5, 1.85, 0.5)]:
+		Toon.add(isl, Toon.box(Vector3(0.9, 0.9, 0.9)), old_wood.lightened(0.05), cp + Vector3(0, 0.45, 0), Vector3(0, rng.randf() * 90, 0))
+		_collider(isl, cp + Vector3(0, 0.45, 0), _box_shape(Vector3(0.9, 0.9, 0.9)))
+	Toon.add(isl, Toon.torus(0.15, 0.4), Color(0.7, 0.62, 0.45), Vector3(-4.0, 1.9, -6.0), Vector3.ZERO, Vector3(1, 0.5, 1))
+	_barrels(isl, [Vector3(4, 1.85, -7.5), Vector3(-7.5, 1.85, 2.5)])
+	_palm(isl, Vector3(-11, 0.7, -6), 5.0)
+	_palm(isl, Vector3(11.5, 0.7, 6), 5.5)
+	_sign(isl, Vector3(1.5, 1.85, 12.0), "\"Wreckers' Reach\"\nWhat the sea takes, we keep.\nTrespassers get a lead welcome.")
+	_npc("wright", c + Vector3(1.5, 1.85, 1.5), "Tamsin the Shipwright", _talk_tamsin)
+	if not reach_cleared:
+		var spots := [Vector3(6, 3, -3), Vector3(-6, 3, 7), Vector3(-8, 3, -3), Vector3(2, 3, 8), Vector3(8, 3, 3)]
+		wreckers_left = spots.size()
+		for sp in spots:
+			var m := MusketeerScript.new()
+			m.main = self
+			m.home = c + Vector3(0, 1.85, 0)
+			m.home_radius = 16.0 * 0.68
+			m.on_down = _wrecker_down
+			m.position = c + sp
+			add_child(m)
+
+
+func _wrecker_down() -> void:
+	wreckers_left -= 1
+	if wreckers_left > 0:
+		hud.show_message("Wreckers left: %d" % wreckers_left, 1.6)
+		return
+	reach_cleared = true
+	glass += 120
+	planks = mini(planks + 5, PLANK_CAP)
+	play_sfx("pearl")
+	hud.show_message("Wreckers' Reach is free!\nTamsin pays you 120 doubloons and 5 planks. Her shop is open.", 4.5)
+	save_game()
+
+
+func _talk_tamsin() -> void:
+	if not reach_cleared:
+		open_dialog("Tamsin the Shipwright", ["Psst! Down here, behind the hulk!",
+			"Wreckers took my yard. Five of them, with long muskets. Watch for the red glint when they take aim, then get out of the way.",
+			"Or raise your shield. Run them off and you'll never pay full price for a plank again."])
+		return
+	var options: Array = []
+	var actions: Array = []
+	if planks < PLANK_CAP:
+		options.append("Bundle of 5 planks  (12 doubloons, you have %d / %d)" % [planks, PLANK_CAP])
+		actions.append("planks")
+	if not ironbound:
+		options.append("Ironbound Hull  (200 doubloons): leaks half as fast")
+		actions.append("iron")
+	options.append("Just looking")
+	actions.append("")
+	open_dialog("Tamsin the Shipwright", ["Every hull leaks eventually. Mine just leak slower. What'll it be?"], options, func(i: int):
+		var act: String = actions[i] if i >= 0 and i < actions.size() else ""
+		if act == "planks":
+			_buy(12, func():
+				planks = mini(planks + 5, PLANK_CAP)
+				hud.show_message("Planks: %d. Hold H in the boat to patch a hole." % planks, 3.0), "Tamsin the Shipwright")
+		elif act == "iron":
+			_buy(200, func():
+				ironbound = true
+				boat.ironbound = true
+				hud.show_message("IRONBOUND HULL fitted!\nHoles now leak half as fast.", 4.0), "Tamsin the Shipwright"))
 
 
 func _npc(style: String, pos: Vector3, npc_name: String, talk: Callable) -> void:
@@ -3428,6 +3593,12 @@ func captain_tips() -> Array:
 		tips.append("See those cracked rocks standing in the sea? A couple of cannonballs will crack them open. Treasure inside!")
 	if not weapons.owned.has("Crossbow"):
 		tips.append("Pell has a crossbow for sale. A bolt shot through a fire catches alight, and burns whatever it hits next.")
+	if not reach_cleared and pearls >= 1:
+		tips.append("Wreckers have dug in on a beached hulk far to the north, east of Storm Isle: Wreckers' Reach. Their muskets punch holes in hulls. Go ashore and clear them out, and the shipwright there will owe you.")
+	if planks < 3:
+		tips.append("Keep planks aboard! A hit holes your hull and water pours in. Hold H in the boat to nail a plank over each hole before you founder.")
+	if reach_cleared and not ironbound:
+		tips.append("Tamsin at Wreckers' Reach can ironbind your hull. Holes still happen, but they leak far slower.")
 	tips.append("Sail with the wind on your beam, side-on, for top speed. Straight into the wind you'll barely move: zig-zag instead.")
 	tips.append("Whirlpools drag boats in. Get full sail up with the wind on your beam and you'll break free.")
 	if not phantom_sunk:
@@ -3613,6 +3784,9 @@ func _talk_shop() -> void:
 	elif bombs < bomb_cap():
 		options.append("Refill bombs to %d  (20 doubloons)" % bomb_cap())
 		actions.append("bombs")
+	if planks < PLANK_CAP:
+		options.append("Bundle of 5 planks  (20 doubloons, you have %d / %d)" % [planks, PLANK_CAP])
+		actions.append("planks")
 	if tonics < TONIC_MAX:
 		options.append("Revive Tonic  (50 doubloons, you have %d / %d)" % [tonics, TONIC_MAX])
 		actions.append("tonic")
@@ -3685,6 +3859,10 @@ func _talk_shop() -> void:
 				_hat_menu.call_deferred()
 			elif act == "tonic":
 				_buy(50, _tonic_bought)
+			elif act == "planks":
+				_buy(20, func():
+					planks = mini(planks + 5, PLANK_CAP)
+					hud.show_message("Planks: %d. Hold H in the boat to patch a hole." % planks, 3.0))
 			elif act == "bombs":
 				_buy(20, func():
 					bombs = bomb_cap()
@@ -3800,9 +3978,9 @@ func _dye_menu() -> void:
 					hud.show_message("%s dye bought! Your sail has a fresh new look." % act[1], 3.0)))
 
 
-func _buy(cost: int, give: Callable) -> void:
+func _buy(cost: int, give: Callable, seller := "Pell the Trader") -> void:
 	if glass < cost:
-		open_dialog("Pell the Trader", ["Ah... you'll need %d more doubloons for that one." % (cost - glass)])
+		open_dialog(seller, ["Ah... you'll need %d more doubloons for that one." % (cost - glass)])
 		return
 	glass -= cost
 	give.call()
@@ -4022,7 +4200,7 @@ func save_game() -> void:
 		"shop_hearts": shop_hearts, "bottles": bottles, "bottle_reward": bottle_reward, "letters_known": letters_known,
 		"salvaged": salvaged, "playtime": playtime, "credits_shown": credits_shown,
 		"race_best": race_best, "race_won": race_won,
-		"fish_log": fish_log, "fish_reward": fish_reward, "has_boomerang": has_boomerang, "has_grapple": has_grapple, "phantom_sunk": phantom_sunk, "tide_slain": tide_slain, "vault_open": vault_open, "vault_wall_open": vault_wall_open, "vault_bridge": vault_bridge, "vault_key": vault_key, "vault_door_open": vault_door_open, "vault_cleared": vault_cleared, "hold_key": hold_key, "hold_door_open": hold_door_open, "hold_cleared": hold_cleared, "sloops_sunk": sloops_sunk, "bounty_claimed": bounty_claimed, "merchant_rescues": merchant_rescues, "flagship_beaten": flagship_beaten, "ember_solved": ember_solved, "brambles_burnt": brambles_burnt, "hats_owned": hats_owned, "guns": weapons.owned, "gun": weapons.current, "tonics": tonics, "hat": hat, "moon_charm": moon_charm, "treasure_chart": treasure_chart, "nyx_heart": nyx_heart, "big_bag": big_bag, "fort_towers": fort_towers, "fort_freed": fort_freed, "gallery_best": gallery_best, "gallery_won": gallery_won, "raid_done": raid_done, "sail_dyes": sail_dyes, "sail_dye": sail_dye, "has_small_key": has_small_key, "cave_door_open": cave_door_open, "cave_cleared": cave_cleared, "feathers": feathers, "feathers_known": feathers_known, "wren_paid": wren_paid, "has_glider": has_glider, "stacks_broken": stacks_broken, "has_bombs": has_bombs, "bombs": bombs, "rocks_broken": rocks_broken, "arena_won": arena_won, "sky_cleared": sky_cleared, "golden": golden, "has_conch": has_conch, "quill_paid": quill_paid, "visited": visited, "sword_level": sword_level,
+		"fish_log": fish_log, "fish_reward": fish_reward, "has_boomerang": has_boomerang, "has_grapple": has_grapple, "phantom_sunk": phantom_sunk, "tide_slain": tide_slain, "vault_open": vault_open, "vault_wall_open": vault_wall_open, "vault_bridge": vault_bridge, "vault_key": vault_key, "vault_door_open": vault_door_open, "vault_cleared": vault_cleared, "hold_key": hold_key, "hold_door_open": hold_door_open, "hold_cleared": hold_cleared, "sloops_sunk": sloops_sunk, "bounty_claimed": bounty_claimed, "merchant_rescues": merchant_rescues, "flagship_beaten": flagship_beaten, "ember_solved": ember_solved, "reach_cleared": reach_cleared, "brambles_burnt": brambles_burnt, "hats_owned": hats_owned, "guns": weapons.owned, "gun": weapons.current, "tonics": tonics, "planks": planks, "ironbound": ironbound, "hat": hat, "moon_charm": moon_charm, "treasure_chart": treasure_chart, "nyx_heart": nyx_heart, "big_bag": big_bag, "fort_towers": fort_towers, "fort_freed": fort_freed, "gallery_best": gallery_best, "gallery_won": gallery_won, "raid_done": raid_done, "sail_dyes": sail_dyes, "sail_dye": sail_dye, "has_small_key": has_small_key, "cave_door_open": cave_door_open, "cave_cleared": cave_cleared, "feathers": feathers, "feathers_known": feathers_known, "wren_paid": wren_paid, "has_glider": has_glider, "stacks_broken": stacks_broken, "has_bombs": has_bombs, "bombs": bombs, "rocks_broken": rocks_broken, "arena_won": arena_won, "sky_cleared": sky_cleared, "golden": golden, "has_conch": has_conch, "quill_paid": quill_paid, "visited": visited, "sword_level": sword_level,
 		"boss_defeated": boss_defeated, "settings": settings,
 	}
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
@@ -4066,6 +4244,7 @@ func _load_game() -> void:
 	merchant_rescues = int(data.get("merchant_rescues", 0))
 	flagship_beaten = bool(data.get("flagship_beaten", false))
 	ember_solved = bool(data.get("ember_solved", false))
+	reach_cleared = bool(data.get("reach_cleared", false))
 	brambles_burnt = data.get("brambles_burnt", [])
 	hats_owned = data.get("hats_owned", [])
 	weapons.owned = data.get("guns", ["Flintlock"])
@@ -4075,6 +4254,10 @@ func _load_game() -> void:
 	if not weapons.owned.has(weapons.current):
 		weapons.current = weapons.owned[0]
 	tonics = int(data.get("tonics", 0))
+	planks = int(data.get("planks", 6))
+	ironbound = bool(data.get("ironbound", false))
+	if boat:
+		boat.ironbound = ironbound
 	hat = str(data.get("hat", ""))
 	moon_charm = bool(data.get("moon_charm", false))
 	treasure_chart = bool(data.get("treasure_chart", false))

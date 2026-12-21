@@ -46,6 +46,8 @@ func hit(_dir: Vector3, _dmg: int) -> void:
 	if roll < 0.15 and main.player.health < main.player.max_health:
 		main.spawn_pickup("heart", 1, global_position + Vector3.UP * 0.6, true)
 	elif floating:
+		if randf() < 0.5:
+			main.spawn_pickup("plank", 1, global_position + Vector3(0, 0.6, 0), false, true)
 		for i in 2:
 			main.spawn_pickup("glass", 5, global_position + Vector3(randf_range(-1, 1), 0.6, randf_range(-1, 1)), false, true)
 	elif roll < 0.85:

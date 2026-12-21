@@ -31,6 +31,12 @@ var spray: CPUParticles3D
 var lantern_mat: ShaderMaterial
 var lantern_light: OmniLight3D
 var luff := 0.0
+var holes: Array[Node3D] = []
+var water := 0.0
+var ironbound := false
+var bilge: MeshInstance3D
+
+const MAX_HOLES := 6
 
 
 func _ready() -> void:
@@ -44,6 +50,18 @@ func _ready() -> void:
 	cs.position = Vector3(0, 0.6, -0.1)
 	add_child(cs)
 	_build_model()
+	bilge = MeshInstance3D.new()
+	var bm := PlaneMesh.new()
+	bm.size = Vector2(2.1, 4.6)
+	bilge.mesh = bm
+	var wm := StandardMaterial3D.new()
+	wm.albedo_color = Color(0.16, 0.38, 0.42, 0.8)
+	wm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	wm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	bilge.material_override = wm
+	bilge.position = Vector3(0, DECK_Y, 0.2)
+	bilge.visible = false
+	visual.add_child(bilge)
 
 
 # ------------------------------------------------------------------ model
@@ -409,7 +427,14 @@ func _physics_process(delta: float) -> void:
 		sail_level = 0
 	sail_amount = move_toward(sail_amount, SAIL_LEVELS[sail_level], 0.9 * delta)
 	if not anchored and sail_amount > 0.02:
-		target = MAX_SPEED * sail_efficiency() * sail_amount * wind_k * speed_mult
+		target = MAX_SPEED * sail_efficiency() * sail_amount * wind_k * speed_mult * (1.0 - water * 0.55)
+	if holes.is_empty():
+		water = maxf(water - 0.035 * delta, 0.0)
+	else:
+		water = minf(water + leak_rate() * delta, 1.0)
+	visual.position.y = -water * 0.5
+	bilge.visible = water > 0.3
+	bilge.position.y = DECK_Y - 0.2 + (water - 0.3) * 0.5
 	if anchored:
 		speed = move_toward(speed, 0.0, 7.0 * delta)
 	else:
@@ -467,6 +492,66 @@ func _physics_process(delta: float) -> void:
 	lantern_mat.set_shader_parameter("emission_color", Color(1.0, 0.7, 0.35, n * 0.9))
 	wake.emitting = absf(speed) > 3.0
 	spray.emitting = speed > 11.0
+
+
+# ------------------------------------------------------------------ hull damage
+
+func punch_hole(shot_dir: Vector3) -> void:
+	## A hit splinters a hole in the side it came from. Water starts pouring in.
+	if holes.size() >= MAX_HOLES:
+		water = minf(water + 0.06, 1.0)
+		return
+	var from_local: Vector3 = global_transform.basis.inverse() * -shot_dir
+	var side := signf(from_local.x) if absf(from_local.x) > 0.1 else (1.0 if randf() < 0.5 else -1.0)
+	var z := randf_range(-2.0, 2.0)
+	var p := _hull_point(z, randf_range(0.3, 0.55), side, -0.04)
+	var hole := Node3D.new()
+	hole.position = p
+	hole.rotation.y = -side * PI * 0.5
+	visual.add_child(hole)
+	Toon.add(hole, Toon.box(Vector3(0.5, 0.36, 0.06)), Color(0.05, 0.04, 0.04), Vector3.ZERO, Vector3(0, 0, randf_range(-20, 20)), Vector3.ONE, false)
+	for k in 4:
+		Toon.add(hole, Toon.box(Vector3(0.05, 0.22, 0.04)), Color(0.55, 0.42, 0.28), Vector3(randf_range(-0.26, 0.26), randf_range(-0.2, 0.2), 0.04), Vector3(0, 0, randf_range(-70, 70)), Vector3.ONE, false)
+	var gush := CPUParticles3D.new()
+	gush.amount = 14
+	gush.lifetime = 0.5
+	gush.direction = Vector3(0, 0.6, -1)
+	gush.spread = 25.0
+	gush.initial_velocity_min = 1.5
+	gush.initial_velocity_max = 2.5
+	gush.gravity = Vector3(0, -6, 0)
+	var gq := QuadMesh.new()
+	gq.size = Vector2(0.18, 0.18)
+	gq.material = Toon.soft(Color(0.85, 0.95, 1.0, 0.8))
+	gush.mesh = gq
+	hole.add_child(gush)
+	holes.append(hole)
+
+
+func patch_hole() -> bool:
+	if holes.is_empty():
+		return false
+	var h: Node3D = holes.pop_back()
+	var patch := Node3D.new()
+	patch.position = h.position
+	patch.rotation = h.rotation
+	visual.add_child(patch)
+	Toon.add(patch, Toon.box(Vector3(0.62, 0.42, 0.05)), Color(0.66, 0.5, 0.32), Vector3(0, 0, 0.03), Vector3(0, 0, randf_range(-12, 12)), Vector3.ONE, false)
+	for k in 4:
+		Toon.add(patch, Toon.sphere(0.03, 4, 2), Color(0.3, 0.3, 0.32), Vector3(-0.25 + (k % 2) * 0.5, -0.15 + (k / 2) * 0.3, 0.07), Vector3.ZERO, Vector3.ONE, false)
+	h.queue_free()
+	return true
+
+
+func leak_rate() -> float:
+	return holes.size() * (0.006 if ironbound else 0.011)
+
+
+func clear_damage() -> void:
+	for h in holes:
+		h.queue_free()
+	holes.clear()
+	water = 0.0
 
 
 func recoil() -> void:

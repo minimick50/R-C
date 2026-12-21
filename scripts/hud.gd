@@ -96,7 +96,7 @@ func _ready() -> void:
 	controls_label.offset_top = -225
 	controls_label.offset_right = 520
 	controls_label.offset_bottom = -16
-	controls_label.text = "WASD move   Mouse look   Space jump\nLeft click / J  sword (3-hit combo, hold to charge a spin)\nShift  roll   F  shield (hold)   C  lock on   E  talk / interact / board boat\nRight click / V  aim gun, then click to fire   1-4  switch guns\nQ  boomerang   G  bomb   Z  spyglass   X  grapple\nIn the boat: W/S raise / lower sail, A/D wheel, R anchor, Click swivel gun, T conch\nM  sea chart\nEsc  pause menu      F1  show / hide this list"
+	controls_label.text = "WASD move   Mouse look   Space jump\nLeft click / J  sword (3-hit combo, hold to charge a spin)\nShift  roll   F  shield (hold)   C  lock on   E  talk / interact / board boat\nRight click / V  aim gun, then click to fire   1-4  switch guns\nQ  boomerang   G  bomb   Z  spyglass   X  grapple\nIn the boat: W/S raise / lower sail, A/D wheel, R anchor, Click swivel gun, T conch, H patch hole\nM  sea chart\nEsc  pause menu      F1  show / hide this list"
 	controls_label.visible = false
 	root.add_child(controls_label)
 
@@ -779,6 +779,28 @@ func _draw_compass(cc: Vector2, p) -> void:
 			trim = "ANCHORED"
 		_hud_text(bx + Vector2(0, 40), trim, 14, Color(0.9, 0.5, 0.4) if trim == "IN IRONS" or trim == "ANCHORED" else PARCH)
 		_hud_text(bx + Vector2(0, 66), "%d kn" % int(round(absf(b.speed) * 1.2)), 20, PARCH)
+		# Hull: water in the hold, open holes, planks to patch them.
+		var hx := bx + Vector2(0, -112)
+		var alarm: bool = not b.holes.is_empty() and fmod(Time.get_ticks_msec() * 0.003, 1.0) < 0.5
+		draw_layer.draw_rect(Rect2(hx - Vector2(10, 22), Vector2(78, 100)), Color(INK.r, INK.g, INK.b, 0.75))
+		draw_layer.draw_rect(Rect2(hx - Vector2(10, 22), Vector2(78, 100)), BLOOD if alarm else BRASS.darkened(0.35), false, 2.0)
+		_hud_text(hx + Vector2(0, -4), "HULL", 15, BRASS)
+		var bar := Rect2(hx + Vector2(46, -14), Vector2(12, 84))
+		draw_layer.draw_rect(bar, Color(0.2, 0.15, 0.1))
+		var wh: float = bar.size.y * b.water
+		draw_layer.draw_rect(Rect2(bar.position + Vector2(0, bar.size.y - wh), Vector2(bar.size.x, wh)), Color(0.25, 0.6, 0.75) if b.water < 0.7 else BLOOD)
+		draw_layer.draw_rect(bar, BRASS.darkened(0.3), false, 1.5)
+		_hud_text(hx + Vector2(0, 22), "%d" % b.holes.size(), 20, BLOOD.lightened(0.3) if b.holes.size() > 0 else PARCH)
+		_hud_text(hx + Vector2(0, 36), "holes", 12, PARCH)
+		_hud_text(hx + Vector2(0, 60), "%d" % main.planks, 20, PARCH)
+		_hud_text(hx + Vector2(0, 74), "planks", 12, PARCH)
+		if main.patch_timer >= 0.0:
+			var c2 := vp_center()
+			draw_layer.draw_arc(c2, 30, -PI * 0.5, -PI * 0.5 + TAU * clampf(main.patch_timer / 1.1, 0.0, 1.0), 32, BRASS, 5.0)
+			_hud_text(c2 + Vector2(-80, 56), "Patching...", 18, PARCH, HORIZONTAL_ALIGNMENT_CENTER, 160)
+		elif not b.holes.is_empty():
+			var c3 := vp_center()
+			_hud_text(c3 + Vector2(-160, 120), "Hold H to patch a hole", 20, PARCH if alarm else BRASS, HORIZONTAL_ALIGNMENT_CENTER, 320)
 
 
 func _draw_weapon(p) -> void:
@@ -868,3 +890,7 @@ func _draw_item_bar() -> void:
 		draw_layer.draw_string_outline(font, kp, key, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, 6, INK)
 		draw_layer.draw_string(font, kp, key, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color(1, 1, 1, a))
 		x += 62.0
+
+
+func vp_center() -> Vector2:
+	return draw_layer.size * 0.5

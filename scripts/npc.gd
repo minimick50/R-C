@@ -153,6 +153,8 @@ func _ready() -> void:
 			Toon.add(head, Toon.box(Vector3(0.14, 0.04, 0.02)), Color(0.3, 0.18, 0.1), Vector3(0.13 * side, 0.1, -0.33), Vector3(0, 0, -15 * side), Vector3.ONE, false)
 	else:
 		var tunic := Color(0.68, 0.52, 0.26) if style != "skipper" else Color(0.22, 0.45, 0.5)
+		if style == "wright":
+			tunic = Color(0.3, 0.38, 0.34)
 		var leather := Color(0.32, 0.22, 0.15)
 		for side in [-1.0, 1.0]:
 			Toon.add(visual, Toon.box(Vector3(0.22, 0.5, 0.28)), leather.darkened(0.2), Vector3(0.15 * side, 0.25, 0))
@@ -170,6 +172,8 @@ func _ready() -> void:
 		visual.add_child(head)
 		Toon.add(head, Toon.sphere(0.24, 16, 8), skin, Vector3.ZERO, Vector3.ZERO, Vector3(0.95, 1.08, 1.0))
 		var hair := Color(0.55, 0.22, 0.1) if style != "skipper" else Color(0.25, 0.15, 0.1)
+		if style == "wright":
+			hair = Color(0.2, 0.15, 0.12)
 		Toon.add(head, Toon.sphere(0.25, 14, 7), hair, Vector3(0, 0.06, 0.05), Vector3.ZERO, Vector3(1.02, 0.95, 1.0))
 		if style == "skipper":
 			Toon.add(head, Toon.cyl(0.36, 0.36, 0.06, 3), Color(0.15, 0.15, 0.2), Vector3(0, 0.2, 0), Vector3(0, 60, 0))

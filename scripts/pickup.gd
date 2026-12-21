@@ -41,6 +41,12 @@ func _ready() -> void:
 			coin.material_override = Toon.mat(col, false, 0.03, Color(col.r, col.g, col.b, 0.3))
 			var rim := Toon.add(model, Toon.torus(r * 0.7, r * 0.82, 16, 4), col.darkened(0.25), Vector3.ZERO, Vector3(90, 0, 0), Vector3(1, 0.6, 1), false)
 			rim.material_override = Toon.mat(col.darkened(0.25), false)
+		"plank":
+			# A lashed bundle of hull planks.
+			for k in 3:
+				Toon.add(model, Toon.box(Vector3(0.9, 0.08, 0.2)), Color(0.62, 0.47, 0.3).darkened(k * 0.06), Vector3(0, k * 0.09 - 0.09, (k - 1) * 0.06), Vector3(0, (k - 1) * 8, 0))
+			for k in 2:
+				Toon.add(model, Toon.box(Vector3(0.06, 0.32, 0.3)), Color(0.75, 0.66, 0.45), Vector3(-0.25 + k * 0.5, 0, 0), Vector3.ZERO, Vector3.ONE, false)
 		"bomb":
 			Toon.add(model, Toon.sphere(0.28, 12, 6), Color(0.16, 0.18, 0.3))
 			Toon.add(model, Toon.cyl(0.08, 0.1, 0.1, 8), Color(0.6, 0.62, 0.7), Vector3(0, 0.3, 0))

@@ -243,6 +243,7 @@ func _set_talking(speaker: String) -> void:
 		p.model.talking = speaker == "Jax"
 		if speaker == "Jax":
 			face = p.model
+	get_tree().call_group("pip", "chat", 3.0 if speaker == "Pip" else 0.0)
 	_show_face(speaker, face)
 
 func _end() -> void:

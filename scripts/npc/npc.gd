@@ -18,6 +18,31 @@ var _mark_y := 2.75
 var _player: Node3D
 var marker_check: Callable   # returns "!" "?" or ""
 
+## Folk from other worlds: [features, skin]
+const KIN := {
+	"vexa": ["horns", Color(0.62, 0.3, 0.42)], "neeko": ["frill", Color(0.3, 0.62, 0.55)], "pell": ["ears", Color(0.55, 0.62, 0.8)], "dex": ["frill", Color(0.55, 0.42, 0.7)],
+	"bo": ["horns", Color(0.75, 0.45, 0.3)], "kasimir": ["horns", Color(0.45, 0.5, 0.62)], "olek": ["frill", Color(0.42, 0.6, 0.36)], "mags": ["ears", Color(0.7, 0.5, 0.72)],
+	"aster": ["ears", null], "quill": ["ears", null], "lio": ["ears", null],
+}
+const SKINS := [Color(0.36, 0.62, 0.6), Color(0.6, 0.45, 0.74), Color(0.48, 0.64, 0.4), Color(0.78, 0.46, 0.36), Color(0.45, 0.55, 0.78)]
+
+static func _kindred(id: String, p_name: String, style: Dictionary) -> Dictionary:
+	if style.has("kin") or style.get("hero", false):
+		return style
+	var out := style.duplicate()
+	if KIN.has(id):
+		out["kin"] = KIN[id][0]
+		if KIN[id][1] != null:
+			out["skin"] = KIN[id][1]
+	elif p_name == "":
+		var h := absi(hash(str(style.get("top")) + str(style.get("skin")) + str(style.get("hair"))))
+		if h % 100 < 55:
+			out["kin"] = ["horns", "ears", "frill"][h % 3]
+			out["skin"] = SKINS[(h / 7) % SKINS.size()]
+			if out["kin"] == "frill":
+				out["hair"] = (out["skin"] as Color).darkened(0.45)
+	return out
+
 static func create(parent: Node, id: String, p_name: String, p_title: String, pos: Vector3, yaw_deg: float, style: Dictionary, on_talk: Callable) -> NPC:
 	var n := NPC.new()
 	n.npc_id = id
@@ -28,7 +53,7 @@ static func create(parent: Node, id: String, p_name: String, p_title: String, po
 	parent.add_child(n)
 	n.model = Humanoid.new()
 	n.add_child(n.model)
-	n.model.build(style)
+	n.model.build(_kindred(id, p_name, style))
 	n.model.rotation.y = n._base_yaw
 	var body := StaticBody3D.new()
 	n.add_child(body)

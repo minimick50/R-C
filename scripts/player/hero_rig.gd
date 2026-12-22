@@ -7,6 +7,7 @@ extends Node3D
 
 const SCENE := preload("res://assets/models/jax.glb")
 const SHADER := preload("res://shaders/hero.gdshader")
+const EYE := preload("res://shaders/eye.gdshader")
 const PALM := Vector3(0.6849, 1.0356, 0.01)
 const UPPER := ["spine", "chest", "neck", "head", "upper_arm_l", "upper_arm_r", "forearm_l", "forearm_r", "hand_l", "hand_r"]
 const ARMS := ["spine", "chest", "upper_arm_l", "upper_arm_r", "forearm_l", "forearm_r", "hand_l", "hand_r"]
@@ -27,6 +28,12 @@ var _upper: Array[int] = []
 var _arms: Array[int] = []
 var _talk_shape := -1
 var _hurt_shape := -1
+var _laugh_shape := -1
+var _laugh := 0.0
+var _eyes: MeshInstance3D
+var _gaze := Vector2.ZERO
+var _gaze_to := Vector2.ZERO
+var _gaze_t := 0.0
 var _phase := 0.0
 var _idle_t := 0.0
 var _glide_t := 0.0
@@ -47,6 +54,7 @@ var _stretch := 0.0
 var _blink_t := 2.0
 var _cheer_t := -1.0
 var _pose_w := 0.0
+var _slide_w := 0.0
 
 ## Builds the model and points the Humanoid's hips/torso/head/arm/leg/hand nodes at its bones.
 func build(style: Dictionary, h: Humanoid) -> void:
@@ -62,9 +70,11 @@ func build(style: Dictionary, h: Humanoid) -> void:
 		ap.get_parent().remove_child(ap)
 		ap.free()
 	head_mesh = root.find_child("Jax_head", true, false)
+	_eyes = root.find_child("Jax_body", true, false)
 	if head_mesh and head_mesh.mesh:
 		_talk_shape = head_mesh.find_blend_shape_by_name("talk")
 		_hurt_shape = head_mesh.find_blend_shape_by_name("hurt")
+		_laugh_shape = head_mesh.find_blend_shape_by_name("laugh")
 	_apply_materials(style)
 	_show("Jax_pack", style.get("backpack", false))
 	_show("Jax_gauntlet", style.get("gauntlet", false))
@@ -96,11 +106,11 @@ func _hang_points(h: Humanoid, palm: Vector3, style: Dictionary) -> void:
 	h.arm_l = _attach("upper_arm_l", Transform3D(Basis(Vector3.BACK, deg_to_rad(-45.0)), Vector3(-0.25, 1.52, 0)))
 	h.hand_r = _attach("hand_r", Transform3D(Basis(Vector3.BACK, deg_to_rad(45.0)), palm))
 	h.hand_l = _attach("hand_l", Transform3D(Basis(Vector3.BACK, deg_to_rad(-45.0)), Vector3(-palm.x, palm.y, palm.z)))
-	h.leg_r = _attach("thigh_r", Transform3D(Basis(), Vector3(0.13, 0.92, 0)))
-	h.leg_l = _attach("thigh_l", Transform3D(Basis(), Vector3(-0.13, 0.92, 0)))
+	h.leg_r = _attach("thigh_r", Transform3D(Basis(), Vector3(0.12, 0.92, 0)))
+	h.leg_l = _attach("thigh_l", Transform3D(Basis(), Vector3(-0.12, 0.92, 0)))
 	if style.get("glow", false):
 		for side in [-1, 1]:
-			var foot := _attach("foot_r" if side > 0 else "foot_l", Transform3D(Basis(), Vector3(0.135 * side, 0.04, 0.07)))
+			var foot := _attach("foot_r" if side > 0 else "foot_l", Transform3D(Basis(), Vector3(0.19 * side, 0.03, 0.10)))
 			var g := Build.torus(foot, 0.08, 0.17, Build.glow(Color(0.35, 0.95, 1.0), 5.0))
 			g.scale = Vector3(0.95, 1.0, 1.4)
 			g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -158,29 +168,30 @@ func _rel(n: Node3D) -> Transform3D:
 	return t
 
 func _apply_materials(style: Dictionary) -> void:
-	var skin: Color = style.get("skin", Color(0.2, 0.4, 0.8))
-	var belly: Color = style.get("belly", skin.lerp(Color(0.75, 0.82, 0.95), 0.45))
-	var top: Color = style.get("top", Color(0.66, 0.17, 0.12))
+	var skin: Color = style.get("skin", Color(0.25, 0.44, 0.76))
+	var belly: Color = style.get("belly", skin.lerp(Color(0.95, 0.96, 0.98), 0.72))
+	var top: Color = style.get("top", Color(0.66, 0.13, 0.09))
+	var fleece: Color = style.get("top2", Color(0.8, 0.67, 0.5))
+	var hide: Color = style.get("boots", Color(0.36, 0.22, 0.14))
 	var mats := {
-		"skin": _mat(skin, 0.5, 0.0, {"skin_mode": 1.0, "belly_color": belly, "spot_color": skin.darkened(0.4), "specular_v": 0.45}),
-		"mouth": _mat(Color(0.3, 0.05, 0.07), 0.6, 0.0, {"ao_strength": 1.0}),
-		"tongue": _mat(Color(0.86, 0.38, 0.44), 0.45),
-		"teeth": _mat(Color(0.97, 0.96, 0.92), 0.3, 0.0, {"ao_strength": 0.5}),
-		"eye_white": _mat(Color(0.97, 0.97, 0.94), 0.12, 0.0, {"specular_v": 0.8, "ao_strength": 0.6}),
-		"iris": _mat(style.get("iris", Color(0.45, 0.8, 0.2)), 0.1, 0.0, {"specular_v": 0.8}),
-		"pupil": _mat(Color(0.03, 0.03, 0.04), 0.06, 0.0, {"specular_v": 0.9}),
-		"fin": _mat(style.get("fin", Color(0.12, 0.22, 0.6)), 0.45),
-		"jacket": _mat(top, 0.7),
-		"jacket2": _mat(top.darkened(0.25), 0.75),
-		"shirt": _mat(Color(0.16, 0.16, 0.18), 0.85),
-		"trim": _mat(style.get("top2", Color(0.86, 0.72, 0.52)), 0.95, 0.0, {"rim_amount": 0.5}),
-		"pants": _mat(style.get("pants", Color(0.55, 0.15, 0.12)), 0.8),
-		"leather": _mat(style.get("boots", Color(0.42, 0.27, 0.16)), 0.55),
-		"glove": _mat(style.get("gloves", Color(0.33, 0.21, 0.13)), 0.6),
-		"steel": _mat(Color(0.62, 0.64, 0.68), 0.3, 0.8),
-		"dark": _mat(Color(0.09, 0.09, 0.11), 0.7),
-		"case": _mat(style.get("pack", Color(0.78, 0.47, 0.18)), 0.4, 0.4),
-		"cyan": Build.glow(Color(0.3, 0.95, 1.0), 2.5),
+		"skin": _mat(skin, 0.52, 0.0, {"skin_mode": 1.0, "belly_color": belly, "spot_color": skin.darkened(0.5).lerp(Color(0.2, 0.1, 0.5), 0.25), "fin_color": style.get("fin", Color(0.06, 0.1, 0.36)),
+			"specular_v": 0.4, "rim_amount": 0.35, "pores": Surf.texture("skin")}),
+		"tongue": _mat(Color(0.9, 0.36, 0.42), 0.3, 0.0, {"ao_strength": 0.15}),
+		"teeth": _mat(Color(0.97, 0.95, 0.9), 0.2, 0.0, {"ao_strength": 0.1}),
+		"eye": eye_material(style.get("iris", Color(0.5, 0.82, 0.1))),
+		"shirt": _cloth("cloth", Color(0.15, 0.15, 0.17), 0.9),
+		"jacket": _cloth("leather", top, 0.55),
+		"jacket2": _cloth("leather", top.darkened(0.35), 0.6),
+		"trim": _cloth("fur", fleece, 0.95),
+		"pants": _cloth("canvas", style.get("pants", Color(0.5, 0.15, 0.1)), 0.85),
+		"leather": _cloth("leather", hide, 0.5),
+		"glove": _cloth("leather", style.get("gloves", Color(0.24, 0.15, 0.1)), 0.55),
+		"guard": _cloth("metal", Color(0.3, 0.27, 0.27), 0.5),
+		"steel": _cloth("steel", Color(0.6, 0.6, 0.63), 0.34),
+		"brass": _cloth("brass", Color(0.86, 0.64, 0.28), 0.3),
+		"dark": _cloth("rubber", Color(0.1, 0.1, 0.11), 0.75),
+		"case": _cloth("paint", style.get("pack", Color(0.92, 0.44, 0.1)), 0.42),
+		"cyan": Surf.glow(Color(0.3, 0.95, 1.0), 2.5),
 	}
 	_mats = mats
 	for mi in root.find_children("*", "MeshInstance3D", true, false):
@@ -193,12 +204,29 @@ func _apply_materials(style: Dictionary) -> void:
 			if mats.has(key):
 				m.set_surface_override_material(i, mats[key])
 
+static var _iris := {}
+
+static func eye_material(iris: Color, iris_size := 0.62, pupil := 0.33) -> ShaderMaterial:
+	var key := "%s|%.2f" % [iris.to_html(), iris_size]
+	if not _iris.has(key):
+		var m := ShaderMaterial.new()
+		m.shader = EYE
+		m.set_shader_parameter("iris", iris)
+		m.set_shader_parameter("iris_size", iris_size)
+		m.set_shader_parameter("pupil_size", pupil)
+		_iris[key] = m
+	return _iris[key]
+
+## Textured clothing, one copy per hero so that a jacket can change colour on its own.
+func _cloth(kind: String, c: Color, rough: float) -> ShaderMaterial:
+	return Surf.make(kind, c, rough, -1.0, {"model": true, "hero": 1.0}).duplicate() as ShaderMaterial
+
 ## Changes the jacket and trousers of a finished hero.
 func recolour(top: Color, pants: Color) -> void:
-	for pair in [["jacket", top], ["jacket2", top.darkened(0.25)], ["pants", pants]]:
+	for pair in [["jacket", top], ["jacket2", top.darkened(0.35)], ["pants", pants]]:
 		var m := _mats.get(pair[0]) as ShaderMaterial
 		if m:
-			m.set_shader_parameter("albedo", pair[1])
+			m.set_shader_parameter("tint", pair[1])
 
 func _mat(c: Color, rough: float, metal := 0.0, extra := {}) -> ShaderMaterial:
 	var m := ShaderMaterial.new()
@@ -291,6 +319,20 @@ func _update_pose(delta: float, h: Humanoid) -> void:
 		if _cheer_t > 2.0:
 			_cheer_t = -1.0
 
+	# The power slide: low, side on, one boot thrown forward and both arms out for balance
+	_slide_w = move_toward(_slide_w, 1.0 if h.sliding else 0.0, delta * 9.0)
+	if _slide_w > 0.001:
+		_sample("land", 0.05, _slide_w * 0.9, _all)
+		var wob := sin(_idle_t * 9.0) * 0.05
+		_premul(bone["hips"], Quaternion(Vector3.UP, -0.55 * _slide_w))
+		_premul(bone["spine"], Quaternion(Vector3.UP, 0.25 * _slide_w) * Quaternion(Vector3.RIGHT, -0.28 * _slide_w))
+		_premul(bone["head"], Quaternion(Vector3.UP, 0.3 * _slide_w) * Quaternion(Vector3.RIGHT, 0.12 * _slide_w))
+		_premul(bone["thigh_r"], Quaternion(Vector3.RIGHT, -0.42 * _slide_w))
+		_premul(bone["shin_r"], Quaternion(Vector3.RIGHT, -0.75 * _slide_w))
+		_premul(bone["thigh_l"], Quaternion(Vector3.BACK, -0.35 * _slide_w))
+		_premul(bone["upper_arm_r"], Quaternion(Vector3.BACK, (0.75 + wob) * _slide_w))
+		_premul(bone["upper_arm_l"], Quaternion(Vector3.BACK, (-0.85 + wob) * _slide_w))
+
 	if h.pose == "kneel":
 		_pose_w = move_toward(_pose_w, 1.0, delta * 3.0)
 	else:
@@ -359,6 +401,26 @@ func _update_pose(delta: float, h: Humanoid) -> void:
 		head_mesh.set_blend_shape_value(_talk_shape, talk_v)
 		if _hurt_shape >= 0:
 			head_mesh.set_blend_shape_value(_hurt_shape, 1.0 if h._hurt_t > 0.0 else 0.0)
+		# A big open grin when he is flying, flipping, falling from height or celebrating
+		var joy := 0.0
+		if _cheer_t >= 0.0 or h.flip_t >= 0.0:
+			joy = 1.0
+		elif h.gliding or h.sliding:
+			joy = 0.8
+		elif not grounded and h._air_t > 0.45:
+			joy = 0.55
+		_laugh = move_toward(_laugh, 0.0 if h.talking or h._hurt_t > 0.0 else joy, delta * 5.0)
+		if _laugh_shape >= 0:
+			head_mesh.set_blend_shape_value(_laugh_shape, smoothstep(0.0, 1.0, _laugh))
+	# The eyes flick about when idle, and settle straight ahead when he is busy
+	_gaze_t -= delta
+	if _gaze_t <= 0.0:
+		_gaze_t = randf_range(0.7, 2.6)
+		_gaze_to = Vector2(randf_range(-0.3, 0.3), randf_range(-0.14, 0.16)) if randf() < 0.7 else Vector2.ZERO
+	var busy := _aim_w > 0.3 or speed > 5.0 or h._attack_t >= 0.0
+	_gaze = _gaze.lerp(Vector2.ZERO if busy else _gaze_to, 1.0 - exp(-22.0 * delta))
+	if _eyes:
+		_eyes.set_instance_shader_parameter("gaze", _gaze)
 	_squash = maxf(0.0, _squash - delta * 5.0)
 	_stretch = maxf(0.0, _stretch - delta * 4.0)
 	var sq := sin(_squash * PI) * _squash * 0.6

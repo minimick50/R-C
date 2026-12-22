@@ -711,7 +711,7 @@ func _intro() -> void:
 	], func():
 		Game.quest_updated.emit("touchdown")
 		Game.notify.emit("New mission: Touchdown", Color(0.4, 0.95, 1.0))
-		Game.notify.emit("WASD move  |  Mouse look  |  Space jump (twice to boost)  |  Shift sprint  |  Q dodge  |  E interact", Color(0.85, 0.9, 0.95))
+		Game.notify.emit("WASD move  |  Mouse look  |  Space jump (twice to boost)  |  Shift sprint  |  Q dodge (hold to slide)  |  E interact", Color(0.85, 0.9, 0.95))
 		Game.save_game())
 
 # ================================================================== mission events

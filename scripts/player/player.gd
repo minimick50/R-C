@@ -79,6 +79,16 @@ var _gun_rot_v := 0.0
 var bloom := 0.0
 var _melee_buffer := 0.0
 var _trail: MeshInstance3D
+var _streaks: MeshInstance3D
+var _streak_pts: Array = [[], []]
+var sliding := false            # carving along on the boots: hold dodge
+var _slide_dir := Vector3.FORWARD
+var _slide_v := 0.0
+var _slide_fx := 0.0
+var _slide_hit := {}
+var _carry_t := 0.0             # just leapt out of a slide: the speed carries through the air
+var _roll := 0.0
+var rush := 0.0                 # 0 to 1, how fast it all feels (drives the streaks at the edge of the screen)
 var _trail_pts: Array = []
 var _boot_t := 0.0
 var heat := 0.0
@@ -216,6 +226,12 @@ func _build_model() -> void:
 	tm.vertex_color_use_as_albedo = true
 	_trail.material_override = tm
 	add_child(_trail)
+	_streaks = MeshInstance3D.new()
+	_streaks.mesh = ImmediateMesh.new()
+	_streaks.top_level = true
+	_streaks.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_streaks.material_override = tm
+	add_child(_streaks)
 	_pos_a = global_position
 	_pos_b = global_position
 
@@ -458,6 +474,13 @@ func _step(delta: float) -> void:
 	if _jump_buffer > 0.0:
 		if _coyote > 0.0 or swimming:
 			velocity.y = JUMP_VELOCITY
+			if sliding:
+				velocity.y *= 1.12
+				_carry_t = 1.1
+				_fov_punch = 5.0
+				model.flip_t = 0.0
+				_boots(2.0, 0.5)
+				_end_slide()
 			_coyote = 0.0
 			_jump_buffer = 0.0
 			_jump_cut_ok = true
@@ -522,12 +545,15 @@ func _step(delta: float) -> void:
 
 	# Horizontal movement
 	var hv := Vector3(velocity.x, 0, velocity.z)
+	_slide_step(delta, hv, wish)
 	if _launch_t > 0.0:
 		pass  # jump pad flight keeps its launch arc
 	elif _dash_t > 0.0:
 		var dk := 1.0 - clampf(_dash_t / DASH_TIME, 0.0, 1.0)
 		hv = _dash_dir * lerpf(DASH_START, DASH_END, dk * dk)
 		velocity.y = max(velocity.y, 0.0) if not is_on_floor() else velocity.y
+	elif sliding:
+		hv = _slide_dir * _slide_v
 	else:
 		var target := wish * speed
 		if gliding:
@@ -537,6 +563,8 @@ func _step(delta: float) -> void:
 			var a := 55.0
 			if not is_on_floor() and not swimming:
 				a = 26.0 if wish.length() > 0.05 else (60.0 if _pad_brake > 0.0 else 14.0)
+				if _carry_t > 0.0 and hv.length() > speed and hv.dot(wish) > -0.1:
+					a = 5.0
 			elif hv.length() > speed + 0.5:
 				a = 260.0 if _pad_brake > 0.0 or hv.length() > 20.0 else 32.0
 			elif wish.length() < 0.05:
@@ -577,6 +605,7 @@ func _step(delta: float) -> void:
 	model.lean = lerpf(model.lean, clampf(turn * 0.035, -0.2, 0.2) * clampf(hv.length() / 8.0, 0.0, 1.0), clampf(delta * 9.0, 0.0, 1.0))
 	model.pitch_lean = lerpf(model.pitch_lean, clampf((hv.length() - model.speed) / maxf(delta, 0.001) * 0.0028, -0.14, 0.14), clampf(delta * 9.0, 0.0, 1.0))
 	model.speed = hv.length()
+	model.sliding = sliding or (_dash_t > 0.0 and is_on_floor())
 	model.grounded = is_on_floor() or swimming
 	model.aiming = (aiming or firing or _face_aim_t > 0.0) and current_weapon != "" and _melee_cd <= 0.15
 	model.aim_pitch = pitch + 0.15
@@ -597,6 +626,60 @@ func _step(delta: float) -> void:
 	else:
 		_fell = false
 
+## The power slide: keep dodge held after a dash (or while landing at speed) and Jax carves along on his boots. He steers with
+## the stick, picks up speed downhill, bowls robots over, and a jump out of it carries all that speed.
+func _slide_step(delta: float, hv: Vector3, wish: Vector3) -> void:
+	_carry_t = maxf(0.0, _carry_t - delta) if not is_on_floor() or velocity.y > 1.0 else 0.0
+	var held := controls_enabled and not dead and Input.is_action_pressed("dodge") and not swimming and _launch_t <= 0.0
+	if not sliding:
+		if held and is_on_floor() and _dash_t <= 0.0 and ((_dash_t > -0.07 and _dash_dir != Vector3.ZERO) or (not _was_floor and hv.length() > 8.0)):
+			sliding = true
+			_slide_dir = hv.normalized() if hv.length() > 3.0 else _dash_dir
+			_slide_v = maxf(hv.length(), 14.5)
+			_slide_hit.clear()
+			_boots(2.2, 0.4)
+			if not Game.flags.has("slide_hint"):
+				Game.flags["slide_hint"] = true
+				Game.notify.emit("Power slide! Keep dodge held to carve, and jump out of it to leap further.", Color(0.4, 0.95, 1.0))
+		return
+	if not held or (not is_on_floor() and _coyote <= 0.0) or _slide_v < 6.5:
+		_end_slide()
+		return
+	var n := get_floor_normal() if is_on_floor() else Vector3.UP
+	var hill := Vector3(n.x, 0, n.z).dot(_slide_dir)
+	_slide_v = clampf(_slide_v + (hill * 34.0 - 3.0) * delta, 0.0, 25.0)
+	if wish.length() > 0.1:
+		var to := wish.normalized()
+		var turn := clampf(_slide_dir.signed_angle_to(to, Vector3.UP), -2.7 * delta, 2.7 * delta)
+		_slide_dir = _slide_dir.rotated(Vector3.UP, turn).normalized()
+		_roll = lerpf(_roll, clampf(turn / maxf(delta, 0.001) / 2.7, -1.0, 1.0), clampf(delta * 7.0, 0.0, 1.0))
+	# A wall takes the speed out of it
+	if is_on_wall() and get_wall_normal().dot(_slide_dir) < -0.6:
+		_slide_v *= 0.4
+		add_trauma(0.25)
+	_boots(1.6, 0.15)
+	_slide_fx -= delta
+	if _slide_fx <= 0.0:
+		_slide_fx = 0.05
+		for g in model.boot_glow:
+			FX.sparks(g.global_position + Vector3.UP * 0.05, Color(0.35, 0.95, 1.0), 2, 3.5 + _slide_v * 0.12)
+		FX.dust(global_position - _slide_dir * 0.5, 1, 0.45)
+	for e in get_tree().get_nodes_in_group("enemy"):
+		if _slide_hit.has(e) or e.global_position.distance_to(global_position) > 2.0:
+			continue
+		_slide_hit[e] = true
+		e.take_damage(16.0 * Game.damage_multiplier(), global_position - _slide_dir, "wrench")
+		FX.sparks(e.global_position + Vector3.UP * 0.6, Color(1.0, 0.85, 0.4), 10, 6.0)
+		Sfx.play_at("clang", e.global_position, -3.0)
+		Feel.hitstop(0.05)
+		add_trauma(0.25)
+
+func _end_slide() -> void:
+	if sliding:
+		sliding = false
+		_dash_cd = maxf(_dash_cd, 0.35)
+		_dash_dir = Vector3.ZERO
+
 func _gamepad_look(delta: float) -> void:
 	var look := Input.get_vector("look_left", "look_right", "look_up", "look_down")
 	if look.length() > 0.0:
@@ -615,7 +698,7 @@ func _process(delta: float) -> void:
 	var aiming := controls_enabled and Input.is_action_pressed("aim") and current_weapon != ""
 	var hv := Vector3(velocity.x, 0, velocity.z)
 	_look_ahead = _look_ahead.lerp(Vector3.ZERO if aiming else (hv * 0.09).limit_length(0.9), clampf(delta * 3.0, 0.0, 1.0))
-	var want := seen + Vector3(0, 1.65, 0) + _look_ahead
+	var want := seen + Vector3(0, 1.2 if sliding else 1.65, 0) + _look_ahead
 	var hk := clampf(delta * 18.0, 0.0, 1.0)
 	var dy := absf(want.y - _cam_target.y)
 	var vr := 14.0
@@ -637,6 +720,8 @@ func _process(delta: float) -> void:
 	var fast := 0.0
 	if _tether_mode == "zip" or _launch_t > 0.0:
 		fast = 8.0
+	elif sliding:
+		fast = 4.0 + _slide_v * 0.25
 	elif gliding:
 		fast = 4.0
 	elif hv.length() > 8.5:
@@ -651,10 +736,15 @@ func _process(delta: float) -> void:
 	_trauma = maxf(0.0, _trauma - 1.5 * delta)
 	_noise_t += delta * 24.0
 	var s := _trauma * _trauma * Game.shake_scale
-	camera.rotation_degrees = Vector3(_kick.x + 1.8 * s * _wobble(0), _kick.y + 1.6 * s * _wobble(1), 2.8 * s * _wobble(2))
+	camera.rotation_degrees = Vector3(_kick.x + 1.8 * s * _wobble(0), _kick.y + 1.6 * s * _wobble(1), 2.8 * s * _wobble(2) + _roll * 3.2)
 	camera.position = Vector3(0.12 * s * _wobble(3), 0.12 * s * _wobble(4), 0.0)
 	_animate_gun(delta)
 	_draw_trail()
+	_draw_streaks()
+	if not sliding:
+		_roll = lerpf(_roll, clampf(model.lean * 1.6, -0.35, 0.35), clampf(delta * 6.0, 0.0, 1.0))
+	rush = move_toward(rush, clampf((velocity.length() - 11.5) / 13.0, 0.0, 1.0) if controls_enabled else 0.0, delta * 3.0)
+	Sfx.loop("slide", "jet_boots", sliding, -7.0, 0.75 + _slide_v * 0.02)
 	Sfx.loop("glide", "glider_loop", gliding, -6.0, 0.85 + clampf(velocity.length() * 0.03, 0.0, 0.5))
 	Sfx.loop("zip", "jet_boots", _tether_mode == "zip", -8.0, 1.2)
 
@@ -775,6 +865,38 @@ func _draw_trail() -> void:
 		im.surface_set_color(Color(c.lightened(0.3), a * a * 0.9))
 		im.surface_add_vertex(_trail_pts[i][1])
 	im.surface_end()
+
+## Ribbons of light that trail from both boots when he slides, dashes, leaps or sprints.
+func _draw_streaks() -> void:
+	var im := _streaks.mesh as ImmediateMesh
+	im.clear_surfaces()
+	var power := 0.0
+	if sliding or _dash_t > 0.0 or _carry_t > 0.0:
+		power = 1.0
+	elif velocity.length() > 9.0 and not gliding:
+		power = 0.45
+	_streaks.global_transform = Transform3D.IDENTITY
+	for k in mini(2, model.boot_glow.size()):
+		var pts: Array = _streak_pts[k]
+		if power > 0.0:
+			pts.append([model.boot_glow[k].global_position, power])
+			if pts.size() > 22:
+				pts.pop_front()
+		elif not pts.is_empty():
+			pts.pop_front()
+			if not pts.is_empty():
+				pts.pop_front()
+		if pts.size() < 3:
+			continue
+		im.surface_begin(Mesh.PRIMITIVE_TRIANGLE_STRIP)
+		for i in pts.size():
+			var a := float(i) / (pts.size() - 1)
+			var w := camera.global_basis.x * (0.02 + 0.085 * a)
+			im.surface_set_color(Color(0.2, 0.75, 1.0, a * a * 0.55 * pts[i][1]))
+			im.surface_add_vertex(pts[i][0] - w)
+			im.surface_set_color(Color(0.65, 1.0, 1.0, a * a * 0.8 * pts[i][1]))
+			im.surface_add_vertex(pts[i][0] + w)
+		im.surface_end()
 
 func _timers(delta: float) -> void:
 	_coyote -= delta
@@ -1369,6 +1491,7 @@ func take_damage(amount: float, from: Vector3, kind := "") -> void:
 		_jump_cut_ok = false
 	Game.stats_changed.emit()
 	get_tree().call_group("hud", "on_player_hurt", amount)
+	get_tree().call_group("pip", "on_player_hurt", amount)
 	if Game.health <= 0.0 and kind != "fall" and Mastery.rank("wind") > 0 and _wind_cd <= 0.0:
 		_wind_cd = 60.0
 		_invuln = 2.0

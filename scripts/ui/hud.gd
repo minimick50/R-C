@@ -21,6 +21,7 @@ var _weapon_t := 0.0
 var _last_weapon := ""
 var _boss_ghost := 1.0
 var vignette: TextureRect
+var _rush: ColorRect
 var fade: ColorRect
 var area_label: Label
 
@@ -68,6 +69,15 @@ func _ready() -> void:
 	vignette.modulate.a = 0.0
 	add_child(vignette)
 	move_child(vignette, 0)
+	_rush = ColorRect.new()
+	var rm := ShaderMaterial.new()
+	rm.shader = preload("res://shaders/rush.gdshader")
+	_rush.material = rm
+	_rush.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_rush.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_rush.visible = false
+	add_child(_rush)
+	move_child(_rush, 0)
 
 	# Objective tracker (top right): a delivery docket
 	obj_panel = PanelContainer.new()
@@ -244,6 +254,11 @@ func on_player_hurt(_amount: float) -> void:
 	_hurt_flash = 0.5
 
 func _process(delta: float) -> void:
+	var runner := get_tree().get_first_node_in_group("player") as Player
+	var haste := runner.rush if runner else 0.0
+	_rush.visible = haste > 0.02
+	if _rush.visible:
+		(_rush.material as ShaderMaterial).set_shader_parameter("amount", haste)
 	if _subtitle_t > 0.0:
 		_subtitle_t -= delta
 		if _subtitle_t <= 0.0:

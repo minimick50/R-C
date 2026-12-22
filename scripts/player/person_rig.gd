@@ -3,7 +3,8 @@ extends HeroRig
 ## Everyone who isn't one of Jax's people: the shared human body from Blender (tools/blender/person.py ->
 ## assets/models/person.glb), wearing Jax's animations. A style dictionary picks the hair, hat, outfit and colours;
 ## face and build vary from person to person but always come out the same for the same style.
-## Extra style keys: outfit ("jacket", "vest", "coat", "armor"), build ("stout", "slim", "plain"), curly, tash.
+## Extra style keys: outfit ("jacket", "vest", "coat", "armor"), build ("stout", "slim", "plain"), curly, tash, and kin for folk
+## from other worlds: "horns", "ears" or "frill".
 
 const BODY := preload("res://assets/models/person.glb")
 const HAND := Vector3(0.667, 1.06, 0.01)
@@ -31,7 +32,8 @@ func build(style: Dictionary, h: Humanoid) -> void:
 			if b != bone["hips"]:
 				pos[b] = -1
 		clips[n]["pos"] = pos
-	head_mesh = root.find_child("P_mouth", true, false)
+	head_mesh = root.find_child("P_head", true, false)
+	_eyes = root.find_child("P_eyes", true, false)
 	_talk_shape = head_mesh.find_blend_shape_by_name("talk") if head_mesh else -1
 	_dress(style)
 	_hang_points(h, HAND, style)
@@ -47,17 +49,21 @@ func _dress(style: Dictionary) -> void:
 	var armored: bool = style.get("pauldrons", false)
 	var outfit: String = style.get("outfit", "armor" if armored else ["jacket", "vest", "coat", "jacket"][rng.randi() % 4])
 	var closed := hat == "helmet"
+	var kin: String = style.get("kin", "")
+	if kin == "frill" and hat == "":
+		hair = "none"
 	if hair == "short" and not closed and rng.randf() < 0.22:
 		hair = "curly"
 	var on := {
 		"P_head": not closed, "P_lids": not closed, "P_eyes": not closed, "P_brows": not closed, "P_mouth": not closed,
-		"H_short": hair == "short" and not closed and hat != "ranger", "H_bun": hair == "bun" and not closed or (hair == "short" and hat == "ranger"),
+		"H_crop": hair in ["short", "curly"] and not closed and hat in ["ranger", "cap"], "H_short": hair == "short" and not closed and not hat in ["ranger", "cap"], "H_bun": hair == "bun" and not closed,
 		"H_long": hair == "long" and not closed, "H_curly": hair == "curly" and hat == "", "H_beard": style.get("beard", false) and not closed,
 		"H_tash": style.get("tash", false) and not closed, "T_cap": hat == "cap", "T_ranger": hat == "ranger", "T_goggles": hat == "goggles", "T_helmet": closed,
 		"O_jacket": outfit == "jacket", "O_vest": outfit == "vest", "O_coat": outfit == "coat", "O_armor": outfit == "armor", "A_arms": armored, "A_legs": armored,
+		"X_horns": kin == "horns" and not closed, "X_ears": kin == "ears" and not closed, "X_frill": kin == "frill" and not closed and hat == "",
 	}
-	if hair == "curly" and hat != "":
-		on["H_bun"] = true
+	if hair == "curly" and hat == "goggles":
+		on["H_short"] = true
 	for n in on:
 		var m := root.find_child(n, true, false)
 		if m == null:
@@ -81,11 +87,15 @@ func _dress(style: Dictionary) -> void:
 		"canvas_pants": style.get("pants", Color(0.22, 0.24, 0.3)), "leather_boots": style.get("boots", Color(0.25, 0.2, 0.16)), "leather_belt": Color(0.26, 0.18, 0.11),
 		"brass_buckle": Color(0.8, 0.65, 0.3), "cloth_hat": top2 if hat == "cap" else Color(0.42, 0.34, 0.21), "paint_plate": plate, "rubber_suit": top.darkened(0.45),
 		"glow_visor": style.get("visor", Color(1.0, 0.5, 0.15)), "skin_hand": style.get("gloves", skin),
-		"enamel_iris": [Color(0.32, 0.2, 0.1), Color(0.2, 0.42, 0.55), Color(0.3, 0.45, 0.22), Color(0.18, 0.12, 0.08)][rng.randi() % 4],
+		"bone_horn": Color(0.78, 0.7, 0.55), "enamel_teeth": Color(0.95, 0.93, 0.88), "enamel_mouth": Color(0.32, 0.07, 0.07),
 	}
 	if style.get("stubble", false):
 		pal["skin_face2"] = Color(skin.darkened(0.45), 0.55)
+	var iris: Color = style.get("iris", [Color(0.42, 0.24, 0.1), Color(0.2, 0.48, 0.68), Color(0.3, 0.52, 0.2), Color(0.26, 0.16, 0.1)][rng.randi() % 4])
 	Models.dress(root, pal)
+	var eye_mesh := root.find_child("P_eyes", true, false) as MeshInstance3D
+	if eye_mesh:
+		eye_mesh.material_override = eye_material(iris, 0.58, 0.30)
 	if style.has("gloves"):
 		_recolour("B_hands", Surf.make("leather", style["gloves"], 0.6, 0.0, {"model": true}))
 	if closed and style.has("helmet_color"):

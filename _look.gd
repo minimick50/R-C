@@ -2,7 +2,7 @@ extends Node
 ## Camera and staging tools for checking art, animation and performance. Not part of the game.
 ## Run through _test.gd with CC_TEST=script CC_SCRIPT=/path/to/steps.gd, where steps.gd has: func run(L) -> void.
 
-const ORDER := ["jungle", "halcyon", "tessaly", "solenne", "embrys", "oriel", "kaldra", "meridian", "seren", "haven", "vesper"]
+const ORDER := ["jungle", "halcyon", "tessaly", "solenne", "embrys", "oriel", "kaldra", "meridian", "seren", "haven", "vesper", "farthing"]
 const LOCATION := {"jungle": "verdance"}
 const QUESTS := {
 	"jungle": ["touchdown", "signed_for", "off_the_map", "observatory", "liftoff"],
@@ -15,11 +15,12 @@ const QUESTS := {
 	"meridian": ["off_the_edge", "the_long_road", "toll_road", "the_lantern", "wayfinding", "collector"],
 	"seren": ["the_garden", "bloom_spires", "hostile_acquisition", "the_heartseed", "seedkeeping", "underwriter"],
 	"haven": ["homecoming", "signal_boost", "repossession", "final_notice", "lost_parcels", "bailiff"],
+	"farthing": ["dead_letters", "returns_desk", "three_seals", "special_delivery", "the_last_post", "wish_you_were_here", "stamp_collector"],
 	"vesper": ["return_to_sender", "stormwatch", "lightning_rods", "boarding_party", "eye_of_the_storm", "stray_sondes", "quartermaster"],
 }
 const WEAPONS := {
 	"jungle": ["blaster", "wrench"], "halcyon": ["crossbow", "phaser"], "tessaly": ["scattergun"], "solenne": ["arc"], "embrys": ["seeker"],
-	"oriel": ["frost"], "kaldra": ["prism"], "meridian": ["grav"], "seren": ["disc"], "haven": [], "vesper": [],
+	"oriel": ["frost"], "kaldra": ["prism"], "meridian": ["grav"], "seren": ["disc"], "haven": [], "vesper": [], "farthing": [],
 }
 
 var t: Node                     # the _test.gd node, for its helpers
@@ -75,6 +76,9 @@ func level(id: String, opts := {}) -> Node:
 		Game.flags["uplink"] = true
 		Game.upgrades["uplink"] = 1
 		Game.quests["return_to_sender"] = {"stage": 9, "done": true, "counter": 0}
+	if i >= ORDER.find("farthing"):
+		Game.flags["glider"] = true
+		Game.quests["dead_letters"] = {"stage": 9, "done": true, "counter": 0}
 	for f in opts.get("flags", []):
 		Game.flags[f] = true
 	Game.level = opts.get("level", 1 + i * 3)
@@ -83,7 +87,7 @@ func level(id: String, opts := {}) -> Node:
 	Game.credits = 1000 + 400 * i
 	Game.location = LOCATION.get(id, id)
 	Game.in_menu = false
-	var first: String = opts.get("start", "stormwatch" if id == "vesper" else QUESTS[id][0])
+	var first: String = opts.get("start", "stormwatch" if id == "vesper" else "returns_desk" if id == "farthing" else QUESTS[id][0])
 	if first != "":
 		Game.start_quest(first, false)
 	get_viewport().disable_3d = true
@@ -106,7 +110,12 @@ func hide_ui(on := true) -> void:
 	if w == null:
 		return
 	for n in w.find_children("*", "CanvasLayer", true, false):
-		(n as CanvasLayer).visible = not on
+		if on and (n as CanvasLayer).visible:
+			n.set_meta("was_shown", true)
+			(n as CanvasLayer).visible = false
+		elif not on and n.has_meta("was_shown"):
+			n.remove_meta("was_shown")
+			(n as CanvasLayer).visible = true
 
 func ground(x: float, z: float) -> float:
 	return Terrain.height_at(x, z)

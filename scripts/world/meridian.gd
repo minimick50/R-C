@@ -1003,6 +1003,8 @@ func _on_ship_hatch() -> void:
 			opts.append(["Fly home to Haven Falls (Verdance).", func(): _travel("haven")])
 			if Game.quests.has("return_to_sender"):
 				opts.append(["Fly to Vesper.", func(): _travel("vesper")])
+				if Game.quests.has("returns_desk") or Game.at_stage("dead_letters", 1):
+					opts.append(["Fly to Farthing.", func(): _travel("farthing")])
 	elif Game.at_stage("the_lantern", 3) or Game.is_quest_done("the_lantern"):
 		opts.append(["Lift off. Follow the road.", _launch_meridian])
 	opts.append(["Fly back to Kaldra.", func(): _travel("kaldra")])

@@ -1261,6 +1261,8 @@ func _on_ship_hatch() -> void:
 	var opts := []
 	if Game.at_stage("the_heartseed", 3) or Game.is_quest_done("the_heartseed"):
 		opts.append(["Lift off. Fly home to Verdance.", _launch_seren])
+	if Game.quests.has("returns_desk") or Game.at_stage("dead_letters", 1):
+		opts.append(["Fly to Farthing.", func(): _travel("farthing")])
 	opts.append(["Fly back to Meridian.", func(): _travel("meridian")])
 	opts.append(["Fly back to Kaldra.", func(): _travel("kaldra")])
 	opts.append(["Fly back to Oriel.", func(): _travel("oriel")])

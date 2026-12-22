@@ -1,6 +1,6 @@
-# Cosmic Courier — Episodes 1 to 11
+# Cosmic Courier — Episodes 1 to 12
 
-A third-person sci-fi action-adventure made in Godot 4.5. You play Jax Vega, a blue, big-grinned freelance courier in a red jacket, with Pip, his one-eyed brass robot, flying beside him on little orange wings. Episode 1 is the jungle world Verdance. Episode 2 is Port Halcyon, a city on floating rocks above the clouds. Episode 3 is Tessaly, an ice world with a frontier station and a buried alien vault. Episode 4 is Solenne, a desert world past the Veil where a lost colony has lived for three hundred years. Episode 5 is Embrys, a volcanic forge world at the end of Veil lane seven. Episode 6 is Oriel, an ocean world of coral and starglass at the end of the deep lane, where the story with Director Vance ends. Episode 7 is Kaldra, the Builders' foundry world, where the Krell Board has clamped the Forge Titan that made the lanes. Episode 8 is Meridian, past the edge of every chart: a world locked half in day and half in night, where Wayfarer nomads walk the Builders' Long Road. Episode 9 is Seren, the Makers' garden: floating islands above a sea of cloud, crossed with the Lumen Tether, where the story with Chairwoman Crane ends. Episode 10 is Homecoming: Jax flies back to Verdance, to his home town of Haven Falls. Episode 11 is Stormbreak: a parcel with no sender leads to Vesper, a storm moon of high mesas, crossed with the Gust Glider.
+A third-person sci-fi action-adventure made in Godot 4.5. You play Jax Vega, a blue, big-grinned freelance courier in a red jacket, with Pip, his one-eyed brass robot, flying beside him on little orange wings. Episode 1 is the jungle world Verdance. Episode 2 is Port Halcyon, a city on floating rocks above the clouds. Episode 3 is Tessaly, an ice world with a frontier station and a buried alien vault. Episode 4 is Solenne, a desert world past the Veil where a lost colony has lived for three hundred years. Episode 5 is Embrys, a volcanic forge world at the end of Veil lane seven. Episode 6 is Oriel, an ocean world of coral and starglass at the end of the deep lane, where the story with Director Vance ends. Episode 7 is Kaldra, the Builders' foundry world, where the Krell Board has clamped the Forge Titan that made the lanes. Episode 8 is Meridian, past the edge of every chart: a world locked half in day and half in night, where Wayfarer nomads walk the Builders' Long Road. Episode 9 is Seren, the Makers' garden: floating islands above a sea of cloud, crossed with the Lumen Tether, where the story with Chairwoman Crane ends. Episode 10 is Homecoming: Jax flies back to Verdance, to his home town of Haven Falls. Episode 11 is Stormbreak: a parcel with no sender leads to Vesper, a storm moon of high mesas, crossed with the Gust Glider. Episode 12 is Dead Letters: on Farthing, a golden world where every lost parcel in the galaxy ends up, Jax gets the Postmark, which snaps him back to any spot he has stamped, and takes on the Grand Sorter from the inside.
 
 ## Running it (Windows)
 1. Unzip `CosmicCourier_Windows.zip` anywhere.
@@ -37,6 +37,7 @@ The Blender models are made by Python scripts in `tools/blender/` (`jax.py` make
 | Lumen Tether (once you have it) | G | D-pad down or R3 |
 | Pip Uplink (Episode 10) | H | D-pad left |
 | Gust Glider (Episode 11) | Hold Space in the air | Hold A in the air |
+| Postmark (Episode 12): stamp, then snap back | T | D-pad right |
 | Weapons | 1 Blaster, 2 Crossbow, 3 Phaser, 4 Scattergun, 5 Arc Caster, 6 Seeker Swarm, 7 Frost Lance, 8 Prism Cannon, 9 Grav Sling, 0 Ricochet Disc, mouse wheel | LB / RB |
 | Journal / Map | J or Tab / M | Back / D-pad up |
 | Pause | Esc or P | Start |
@@ -171,6 +172,15 @@ After the Episode 10 ending, talk to Rina again: a parcel with no sender has com
 
 Side jobs: Stray Sondes (five weather sondes on high places, for Wren, who upgrades your glider) and Bounty: The Quartermaster (on Gallows Mesa, for Korr). Hollis runs the shop, which includes glider upgrades (faster gliding, slower sinking).
 
+## Episode 12 missions (Farthing)
+After the Episode 11 ending Rina calls: somebody is stealing the post. Fly home to Haven Falls, talk to her, then board the Kestrel for Farthing.
+1. **The Returns Desk**: find Clementine at Window One and get the Postmark. Press T to stamp the ground and T again to snap back to it. Practise on the bay behind the desk.
+2. **Three Seals**: take a seal from each sorting yard. Stamp a postmark outside, ride the chute in, lift the seal, and snap out before you are filed. Fragile is a climb over breaking glass, Perishable is a belt that runs the wrong way under stamping presses, and some of the parcels in Overdue are not parcels. If you forget to stamp, beat the alarm to raise the shutters.
+3. **Special Delivery**: carry the oldest parcel in the galaxy from the Archive (west) to the Great Sorting Hall (north-east).
+4. **The Last Post**: the Grand Sorter can only be hurt through its open mouth, or from the inside. Stamp a postmark, let it swallow you, wreck the core and snap back out.
+
+Side jobs: **Wish You Were Here** (Clementine's five postcards, upgrades the Postmark) and **Bounty: The Stamp Collector** (Korr, at the Returns Desk once you have one seal).
+
 ## Notes
 - Testing was done on Linux with software rendering, in the same Forward+ renderer the Windows build uses. It has not yet been run on a real Windows PC or GPU.
 - The first launch can take a few seconds while shaders compile.
@@ -178,3 +188,4 @@ Side jobs: Stray Sondes (five weather sondes on high places, for Wren, who upgra
 ## Credits
 Sound effects are CC0 clips by many authors, listed in `assets/sfx/CREDITS.txt`. Particle sprites are by Kenney (kenney.nl), CC0.
 Textures are made from CC0 (public domain) surfaces by ambientCG (ambientcg.com) and Poly Haven (polyhaven.com).
+Fonts: Lilita One, Barlow Semi Condensed and Atkinson Hyperlegible Next, under the SIL Open Font License (texts in `assets/ui/fonts/`). Icons are by Phosphor (phosphoricons.com), MIT.

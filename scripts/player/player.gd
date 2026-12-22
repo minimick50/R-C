@@ -3,6 +3,7 @@ extends CharacterBody3D
 ## Jax Vega: third-person movement, camera, guns, Impact Wrench melee, dodge and interaction.
 
 signal died
+signal postmark_used(from: Vector3, to: Vector3)
 
 const WALK_SPEED := 6.5
 const SPRINT_SPEED := 10.0
@@ -116,6 +117,10 @@ var _uplink_cd := 0.0
 
 const UPDRAFT_SPEED := 9.0
 var gliding := false
+# Postmark: a stamped spot that Jax can snap back to
+var postmark: Node3D
+var postmark_t := 0.0
+var postmark_locked := false    # inside a place where nothing can be stamped (recalling out still works)
 var in_updraft := false
 var glide_time := 0.0
 var _glider: Node3D
@@ -394,6 +399,8 @@ func _step(delta: float) -> void:
 				_uplink_fire()
 		else:
 			uplink_target = null
+	if Game.flags.has("postmark"):
+		_postmark_step(delta)
 	if _tether_mode != "":
 		_tether_move(delta)
 		return
@@ -678,7 +685,7 @@ func _surface() -> String:
 	if global_position.y > Terrain.height_at(global_position.x, global_position.z) + 0.3:
 		return "foot_metal"
 	return {"verdance": "foot_grass", "haven": "foot_grass", "seren": "foot_grass", "halcyon": "foot_metal", "tessaly": "foot_snow", "solenne": "foot_sand",
-		"oriel": "foot_sand", "kaldra": "foot_dirt"}.get(Game.location, "foot_stone")
+		"oriel": "foot_sand", "kaldra": "foot_dirt", "farthing": "foot_grass"}.get(Game.location, "foot_stone")
 
 func _on_step(run: float) -> void:
 	if not is_on_floor() or _dash_t > 0.0:
@@ -1364,6 +1371,8 @@ func _clear_motion() -> void:
 	_was_floor = true
 
 func respawn(at: Vector3, facing: float) -> void:
+	clear_postmark()
+	postmark_locked = false
 	_tether_release(Vector3.ZERO)
 	global_position = at
 	velocity = Vector3.ZERO
@@ -1378,6 +1387,95 @@ func respawn(at: Vector3, facing: float) -> void:
 	snap_camera_behind()
 	_cam_target = at + Vector3(0, 1.65, 0)
 	Game.stats_changed.emit()
+
+# ------------------------------------------------------------------ Postmark
+func postmark_time() -> float:
+	return 45.0 + 15.0 * Game.upgrades.get("postmark", 0)
+
+func _postmark_step(delta: float) -> void:
+	if postmark != null:
+		if not is_instance_valid(postmark):
+			postmark = null
+			return
+		postmark_t -= delta
+		postmark.get_node("Ring").rotation.y += delta * 1.5
+		postmark.get_node("Ring").scale = Vector3.ONE * (1.0 + sin(postmark_t * (4.0 if postmark_t > 8.0 else 14.0)) * 0.06)
+		if postmark_t <= 0.0:
+			clear_postmark()
+			Sfx.play("ui", -4.0, 0.5)
+			Game.notify.emit("Your postmark has faded.", Color(1.0, 0.6, 0.45))
+	if not controls_enabled or dead or not Input.is_action_just_pressed("postmark"):
+		return
+	if postmark != null:
+		recall()
+	elif postmark_locked:
+		Sfx.play("ui", -2.0, 0.5)
+		Game.notify.emit("Nothing can be stamped in here.", Color(1.0, 0.6, 0.45))
+	elif is_on_floor():
+		_stamp()
+	else:
+		Sfx.play("ui", -6.0, 0.6)
+
+func _stamp() -> void:
+	var c := Color(1.0, 0.42, 0.28)
+	postmark = Node3D.new()
+	get_parent().add_child(postmark)
+	postmark.global_position = global_position + Vector3.UP * 0.06
+	postmark_t = postmark_time()
+	var r := Build.pivot(postmark, Vector3.ZERO)
+	r.name = "Ring"
+	for k in [[0.85, 0.95], [0.6, 0.65]]:
+		Build.torus(r, k[0], k[1], Build.glow(c, 3.0)).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	for k in 12:
+		var a := k * TAU / 12.0
+		Build.box(r, Vector3(0.05, 0.03, 0.14), Build.glow(c, 3.0), Vector3(sin(a) * 1.06, 0, cos(a) * 1.06), Vector3(0, rad_to_deg(a), 0)).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var beam := Build.cyl(postmark, 0.5, 5.0, Build.glow(Color(c, 0.1), 0.8), Vector3(0, 2.5, 0), Vector3.ZERO, 0.75, 20)
+	beam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	Build.light(postmark, Vector3(0, 0.6, 0), c, 1.2, 5.0)
+	postmark.scale = Vector3.ONE * 2.2
+	postmark.create_tween().tween_property(postmark, "scale", Vector3.ONE, 0.14).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	FX.ring(global_position + Vector3.UP * 0.1, c, 2.4, 0.3)
+	FX.dust(global_position, 6, 0.4)
+	Sfx.play("land_hard", -4.0, 1.5)
+	Feel.rumble(0.3, 0.4, 0.1)
+	_dip_v -= 1.6
+
+## Snaps Jax back to his postmark, and knocks back anything standing on it.
+func recall() -> void:
+	if postmark == null or not is_instance_valid(postmark):
+		return
+	var from := global_position
+	var to := postmark.global_position + Vector3.UP * 0.1
+	var c := Color(1.0, 0.5, 0.35)
+	_tether_release(Vector3.ZERO)
+	FX.flash(from + Vector3.UP, c, 1.2, 0.25)
+	FX.ring(from + Vector3.UP * 0.1, c, 2.0, 0.3)
+	if from.distance_to(to) < 80.0:
+		FX.beam(from + Vector3.UP, to + Vector3.UP, c, 0.16, 0.25)
+	clear_postmark()
+	_clear_motion()
+	velocity = Vector3.ZERO
+	global_position = to
+	_pos_a = to
+	_pos_b = to
+	if from.distance_to(to) > 40.0:
+		_cam_target = to + Vector3(0, 1.65, 0)
+	_invuln = maxf(_invuln, 0.5)
+	_fov_punch = 9.0
+	FX.flash(to + Vector3.UP, c, 1.6, 0.3)
+	FX.ring(to + Vector3.UP * 0.1, c, 5.0, 0.4)
+	Sfx.play("en_recall", 0.0, 1.3)
+	Feel.rumble(0.5, 0.5, 0.18)
+	var reach: float = 4.5 + 0.5 * Game.upgrades.get("postmark", 0)
+	for e in get_tree().get_nodes_in_group("enemy"):
+		if e.global_position.distance_to(to) < reach:
+			e.take_damage(Game.weapon_damage("postmark", 45.0), to, "wrench_heavy")
+	postmark_used.emit(from, to)
+
+func clear_postmark() -> void:
+	if postmark != null and is_instance_valid(postmark):
+		postmark.queue_free()
+	postmark = null
 
 # ------------------------------------------------------------------ Lumen Tether
 func tether_range() -> float:

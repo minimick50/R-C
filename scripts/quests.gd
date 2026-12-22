@@ -543,6 +543,71 @@ const QUESTS := {
 		],
 		"reward": {"xp": 1200, "credits": 800},
 	},
+	"dead_letters": {
+		"title": "Dead Letters", "main": true, "next": "returns_desk",
+		"summary": "Eleven of Rina's courier drones have vanished in a month, and so has half the post in the galaxy. Their last signals all point to a world called Farthing that isn't on any chart.",
+		"stages": [
+			{"text": "Fly home to Haven Falls and talk to Rina", "marker": "npc_rina"},
+			{"text": "Fly the Kestrel to Farthing", "marker": "ship_hatch"},
+		],
+		"reward": {"xp": 100, "credits": 50},
+	},
+	"returns_desk": {
+		"title": "The Returns Desk", "main": true, "next": "three_seals",
+		"summary": "Farthing is where the Builders kept every parcel they could not deliver. Its postmaster has woken up and is collecting everything. Clementine Postle at Window One has a gadget that can help.",
+		"stages": [
+			{"text": "Find Window One at the Returns Desk", "marker": "npc_clem"},
+			{"text": "Stamp a postmark (T), take the chute into the practice bay, grab the parcel, and snap back (T)", "marker": "bay"},
+			{"text": "Bring the parcel to Clementine", "marker": "npc_clem"},
+		],
+		"reward": {"xp": 350, "credits": 180},
+	},
+	"three_seals": {
+		"title": "Three Seals", "main": true, "next": "special_delivery",
+		"summary": "The Great Sorting Hall opens to three seals, kept in the Fragile, Perishable and Overdue yards. Lift one and the shutters slam. Stamp a postmark outside before you go in.",
+		"stages": [
+			{"text": "Take the seals from the three sorting yards", "marker": "seal", "count": 3},
+			{"text": "Go back to Clementine at Window One", "marker": "npc_clem"},
+		],
+		"reward": {"xp": 750, "credits": 450},
+	},
+	"special_delivery": {
+		"title": "Special Delivery", "main": true, "next": "the_last_post",
+		"summary": "The first parcel ever sent to Farthing is addressed to the Postmaster itself. Fetch it from the Archive in the west and carry it to the Great Sorting Hall in the north-east.",
+		"stages": [
+			{"text": "Fetch the oldest parcel from the Archive (west)", "marker": "oldest"},
+			{"text": "Carry it to the Great Sorting Hall and set the seals in the gate (north-east)", "marker": "gate"},
+		],
+		"reward": {"xp": 700, "credits": 420},
+	},
+	"the_last_post": {
+		"title": "The Last Post", "main": true, "next": "",
+		"summary": "The Grand Sorter thinks nothing has been delivered for eleven thousand years. Calm it down, which will take some doing, and then hand it its post.",
+		"stages": [
+			{"text": "Stop the Grand Sorter", "marker": "sorter"},
+			{"text": "Deliver the parcel to the Postmaster", "marker": "postmaster"},
+			{"text": "Go back to Clementine at Window One", "marker": "npc_clem"},
+		],
+		"reward": {"xp": 1400, "credits": 900},
+	},
+	"wish_you_were_here": {
+		"title": "Wish You Were Here", "main": false, "next": "",
+		"summary": "Five of Clementine's postcards blew away along Farthing's roads. She says they aren't worth anything.",
+		"stages": [
+			{"text": "Find Clementine's postcards", "marker": "postcard", "count": 5},
+			{"text": "Bring the postcards to Clementine", "marker": "npc_clem"},
+		],
+		"reward": {"xp": 360, "credits": 280},
+	},
+	"stamp_collector": {
+		"title": "Bounty: The Stamp Collector", "main": false, "next": "",
+		"summary": "A rogue stamping robot peels the stamps off other people's parcels. It camps in the north-west of Farthing. Korr wants it stopped.",
+		"stages": [
+			{"text": "Defeat the Stamp Collector (north-west)", "marker": "collector"},
+			{"text": "Tell Korr at the Returns Desk", "marker": "npc_korr"},
+		],
+		"reward": {"xp": 420, "credits": 380},
+	},
 	"stray_sondes": {
 		"title": "Stray Sondes", "main": false, "next": "",
 		"summary": "The Syndicate shot down Wren's weather balloons. Five sondes came to rest on high places: the mast deck, the Needle and the three little pinnacles.",
@@ -664,7 +729,7 @@ const QUESTS := {
 }
 
 ## Every side mission in the series, for the end-of-episode summaries.
-const SIDE_QUESTS := ["glowfruit", "bounty", "datapads", "gauntlet", "lost_mail", "weather_eyes", "frostjaw", "dry_spell", "express", "glass_act", "slagjaw", "pearl_diver", "hesk", "spare_parts", "grinder", "wayfinding", "collector", "seedkeeping", "underwriter", "lost_parcels", "bailiff", "stray_sondes", "quartermaster"]
+const SIDE_QUESTS := ["glowfruit", "bounty", "datapads", "gauntlet", "lost_mail", "weather_eyes", "frostjaw", "dry_spell", "express", "glass_act", "slagjaw", "pearl_diver", "hesk", "spare_parts", "grinder", "wayfinding", "collector", "seedkeeping", "underwriter", "lost_parcels", "bailiff", "stray_sondes", "quartermaster", "wish_you_were_here", "stamp_collector"]
 
 const DATAPADS := {
 	"pad_ship": ["Landing Advisory", "Verdance traffic control: storm season. Pilots are reminded that the clearing south of Mossgate is the only flat ground for a hundred kilometres. Please stop landing in the river."],
@@ -711,5 +776,9 @@ const DATAPADS := {
 	"pad_vs_needle": ["Builder Anchor Plate", "Pip translates: 'We could not end it. We could only hold it. Hold it until someone can end it.'"],
 	"pad_vs_dock": ["Syndicate Rate Card", "'Light rain: 2,000. Gale, one day: 15,000. Cyclone, city-sized, one week: price on application. No refunds. Weather is final.' - M. Vex"],
 	"pad_vs_eye": ["Board Security Commendation", "'Lt. Maren Vex, for outstanding flying under storm conditions. Signed, Capt. S. Korr.' Someone has scratched out 'Lt.' and written 'Captain'."],
+	"pad_f_desk": ["Window One: Opening Hours", "'Open: always. Closed: never. Lunch: what is lunch?' Someone has written underneath in pencil: 'Tried to explain lunch. It took notes. - C. Postle'"],
+	"pad_f_overdue": ["Overdue Yard Tally", "'Day 1: one parcel overdue. Day 2: one parcel overdue.' It goes on like that for four million lines, and then: 'Day 4,015,722: everything overdue.'"],
+	"pad_f_archive": ["Archive Index, Page One", "'Item 1. One box, small, purple. To: Postmaster. From: all of us. Status: awaiting courier. Status: awaiting courier. Status: awaiting courier.'"],
+	"pad_f_hall": ["Builder Works Order", "Pip translates: 'Make it kind. Make it careful. Make it so that nothing is ever lost.' Then, in smaller letters: 'Did anyone tell it when to stop?'"],
 	"pad_ruins": ["Observatory Inscription", "Translated by Pip: 'Those who carry the lens may follow the song to the Archive.' Pip adds: 'I believe the word may also be translated as playlist.'"],
 }

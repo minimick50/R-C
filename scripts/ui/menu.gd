@@ -138,7 +138,7 @@ func _build_ui() -> void:
 	panel.add_theme_constant_override("separation", 12)
 	ui.add_child(panel)
 	_main_buttons()
-	var foot := UI.label("Eleven episodes across the long lanes", 16, UI.MUTED)
+	var foot := UI.label("Twelve episodes across the long lanes", 16, UI.MUTED)
 	foot.anchor_top = 1.0
 	foot.anchor_bottom = 1.0
 	foot.position = Vector2(98, -46)
@@ -217,6 +217,8 @@ func _continue() -> void:
 		get_tree().change_scene_to_file("res://scenes/haven.tscn")
 	elif Game.location == "vesper":
 		get_tree().change_scene_to_file("res://scenes/vesper.tscn")
+	elif Game.location == "farthing":
+		get_tree().change_scene_to_file("res://scenes/farthing.tscn")
 	else:
 		get_tree().change_scene_to_file("res://scenes/jungle.tscn")
 

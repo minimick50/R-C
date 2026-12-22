@@ -22,7 +22,7 @@ const BEDS := {
 	"jungle": [["amb_jungle_insects", -16.0], ["amb_birds", -13.0]], "haven": [["amb_birds", -12.0], ["amb_river", -26.0]], "city": [["amb_city", -14.0], ["amb_wind", -20.0]],
 	"ice": [["amb_wind_cold", -10.0]], "desert": [["amb_wind", -14.0]], "forge": [["lava_loop", -16.0], ["amb_quake_rumble", -18.0]],
 	"tide": [["amb_wind", -20.0], ["amb_birds", -18.0]], "foundry": [["amb_machine_room", -16.0], ["amb_wind", -20.0]], "meridian": [["amb_night_insects", -16.0], ["amb_wind", -20.0]],
-	"seren": [["amb_birds", -15.0], ["amb_wind", -18.0]], "vesper": [["amb_rain", -10.0], ["amb_wind_cold", -12.0]], "vesper_clear": [["amb_wind", -18.0], ["amb_birds", -16.0]],
+	"seren": [["amb_birds", -15.0], ["amb_wind", -18.0]], "farthing": [["amb_birds", -16.0], ["amb_wind", -15.0]], "vesper": [["amb_rain", -10.0], ["amb_wind_cold", -12.0]], "vesper_clear": [["amb_wind", -18.0], ["amb_birds", -16.0]],
 }
 
 var sounds := {}
@@ -237,7 +237,7 @@ func start_ambience(kind: String) -> void:
 		ambience.stop()
 		set_music("")
 		return
-	var id: String = {"haven": "amb_jungle", "vesper_clear": "amb_seren"}.get(kind, "amb_" + kind)
+	var id: String = {"haven": "amb_jungle", "vesper_clear": "amb_seren", "farthing": "amb_seren"}.get(kind, "amb_" + kind)
 	ambience.stream = _lazy(id)
 	ambience.play()
 	set_music(WORLD_MUSIC.get(kind, kind))

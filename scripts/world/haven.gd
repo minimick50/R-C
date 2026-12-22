@@ -1039,6 +1039,8 @@ func _on_ship_hatch() -> void:
 	var opts := []
 	if Game.quests.has("return_to_sender"):
 		opts.append(["Fly to Vesper.", func(): _travel("vesper", "vesper")])
+		if Game.quests.has("returns_desk") or Game.at_stage("dead_letters", 1):
+			opts.append(["Fly to Farthing.", func(): _travel("farthing", "farthing")])
 	opts.append(["Fly to Mossgate (Verdance).", func(): _travel("jungle", "verdance")])
 	opts.append(["Fly to Seren.", func(): _travel("seren", "seren")])
 	opts.append(["Fly to Meridian.", func(): _travel("meridian", "meridian")])
@@ -1085,6 +1087,19 @@ func _on_reach_haven() -> void:
 	Game.say("Rina", "(from the depot door, arms folded) Well. Look what the void dragged in.")
 
 func _talk_rina() -> void:
+	if Game.at_stage("dead_letters", 0):
+		_talk([
+			["Rina", "Eleven drones, Jax. Eleven! Out with the morning round, and then nothing. And it isn't only us. Halcyon's lost four thousand parcels. Oriel's lost a WHALE."],
+			["Jax", "Who posts a whale?"],
+			["Rina", "I got one signal back. Four seconds long, from a world that isn't on any chart. I looked it up in Grandad's old lane-book. He'd written one word next to it. 'Farthing'. And then: 'Don't stand still.'"],
+			["Pip", "I've plotted a course! It's past the edge of everything, then left."],
+			["Rina", "Forty years, no lost parcels. That's the sign over the door, Jax. Go and get my post back. ...And I did write, you know. While you were away."],
+			["Jax", "I never got a letter, Ri."],
+			["Rina", "...No. I don't suppose you did."],
+		], func():
+			Game.advance_quest("dead_letters")
+			Game.notify.emit("New world unlocked: Farthing. Board the Kestrel at the landing meadow.", Color(1.0, 0.85, 0.55)))
+		return
 	if Game.flags.has("series_complete") and not Game.quests.has("return_to_sender"):
 		_talk([
 			["Rina", "Jax. Before you go anywhere. This came in on the morning drone. No sender. No return address. Postmark says Stormwatch, Vesper."],

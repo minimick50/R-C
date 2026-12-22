@@ -3,7 +3,7 @@
 # usage: fastreg.sh <project_dir> <log_dir> [mode ...]
 S=/tmp/claude-0/s/798204228421/scratchpad; G=$S/godot/Godot_v4.5.1-stable_linux.x86_64
 P=$1; L=$2; shift 2; mkdir -p "$L"
-MODES="$*"; [ -z "$MODES" ] && MODES="full halcyon tessaly solenne embrys oriel kaldra meridian seren haven havenboss vesper vesperboss vglide flight combat mexec"
+MODES="$*"; [ -z "$MODES" ] && MODES="full halcyon tessaly solenne embrys oriel kaldra meridian seren haven havenboss vesper vesperboss vglide farthing farthingboss flight combat mexec"
 one() {
   m=$1; mode=$m; [ "$m" = full ] && mode=""
   t0=$(date +%s)

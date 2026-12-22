@@ -29,6 +29,7 @@ const SHOP := [
 	{"id": "tether", "name": "Lumen Tether: Long Reach", "desc": "+6 m tether reach and +1 s hang time per rank", "cost": [200, 300, 420], "max": 3},
 	{"id": "uplink", "name": "Pip Uplink: Overclock", "desc": "Pip hacks 30% faster, reaches 5 m further and jams robots 1 s longer per rank", "cost": [220, 320, 440], "max": 3},
 	{"id": "glider", "name": "Gust Glider: Wide Wings", "desc": "Glide faster and sink slower per rank", "cost": [240, 340, 460], "max": 3},
+	{"id": "postmark", "name": "Postmark: Fresh Ink", "desc": "Postmarks last 15 s longer and land 30% harder per rank", "cost": [260, 360, 480], "max": 3},
 	{"id": "wrench", "name": "Wrench: Impact Core", "desc": "+35% melee damage per rank", "cost": [35, 80, 140], "max": 3},
 	{"id": "armor", "name": "Courier Jacket Plating", "desc": "Take 12% less damage per rank", "cost": [60, 130], "max": 2},
 	{"id": "quiver", "name": "Bigger Quiver", "desc": "+6 maximum bolts", "cost": [30, 60], "max": 2},
@@ -428,7 +429,7 @@ func _build_shop() -> void:
 			continue
 		if item["id"] == "uplink" and not Game.flags.has("uplink"):
 			continue
-		if item["id"] == "glider" and not Game.flags.has("glider"):
+		if item["id"] in ["glider", "postmark"] and not Game.flags.has(item["id"]):
 			continue
 		var cost: int = 0 if maxed else item["cost"][min(rank, item["cost"].size() - 1)]
 		var card := PanelContainer.new()
@@ -437,7 +438,7 @@ func _build_shop() -> void:
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 14)
 		card.add_child(row)
-		var pic: String = {"tether": "link", "uplink": "broadcast", "glider": "parachute", "armor": "shield", "quiver": "package", "refill": "package", "medkit": "first-aid-kit"}.get(item["id"], "gun_" + item["id"])
+		var pic: String = {"tether": "link", "uplink": "broadcast", "glider": "parachute", "postmark": "stamp", "armor": "shield", "quiver": "package", "refill": "package", "medkit": "first-aid-kit"}.get(item["id"], "gun_" + item["id"])
 		row.add_child(UI.image(pic, Vector2(104, 70) if pic.begins_with("gun_") else Vector2(104, 52), Color.WHITE if pic.begins_with("gun_") else UI.ORANGE))
 		var box := VBoxContainer.new()
 		box.custom_minimum_size = Vector2(384, 0)

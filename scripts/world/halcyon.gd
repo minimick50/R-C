@@ -741,6 +741,8 @@ func _on_ship_hatch() -> void:
 			opts.append(["Fly home to Haven Falls (Verdance).", _travel_haven])
 			if Game.quests.has("return_to_sender"):
 				opts.append(["Fly to Vesper.", _travel_vesper])
+				if Game.quests.has("returns_desk") or Game.at_stage("dead_letters", 1):
+					opts.append(["Fly to Farthing.", _travel_farthing])
 	opts.append(["Fly back to Verdance.", _travel_verdance])
 	opts.append(["Not yet.", func(): pass])
 	_talk([
@@ -798,6 +800,16 @@ func _travel_vesper() -> void:
 	await hud.fade_to(1.0, 1.0).finished
 	Sfx.start_ambience("")
 	get_tree().change_scene_to_file("res://scenes/vesper.tscn")
+
+func _travel_farthing() -> void:
+	_launching = true
+	player.controls_enabled = false
+	Game.location = "farthing"
+	Game.has_position = false
+	Game.save_game()
+	await hud.fade_to(1.0, 1.0).finished
+	Sfx.start_ambience("")
+	get_tree().change_scene_to_file("res://scenes/farthing.tscn")
 
 func _travel_haven() -> void:
 	_launching = true

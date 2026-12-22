@@ -78,8 +78,8 @@ static func icon(name: String) -> Texture2D:
 ## What to press for an action, on whichever device was used last.
 static func key(action: String) -> String:
 	if using_pad:
-		return {"interact": "Y", "jump": "A", "melee": "X", "dodge": "B", "tether": "R3", "uplink": "LEFT", "journal": "BACK", "map": "UP", "pause": "START", "fire": "RT", "aim": "LT"}.get(action, "?")
-	return {"interact": "E", "jump": "SPACE", "melee": "F", "dodge": "Q", "tether": "G", "uplink": "H", "journal": "J", "map": "M", "pause": "ESC", "fire": "LMB", "aim": "RMB"}.get(action, "?")
+		return {"interact": "Y", "jump": "A", "melee": "X", "dodge": "B", "tether": "R3", "uplink": "LEFT", "postmark": "RIGHT", "journal": "BACK", "map": "UP", "pause": "START", "fire": "RT", "aim": "LT"}.get(action, "?")
+	return {"interact": "E", "jump": "SPACE", "melee": "F", "dodge": "Q", "tether": "G", "uplink": "H", "postmark": "T", "journal": "J", "map": "M", "pause": "ESC", "fire": "LMB", "aim": "RMB"}.get(action, "?")
 
 static func label(text: String, size: int, color := CREAM, font: Font = null) -> Label:
 	var l := Label.new()

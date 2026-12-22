@@ -97,7 +97,7 @@ func _setup_input() -> void:
 		"jump": [KEY_SPACE], "sprint": [KEY_SHIFT], "dodge": [KEY_Q, KEY_CTRL],
 		"interact": [KEY_E], "melee": [KEY_F, KEY_V], "reload": [KEY_R],
 		"weapon_1": [KEY_1], "weapon_2": [KEY_2], "weapon_3": [KEY_3], "weapon_4": [KEY_4], "weapon_5": [KEY_5], "weapon_6": [KEY_6], "weapon_7": [KEY_7], "weapon_8": [KEY_8], "weapon_9": [KEY_9], "weapon_10": [KEY_0],
-		"journal": [KEY_J, KEY_TAB], "map": [KEY_M], "pause": [KEY_ESCAPE, KEY_P], "tether": [KEY_G], "uplink": [KEY_H],
+		"journal": [KEY_J, KEY_TAB], "map": [KEY_M], "pause": [KEY_ESCAPE, KEY_P], "tether": [KEY_G], "uplink": [KEY_H], "postmark": [KEY_T],
 	}
 	for action in keys:
 		_add_action(action)
@@ -127,6 +127,7 @@ func _setup_input() -> void:
 	_add_joy_button("tether", JOY_BUTTON_DPAD_DOWN)
 	_add_joy_button("tether", JOY_BUTTON_RIGHT_STICK)
 	_add_joy_button("uplink", JOY_BUTTON_DPAD_LEFT)
+	_add_joy_button("postmark", JOY_BUTTON_DPAD_RIGHT)
 	_add_joy_axis("fire", JOY_AXIS_TRIGGER_RIGHT, 1.0)
 	_add_joy_axis("aim", JOY_AXIS_TRIGGER_LEFT, 1.0)
 	_add_joy_axis("move_left", JOY_AXIS_LEFT_X, -1.0)
@@ -172,7 +173,7 @@ func new_game() -> void:
 	weapons = []
 	bolts = 12
 	max_bolts = 12
-	upgrades = {"blaster": 0, "crossbow": 0, "phaser": 0, "wrench": 0, "armor": 0, "scattergun": 0, "arc": 0, "seeker": 0, "frost": 0, "prism": 0, "grav": 0, "disc": 0, "tether": 0, "uplink": 0, "glider": 0}
+	upgrades = {"blaster": 0, "crossbow": 0, "phaser": 0, "wrench": 0, "armor": 0, "scattergun": 0, "arc": 0, "seeker": 0, "frost": 0, "prism": 0, "grav": 0, "disc": 0, "tether": 0, "uplink": 0, "glider": 0, "postmark": 0}
 	quests = {}
 	flags = {}
 	collected = {}
@@ -207,7 +208,7 @@ func damage_multiplier() -> float:
 	return 1.0 + (level - 1) * 0.06
 
 func weapon_damage(weapon: String, base: float) -> float:
-	var per_rank := {"blaster": 0.3, "crossbow": 0.3, "phaser": 0.3, "wrench": 0.35, "scattergun": 0.3, "arc": 0.3, "seeker": 0.3, "frost": 0.3, "prism": 0.3, "grav": 0.3, "disc": 0.3, "tether": 0.3, "uplink": 0.3, "glider": 0.3}
+	var per_rank := {"blaster": 0.3, "crossbow": 0.3, "phaser": 0.3, "wrench": 0.35, "scattergun": 0.3, "arc": 0.3, "seeker": 0.3, "frost": 0.3, "prism": 0.3, "grav": 0.3, "disc": 0.3, "tether": 0.3, "uplink": 0.3, "glider": 0.3, "postmark": 0.3}
 	return base * damage_multiplier() * (1.0 + upgrades.get(weapon, 0) * per_rank.get(weapon, 0.25))
 
 func damage_taken_multiplier() -> float:

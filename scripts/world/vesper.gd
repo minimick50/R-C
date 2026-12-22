@@ -96,6 +96,8 @@ func _ready() -> void:
 		_intro()
 	else:
 		hud.show_area("VESPER\nStormwatch")
+		if Game.flags.has("vesper_done"):
+			_call_from_rina()
 
 func _exit_tree() -> void:
 	Terrain.reset_world()
@@ -983,6 +985,8 @@ func _intro() -> void:
 # ================================================================== the Kestrel
 func _on_ship_hatch() -> void:
 	var opts := []
+	if Game.quests.has("returns_desk") or Game.at_stage("dead_letters", 1):
+		opts.append(["Fly to Farthing.", func(): _travel("farthing", "farthing")])
 	opts.append(["Fly home to Haven Falls (Verdance).", func(): _travel("haven", "haven")])
 	opts.append(["Fly to Mossgate (Verdance).", func(): _travel("jungle", "verdance")])
 	opts.append(["Fly to Seren.", func(): _travel("seren", "seren")])
@@ -1471,6 +1475,14 @@ func close_end_panel() -> void:
 	Game.has_position = true
 	Game.save_game()
 	Game.notify.emit("Vesper's sky is clear. The Kestrel can take you anywhere you've been.", Color(0.55, 0.9, 1.0))
+	_call_from_rina()
+
+## Episode 12 begins with a call from home.
+func _call_from_rina() -> void:
+	if Game.quests.has("dead_letters"):
+		return
+	Game.start_quest("dead_letters")
+	Game.say("Rina", "(over the radio) Jax, it's me. Somebody is stealing the POST. All of it. Come home, would you?")
 
 # ================================================================== side jobs
 func _on_quartermaster_down(_e: Enemy) -> void:

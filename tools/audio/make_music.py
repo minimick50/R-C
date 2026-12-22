@@ -298,6 +298,19 @@ def vesper():       # Vesper: a storm three hundred years old
     return s
 
 
+def farthing():     # Farthing: a brass band on its morning round
+    s = Song(112, 53, "mixo", [1, 4, 1, 5, 6, 4, 2, 5], room=1.8)
+    s.bass(round_bass, ALL, [(0, 0.8, 0), (2, 0.8, 2)], -1, 0.46)
+    s.arp(guitar, ALL, [None, 2, None, 3, None, 2, None, 4], 0.5, 0, 0.3)
+    s.pad(warm, ALL, 0, 0.1)
+    s.beat16(ALL, soft="x.......x.......", clap="....x.......x...", shaker="x.x.x.x.x.xxx.x.", tick="..x...x...x...x.")
+    s.melody("5:.5 5:.5 6 5 3 | 4:1.5 3:.5 2:2 | 3:.5 3:.5 5 1' 7 | 6:3 r | 6:.5 6:.5 1' 7 6 | 5:1.5 4:.5 3:2 | 2 4 6 1' | 7:2 5:2", whistle, 0, 1, 0.38, 0.15, 0.2)
+    s.melody(THEME, horns, 8, 1, 0.32, -0.1)
+    s.melody(THEME, box, 8, 2, 0.2, 0.25, 0.25, 2)
+    s.fill(15, snare, 0.22)
+    return s
+
+
 # ------------------------------------------------------------ fights
 def fight(bpm, key, mode, chords, riff, hook, kit, lead=big_horns, bass=growl, swing_theme=True, pads=strings, room=1.4, arp=None):
     s = Song(bpm, key, mode, chords, room=room, wet=0.18)
@@ -334,6 +347,9 @@ def titan():        # slow, enormous
 def executor(): return fight(128, 57, "harm", [1, 1, 4, 5, 1, 6, 5, 1], [(0, 0.4, 0), (1, 0.4, 2), (2, 0.4, 0), (2.5, 0.3, 0), (3, 0.4, 2)], "1:.75 1:.25 1 5 5 | 6:.75 5:.25 4 3:2 | 4:.75 4:.25 4 6 1' | 7:4 | 1':.75 1':.25 1' 5 3 | 6 5 4 3 | 2 4 7, 2 | 1:4", {"snare": "x.xxx.x.x.xxX.x.", "kick": "x...x...x...x...", "taiko": "X.......X......."}, lead=horns, bass=saw_bass)
 def liquidator(): return fight(134, 54, "minor", [1, 7, 6, 5, 1, 7, 4, 5], [(i * 0.25, 0.2, 0 if i % 3 else 3) for i in range(16)], "5:1.5 4:.5 3:2 | 2:1.5 1:.5 7,:2 | 1:1.5 3:.5 6:2 | 5:4 | 1':1.5 7:.5 5:2 | 4:1.5 5:.5 7:2 | 6 4 1' 6 | 5:4", {"kick": "x...x...x...x...", "clap": "....X.......X...", "hat": "..x...x...x...x.", "shaker": "xxxxxxxxxxxxxxxx"}, bass=saw_bass)
 def receiver(): return fight(120, 57, "minor", [1, 1, 2, 1, 6, 4, 2, 5], [(0, 0.9, 0), (1.5, 0.4, 0), (2, 0.9, 0), (3.5, 0.4, 2)], "1:2 r:2 | 3:1.5 2:.5 1:2 | 2:2 4:2 | 1:4 | 6:2 5 3 | 4:1.5 6:.5 1':2 | 7 6 4 2 | 5:4", {"tick": "x...x...x...x...", "tock": "..x...x...x...x.", "kick": "x.......x.......", "snare": "....X.......X...", "taiko": "X.........x....."}, lead=horns)
+def sorter(): return fight(132, 53, "minor", [1, 1, 4, 5, 6, 4, 2, 5], [(0, 0.45, 0), (1, 0.45, 2), (2, 0.45, 0), (3, 0.3, 2), (3.5, 0.3, 3)], "5:.5 5:.5 5 1' 7 | 6:.5 6:.5 4 2:2 | 5:.5 5:.5 6 7 2' | 1':3 r | 3':.5 3':.5 1' 6 4 | 2':1.5 1':.5 7:2 | 4 6 1' 2' | 7:4", {"kick": "x.......x.......", "snare": "....X..x....X.xx", "tick": "x.x.x.x.x.x.x.x.", "anvil": "............X..."}, lead=horns)
+
+
 def thunderhead(): return fight(146, 50, "minor", [1, 1, 7, 7, 6, 6, 4, 5], [(0, 0.4, 0), (0.75, 0.4, 0), (1.5, 0.4, 0), (2.25, 0.4, 3), (3, 0.4, 2), (3.5, 0.4, 0)], "1' r:.5 1':.5 7 5 | 3':2 1':2 | 2':1.5 7:.5 4:2 | 2':4 | 1':1.5 6:.5 3:2 | 6 1' 3' 6' | 4' 3' 1' 6 | 2':4", DRIVE, pads=glass)
 
 
@@ -387,7 +403,7 @@ def st_death():
     return once(96, 57, "minor", 4.0, f, -18.0)
 
 
-TRACKS = [explore, city, ice, desert, forge, tide, foundry, meridian, seren, haven, home, vesper, battle, finale, titan, executor, liquidator, receiver, thunderhead]
+TRACKS = [explore, city, ice, desert, forge, tide, foundry, meridian, seren, haven, home, vesper, battle, finale, titan, executor, liquidator, receiver, thunderhead, farthing, sorter]
 STINGS = [st_mission, st_victory, st_area, st_item, st_death]
 
 

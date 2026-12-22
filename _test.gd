@@ -61,6 +61,14 @@ func _ready():
 		await vglide_test()
 		get_tree().quit()
 		return
+	if OS.get_environment("CC_TEST") == "farthing":
+		await farthing_test()
+		get_tree().quit()
+		return
+	if OS.get_environment("CC_TEST") == "farthingboss":
+		await farthing_boss_test()
+		get_tree().quit()
+		return
 	if OS.get_environment("CC_TEST") == "vesperboss":
 		await vesper_boss_test()
 		get_tree().quit()
@@ -3966,3 +3974,333 @@ func chars_test():
 	await wait(0.3)
 	await shot("c10_glider_side")
 	print("CHARS DONE")
+
+# ================================================================== Episode 12
+func farthing_open(done: Array, flags: Array, start: String) -> void:
+	vesper_setup(["return_to_sender", "stormwatch", "lightning_rods", "boarding_party", "eye_of_the_storm", "stray_sondes", "quartermaster", "dead_letters"] + done, ["vesper_intro", "vesper_done", "stormbreak", "glider"] + flags)
+	Game.level = 32
+	Game.max_health = 500.0
+	Game.health = 500.0
+	if start != "":
+		Game.start_quest(start, false)
+	Game.location = "farthing"
+	get_tree().change_scene_to_file("res://scenes/farthing.tscn")
+	await get_tree().create_timer(0.5).timeout
+	w = get_tree().current_scene
+	await wait(2.0)
+
+func fsp(p: Vector3, facing := 0.0) -> void:
+	w.player.global_position = p + Vector3.UP * 0.3
+	w.player.velocity = Vector3.ZERO
+	w.player._clear_motion()
+
+func press(action: String) -> void:
+	Input.action_press(action)
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	Input.action_release(action)
+	await get_tree().physics_frame
+
+func calm(on: bool) -> void:
+	for e in get_tree().get_nodes_in_group("enemy"):
+		e.set_physics_process(not on)
+
+func farthing_test():
+	# The hook: Vesper's ending calls Jax home, and Rina sends him on
+	vesper_setup(["return_to_sender", "stormwatch", "lightning_rods", "boarding_party", "eye_of_the_storm"], ["vesper_intro", "vesper_done", "stormbreak", "glider"])
+	Game.location = "vesper"
+	get_tree().change_scene_to_file("res://scenes/vesper.tscn")
+	await wait(2.5)
+	print("HOOK dead_letters started ", Game.at_stage("dead_letters", 0))
+	Game.location = "haven"
+	Game.has_position = false
+	get_tree().change_scene_to_file("res://scenes/haven.tscn")
+	await wait(3.0)
+	w = get_tree().current_scene
+	await skip()
+	w._talk_rina(); await wait(0.2); await skip()
+	print("RINA sent him ", Game.at_stage("dead_letters", 1))
+	w._travel("farthing", "farthing")
+	await wait(9.0)
+	w = get_tree().current_scene
+	await skip()
+	print("SCENE ", w.name, " dead_letters done ", Game.is_quest_done("dead_letters"), " desk stage ", Game.quest_stage("returns_desk"))
+	await wait(1.0)
+	await shot("f01_arrival")
+	fsp(w.markers["npc_clem"].global_position + Vector3(0, 0, 2.5))
+	await wait(0.6)
+	w._talk_clem(); await wait(0.3); await shot("f02_clem"); await skip()
+	print("POSTMARK gadget ", Game.flags.has("postmark"), " stage ", Game.quest_stage("returns_desk"))
+	await wait(0.6)
+	# Practice bay, played for real: stamp, chute in, lift, snap back
+	var c: Array = w.chutes[w.chutes.size() - 1]
+	fsp(c[0] + Vector3(-3, 0, 0))
+	await wait(0.5)
+	await press("postmark")
+	await wait(0.2)
+	print("STAMP down ", w.player.postmark != null)
+	await shot("f03_stamp")
+	fsp(c[0])
+	await wait(3.0)
+	print("CHUTE landed inside ", w._yard_at(w.player.global_position))
+	w._lift(3)
+	await wait(0.4)
+	await press("postmark")
+	await wait(0.5)
+	print("RECALL outside ", w._yard_at(w.player.global_position), " mark gone ", w.player.postmark == null, " stage ", Game.quest_stage("returns_desk"))
+	w._talk_clem(); await skip()
+	print("SEALS quest ", Game.at_stage("three_seals", 0))
+	await wait(0.6)
+	w._talk_clem(); await skip()
+	print("POSTCARDS quest ", Game.at_stage("wish_you_were_here", 0))
+	# Each yard: stamp outside, chute in, lift the seal, snap out
+	for i in 3:
+		calm(true)
+		var y: Dictionary = w.yards[i]
+		fsp(y["entry"])
+		await wait(0.5)
+		await press("postmark")
+		var ch: Array = w.chutes[i * 2]
+		fsp(ch[0])
+		await wait(3.4)
+		var landed: int = w._yard_at(w.player.global_position)
+		aim_at(y["seal_at"])
+		await wait(0.2)
+		await shot("f1%d_yard" % i)
+		if i == 0:
+			# Glass: stand on a pane until it goes
+			var g: Array = w.glass[0]
+			fsp(g[1] + Vector3.UP * 0.2)
+			await wait(0.6)
+			var stood: bool = w.player.is_on_floor() and w.player.global_position.y > g[1].y
+			await wait(1.4)
+			print("GLASS held ", stood, " then broke ", not g[0].visible)
+			await wait(3.0)
+			print("GLASS came back ", g[0].visible)
+		if i == 1:
+			var cc: Vector3 = y["c"]
+			fsp(cc + Vector3(0.0, 0.6, 0))
+			await wait(0.3)
+			var x0: float = w.player.global_position.x
+			await wait(1.0)
+			print("BELT carries back ", w.player.global_position.x < x0 - 2.5)
+			Game.health = Game.max_health
+			fsp(cc + Vector3(-3.0, 0.6, 0))
+			for k in 40:
+				fsp(cc + Vector3(-3.0, 0.2, 0))
+				await wait(0.08)
+			print("PRESS hurts ", Game.health < Game.max_health)
+			await shot("f1_press")
+		fsp(y["seal_at"] + Vector3(-1.6, -0.6, 0))
+		await wait(0.5)
+		w._lift(i)
+		await wait(0.5)
+		var alarm: int = y["wave"].size()
+		var lid: bool = y["lid"].visible
+		await shot("f2%d_alarm" % i)
+		await press("postmark")
+		await wait(0.6)
+		print("YARD ", i, " landed ", landed, " alarm ", alarm, " lid ", lid, " out ", w._yard_at(w.player.global_position), " seal ", Game.flags.has("seal_%d" % i), " seals ", w._seals())
+	print("KORR here ", w.npcs["korr"].visible, " seals stage ", Game.quest_stage("three_seals"))
+	w._talk_clem(); await skip()
+	print("SPECIAL delivery ", Game.at_stage("special_delivery", 0))
+	# Enemies for real
+	for kind in ["boxer", "stamper", "paperwing"]:
+		for e in get_tree().get_nodes_in_group("enemy"):
+			if e.global_position.distance_to(w._vp(Vector2(-60, 70))) < 45.0:
+				e.queue_free()
+		await wait(0.2)
+		Game.health = Game.max_health
+		fsp(w._vp(Vector2(-60, 70)))
+		await wait(0.3)
+		var e2: Enemy = w._spawn(kind, w._vp(Vector2(-60, 70)) + Vector3(6.0, 0, 0), 20.0)
+		var asleep: bool = kind != "boxer" or not e2._parts["arm1"].visible
+		aim_at(e2.global_position + Vector3.UP)
+		var t := 0.0
+		while t < 9.0 and Game.health >= Game.max_health:
+			await get_tree().physics_frame
+			t += get_physics_process_delta_time()
+		await shot("f3_" + kind)
+		print("ENEMY ", kind, " asleep ", asleep, " hurt Jax ", Game.health < Game.max_health)
+		e2.take_damage(9999, w.player.global_position, "bolt")
+		await wait(1.2)
+	# Snapping back knocks over whatever is standing on the mark
+	fsp(w._vp(Vector2(-60, 70)))
+	await wait(0.4)
+	await press("postmark")
+	fsp(w._vp(Vector2(-60, 82)))
+	var foe: Enemy = w._spawn("stamper", w._vp(Vector2(-60, 70)) + Vector3(1.5, 0, 0), 1.0)
+	await wait(0.3)
+	var hp0: float = foe.hp
+	await press("postmark")
+	await wait(0.2)
+	print("RECALL burst hurts ", not is_instance_valid(foe) or foe.hp < hp0)
+	if is_instance_valid(foe): foe.queue_free()
+	# Oldest parcel, ambushes, gate
+	fsp(w.markers["oldest"].global_position + Vector3(2.2, -3.0, 0))
+	await wait(0.6)
+	w._take_oldest(); await wait(0.2); await skip()
+	print("OLDEST taken stage ", Game.quest_stage("special_delivery"))
+	await wait(0.6)
+	for k in 3:
+		Game.health = Game.max_health
+		fsp(w._vp(Vector2(w.triggers[k][0].x, w.triggers[k][0].z)))
+		await wait(0.9)
+		kill_near(w.player.global_position, 40.0)
+		await wait(0.3)
+	print("AMBUSHES ", w._ambushes.size())
+	fsp(w.markers["gate"].global_position - Vector3.UP * 1.8)
+	await wait(0.6)
+	w._open_gate()
+	await wait(5.0)
+	aim_at(w.gate_body.global_position + Vector3.UP * 4.0)
+	await wait(0.2)
+	await shot("f40_gate")
+	print("GATE open ", w.gate_body.collision_layer == 0, " last post ", Game.at_stage("the_last_post", 0))
+	for i in 5:
+		w._take_card(i)
+	w._talk_clem(); await skip()
+	print("POSTCARDS done ", Game.is_quest_done("wish_you_were_here"), " rank ", Game.upgrades["postmark"])
+	w._talk_korr(); await skip()
+	if w.markers.has("collector"):
+		w.markers["collector"].take_damage(99999, Vector3.ZERO, "bolt")
+	await wait(0.6)
+	w._talk_korr(); await skip()
+	print("COLLECTOR done ", Game.is_quest_done("stamp_collector"))
+	print("MAP ", w.map_info()["places"].size(), " colour ", w.map_color(0, 0) != Color.BLACK)
+	Game.save_game()
+	print("FARTHING TEST DONE")
+
+func farthing_boss_test():
+	await farthing_open(["returns_desk", "three_seals", "special_delivery"], ["farthing_intro", "postmark", "seal_0", "seal_1", "seal_2", "hall_open"], "the_last_post")
+	print("SCENE ", w.name, " gate ", w.gate_body.collision_layer, " korr ", w.npcs["korr"].visible)
+	calm(true)
+	fsp(w._vp(Postlands.HALL) + Vector3(Postlands.entry_dir().x, 0, Postlands.entry_dir().y) * 18.0)
+	await wait(2.0)
+	print("TALK ", w.dialogue.active)
+	await shot("g01_talk")
+	await skip()
+	await wait(1.5)
+	var s: GrandSorter = w.sorter
+	print("FIGHT ", s.active, " seal ", w.arena_seal.visible, " bar ", s.is_in_group("boss"))
+	var h0: float = s.hp
+	await fire_weapon_at("blaster", s.body_position(), 0.6)
+	await wait(0.3)
+	print("CASING holds ", s.hp == h0)
+	Game.health = Game.max_health
+	s._set_state("idle"); s._stamps()
+	await wait(0.75)
+	await shot("g02_stamps")
+	await wait(3.0)
+	print("STAMPS hurt ", Game.health < Game.max_health)
+	Game.health = Game.max_health
+	s._set_state("idle"); s._parcels()
+	await wait(1.3)
+	await shot("g03_parcels")
+	await wait(2.6)
+	print("PARCELS hurt ", Game.health < Game.max_health)
+	Game.health = Game.max_health
+	s._set_state("idle"); s._letters()
+	await wait(1.6)
+	await shot("g04_letters")
+	await wait(2.0)
+	print("LETTERS hurt ", Game.health < Game.max_health)
+	# Breathing in: shoot the throat from outside, running away from the pull
+	Game.health = Game.max_health
+	fsp(s._rig.global_position + s.forward() * 24.0)
+	s._set_state("idle"); s._inhale()
+	await wait(1.4)
+	h0 = s.hp
+	await fire_weapon_at("blaster", s.throat_position(), 0.7)
+	await shot("g05_inhale")
+	print("THROAT hurt ", s.hp < h0, " pulled ", w.player.global_position.distance_to(s._rig.global_position) < 22.5)
+	# Swallowed with no postmark: thrown out
+	s._set_state("idle"); s._inhale()
+	await wait(1.0)
+	fsp(s._rig.global_position + s.forward() * 4.4)
+	await wait(0.4)
+	print("SWALLOWED ", s.inside, " height ", w.player.global_position.y > 100.0)
+	await press("postmark")
+	print("NO STAMP inside ", w.player.postmark == null)
+	s._inside_t = 0.3
+	Game.health = Game.max_health
+	await wait(2.5)
+	print("SPAT OUT ", not s.inside, " hurt ", Game.health < Game.max_health, " on the ground ", w.player.global_position.y < 20.0)
+	# Swallowed with one: wreck the core and snap back
+	Game.health = Game.max_health
+	fsp(s._rig.global_position + s.forward() * 20.0)
+	s._set_state("idle")
+	await wait(0.4)
+	await press("postmark")
+	var mark: Vector3 = w.player.postmark.global_position
+	s._set_state("idle"); s._inhale()
+	await wait(1.0)
+	fsp(s._rig.global_position + s.forward() * 4.4)
+	await wait(0.6)
+	h0 = s.hp
+	aim_at(s.core_position())
+	await wait(0.2)
+	await shot("g06_inside")
+	await fire_weapon_at("blaster", s.core_position(), 1.0)
+	await wait(0.3)
+	print("CORE hurt ", s.hp < h0, " inside ", s.inside)
+	await press("postmark")
+	await wait(0.3)
+	print("ESCAPED ", not s.inside, " on the mark ", w.player.global_position.distance_to(mark) < 2.5, " stunned ", s._state)
+	await shot("g07_stunned")
+	h0 = s.hp
+	await fire_weapon_at("blaster", s.throat_position(), 0.6)
+	print("STUNNED throat hurt ", s.hp < h0)
+	# Phases, death and retry
+	s._set_hittable(s._throat_hit, true); s._open = 1.0
+	s.hp = s.max_hp * 0.6667 + 5.0
+	s._set_state("stunned"); s.hit("throat", 40)
+	await wait(0.6)
+	print("PHASE ", s.phase, " called ", w._reinforcements.size())
+	calm(true)
+	Game.health = 1.0
+	w.player._invuln = 0.0
+	w.player.take_damage(9999, Vector3.ZERO, "test")
+	await wait(4.5)
+	print("RETRY dead ", w.player.dead, " fresh boss ", w.sorter != s, " hp full ", w.sorter.hp == w.sorter.max_hp, " extras ", w._reinforcements.size())
+	await wait(1.5)
+	fsp(w._vp(Postlands.HALL) + Vector3(Postlands.entry_dir().x, 0, Postlands.entry_dir().y) * 16.0)
+	await wait(1.5)
+	s = w.sorter
+	print("FIGHT again ", s.active)
+	s._set_state("stunned"); s._open = 1.0
+	s.hit("throat", 999999)
+	await wait(5.0)
+	await skip()
+	print("STOPPED stage ", Game.quest_stage("the_last_post"), " seal ", w.arena_seal.visible)
+	await shot("g08_stopped")
+	fsp(s._rig.global_position + s.forward() * 6.5)
+	await wait(0.6)
+	print("DELIVER prompt ", w.player.focus.prompt if w.player.focus else "none")
+	w._deliver(); await wait(0.3); await shot("g09_deliver"); await skip()
+	await wait(2.0)
+	aim_at(w._vp(Postlands.HALL, 40.0))
+	await wait(0.2)
+	await shot("g10_home")
+	await wait(4.0)
+	await skip()
+	print("FREE ", Game.flags.has("farthing_free"), " stage ", Game.quest_stage("the_last_post"), " stream ", w._stream_dir)
+	fsp(w.markers["npc_clem"].global_position + Vector3(0, 0, 2.5))
+	await wait(0.6)
+	w._talk_clem(); await wait(0.3); await shot("g11_letters"); await skip()
+	await wait(2.0)
+	await shot("g12_end")
+	print("EPISODE done ", Game.flags.has("farthing_done"), " quest ", Game.is_quest_done("the_last_post"))
+	w.close_end_panel()
+	await wait(0.5)
+	print("CONTROLS ", w.player.controls_enabled)
+	Game.save_game()
+	Game.load_game()
+	get_tree().change_scene_to_file("res://scenes/farthing.tscn")
+	await wait(3.0)
+	w = get_tree().current_scene
+	print("RELOAD ", w.name, " retired ", w.sorter._dead, " gate ", w.gate_body.collision_layer, " stream ", w._stream_dir, " fight ", w._fight)
+	w._travel("haven", "haven")
+	await wait(5.0)
+	print("TRAVEL ", get_tree().current_scene.name)
+	print("FARTHING BOSS TEST DONE")

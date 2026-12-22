@@ -288,6 +288,7 @@ func _draw_hud() -> void:
 	_draw_prompt(size)
 	_draw_tether_target()
 	_draw_uplink_target()
+	_draw_postmark()
 
 func _draw_uplink_target() -> void:
 	## An orange bracket round whatever Pip's Uplink would hack, and Pip's progress while he works.
@@ -321,6 +322,23 @@ func _draw_uplink_target() -> void:
 		canvas.draw_line(c, c - Vector2(0, cy * 9.0), col, 2.5)
 	var label := UI.key("uplink") + ("  JAM" if t.is_in_group("enemy") else "  HACK")
 	_text(sp + Vector2(-50, -30), label, 14, col, HORIZONTAL_ALIGNMENT_CENTER, 100)
+
+func _draw_postmark() -> void:
+	## Where the postmark is, how long it has left, and the key that snaps Jax back to it.
+	if player == null or player.postmark == null or not is_instance_valid(player.postmark):
+		return
+	var cam := player.camera
+	var pos: Vector3 = player.postmark.global_position + Vector3.UP * 1.6
+	if cam.is_position_behind(pos):
+		return
+	var far := player.global_position.distance_to(player.postmark.global_position)
+	if far < 2.0:
+		return
+	var sp := cam.unproject_position(pos)
+	var col := Color(1.0, 0.55, 0.4)
+	_icon("stamp", Rect2(sp - Vector2(15, 15), Vector2(30, 30)), col)
+	canvas.draw_arc(sp, 23.0, -PI * 0.5, -PI * 0.5 + TAU * clampf(player.postmark_t / player.postmark_time(), 0.0, 1.0), 32, col if player.postmark_t > 8.0 else UI.RED, 3.0)
+	_text(sp + Vector2(-60, 44), UI.key("postmark") + "  RECALL", 14, col, HORIZONTAL_ALIGNMENT_CENTER, 120)
 
 func _draw_tether_target() -> void:
 	## A teal ring round whatever the Lumen Tether would grab right now.
@@ -415,7 +433,7 @@ func _draw_stats() -> void:
 	canvas.draw_string(UI.title_font, Vector2(x + 128, y + 74), str(int(round(_shown_credits))), HORIZONTAL_ALIGNMENT_LEFT, -1, int(24 * s), UI.GOLD)
 	# Gadgets
 	var gx := x + 372.0
-	for g in [["glider", "parachute", player.gliding, Color(0.5, 0.9, 1.0)], ["uplink", "broadcast", player.uplink_target != null, Color(1.0, 0.62, 0.25)], ["tether", "link", player.tether_target != null, Color(0.5, 1.0, 0.85)]]:
+	for g in [["postmark", "stamp", player.postmark != null, Color(1.0, 0.5, 0.35)], ["glider", "parachute", player.gliding, Color(0.5, 0.9, 1.0)], ["uplink", "broadcast", player.uplink_target != null, Color(1.0, 0.62, 0.25)], ["tether", "link", player.tether_target != null, Color(0.5, 1.0, 0.85)]]:
 		if Game.flags.has(g[0]):
 			_icon(g[1], Rect2(gx, y + 53, 24, 24), g[3] if g[2] else Color(g[3], 0.35))
 			gx -= 34.0

@@ -281,12 +281,11 @@ static func prefab(parent: Node3D, pos: Vector3, yaw: float, size: Vector3, sign
 	Build.box(root, Vector3(size.x + 0.1, 0.5, size.z + 0.1), m_krell(), Vector3(0, size.y * 0.35, 0))
 	Build.box(root, Vector3(size.x + 0.05, 0.6, size.z + 0.05), Build.glow(Color(0.5, 0.85, 1.0, 0.8), 1.2), Vector3(0, size.y * 0.7, 0))
 	Build.box(root, Vector3(size.x + 0.4, 0.3, size.z + 0.4), m_dark(), Vector3(0, size.y + 0.15, 0))
-	Build.box(root, Vector3(1.5, minf(2.4, size.y - 0.4), 0.16), m_dark(), Vector3(0, minf(1.2, size.y * 0.5 - 0.2) + 0.05, size.z * 0.5 + 0.06))
-	Build.box(root, Vector3(1.8, 0.16, 0.5), m_krell(), Vector3(0, minf(2.6, size.y - 0.2), size.z * 0.5 + 0.2))
+	Models.place(root, "town/door_krell", Vector3(0, 0, size.z * 0.5), 0.0, minf(1.0, (size.y - 0.35) / 3.4))
 	Cottage.module(root, size, 0.0, Color(0.86, 0.62, 0.2))
 	Build.collider_box(body, size, Vector3(0, size.y * 0.5, 0))
 	if sign_text != "":
-		Build.label(root, sign_text, Vector3(0, size.y + 1.6, 0), Color(1.0, 0.8, 0.3), 56)
+		Cottage.board(root, sign_text, Vector3(0, size.y + 0.95, size.z * 0.5 + 0.1), Color(0.1, 0.11, 0.13), "metal", Color(1.0, 0.78, 0.25), size.x)
 
 ## The Lantern: the Builders' tower at the end of the road, a tapering stone spire ringed in brass
 ## with a great glass lamp at the top. Returns the lamp node (dark until the end of the episode).

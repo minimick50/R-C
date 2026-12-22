@@ -520,6 +520,8 @@ func _build_beacons() -> void:
 		beacons.append(node)
 	_marker("beacon", beacons[0].global_position + Vector3.UP * 9.0)
 
+const PEARL := {"rock_stone": Color(0.93, 0.86, 0.88), "glow_rune": Color(1.0, 0.85, 0.97)}
+
 func _build_causeway() -> void:
 	var s := Tidelands.causeway_south()
 	var nn := Tidelands.causeway_north()
@@ -540,9 +542,7 @@ func _build_causeway() -> void:
 	for end in [s, nn]:
 		for side in [-1, 1]:
 			var pp := Tidelands.point(end.x + 3.4 * side, end.y)
-			var py := Build.solid_box(self, Vector3(1.0, 4.0, 1.0), Tidelands.m_coral(), pp + Vector3(0, 2.0, 0))
-			Build.box(py, Vector3(1.1, 0.4, 1.1), Tidelands.m_gold(), Vector3(0, 2.0, 0))
-			Build.sphere(py, 0.35, Build.glow(Color(1.0, 0.85, 0.97), 3.0), Vector3(0, 2.4, 0), Vector3.ONE, 8)
+			Structures.stand(self, "ruins/coral_spire", pp - Vector3(0, 0.1, 0), Vector3(1.0, 4.0, 1.0), 1.0, PEARL, 90.0 * side)
 	Build.label(self, "THE SOUNDING", Tidelands.point(s.x, s.y + 4.0, 6.0), Color(0.8, 0.9, 1.0), 64)
 	_marker("causeway_south", Tidelands.point(s.x, s.y, 1.0))
 	_marker("causeway_north", Tidelands.point(nn.x, nn.y - 2.0, 1.0))
@@ -666,15 +666,12 @@ func _build_cradle() -> void:
 	for i in 4:
 		var a := PI * 0.25 + i * TAU / 4.0
 		var pp := c + Vector3(sin(a) * (Tidelands.ARENA_R - 3.0), 0, cos(a) * (Tidelands.ARENA_R - 3.0))
-		var py := Build.solid_box(self, Vector3(1.6, 5.0, 1.6), Tidelands.m_steel(), pp + Vector3(0, 2.5, 0))
-		Build.box(py, Vector3(1.7, 0.4, 1.7), Tidelands.m_krell(), Vector3(0, 1.5, 0))
-		Build.sphere(py, 0.5, Tidelands.m_glass(), Vector3(0, 2.9, 0), Vector3.ONE, 10)
+		Structures.stand(self, "town/krell_pylon", pp, Vector3(1.6, 5.0, 1.6), 1.0, {"glow_cool": Color(1.0, 0.6, 0.85)}, rad_to_deg(a))
 	colossus = Tidelands.colossus(self, Vector3(Tidelands.COLOSSUS.x, Tidelands.ARENA_H, Tidelands.COLOSSUS.y))
 	# The gate: a wall of grown starglass, only a full Prism shot breaks it
 	var gp := Tidelands.point(Tidelands.CRADLE_GATE.x, Tidelands.CRADLE_GATE.y)
 	for side in [-1, 1]:
-		var post := Build.solid_box(self, Vector3(1.6, 9.0, 1.6), Tidelands.m_coral(), gp + Vector3(5.8 * side, 4.5, 0))
-		Build.box(post, Vector3(1.8, 0.6, 1.8), Tidelands.m_gold(), Vector3(0, 4.6, 0))
+		Structures.stand(self, "ruins/coral_spire", gp + Vector3(5.8 * side, -0.2, 0), Vector3(1.6, 9.2, 1.6), Vector3(1.7, 1.95, 1.7), PEARL, 60.0 * side)
 	glass_wall = GlassWall.new()
 	add_child(glass_wall)
 	glass_wall.global_position = gp

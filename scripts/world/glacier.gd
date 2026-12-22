@@ -178,13 +178,12 @@ static func module(parent: Node3D, pos: Vector3, yaw: float, size: Vector3, acce
 	Build.box(root, Vector3(size.x + 0.3, 0.4, size.z + 0.3), m_dark(), Vector3(0, 0.2, 0))
 	Build.box(root, Vector3(size.x + 0.2, 0.3, size.z + 0.2), m_dark(), Vector3(0, size.y - 0.1, 0))
 	var front := size.z * 0.5
-	Build.box(root, Vector3(1.8, 2.6, 0.2), m_dark(), Vector3(0, 1.3, front + 0.05))
-	Build.box(root, Vector3(2.2, 0.2, 0.3), Build.mat(accent, 0.5, 0.3), Vector3(0, 2.7, front + 0.1))
-	var win := Build.glow(Color(1.0, 0.85, 0.55), 1.6)
+	Models.place(root, "town/door_forge", Vector3(0, 0, front), 0.0, 1.05, {"paint_accent": accent.darkened(0.1)})
 	for i in range(-1, 2, 2):
-		Build.box(root, Vector3(1.2, 0.8, 0.08), win, Vector3(i * size.x * 0.3, 2.2, front + 0.04))
+		Models.place(root, "town/window_forge", Vector3(i * size.x * 0.3, 2.1, front), 0.0, 1.15, {"glow_cool": Color(1.0, 0.82, 0.5)})
 	Cottage.module(root, size, 0.0, accent, Color(1.0, 0.85, 0.55), false)
-	Build.label(root, sign, Vector3(0, size.y + 1.4, front * 0.6), accent.lightened(0.3), 54)
+	if sign != "":
+		Cottage.board(root, sign, Vector3(0, size.y + 0.5, front + 0.12), Color(0.17, 0.19, 0.23), "metal", accent.lightened(0.45), size.x)
 	Build.light(root, Vector3(0, 3.0, front + 1.2), Color(1.0, 0.8, 0.55), 1.2, 7.0)
 	# Returns the point just outside the door
 	return root.global_position + Basis(Vector3.UP, yaw) * Vector3(0, 0, front + 2.2)

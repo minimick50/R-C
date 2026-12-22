@@ -270,3 +270,67 @@ if want("road_post"):
     span((-0.8, -0.2, -0.8), (0.8, 4.8, 0.8))
     go("road_post", [piece("glyph_stone", lambda Q: chipped(Q, np.minimum(groove(smax(np.maximum(np.abs(Q[:, 0]), np.abs(Q[:, 2])) - np.interp(Q[:, 1], [0.3, 3.5], [0.32, 0.23]), np.maximum(-Q[:, 1], Q[:, 1] - 3.55), 0.05), np.minimum(np.abs(Q[:, 1] - 1.3), np.abs(Q[:, 1] - 2.5)), 0.02, 0.035), np.minimum(box(Q, (0, 0.14, 0), (0.48, 0.18, 0.48), 0.05), box(Q, (0, 0.40, 0), (0.39, 0.10, 0.39), 0.04))), 0.04, 1.6) + worn(Q, 0.012, 2.4), 1100, 0.034, 0.12),
                      piece("brass_trim", lambda Q: np.min(np.stack([box(Q, (0, 3.62, 0), (0.33, 0.07, 0.33), 0.03), hoop(Q, (0, 4.05, 0), X, 0.30, 0.035), hoop(Q, (0, 4.05, 0), Z, 0.30, 0.035), ball(Q, (0, 4.42, 0), 0.07), cap(Q, (0, 3.6, 0), (0, 3.8, 0), 0.08)]), axis=0), 1100, 0.022, 0.08), piece("glow_rune", lambda Q: ball(Q, (0, 4.05, 0), 0.19), 260, 0.035, 0.1)], ((0, 2.2, 0), 9.0, -28))
+
+if want("brazier"):
+    span((-1.4, -0.3, -1.4), (1.4, 5.0, 1.4))
+
+    def stone(Q):
+        r, a = np.hypot(Q[:, 0], Q[:, 2]), np.arctan2(Q[:, 2], Q[:, 0])
+        sh = smax((np.maximum(np.abs(Q[:, 0]), np.abs(Q[:, 2])) - np.interp(Q[:, 1], [0.6, 3.2], [0.62, 0.46])), np.maximum(0.3 - Q[:, 1], Q[:, 1] - 3.3), 0.05)
+        sh = smax(sh, (np.abs(Q[:, 0]) + np.abs(Q[:, 2])) * 0.7071 - 0.66, 0.03)
+        sh = groove(sh, np.minimum(np.abs(Q[:, 1] - 1.35), np.abs(Q[:, 1] - 2.3)), 0.03, 0.045)
+        base = np.minimum(box(Q, (0, 0.18, 0), (0.95, 0.22, 0.95), 0.07), box(Q, (0, 0.55, 0), (0.78, 0.18, 0.78), 0.06))
+        return chipped(Q, np.min(np.stack([sh, base, box(Q, (0, 3.35, 0), (0.70, 0.14, 0.70), 0.05)]), axis=0), 0.06, 1.3) + worn(Q, 0.02, 1.7)
+
+    def brass(Q):
+        r, a = np.hypot(Q[:, 0], Q[:, 2]), np.arctan2(Q[:, 2], Q[:, 0])
+        bowl = smax(np.abs(np.sqrt((r / 1.05) ** 2 + ((Q[:, 1] - 4.15) / 0.72) ** 2) - 1.0) * 0.72 - 0.06, Q[:, 1] - 4.18, 0.03)
+        bowl = bowl + 0.03 * np.abs(np.sin(a * 6)) * (Q[:, 1] < 4.1)
+        horns = np.min(np.stack([chain(Q, [(0.98 * math.cos(q), 4.05, 0.98 * math.sin(q)), (1.22 * math.cos(q), 4.30, 1.22 * math.sin(q)), (1.18 * math.cos(q), 4.72, 1.18 * math.sin(q))], [0.10, 0.08, 0.015], 0.03) for q in (0.785, 2.356, 3.927, 5.498)]), axis=0)
+        return np.min(np.stack([bowl, horns, hoop(Q, (0, 4.17, 0), Y, 1.03, 0.07, 0.09), hoop(Q, (0, 3.50, 0), Y, 0.32, 0.10, 0.12), box(Q, (0, 0.80, 0), (0.70, 0.07, 0.70), 0.03)]), axis=0)
+
+    def coals(Q):
+        d = np.min(np.stack([ell(Q, (0.62 * math.cos(q * 2.4) * (q / 11) ** 0.5, 4.12 + 0.12 * math.sin(q * 3.0), 0.62 * math.sin(q * 2.4) * (q / 11) ** 0.5), (0.26, 0.20, 0.24)) for q in range(12)]), axis=0)
+        return np.minimum(d, disc(Q, (0, 4.0, 0), Y, 0.88, 0.06, 0.02)) + 0.03 * noise(Q, 7)
+    go("brazier", [piece("glyph_stone", stone, 1700, 0.05, 0.2), piece("brass_trim", brass, 2200, 0.036, 0.15), piece("glow_melt", coals, 700, 0.045, 0.12)], ((0, 2.3, 0), 10.0, -28))
+
+if want("forge_leaf"):
+    # one leaf of the forge gate, 5.2 wide and 10 high, its foot at y = 0 and its opening edge towards +X
+    span((-3.0, -0.3, -1.2), (3.0, 10.4, 1.2))
+
+    def stone(Q):
+        d = box(Q, (0, 5.0, 0), (2.60, 5.0, 0.52), 0.08)
+        for s in (1, -1):
+            d = smax(d, -box(Q, (0, 5.0, 0.62 * s), (2.12, 4.45, 0.17), 0.10), 0.04)
+            for y in (1.55, 5.0, 8.45):
+                d = np.minimum(d, box(Q, (0, y, 0.44 * s), (1.95, 1.42, 0.10), 0.08))
+            d = np.minimum(d, np.minimum(hoop(Q, (0, 5.0, 0.52 * s), Z, 1.08, 0.13), hoop(Q, (0, 5.0, 0.52 * s), Z, 0.58, 0.09)))
+            for y in (1.55, 8.45):
+                d = np.minimum(d, np.min(np.stack([chain(Q, [(-1.5, y + o, 0.54 * s), (-0.75, y + o + 0.35, 0.54 * s), (0, y + o, 0.54 * s), (0.75, y + o + 0.35, 0.54 * s), (1.5, y + o, 0.54 * s)], [0.08] * 5, 0.02) for o in (-0.65, -0.15, 0.35)]), axis=0))
+        return chipped(Q, d, 0.09, 0.9) + worn(Q, 0.025, 1.4)
+
+    def brass(Q):
+        d = np.full(len(Q), 1e9)
+        for s in (1, -1):
+            d = np.minimum(d, np.min(np.stack([box(Q, (0, y, 0.56 * s), (2.62, 0.17, 0.10), 0.05) for y in (3.28, 6.72)]), axis=0))
+            teeth = np.min(np.stack([box(Q, (1.36 * math.cos(q), 5.0 + 1.36 * math.sin(q), 0.58 * s), (0.19, 0.19, 0.12), 0.04) for q in np.linspace(0, math.tau, 13)[:-1]]), axis=0)
+            d = np.minimum(d, np.minimum(teeth, disc(Q, (0, 5.0, 0.52 * s), Z, 0.26, 0.14, 0.05)))
+            d = np.minimum(d, studs([(x, y, 0.66 * s) for x in (-2.2, -1.1, 0.0, 1.1, 2.2) for y in (3.28, 6.72)], 0.11)(Q))
+        return np.minimum(d, box(Q, (2.56, 5.0, 0), (0.10, 4.95, 0.56), 0.04))
+    go("forge_leaf", [piece("glyph_stone", stone, 5200, 0.085, 0.3), piece("brass_trim", brass, 2600, 0.055, 0.2)], ((0, 5.0, 0), 20.0, -28))
+
+if want("coral_spire"):
+    # grown rather than built: a twist of pearl coral holding a light, 4.6 high
+    span((-1.3, -0.3, -1.3), (1.3, 5.4, 1.3))
+
+    def coral(Q):
+        d = np.full(len(Q), 1e9)
+        for k in range(3):
+            q0 = k * math.tau / 3
+            pts = [((0.52 - 0.075 * i) * math.cos(q0 + i * 0.62), 0.1 + i * 0.62, (0.52 - 0.075 * i) * math.sin(q0 + i * 0.62)) for i in range(6)]
+            pts += [(0.36 * math.cos(q0 + 3.9), 3.75, 0.36 * math.sin(q0 + 3.9)), (0.50 * math.cos(q0 + 4.3), 4.35, 0.50 * math.sin(q0 + 4.3)), (0.30 * math.cos(q0 + 4.7), 4.90, 0.30 * math.sin(q0 + 4.7))]
+            d = np.minimum(d, chain(Q, pts, [0.36, 0.33, 0.30, 0.27, 0.24, 0.21, 0.17, 0.12, 0.03], 0.10))
+        foot = np.min(np.stack([ell(Q, (0.62 * math.cos(q), 0.10, 0.62 * math.sin(q)), (0.36, 0.24, 0.36)) for q in np.linspace(0, math.tau, 8)[:-1]]), axis=0)
+        d = smin(d, foot, 0.18)
+        return d + 0.022 * np.abs(noise(Q, 5.0)) + 0.012 * noise(Q, 11.0)
+    go("coral_spire", [piece("rock_stone", coral, 4200, 0.046, 0.2), piece("brass_trim", lambda Q: np.min(np.stack([hoop(Q, (0, 0.52, 0), Y, 0.86, 0.055, 0.09), hoop(Q, (0, 3.10, 0), Y, 0.44, 0.05, 0.08), hoop(Q, (0, 4.2, 0), Y, 0.42, 0.035, 0.05)]), axis=0), 900, 0.034, 0.12), piece("glow_rune", lambda Q: ball(Q, (0, 4.22, 0), 0.30), 260, 0.05, 0.12)], ((0, 2.4, 0), 10.5, -28))

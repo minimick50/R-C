@@ -426,11 +426,8 @@ func _build_waystones() -> void:
 
 func _build_gate() -> void:
 	var gp := Twilight.gate_point()
-	var basalt := Twilight.m_basalt()
 	for side in [-1, 1]:
-		var post := Build.solid_box(self, Vector3(2.4, 16.0, 2.4), basalt, gp + Vector3(8.0 * side, 8.0, 0))
-		Build.box(post, Vector3(2.6, 0.5, 2.6), Twilight.m_brass(), Vector3(0, 6.0, 0))
-		Build.sphere(post, 0.6, Twilight.m_dusk(), Vector3(0, 8.6, 0), Vector3.ONE, 10)
+		Structures.stand(self, "ruins/gate_tower", gp + Vector3(8.0 * side, -0.4, 0), Vector3(2.6, 16.0, 2.6), Vector3(1.05, 1.28, 1.05), {"glyph_stone": Color(0.32, 0.28, 0.38), "rock_stone": Color(0.42, 0.37, 0.46), "glow_rune": Color(0.7, 0.55, 1.0)})
 	gate_wall = StaticBody3D.new()
 	add_child(gate_wall)
 	gate_wall.global_position = gp
@@ -543,10 +540,8 @@ func _build_plaza() -> void:
 		var pp := c + Vector3(sin(a) * (Twilight.ARENA_R - 3.0), 0, cos(a) * (Twilight.ARENA_R - 3.0))
 		if pp.z > c.z + Twilight.ARENA_R - 8.0 and absf(pp.x - c.x) < 8.0:
 			continue
-		var py := Build.solid_box(self, Vector3(1.4, 5.0, 1.4), Twilight.m_stone(), pp + Vector3(0, 2.5, 0))
-		Build.box(py, Vector3(1.7, 0.4, 1.7), Twilight.m_brass(), Vector3(0, 2.6, 0))
-		Build.sphere(py, 0.45, Twilight.m_lamp(), Vector3(0, 3.1, 0), Vector3.ONE, 10)
-		Build.light(py, Vector3(0, 3.4, 0), Color(1.0, 0.8, 0.45), 1.2, 10.0)
+		var py := Structures.stand(self, "ruins/road_post", pp - Vector3(0, 0.1, 0), Vector3(1.4, 5.0, 1.4), Vector3(1.9, 1.35, 1.9), {"glyph_stone": Color(0.52, 0.46, 0.52)}, rad_to_deg(a))
+		Build.light(py, Vector3(0, 5.9, 0), Color(1.0, 0.8, 0.45), 1.2, 10.0)
 	# The Lantern itself, behind the plaza
 	var tower_at := c + Vector3(0, 0, -(Twilight.ARENA_R + 13.0))
 	tower_at.y = Twilight.height_at(tower_at.x, tower_at.z)

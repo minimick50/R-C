@@ -214,9 +214,10 @@ static func town(parent: Node3D, c: Vector3) -> Dictionary:
 		root.add_child(hut)
 		var dome := Build.sphere(hut, 3.2, Build.mat(d[1], 0.6), Vector3(0, 0, 0), Vector3(1, 0.85, 1), 20)
 		dome.position.y = 0.2
-		Build.box(hut, Vector3(1.4, 2.2, 1.0), Structures.m_dark(), Vector3(0, 1.1, 2.6))
+		Models.place(hut, "town/door_forge", Vector3(0, 0.1, 2.75), 0.0, 0.9, {"paint_accent": Color(0.85, 0.45, 0.15)})
 		Build.torus(hut, 3.0, 3.3, Structures.m_orange(), Vector3(0, 0.3, 0))
-		Build.box(hut, Vector3(0.6, 0.5, 0.1), Build.glow(Color(0.4, 0.9, 1.0), 2.0), Vector3(1.2, 1.9, 2.75))
+		for w in [55.0, -55.0, 125.0, -125.0]:
+			Models.place(hut, "town/window_forge", Vector3(sin(deg_to_rad(w)), 0, cos(deg_to_rad(w))) * 2.95 + Vector3(0, 1.3, 0), w, 0.95)
 		Build.collider_cyl(hut, 3.0, 3.0, Vector3(0, 1.5, 0))
 	# Market stalls with awnings
 	var stall_cols := [Color(0.95, 0.5, 0.2), Color(0.3, 0.7, 0.75), Color(0.85, 0.3, 0.35)]
@@ -466,6 +467,15 @@ static func ruins(parent: Node3D, c: Vector3) -> Dictionary:
 	return out
 
 const RUIN := Color(0.56, 0.57, 0.5)
+
+## A carved piece you cannot walk through: `solid` is the size of the block that stops you, its foot at `pos`.
+static func stand(parent: Node3D, id: String, pos: Vector3, solid: Vector3, scale: Variant = 1.0, palette := {}, yaw := 0.0) -> StaticBody3D:
+	var b := StaticBody3D.new()
+	parent.add_child(b)
+	b.position = pos
+	Models.place(b, id, Vector3.ZERO, yaw, scale, palette)
+	Build.collider_box(b, solid, Vector3(0, solid.y * 0.5, 0))
+	return b
 
 static func _pillar(root: Node3D, p: Vector3, h: float, fallen: bool) -> void:
 	var s := StaticBody3D.new()

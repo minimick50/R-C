@@ -171,8 +171,7 @@ static func module(b: Node3D, size: Vector3, base: float, accent: Color, warm :=
 			var at := Vector3(-wide * 0.5 + (k + 0.5) * bw, base + size.y * 0.5, z)
 			match (k + side + seed_) % 3:
 				0:
-					_quiet(Build.cyl(f, 0.42, 0.12, Build.glow(warm, 1.2), at + Vector3(0, 0.1, 0), Vector3(90, 0, 0), -1.0, 22))
-					_quiet(Build.torus(f, 0.4, 0.54, steel, at + Vector3(0, 0.1, 0.06), Vector3(90, 0, 0)))
+					Models.place(f, "town/window_forge", at + Vector3(0, 0.1, -0.04), 0.0, 1.0, {"glow_cool": warm}, {"shadow": false})
 				1:
 					_quiet(Build.box(f, Vector3(bw * 0.62, 1.0, 0.1), dark, at + Vector3(0, -0.5, 0)))
 					for j in 5:

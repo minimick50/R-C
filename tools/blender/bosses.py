@@ -413,12 +413,80 @@ if want("executor"):
 
 if want("liquidator"):
     t = Boss("boss_liquidator")
-    b = [hl("plates_hull", [(-7.6, (0, 3.6, 1.0)), (-6.4, (0, 4.8, 1.25)), (-1, (0, 5.1, 1.3)), (5, (0, 4.8, 1.2)), (8.5, (-0.1, 3.2, 0.85)), (10.6, (-0.25, 0.9, 0.35))], 5.0, 0.6, 48), belt("paint_krell", [(-7.6, (0, 3.6, 1.0)), (-6.4, (0, 4.8, 1.25)), (-1, (0, 5.1, 1.3)), (5, (0, 4.8, 1.2)), (8.5, (-0.1, 3.2, 0.85)), (10.6, (-0.25, 0.9, 0.35))], 0.72, 0.22), belt("dark_trim", [(-7.6, (0, 3.6, 1.0)), (-6.4, (0, 4.8, 1.25)), (-1, (0, 5.1, 1.3)), (5, (0, 4.8, 1.2)), (8.5, (-0.1, 3.2, 0.85)), (10.6, (-0.25, 0.9, 0.35))], -0.8, 0.14), hl("plates_hull", [(-5.3, (2.6, 1.8, 1.4)), (-4.4, (2.8, 2.3, 1.7)), (-1.6, (2.8, 2.3, 1.7)), (-0.7, (2.6, 1.9, 1.3))], 5.0, 0.3, 36), bx("paint_krell", (0, 4.45, -3.0), (4.0, 0.35, 3.8), 0.4, n=6), rg("dark_trim", (0, 3.6, -0.78), (0, 0, 1), 0.01, 0.01, 6, 4), bx("dark_trim", (0, 3.6, -0.9), (4.5, 1.3, 0.3), 0.35), bx("deck_top", (0, 1.28, 4.5), (6.4, 0.2, 5.0), 0.3, n=6), rg("brass_trim", (0, -1.35, 1.0), (0, 1, 0), 1.85, 0.2, 48, 8),
-         tb("dark_trim", [(1.4, 4.4, -3.6), (1.4, 7.4, -3.7)], [0.14, 0.07], 10), bx("paint_krell", (0.6, 6.95, -3.66), (1.6, 0.9, 0.07), 0.3, (0, 6, 3)), cy("metal_frame", (-1.2, 4.5, -3.8), (-1.2, 5.6, -3.8), 0.1, 0.06), el("plates_hull", (-1.2, 5.6, -3.6), (0.7, 0.16, 0.7), 24, 10, rot=(50, 0, 0))]
-    for s in (1, -1):
-        b += [bx("metal_frame", (5.0 * s, 0.1, 3.0), (1.2, 1.0, 1.6), 0.4), hl("plates_hull", [(-7.8, (-0.2, 0.7, 0.7)), (-7.0, (-0.2, 1.05, 1.0)), (-3.5, (-0.2, 1.0, 0.95)), (-2.6, (-0.2, 0.6, 0.6))], 2.4, 0.3, 28, 5.3 * s), cy("glow_vent", (5.3 * s, -0.2, -7.9), (5.3 * s, -0.2, -7.7), 0.6, 0.65, 24), rg("paint_krell", (5.3 * s, -0.2, -6.6), (0, 0, 1), 1.05, 0.12, 36), el("glow_lamp", (1.6 * s, -0.35, 9.3), (0.35, 0.2, 0.2), 14, 8)]
-        b += [bx("glow_vent", (4.98 * s, 0.05, -4.0 + k * 1.7), (0.12, 0.32, 0.7), 0.4, n=3) for k in range(6) if abs(-4.0 + k * 1.7 - 3.0) > 1.0]
-        b += [rg("dark_trim", (3.6 * s, -1.3, z), (0, 1, 0), 0.85, 0.16, 32, 8) for z in (-4.5, 4.5)]
+    span((-7.2, -3.4, -9.2), (7.2, 8.0, 12.6))
+    LZ = [-7.8, -6.4, -1.0, 4.0, 7.5, 9.6, 11.2]
+    LW = [3.7, 4.8, 5.1, 4.8, 3.6, 2.2, 0.9]
+    LH = [1.05, 1.28, 1.34, 1.28, 1.05, 0.95, 0.55]
+    LY = [0.0, 0.0, 0.0, 0.0, -0.05, -0.15, -0.05]
+
+    def barge(Q):
+        z = np.clip(Q[:, 2], LZ[0], LZ[-1])
+        w, h, y = np.interp(z, LZ, LW), np.interp(z, LZ, LH), np.interp(z, LZ, LY)
+        q = Q[:, 1] - y
+        flare = w * (1.0 - 0.20 * np.clip(-q / 1.4, 0, 1) ** 1.5)       # the sides tuck in under the waterline
+        d = np.maximum((np.abs(Q[:, 0]) - flare) * 0.9, np.abs(q) - h)
+        d = smax(d, np.maximum(LZ[0] - Q[:, 2], Q[:, 2] - LZ[-1]), 0.35)
+        d = smax(d, (np.abs(Q[:, 0]) - flare + np.abs(q) - h + 0.55) * 0.7071, 0.15)
+        keel, _ = blade(Q, [(0, -1.3, 8.6), (0, -1.75, 3.0), (0, -1.75, -3.5), (0, -1.4, -7.2)], [0.35, 0.55, 0.60, 0.30], [0.28, 0.42, 0.42, 0.25], X)
+        return smin(d, keel, 0.4)
+
+    def mouth(Q):
+        line = -0.42 - 0.030 * (Q[:, 2] - 11.0) + 0.05 * np.maximum(9.0 - Q[:, 2], 0) ** 1.4
+        return np.maximum(np.maximum(np.abs(Q[:, 1] - line) - np.clip((Q[:, 2] - 6.2) * 0.16, 0.0, 0.42), 6.2 - Q[:, 2]), -barge(Q) - 0.55)
+
+    def hull(Q):
+        m = sym(Q)
+        d = barge(Q)
+        for z in (-5.2, -2.6, 0.2, 2.9, 5.4):
+            d = groove(d, Q[:, 2] - z, 0.055, 0.09)
+        d = groove(groove(d, np.where(np.abs(Q[:, 1]) < 1.0, Q[:, 1] + 0.62, 9.0), 0.05, 0.08), np.where(Q[:, 1] > 1.0, np.abs(Q[:, 0]) - 2.7, 9.0), 0.05, 0.07)
+        d = smax(d, -mouth(Q), 0.05)
+        tower = np.minimum(box(Q, (0, 2.35, -3.7), (1.85, 1.25, 1.65), 0.30), box(Q, (0, 3.95, -3.75), (1.35, 0.55, 1.15), 0.20))
+        tower = groove(smax(tower, -box(Q, (0, 3.98, -2.5), (1.10, 0.23, 0.35), 0.08), 0.04), Q[:, 1] - 2.75, 0.05, 0.07)
+        nose = smin(tower, box(Q, (0, 1.75, -1.6), (1.35, 0.55, 0.75), 0.25), 0.25)
+        c = m - V(5.25, -0.15, 0)
+        r = np.hypot(c[:, 0], c[:, 1])
+        R = np.interp(Q[:, 2], [-8.2, -7.2, -5.5, -3.4, -2.4], [0.92, 1.12, 1.16, 1.02, 0.55])
+        eng = smax(smax(r - R, np.maximum(-8.2 - Q[:, 2], Q[:, 2] + 2.4), 0.15), -smax(r - 0.78, Q[:, 2] + 7.3, 0.05), 0.05)
+        eng = groove(groove(eng, Q[:, 2] + 6.4, 0.05, 0.08), Q[:, 2] + 4.4, 0.05, 0.08)
+        return np.minimum(np.minimum(d, nose), eng)
+
+    def yellow(Q):
+        m = sym(Q)
+        z = np.clip(Q[:, 2], LZ[0], LZ[-1])
+        rail = np.maximum(np.maximum(np.abs(np.abs(Q[:, 0]) - np.interp(z, LZ, LW) + 0.18) - 0.24, np.abs(Q[:, 1] - np.interp(z, LZ, LH) - np.interp(z, LZ, LY) - 0.10) - 0.24), np.abs(Q[:, 2] - 1.4) - 9.4)
+        band = smax(np.abs(barge(Q)) - 0.05, np.maximum(np.abs(Q[:, 1] - 0.30) - 0.20, Q[:, 2] - 6.4), 0.02)
+        brow, _ = blade(m, [(3.55, 0.92, 6.6), (2.75, 0.62, 8.3), (1.70, 0.40, 9.7)], [0.30, 0.34, 0.10], [0.14, 0.16, 0.06], Y)
+        crown = np.minimum(box(Q, (0, 4.58, -3.75), (1.55, 0.13, 1.35), 0.06), box(Q, (0, 3.62, -3.7), (2.02, 0.12, 1.78), 0.06))
+        nac = hoop(m, (5.25, -0.15, -7.2), Z, 1.12, 0.13, 0.22)
+        flag = box(Q, (0.75, 7.0, -3.7), (0.85, 0.48, 0.05), 0.03)
+        return np.min(np.stack([rail, band, brow, crown, nac, flag]), axis=0)
+
+    def iron(Q):
+        m = sym(Q)
+        teeth = np.full(len(Q), 1e9)
+        for zz in np.arange(6.9, 11.1, 0.52):
+            ww = np.interp(zz, LZ, LW) * 0.955
+            ll = -0.42 - 0.030 * (zz - 11.0) + 0.05 * max(9.0 - zz, 0) ** 1.4
+            gap = min(max((zz - 6.2) * 0.16, 0), 0.42)
+            teeth = np.minimum(teeth, cap(m, (ww, ll + gap + 0.04, zz), (ww * 1.0 - 0.02, ll - gap * 0.75, zz + 0.03), 0.20, 0.02))
+            teeth = np.minimum(teeth, cap(m, (ww * 0.98, ll - gap - 0.04, zz + 0.26), (ww * 0.98, ll + gap * 0.6, zz + 0.28), 0.18, 0.02))
+        return teeth
+
+    def dark(Q):
+        m = sym(Q)
+        gullet = np.maximum(mouth(Q), barge(Q) + 0.42)
+        struts = np.min(np.stack([box(m, (5.0, 0.05, 3.0), (0.72, 0.52, 0.85), 0.18), box(m, (4.9, 0.05, -5.0), (0.60, 0.42, 1.3), 0.15)]), axis=0)
+        rings = np.min(np.stack([np.minimum(hoop(m, (3.6, -1.34, z), Y, 0.88, 0.17, 0.24), hoop(m, (3.6, -1.42, z), Y, 0.50, 0.08, 0.16)) for z in (-4.5, 4.5)]), axis=0)
+        mast = np.min(np.stack([cap(Q, (1.45, 4.4, -3.7), (1.55, 7.6, -3.7), 0.13, 0.06), cap(Q, (-1.2, 4.4, -3.9), (-1.2, 5.5, -3.9), 0.10), smax(np.abs(ell(Q, (-1.2, 6.0, -3.55), (0.80, 0.62, 0.80))) - 0.045, (Q - V(-1.2, 5.75, -3.7)) @ V(0, 0.80, 0.60), 0.03), cap(Q, (-1.2, 5.55, -3.8), (-1.2, 6.05, -3.35), 0.05)]), axis=0)
+        gut = np.min(np.stack([cap(m, (2.2, -1.42, z), (2.2, -1.42, z + 1.6), 0.16) for z in (-6.0, -3.0, 0.2, 2.6)]), axis=0)
+        rv = np.min(np.stack([ball(m, (np.interp(zz, LZ, LW) + 0.02, 0.78, zz), 0.085) for zz in np.arange(-7.0, 6.0, 0.86)]), axis=0)
+        return np.min(np.stack([gullet, struts, rings, mast, gut, rv]), axis=0)
+
+    def lit(Q):
+        m = sym(Q)
+        return np.min(np.stack([box(Q, (0, 3.98, -2.72), (1.10, 0.22, 0.08), 0.04), disc(m, (5.25, -0.15, -7.35), Z, 0.76, 0.06, 0.02)] + [box(m, (np.interp(z, LZ, LW) + 0.0, -0.16, z), (0.09, 0.13, 0.32), 0.04) for z in (-4.0, -2.3, -0.6, 1.2, 4.6)]), axis=0)
+    b = [piece("plates_hull", hull, 9000, 0.145, 0.45), piece("paint_krell", yellow, 5200, 0.085, 0.35), piece("steel_drill", iron, 2600, 0.060, 0.2), piece("dark_trim", dark, 6000, 0.085, 0.3), piece("glow_vent", lit, 600, 0.075, 0.2), piece("glow_lamp", lambda Q: ell(sym(Q), (2.35, 0.32, 9.05), (0.24, 0.17, 0.36)), 200, 0.06, 0.15)]
     t.add("hull", b)
     t.pair("turret", [el("plates_hull", (0, 0, 0), (0.95, 0.8, 1.05), 26, 16), bx("paint_krell", (0, 0.62, -0.1), (1.1, 0.24, 1.3), 0.45), bx("dark_trim", (0, -0.05, 0.85), (1.3, 0.6, 0.5), 0.45)] + [q for x in (-0.35, 0.35) for q in (cy("metal_frame", (x, -0.1, 0.9), (x, -0.1, 2.6), 0.17, 0.14), cy("dark_trim", (x, -0.1, 2.45), (x, -0.1, 2.75), 0.21, 0.23), cy("glow_vent", (x, -0.1, 2.73), (x, -0.1, 2.77), 0.13, 0.13))])
     t.add("plate", [bx("plates_hull", (0, 0, 0), (2.5, 0.42, 2.5), 0.3, n=8), bx("paint_krell", (0, 0.2, 0), (2.6, 0.14, 2.6), 0.3, n=6), rg("metal_frame", (0, -0.22, 0), (0, 1, 0), 0.62, 0.11, 32), *bolts([(x, -0.22, z) for x in (-0.95, 0.95) for z in (-0.95, 0.95)], 0.12, (1, 0.5, 1))])
@@ -442,19 +510,51 @@ if want("receiver"):
 
 if want("thunderhead"):
     t = Boss("boss_thunderhead")
-    prof = [(1.9, 0.72), (2.4, 0.95), (4.2, 0.95), (5.5, 0.72), (6.35, 0.25), (6.5, -0.15), (6.1, -0.7), (5.2, -1.5), (4.4, -2.0), (3.9, -2.05)]
-    n = 64
-    v, f = loft([[G(math.cos(a) * r, y, math.sin(a) * r) for a in [2 * math.pi * i / n for i in range(n)]] for r, y in prof], n, False, False)
-    ms = []
-    for q in f:
-        c = sum((v[i] for i in q), Vector()) / 4
-        r_, y_ = math.hypot(c.x, c.y), c.z
-        ms.append("paint_syndicate" if r_ > 6.2 else ("dark_trim" if y_ < -0.9 else "plates_hull"))
-    b = [(v, f, ms), rg("brass_trim", (0, 0.86, 0), (0, 1, 0), 2.2, 0.3, 64, 10, 1.1, 4), rg("dark_trim", (0, 0.55, 0), (0, 1, 0), 1.95, 0.2, 48, 8), rg("metal_frame", (0, -2.05, 0), (0, 1, 0), 3.95, 0.22, 64, 8), rg("paint_syndicate", (0, -0.75, 0), (0, 1, 0), 6.05, 0.1, 64, 6)]
-    for k in range(8):
-        a = k * math.pi / 4 + math.pi / 8
-        b += [bx("paint_syndicate", (math.cos(a) * 4.1, 0.98, math.sin(a) * 4.1), (2.2, 0.3, 0.5), 0.4, (0, -math.degrees(a), 0), 5), bx("glow_blue", (math.cos(a) * 6.35, 0.03, math.sin(a) * 6.35), (0.22, 0.22, 1.1), 0.4, (0, -math.degrees(a), 0), 3)]
-    b += [rg("brass_trim", (0, 0.92, 4.2), (0, 1, 0), 1.55, 0.13, 44, 8), bx("leather_seat", (0, 1.15, 3.8), (0.8, 1.1, 0.3), 0.5, (-8, 0, 0)), bx("dark_trim", (0, 1.05, 4.9), (1.2, 0.4, 0.4), 0.5, (20, 0, 0)), tb("metal_frame", [(-1.2, 0.8, -4.2), (-1.3, 3.0, -4.8)], [0.09, 0.04], 8), bx("paint_syndicate", (-0.85, 2.7, -4.75), (0.9, 0.55, 0.05), 0.3, (0, 8, 4))]
+    span((-7.6, -3.2, -7.6), (7.6, 4.2, 7.6))
+
+    def pol(Q):
+        return np.hypot(Q[:, 0], Q[:, 2]), np.arctan2(Q[:, 2], Q[:, 0])
+
+    def dish(Q):
+        r, a = pol(Q)
+        top = np.interp(r, [1.7, 2.4, 4.2, 5.5, 6.4, 6.9], [0.80, 0.98, 0.98, 0.74, 0.26, -0.2])
+        low = np.interp(r, [0.0, 3.9, 4.5, 5.3, 6.2, 6.9], [-2.05, -2.05, -1.95, -1.45, -0.62, -0.2])
+        return smax((Q[:, 1] - top) * 0.85, (low - Q[:, 1]) * 0.72, 0.18)
+
+    def hull(Q):
+        r, a = pol(Q)
+        d = smax(dish(Q), 1.75 - r, 0.10)
+        d = groove(groove(d, r - 3.2, 0.05, 0.08), r - 5.05, 0.05, 0.08)
+        d = groove(d, np.where((r > 3.2) & (Q[:, 1] > -0.4), np.abs(((a / math.tau * 16) % 1.0) - 0.5) * math.tau / 16 * r * -1 + math.tau / 32 * r, 9.0), 0.045, 0.07)
+        blis = np.min(np.stack([ell(Q, (math.cos(k) * 5.55, 0.40, math.sin(k) * 5.55), (0.62, 0.42, 0.62)) for k in np.arange(4) * math.pi / 2 + 0.785]), axis=0)
+        return smin(d, blis, 0.25)
+
+    def red(Q):
+        r, a = pol(Q)
+        rim = smax(np.hypot(r - 6.35, (Q[:, 1] + 0.10) * 1.15) - 0.46, -9 - r, 0.02)
+        rim = groove(rim, np.abs(((a / math.tau * 24) % 1.0) - 0.5) * math.tau / 24 * r * -1 + math.tau / 48 * r, 0.05, 0.08)
+        k = np.abs(((a / math.tau * 8 + 0.5) % 1.0) - 0.5) * math.tau / 8 * r
+        ribs = np.maximum(np.maximum(k - 0.24, np.abs(dish(Q) - 0.07) - 0.12), np.maximum(3.35 - r, np.maximum(r - 5.9, -Q[:, 1])))
+        flag = box(Q, (-0.75, 2.75, -4.75), (0.55, 0.32, 0.045), 0.03)
+        fin = np.min(np.stack([blade(Q, [(math.cos(q) * 6.5, 0.1, math.sin(q) * 6.5), (math.cos(q) * 7.1, 0.75, math.sin(q) * 7.1), (math.cos(q) * 7.3, 1.7, math.sin(q) * 7.3)], [0.55, 0.42, 0.05], [0.10, 0.08, 0.03], (-math.sin(q), 0, math.cos(q)))[0] for q in np.arange(4) * math.pi / 2]), axis=0)
+        return np.min(np.stack([rim, ribs, flag, fin]), axis=0)
+
+    def iron(Q):
+        r, a = pol(Q)
+        belly = np.min(np.stack([hoop(Q, (0, -2.05, 0), Y, 3.95, 0.20, 0.26), hoop(Q, (0, -1.35, 0), Y, 5.45, 0.11, 0.16), hoop(Q, (0, 0.60, 0), Y, 1.92, 0.18, 0.26)]), axis=0)
+        k = ((a / math.tau * 12) % 1.0 - 0.5) * math.tau / 12 * np.maximum(r, 1.0)
+        slats = np.maximum(np.maximum(np.abs(k) - 0.55, np.abs(dish(Q)) - 0.09), np.maximum(np.maximum(4.35 - r, r - 5.2), Q[:, 1] + 0.7)) + 0.05 * np.sign(np.sin(r * 26))
+        mast = np.minimum(cap(Q, (-1.2, 0.8, -4.3), (-1.32, 3.15, -4.8), 0.09, 0.04), box(Q, (0, 1.08, 4.95), (0.62, 0.22, 0.22), 0.08))
+        rv = np.maximum(np.sqrt((((a / math.tau * 40) % 1.0 - 0.5) * math.tau / 40 * r) ** 2 + (r - 4.72) ** 2 + (Q[:, 1] - 0.93) ** 2) - 0.085, -Q[:, 1])
+        return np.min(np.stack([belly, slats, mast, rv]), axis=0)
+
+    def brass(Q):
+        r, a = pol(Q)
+        big = np.sqrt((r - 2.2) ** 2 + ((Q[:, 1] - 0.92) / 1.1) ** 2) - 0.27
+        spikes = np.min(np.stack([cap(Q, (math.cos(q) * 2.25, 1.10, math.sin(q) * 2.25), (math.cos(q) * 2.40, 1.55, math.sin(q) * 2.40), 0.10, 0.02) for q in np.linspace(0, math.tau, 17)[:-1] if abs(math.cos(q)) > 0.3 or math.sin(q) < 0]), axis=0)
+        return np.min(np.stack([big, spikes, hoop(Q, (0, 0.98, 4.2), Y, 1.55, 0.14, 0.18), hoop(Q, (0, -0.72, 0), Y, 6.02, 0.09, 0.12)]), axis=0)
+    b = [piece("plates_hull", hull, 6500, 0.115, 0.4), piece("paint_syndicate", red, 5600, 0.085, 0.3), piece("metal_frame", iron, 4200, 0.075, 0.25), piece("brass_trim", brass, 3000, 0.062, 0.25), bx("leather_seat", (0, 1.15, 3.8), (0.8, 1.1, 0.3), 0.5, (-8, 0, 0)),
+         piece("glow_blue", lambda Q: np.min(np.stack([ell(Q, (math.cos(q) * 6.78, -0.08, math.sin(q) * 6.78), (0.13, 0.13, 0.13)) for q in np.linspace(0, math.tau, 25)[:-1] + 0.13] + [hoop(Q, (0, -2.12, 0), Y, 3.4, 0.09)]), axis=0), 900, 0.055, 0.15)]
     t.add("hull", b)
     t.add("coil", [cy("brass_trim", (0, -0.4, 0), (0, 2.6, 0), 0.46, 0.26, 24), el("plates_hull", (0, -0.35, 0), (0.75, 0.5, 0.75), 24, 12)] + [rg("dark_trim", (0, 0.35 + j * 0.5, 0), (0, 1, 0), 0.62 - j * 0.06, 0.12, 36, 8) for j in range(5)] + [rg("brass_trim", (0, 2.5, 0), (0, 1, 0), 0.3, 0.09, 28, 8)] + [tb("brass_trim", [(math.cos(a) * 0.3, 2.45, math.sin(a) * 0.3), (math.cos(a) * 0.62, 2.85, math.sin(a) * 0.62), (math.cos(a) * 0.4, 3.35, math.sin(a) * 0.4)], [0.07, 0.06, 0.01], 7) for a in (0, 2.09, 4.19)])
     t.add("arm", [tb("plates_hull", [(-2.6, 0, 0), (-1.2, 0.05, 0), (0, -0.2, 0)], [0.55, 0.42, 0.5], 16, 0.8)])

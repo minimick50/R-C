@@ -609,15 +609,12 @@ func _build_forge() -> void:
 		var pp := c + Vector3(sin(a) * (Foundry.ARENA_R - 3.0), 0, cos(a) * (Foundry.ARENA_R - 3.0))
 		if pp.distance_to(pit) < 10.0:
 			continue
-		var py := Build.solid_box(self, Vector3(1.6, 4.0, 1.6), Foundry.m_stone(), pp + Vector3(0, 2.0, 0))
-		Build.box(py, Vector3(1.9, 0.4, 1.9), Foundry.m_brass(), Vector3(0, 2.1, 0))
-		Build.sphere(py, 0.55, Foundry.m_ember(), Vector3(0, 2.6, 0), Vector3(1, 0.6, 1), 10)
-		Build.light(py, Vector3(0, 3.0, 0), Color(1.0, 0.55, 0.25), 1.4, 9.0)
+		var py := Structures.stand(self, "ruins/brazier", pp - Vector3(0, 0.1, 0), Vector3(1.6, 4.0, 1.6), 1.1, {"glyph_stone": Color(0.42, 0.36, 0.34)}, rad_to_deg(a))
+		Build.light(py, Vector3(0, 5.2, 0), Color(1.0, 0.55, 0.25), 1.4, 9.0)
 	# The gate: two Builder stone leaves that only a grav well can drag apart
 	var gp := Foundry.point(Foundry.FORGE_GATE.x, Foundry.FORGE_GATE.y)
 	for side in [-1, 1]:
-		var post := Build.solid_box(self, Vector3(2.0, 11.0, 2.0), Foundry.m_stone_dark(), gp + Vector3(6.4 * side, 5.5, 0))
-		Build.box(post, Vector3(2.2, 0.6, 2.2), Foundry.m_brass(), Vector3(0, 5.6, 0))
+		Structures.stand(self, "ruins/gate_tower", gp + Vector3(6.7 * side, -0.4, 0), Vector3(2.4, 11.0, 2.4), Vector3(0.82, 0.92, 0.82), {"glyph_stone": Color(0.34, 0.29, 0.29), "rock_stone": Color(0.45, 0.39, 0.37), "glow_rune": Color(0.7, 0.6, 1.0)})
 	Build.box(self, Vector3(15.0, 1.4, 2.2), Foundry.m_stone_dark(), gp + Vector3(0, 11.4, 0))
 	forge_door = GravDoor.new()
 	add_child(forge_door)
@@ -626,9 +623,7 @@ func _build_forge() -> void:
 	forge_door.opened.connect(_on_forge_door_opened)
 	for side in [-1, 1]:
 		var leaf := Build.pivot(forge_door, Vector3(2.7 * side, 0, 0))
-		Build.box(leaf, Vector3(5.2, 10.0, 1.2), Foundry.m_stone(), Vector3(0, 5.0, 0))
-		Build.box(leaf, Vector3(5.3, 0.4, 1.3), Foundry.m_brass(), Vector3(0, 3.0, 0))
-		Build.box(leaf, Vector3(5.3, 0.4, 1.3), Foundry.m_brass(), Vector3(0, 7.0, 0))
+		Models.place(leaf, "ruins/forge_leaf", Vector3.ZERO, 0.0 if side < 0 else 180.0, 1.0, {"glyph_stone": Color(0.4, 0.34, 0.33)})
 		var rune := Build.box(leaf, Vector3(0.4, 6.0, 0.1), Foundry.m_grav(), Vector3(-2.2 * side, 5.0, 0.62))
 		rune.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		forge_door.leaves.append(leaf)

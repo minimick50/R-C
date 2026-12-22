@@ -563,6 +563,7 @@ func _build_vault() -> void:
 	var dark := Build.mat(Color(0.18, 0.2, 0.27), 0.6, 0.2)
 	var gold := Glacier.m_gold()
 	var glyph := Build.glow(Color(0.45, 0.8, 1.0), 2.0)
+	var rock := Color(0.36, 0.38, 0.5)
 	Build.solid_box(self, Vector3(46, 1, 154), Build.mat(Color(0.26, 0.28, 0.35), 0.5, 0.25), _vp(0, 0, -0.5))
 	var ceil := Build.solid_box(self, Vector3(46, 1, 154), dark, _vp(0, 0, 16.5))
 	for c in ceil.get_children():
@@ -573,13 +574,13 @@ func _build_vault() -> void:
 	Build.solid_box(self, Vector3(46, 17, 1), stone, _vp(0, 77, 8.0))
 	Build.solid_box(self, Vector3(46, 17, 1), stone, _vp(0, -77, 8.0))
 	# Entrance hall: x +-11 from z 70 down to 14
+	var columns := []
+	var panels := []
 	for side in [-1, 1]:
 		Build.solid_box(self, Vector3(1, 16, 58), stone, _vp(11.5 * side, 43, 8.0))
 		for k in 5:
 			var z := 66.0 - k * 12.0
-			Build.box(self, Vector3(1.4, 16, 1.4), dark, _vp(10.6 * side, z, 8.0))
-			Build.box(self, Vector3(1.5, 0.4, 1.5), gold, _vp(10.6 * side, z, 4.0))
-			Build.box(self, Vector3(0.1, 6.0, 0.6), glyph, _vp(10.9 * side * 0.98, z + 6.0, 3.5))
+			columns.append(Transform3D(Basis.from_scale(Vector3(1.15, 1.68, 1.15)), _vp(10.3 * side, z)))
 			Build.light(self, _vp(8.0 * side, z, 6.0), Color(0.45, 0.75, 1.0), 1.6, 12.0)
 	Build.solid_box(self, Vector3(23, 16, 1), stone, _vp(0, 71.5, 8.0))
 	# The inner door between the hall and the arena
@@ -602,7 +603,7 @@ func _build_vault() -> void:
 		var pp := ac + dir * 18.5
 		Build.solid_box(self, Vector3(7.4, 16, 1.4), stone, pp + Vector3(0, 8.0, 0), Vector3(0, rad_to_deg(a), 0))
 		if i % 2 == 0:
-			Build.box(self, Vector3(1.6, 16, 1.6), dark, ac + dir * 17.2 + Vector3(0, 8.0, 0))
+			columns.append(Transform3D(Basis(Vector3.UP, a) * Basis.from_scale(Vector3(1.35, 1.68, 1.35)), ac + dir * 17.2))
 			Build.light(self, ac + dir * 14.0 + Vector3(0, 7.0, 0), Color(0.5, 0.8, 1.0), 1.4, 14.0)
 	# The far wall with the star chamber door
 	for side in [-1, 1]:
@@ -616,7 +617,10 @@ func _build_vault() -> void:
 	ring.name = "GateRing"
 	Build.box(self, Vector3(16, 1.2, 4), stone, gp + Vector3(0, 0.6, 0))
 	for side in [-1, 1]:
-		Build.box(self, Vector3(2.2, 9, 2.2), stone, gp + Vector3(7.6 * side, 4.5, 0))
+		Models.place(self, "ruins/gate_tower", gp + Vector3(8.6 * side, 0, 0), 0.0, 0.9, {"glyph_stone": rock, "rock_stone": rock.lightened(0.15), "glow_rune": Color(0.75, 0.55, 1.0)})
+		for k in 3:
+			panels.append(Transform3D(Basis(Vector3.UP, -PI * 0.5 * side) * Basis.from_scale(Vector3(2.4, 2.6, 1.0)), _vp(22.3 * side, -37.0 - k * 13.5)))
+			columns.append(Transform3D(Basis.from_scale(Vector3(1.35, 1.68, 1.35)), _vp(21.2 * side, -43.7 - k * 13.5)))
 	var disc := Build.cyl(self, 6.2, 0.08, Build.glow(Color(0.45, 0.3, 0.8, 0.35), 1.0), gp + Vector3(0, 7.8, 0), Vector3(90, 0, 0), -1.0, 40)
 	disc.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	gate["disc"] = disc
@@ -632,6 +636,23 @@ func _build_vault() -> void:
 	Build.cyl(self, 0.6, 1.4, gold, gp + Vector3(0, 0.7, 3.0))
 	gate["focus"] = focus
 	gate["light"] = Build.light(self, gp + Vector3(0, 7.0, 4.0), Color(0.7, 0.5, 1.0), 1.0, 26.0)
+	Models.many(self, "ruins/column", columns, {"glyph_stone": rock})
+	Models.many(self, "ruins/court_wall", panels, {"glyph_stone": rock.lightened(0.06), "glow_rune": Color(0.45, 0.8, 1.0)})
+	# The night sky the Builders knew, set into the ceiling
+	var sky := []
+	var dice := RandomNumberGenerator.new()
+	dice.seed = 88
+	for i in 420:
+		var at := _vp(dice.randf_range(-22, 22), dice.randf_range(-76, 12) if i % 4 else dice.randf_range(14, 70), 15.95)
+		sky.append(Transform3D(Basis.from_scale(Vector3(1, 0.3, 1) * pow(dice.randf(), 3.0) * 0.24 + Vector3(0.04, 0.02, 0.04)), at))
+	var dot := SphereMesh.new()
+	dot.radius = 1.0
+	dot.height = 2.0
+	dot.radial_segments = 8
+	dot.rings = 4
+	Glacier.multimesh(self, dot, sky, Build.glow(Color(0.8, 0.88, 1.0), 3.0), false)
+	for r in [[9.0, 9.2], [13.0, 13.12], [4.5, 4.62]]:
+		Build.torus(self, r[0], r[1], gold, _vp(0, -58.0 + r[0] * 0.4, 15.9)).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	# Star motes drifting round the chamber
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 12
@@ -931,7 +952,14 @@ func _process(delta: float) -> void:
 	if _launching:
 		return
 	_snow.global_position = player.global_position + Vector3(0, 14, 0)
-	_snow.visible = not Glacier.in_vault(player.global_position.x)
+	var outdoors := not Glacier.in_vault(player.global_position.x)
+	if outdoors != sun.shadow_enabled:
+		# Underground there is no sun, only a soft pale light from above that throws no shadows
+		_snow.visible = outdoors
+		sun.shadow_enabled = outdoors
+		sun.light_energy = 1.15 if outdoors else 0.62
+		sun.light_color = Color(1.0, 0.9, 0.8) if outdoors else Color(0.82, 0.86, 1.0)
+		sun.rotation_degrees = Vector3(-24, 205, 0) if outdoors else Vector3(-52, 150, 0)
 	_marker_t -= delta
 	if _marker_t <= 0.0:
 		_marker_t = 0.4

@@ -38,7 +38,7 @@ var oldest: Node3D
 var arena_seal: StaticBody3D
 var sorter: GrandSorter
 var verdict: Node3D
-var stream: MultiMeshInstance3D
+var stream: Array[MultiMeshInstance3D] = []
 var checkpoint := Vector3.ZERO
 var checkpoint_yaw := 0.0
 
@@ -162,10 +162,7 @@ func _build_environment() -> void:
 		for k in rng.randi_range(2, 4):
 			var h := w * rng.randf_range(0.5, 0.8)
 			var tint := Color(0.78, 0.57, 0.35).lerp([Color(0.85, 0.3, 0.24), Color(0.25, 0.42, 0.6), Color(0.95, 0.85, 0.62)][rng.randi() % 3], rng.randf_range(0.0, 0.55))
-			var b := Build.box(self, Vector3(w, h, w * 0.9), Build.plain(tint, 0.95), Vector3(sin(a) * d, y + h * 0.5, cos(a) * d), Vector3(0, rng.randf() * 90.0, 0))
-			b.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			var s := Build.box(b, Vector3(w * 0.09, h + 0.4, w * 0.9 + 0.4), Build.plain(Color(0.95, 0.88, 0.72), 0.95))
-			s.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			Models.place(self, "post/parcel", Vector3(sin(a) * d, y + h * 0.5, cos(a) * d), rng.randf() * 90.0, Vector3(w, h, w * 0.9), {"canvas_card": tint}, {"shadow": false, "bump": 0.0})
 			y += h
 			w *= rng.randf_range(0.6, 0.8)
 
@@ -456,16 +453,13 @@ func _build_archive() -> void:
 	for k in 10:
 		var a := k * TAU / 10.0
 		var p := c + Vector3(cos(a), 0, sin(a)) * 9.0
-		Build.cyl(self, 0.7, 7.0, Postlands.m_cream(), p + Vector3(0, 3.5, 0), Vector3.ZERO, 0.6, 20)
-		Build.cyl(self, 0.95, 0.5, Postlands.m_brass(), p + Vector3(0, 0.25, 0), Vector3.ZERO, 0.9, 20)
+		Models.place(self, "post/pillar", p, 90.0 - rad_to_deg(a))
 		var b := StaticBody3D.new()
 		add_child(b)
 		Build.collider_cyl(b, 0.8, 7.0, p + Vector3(0, 3.5, 0))
-	Build.torus(self, 8.2, 10.0, Postlands.m_cream(), c + Vector3(0, 7.2, 0))
-	var dome := Build.sphere(self, 9.3, Build.mat(Color(0.14, 0.38, 0.48), 0.5, 0.2, 0.0, "tiles"), c + Vector3(0, 7.2, 0), Vector3(1, 0.6, 1), 32)
-	dome.name = "ArchiveDome"
+	Models.place(self, "post/rotunda", c + Vector3(0, 7.0, 0)).name = "ArchiveDome"
 	Build.cyl(self, 9.5, 0.3, Build.mat(Color(0.85, 0.78, 0.64), 0.6, 0.0, 0.0, "paving"), c + Vector3(0, 0.02, 0), Vector3.ZERO, 9.5, 40)
-	Build.label(self, "THE ARCHIVE", c + Vector3(0, 14.5, 0), Color(1.0, 0.93, 0.76), 72)
+	Build.label(self, "THE ARCHIVE", c + Vector3(0, 18.4, 0), Color(1.0, 0.93, 0.76), 72)
 	Postlands.pedestal(self, c + Vector3(0, 0.1, 0))
 	oldest = _oldest_parcel(self, c + Vector3(0, 1.5, 0))
 	Interactable.create(self, c + Vector3(0, 1.2, 0), "Take the oldest parcel in the galaxy", _take_oldest, 2.8, func(): return Game.at_stage("special_delivery", 0))
@@ -486,20 +480,33 @@ func _build_hall() -> void:
 	var ea := atan2(e.y, e.x)
 	# A ring of pigeonholes three storeys high, open to the south-west
 	var n := 26
+	var bays := []
+	var shelves := []
 	for k in n:
 		var a := ea + PI + (k - (n - 1) * 0.5) * (TAU - 0.52) / n
 		var d := Vector3(cos(a), 0, sin(a))
 		var yaw := rad_to_deg(atan2(-d.x, -d.z))
 		var at := c + d * (Postlands.ARENA_R + 2.2)
 		var high := 11.0 + (k % 3) * 1.6
-		Build.solid_box(self, Vector3(8.0, high, 2.4), Postlands.m_red() if k % 2 == 0 else Postlands.m_brick(), at + Vector3(0, high * 0.5 - 0.3, 0), Vector3(0, yaw, 0))
+		Build.solid_box(self, Vector3(8.0, high, 2.4), Postlands.m_brick(), at + Vector3(0, high * 0.5 - 0.3, 0), Vector3(0, yaw, 0))
 		Build.box(self, Vector3(8.4, 0.5, 2.9), Postlands.m_cream(), at + Vector3(0, high - 0.2, 0), Vector3(0, yaw, 0))
-		var face := Build.pivot(self, at - d * 1.25, Vector3(0, yaw, 0))
-		for r in 3:
-			Build.box(face, Vector3(7.0, 0.14, 0.7), Postlands.m_brass(), Vector3(0, 2.0 + r * 2.6, 0.2))
-			for j in 4:
-				if (k + r * 2 + j) % 3 != 0:
-					Build.box(face, Vector3(1.1, 0.8 + 0.3 * ((k + j) % 3), 0.7), [Postlands.m_card(), Postlands.m_cream(), Postlands.m_blue()][(k + r + j) % 3], Vector3(-2.7 + j * 1.8, 2.5 + r * 2.6, 0.15), Vector3(0, 0, ((k * 3 + j) % 5 - 2) * 3.0))
+		bays.append(Transform3D(Basis(Vector3.UP, deg_to_rad(yaw + 180.0)) * Basis.from_scale(Vector3(1.0, high / 11.3, 1.0)), at + d * 1.1 + Vector3(0, -0.4, 0)))
+		shelves.append(Transform3D(Basis(Vector3.UP, deg_to_rad(yaw)) * Basis.from_scale(Vector3(0.98, high / 11.6, 1.0)), at - d * 1.2 + Vector3(0, -0.2, 0)))
+	Models.many(self, "post/bay", bays)
+	Models.many(self, "post/cubbies", shelves)
+	# A postmark as wide as the hall, let into the floor
+	var inlay := Build.mat(Color(0.62, 0.2, 0.17), 0.55, 0.1)
+	for r in [[21.0, 21.5], [14.2, 14.6], [6.0, 6.3]]:
+		var band := Build.torus(self, r[0], r[1], inlay if r[0] > 10.0 else Postlands.m_brass(), c + Vector3(0, 0.05, 0))
+		band.scale.y = 0.12
+		band.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	for q in [["GREAT  SORTING  HALL", 0.0], ["NOTHING  LOST  FOREVER", PI]]:
+		var words: String = q[0]
+		for i in words.length():
+			var b: float = q[1] + ea + PI + (i - words.length() * 0.5 + 0.5) * 0.115
+			var ch := Build.label(self, words[i], c + Vector3(cos(b), 0, sin(b)) * 17.8 + Vector3(0, 0.09, 0), Color(0.6, 0.19, 0.16), 520, false)
+			ch.rotation = Vector3(-PI * 0.5, -b - PI * 0.5, 0)
+			ch.outline_size = 0
 	# The gate: three locks, one for each seal
 	var gp := c + Vector3(e.x, 0, e.y) * (Postlands.ARENA_R + 2.2)
 	gate_body = StaticBody3D.new()
@@ -555,24 +562,14 @@ func _build_cards() -> void:
 
 ## A river of parcels in the sky, pouring down into the Great Sorting Hall. When the story ends it runs the other way.
 func _build_stream() -> void:
-	var mm := MultiMesh.new()
-	mm.transform_format = MultiMesh.TRANSFORM_3D
-	mm.use_colors = true
-	var bm := BoxMesh.new()
-	bm.size = Vector3(2.4, 1.8, 2.0)
-	mm.mesh = bm
-	mm.instance_count = 130
-	for i in 130:
-		mm.set_instance_color(i, Color(0.78, 0.57, 0.35).lerp([Color(0.88, 0.25, 0.2), Color(0.2, 0.4, 0.7), Color(0.98, 0.9, 0.7)][i % 3], fmod(i * 0.37, 0.8)))
-	stream = MultiMeshInstance3D.new()
-	stream.multimesh = mm
-	var m := StandardMaterial3D.new()
-	m.vertex_color_use_as_albedo = true
-	m.roughness = 0.9
-	stream.material_override = m
-	stream.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	stream.custom_aabb = AABB(Vector3(-600, -50, -600), Vector3(1200, 700, 1200))
-	add_child(stream)
+	for k in 3:
+		var tint: Color = Color(0.78, 0.57, 0.35).lerp([Color(0.88, 0.25, 0.2), Color(0.2, 0.4, 0.7), Color(0.98, 0.9, 0.7)][k], [0.35, 0.4, 0.6][k])
+		var spots := []
+		spots.resize(44)
+		spots.fill(Transform3D.IDENTITY)
+		var m := Models.many(self, "post/parcel", spots, {"canvas_card": tint}, {"shadow": false})
+		m.custom_aabb = AABB(Vector3(-600, -50, -600), Vector3(1200, 700, 1200))
+		stream.append(m)
 	_run_stream()
 
 func _run_stream() -> void:
@@ -580,12 +577,13 @@ func _run_stream() -> void:
 	var a := c + Vector3(-420, 300, 380)
 	var b := c + Vector3(-120, 170, 20)
 	var d := c + Vector3(0, 14, 0)
-	for i in 130:
-		var k := fmod(i / 130.0 + _t * 0.035 * _stream_dir + 100.0, 1.0)
+	for i in 132:
+		var k := fmod(i / 132.0 + _t * 0.035 * _stream_dir + 100.0, 1.0)
 		var p := a * (1 - k) * (1 - k) + b * 2.0 * k * (1 - k) + d * k * k
 		var w := (1.0 - k) * 16.0 + 1.5
 		p += Vector3(sin(i * 2.4 + _t * 0.6), cos(i * 1.7 + _t * 0.5), sin(i * 3.1)) * w * 0.6
-		stream.multimesh.set_instance_transform(i, Transform3D(Basis.from_euler(Vector3(_t * 0.7 + i, _t * 0.5 + i * 2.0, 0)).scaled(Vector3.ONE * (0.6 + fmod(i * 0.31, 0.9))), p))
+		var size := Vector3(2.4, 1.5 + fmod(i * 0.23, 0.6), 2.0) * (0.6 + fmod(i * 0.31, 0.9))
+		stream[i % 3].multimesh.set_instance_transform(i / 3, Transform3D(Basis.from_euler(Vector3(_t * 0.7 + i, _t * 0.5 + i * 2.0, 0)).scaled_local(size), p))
 
 # ================================================================== people
 func _style(skin: Color, hair: Color, hair_style: String, top: Color, top2: Color, pants: Color, extra := {}) -> Dictionary:

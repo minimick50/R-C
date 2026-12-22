@@ -42,6 +42,27 @@ static func place(parent: Node, id: String, pos := Vector3.ZERO, yaw_deg := 0.0,
 	parent.add_child(n)
 	return n
 
+## Many copies of a one-part model, drawn together as one: rows of windows, streams of parcels.
+static func many(parent: Node, id: String, at: Array, palette := {}, opts := {}) -> MultiMeshInstance3D:
+	var one := make(id, palette, opts)
+	var part := one.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D
+	var shape := part.mesh.duplicate() as ArrayMesh
+	for i in shape.get_surface_count():
+		shape.surface_set_material(i, part.get_active_material(i))
+	one.free()
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.mesh = shape
+	mm.instance_count = at.size()
+	for i in at.size():
+		mm.set_instance_transform(i, at[i])
+	var m := MultiMeshInstance3D.new()
+	m.multimesh = mm
+	if not opts.get("shadow", true):
+		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	parent.add_child(m)
+	return m
+
 ## The named part of a model (its origin is its hinge). Complains loudly if the model lost it.
 static func part(root: Node, part_name: String) -> Node3D:
 	var n := root.find_child(part_name, true, false) as Node3D

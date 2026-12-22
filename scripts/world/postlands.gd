@@ -164,10 +164,10 @@ static func office(parent: Node3D, pos: Vector3, yaw: float, size: Vector3, sign
 	Cottage._roof(b, size, size.y + 0.2, Color(0.16, 0.4, 0.5), size.x >= size.z, "tiles")
 	for sx in [-1, 1]:
 		Build.box(b, Vector3(0.5, size.y, 0.5), m_cream(), Vector3(sx * size.x * 0.5, size.y * 0.5, size.z * 0.5))
-		Build.box(b, Vector3(1.3, 1.5, 0.12), Build.glow(Color(1.0, 0.86, 0.58), 1.0), Vector3(sx * size.x * 0.33, size.y * 0.5, size.z * 0.5 + 0.03))
-		Build.box(b, Vector3(1.6, 0.18, 0.4), m_cream(), Vector3(sx * size.x * 0.33, size.y * 0.5 - 0.85, size.z * 0.5 + 0.12))
-	Build.box(b, Vector3(2.4, 1.7, 0.14), Structures.m_dark(), Vector3(0, 1.95, size.z * 0.5 + 0.03))
-	Build.box(b, Vector3(3.0, 0.18, 0.9), Build.mat(Color(0.5, 0.3, 0.16), 0.55, 0.0, 0.0, "wood"), Vector3(0, 1.1, size.z * 0.5 + 0.35))
+		Models.place(b, "post/sash", Vector3(sx * size.x * 0.36, 1.35, size.z * 0.5), 0.0, 0.95)
+		for k in maxi(1, int(size.z / 2.6)):
+			Models.place(b, "post/sash", Vector3(sx * size.x * 0.5, 1.35, -size.z * 0.5 + (k + 0.5) * size.z / maxi(1, int(size.z / 2.6))), 90.0 * sx, 0.95)
+	Models.place(b, "post/hatch", Vector3(0, 0, size.z * 0.5))
 	for k in 6:
 		Build.box(b, Vector3(0.56, 0.1, 1.5), m_red() if k % 2 == 0 else m_cream(), Vector3(-1.4 + k * 0.56, 3.15, size.z * 0.5 + 0.7), Vector3(18, 0, 0))
 	Build.label(b, sign_text, Vector3(0, size.y * 0.86, size.z * 0.5 + 0.2), Color(1.0, 0.93, 0.75), 130, false)
@@ -177,6 +177,7 @@ static func office(parent: Node3D, pos: Vector3, yaw: float, size: Vector3, sign
 ## Four brick walls round a yard, a clock tower at one corner, and shutters that can close over the top.
 ## Returns {"lid": StaticBody3D}.
 static func yard(parent: Node3D, c: Vector3, half: float, high: float, title: String, tint: Color, tower := true) -> Dictionary:
+	var bays := []
 	for k in 4:
 		var a := k * PI * 0.5
 		var d := Vector3(sin(a), 0, cos(a))
@@ -187,11 +188,10 @@ static func yard(parent: Node3D, c: Vector3, half: float, high: float, title: St
 		if tower:
 			for j in 5:
 				var side := Vector3(cos(a), 0, -sin(a)) * (-half + (j + 0.5) * half * 0.4)
-				Build.box(parent, Vector3(0.7, high + 0.6, 1.5) if k % 2 == 0 else Vector3(1.5, high + 0.6, 0.7), m_cream(), c + d * half + side + Vector3(0, high * 0.5 - 0.3, 0))
-			Build.label(parent, title, c + d * (half + 1.0) + Vector3(0, high * 0.68, 0), Color(1.0, 0.93, 0.76), 420, false).rotation.y = a
-			var stripe := Vector3(half * 2.0, 0.5, 0.1) if k % 2 == 0 else Vector3(0.1, 0.5, half * 2.0)
-			Build.box(parent, stripe, Build.mat(tint, 0.5), c + d * (half + 0.55) + Vector3(0, 1.6, 0))
+				bays.append(Transform3D(Basis(Vector3.UP, a) * Basis.from_scale(Vector3(half * 0.4 / 8.0, (high + 0.6) / 11.5, 1.0)), c + d * (half + 0.42) + side + Vector3(0, -0.4, 0)))
+			Build.label(parent, title, c + d * (half + 2.1) + Vector3(0, high + 2.6, 0), Color(1.0, 0.9, 0.66), 420, false).rotation.y = a
 	if tower:
+		Models.many(parent, "post/bay", bays, {"glow_warm": tint.lerp(Color(1.0, 0.84, 0.56), 0.55)})
 		var t := Models.place(parent, "clock_tower", c + Vector3(half + 0.4, -0.2, half + 0.4))
 		var tb := StaticBody3D.new()
 		t.add_child(tb)

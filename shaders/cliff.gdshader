@@ -37,6 +37,14 @@ float noise(vec3 x) {
 		mix(mix(hash(i + vec3(0, 0, 1)), hash(i + vec3(1, 0, 1)), f.x), mix(hash(i + vec3(0, 1, 1)), hash(i + vec3(1, 1, 1)), f.x), f.y), f.z);
 }
 
+float flat_noise(vec2 x) {
+	vec2 i = floor(x);
+	vec2 f = fract(x);
+	f = f * f * (3.0 - 2.0 * f);
+	vec4 h = fract(sin(vec4(dot(i, vec2(12.99, 78.23))) + vec4(0.0, 12.99, 78.23, 91.22)) * 43758.5453);
+	return mix(mix(h.x, h.y, f.x), mix(h.z, h.w, f.x), f.y);
+}
+
 void vertex() {
 	v_at = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	v_up = normalize(mat3(MODEL_MATRIX) * NORMAL);
@@ -81,8 +89,8 @@ void fragment() {
 
 	// Beds of rock, a little out of level and thicker in some places than others
 	float lie = v_at.y * bed + (wander - 0.5) * 1.7 + (noise(v_at * 0.16) - 0.5) * 0.4 + (shade - 0.5) * 0.35;
-	float beds = noise(vec3(lie, 3.7, 1.3));
-	float fine = noise(vec3(lie * 4.3, 9.1, 5.2));
+	float beds = flat_noise(vec2(lie, 3.5));
+	float fine = flat_noise(vec2(lie * 4.3, 9.5));
 	float level = beds * 0.68 + fine * 0.32;
 	vec3 c = mix(deep.rgb, tint.rgb, smoothstep(0.22, 0.50, level));
 	c = mix(c, pale.rgb, smoothstep(0.56, 0.74, level));
@@ -93,7 +101,7 @@ void fragment() {
 	c *= mix(1.0, shade * 2.0, 0.62);
 	// Rain has run down the steep faces
 	float along = dot(v_at.xz, normalize(vec2(-up.z, up.x) + 1e-4));
-	float run = noise(vec3(along * 0.9, v_at.y * 0.05, 2.0)) * noise(vec3(along * 0.27 + 7.0, v_at.y * 0.02, 6.0));
+	float run = flat_noise(vec2(along * 0.9, v_at.y * 0.05)) * flat_noise(vec2(along * 0.27 + 57.0, v_at.y * 0.02 + 31.0));
 	c *= 1.0 - streaks * smoothstep(0.30, 0.62, run) * (1.0 - abs(up.y)) * 0.62;
 	// Broad patches of warmer and cooler rock
 	c *= mix(vec3(0.86, 0.90, 0.98), vec3(1.12, 1.05, 0.96), wander);

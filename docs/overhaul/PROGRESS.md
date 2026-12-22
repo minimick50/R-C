@@ -31,6 +31,12 @@ the townsfolk (person.py), walker legs (mech.py, used by bosses.py) and Seren's 
 `gaze` in eye.gdshader sits in instance slot 4 because clothes on the same mesh use the first slots for hit flashes. Power slide: Player._slide_step. Check new models at full size next to
 the sheet, in the game's own renderer: glTF turns the V of every UV upside down.
 
+Eighth run, worlds and heavies: tools/blender/forge.py holds helpers for sculpting in Godot axes (guns, enemies, bosses, ruins). New kits: town.py (doors, windows, roof gear, Krell huts), ruins.py (Builder stone),
+post.py (Farthing's Victorian post office), colossus.py (Oriel's giant). `Models.many` draws repeated pieces in one batch; `Structures.stand` places a carved piece with a collision block. Rock at the edge of every
+world uses cliff.gdshader, painted by position (palettes in Cliffs.PAINT). `Cliffs._horizon` swaps big far-off boxes for mountains and now leaves alone anything within 90 m of a marker, person or enemy: it had eaten
+the walls of Tessaly's Vault, which is kept at x = 600. Wreck takes beaten robots apart; Player._slam_step is the wrench slam. The map (menus.gd, chart.gdshader) is drawn from Terrain.height_at.
+Rare crash seen once in a sped-up test run: Godot's own sound mixer frees finished sounds once a frame, and --fixed-fps runs frames far faster than real time.
+
 Still to do, best first:
 1. Somebody should play it: difficulty curve, contract par times, how the music and sounds actually sound, speed on a real Windows PC.
 2. Art: bridges and gates, boss arenas on the older worlds.

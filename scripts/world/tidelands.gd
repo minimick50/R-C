@@ -284,61 +284,27 @@ static func colossus(parent: Node3D, pos: Vector3) -> Dictionary:
 	var root := Node3D.new()
 	parent.add_child(root)
 	root.global_position = pos
-	var stone := Build.mat(Color(0.9, 0.88, 0.84), 0.6, 0.05)
-	var stone2 := Build.mat(Color(0.78, 0.76, 0.74), 0.7)
 	var gold := m_gold()
-	var dim := Build.mat(Color(0.3, 0.32, 0.42), 0.4, 0.2)
-	var seams: Array[MeshInstance3D] = []
+	var m := Models.place(root, "colossus")
 	var body := StaticBody3D.new()
 	root.add_child(body)
-	# The throne block it sits on
-	Build.box(root, Vector3(36, 8, 22), stone2, Vector3(0, 4, -6))
-	Build.box(root, Vector3(36.4, 0.8, 22.4), gold, Vector3(0, 8.2, -6))
 	Build.collider_box(body, Vector3(36, 8, 22), Vector3(0, 4, -6))
-	# Legs: thighs reaching forward, shins down to the floor
 	for side in [-1, 1]:
 		var x: float = 6.0 * side
-		Build.box(root, Vector3(6, 6, 20), stone, Vector3(x, 12, 4))
-		Build.box(root, Vector3(5.5, 16, 5.5), stone, Vector3(x, 8, 15))
-		Build.box(root, Vector3(6.5, 3, 9), stone2, Vector3(x, 1.5, 17))
-		Build.box(root, Vector3(6.2, 2.0, 6.2), gold, Vector3(x, 15.4, 15))
 		Build.collider_box(body, Vector3(5.5, 16, 5.5), Vector3(x, 8, 15))
 		Build.collider_box(body, Vector3(6.5, 3, 9), Vector3(x, 1.5, 17))
 		Build.collider_box(body, Vector3(6, 6, 20), Vector3(x, 12, 4))
-		var s1 := Build.box(root, Vector3(0.4, 14, 0.4), dim, Vector3(x, 8, 17.8))
-		seams.append(s1)
-	# Torso, shoulders and arms resting on the knees
-	Build.box(root, Vector3(18, 22, 11), stone, Vector3(0, 26, -6))
-	Build.box(root, Vector3(12, 10, 1.0), gold, Vector3(0, 28, -0.2))
-	var core := Build.sphere(root, 2.6, dim, Vector3(0, 28, 0.6), Vector3(1, 1, 0.5), 18)
-	for side in [-1, 1]:
-		Build.sphere(root, 4.8, stone, Vector3(12.5 * side, 35, -6), Vector3.ONE, 14)
-		Build.box(root, Vector3(4.8, 15, 4.8), stone, Vector3(13.5 * side, 26, -3), Vector3(20, 0, 8 * side))
-		Build.box(root, Vector3(4.2, 4.2, 15), stone, Vector3(10.5 * side, 18.5, 8))
-		Build.box(root, Vector3(5.2, 3.0, 6.0), stone2, Vector3(9.5 * side, 17.5, 17))
-		var s2 := Build.box(root, Vector3(0.4, 0.4, 13), dim, Vector3(10.5 * side, 20.7, 8))
-		seams.append(s2)
-		var s3 := Build.box(root, Vector3(0.4, 18, 0.4), dim, Vector3(5.0 * side, 26, -0.4))
-		seams.append(s3)
-	# The head, bowed slightly, with a halo behind it
-	var head := Build.pivot(root, Vector3(0, 42, -5))
+	var seams: Array[MeshInstance3D] = [Models.part(m, "seams") as MeshInstance3D]
+	var eyes: Array[MeshInstance3D] = [Models.part(m, "eyes") as MeshInstance3D]
+	var core := Models.part(m, "core") as MeshInstance3D
+	var halo := Models.part(m, "halo")
+	var head := Models.part(m, "head")
 	head.rotation_degrees.x = 14
-	Build.box(head, Vector3(8, 10, 8), stone, Vector3(0, 0, 0))
-	Build.box(head, Vector3(8.4, 2.0, 8.4), gold, Vector3(0, 4.2, 0))
-	Build.box(head, Vector3(6.4, 6.0, 0.6), stone2, Vector3(0, -0.5, 4.1))
-	var eyes: Array[MeshInstance3D] = []
-	for side in [-1, 1]:
-		eyes.append(Build.box(head, Vector3(2.0, 0.6, 0.3), dim, Vector3(1.7 * side, 0.6, 4.5)))
-	var halo := Build.pivot(root, Vector3(0, 44, -11))
-	Build.torus(halo, 7.2, 8.0, gold, Vector3.ZERO, Vector3(90, 0, 0))
-	for k in 8:
-		var a := k * TAU / 8.0
-		Build.box(halo, Vector3(0.6, 2.2, 0.6), gold, Vector3(cos(a) * 9.0, sin(a) * 9.0, 0), Vector3(0, 0, rad_to_deg(a) - 90.0))
 	var rings: Array[Node3D] = []
 	for k in 3:
 		var r := Build.pivot(root, Vector3(0, 28, 1.5))
-		Build.torus(r, 3.6 + k * 0.9, 3.9 + k * 0.9, gold, Vector3.ZERO, Vector3(90, 0, 0))
+		Build.torus(r, 3.7 + k * 0.9, 3.9 + k * 0.9, gold, Vector3.ZERO, Vector3(90, 0, 0))
 		r.rotation = Vector3(k * 0.7, k * 1.1, 0)
 		rings.append(r)
-	Build.label(root, "THE CRADLE", Vector3(0, 58, 0), Color(1.0, 0.9, 0.7), 140)
+	Build.label(root, "THE CRADLE", Vector3(0, 60, 0), Color(1.0, 0.9, 0.7), 140)
 	return {"root": root, "eyes": eyes, "core": core, "seams": seams, "halo": halo, "rings": rings, "head": head}

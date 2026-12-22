@@ -1,11 +1,15 @@
 extends Node3D
-## Title screen: a slow camera orbit around the Kestrel on a jungle hill, with the main menu.
+## Title screen: Jax and Pip in front of the Kestrel on a jungle hill at sunset, with the main menu.
 
 var cam: Camera3D
 var ship: Node3D
 var ui: CanvasLayer
 var panel: VBoxContainer
 var _t := 0.0
+var jax: Humanoid
+var pip: Pip
+var _act_t := 5.0
+var _act := 0
 
 func _ready() -> void:
 	Game.in_menu = true
@@ -27,31 +31,45 @@ func _build_scene() -> void:
 	env.background_mode = Environment.BG_SKY
 	env.sky = sky
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
-	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	env.ambient_light_energy = 0.9
+	env.tonemap_mode = Environment.TONE_MAPPER_AGX
+	env.tonemap_exposure = 1.15
+	env.tonemap_white = 6.0
+	env.ssao_enabled = true
+	env.adjustment_enabled = true
+	env.adjustment_saturation = 1.18
+	env.adjustment_contrast = 1.06
 	env.glow_enabled = true
 	env.glow_intensity = 0.8
 	env.fog_enabled = true
-	env.fog_light_color = Color(0.85, 0.65, 0.55)
-	env.fog_density = 0.008
+	env.fog_light_color = Color(0.9, 0.62, 0.5)
+	env.fog_density = 0.004
 	var we := WorldEnvironment.new()
 	we.environment = env
 	add_child(we)
 	var sun := DirectionalLight3D.new()
 	sun.light_color = Color(1.0, 0.75, 0.55)
-	sun.light_energy = 1.3
-	sun.rotation_degrees = Vector3(-18, 60, 0)
+	sun.light_energy = 2.0
+	sun.rotation_degrees = Vector3(-24, 38, 0)
 	sun.shadow_enabled = true
 	add_child(sun)
+	# A cool rim from behind, so that the two of them stand out from the trees
+	var rim := DirectionalLight3D.new()
+	rim.light_color = Color(0.5, 0.75, 1.0)
+	rim.light_energy = 0.7
+	rim.rotation_degrees = Vector3(-28, -140, 0)
+	add_child(rim)
 	# Hill
 	var ground := MeshInstance3D.new()
 	var gm := SphereMesh.new()
 	gm.radius = 60.0
 	gm.height = 30.0
 	ground.mesh = gm
-	ground.material_override = Build.mat(Color(0.2, 0.42, 0.15), 0.95)
+	ground.material_override = Build.mat(Color(0.32, 0.5, 0.2), 0.95, 0.0, 0.0, "grass")
 	ground.position.y = -15.0
 	add_child(ground)
-	ship = Structures.ship(self, Vector3(0, -0.6, 0), 200.0)
+	ship = Structures.ship(self, Vector3(3.6, -0.55, -7.5), -38.0)
+	_build_heroes()
 	# Trees around
 	var mat := Foliage.make_material(0.0, 0.12)
 	var mat_glow := Foliage.make_material(1.6, 0.15)
@@ -63,8 +81,15 @@ func _build_scene() -> void:
 	var flowers := []
 	for i in 120:
 		var a := rng.randf() * TAU
-		var r := rng.randf_range(14, 55)
+		var r := rng.randf_range(18, 55)
 		var p := Vector3(cos(a) * r, 0, sin(a) * r)
+		if i % 4 >= 2:
+			p *= rng.randf_range(0.25, 1.0)
+		# Keep the view open, with the trees as a frame behind
+		if p.z > -4.0 and absf(p.x) < 14.0 + p.z or (p - Vector3(3.6, 0, -7.5)).length() < 10.0 and i % 4 < 2:
+			continue
+		if (p - Vector3(3.6, 0, -7.5)).length() < 6.0 or Vector2(p.x - 1.4, p.z - 5.0).length() < 1.6:
+			continue
 		p.y = sqrt(max(0.0, 3600.0 - p.x * p.x - p.z * p.z)) * 0.25 - 15.0 - 0.3
 		var tr := Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * rng.randf_range(0.8, 1.3)), p)
 		if i % 4 == 0:
@@ -79,6 +104,16 @@ func _build_scene() -> void:
 	Foliage.scatter(self, Foliage.palm_tree(), palms, mat)
 	Foliage.scatter(self, Foliage.fern(), ferns, mat)
 	Foliage.scatter(self, Foliage.glow_flower(Color(1.0, 0.45, 0.75)), flowers, mat_glow)
+	var blades := []
+	for i in 2600:
+		var a := rng.randf() * TAU
+		var r := sqrt(rng.randf()) * 24.0
+		var p := Vector3(cos(a) * r, 0, sin(a) * r - 4.0)
+		if Vector2(p.x - 1.0, p.z - 5.0).length() < 1.5 or p.z > 8.2:
+			continue
+		p.y = sqrt(maxf(0.0, 3600.0 - p.x * p.x - p.z * p.z)) * 0.25 - 15.0 - 0.04
+		blades.append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * rng.randf_range(0.55, 1.05)), p))
+	Foliage.scatter(self, Foliage.grass_tuft(), blades, mat, [], false)
 	var planet := MeshInstance3D.new()
 	var pm := SphereMesh.new()
 	pm.radius = 120.0
@@ -86,19 +121,54 @@ func _build_scene() -> void:
 	planet.mesh = pm
 	var pmat := ShaderMaterial.new()
 	pmat.shader = preload("res://shaders/planet.gdshader")
-	pmat.set_shader_parameter("light_dir", Vector3(-0.8, 0.2, 0.5))
+	pmat.set_shader_parameter("light_dir", Vector3(0.8, 0.3, 0.6))
 	planet.material_override = pmat
-	planet.position = Vector3(-300, 160, -420)
+	planet.position = Vector3(-90, 210, -560)
 	add_child(planet)
 	cam = Camera3D.new()
 	cam.far = 900.0
 	add_child(cam)
 
+## Jax stands at ease with his blaster out and the wrench on his back; Pip hovers at his shoulder.
+func _build_heroes() -> void:
+	var spot := Vector3(1.55, -0.02, 5.0)
+	jax = Humanoid.new()
+	add_child(jax)
+	jax.build({"hero": true, "glow": true, "backpack": true, "gauntlet": true})
+	jax.set_boot_glow(false)
+	jax.position = spot
+	jax.rotation_degrees.y = -12.0
+	var gun := Gear.blaster()
+	jax.hand_r.add_child(gun)
+	gun.rotation_degrees = Vector3(90, 0, 0)
+	gun.position = Vector3(0, -0.02, 0.02)
+	var wrench := Gear.wrench()
+	jax.torso.add_child(wrench)
+	wrench.position = Vector3(0.3, 0.05, -0.38)
+	wrench.rotation_degrees = Vector3(0, 0, 150)
+	pip = Pip.new()
+	add_child(pip)
+	pip.set_physics_process(false)
+	pip.perch = spot + Vector3(-1.15, 1.72, 0.15)
+	pip.position = pip.perch
+	pip.rotation_degrees.y = 14.0
+
 func _process(delta: float) -> void:
 	_t += delta
-	var a := _t * 0.06 + 0.6
-	cam.position = Vector3(sin(a) * 20.0, 5.5 + sin(_t * 0.2) * 0.8, cos(a) * 20.0)
-	cam.look_at(Vector3(0, 3.5, 0))
+	cam.fov = 48.0
+	cam.position = Vector3(-0.55 + sin(_t * 0.13) * 0.35, 1.75 + sin(_t * 0.19) * 0.10, 9.6 + cos(_t * 0.11) * 0.25)
+	cam.look_at(Vector3(-0.15 + sin(_t * 0.13) * 0.12, 1.75, 0))
+	# Every so often they do something
+	_act_t -= delta
+	if _act_t <= 0.0:
+		_act_t = randf_range(6.0, 9.0)
+		_act = (_act + 1) % 3
+		match _act:
+			0: jax.cheer()
+			1: pip.feel(Pip.Mood.HAPPY, 3.0)
+			2:
+				pip.chat(2.5)
+				pip.feel(Pip.Mood.LOVE, 2.5)
 
 func _build_ui() -> void:
 	ui = CanvasLayer.new()
@@ -138,7 +208,7 @@ func _build_ui() -> void:
 	panel.add_theme_constant_override("separation", 12)
 	ui.add_child(panel)
 	_main_buttons()
-	var foot := UI.label("Twelve episodes across the long lanes", 16, UI.MUTED)
+	var foot := UI.label("Thirteen episodes across the long lanes", 16, UI.MUTED)
 	foot.anchor_top = 1.0
 	foot.anchor_bottom = 1.0
 	foot.position = Vector2(98, -46)
@@ -195,34 +265,9 @@ func _continue() -> void:
 		Game.notify.emit("Save could not be loaded.", Color(1, 0.4, 0.3))
 		return
 	Game.in_menu = false
-	if Game.location == "space":
-		get_tree().change_scene_to_file("res://scenes/flight.tscn")
-	elif Game.location == "halcyon":
-		get_tree().change_scene_to_file("res://scenes/halcyon.tscn")
-	elif Game.location == "tessaly":
-		get_tree().change_scene_to_file("res://scenes/tessaly.tscn")
-	elif Game.location == "solenne":
-		get_tree().change_scene_to_file("res://scenes/solenne.tscn")
-	elif Game.location == "embrys":
-		get_tree().change_scene_to_file("res://scenes/embrys.tscn")
-	elif Game.location == "oriel":
-		get_tree().change_scene_to_file("res://scenes/oriel.tscn")
-	elif Game.location == "kaldra":
-		get_tree().change_scene_to_file("res://scenes/kaldra.tscn")
-	elif Game.location == "meridian":
-		get_tree().change_scene_to_file("res://scenes/meridian.tscn")
-	elif Game.location == "seren":
-		get_tree().change_scene_to_file("res://scenes/seren.tscn")
-	elif Game.location == "haven":
-		get_tree().change_scene_to_file("res://scenes/haven.tscn")
-	elif Game.location == "vesper":
-		get_tree().change_scene_to_file("res://scenes/vesper.tscn")
-	elif Game.location == "jubilee":
-		get_tree().change_scene_to_file("res://scenes/jubilee.tscn")
-	elif Game.location == "farthing":
-		get_tree().change_scene_to_file("res://scenes/farthing.tscn")
-	else:
-		get_tree().change_scene_to_file("res://scenes/jungle.tscn")
+	var id := {"space": "flight", "verdance": "jungle"}.get(Game.location, Game.location) as String
+	var path := "res://scenes/%s.tscn" % id
+	get_tree().change_scene_to_file(path if ResourceLoader.exists(path) else "res://scenes/jungle.tscn")
 
 func _settings() -> void:
 	_clear()

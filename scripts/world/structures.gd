@@ -69,10 +69,10 @@ static func ship(parent: Node3D, pos: Vector3, yaw_deg: float) -> Node3D:
 	body.add_child(model)
 	root.set_meta("model", model)
 	Models.part(model, "tail_door").visible = false
-	var name_l := Build.label(body, "KESTREL", Vector3(2.2, y0 + 1.9, 2.3), Color(0.15, 0.2, 0.3), 120, false)
+	var name_l := Build.label(body, "KESTREL", Vector3(2.3, y0 + 1.75, 2.75), Color(0.15, 0.2, 0.3), 110, false)
 	name_l.rotation_degrees.y = 90
 	name_l.outline_size = 0
-	var co_l := Build.label(body, "STARLINE COURIERS", Vector3(-2.2, y0 + 1.9, 2.2), Color(0.95, 0.5, 0.15), 60, false)
+	var co_l := Build.label(body, "STARLINE COURIERS", Vector3(-2.3, y0 + 1.75, 2.75), Color(0.95, 0.5, 0.15), 60, false)
 	co_l.rotation_degrees.y = -90
 	co_l.outline_size = 0
 	for side in [-1, 1]:

@@ -5,6 +5,7 @@ extends Node3D
 ## (hack_enabled(), hack_point(), hack_time(), hack_done(by)), or an enemy, which he jams for a few seconds.
 
 var player: Player
+var perch := Vector3.INF       # with no player about (the title screen), he hovers here
 var _eye: Node3D
 var _ring: MeshInstance3D
 var _beam: MeshInstance3D
@@ -128,6 +129,10 @@ func _set_mood(m: int) -> void:
 
 func _think(delta: float) -> void:
 	_mood_t -= delta
+	if player == null:
+		if _mood_t <= 0.0:
+			_set_mood(Mood.CALM)
+		return
 	_idle_t = _idle_t + delta if player.velocity.length() < 0.5 and player.controls_enabled else 0.0
 	if _mood_t <= 0.0:
 		var want := Mood.CALM
@@ -319,6 +324,10 @@ func _zap_every() -> float:
 
 func _process(delta: float) -> void:
 	if player == null:
+		if perch != Vector3.INF:
+			_t += delta
+			_animate_body(delta)
+			position = perch + Vector3(sin(_t * 0.9) * 0.10, sin(_t * 1.7) * 0.09, cos(_t * 0.7) * 0.06)
 		return
 	_t += delta
 	_animate_body(delta)

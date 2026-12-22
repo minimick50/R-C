@@ -96,7 +96,7 @@ if want("kestrel"):
 
     def over(Q, thick, *limits):
         """A coat of paint standing slightly proud of the hull."""
-        return smax(np.abs(smin(pod(Q), ell(sym(Q), (1.72, 3.05, 3.2), (0.72, 0.62, 2.3)), 0.40)) - thick, np.max(np.stack(limits), axis=0), 0.02)
+        return smax(np.abs(smin(smin(pod(Q), ell(sym(Q), (1.72, 3.05, 3.2), (0.72, 0.62, 2.3)), 0.40), ell(Q, (0, 2.72, 7.7), (0.85, 0.40, 1.35)), 0.30)) - thick, np.max(np.stack(limits), axis=0), 0.02)
 
     def orange(Q):
         m = sym(Q)

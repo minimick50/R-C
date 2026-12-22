@@ -532,15 +532,64 @@ func _build_journal() -> void:
 	_text("J / Esc to close", 14, Color(0.5, 0.6, 0.65))
 
 # ------------------------------------------------------------------ map
+const MAP_SIDE := 620.0
+var _map_relief: ImageTexture
+var _map_rise := 4.0
+
 func _build_map() -> void:
 	_title(_map_info()["title"])
 	if map_texture == null:
-		map_texture = _make_map_image()
+		_survey()
 	_map_canvas = Control.new()
-	_map_canvas.custom_minimum_size = Vector2(1028, 620)
+	_map_canvas.custom_minimum_size = Vector2(1028, MAP_SIDE)
 	_map_canvas.draw.connect(_draw_map)
 	_content.add_child(_map_canvas)
-	_text("Orange diamond: tracked objective   |   Arrow: you   |   M / Esc to close", 14, Color(0.6, 0.7, 0.75))
+	var sheet := TextureRect.new()
+	sheet.texture = map_texture
+	sheet.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	sheet.size = Vector2.ONE * MAP_SIDE
+	sheet.show_behind_parent = true
+	sheet.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var m := ShaderMaterial.new()
+	m.shader = preload("res://shaders/chart.gdshader")
+	m.set_shader_parameter("tint", map_texture)
+	m.set_shader_parameter("relief", _map_relief)
+	m.set_shader_parameter("water", Terrain.water_level)
+	m.set_shader_parameter("span", float(_map_info()["half"]) * 2.0)
+	m.set_shader_parameter("rise", _map_rise)
+	sheet.material = m
+	_map_canvas.add_child(sheet)
+	_map_canvas.add_child(_map_notes())
+
+## The column beside the chart: a compass, what is being tracked and how far off it is, and what the signs mean.
+func _map_notes() -> Control:
+	var col := VBoxContainer.new()
+	col.position = Vector2(MAP_SIDE + 30, 0)
+	col.custom_minimum_size = Vector2(1028 - MAP_SIDE - 30, 0)
+	col.size.x = col.custom_minimum_size.x
+	col.add_theme_constant_override("separation", 10)
+	var space := Control.new()
+	space.custom_minimum_size.y = 206
+	col.add_child(space)
+	var title := Game.job_title
+	var text := ""
+	if title == "" and Game.tracked_quest != "" and Game.is_quest_active(Game.tracked_quest):
+		title = Game.quest_def(Game.tracked_quest)["title"]
+		text = Game.objective_text(Game.tracked_quest)
+	if title != "":
+		var card := PanelContainer.new()
+		card.add_theme_stylebox_override("panel", UI.box(Color(0.1, 0.17, 0.26), 10, Vector2(18, 14)))
+		col.add_child(card)
+		var inside := VBoxContainer.new()
+		card.add_child(inside)
+		inside.add_child(UI.label(title.to_upper(), 22, UI.ORANGE, UI.title_font))
+		if text != "":
+			_text(text, 18, Color(0.93, 0.95, 0.96), inside)
+		var target := Game.tracked_marker_node()
+		if target and player:
+			_text("%d metres away" % roundi(target.global_position.distance_to(player.global_position)), 16, Color(0.45, 0.92, 1.0), inside)
+	_text("Orange diamond: where to go next\nBlue arrow: you\nM or Esc to close", 15, Color(0.6, 0.7, 0.75), col)
+	return col
 
 func _map_info() -> Dictionary:
 	var w := get_parent()
@@ -551,62 +600,96 @@ func _map_info() -> Dictionary:
 		"places": [["Landing site", Terrain.SHIP], ["Mossgate", Terrain.TOWN], ["Varn's camp", Terrain.CAMP], ["Sunken Observatory", Terrain.RUINS], ["East grove", Terrain.GROVE], ["Western gully", Terrain.GULLY]],
 	}
 
-func _make_map_image() -> ImageTexture:
+## Walks the world once and notes the colour and height of the ground: the chart is drawn from that.
+func _survey() -> void:
 	var w := get_parent()
-	if w and w.has_method("map_color"):
-		var info := _map_info()
-		var half: float = info["half"]
-		var size := 200
-		var im := Image.create(size, size, false, Image.FORMAT_RGB8)
-		for y in size:
-			for x in size:
-				im.set_pixel(x, y, w.map_color(-half + (x + 0.5) * half * 2.0 / size, -half + (y + 0.5) * half * 2.0 / size))
-		return ImageTexture.create_from_image(im)
+	var painted: bool = w != null and w.has_method("map_color")
+	var half: float = _map_info()["half"]
 	var n := 200
-	var img := Image.create(n, n, false, Image.FORMAT_RGB8)
+	var tint := Image.create(n, n, false, Image.FORMAT_RGB8)
+	var relief := Image.create(n, n, false, Image.FORMAT_RF)
+	var low := INF
+	var high := -INF
 	for y in n:
 		for x in n:
-			var wx := -Terrain.HALF_SIZE + (x + 0.5) * Terrain.HALF_SIZE * 2.0 / n
-			var wz := -Terrain.HALF_SIZE + (y + 0.5) * Terrain.HALF_SIZE * 2.0 / n
-			var h := Terrain.height_at(wx, wz)
-			var c: Color
-			if h < Terrain.WATER_LEVEL:
-				c = Color(0.15, 0.45, 0.55)
-			else:
-				var pd := Terrain.path_distance(Vector2(wx, wz))
-				c = Terrain.ground_color(wx, wz, h, pd)
-				c = c.lightened(clamp(h / 30.0, 0.0, 0.5))
-				if pd < 2.5:
-					c = Color(0.75, 0.6, 0.4)
-			img.set_pixel(x, y, c)
-	return ImageTexture.create_from_image(img)
+			var wx := -half + (x + 0.5) * half * 2.0 / n
+			var wz := -half + (y + 0.5) * half * 2.0 / n
+			var h := maxf(Terrain.height_at(wx, wz), -110.0)
+			relief.set_pixel(x, y, Color(h, 0, 0))
+			if h > -50.0 and h > Terrain.water_level:
+				low = minf(low, h)
+				high = maxf(high, h)
+			if painted:
+				tint.set_pixel(x, y, w.map_color(wx, wz))
+				continue
+			var pd := Terrain.path_distance(Vector2(wx, wz))
+			tint.set_pixel(x, y, Color(0.75, 0.6, 0.4) if pd < 2.5 else Terrain.ground_color(wx, wz, h, pd))
+	map_texture = ImageTexture.create_from_image(tint)
+	_map_relief = ImageTexture.create_from_image(relief)
+	_map_rise = clampf((high - low) / 9.0, 1.5, 12.0) if high > low else 4.0
 
 func _draw_map() -> void:
-	var size := _map_canvas.size
-	var side: float = min(size.x, size.y)
-	var origin := Vector2((size.x - side) * 0.5, 0)
-	_map_canvas.draw_texture_rect(map_texture, Rect2(origin, Vector2(side, side)), false)
+	var side := MAP_SIDE
+	var c := _map_canvas
 	var info := _map_info()
 	var half: float = info["half"]
 	var to_map := func(p: Vector3) -> Vector2:
-		return origin + Vector2((p.x + half) / (half * 2.0), (p.z + half) / (half * 2.0)) * side
+		return (Vector2((p.x + half) / (half * 2.0), (p.z + half) / (half * 2.0)) * side).clamp(Vector2(8, 8), Vector2(side - 8, side - 8))
+	var ink := Color(0.16, 0.1, 0.08)
 	var font := UI.bold_font
-	var places: Array = info["places"]
-	for pl in places:
+	c.draw_rect(Rect2(0, 0, side, side), ink, false, 3.0)
+	c.draw_rect(Rect2(7, 7, side - 14, side - 14), Color(ink, 0.55), false, 1.0)
+	# Place names on little paper flags, kept clear of each other and of the edges
+	var taken: Array[Rect2] = []
+	for pl in info["places"]:
 		var mp: Vector2 = to_map.call(Vector3(pl[1].x, 0, pl[1].y))
-		_map_canvas.draw_circle(mp, 4, Color(1, 1, 1, 0.8))
-		_map_canvas.draw_string_outline(font, mp + Vector2(8, 5), pl[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 15, 4, Color(0, 0, 0, 0.8))
-		_map_canvas.draw_string(font, mp + Vector2(8, 5), pl[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color(1, 1, 1))
+		var wide := font.get_string_size(pl[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x + 14.0
+		var best := Rect2(mp + Vector2(11, -11), Vector2(wide, 22))
+		for off in [Vector2(11, -11), Vector2(-11 - wide, -11), Vector2(-wide * 0.5, 11), Vector2(-wide * 0.5, -33), Vector2(11, 12), Vector2(11, -34)]:
+			var r := Rect2(mp + off, Vector2(wide, 22))
+			if r.position.x > 8 and r.end.x < side - 8 and r.position.y > 8 and r.end.y < side - 8 and not taken.any(func(o: Rect2) -> bool: return o.intersects(r)):
+				best = r
+				break
+		taken.append(best)
+		c.draw_circle(mp, 6.5, ink)
+		c.draw_circle(mp, 4.0, Color(0.98, 0.9, 0.7))
+		c.draw_rect(Rect2(best.position + Vector2(2, 2), best.size), Color(0, 0, 0, 0.3))
+		c.draw_rect(best, Color(0.97, 0.91, 0.76, 0.94))
+		c.draw_rect(best, ink, false, 1.2)
+		c.draw_string(font, best.position + Vector2(7, 16), pl[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 15, ink)
 	var target := Game.tracked_marker_node()
 	if target:
 		var tp: Vector2 = to_map.call(target.global_position)
-		var r := 9.0
-		_map_canvas.draw_colored_polygon(PackedVector2Array([tp + Vector2(0, -r), tp + Vector2(r, 0), tp + Vector2(0, r), tp + Vector2(-r, 0)]), Color(1.0, 0.6, 0.2))
+		for r in [[14.0, ink], [11.0, Color(1.0, 0.55, 0.12)], [4.5, Color(1.0, 0.92, 0.7)]]:
+			var k: float = r[0]
+			c.draw_colored_polygon(PackedVector2Array([tp + Vector2(0, -k), tp + Vector2(k, 0), tp + Vector2(0, k), tp + Vector2(-k, 0)]), r[1])
 	if player:
 		var pp: Vector2 = to_map.call(player.global_position)
 		var fwd := Vector2(-sin(player.yaw), -cos(player.yaw))
 		var right := Vector2(-fwd.y, fwd.x)
-		_map_canvas.draw_colored_polygon(PackedVector2Array([pp + fwd * 12, pp - fwd * 7 + right * 7, pp - fwd * 3, pp - fwd * 7 - right * 7]), Color(0.35, 0.95, 1.0))
+		for r in [[1.35, ink], [1.0, Color(0.25, 0.85, 1.0)]]:
+			var k: float = r[0]
+			c.draw_colored_polygon(PackedVector2Array([pp + fwd * 15 * k, pp - fwd * 9 * k + right * 9 * k, pp - fwd * 4 * k, pp - fwd * 9 * k - right * 9 * k]), r[1])
+	# Compass rose
+	var o := Vector2(side + 30 + (1028.0 - side - 30.0) * 0.5, 100)
+	c.draw_arc(o, 74, 0, TAU, 64, Color(UI.ORANGE, 0.9), 3.0, true)
+	c.draw_arc(o, 64, 0, TAU, 64, Color(1, 1, 1, 0.25), 1.5, true)
+	for k in 32:
+		var d := Vector2.from_angle(k * TAU / 32.0)
+		c.draw_line(o + d * 64, o + d * (70 if k % 4 else 58), Color(1, 1, 1, 0.45), 1.5, true)
+	for k in [1, 3, 5, 7, 0, 2, 4, 6]:
+		var a: float = k * TAU / 8.0 - PI * 0.5
+		var tip := Vector2.from_angle(a) * (56.0 if k % 2 == 0 else 34.0)
+		var l := Vector2.from_angle(a - PI / 8.0 * (1.0 if k % 2 else 2.0)) * (9.0 if k % 2 else 13.0)
+		var r2 := Vector2.from_angle(a + PI / 8.0 * (1.0 if k % 2 else 2.0)) * (9.0 if k % 2 else 13.0)
+		var tone := UI.ORANGE if k == 0 else (Color(0.95, 0.9, 0.78) if k % 2 == 0 else Color(0.55, 0.62, 0.68))
+		c.draw_colored_polygon(PackedVector2Array([o, o + l, o + tip]), tone)
+		c.draw_colored_polygon(PackedVector2Array([o, o + tip, o + r2]), tone.darkened(0.35))
+	for k in 4:
+		var letter: String = ["N", "E", "S", "W"][k]
+		var at := o + Vector2.from_angle(k * TAU / 4.0 - PI * 0.5) * 90.0
+		var ls := UI.title_font.get_string_size(letter, HORIZONTAL_ALIGNMENT_LEFT, -1, 22)
+		c.draw_string(UI.title_font, at + Vector2(-ls.x * 0.5, 8), letter, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, UI.ORANGE if k == 0 else UI.CREAM)
 
 # ------------------------------------------------------------------ shop
 func _build_shop() -> void:

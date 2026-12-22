@@ -1,0 +1,44 @@
+Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
+
+ERROR: Parent node is busy adding/removing children, `remove_child()` can't be called at this time. Consider using `remove_child.call_deferred(child)` instead.
+   at: remove_child (scene/main/node.cpp:1718)
+   GDScript backtrace (most recent call first):
+       [0] halcyon_test (res://_test.gd:353)
+       [1] _ready (res://_test.gd:13)
+Port Halcyon built in 80 ms
+SCENE: Halcyon
+[after intro] touchdown:9(done), signed_for:9(done), off_the_map:9(done), observatory:9(done), liftoff:9(done), port_of_call:0 | weapons ["blaster", "wrench", "crossbow", "phaser"] | lvl 4 cr 400 hp 145
+[after sefa] touchdown:9(done), signed_for:9(done), off_the_map:9(done), observatory:9(done), liftoff:9(done), port_of_call:1 | weapons ["blaster", "wrench", "crossbow", "phaser"] | lvl 4 cr 400 hp 145
+[after mags] touchdown:9(done), signed_for:9(done), off_the_map:9(done), observatory:9(done), liftoff:9(done), port_of_call:3(done), hostile_takeover:0 | weapons ["blaster", "wrench", "crossbow", "phaser", "scattergun"] | lvl 4 cr 450 hp 145
+[in depot] touchdown:9(done), signed_for:9(done), off_the_map:9(done), observatory:9(done), liftoff:9(done), port_of_call:3(done), hostile_takeover:1 | weapons ["blaster", "wrench", "crossbow", "phaser", "scattergun"] | lvl 4 cr 450 hp 138
+SCATTERGUN shots fired: 6 enemies left: 13 hp 110.0
+[after generators] touchdown:9(done), signed_for:9(done), off_the_map:9(done), observatory:9(done), liftoff:9(done), port_of_call:3(done), hostile_takeover:2 | weapons ["blaster", "wrench", "crossbow", "phaser", "scattergun"] | lvl 4 cr 450 hp 138
+[korr start] touchdown:9(done), signed_for:9(done), off_the_map:9(done), observatory:9(done), liftoff:9(done), port_of_call:3(done), hostile_takeover:3 | weapons ["blaster", "wrench", "crossbow", "phaser", "scattergun"] | lvl 4 cr 450 hp 145
+PROBE cam (88.38643, 6.309986, -93.08982) player (87.7331, 4.000839, -97.43335)
+PROBE mesh /root/Halcyon/@MeshInstance3D@75 size (3200.0, 0.0, 3200.0) centre (0.0, -8.0, 0.0) col (0.0, 0.0, 0.0, 1.0)
+PROBE mesh /root/Halcyon/@MeshInstance3D@360 size (67.16626, 39.0, 67.16624) centre (88.0, -6.9, -36.0) col (0.62, 0.45, 0.38, 1.0)
+PROBE mesh /root/Halcyon/@MeshInstance3D@374 size (40.00001, 1.2, 40.0) centre (88.0, 3.4, -104.0) col (0.3, 0.31, 0.35, 1.0)
+PROBE mesh /root/Halcyon/@MeshInstance3D@375 size (40.7, 0.5, 40.7) centre (88.0, 2.85, -104.0) col (0.55, 0.52, 0.5, 1.0)
+PROBE mesh /root/Halcyon/@MeshInstance3D@376 size (40.89999, 0.190212, 40.89999) centre (88.0, 3.0, -104.0) col (1.0, 0.45, 0.15, 1.0)
+PROBE mesh /root/Halcyon/@MeshInstance3D@377 size (51.78427, 30.0, 51.78427) centre (88.0, -12.4, -104.0) col (0.62, 0.45, 0.38, 1.0)
+PROBE mesh /root/Halcyon/@MeshInstance3D@2226 size (34.0, 0.05, 34.0) centre (88.0, 4.03, -104.0) col (0.25, 0.26, 0.3, 1.0)
+KORR shield: 0.0 hp 500.0
+KORR shield after bolt: 120.0
+KORR shield after wrench: 0.0
+[korr beaten] touchdown:9(done), signed_for:9(done), off_the_map:9(done), observatory:9(done), liftoff:9(done), port_of_call:3(done), hostile_takeover:4 | weapons ["blaster", "wrench", "crossbow", "phaser", "scattergun"] | lvl 5 cr 450 hp 160
+[after key] touchdown:9(done), signed_for:9(done), off_the_map:9(done), observatory:9(done), liftoff:9(done), port_of_call:3(done), hostile_takeover:5(done), the_archive:0 | weapons ["blaster", "wrench", "crossbow", "phaser", "scattergun"] | lvl 6 cr 650 hp 175
+[inside archive] touchdown:9(done), signed_for:9(done), off_the_map:9(done), observatory:9(done), liftoff:9(done), port_of_call:3(done), hostile_takeover:5(done), the_archive:1 | weapons ["blaster", "wrench", "crossbow", "phaser", "scattergun"] | lvl 6 cr 650 hp 175
+[after ilsa] touchdown:9(done), signed_for:9(done), off_the_map:9(done), observatory:9(done), liftoff:9(done), port_of_call:3(done), hostile_takeover:5(done), the_archive:3 | weapons ["blaster", "wrench", "crossbow", "phaser", "scattergun"] | lvl 6 cr 650 hp 175
+JUMP PAD landed at (48.79844, 27.00084, 100.7678) mesa isle_n
+[after mail] touchdown:9(done), signed_for:9(done), off_the_map:9(done), observatory:9(done), liftoff:9(done), port_of_call:3(done), hostile_takeover:5(done), the_archive:3, lost_mail:2(done) | weapons ["blaster", "wrench", "crossbow", "phaser", "scattergun"] | lvl 6 cr 770 hp 175
+[after gauntlet] touchdown:9(done), signed_for:9(done), off_the_map:9(done), observatory:9(done), liftoff:9(done), port_of_call:3(done), hostile_takeover:5(done), the_archive:3, lost_mail:2(done), gauntlet:2 | weapons ["blaster", "wrench", "crossbow", "phaser", "scattergun"] | lvl 7 cr 786 hp 190
+[after vexa] touchdown:9(done), signed_for:9(done), off_the_map:9(done), observatory:9(done), liftoff:9(done), port_of_call:3(done), hostile_takeover:5(done), the_archive:3, lost_mail:2(done), gauntlet:3(done) | weapons ["blaster", "wrench", "crossbow", "phaser", "scattergun"] | lvl 7 cr 1036 hp 190
+FALL recovered to (0.0, 22.80027, 30.0) hp 180.0
+SAVE OK
+SCENE NOW: Flight leg halcyon
+Tessaly built in 870 ms
+SCENE NOW: Tessaly location tessaly
+[final] touchdown:9(done), signed_for:9(done), off_the_map:9(done), observatory:9(done), liftoff:9(done), port_of_call:3(done), hostile_takeover:5(done), the_archive:4(done), lost_mail:2(done), gauntlet:3(done), cold_landing:0 | weapons ["blaster", "wrench", "crossbow", "phaser", "scattergun"] | lvl 8 cr 1186 hp 205
+HALCYON TEST DONE
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+     at: cleanup (core/object/object.cpp:2514)

@@ -1,0 +1,52 @@
+Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
+
+ERROR: Parent node is busy adding/removing children, `remove_child()` can't be called at this time. Consider using `remove_child.call_deferred(child)` instead.
+   at: remove_child (scene/main/node.cpp:1718)
+   GDScript backtrace (most recent call first):
+       [0] embrys_test (res://_test.gd:1097)
+       [1] _ready (res://_test.gd:85)
+Embrys built in 842 ms
+SCENE: Embrys
+[after intro] touchdown:9(done), signed_for:9(done), off_the_map:9(done), observatory:9(done), liftoff:9(done), port_of_call:9(done), hostile_takeover:9(done), the_archive:9(done), gauntlet:9(done), lost_mail:9(done), cold_landing:9(done), white_out:9(done), deep_cut:9(done), cold_heart:9(done), weather_eyes:9(done), frostjaw:9(done), far_side:9(done), dead_air:9(done), sunspire:9(done), hostile_director:9(done), dry_spell:9(done), express:9(done), lane_seven:0 | weapons ["blaster", "wrench", "crossbow", "phaser", "scattergun", "arc", "seeker"] | lvl 13 cr 1500 hp 280
+[at outpost] touchdown:9(done), signed_for:9(done), off_the_map:9(done), observatory:9(done), liftoff:9(done), port_of_call:9(done), hostile_takeover:9(done), the_archive:9(done), gauntlet:9(done), lost_mail:9(done), cold_landing:9(done), white_out:9(done), deep_cut:9(done), cold_heart:9(done), weather_eyes:9(done), frostjaw:9(done), far_side:9(done), dead_air:9(done), sunspire:9(done), hostile_director:9(done), dry_spell:9(done), express:9(done), lane_seven:1 | weapons ["blaster", "wrench", "crossbow", "phaser", "scattergun", "arc", "seeker"] | lvl 13 cr 1500 hp 280
+[after otto] touchdown:9(done), signed_for:9(done), off_the_map:9(done), observatory:9(done), liftoff:9(done), port_of_call:9(done), hostile_takeover:9(done), the_archive:9(done), gauntlet:9(done), lost_mail:9(done), cold_landing:9(done), white_out:9(done), deep_cut:9(done), cold_heart:9(done), weather_eyes:9(done), frostjaw:9(done), far_side:9(done), dead_air:9(done), sunspire:9(done), hostile_director:9(done), dry_spell:9(done), express:9(done), lane_seven:2(done), cold_feet:0 | weapons ["blaster", "wrench", "crossbow", "phaser", "scattergun", "arc", "seeker"] | lvl 13 cr 1620 hp 280
+[after neeko] touchdown:9(done), signed_for:9(done), off_the_map:9(done), observatory:9(done), liftoff:9(done), port_of_call:9(done), hostile_takeover:9(done), the_archive:9(done), gauntlet:9(done), lost_mail:9(done), cold_landing:9(done), white_out:9(done), deep_cut:9(done), cold_heart:9(done), weather_eyes:9(done), frostjaw:9(done), far_side:9(done), dead_air:9(done), sunspire:9(done), hostile_director:9(done), dry_spell:9(done), express:9(done), lane_seven:2(done), cold_feet:1 | weapons ["blaster", "wrench", "crossbow", "phaser", "scattergun", "arc", "seeker", "frost"] | lvl 13 cr 1620 hp 280
+WEAPONS ["blaster", "wrench", "crossbow", "phaser", "scattergun", "arc", "seeker", "frost"] current frost
+LAVA health 280.0 -> 262.0 pos (-40.0, 3.566666, 21.37431)
+VENT 1 cool 9.0 lit true
+MAGMITE shell hit 85.0 -> 74.0
+MAGMITE frozen_t 2.6
+MAGMITE frozen hit 68.0 -> 38.0
+MAGMITE lob health 280.0 -> 253.846878819168
+[vents] touchdown:9(done), signed_for:9(done), off_the_map:9(done), observatory:9(done), liftoff:9(done), port_of_call:9(done), hostile_takeover:9(done), the_archive:9(done), gauntlet:9(done), lost_mail:9(done), cold_landing:9(done), white_out:9(done), deep_cut:9(done), cold_heart:9(done), weather_eyes:9(done), frostjaw:9(done), far_side:9(done), dead_air:9(done), sunspire:9(done), hostile_director:9(done), dry_spell:9(done), express:9(done), lane_seven:2(done), cold_feet:2 | weapons ["blaster", "wrench", "crossbow", "phaser", "scattergun", "arc", "seeker", "frost"] | lvl 13 cr 1620 hp 253
+RIVER crust true
+CRUST health 280.0 -> 280.0 pos (-40.0, 0.349919, 20.17426)
+[after otto 2] touchdown:9(done), signed_for:9(done), off_the_map:9(done), observatory:9(done), liftoff:9(done), port_of_call:9(done), hostile_takeover:9(done), the_archive:9(done), gauntlet:9(done), lost_mail:9(done), cold_landing:9(done), white_out:9(done), deep_cut:9(done), cold_heart:9(done), weather_eyes:9(done), frostjaw:9(done), far_side:9(done), dead_air:9(done), sunspire:9(done), hostile_director:9(done), dry_spell:9(done), express:9(done), lane_seven:2(done), cold_feet:3(done), refinery_run:0 | weapons ["blaster", "wrench", "crossbow", "phaser", "scattergun", "arc", "seeker", "frost"] | lvl 13 cr 1800 hp 280
+[at refinery] touchdown:9(done), signed_for:9(done), off_the_map:9(done), observatory:9(done), liftoff:9(done), port_of_call:9(done), hostile_takeover:9(done), the_archive:9(done), gauntlet:9(done), lost_mail:9(done), cold_landing:9(done), white_out:9(done), deep_cut:9(done), cold_heart:9(done), weather_eyes:9(done), frostjaw:9(done), far_side:9(done), dead_air:9(done), sunspire:9(done), hostile_director:9(done), dry_spell:9(done), express:9(done), lane_seven:2(done), cold_feet:3(done), refinery_run:1 | weapons ["blaster", "wrench", "crossbow", "phaser", "scattergun", "arc", "seeker", "frost"] | lvl 13 cr 1800 hp 280
+[cages] touchdown:9(done), signed_for:9(done), off_the_map:9(done), observatory:9(done), liftoff:9(done), port_of_call:9(done), hostile_takeover:9(done), the_archive:9(done), gauntlet:9(done), lost_mail:9(done), cold_landing:9(done), white_out:9(done), deep_cut:9(done), cold_heart:9(done), weather_eyes:9(done), frostjaw:9(done), far_side:9(done), dead_air:9(done), sunspire:9(done), hostile_director:9(done), dry_spell:9(done), express:9(done), lane_seven:2(done), cold_feet:3(done), refinery_run:2 | weapons ["blaster", "wrench", "crossbow", "phaser", "scattergun", "arc", "seeker", "frost"] | lvl 13 cr 1809 hp 280
+[after korr] touchdown:9(done), signed_for:9(done), off_the_map:9(done), observatory:9(done), liftoff:9(done), port_of_call:9(done), hostile_takeover:9(done), the_archive:9(done), gauntlet:9(done), lost_mail:9(done), cold_landing:9(done), white_out:9(done), deep_cut:9(done), cold_heart:9(done), weather_eyes:9(done), frostjaw:9(done), far_side:9(done), dead_air:9(done), sunspire:9(done), hostile_director:9(done), dry_spell:9(done), express:9(done), lane_seven:2(done), cold_feet:3(done), refinery_run:3(done), heart_of_forge:0 | weapons ["blaster", "wrench", "crossbow", "phaser", "scattergun", "arc", "seeker", "frost"] | lvl 14 cr 2029 hp 295
+GATE barrier visible false
+MAGMAW talk active true
+MAGMAW active true state spit hp 960.0
+MAGMAW unexposed hit 960.0 -> 960.0
+MAGMAW chill 0.35 state idle
+MAGMAW chill 0.24 state slam
+MAGMAW chill 0.0 state down
+MAGMAW frozen false exposed true
+MAGMAW phase 2 hp 565.24 reinforcements 3
+SLAM health 295.0 -> 266.071177944541 state down exposed true
+MAGMAW phase 3 hp 245.24
+RINGS health 295.0 -> 252.9661488235 state rise
+[magmaw beaten] touchdown:9(done), signed_for:9(done), off_the_map:9(done), observatory:9(done), liftoff:9(done), port_of_call:9(done), hostile_takeover:9(done), the_archive:9(done), gauntlet:9(done), lost_mail:9(done), cold_landing:9(done), white_out:9(done), deep_cut:9(done), cold_heart:9(done), weather_eyes:9(done), frostjaw:9(done), far_side:9(done), dead_air:9(done), sunspire:9(done), hostile_director:9(done), dry_spell:9(done), express:9(done), lane_seven:2(done), cold_feet:3(done), refinery_run:3(done), heart_of_forge:1 | weapons ["blaster", "wrench", "crossbow", "phaser", "scattergun", "arc", "seeker", "frost"] | lvl 15 cr 2029 hp 265
+GAUGE healthy, gate false
+[after ilsa] touchdown:9(done), signed_for:9(done), off_the_map:9(done), observatory:9(done), liftoff:9(done), port_of_call:9(done), hostile_takeover:9(done), the_archive:9(done), gauntlet:9(done), lost_mail:9(done), cold_landing:9(done), white_out:9(done), deep_cut:9(done), cold_heart:9(done), weather_eyes:9(done), frostjaw:9(done), far_side:9(done), dead_air:9(done), sunspire:9(done), hostile_director:9(done), dry_spell:9(done), express:9(done), lane_seven:2(done), cold_feet:3(done), refinery_run:3(done), heart_of_forge:2 | weapons ["blaster", "wrench", "crossbow", "phaser", "scattergun", "arc", "seeker", "frost"] | lvl 15 cr 2029 hp 310
+[glass act] touchdown:9(done), signed_for:9(done), off_the_map:9(done), observatory:9(done), liftoff:9(done), port_of_call:9(done), hostile_takeover:9(done), the_archive:9(done), gauntlet:9(done), lost_mail:9(done), cold_landing:9(done), white_out:9(done), deep_cut:9(done), cold_heart:9(done), weather_eyes:9(done), frostjaw:9(done), far_side:9(done), dead_air:9(done), sunspire:9(done), hostile_director:9(done), dry_spell:9(done), express:9(done), lane_seven:2(done), cold_feet:3(done), refinery_run:3(done), heart_of_forge:2, glass_act:2(done) | weapons ["blaster", "wrench", "crossbow", "phaser", "scattergun", "arc", "seeker", "frost"] | lvl 15 cr 2189 hp 310
+[sides] touchdown:9(done), signed_for:9(done), off_the_map:9(done), observatory:9(done), liftoff:9(done), port_of_call:9(done), hostile_takeover:9(done), the_archive:9(done), gauntlet:9(done), lost_mail:9(done), cold_landing:9(done), white_out:9(done), deep_cut:9(done), cold_heart:9(done), weather_eyes:9(done), frostjaw:9(done), far_side:9(done), dead_air:9(done), sunspire:9(done), hostile_director:9(done), dry_spell:9(done), express:9(done), lane_seven:2(done), cold_feet:3(done), refinery_run:3(done), heart_of_forge:2, glass_act:2(done), slagjaw:2(done) | weapons ["blaster", "wrench", "crossbow", "phaser", "scattergun", "arc", "seeker", "frost"] | lvl 15 cr 2389 hp 310
+SAVE OK
+SCENE NOW: Flight leg embrys
+Oriel built in 997 ms
+SCENE AFTER DEEP LANE: Oriel
+[final] touchdown:9(done), signed_for:9(done), off_the_map:9(done), observatory:9(done), liftoff:9(done), port_of_call:9(done), hostile_takeover:9(done), the_archive:9(done), gauntlet:9(done), lost_mail:9(done), cold_landing:9(done), white_out:9(done), deep_cut:9(done), cold_heart:9(done), weather_eyes:9(done), frostjaw:9(done), far_side:9(done), dead_air:9(done), sunspire:9(done), hostile_director:9(done), dry_spell:9(done), express:9(done), lane_seven:2(done), cold_feet:3(done), refinery_run:3(done), heart_of_forge:3(done), glass_act:2(done), slagjaw:2(done), deep_water:0 | weapons ["blaster", "wrench", "crossbow", "phaser", "scattergun", "arc", "seeker", "frost"] | lvl 15 cr 2709 hp 310
+EMBRYS TEST DONE
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+     at: cleanup (core/object/object.cpp:2514)

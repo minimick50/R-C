@@ -1,0 +1,26 @@
+Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
+
+ERROR: Parent node is busy adding/removing children, `remove_child()` can't be called at this time. Consider using `remove_child.call_deferred(child)` instead.
+   at: remove_child (scene/main/node.cpp:1718)
+   GDScript backtrace (most recent call first):
+       [0] _ready (res://_test.gd:94)
+Verdance built in 1124 ms
+[after intro] touchdown:0 | weapons [] | lvl 1 cr 25 hp 100
+[after hatch] touchdown:1 | weapons ["blaster", "wrench"] | lvl 1 cr 25 hp 100
+[at town] touchdown:2(done), signed_for:0 | weapons ["blaster", "wrench"] | lvl 1 cr 25 hp 100
+[after oona] touchdown:2(done), signed_for:2(done), off_the_map:0 | weapons ["blaster", "wrench"] | lvl 1 cr 65 hp 100
+[after targets] touchdown:2(done), signed_for:2(done), off_the_map:2 | weapons ["blaster", "wrench", "crossbow"] | lvl 1 cr 65 hp 100
+[after clues] touchdown:2(done), signed_for:2(done), off_the_map:4 | weapons ["blaster", "wrench", "crossbow", "phaser"] | lvl 1 cr 65 hp 100
+[at ruins] touchdown:2(done), signed_for:2(done), off_the_map:5(done), observatory:0 | weapons ["blaster", "wrench", "crossbow", "phaser"] | lvl 2 cr 125 hp 115
+[after pylons] touchdown:2(done), signed_for:2(done), off_the_map:5(done), observatory:1 | weapons ["blaster", "wrench", "crossbow", "phaser"] | lvl 2 cr 125 hp 115
+[boss start] touchdown:2(done), signed_for:2(done), off_the_map:5(done), observatory:2 | weapons ["blaster", "wrench", "crossbow", "phaser"] | lvl 2 cr 125 hp 115
+[boss dead] touchdown:2(done), signed_for:2(done), off_the_map:5(done), observatory:3 | weapons ["blaster", "wrench", "crossbow", "phaser"] | lvl 3 cr 125 hp 121
+[after ilsa] touchdown:2(done), signed_for:2(done), off_the_map:5(done), observatory:4(done), liftoff:0 | weapons ["blaster", "wrench", "crossbow", "phaser"] | lvl 4 cr 275 hp 145
+[after oona 2] touchdown:2(done), signed_for:2(done), off_the_map:5(done), observatory:4(done), liftoff:1 | weapons ["blaster", "wrench", "crossbow", "phaser"] | lvl 4 cr 475 hp 145
+SAVE OK: true
+SCENE NOW: Flight
+Port Halcyon built in 74 ms
+SCENE NOW: Halcyon location halcyon
+TEST DONE
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+     at: cleanup (core/object/object.cpp:2514)

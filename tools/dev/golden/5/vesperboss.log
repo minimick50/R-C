@@ -1,0 +1,35 @@
+Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
+
+ERROR: Parent node is busy adding/removing children, `remove_child()` can't be called at this time. Consider using `remove_child.call_deferred(child)` instead.
+   at: remove_child (scene/main/node.cpp:1718)
+   GDScript backtrace (most recent call first):
+       [0] vesper_boss_test (res://_test.gd:3564)
+       [1] _ready (res://_test.gd:57)
+Vesper built in 1155 ms
+SCENE: Vesper korr true queen false taps 3
+[eye reached] touchdown:9(done), signed_for:9(done), off_the_map:9(done), observatory:9(done), liftoff:9(done), port_of_call:9(done), hostile_takeover:9(done), the_archive:9(done), gauntlet:9(done), lost_mail:9(done), cold_landing:9(done), white_out:9(done), deep_cut:9(done), cold_heart:9(done), weather_eyes:9(done), frostjaw:9(done), far_side:9(done), dead_air:9(done), sunspire:9(done), hostile_director:9(done), dry_spell:9(done), express:9(done), lane_seven:9(done), cold_feet:9(done), refinery_run:9(done), heart_of_forge:9(done), glass_act:9(done), slagjaw:9(done), deep_water:9(done), light_work:9(done), siege_lines:9(done), ascendant:9(done), pearl_diver:9(done), hesk:9(done), foundry_fall:9(done), heavy_lifting:9(done), board_meeting:9(done), great_forge:9(done), spare_parts:9(done), grinder:9(done), off_the_edge:9(done), the_long_road:9(done), toll_road:9(done), the_lantern:9(done), wayfinding:9(done), collector:9(done), the_garden:9(done), bloom_spires:9(done), hostile_acquisition:9(done), the_heartseed:9(done), seedkeeping:9(done), underwriter:9(done), homecoming:9(done), signal_boost:9(done), repossession:9(done), final_notice:9(done), lost_parcels:9(done), bailiff:9(done), return_to_sender:9(done), stormwatch:9(done), lightning_rods:9(done), boarding_party:9(done), stray_sondes:9(done), quartermaster:9(done), eye_of_the_storm:1 | weapons ["blaster", "wrench", "crossbow", "phaser", "scattergun", "arc", "seeker", "frost", "prism", "grav", "disc"] | lvl 27 cr 5000 hp 430
+VEX talk true
+TH active true state idle hp 4000.0 seal true shield 1.0
+TH from below hp 4000.0 -> 4000.0 player_above false
+EYE VENT rose to 15.2, hull top 12.1, in_updraft true, above true
+TH from above (blaster) hp 4000.0 -> 4000.0 above true
+TH from above (seeker) hp 4000.0 -> 3836.16
+BOLTS standing health 430.0 -> 388.0
+GUST standing health 430.0 -> 418.0 pushed 3.16522336006165
+GUST sidestep health 430.0 -> 418.0
+CHOKE vents off 1
+TH phase 2 hp 2450.0 reinforcements 3 above true
+TH phase 3 hp 1130.0
+[stormbreak] touchdown:9(done), signed_for:9(done), off_the_map:9(done), observatory:9(done), liftoff:9(done), port_of_call:9(done), hostile_takeover:9(done), the_archive:9(done), gauntlet:9(done), lost_mail:9(done), cold_landing:9(done), white_out:9(done), deep_cut:9(done), cold_heart:9(done), weather_eyes:9(done), frostjaw:9(done), far_side:9(done), dead_air:9(done), sunspire:9(done), hostile_director:9(done), dry_spell:9(done), express:9(done), lane_seven:9(done), cold_feet:9(done), refinery_run:9(done), heart_of_forge:9(done), glass_act:9(done), slagjaw:9(done), deep_water:9(done), light_work:9(done), siege_lines:9(done), ascendant:9(done), pearl_diver:9(done), hesk:9(done), foundry_fall:9(done), heavy_lifting:9(done), board_meeting:9(done), great_forge:9(done), spare_parts:9(done), grinder:9(done), off_the_edge:9(done), the_long_road:9(done), toll_road:9(done), the_lantern:9(done), wayfinding:9(done), collector:9(done), the_garden:9(done), bloom_spires:9(done), hostile_acquisition:9(done), the_heartseed:9(done), seedkeeping:9(done), underwriter:9(done), homecoming:9(done), signal_boost:9(done), repossession:9(done), final_notice:9(done), lost_parcels:9(done), bailiff:9(done), return_to_sender:9(done), stormwatch:9(done), lightning_rods:9(done), boarding_party:9(done), stray_sondes:9(done), quartermaster:9(done), eye_of_the_storm:2 | weapons ["blaster", "wrench", "crossbow", "phaser", "scattergun", "arc", "seeker", "frost", "prism", "grav", "disc"] | lvl 27 cr 5000 hp 400
+STORMBREAK flag true rain false seal false eye stage 2
+HOLLIS marker !
+[episode end] touchdown:9(done), signed_for:9(done), off_the_map:9(done), observatory:9(done), liftoff:9(done), port_of_call:9(done), hostile_takeover:9(done), the_archive:9(done), gauntlet:9(done), lost_mail:9(done), cold_landing:9(done), white_out:9(done), deep_cut:9(done), cold_heart:9(done), weather_eyes:9(done), frostjaw:9(done), far_side:9(done), dead_air:9(done), sunspire:9(done), hostile_director:9(done), dry_spell:9(done), express:9(done), lane_seven:9(done), cold_feet:9(done), refinery_run:9(done), heart_of_forge:9(done), glass_act:9(done), slagjaw:9(done), deep_water:9(done), light_work:9(done), siege_lines:9(done), ascendant:9(done), pearl_diver:9(done), hesk:9(done), foundry_fall:9(done), heavy_lifting:9(done), board_meeting:9(done), great_forge:9(done), spare_parts:9(done), grinder:9(done), off_the_edge:9(done), the_long_road:9(done), toll_road:9(done), the_lantern:9(done), wayfinding:9(done), collector:9(done), the_garden:9(done), bloom_spires:9(done), hostile_acquisition:9(done), the_heartseed:9(done), seedkeeping:9(done), underwriter:9(done), homecoming:9(done), signal_boost:9(done), repossession:9(done), final_notice:9(done), lost_parcels:9(done), bailiff:9(done), return_to_sender:9(done), stormwatch:9(done), lightning_rods:9(done), boarding_party:9(done), stray_sondes:9(done), quartermaster:9(done), eye_of_the_storm:3(done) | weapons ["blaster", "wrench", "crossbow", "phaser", "scattergun", "arc", "seeker", "frost", "prism", "grav", "disc"] | lvl 28 cr 5800 hp 445
+EPISODE done true eye done true sides 20 / 23
+CONTROLS after end true
+Vesper built in 796 ms
+RELOAD scene Vesper stormbreak true rain false wrecked true
+Haven built in 1191 ms
+SCENE AFTER TRAVEL: Haven location haven
+VESPER BOSS TEST DONE
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+     at: cleanup (core/object/object.cpp:2514)

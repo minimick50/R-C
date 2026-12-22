@@ -1,0 +1,10 @@
+#!/bin/bash
+set -e
+P=/home/user/CosmicCourier; S=/tmp/claude-0/s/798204228421/scratchpad; G=$S/godot/Godot_v4.5.1-stable_linux.x86_64
+cd $P
+cp project.godot $S/project.godot.bak
+sed -i '/^Test="\*res:\/\/_test.tscn"/d' project.godot
+mkdir -p build
+$G --headless --path $P --export-release "Windows Desktop" build/CosmicCourier.exe > $S/export.log 2>&1 || true
+cp $S/project.godot.bak project.godot
+ls -la build

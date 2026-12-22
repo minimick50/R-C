@@ -1,0 +1,51 @@
+Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
+
+ERROR: Parent node is busy adding/removing children, `remove_child()` can't be called at this time. Consider using `remove_child.call_deferred(child)` instead.
+   at: remove_child (scene/main/node.cpp:1718)
+   GDScript backtrace (most recent call first):
+       [0] mexec_test (res://_test.gd:2370)
+       [1] _ready (res://_test.gd:33)
+Meridian built in 752 ms
+EX state volley walker (-68.96093, 13.0, -145.0) player (-64.0, 6.000139, -110.0)
+DRONES [(-63.01666, 15.90272, -147.6298), (-69.65562, 16.62926, -138.5372), (-74.21051, 17.69665, -148.833)]
+X 0 pos (-64.98904, 8.263515, -113.5543) hits 0 ret false tgt Node3D (-72.39591, 18.07383, -150.5182) struck 0
+X 1 pos (-65.41561, 8.833401, -115.7063) hits 0 ret false tgt Node3D (-72.2101, 18.04543, -150.6296) struck 0
+X 2 pos (-65.82994, 9.400359, -117.8615) hits 0 ret false tgt Node3D (-72.02067, 18.00735, -150.7348) struck 0
+X 3 pos (-66.23111, 9.963716, -120.02) hits 0 ret false tgt Node3D (-71.82785, 17.96027, -150.8336) struck 0
+X 4 pos (-66.6181, 10.52275, -122.1823) hits 0 ret false tgt Node3D (-71.63184, 17.90502, -150.9259) struck 0
+X 5 pos (-66.98975, 11.07669, -124.3486) hits 0 ret false tgt Node3D (-71.43286, 17.84257, -151.0116) struck 0
+X 6 pos (-67.34468, 11.62471, -126.5192) hits 0 ret false tgt Node3D (-71.23114, 17.77405, -151.0907) struck 0
+X 7 pos (-67.68131, 12.16595, -128.6944) hits 0 ret false tgt Node3D (-71.02689, 17.70066, -151.1629) struck 0
+X 8 pos (-67.99774, 12.69947, -130.8745) hits 0 ret false tgt Node3D (-70.82035, 17.62371, -151.2284) struck 0
+X 9 pos (-68.29169, 13.22426, -133.0599) hits 0 ret false tgt Node3D (-70.61174, 17.54456, -151.2869) struck 0
+X 10 pos (-68.56029, 13.73919, -135.2509) hits 0 ret false tgt Node3D (-70.40131, 17.46462, -151.3384) struck 0
+X 11 pos (-68.79992, 14.24304, -137.4478) hits 0 ret false tgt Node3D (-70.18926, 17.38531, -151.3829) struck 0
+X 12 pos (-69.00581, 14.73434, -139.6509) hits 0 ret false tgt Node3D (-69.97585, 17.30804, -151.4203) struck 0
+X 13 pos (-69.17136, 15.21132, -141.8606) hits 0 ret false tgt Node3D (-69.76132, 17.23417, -151.4505) struck 0
+X 14 pos (-69.28689, 15.67159, -144.077) hits 0 ret false tgt Node3D (-69.5459, 17.16502, -151.4736) struck 0
+X 15 pos (-69.33674, 16.11162, -146.2999) hits 0 ret false tgt Node3D (-69.32983, 17.10182, -151.4895) struck 0
+X 16 pos (-69.29095, 16.52494, -148.5278) hits 0 ret false tgt Node3D (-69.11334, 17.04569, -151.4982) struck 0
+X 17 pos (-69.14998, 16.80801, -150.1977) hits 1 ret false tgt Node3D (-74.62194, 17.0046, -141.8058) struck 1
+X 18 pos (-70.40293, 16.84511, -148.3093) hits 1 ret false tgt Node3D (-74.72525, 16.9248, -141.9962) struck 1
+X 19 pos (-71.70346, 16.85872, -146.453) hits 1 ret false tgt Node3D (-74.90203, 16.84633, -142.19) struck 1
+X 20 pos (-73.12977, 16.83875, -144.6927) hits 1 ret false tgt Node3D (-75.29517, 16.77059, -142.3869) struck 1
+X 21 pos (-74.34295, 16.78985, -143.5044) hits 2 ret false tgt Node3D (-64.51306, 16.77405, -140.9798) struck 2
+X 22 pos (-72.15392, 16.7794, -142.9166) hits 2 ret false tgt Node3D (-64.9031, 16.70066, -140.8118) struck 2
+X 23 pos (-69.98753, 16.74516, -142.2514) hits 2 ret false tgt Node3D (-65.27621, 16.62371, -140.6485) struck 2
+X 24 pos (-67.86328, 16.6707, -141.4657) hits 2 ret false tgt Node3D (-65.63358, 16.54456, -140.49) struck 2
+X 25 pos (-66.40046, 16.53746, -140.6628) hits 3 ret true tgt Node3D (-65.67526, 15.62665, -140.8599) struck 3
+X 26 pos (-65.10517, 16.11911, -138.9478) hits 3 ret true tgt Node3D (-65.44957, 14.11921, -141.6279) struck 3
+X 27 pos (-64.31413, 15.54051, -136.8107) hits 3 ret true tgt Node3D (-65.26575, 12.89139, -142.2534) struck 3
+X 28 pos (-63.83593, 14.86937, -134.4348) hits 3 ret true tgt Node3D (-65.11601, 11.89132, -142.7628) struck 3
+X 29 pos (-63.55305, 14.14471, -131.9242) hits 3 ret true tgt Node3D (-64.99406, 11.07676, -143.1778) struck 3
+X 30 pos (-63.39318, 13.38902, -129.3379) hits 3 ret true tgt Node3D (-64.89473, 10.41329, -143.5158) struck 3
+X 31 pos (-63.31177, 12.61526, -126.7089) hits 3 ret true tgt Node3D (-64.81382, 9.872894, -143.7911) struck 3
+X 32 pos (-63.28118, 11.83089, -124.0562) hits 3 ret true tgt Node3D (-64.74792, 9.432737, -144.0154) struck 3
+X 33 pos (-63.28426, 11.04024, -121.3901) hits 3 ret true tgt Node3D (-64.69424, 9.074226, -144.198) struck 3
+X 34 pos (-63.31033, 10.24581, -118.7167) hits 3 ret true tgt Node3D (-64.65053, 8.782217, -144.3468) struck 3
+X 35 pos (-63.35287, 9.449053, -116.0393) hits 3 ret true tgt Node3D (-64.61492, 8.544374, -144.4679) struck 3
+X 36 pos (-63.40815, 8.650781, -113.3598) hits 3 ret true tgt Node3D (-64.58591, 8.350648, -144.5666) struck 3
+X 37 pos (-63.47504, 7.851408, -110.6793) hits 3 ret true tgt Node3D (-64.56228, 8.192858, -144.647) struck 3
+SHORTED 3 exposed true
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+     at: cleanup (core/object/object.cpp:2514)

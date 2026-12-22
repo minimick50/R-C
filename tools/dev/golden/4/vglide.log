@@ -1,0 +1,137 @@
+Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
+
+ERROR: Parent node is busy adding/removing children, `remove_child()` can't be called at this time. Consider using `remove_child.call_deferred(child)` instead.
+   at: remove_child (scene/main/node.cpp:1718)
+   GDScript backtrace (most recent call first):
+       [0] vglide_test (res://_test.gd:3739)
+       [1] _ready (res://_test.gd:53)
+Vesper built in 605 ms
+  vent 0 t 0.0 y 19.8 hd 0.00 up false gl false floor true vy 0.0 lift 1.00 hp 430
+  vent 0 t 0.5 y 21.6 hd 0.00 up true gl true floor false vy 2.5 lift 1.00 hp 430
+  vent 0 t 1.0 y 24.2 hd 0.00 up true gl true floor false vy 8.3 lift 1.00 hp 430
+  vent 0 t 1.5 y 28.8 hd 0.00 up true gl true floor false vy 9.0 lift 0.96 hp 430
+  vent 0 t 2.0 y 31.5 hd 0.00 up true gl true floor false vy 2.9 lift 0.31 hp 430
+  vent 0 t 2.5 y 32.3 hd 0.00 up true gl true floor false vy 0.9 lift 0.10 hp 430
+  vent 0 t 3.0 y 32.6 hd 0.00 up true gl true floor false vy 0.3 lift 0.03 hp 430
+  vent 0 t 3.5 y 32.7 hd 0.00 up true gl true floor false vy 0.1 lift 0.01 hp 430
+  vent 0 t 4.0 y 32.7 hd 0.00 up true gl true floor false vy 0.0 lift 0.00 hp 430
+  vent 0 t 4.5 y 32.7 hd 0.00 up true gl true floor false vy 0.0 lift 0.00 hp 430
+  vent 0 t 5.0 y 32.7 hd 0.00 up true gl true floor false vy 0.0 lift 0.00 hp 430
+  vent 0 t 5.5 y 32.7 hd 0.00 up true gl true floor false vy 0.0 lift 0.00 hp 430
+  vent 0 t 6.0 y 32.7 hd 0.00 up true gl true floor false vy 0.0 lift 0.00 hp 430
+  vent 0 t 6.5 y 32.7 hd 0.00 up true gl true floor false vy 0.0 lift 0.00 hp 430
+  vent 0 t 7.0 y 32.7 hd 0.00 up true gl true floor false vy 0.0 lift 0.00 hp 430
+VENT 0 base 19.7 height 13.0 peak 32.7
+  vent 1 t 0.0 y 0.9 hd 0.00 up false gl false floor true vy 0.0 lift 1.00 hp 430
+  vent 1 t 0.5 y 2.7 hd 0.00 up true gl true floor false vy 2.5 lift 1.00 hp 430
+  vent 1 t 1.0 y 5.3 hd 0.00 up true gl true floor false vy 8.3 lift 1.00 hp 430
+  vent 1 t 1.5 y 10.0 hd 0.00 up true gl true floor false vy 9.0 lift 1.00 hp 430
+  vent 1 t 2.0 y 14.5 hd 0.00 up true gl true floor false vy 9.0 lift 1.00 hp 430
+  vent 1 t 2.5 y 19.0 hd 0.00 up true gl true floor false vy 9.0 lift 1.00 hp 430
+  vent 1 t 3.0 y 23.5 hd 0.00 up true gl true floor false vy 9.0 lift 1.00 hp 430
+  vent 1 t 3.5 y 28.0 hd 0.00 up true gl true floor false vy 9.0 lift 1.00 hp 430
+  vent 1 t 4.0 y 32.5 hd 0.00 up true gl true floor false vy 9.0 lift 1.00 hp 430
+  vent 1 t 4.5 y 37.0 hd 0.00 up true gl true floor false vy 9.0 lift 1.00 hp 430
+  vent 1 t 5.0 y 39.7 hd 0.00 up true gl true floor false vy 3.0 lift 0.32 hp 430
+  vent 1 t 5.5 y 40.6 hd 0.00 up true gl true floor false vy 1.0 lift 0.10 hp 430
+  vent 1 t 6.0 y 40.9 hd 0.00 up true gl true floor false vy 0.3 lift 0.03 hp 430
+  vent 1 t 6.5 y 41.0 hd 0.00 up true gl true floor false vy 0.1 lift 0.01 hp 430
+  vent 1 t 7.0 y 41.0 hd 0.00 up true gl true floor false vy 0.0 lift 0.00 hp 430
+VENT 1 base 0.8 height 40.2 peak 41.0
+  vent 2 t 0.0 y -0.5 hd 0.00 up false gl false floor true vy 0.0 lift 1.00 hp 430
+  vent 2 t 0.5 y 1.2 hd 0.00 up true gl true floor false vy 2.5 lift 1.00 hp 430
+  vent 2 t 1.0 y 3.9 hd 0.00 up true gl true floor false vy 8.3 lift 1.00 hp 430
+  vent 2 t 1.5 y 8.5 hd 0.00 up true gl true floor false vy 9.0 lift 1.00 hp 430
+  vent 2 t 2.0 y 13.0 hd 0.00 up true gl true floor false vy 9.0 lift 1.00 hp 430
+  vent 2 t 2.5 y 17.5 hd 0.00 up true gl true floor false vy 9.0 lift 1.00 hp 430
+  vent 2 t 3.0 y 22.0 hd 0.00 up true gl true floor false vy 9.0 lift 1.00 hp 430
+  vent 2 t 3.5 y 26.5 hd 0.00 up true gl true floor false vy 9.0 lift 1.00 hp 430
+  vent 2 t 4.0 y 31.0 hd 0.00 up true gl true floor false vy 9.0 lift 1.00 hp 430
+  vent 2 t 4.5 y 35.5 hd 0.00 up true gl true floor false vy 9.0 lift 1.00 hp 430
+  vent 2 t 5.0 y 40.0 hd 0.00 up true gl true floor false vy 9.0 lift 1.00 hp 430
+  vent 2 t 5.5 y 44.3 hd 0.00 up true gl true floor false vy 6.4 lift 0.68 hp 430
+  vent 2 t 6.0 y 46.1 hd 0.00 up true gl true floor false vy 2.0 lift 0.22 hp 430
+  vent 2 t 6.5 y 46.7 hd 0.00 up true gl true floor false vy 0.6 lift 0.07 hp 430
+  vent 2 t 7.0 y 46.9 hd 0.00 up true gl true floor false vy 0.2 lift 0.02 hp 430
+VENT 2 base -0.7 height 47.7 peak 46.9
+  vent 3 t 0.0 y -1.1 hd 0.00 up false gl false floor true vy 0.0 lift 1.00 hp 430
+  vent 3 t 0.5 y 0.7 hd 0.00 up true gl true floor false vy 2.5 lift 1.00 hp 430
+  vent 3 t 1.0 y 3.3 hd 0.00 up true gl true floor false vy 8.3 lift 1.00 hp 430
+  vent 3 t 1.5 y 7.9 hd 0.00 up true gl true floor false vy 9.0 lift 1.00 hp 430
+  vent 3 t 2.0 y 12.4 hd 0.00 up true gl true floor false vy 9.0 lift 1.00 hp 430
+  vent 3 t 2.5 y 16.9 hd 0.00 up true gl true floor false vy 9.0 lift 1.00 hp 430
+  vent 3 t 3.0 y 21.4 hd 0.00 up true gl true floor false vy 9.0 lift 1.00 hp 430
+  vent 3 t 3.5 y 25.9 hd 0.00 up true gl true floor false vy 9.0 lift 1.00 hp 430
+  vent 3 t 4.0 y 30.4 hd 0.00 up true gl true floor false vy 9.0 lift 1.00 hp 430
+  vent 3 t 4.5 y 34.6 hd 0.00 up true gl true floor false vy 5.7 lift 0.61 hp 430
+  vent 3 t 5.0 y 36.2 hd 0.00 up true gl true floor false vy 1.8 lift 0.19 hp 430
+  vent 3 t 5.5 y 36.8 hd 0.00 up true gl true floor false vy 0.6 lift 0.06 hp 430
+  vent 3 t 6.0 y 36.9 hd 0.00 up true gl true floor false vy 0.2 lift 0.02 hp 430
+  vent 3 t 6.5 y 37.0 hd 0.00 up true gl true floor false vy 0.1 lift 0.01 hp 430
+  vent 3 t 7.0 y 37.0 hd 0.00 up true gl true floor false vy 0.0 lift 0.00 hp 430
+VENT 3 base -1.2 height 38.2 peak 37.0
+  vent 4 t 0.0 y -0.7 hd 0.00 up false gl false floor true vy 0.0 lift 1.00 hp 430
+  vent 4 t 0.5 y 1.1 hd 0.00 up true gl true floor false vy 2.5 lift 1.00 hp 430
+  vent 4 t 1.0 y 3.7 hd 0.00 up true gl true floor false vy 8.3 lift 1.00 hp 430
+  vent 4 t 1.5 y 8.4 hd 0.00 up true gl true floor false vy 9.0 lift 1.00 hp 430
+  vent 4 t 2.0 y 12.9 hd 0.00 up true gl true floor false vy 9.0 lift 1.00 hp 430
+  vent 4 t 2.5 y 17.4 hd 0.00 up true gl true floor false vy 9.0 lift 1.00 hp 430
+  vent 4 t 3.0 y 21.9 hd 0.00 up true gl true floor false vy 9.0 lift 1.00 hp 430
+  vent 4 t 3.5 y 26.4 hd 0.00 up true gl true floor false vy 9.0 lift 1.00 hp 430
+  vent 4 t 4.0 y 29.5 hd 0.00 up true gl true floor false vy 3.5 lift 0.37 hp 430
+  vent 4 t 4.5 y 30.5 hd 0.00 up true gl true floor false vy 1.1 lift 0.12 hp 430
+  vent 4 t 5.0 y 30.8 hd 0.00 up true gl true floor false vy 0.4 lift 0.04 hp 430
+  vent 4 t 5.5 y 31.0 hd 0.00 up true gl true floor false vy 0.1 lift 0.01 hp 430
+  vent 4 t 6.0 y 31.0 hd 0.00 up true gl true floor false vy 0.0 lift 0.00 hp 430
+  vent 4 t 6.5 y 31.0 hd 0.00 up true gl true floor false vy 0.0 lift 0.00 hp 430
+  vent 4 t 7.0 y 31.0 hd 0.00 up true gl true floor false vy 0.0 lift 0.00 hp 430
+VENT 4 base -0.7 height 31.7 peak 31.0
+  vent 5 t 0.0 y -0.2 hd 0.00 up false gl false floor true vy 0.0 lift 1.00 hp 430
+  vent 5 t 0.5 y 1.6 hd 0.00 up true gl true floor false vy 2.5 lift 1.00 hp 430
+  vent 5 t 1.0 y 4.2 hd 0.00 up true gl true floor false vy 8.3 lift 1.00 hp 430
+  vent 5 t 1.5 y 8.8 hd 0.00 up true gl true floor false vy 9.0 lift 1.00 hp 430
+  vent 5 t 2.0 y 13.3 hd 0.00 up true gl true floor false vy 9.0 lift 1.00 hp 430
+  vent 5 t 2.5 y 17.8 hd 0.00 up true gl true floor false vy 9.0 lift 1.00 hp 430
+  vent 5 t 3.0 y 22.3 hd 0.00 up true gl true floor false vy 9.0 lift 1.00 hp 430
+  vent 5 t 3.5 y 26.8 hd 0.00 up true gl true floor false vy 9.0 lift 1.00 hp 430
+  vent 5 t 4.0 y 30.8 hd 0.00 up true gl true floor false vy 5.2 lift 0.55 hp 430
+  vent 5 t 4.5 y 32.3 hd 0.00 up true gl true floor false vy 1.6 lift 0.18 hp 430
+  vent 5 t 5.0 y 32.8 hd 0.00 up true gl true floor false vy 0.5 lift 0.06 hp 430
+  vent 5 t 5.5 y 32.9 hd 0.00 up true gl true floor false vy 0.2 lift 0.02 hp 430
+  vent 5 t 6.0 y 33.0 hd 0.00 up true gl true floor false vy 0.1 lift 0.01 hp 430
+  vent 5 t 6.5 y 33.0 hd 0.00 up true gl true floor false vy 0.0 lift 0.00 hp 430
+  vent 5 t 7.0 y 33.0 hd 0.00 up true gl true floor false vy 0.0 lift 0.00 hp 430
+VENT 5 base -0.3 height 33.3 peak 33.0
+  vent 6 t 0.0 y 0.7 hd 0.00 up false gl false floor true vy 0.0 lift 1.00 hp 430
+  vent 6 t 0.5 y 2.4 hd 0.00 up true gl true floor false vy 2.5 lift 1.00 hp 430
+  vent 6 t 1.0 y 5.1 hd 0.00 up true gl true floor false vy 8.3 lift 1.00 hp 430
+  vent 6 t 1.5 y 9.7 hd 0.00 up true gl true floor false vy 9.0 lift 1.00 hp 430
+  vent 6 t 2.0 y 14.2 hd 0.00 up true gl true floor false vy 9.0 lift 1.00 hp 430
+  vent 6 t 2.5 y 18.7 hd 0.00 up true gl true floor false vy 9.0 lift 1.00 hp 430
+  vent 6 t 3.0 y 23.2 hd 0.00 up true gl true floor false vy 9.0 lift 1.00 hp 430
+  vent 6 t 3.5 y 27.0 hd 0.00 up true gl true floor false vy 4.7 lift 0.50 hp 430
+  vent 6 t 4.0 y 28.4 hd 0.00 up true gl true floor false vy 1.5 lift 0.16 hp 430
+  vent 6 t 4.5 y 28.8 hd 0.00 up true gl true floor false vy 0.5 lift 0.05 hp 430
+  vent 6 t 5.0 y 28.9 hd 0.00 up true gl true floor false vy 0.2 lift 0.02 hp 430
+  vent 6 t 5.5 y 29.0 hd 0.00 up true gl true floor false vy 0.0 lift 0.01 hp 430
+  vent 6 t 6.0 y 29.0 hd 0.00 up true gl true floor false vy 0.0 lift 0.00 hp 430
+  vent 6 t 6.5 y 29.0 hd 0.00 up true gl true floor false vy 0.0 lift 0.00 hp 430
+  vent 6 t 7.0 y 29.0 hd 0.00 up true gl true floor false vy 0.0 lift 0.00 hp 430
+VENT 6 base 0.5 height 28.5 peak 29.0
+  vent 7 t 0.0 y 0.4 hd 0.00 up false gl false floor true vy 0.0 lift 1.00 hp 430
+  vent 7 t 0.5 y 2.2 hd 0.00 up true gl true floor false vy 2.5 lift 1.00 hp 430
+  vent 7 t 1.0 y 4.8 hd 0.00 up true gl true floor false vy 8.3 lift 1.00 hp 430
+  vent 7 t 1.5 y 9.5 hd 0.00 up true gl true floor false vy 9.0 lift 1.00 hp 430
+  vent 7 t 2.0 y 14.0 hd 0.00 up true gl true floor false vy 9.0 lift 1.00 hp 430
+  vent 7 t 2.5 y 18.5 hd 0.00 up true gl true floor false vy 9.0 lift 1.00 hp 430
+  vent 7 t 3.0 y 23.0 hd 0.00 up true gl true floor false vy 9.0 lift 1.00 hp 430
+  vent 7 t 3.5 y 27.5 hd 0.00 up true gl true floor false vy 9.0 lift 1.00 hp 430
+  vent 7 t 4.0 y 31.1 hd 0.00 up true gl true floor false vy 4.4 lift 0.47 hp 430
+  vent 7 t 4.5 y 32.4 hd 0.00 up true gl true floor false vy 1.4 lift 0.15 hp 430
+  vent 7 t 5.0 y 32.8 hd 0.00 up true gl true floor false vy 0.4 lift 0.05 hp 430
+  vent 7 t 5.5 y 32.9 hd 0.00 up true gl true floor false vy 0.1 lift 0.02 hp 430
+  vent 7 t 6.0 y 33.0 hd 0.00 up true gl true floor false vy 0.0 lift 0.00 hp 430
+  vent 7 t 6.5 y 33.0 hd 0.00 up true gl true floor false vy 0.0 lift 0.00 hp 430
+  vent 7 t 7.0 y 33.0 hd 0.00 up true gl true floor false vy 0.0 lift 0.00 hp 430
+VENT 7 base 0.3 height 32.7 peak 33.0
+VGLIDE DONE

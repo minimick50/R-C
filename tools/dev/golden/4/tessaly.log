@@ -1,0 +1,54 @@
+Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
+
+ERROR: Parent node is busy adding/removing children, `remove_child()` can't be called at this time. Consider using `remove_child.call_deferred(child)` instead.
+   at: remove_child (scene/main/node.cpp:1718)
+   GDScript backtrace (most recent call first):
+       [0] tessaly_test (res://_test.gd:545)
+       [1] _ready (res://_test.gd:17)
+Tessaly built in 722 ms
+SCENE: Tessaly
+[after intro] touchdown:9(done), signed_for:9(done), off_the_map:9(done), observatory:9(done), liftoff:9(done), port_of_call:9(done), hostile_takeover:9(done), the_archive:9(done), gauntlet:9(done), lost_mail:9(done), cold_landing:0 | weapons ["blaster", "wrench", "crossbow", "phaser", "scattergun"] | lvl 8 cr 900 hp 205
+[at station] touchdown:9(done), signed_for:9(done), off_the_map:9(done), observatory:9(done), liftoff:9(done), port_of_call:9(done), hostile_takeover:9(done), the_archive:9(done), gauntlet:9(done), lost_mail:9(done), cold_landing:1 | weapons ["blaster", "wrench", "crossbow", "phaser", "scattergun"] | lvl 8 cr 900 hp 205
+[after brekke] touchdown:9(done), signed_for:9(done), off_the_map:9(done), observatory:9(done), liftoff:9(done), port_of_call:9(done), hostile_takeover:9(done), the_archive:9(done), gauntlet:9(done), lost_mail:9(done), cold_landing:2(done), white_out:0 | weapons ["blaster", "wrench", "crossbow", "phaser", "scattergun"] | lvl 8 cr 950 hp 205
+[after tove] touchdown:9(done), signed_for:9(done), off_the_map:9(done), observatory:9(done), liftoff:9(done), port_of_call:9(done), hostile_takeover:9(done), the_archive:9(done), gauntlet:9(done), lost_mail:9(done), cold_landing:2(done), white_out:1 | weapons ["blaster", "wrench", "crossbow", "phaser", "scattergun", "arc"] | lvl 8 cr 950 hp 205
+DBG accepting valid=true call=true stage=1 class=StaticBody3D script=<GDScript#-9223371844269111702>
+VALVE after blaster lit=false
+VALVE after arc lit=false
+RIMEBACKS near valve: 2
+RIMEBACK attack: health 173.0 -> 125.0 states ["chase", "windup"]
+ARC shot 0: hp before [90, 83] after [90, 83]
+ARC shot 1: hp before [90, 83] after [90, 83]
+ARC shot 2: hp before [90, 83] after [90, 83]
+ARC shot 3: hp before [90, 83] after [60, 46]
+ARC shot 4: hp before [60, 46] after [60, 46]
+ARC shot 5: hp before [60, 46] after [31, 9]
+VALVE retry after clearing lit=true counter=1
+VALVE 1 lit=true
+VALVE 2 lit=true
+[after valves] touchdown:9(done), signed_for:9(done), off_the_map:9(done), observatory:9(done), liftoff:9(done), port_of_call:9(done), hostile_takeover:9(done), the_archive:9(done), gauntlet:9(done), lost_mail:9(done), cold_landing:2(done), white_out:2 | weapons ["blaster", "wrench", "crossbow", "phaser", "scattergun", "arc"] | lvl 8 cr 968 hp 205
+[after brekke 2] touchdown:9(done), signed_for:9(done), off_the_map:9(done), observatory:9(done), liftoff:9(done), port_of_call:9(done), hostile_takeover:9(done), the_archive:9(done), gauntlet:9(done), lost_mail:9(done), cold_landing:2(done), white_out:3(done), deep_cut:0 | weapons ["blaster", "wrench", "crossbow", "phaser", "scattergun", "arc"] | lvl 8 cr 1088 hp 205
+[at dig] touchdown:9(done), signed_for:9(done), off_the_map:9(done), observatory:9(done), liftoff:9(done), port_of_call:9(done), hostile_takeover:9(done), the_archive:9(done), gauntlet:9(done), lost_mail:9(done), cold_landing:2(done), white_out:3(done), deep_cut:1 | weapons ["blaster", "wrench", "crossbow", "phaser", "scattergun", "arc"] | lvl 8 cr 1088 hp 198
+[drill off] touchdown:9(done), signed_for:9(done), off_the_map:9(done), observatory:9(done), liftoff:9(done), port_of_call:9(done), hostile_takeover:9(done), the_archive:9(done), gauntlet:9(done), lost_mail:9(done), cold_landing:2(done), white_out:3(done), deep_cut:2 | weapons ["blaster", "wrench", "crossbow", "phaser", "scattergun", "arc"] | lvl 9 cr 1171 hp 220
+[dig clear] touchdown:9(done), signed_for:9(done), off_the_map:9(done), observatory:9(done), liftoff:9(done), port_of_call:9(done), hostile_takeover:9(done), the_archive:9(done), gauntlet:9(done), lost_mail:9(done), cold_landing:2(done), white_out:3(done), deep_cut:3 | weapons ["blaster", "wrench", "crossbow", "phaser", "scattergun", "arc"] | lvl 9 cr 1171 hp 220
+[in vault] touchdown:9(done), signed_for:9(done), off_the_map:9(done), observatory:9(done), liftoff:9(done), port_of_call:9(done), hostile_takeover:9(done), the_archive:9(done), gauntlet:9(done), lost_mail:9(done), cold_landing:2(done), white_out:3(done), deep_cut:4(done), cold_heart:0 | weapons ["blaster", "wrench", "crossbow", "phaser", "scattergun", "arc"] | lvl 9 cr 1321 hp 220
+WELL 0 try 0 lit=true input_locked=false dlg=false
+WELL 1 lit=true counter=2
+WELL 2 lit=true counter=0
+[wells] touchdown:9(done), signed_for:9(done), off_the_map:9(done), observatory:9(done), liftoff:9(done), port_of_call:9(done), hostile_takeover:9(done), the_archive:9(done), gauntlet:9(done), lost_mail:9(done), cold_landing:2(done), white_out:3(done), deep_cut:4(done), cold_heart:1 | weapons ["blaster", "wrench", "crossbow", "phaser", "scattergun", "arc"] | lvl 9 cr 1321 hp 220
+[warden start] touchdown:9(done), signed_for:9(done), off_the_map:9(done), observatory:9(done), liftoff:9(done), port_of_call:9(done), hostile_takeover:9(done), the_archive:9(done), gauntlet:9(done), lost_mail:9(done), cold_landing:2(done), white_out:3(done), deep_cut:4(done), cold_heart:1 | weapons ["blaster", "wrench", "crossbow", "phaser", "scattergun", "arc"] | lvl 9 cr 1321 hp 220
+WARDEN warded hit: 1800.0 -> 1790.0 shield 520.0
+WARDEN phase 2 shield 0.0
+WARDEN phase after big hit 3 hp 640.0
+SWEEP health 202.0
+[warden beaten] touchdown:9(done), signed_for:9(done), off_the_map:9(done), observatory:9(done), liftoff:9(done), port_of_call:9(done), hostile_takeover:9(done), the_archive:9(done), gauntlet:9(done), lost_mail:9(done), cold_landing:2(done), white_out:3(done), deep_cut:4(done), cold_heart:2 | weapons ["blaster", "wrench", "crossbow", "phaser", "scattergun", "arc"] | lvl 10 cr 1321 hp 235
+[after korr] touchdown:9(done), signed_for:9(done), off_the_map:9(done), observatory:9(done), liftoff:9(done), port_of_call:9(done), hostile_takeover:9(done), the_archive:9(done), gauntlet:9(done), lost_mail:9(done), cold_landing:2(done), white_out:3(done), deep_cut:4(done), cold_heart:3 | weapons ["blaster", "wrench", "crossbow", "phaser", "scattergun", "arc"] | lvl 10 cr 1321 hp 235
+[gate open] touchdown:9(done), signed_for:9(done), off_the_map:9(done), observatory:9(done), liftoff:9(done), port_of_call:9(done), hostile_takeover:9(done), the_archive:9(done), gauntlet:9(done), lost_mail:9(done), cold_landing:2(done), white_out:3(done), deep_cut:4(done), cold_heart:4 | weapons ["blaster", "wrench", "crossbow", "phaser", "scattergun", "arc"] | lvl 10 cr 1321 hp 235
+[sides] touchdown:9(done), signed_for:9(done), off_the_map:9(done), observatory:9(done), liftoff:9(done), port_of_call:9(done), hostile_takeover:9(done), the_archive:9(done), gauntlet:9(done), lost_mail:9(done), cold_landing:2(done), white_out:3(done), deep_cut:4(done), cold_heart:4, weather_eyes:2(done), frostjaw:2(done) | weapons ["blaster", "wrench", "crossbow", "phaser", "scattergun", "arc"] | lvl 10 cr 1621 hp 219
+SAVE OK
+SCENE NOW: Flight leg tessaly
+Solenne built in 858 ms
+SCENE AFTER VEIL: Solenne
+[final] touchdown:9(done), signed_for:9(done), off_the_map:9(done), observatory:9(done), liftoff:9(done), port_of_call:9(done), hostile_takeover:9(done), the_archive:9(done), gauntlet:9(done), lost_mail:9(done), cold_landing:2(done), white_out:3(done), deep_cut:4(done), cold_heart:5(done), weather_eyes:2(done), frostjaw:2(done), far_side:0 | weapons ["blaster", "wrench", "crossbow", "phaser", "scattergun", "arc"] | lvl 11 cr 1871 hp 250
+TESSALY TEST DONE
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+     at: cleanup (core/object/object.cpp:2514)

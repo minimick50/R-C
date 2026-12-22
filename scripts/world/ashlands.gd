@@ -179,9 +179,6 @@ static func m_dark() -> Material:
 static func m_krell() -> Material:
 	return Build.mat(Color(0.95, 0.72, 0.15), 0.45, 0.4)
 
-static func m_teal() -> Material:
-	return Build.mat(Color(0.2, 0.55, 0.55), 0.5, 0.4)
-
 static func m_glass() -> Material:
 	return Build.glow(Color(0.35, 0.9, 1.0, 0.85), 2.2)
 

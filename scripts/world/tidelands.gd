@@ -178,9 +178,6 @@ static func ground_color(x: float, z: float, h: float, pd: float) -> Color:
 static func m_coral() -> Material:
 	return Build.mat(Color(0.86, 0.82, 0.76), 0.6, 0.05)
 
-static func m_pink() -> Material:
-	return Build.mat(Color(0.93, 0.62, 0.68), 0.7)
-
 static func m_gold() -> Material:
 	return Build.mat(Color(0.88, 0.7, 0.32), 0.3, 0.8)
 

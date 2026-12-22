@@ -21,6 +21,11 @@ Fifth run, graphics only: one light grade for every world (grade.gd), grass carp
 tools/blender/cliffs.py), leaf cards on trees and bushes (plants.py fluff(), assets/fx/sprig.png), force-field barriers and soft particles (finish.gd), log palisade, smaller HUD.
 Judge the picture from behind Jax at full size, not from beauty shots. Speed on a real graphics card has never been measured.
 
+Sixth run, size and speed: tools/dev/repack.py squeezes the imported models losslessly before an export (34.6 MB to 22 MB); sounds, icons, functions and variables that nothing used
+are gone (the sounds can be fetched again with tools/audio/import_picks.py); many-coloured models cast one plain shadow shape (Models._give_shade, worked out in the
+background); small things stop being drawn once too small to see (Finish.thrift). tools/dev/publish.sh keeps ONE commit on windows-build: each upload replaces the last.
+Also: Seren's far islands, Halcyon's shop fronts and signs, rock on every sheer bank, a shorter fight before the Ledger.
+
 Still to do, best first:
 1. Somebody should play it: difficulty curve, contract par times, how the music and sounds actually sound, speed on a real Windows PC.
 2. Art: bridges and gates, boss arenas on the older worlds.

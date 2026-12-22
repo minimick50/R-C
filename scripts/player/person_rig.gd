@@ -64,6 +64,10 @@ func _dress(style: Dictionary) -> void:
 			continue
 		if on[n]:
 			m.visible = true
+			if n in ["P_eyes", "P_brows", "P_lids", "P_mouth", "H_tash"]:
+				# Inside the head's own shadow, and a couple of dots at the far end of a street
+				m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				m.visibility_range_end = 75.0
 		else:
 			m.get_parent().remove_child(m)
 			m.free()

@@ -16,6 +16,9 @@ const ALIAS := {
 static var _scenes := {}
 static var _glass := {}
 static var _kits := {}
+static var _shades := {}          # model mesh -> its one-piece shadow shape
+static var _waiting := {}
+static var _tasks := {}
 
 static func has(id: String) -> bool:
 	return ResourceLoader.exists(DIR + id + ".glb")
@@ -78,6 +81,74 @@ static func dress(root: Node, palette := {}, opts := {}) -> void:
 				m.set_surface_override_material(i, material_for(src, palette, opts))
 		if not opts.get("shadow", true):
 			m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		elif m.mesh.get_surface_count() >= 3 and m.skin == null and m.mesh is ArrayMesh and (m.mesh as ArrayMesh).get_blend_shape_count() == 0 and not m.has_meta("shade"):
+			_give_shade(m)
+
+## A model in many colours is drawn once per colour, and once more per colour for every layer of shadow. The shadow needs no
+## colours, so it gets a shape of its own that is all one piece. Working out the simpler far-off versions of that shape is slow,
+## so it is done in the background; until it is ready the model casts its own shadow.
+static func _give_shade(m: MeshInstance3D) -> void:
+	m.set_meta("shade", true)
+	var src := m.mesh as ArrayMesh
+	if _shades.has(src):
+		_hang_shade(m, _shades[src])
+		return
+	if _waiting.has(src):
+		_waiting[src].append(m.get_instance_id())
+		return
+	var piece := _one_piece(src)
+	if piece == null:
+		_shades[src] = null
+		return
+	_waiting[src] = [m.get_instance_id()]
+	_tasks[src] = WorkerThreadPool.add_task(_simplify.bind(piece, src))
+
+static func _simplify(piece: ImporterMesh, src: ArrayMesh) -> void:
+	piece.generate_lods(60.0, 25.0, [])
+	_shade_ready.call_deferred(piece, src)
+
+static func _shade_ready(piece: ImporterMesh, src: ArrayMesh) -> void:
+	WorkerThreadPool.wait_for_task_completion(_tasks[src])
+	_tasks.erase(src)
+	_shades[src] = piece.get_mesh()
+	for id in _waiting[src]:
+		var m := instance_from_id(id) as MeshInstance3D
+		if m and m.mesh == src and m.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_ON:
+			_hang_shade(m, _shades[src])
+	_waiting.erase(src)
+
+static func _hang_shade(m: MeshInstance3D, shape: ArrayMesh) -> void:
+	if shape == null:
+		return
+	var s := MeshInstance3D.new()
+	s.name = "Shade"
+	s.mesh = shape
+	s.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	m.add_child(s, false, Node.INTERNAL_MODE_BACK)
+
+static func _one_piece(src: ArrayMesh) -> ImporterMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var any := false
+	for i in src.get_surface_count():
+		var made := src.surface_get_material(i)
+		if made and made.resource_name.get_slice("_", 0) in ["glass", "holo"]:
+			continue
+		if src.surface_get_primitive_type(i) != Mesh.PRIMITIVE_TRIANGLES:
+			return null
+		st.append_from(src, i, Transform3D.IDENTITY)
+		any = true
+	if not any:
+		return null
+	var all := st.commit_to_arrays()
+	var out := []
+	out.resize(Mesh.ARRAY_MAX)
+	for k in [Mesh.ARRAY_VERTEX, Mesh.ARRAY_NORMAL, Mesh.ARRAY_INDEX]:
+		out[k] = all[k]
+	var im := ImporterMesh.new()
+	im.add_surface(Mesh.PRIMITIVE_TRIANGLES, out)
+	return im
 
 static func material_for(src: BaseMaterial3D, palette: Dictionary, opts: Dictionary) -> Material:
 	var name := src.resource_name

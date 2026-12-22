@@ -43,9 +43,6 @@ func _ready() -> void:
 	add_to_group("damageable")
 	_build()
 
-func _crystal(alpha := 0.85) -> Material:
-	return Build.glow(Color(0.45, 0.85, 1.0, alpha), 1.6)
-
 func _build() -> void:
 	_core = Node3D.new()
 	add_child(_core)

@@ -19,10 +19,10 @@ const ALIAS := {
 
 ## Recorded sounds laid under the synthesised ambience of each world: kind -> [[clip, dB], ...]
 const BEDS := {
-	"jungle": [["amb_jungle_insects", -16.0], ["amb_birds", -13.0]], "haven": [["amb_birds", -12.0], ["amb_river", -26.0]], "city": [["amb_city", -14.0], ["amb_wind", -20.0]],
+	"jungle": [["amb_jungle_insects", -16.0], ["amb_birds", -13.0]], "haven": [["amb_birds", -12.0], ["amb_river", -26.0]], "city": [["amb_city", -14.0], ["amb_wind", -20.0], ["city_traffic", -24.0]],
 	"ice": [["amb_wind_cold", -10.0]], "desert": [["amb_wind", -14.0]], "forge": [["lava_loop", -16.0], ["amb_quake_rumble", -18.0]],
 	"tide": [["amb_wind", -20.0], ["amb_birds", -18.0]], "foundry": [["amb_machine_room", -16.0], ["amb_wind", -20.0]], "meridian": [["amb_night_insects", -16.0], ["amb_wind", -20.0]],
-	"seren": [["amb_birds", -15.0], ["amb_wind", -18.0]], "farthing": [["amb_birds", -16.0], ["amb_wind", -15.0]], "jubilee": [["amb_night_insects", -20.0], ["amb_city", -20.0]], "vesper": [["amb_rain", -10.0], ["amb_wind_cold", -12.0]], "vesper_clear": [["amb_wind", -18.0], ["amb_birds", -16.0]],
+	"seren": [["amb_birds", -15.0], ["amb_wind", -18.0]], "farthing": [["amb_birds", -16.0], ["amb_wind", -15.0]], "jubilee": [["amb_night_insects", -20.0], ["amb_crowd", -20.0]], "vesper": [["amb_rain", -10.0], ["amb_wind_cold", -12.0]], "vesper_clear": [["amb_wind", -18.0], ["amb_birds", -16.0]],
 }
 
 var sounds := {}
@@ -450,17 +450,10 @@ func _vesper_sample(t: float, _i: int) -> float:
 			s += sin(TAU * 38.0 * dt) * exp(-dt * 2.0) * 0.1
 	return s
 
-func _sq(t: float, f: float) -> float:
-	return 1.0 if fmod(t * f, 1.0) < 0.5 else -1.0
-
 func _env(t: float, attack: float, length: float) -> float:
 	if t < attack:
 		return t / attack
 	return clamp(1.0 - (t - attack) / (length - attack), 0.0, 1.0)
-
-func _arp(t: float, notes: Array, step: float) -> float:
-	var i: int = min(int(t / step), notes.size() - 1)
-	return sin(TAU * notes[i] * t) + 0.3 * sin(TAU * notes[i] * 2.0 * t)
 
 func _wav(length: float, gen: Callable) -> AudioStreamWAV:
 	var n := int(length * RATE)

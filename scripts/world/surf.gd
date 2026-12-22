@@ -174,11 +174,6 @@ static func meshes(root: Node) -> Array:
 	root.set_meta("_surf_n", n)
 	return found
 
-## What settles on upward faces in this world (snow, sand, moss, ash) and how rain-soaked everything is.
-static func set_biome(top: Color, amount: float, wet := 0.0) -> void:
-	RenderingServer.global_shader_parameter_set("biome_top", Color(top.r, top.g, top.b, amount))
-	RenderingServer.global_shader_parameter_set("biome_wet", wet)
-
 ## What the land is made of in each world (see shaders/ground.gdshader). Colours still come from each level's own painting.
 const GROUNDS := {
 	"verdance": {"flat_tex": "grass", "path_tex": "dirt", "steep_tex": "cliff", "path_pick": Vector4(1.0, -1.0, 0.0, 0.02), "flat_tile": 0.5, "path_tile": 0.3,

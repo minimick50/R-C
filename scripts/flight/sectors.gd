@@ -90,8 +90,8 @@ const RUNS := {
 	"seren": {"to": "haven", "name": "THE LEDGER", "sky": [Color(0.02, 0.03, 0.06), Color(0.3, 0.55, 0.9), Color(0.95, 0.75, 0.5), 0.85, Color(1.0, 0.95, 0.85)], "rocks": [110, Vector3(1200, 320, 1200), "ice", 30.0], "hulk": ["carrier", Vector3(0, 40, -1250), 1.7], "ally": "verdict",
 		"stages": [
 			{"do": "talk", "say": [["Pip", "Clear of Seren. Crane's in Korr's brig. But her flagship isn't. That's the Ledger, Jax. All of it."], ["Korr", "(over comms) No Chairwoman, no orders. They'll fight until somebody switches it off. Verdict's with you."], ["Rina", "(over comms, crackling) Jax? JAX! Is that you? I can see the flashes from the porch!"], ["Jax", "Ri! Bit busy! Put the kettle on!"]]},
-			{"do": "wave", "foes": [{"dart": 5}, {"dart": 4, "lancer": 2}, {"dart": 3, "wasp": 7}], "text": "Get past the Ledger's fighters"},
-			{"do": "strike", "text": "Bring down the Ledger", "call": {"dart": 3, "wasp": 5}, "say": [["Korr", "(over comms) Four shield nodes along the spine. Then the reactor, aft, between the engines."]]},
+			{"do": "wave", "foes": [{"dart": 4}, {"dart": 3, "lancer": 1, "wasp": 4}], "text": "Get past the Ledger's fighters"},
+			{"do": "strike", "text": "Bring down the Ledger", "call": {"dart": 2, "wasp": 3}, "say": [["Korr", "(over comms) Four shield nodes along the spine. Then the reactor, aft, between the engines."]]},
 			{"do": "gate", "text": "Take the lane home", "say": [["Pip", "The Board's biggest ship. Gone. We should put that on the side of the van."], ["Jax", "Take us home, Pip."]]},
 		],
 		"arrive": [["Pip", "Next stop: home. Verdance. It's been a while. I hope somebody watered the plants."], ["Korr", "(over comms) Prisoners secure. Both of them. Crane asked for a window seat. She didn't get one."], ["Jax", "Pip. Plot a course for Verdance. Haven Falls. Set us down in the meadow above town."]]},

@@ -89,6 +89,7 @@ void fragment() {
 	float shade = top.b;
 	float height = top.a;
 	float rough = rough_flat;
+	float cliff = 0.0;
 	if (steep > 0.004) {
 		vec3 w = abs(n);
 		w.y = 0.0;
@@ -109,16 +110,22 @@ void fragment() {
 		vec2 tz = sz.rg * 2.0 - 1.0;
 		vec3 gs = (vec3(0.0, tx.y, tx.x) * w.x + vec3(tz.x, tz.y, 0.0) * w.z) * steep_bump;
 		float k = clamp((steep - 0.5) * 1.8 + 0.5 + (st.a - height) * 0.5, 0.0, 1.0);
+		cliff = k;
+		// Beds of rock: each layer a little lighter or darker, jutting or set back
+		float bed = texture(detail_noise, vec2(world_pos.y * 0.045 + (macro - 0.5) * 0.12, 0.37)).r;
+		float ledge = texture(detail_noise, vec2(world_pos.y * 0.16 + (mid - 0.5) * 0.10, 0.71)).r;
+		gs.y += (ledge - 0.5) * 1.6;
 		grad = mix(grad, gs, k);
 		shade = mix(shade, st.b, k);
 		height = mix(height, st.a, k);
 		rough = mix(rough_flat, rough_steep, k);
 		base = mix(base, steep_tint.rgb * mix(0.8, 1.2, macro), k * steep_mix);
+		base *= mix(1.0, 0.62 + 0.5 * bed + 0.26 * ledge, k);
 	}
 
 	vec3 c = base;
 	float grey = dot(c, vec3(0.299, 0.587, 0.114));
-	c = mix(vec3(grey), c, saturation * mix(0.9, 1.12, mid)) * brightness;
+	c = mix(vec3(grey), c, mix(saturation, min(saturation, 1.25), cliff) * mix(0.9, 1.12, mid)) * mix(brightness, max(brightness, 0.9), cliff * 0.8);
 	c *= mix(1.0, shade * 2.0, vary);
 	c *= mix(0.86, 1.14, macro) * mix(0.93, 1.07, mid);
 	c *= mix(0.78, 1.0, smoothstep(0.0, 0.45, height));     // the low spots sit in shade

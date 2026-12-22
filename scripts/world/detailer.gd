@@ -4,7 +4,6 @@ extends RefCounted
 ## Krell steel, and pilasters, plinths and cornices on dressed stone. Doors, windows and signs that a level has already put
 ## on a wall are left alone. All of it is one mesh per box and has no collision.
 
-const EDGE := 0.12
 
 static func run(scene: Node) -> void:
 	if scene == null or scene.has_meta("detailed_level"):

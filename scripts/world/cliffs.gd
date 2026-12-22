@@ -111,6 +111,22 @@ func _slopes(rng: RandomNumberGenerator, spots: Dictionary, body: StaticBody3D, 
 	var c := 0
 	var sl := 0
 	var w := 0
+	# Sheer drops first, in order, so that none is left as a bare bank
+	for gx in range(-168, 169, 8):
+		for gz in range(-168, 169, 8):
+			if w >= 70:
+				break
+			var gy := Terrain.height_at(gx, gz)
+			if gy < -40.0 or (Terrain.water_level > -50.0 and gy < Terrain.water_level + 0.8):
+				continue
+			var gg := Vector2(Terrain.height_at(gx + 2.0, gz) - Terrain.height_at(gx - 2.0, gz), Terrain.height_at(gx, gz + 2.0) - Terrain.height_at(gx, gz - 2.0)) / 4.0
+			var gp := Vector3(gx, gy, gz)
+			if gg.length() < 1.35 or float(_path.call(Vector2(gx, gz))) < 6.5 or _near(gp, 8.0):
+				continue
+			_face(spots, rng, gx, gz, gg)
+			w += 1
+			made.append(gp)
+	var spare := w + 24
 	for i in 5200:
 		if c >= crags and sl >= 70:
 			break
@@ -133,14 +149,8 @@ func _slopes(rng: RandomNumberGenerator, spots: Dictionary, body: StaticBody3D, 
 		if close or pd < 7.5 or _near(p, 9.0):
 			continue
 		var face := atan2(-g.x, -g.y) + rng.randf_range(-0.5, 0.5)
-		if steep > 1.0 and w < 46:
-			# A real drop: a piece of cliff set into it, looking out over the low side
-			var low := Terrain.height_at(x - g.x / steep * 6.0, z - g.y / steep * 6.0)
-			var high := Terrain.height_at(x + g.x / steep * 5.0, z + g.y / steep * 5.0)
-			var tall := clampf(high - low, 4.0, 22.0)
-			var sc := (tall + 1.5) / 13.0
-			var fc := atan2(-g.x, -g.y) + rng.randf_range(-0.16, 0.16)
-			_put(spots, ["wall_a", "wall_b", "wall_c"][rng.randi() % 3], Transform3D(Basis(Vector3.UP, fc).scaled(Vector3(clampf(sc, 0.45, 0.9), sc * 0.85, clampf(sc, 0.4, 0.8))), Vector3(x, low - 0.8, z)))
+		if steep > 1.0 and w < spare:
+			_face(spots, rng, x, z, g)
 			w += 1
 			made.append(p)
 			continue
@@ -170,6 +180,15 @@ func _slopes(rng: RandomNumberGenerator, spots: Dictionary, body: StaticBody3D, 
 		Build.collider_cyl(body, 3.2 * s, 16.0 * s, p + Vector3(0, 8.0 * s, 0))
 		_keep.append(p)
 		pillars -= 1
+
+## A piece of cliff set into a steep place, looking out over the low side.
+func _face(spots: Dictionary, rng: RandomNumberGenerator, x: float, z: float, g: Vector2) -> void:
+	var steep := g.length()
+	var low := Terrain.height_at(x - g.x / steep * 6.0, z - g.y / steep * 6.0)
+	var high := Terrain.height_at(x + g.x / steep * 5.0, z + g.y / steep * 5.0)
+	var sc := (clampf(high - low, 4.0, 22.0) + 1.5) / 13.0
+	var turn := atan2(-g.x, -g.y) + rng.randf_range(-0.16, 0.16)
+	_put(spots, ["wall_a", "wall_b", "wall_c"][rng.randi() % 3], Transform3D(Basis(Vector3.UP, turn).scaled(Vector3(clampf(sc, 0.45, 0.9), sc * 0.85, clampf(sc, 0.4, 0.8))), Vector3(x, low - 0.8, z)))
 
 ## Anything big, plain and far away becomes a mountain or a mesa of the same size.
 func _horizon(shape: String, kind: String, tint: Color) -> void:

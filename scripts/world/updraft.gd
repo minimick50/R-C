@@ -49,9 +49,6 @@ func set_active(on: bool) -> void:
 		s.visible = on
 	_base.material_override = null if on else Build.mat(Color(0.25, 0.3, 0.32), 0.8)
 
-func top_position() -> Vector3:
-	return global_position + Vector3.UP * height
-
 func _process(delta: float) -> void:
 	if not active:
 		return

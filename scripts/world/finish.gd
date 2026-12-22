@@ -1,6 +1,38 @@
 class_name Finish
 extends RefCounted
-## The last look over a level once it is built: see-through sheets become walls of force, and square specks become soft ones.
+## The last look over a level once it is built: see-through sheets become walls of force, square specks become soft ones, and
+## nothing is drawn that is too small to be seen.
+
+const TINY := 0.4              # metres corner to corner: below this a shadow is only a speck
+const SMALL := 1.3             # below this a thing stops being drawn once it is about five dots tall
+const REACH := 140.0           # how many times its own size away that is
+
+static func thrift(scene: Node) -> void:
+	if scene == null or scene.has_meta("thrifty_level"):
+		return
+	scene.set_meta("thrifty_level", true)
+	for n in scene.find_children("*", "MeshInstance3D", true, false):
+		var mi := n as MeshInstance3D
+		if mi.mesh == null or mi.skin != null or mi.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY:
+			continue
+		var s := mi.global_basis.get_scale().abs()
+		var size := (mi.mesh.get_aabb().size * s).length()
+		if size < TINY:
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		if size < SMALL and size > 0.01 and mi.visibility_range_end == 0.0 and not _shines(mi) and not _alive(mi, scene):
+			mi.visibility_range_end = maxf(size * REACH, 45.0)
+
+## Lamps and lights are seen from much further off than their size.
+static func _shines(mi: MeshInstance3D) -> bool:
+	var m := mi.get_active_material(0)
+	return m is ShaderMaterial and (m as ShaderMaterial).shader == Surf.GLOW or m is BaseMaterial3D and ((m as BaseMaterial3D).emission_enabled or (m as BaseMaterial3D).shading_mode == BaseMaterial3D.SHADING_MODE_UNSHADED)
+
+static func _alive(n: Node, scene: Node) -> bool:
+	while n != null and n != scene:
+		if n is CharacterBody3D or n.is_in_group("boss") or n.is_in_group("enemy") or n.is_in_group("player") or n.is_in_group("pip"):
+			return true
+		n = n.get_parent()
+	return false
 
 static func run(scene: Node) -> void:
 	if scene == null or scene.has_meta("finished_level"):

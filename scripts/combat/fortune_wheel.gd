@@ -52,7 +52,6 @@ var _beams: Array[Node3D] = []
 var _beam_hit := 0.0
 var _balls: Array = []
 var _hint_t := 0.0
-var _said := 0.0
 var _shots := 0
 
 class Hittable extends StaticBody3D:

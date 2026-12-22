@@ -78,7 +78,6 @@ var _gun_rot := 0.0
 var _gun_rot_v := 0.0
 var bloom := 0.0
 var _melee_buffer := 0.0
-var _swing_t := 0.0
 var _trail: MeshInstance3D
 var _trail_pts: Array = []
 var _boot_t := 0.0
@@ -123,7 +122,6 @@ var postmark: Node3D
 var postmark_t := 0.0
 var postmark_locked := false    # inside a place where nothing can be stamped (recalling out still works)
 var in_updraft := false
-var glide_time := 0.0
 var _glider: Node3D
 
 # Interaction
@@ -368,7 +366,7 @@ func equip(id: String) -> void:
 	current_weapon = id
 	_fire_cd = 0.2
 	prism_charge = 0.0
-	Sfx.play("ui", -6.0, 0.8)
+	Sfx.play("wpn_switch", -8.0)
 	_update_weapon_visibility()
 
 func _update_weapon_visibility() -> void:
@@ -497,11 +495,8 @@ func _step(delta: float) -> void:
 			velocity.y = move_toward(velocity.y, UPDRAFT_SPEED * lift, 34.0 * delta)
 		else:
 			velocity.y = maxf(velocity.y, -glide_fall_speed())
-		glide_time += delta
 		if not was_gliding:
 			Sfx.play("boost", -8.0, 0.7)
-	else:
-		glide_time = 0.0
 	if gliding and not _glider.visible:
 		_glider.scale = Vector3(0.15, 0.6, 0.6)
 		var tw := create_tween()
@@ -1889,10 +1884,6 @@ func uplink_point(n: Node3D) -> Vector3:
 		var e := n as Enemy
 		return e.global_position + Vector3.UP * float(e.cfg.get("height", 1.4)) * 0.6
 	return n.global_position
-
-func pip_busy() -> bool:
-	var pip := get_tree().get_first_node_in_group("pip")
-	return pip != null and pip.call("is_hacking")
 
 func _scan_uplink() -> void:
 	## Picks the hackable machine or enemy nearest the crosshair that Pip can reach.

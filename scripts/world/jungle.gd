@@ -20,7 +20,6 @@ var ilsa: NPC
 var npcs := {}
 var targets: Array[RangeTarget] = []
 var crystals: Array[CrystalTarget] = []
-var pylon_hornets: Array = []
 var markers := {}
 var triggers: Array = []      # [center, radius, callable, id]
 var checkpoint := Vector3.ZERO

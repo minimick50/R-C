@@ -173,9 +173,6 @@ static func m_gold() -> Material:
 static func m_krell() -> Material:
 	return Build.mat(Color(0.95, 0.72, 0.15), 0.45, 0.4)
 
-static func m_palm() -> Material:
-	return Build.mat(Color(0.25, 0.55, 0.25), 0.85)
-
 static func m_cloth(c: Color) -> Material:
 	var m := Build.plain(c, 0.9)
 	m.cull_mode = BaseMaterial3D.CULL_DISABLED

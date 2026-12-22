@@ -80,9 +80,6 @@ static func _init_noise() -> void:
 	_detail.seed = 1717
 	_detail.frequency = 0.07
 
-static func mesa_top(i: int) -> float:
-	return MESAS[i][2]
-
 ## The height a mesa's flat top sits at, by mesa centre (exact, no noise).
 static func top_at(c: Vector2) -> float:
 	for m in MESAS:

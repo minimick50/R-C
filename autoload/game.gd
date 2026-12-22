@@ -89,6 +89,7 @@ func _clouds() -> void:
 		Finish.run(get_tree().current_scene)
 		Contracts.add_to(get_tree().current_scene)
 		Dressing.add_to(get_tree().current_scene)
+		Finish.thrift(get_tree().current_scene)
 
 func _trim(n: WorldEnvironment) -> void:
 	if not is_instance_valid(n) or n.environment == null:
@@ -392,17 +393,6 @@ func tracked_marker_node() -> Node3D:
 	if node == null or not is_instance_valid(node):
 		return null
 	return node
-
-func cycle_tracked() -> void:
-	var active := []
-	for qid in quests:
-		if not quests[qid]["done"]:
-			active.append(qid)
-	if active.is_empty():
-		return
-	var i := active.find(tracked_quest)
-	tracked_quest = active[(i + 1) % active.size()]
-	quest_updated.emit(tracked_quest)
 
 func say(speaker: String, text: String) -> void:
 	subtitle.emit(speaker, text)

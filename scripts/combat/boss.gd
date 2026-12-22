@@ -35,7 +35,6 @@ var _wave_r := -1.0
 var _wave_hit := false
 var _wave_origin := Vector3.ZERO
 var _stun := 0.0
-var _shield_used := false
 var _dead := false
 var _hits_charge := false
 
@@ -271,7 +270,6 @@ func take_damage(amount: float, from: Vector3, kind := "") -> void:
 
 func _raise_shield() -> void:
 	shield = max_shield
-	_shield_used = true
 	_shield_mesh.visible = true
 	_state = "idle"
 	_next_attack = 1.5

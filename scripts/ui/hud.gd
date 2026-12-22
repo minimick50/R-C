@@ -2,7 +2,6 @@ class_name HUD
 extends CanvasLayer
 ## In-game heads-up display. Most elements are drawn directly onto one Control for crispness.
 
-const C_ACCENT := UI.CYAN
 const C_ORANGE := UI.ORANGE
 
 var player: Player
@@ -31,7 +30,6 @@ var _subtitle_t := 0.0
 var _hitmarker := 0.0
 var _hitmarker_kill := 0.0
 var _hit_kind := "hit"
-var _area_t := 0.0
 ## A level can show a countdown (timed runs) here; empty hides it.
 var timer_text := ""
 var timer_color := Color(1.0, 0.85, 0.3)

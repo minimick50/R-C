@@ -5,7 +5,6 @@ extends Node3D
 ## plus two side jobs (starglass shards for Neeko and the Slagjaw bounty).
 
 const QuestData := preload("res://scripts/quests.gd")
-const REFINERY_SIZE := 7
 
 var player: Player
 var pip: Pip

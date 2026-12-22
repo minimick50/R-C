@@ -261,15 +261,42 @@ static func building(parent: Node3D, pos: Vector3, facing: float, size: Vector3,
 				Build.box(f, Vector3(1.4, 0.16, 0.34), m_gold(), at + Vector3(0, size.y * 0.27, 0.05))
 				Build.box(f, Vector3(1.4, 0.16, 0.34), am, at - Vector3(0, size.y * 0.27, -0.05))
 				Build.box(f, Vector3(0.07, size.y * 0.5, 0.12), m_gold(), at)
-	# Front: door, windows, awning, sign
+	Build.box(body, Vector3(size.x + 0.36, 0.55, size.z + 0.36), m_deck_dark(), Vector3(0, 0.27, 0))
+	# Front: door, shop windows, upper windows, awning, sign
 	var front := size.z * 0.5
-	Build.box(body, Vector3(2.0, 2.8, 0.1), Build.glow(Color(1.0, 0.8, 0.55), 1.2), Vector3(0, 1.4, front + 0.02))
-	Build.box(body, Vector3(2.4, 0.25, 0.25), am, Vector3(0, 2.95, front + 0.1))
+	Build.box(body, Vector3(2.3, 3.0, 0.2), m_gold(), Vector3(0, 1.5, front + 0.02))
 	for side in [-1, 1]:
-		Build.box(body, Vector3(size.x * 0.22, 1.4, 0.08), m_glass(), Vector3(size.x * 0.3 * side, 2.0, front + 0.03))
-		Build.box(body, Vector3(size.x * 0.25, 0.12, 0.1), am, Vector3(size.x * 0.3 * side, 1.25, front + 0.05))
-	Build.prism(body, Vector3(size.x * 0.9, 0.6, 2.2), am, Vector3(0, 3.6, front + 1.0), Vector3(-90, 0, 0))
-	var sign := Build.label(body, title, Vector3(0, 4.6, front + 0.15), accent.lightened(0.35), 64, false)
+		Build.box(body, Vector3(0.94, 2.7, 0.12), Build.mat(accent.darkened(0.35), 0.45, 0.1, 0.0, "planks"), Vector3(0.49 * side, 1.4, front + 0.12))
+		Build.box(body, Vector3(0.56, 1.0, 0.08), Build.glow(Color(1.0, 0.82, 0.56), 1.0), Vector3(0.49 * side, 1.95, front + 0.17))
+		Build.box(body, Vector3(0.06, 0.4, 0.1), m_gold(), Vector3(0.13 * side, 1.2, front + 0.22))
+		var wx: float = size.x * 0.3 * side
+		var ww := size.x * 0.24
+		Build.box(body, Vector3(ww + 0.3, 1.9, 0.14), m_white(), Vector3(wx, 1.95, front + 0.02))
+		Build.box(body, Vector3(ww, 1.6, 0.1), Build.glow(Color(1.0, 0.86, 0.62), 0.75), Vector3(wx, 1.95, front + 0.07))
+		for k in [-1, 1]:
+			Build.box(body, Vector3(0.07, 1.6, 0.1), m_gold(), Vector3(wx + ww * k / 6.0, 1.95, front + 0.1))
+		Build.box(body, Vector3(ww, 0.07, 0.1), m_gold(), Vector3(wx, 2.35, front + 0.1))
+		Build.box(body, Vector3(ww + 0.5, 0.16, 0.4), am, Vector3(wx, 0.98, front + 0.15))
+		Build.box(body, Vector3(0.5, size.y, 0.36), m_white(), Vector3((size.x * 0.5 - 0.2) * side, size.y * 0.5, front + 0.06))
+	Build.box(body, Vector3(size.x + 0.2, 0.22, 0.4), m_gold(), Vector3(0, 3.5, front + 0.1))
+	if size.y > 6.6:
+		var tall := minf(size.y - 6.1, 2.4)
+		var n := maxi(3, int(size.x / 2.6))
+		for k in n:
+			var at := Vector3((k - (n - 1) * 0.5) * (size.x - 1.6) / n, 5.5 + tall * 0.5, front + 0.03)
+			Build.box(body, Vector3(1.1, tall, 0.1), Build.glow(Color(1.0, 0.86, 0.62), 0.7), at)
+			Build.box(body, Vector3(1.4, 0.16, 0.34), m_gold(), at + Vector3(0, tall * 0.5 + 0.08, 0.05))
+			Build.box(body, Vector3(1.4, 0.16, 0.34), am, at - Vector3(0, tall * 0.5 + 0.08, -0.05))
+			Build.box(body, Vector3(0.07, tall, 0.12), m_gold(), at + Vector3(0, 0, 0.02))
+	# A sloping striped awning with a hanging edge
+	var strips := int(size.x * 0.9 / 0.9)
+	for k in strips:
+		var ax := (k - (strips - 1) * 0.5) * 0.9
+		var cloth := am if k % 2 == 0 else m_white()
+		Build.box(body, Vector3(0.9, 0.08, 2.1), cloth, Vector3(ax, 3.3, front + 1.05), Vector3(17, 0, 0))
+		Build.box(body, Vector3(0.9, 0.34, 0.06), cloth, Vector3(ax, 2.86, front + 2.05)).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	Build.box(body, Vector3(minf(size.x * 0.72, title.length() * 0.52 + 1.0), 0.95, 0.14), m_dark(), Vector3(0, 4.35, front + 0.16))
+	var sign := Build.label(body, title, Vector3(0, 4.35, front + 0.27), accent.lightened(0.45), 120, false)
 	sign.outline_size = 16
 	Build.light(body, Vector3(0, 3.0, front + 1.8), Color(1.0, 0.8, 0.55), 1.5, 8.0)
 	return body

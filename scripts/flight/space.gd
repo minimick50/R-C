@@ -56,7 +56,6 @@ var crosshair_hit := 0.0
 var freighter: SpaceHulk
 var things: Array = []         # beacons, recorders, locks: {node, at, done, t, hp}
 var message := ""
-var message_t := 0.0
 
 var _basis_smooth := Basis()
 var _bank := 0.0
@@ -102,7 +101,6 @@ var _spire: Node3D
 var _tube: MeshInstance3D
 var _jump_from := Transform3D.IDENTITY
 var _noise: NoiseTexture2D
-var _starting := Transform3D.IDENTITY
 var _checkpoint := Transform3D.IDENTITY
 var _ally: SpaceHulk
 var _prize: SpaceHulk          # the ship the current stage is about
@@ -112,7 +110,6 @@ var _traffic: Array = []
 var _paused: CanvasLayer
 var _boom_cd := 0.0
 var _hull_speech := false
-var _hits_taken := 0.0
 
 func _ready() -> void:
 	Game.in_menu = false
@@ -1235,7 +1232,6 @@ func hurt(amount: float, from: Vector3, crash := false) -> void:
 		return
 	amount *= threat if not crash else 1.0
 	_since_hit = 0.0
-	_hits_taken += amount
 	hit_flash = 1.0
 	hud.hit_from(from)
 	shake(clampf(amount / 45.0, 0.12, 0.6))

@@ -38,7 +38,6 @@ var _hit_t := 0.0
 var _model: Node3D
 var _blades: Node3D
 var _beam: MeshInstance3D
-var _glow: OmniLight3D
 var open := 0.0               # sentinel: how far its blades have folded back
 
 static func make(p_space: SpaceFlight, p_kind: String, at: Vector3) -> SpaceFoe:

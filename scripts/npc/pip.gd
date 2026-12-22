@@ -11,7 +11,6 @@ var _beam: MeshInstance3D
 var _t := 0.0
 var _vel := Vector3.ZERO
 var _look_target := Vector3.ZERO
-var _comment_cd := 20.0
 
 var hacking: Node3D
 var _hack_t := 0.0

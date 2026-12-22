@@ -195,9 +195,6 @@ static func m_brass() -> Material:
 static func m_copper() -> Material:
 	return Build.mat(Color(0.7, 0.38, 0.24), 0.4, 0.7)
 
-static func m_patina() -> Material:
-	return Build.mat(Color(0.36, 0.6, 0.52), 0.6, 0.4)
-
 static func m_canvas() -> Material:
 	return Build.mat(Color(0.82, 0.68, 0.48), 0.9)
 

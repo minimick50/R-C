@@ -279,24 +279,33 @@ func _build_scenery() -> void:
 		heap.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		_clouds.append(heap)
 	# Far islands on the horizon, and two pale moons
+	var roots := []
+	var trees := []
 	for i in 22:
 		var a2 := i * TAU / 22.0 + rng.randf_range(-0.1, 0.1)
 		var r2 := rng.randf_range(300.0, 480.0)
 		var base := Vector3(cos(a2) * r2, rng.randf_range(-6.0, 30.0), sin(a2) * r2)
 		var rad := rng.randf_range(10.0, 30.0)
-		var rock := Build.cyl(self, 1.0, rad * 1.6, Build.mat(Color(0.7, 0.68, 0.76), 0.9), base - Vector3(0, rad * 0.8, 0), Vector3.ZERO, rad, 8)
-		rock.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		var cap := Build.sphere(self, rad * 1.05, Build.mat(Color(0.42, 0.7, 0.55), 0.85), base + Vector3(0, 0.6, 0), Vector3(1, 0.25, 1), 10)
+		# A peak hung upside down, a green top, and a few trees on it
+		var sy := rad * rng.randf_range(0.032, 0.05)
+		roots.append(Transform3D(Basis(Vector3.RIGHT, PI).rotated(Vector3.UP, rng.randf() * TAU).scaled(Vector3(rad / 20.0, sy, rad / 20.0)), base - Vector3(0, 5.2 * sy + 0.4, 0)))
+		var cap := Build.sphere(self, rad * 1.02, Build.mat(Color(0.3, 0.58, 0.4), 0.95, 0.0, 0.0, "leaf"), base, Vector3(1, 0.14, 1), 28)
 		cap.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		for k in rng.randi_range(4, 8):
+			var o := Vector2.from_angle(rng.randf() * TAU) * rng.randf_range(0.1, 0.72) * rad
+			trees.append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * rng.randf_range(0.7, 1.3)), base + Vector3(o.x, rad * 0.14 * sqrt(1.0 - pow(o.length() / rad, 2.0)) - 0.6, o.y)))
+	Foliage.scatter(self, Cliffs.model("peak"), roots, Surf.make("cliff_white", Color(0.66, 0.63, 0.74), 0.94, 0.0, {"model": true}), [], false)
+	Foliage.scatter(self, Foliage.plant("canopy"), trees, Foliage.tinted(Color(0.7, 1.25, 1.15)), [], false)
 	for m in [[Vector3(-380, 260, -560), 46.0, Color(0.95, 0.95, 1.0)], [Vector3(300, 180, -620), 22.0, Color(0.95, 0.85, 0.9)]]:
 		var moon := Build.sphere(self, m[1], Build.glow(m[2], 0.5), m[0], Vector3.ONE, 20)
 		moon.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	# Undersides: a hanging root of rock under every island, so they read as floating
+	var unders := []
 	for isl in Garden.ISLES:
 		var c: Vector2 = isl[1]
 		var r3: float = isl[2]
-		var under := Build.cyl(self, 0.6, 26.0, Build.mat(Color(0.66, 0.62, 0.7), 0.9), Vector3(c.x, -8.0 - 13.0 + 4.0, c.y), Vector3.ZERO, r3 * 0.75, 10)
-		under.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		unders.append(Transform3D(Basis(Vector3.RIGHT, PI).rotated(Vector3.UP, r3).scaled(Vector3(r3 * 0.85 / 20.0, 0.85, r3 * 0.85 / 20.0)), Vector3(c.x, -8.0, c.y)))
+	Foliage.scatter(self, Cliffs.model("peak"), unders, Surf.make("cliff_white", Color(0.62, 0.58, 0.68), 0.94, 0.0, {"model": true}), [], false)
 	# Light-motes drifting up off the garden
 	_motes = CPUParticles3D.new()
 	_motes.amount = 80

@@ -284,16 +284,7 @@ static func frigate(parent: Node3D, pos: Vector3, yaw: float, s := 1.0) -> Node3
 	root.global_position = pos
 	root.rotation.y = yaw
 	root.scale = Vector3.ONE * s
-	var hull := Build.mat(Color(0.32, 0.34, 0.38), 0.45, 0.6)
-	Build.box(root, Vector3(9, 4, 30), hull, Vector3(0, 6, 0))
-	Build.box(root, Vector3(7, 3, 10), hull, Vector3(0, 9, 4))
-	Build.box(root, Vector3(9.2, 1.0, 30.2), m_krell(), Vector3(0, 6.5, 0))
-	Build.box(root, Vector3(4, 1.2, 4), Build.glow(Color(0.5, 0.85, 1.0), 1.2), Vector3(0, 10.0, 8.5))
-	for side in [-1, 1]:
-		Build.box(root, Vector3(8, 0.8, 10), hull, Vector3(7.5 * side, 6, -6), Vector3(0, 0, -10 * side))
-		Build.cyl(root, 1.6, 5.0, m_dark(), Vector3(3.0 * side, 6, -16), Vector3(90, 0, 0), -1.0, 12)
-		for k in 2:
-			Build.cyl(root, 0.3, 4.0, m_steel(), Vector3(3.5 * side, 2.0, -8.0 + k * 14.0))
+	root.add_child(Models.make("krell_frigate"))
 	var body := StaticBody3D.new()
 	root.add_child(body)
 	Build.collider_box(body, Vector3(9, 8, 30), Vector3(0, 6, 0))

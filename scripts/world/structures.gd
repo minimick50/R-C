@@ -22,41 +22,22 @@ static func ship(parent: Node3D, pos: Vector3, yaw_deg: float) -> Node3D:
 	parent.add_child(root)
 	var body := StaticBody3D.new()
 	root.add_child(body)
-	var hull := m_hull()
-	var orange := m_orange()
-	var metal := m_metal()
-	var dark := m_dark()
-	var glass := Build.mat(Color(0.25, 0.6, 0.85, 0.75), 0.05, 0.4)
 	var y0 := 2.2
-	# Fuselage
-	Build.box(body, Vector3(4.2, 2.6, 9.0), hull, Vector3(0, y0 + 1.3, 0))
-	Build.box(body, Vector3(4.25, 0.5, 9.05), orange, Vector3(0, y0 + 0.6, 0))
-	Build.box(body, Vector3(3.4, 2.0, 3.6), hull, Vector3(0, y0 + 1.1, 6.0), Vector3(-6, 0, 0))
-	Build.prism(body, Vector3(3.4, 1.6, 2.6), hull, Vector3(0, y0 + 0.9, 8.6), Vector3(90, 0, 0))
-	Build.sphere(body, 1.5, glass, Vector3(0, y0 + 2.3, 5.6), Vector3(1.0, 0.6, 1.5))
-	Build.box(body, Vector3(4.3, 0.25, 7.0), orange, Vector3(0, y0 + 2.65, -0.5))
-	Build.box(body, Vector3(0.5, 1.8, 3.0), orange, Vector3(0, y0 + 3.4, -3.0), Vector3(-20, 0, 0))
-	var name_l := Build.label(body, "KESTREL", Vector3(2.16, y0 + 1.6, 1.0), Color(0.15, 0.2, 0.3), 140, false)
+	var model := Models.make("kestrel", {"glass_canopy": Color(0.3, 0.65, 0.9, 0.4)})
+	body.add_child(model)
+	root.set_meta("model", model)
+	Models.part(model, "tail_door").visible = false
+	var name_l := Build.label(body, "KESTREL", Vector3(2.24, y0 + 1.75, 0.6), Color(0.15, 0.2, 0.3), 130, false)
 	name_l.rotation_degrees.y = 90
-	var co_l := Build.label(body, "STARLINE COURIERS", Vector3(-2.16, y0 + 1.6, 1.0), Color(0.95, 0.5, 0.15), 70, false)
+	name_l.outline_size = 0
+	var co_l := Build.label(body, "STARLINE COURIERS", Vector3(-2.24, y0 + 1.75, 0.0), Color(0.95, 0.5, 0.15), 64, false)
 	co_l.rotation_degrees.y = -90
-	# Wings and engines
+	co_l.outline_size = 0
 	for side in [-1, 1]:
-		Build.box(body, Vector3(5.0, 0.35, 3.6), hull, Vector3(4.3 * side, y0 + 1.2, -1.0), Vector3(0, 0, -8 * side))
-		Build.box(body, Vector3(1.6, 0.4, 3.0), orange, Vector3(6.4 * side, y0 + 0.9, -1.0), Vector3(0, 0, -8 * side))
-		var eng := Build.cyl(body, 0.9, 3.6, metal, Vector3(2.6 * side, y0 + 0.8, -3.6), Vector3(90, 0, 0))
-		Build.cyl(eng, 0.7, 0.2, Build.glow(Color(0.3, 0.85, 1.0), 2.5), Vector3(0, -1.85, 0))
-		Build.torus(eng, 0.8, 1.0, orange, Vector3(0, 1.4, 0))
-		# Landing legs
-		for z in [-2.5, 3.0]:
-			Build.cyl(body, 0.15, y0 + 0.2, metal, Vector3(1.6 * side, y0 * 0.5, z))
-			Build.box(body, Vector3(0.8, 0.15, 0.8), dark, Vector3(1.6 * side, 0.08, z))
-		Build.light(body, Vector3(7.5 * side, y0 + 0.9, -1.0), Color(1.0, 0.2, 0.2) if side < 0 else Color(0.2, 1.0, 0.3), 1.0, 4.0)
-	# Cargo ramp at the back, lowered
-	var ramp := Build.box(body, Vector3(2.6, 0.2, 3.4), metal, Vector3(0, y0 * 0.5 + 0.05, -5.9), Vector3(-36, 0, 0))
-	Build.box(ramp, Vector3(2.4, 0.05, 3.2), Build.mat(Color(0.2, 0.2, 0.22), 0.8), Vector3(0, 0.12, 0))
-	Build.box(body, Vector3(2.6, 2.0, 0.1), Build.glow(Color(1.0, 0.75, 0.45), 0.8), Vector3(0, y0 + 1.2, -4.48))
-	Build.light(body, Vector3(0, y0 + 1.5, -5.5), Color(1.0, 0.8, 0.6), 1.5, 6.0)
+		var lamp := Color(1.0, 0.2, 0.2) if side > 0 else Color(0.2, 1.0, 0.3)
+		Build.sphere(body, 0.09, Build.glow(lamp, 4.0), Vector3(7.26 * side, 2.64, -2.0))
+		Build.light(body, Vector3(7.5 * side, 2.9, -2.0), lamp, 1.0, 4.0)
+	Build.light(body, Vector3(0, y0 + 1.5, -3.6), Color(1.0, 0.8, 0.6), 1.5, 6.0)
 	# Collision: hull box and a ramp you can walk up
 	Build.collider_box(body, Vector3(4.2, 2.6, 9.0), Vector3(0, y0 + 1.3, 0))
 	Build.collider_box(body, Vector3(3.4, 2.0, 3.6), Vector3(0, y0 + 1.1, 6.0))
@@ -73,18 +54,24 @@ static func ship(parent: Node3D, pos: Vector3, yaw_deg: float) -> Node3D:
 	smoke.gravity = Vector3(0.3, 0.4, 0)
 	smoke.scale_amount_min = 0.6
 	smoke.scale_amount_max = 1.6
-	var sm := SphereMesh.new()
-	sm.radius = 0.4
-	sm.height = 0.8
-	sm.radial_segments = 8
-	sm.rings = 4
+	var sm := QuadMesh.new()
+	sm.size = Vector2(1.6, 1.6)
 	smoke.mesh = sm
-	smoke.material_override = Build.mat(Color(0.5, 0.5, 0.5, 0.35), 1.0)
+	smoke.angle_max = 360.0
+	smoke.color = Color(0.45, 0.45, 0.48, 0.45)
+	smoke.material_override = FX._puff_material()
 	smoke.position = Vector3(2.6, y0 + 1.6, -5.2)
 	smoke.name = "Smoke"
 	body.add_child(smoke)
 	root.set_meta("body", body)
 	return root
+
+## Ramp and landing legs down on the ground, folded away in the air.
+static func ship_landed(root: Node3D, landed: bool) -> void:
+	var model: Node3D = root.get_meta("model")
+	Models.part(model, "ramp").visible = landed
+	Models.part(model, "gear").visible = landed
+	Models.part(model, "tail_door").visible = not landed
 
 # ------------------------------------------------------------------ Mossgate
 static func town(parent: Node3D, c: Vector3) -> Dictionary:

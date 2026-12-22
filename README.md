@@ -15,8 +15,8 @@ Most things are built in code:
 - `scripts/world/models.gd` loads Blender models and dresses them in those materials.
 - The world comes from `scripts/world/`.
 - Jax (and Rina), his Gust Glider and Pip are Blender models in `assets/models/`. Jax has a skeleton and keyed animations (idle, walk, run, jump, fall, glide, landing, three wrench swings, hurt, talk, aim, cheer), mixed in `scripts/player/hero_rig.gd`.
-- The other characters come from `scripts/player/humanoid.gd`.
-- Sounds come from `autoload/sfx.gd`.
+- The other people share one Blender body (`tools/blender/person.py`) that `scripts/player/person_rig.gd` dresses in different faces, hair, hats and outfits. The enemies, weapons and ships come from `enemies.py`, `guns.py` and `ships.py` in the same folder.
+- Sounds are played by `autoload/sfx.gd` from the clips in `assets/sfx/`; the music is made in code. Hit-stop and slow motion are in `autoload/feel.gd`.
 
 The Blender models are made by Python scripts in `tools/blender/` (`jax.py` makes Jax and the glider, `pip.py` makes Pip). To change them, install Blender's Python module (`pip install bpy`, Python 3.13), then run for example `python tools/blender/jax.py assets/models` and reopen the project in Godot.
 
@@ -174,4 +174,5 @@ Side jobs: Stray Sondes (five weather sondes on high places, for Wren, who upgra
 - The first launch can take a few seconds while shaders compile.
 
 ## Credits
+Sound effects are CC0 clips by many authors, listed in `assets/sfx/CREDITS.txt`. Particle sprites are by Kenney (kenney.nl), CC0.
 Textures are made from CC0 (public domain) surfaces by ambientCG (ambientcg.com) and Poly Haven (polyhaven.com).

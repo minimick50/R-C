@@ -1168,6 +1168,7 @@ func _launch() -> void:
 	var t := create_tween()
 	t.tween_property(ship_root, "position:y", sp.y + 9.0, 2.5).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	t.parallel().tween_property(ship_root, "rotation_degrees:x", -8.0, 2.5)
+	t.parallel().tween_callback(Structures.ship_landed.bind(ship_root, false)).set_delay(1.3)
 	t.tween_callback(func(): dust.emitting = false)
 	t.tween_property(ship_root, "position", sp + Vector3(0, 140, 300), 3.0).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	t.parallel().tween_property(ship_root, "rotation_degrees:x", -25.0, 1.0)

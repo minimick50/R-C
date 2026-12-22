@@ -1336,6 +1336,8 @@ func _launch_seren() -> void:
 	var t := create_tween()
 	t.tween_property(ship_root, "position:y", sp.y + 8.0, 2.2).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	t.parallel().tween_property(ship_root, "rotation_degrees:x", -8.0, 2.2)
+	t.parallel().tween_property(ship_root, "rotation_degrees:y", 180.0, 2.2)
+	t.parallel().tween_callback(Structures.ship_landed.bind(ship_root, false)).set_delay(1.3)
 	t.tween_property(ship_root, "position", sp + Vector3(0, 140, -320), 3.0).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	t.parallel().tween_property(ship_root, "rotation_degrees:x", -22.0, 1.0)
 	var follow := func(_v: float):

@@ -241,9 +241,10 @@ func _build_ship() -> void:
 	add_child(ship)
 	var model := Structures.ship(ship, Vector3(0, -2.2 * 0.35, 0), 180.0)
 	model.scale = Vector3.ONE * 0.35
+	Structures.ship_landed(model, false)
 	model.get_meta("body").get_node("Smoke").queue_free()
 	for side in [-1, 1]:
-		var flame := Build.cyl(ship, 0.25, 2.2, Build.glow(Color(0.35, 0.85, 1.0, 0.8), 4.0), Vector3(0.9 * side, 0.0, 2.4), Vector3(90, 0, 0), 0.02)
+		var flame := Build.cyl(ship, 0.25, 2.2, Build.glow(Color(0.35, 0.85, 1.0, 0.8), 4.0), Vector3(0.945 * side, 0.28, 2.75), Vector3(90, 0, 0), 0.02)
 		flame.name = "Flame%d" % side
 		flame.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var l := OmniLight3D.new()

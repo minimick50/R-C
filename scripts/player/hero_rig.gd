@@ -12,6 +12,7 @@ const UPPER := ["spine", "chest", "neck", "head", "upper_arm_l", "upper_arm_r", 
 const ARMS := ["spine", "chest", "upper_arm_l", "upper_arm_r", "forearm_l", "forearm_r", "hand_l", "hand_r"]
 const SWING_TIME := 0.3
 
+var _mats := {}
 var skel: Skeleton3D
 var root: Node3D
 var head_mesh: MeshInstance3D
@@ -181,6 +182,7 @@ func _apply_materials(style: Dictionary) -> void:
 		"case": _mat(style.get("pack", Color(0.78, 0.47, 0.18)), 0.4, 0.4),
 		"cyan": Build.glow(Color(0.3, 0.95, 1.0), 2.5),
 	}
+	_mats = mats
 	for mi in root.find_children("*", "MeshInstance3D", true, false):
 		var m := mi as MeshInstance3D
 		if m.mesh == null:
@@ -190,6 +192,13 @@ func _apply_materials(style: Dictionary) -> void:
 			var key := src.resource_name if src else ""
 			if mats.has(key):
 				m.set_surface_override_material(i, mats[key])
+
+## Changes the jacket and trousers of a finished hero.
+func recolour(top: Color, pants: Color) -> void:
+	for pair in [["jacket", top], ["jacket2", top.darkened(0.25)], ["pants", pants]]:
+		var m := _mats.get(pair[0]) as ShaderMaterial
+		if m:
+			m.set_shader_parameter("albedo", pair[1])
 
 func _mat(c: Color, rough: float, metal := 0.0, extra := {}) -> ShaderMaterial:
 	var m := ShaderMaterial.new()

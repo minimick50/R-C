@@ -181,6 +181,14 @@ After the Episode 11 ending Rina calls: somebody is stealing the post. Fly home 
 
 Side jobs: **Wish You Were Here** (Clementine's five postcards, upgrades the Postmark) and **Bounty: The Stamp Collector** (Korr, at the Returns Desk once you have one seal).
 
+## Courier contracts, stamps and jackets
+Once a world's story is finished, the contracts board beside the Kestrel has repeatable jobs for it, ranked bronze, silver or gold:
+- **Express Round**: drop a parcel at every mailbox round the roads, against the clock.
+- **Lost Property**: find eight stray parcels by the strength of their signal.
+- **Clear-Out**: three waves of enemies, toughened to match your level. Halcyon, Seren and Vesper also have a harder **Overtime** version.
+
+Ranks add up to a courier rating, which unlocks seven jackets for Jax. The **Stamps** page of the pause menu shows the album: 24 stamps, one for each episode and for other feats.
+
 ## Notes
 - Testing was done on Linux with software rendering, in the same Forward+ renderer the Windows build uses. It has not yet been run on a real Windows PC or GPU.
 - The first launch can take a few seconds while shaders compile.

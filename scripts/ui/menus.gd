@@ -86,7 +86,7 @@ func _rebuild() -> void:
 	dim.color = Color(0.02, 0.05, 0.1, 0.8)
 	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root.add_child(dim)
-	var wide: bool = current in ["journal", "map", "shop"]
+	var wide: bool = current in ["journal", "map", "shop", "stamps", "contracts"]
 	var panel := PanelContainer.new()
 	var sb := UI.box(Color(UI.NAVY, 0.97), 20, Vector2(38, 28))
 	sb.border_color = UI.ORANGE
@@ -98,7 +98,7 @@ func _rebuild() -> void:
 	panel.custom_minimum_size = Vector2(w, h)
 	panel.position = Vector2(-w * 0.5, -h * 0.5 + (22 if wide else 0))
 	root.add_child(panel)
-	if current != "shop":
+	if current not in ["shop", "contracts"]:
 		_tabs(w, h, 22.0 if wide else 0.0)
 	_content = VBoxContainer.new()
 	_content.add_theme_constant_override("separation", 12)
@@ -109,6 +109,8 @@ func _rebuild() -> void:
 		"journal": _build_journal()
 		"map": _build_map()
 		"shop": _build_shop()
+		"stamps": _build_stamps()
+		"contracts": _build_contracts()
 
 ## Folder tabs along the top, so every page is one click away.
 func _tabs(w: float, h: float, drop: float) -> void:
@@ -117,7 +119,7 @@ func _tabs(w: float, h: float, drop: float) -> void:
 	hb.set_anchors_preset(Control.PRESET_CENTER)
 	hb.position = Vector2(-w * 0.5 + 20, -h * 0.5 + drop - 50)
 	root.add_child(hb)
-	for t in [["pause", "PAUSED", "package"], ["journal", "JOURNAL", "book-open"], ["map", "MAP", "map-trifold"], ["settings", "SETTINGS", "gear-six"]]:
+	for t in [["pause", "PAUSED", "package"], ["journal", "JOURNAL", "book-open"], ["map", "MAP", "map-trifold"], ["stamps", "STAMPS", "stamp"], ["settings", "SETTINGS", "gear-six"]]:
 		var on: bool = t[0] == current
 		var b := Button.new()
 		b.text = t[1]
@@ -167,8 +169,14 @@ func _build_pause() -> void:
 	_title("PAUSED")
 	_text("Level %d   |   %d credits   |   Played %s" % [Game.level, Game.credits, _time(Game.play_time)], 18, Color(0.7, 0.85, 0.9))
 	var first := _button("Resume", close)
+	var job := Contracts.here()
+	if job and job.job != "":
+		_button("Give up this contract", func():
+			job.stop("Contract abandoned.")
+			close())
 	_button("Mission Journal", func(): open("journal"))
 	_button("Map", func(): open("map"))
+	_button("Stamps and jackets", func(): open("stamps"))
 	_button("Settings", func(): open("settings"))
 	_button("Save Game", func():
 		if player:
@@ -185,6 +193,91 @@ func _build_pause() -> void:
 
 func _time(t: float) -> String:
 	return "%d:%02d" % [int(t / 60.0), int(t) % 60]
+
+# ------------------------------------------------------------------ stamps and jackets
+func _build_stamps() -> void:
+	_title("STAMP ALBUM   %d / %d" % [Album.count(), Album.STAMPS.size()])
+	var hint := UI.label("Point at a stamp to see how it is earned.", 18, UI.MUTED)
+	var grid := GridContainer.new()
+	grid.columns = 8
+	grid.add_theme_constant_override("h_separation", 10)
+	grid.add_theme_constant_override("v_separation", 10)
+	_content.add_child(grid)
+	for id in Album.STAMPS:
+		var s := Album.Stamp.new()
+		s.id = id
+		s.custom_minimum_size = Vector2(128, 142)
+		s.mouse_entered.connect(func(): hint.text = "%s: %s%s" % [Album.STAMPS[id][0], Album.STAMPS[id][1], "  (earned)" if Album.has(id) else ""])
+		grid.add_child(s)
+	_content.add_child(hint)
+	_text("JACKETS   -   courier rating %d, from contracts" % Contracts.rating(), 20, UI.GOLD)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 10)
+	_content.add_child(row)
+	for i in Contracts.JACKETS.size():
+		var j: Array = Contracts.JACKETS[i]
+		var open_: bool = Contracts.rating() >= int(j[1])
+		var b := Button.new()
+		b.custom_minimum_size = Vector2(148, 62)
+		b.text = j[0] if open_ else "Rating %d" % j[1]
+		b.disabled = not open_
+		b.add_theme_font_size_override("font_size", 17)
+		var st := UI.box(j[2] if open_ else Color(0.12, 0.16, 0.23), 12, Vector2(8, 6))
+		if i == Contracts.jacket():
+			st.set_border_width_all(4)
+			st.border_color = UI.CREAM
+		for k in ["normal", "hover", "pressed", "disabled", "focus"]:
+			b.add_theme_stylebox_override(k, st)
+		var ink := UI.NAVY if (j[2] as Color).get_luminance() > 0.45 else UI.CREAM
+		for k in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
+			b.add_theme_color_override(k, ink)
+		b.pressed.connect(func():
+			Game.flags["jacket"] = i
+			Contracts.wear(player)
+			Sfx.play("ui", -2.0, 1.2)
+			_rebuild())
+		row.add_child(b)
+
+# ------------------------------------------------------------------ contracts
+func _build_contracts() -> void:
+	var c := Contracts.here()
+	_title("COURIER CONTRACTS")
+	_text("Courier rating %d   |   %d gold   |   better ranks pay more, and unlock jackets" % [Contracts.rating(), Contracts.golds()], 20, UI.GOLD)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 18)
+	row.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_content.add_child(row)
+	var first: Button = null
+	for id in Contracts.jobs_for(c.world):
+		var job: Dictionary = Contracts.JOBS[id]
+		var rank := Contracts.rank_of(c.world, id)
+		var card := PanelContainer.new()
+		var st := UI.box(Color(0.1, 0.15, 0.23), 16, Vector2(24, 22))
+		st.border_width_top = 6
+		st.border_color = Contracts.RANK_COLORS[rank]
+		card.add_theme_stylebox_override("panel", st)
+		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(card)
+		var vb := VBoxContainer.new()
+		vb.add_theme_constant_override("separation", 14)
+		card.add_child(vb)
+		vb.add_child(UI.image(job["icon"], Vector2(90, 90), Contracts.RANK_COLORS[rank] if rank > 0 else UI.ORANGE))
+		vb.add_child(UI.label(job["name"], 28, UI.CREAM, UI.title_font))
+		var about := _text(job["about"], 17, Color(0.82, 0.87, 0.92), vb)
+		about.custom_minimum_size = Vector2(260, 120)
+		var best := Contracts.best_of(c.world, id)
+		_text("%s   %s" % [Contracts.RANKS[rank].capitalize(), "best %s" % Contracts._clock(best)] if rank > 0 else "Not done yet", 20, Contracts.RANK_COLORS[rank], vb)
+		var gap := Control.new()
+		gap.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		vb.add_child(gap)
+		var b := _button("Start" if rank == 0 else "Go again", func():
+			close()
+			c.start(id), vb)
+		if first == null:
+			first = b
+	_button("Not now", close)
+	if first:
+		first.call_deferred("grab_focus")
 
 # ------------------------------------------------------------------ settings
 func _build_settings() -> void:

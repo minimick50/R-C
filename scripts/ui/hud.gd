@@ -154,6 +154,12 @@ func _label(size: int, color: Color) -> Label:
 	return l
 
 func _refresh_objective() -> void:
+	if Game.job_title != "":
+		obj_panel.visible = true
+		objective_title.text = Game.job_title.to_upper()
+		if objective_text.text != Game.job_text:
+			objective_text.text = Game.job_text
+		return
 	var q := Game.tracked_quest
 	if q == "" or not Game.is_quest_active(q):
 		objective_title.text = ""
@@ -252,7 +258,9 @@ func _process(delta: float) -> void:
 		prompt_label.text = player.focus.prompt
 	else:
 		prompt_label.text = ""
-	if Game.tracked_quest != "":
+	if Game.job_title != "":
+		_refresh_objective()
+	elif Game.tracked_quest != "":
 		var txt := Game.objective_text(Game.tracked_quest)
 		if txt != objective_text.text and Game.is_quest_active(Game.tracked_quest):
 			_refresh_objective()
@@ -282,7 +290,10 @@ func _draw_hud() -> void:
 	_draw_enemy_bars()
 	_draw_boss(size)
 	if timer_text != "":
-		_text(Vector2(0, 150), timer_text, 34, timer_color, HORIZONTAL_ALIGNMENT_CENTER, size.x)
+		var row := 0
+		for line in timer_text.split("\n"):
+			_text(Vector2(0, 150 + row * 34), line, 34 if row == 0 else 24, timer_color, HORIZONTAL_ALIGNMENT_CENTER, size.x)
+			row += 1
 	_draw_numbers()
 	_draw_crosshair(size)
 	_draw_prompt(size)

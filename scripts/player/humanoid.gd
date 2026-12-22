@@ -53,6 +53,14 @@ func build(style: Dictionary) -> void:
 		Build.box(pack, Vector3(0.34, 0.1, 0.19), Surf.make("leather", Color(0.32, 0.2, 0.12)), Vector3(0, 0.17, 0))
 		Build.cyl(pack, 0.07, 0.38, Surf.make("cloth", Color(0.6, 0.35, 0.25)), Vector3(0, 0.27, 0), Vector3(0, 0, 90))
 
+## Changes the colour of a hero's jacket and trousers.
+func recolour(top: Color, pants: Color) -> void:
+	look = look.duplicate()
+	look["top"] = top
+	look["pants"] = pants
+	if _rig:
+		_rig.recolour(top, pants)
+
 func attack(kind := 0) -> void:
 	_attack_t = 0.0
 	_attack_kind = kind

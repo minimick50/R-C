@@ -411,6 +411,7 @@ func _leave(by_postmark: bool) -> void:
 	_set_hittable(_core_hit, false)
 	_player.postmark_locked = false
 	if by_postmark:
+		Game.flags["inside_job"] = true
 		# Hiccups: it stands there with its mouth open
 		_set_state("stunned")
 		shield = 0.0

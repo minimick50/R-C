@@ -221,6 +221,7 @@ func _set_bed(kind: String) -> void:
 		_beds.append(p)
 
 const MUSIC_DIR := "res://assets/music/"
+var world_kind := ""                 # the world whose ambience is playing
 const WORLD_MUSIC := {"jungle": "explore", "space": "explore", "vesper_clear": "home"}
 const FADE := 1.2
 
@@ -231,6 +232,7 @@ var _duck := 0.0
 
 ## Starts a world's sound: recorded beds, the made ambience underneath, and its music. "" stops everything.
 func start_ambience(kind: String) -> void:
+	world_kind = kind
 	_set_bed(kind)
 	stop_loops()
 	if kind == "" or kind == "none":

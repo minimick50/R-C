@@ -49,6 +49,10 @@ var quality := 2               # 0 low, 1 medium, 2 high
 # Runtime only
 var markers := {}         # marker id -> Node3D (registered by the world)
 var in_menu := true
+var job_title := ""        # a courier contract in progress takes over the tracker (see scripts/world/contracts.gd)
+var job_text := ""
+var job_marker: Node3D
+var _album_t := 0.0
 var clock := 0.0           # seconds of game time: stops when paused, slows with slow motion
 
 func _ready() -> void:
@@ -75,6 +79,7 @@ func _clouds() -> void:
 	if get_tree().current_scene:
 		CloudDome.add_to(get_tree().current_scene)
 		Detailer.run(get_tree().current_scene)
+		Contracts.add_to(get_tree().current_scene)
 
 func _trim(n: WorldEnvironment) -> void:
 	if not is_instance_valid(n) or n.environment == null:
@@ -89,6 +94,10 @@ func _process(delta: float) -> void:
 		clock += delta
 	if not in_menu and not get_tree().paused:
 		play_time += delta
+		_album_t += delta
+		if _album_t > 2.0:
+			_album_t = 0.0
+			Album.check()
 
 # ------------------------------------------------------------------ input
 func _setup_input() -> void:
@@ -166,6 +175,7 @@ func _add_joy_axis(action: String, axis: JoyAxis, value: float) -> void:
 
 # ------------------------------------------------------------------ new game
 func new_game() -> void:
+	job_title = ""
 	max_health = 100.0
 	health = 100.0
 	credits = 25
@@ -338,6 +348,8 @@ func objective_marker(id: String) -> String:
 	return st.get("marker", "")
 
 func tracked_marker_node() -> Node3D:
+	if job_title != "":
+		return job_marker if is_instance_valid(job_marker) else null
 	if tracked_quest == "" or not is_quest_active(tracked_quest):
 		return null
 	var id := objective_marker(tracked_quest)

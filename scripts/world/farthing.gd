@@ -1334,7 +1334,7 @@ func _send_home() -> void:
 	Game.advance_quest("the_last_post")
 	hud.show_area("RETURN TO SENDER")
 	Sfx.sting("victory")
-	player.model.play_emote("cheer") if player.model.has_method("play_emote") else null
+	player.model.cheer()
 	var c := _vp(Postlands.HALL)
 	for k in 14:
 		get_tree().create_timer(0.15 * k, false).timeout.connect(func():

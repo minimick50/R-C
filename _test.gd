@@ -61,6 +61,10 @@ func _ready():
 		await vglide_test()
 		get_tree().quit()
 		return
+	if OS.get_environment("CC_TEST") == "jobs":
+		await jobs_test()
+		get_tree().quit()
+		return
 	if OS.get_environment("CC_TEST") == "farthing":
 		await farthing_test()
 		get_tree().quit()
@@ -4304,3 +4308,92 @@ func farthing_boss_test():
 	await wait(5.0)
 	print("TRAVEL ", get_tree().current_scene.name)
 	print("FARTHING BOSS TEST DONE")
+
+# ================================================================== courier contracts, stamps and jackets
+func jobs_test():
+	var scenes := {"verdance": "jungle"}
+	vesper_setup(["return_to_sender", "stormwatch", "lightning_rods", "boarding_party", "eye_of_the_storm", "stray_sondes", "quartermaster", "dead_letters", "returns_desk", "three_seals", "special_delivery", "the_last_post", "wish_you_were_here", "stamp_collector"],
+		["vesper_intro", "vesper_done", "stormbreak", "glider", "postmark", "farthing_intro", "farthing_done", "farthing_free", "hall_open", "sorter_done", "seal_0", "seal_1", "seal_2"])
+	Game.flags.erase("uplink_x")
+	for id in Contracts.FINALE:
+		Game.quests[Contracts.FINALE[id]] = {"stage": 9, "done": true, "counter": 0}
+	for world in Contracts.FINALE:
+		Game.location = world
+		Game.has_position = false
+		get_tree().change_scene_to_file("res://scenes/%s.tscn" % scenes.get(world, world))
+		await wait(6.0)
+		w = get_tree().current_scene
+		await skip()
+		await wait(0.6)
+		var c := Contracts.here()
+		if c == null:
+			print("JOBS ", world, " NO BOARD")
+			continue
+		if world == "verdance" or world == "farthing":
+			w.player.global_position = c.get_child(0).global_position + c.get_child(0).basis * Vector3(0, 0.4, 3.6)
+			aim_at(c.get_child(0).global_position + Vector3.UP * 1.6)
+			await wait(0.6)
+			await shot("j_board_" + world)
+			c._use()
+			await wait(0.3)
+			await shot("j_menu_" + world)
+			w.menus.close()
+		for id in Contracts.jobs_for(world):
+			Game.health = Game.max_health
+			w.player.global_position = Game.markers["ship_hatch"].global_position + Vector3(-1, 0.6, -5)
+			w.player._clear_motion()
+			await wait(0.3)
+			c.start(id)
+			await wait(0.4)
+			var n: int = c.drops.size()
+			var par: Array = c.par.duplicate()
+			var title := Game.job_title
+			if world == "verdance":
+				await shot("j_play_" + id)
+			var high := 0.0
+			var t := 0.0
+			var rounds := 0
+			while c.job == id and rounds < 60:
+				rounds += 1
+				Game.health = Game.max_health
+				if w.dialogue.active:
+					await skip()
+				if id == "express":
+					w.player.global_position = c.drops[c.drops.size() - c._left] + Vector3(1.2, 0.5, 0)
+					w.player._clear_motion()
+					high = maxf(high, w.player.global_position.y)
+				elif id == "lost":
+					for node in c._nodes:
+						if is_instance_valid(node) and node.visible:
+							w.player.global_position = node.global_position + Vector3(0.6, 0.5, 0)
+							w.player._clear_motion()
+							break
+				else:
+					for f in c._foes.duplicate():
+						if is_instance_valid(f):
+							f._die()
+				await wait(0.25)
+			print("JOB ", world, " ", id, " stops ", n, " par ", par.map(func(x): return int(x)), " title ", title, " rank ", Contracts.rank_of(world, id), " over ", c.job == "", " tracker clear ", Game.job_title == "" and w.hud.timer_text == "")
+	print("RATING ", Contracts.rating(), " golds ", Contracts.golds(), " stamps ", Album.count(), " / ", Album.STAMPS.size())
+	Game.flags["jacket"] = 4
+	Contracts.wear(w.player)
+	w.menus.open("stamps")
+	await wait(0.3)
+	await shot("j_stamps")
+	w.menus.close()
+	# Running out of time, dying and giving up all end a contract cleanly
+	var c2 := Contracts.here()
+	c2.start("clear")
+	await wait(0.5)
+	w.player._invuln = 0.0
+	w.player.take_damage(99999, Vector3.ZERO, "test")
+	await wait(4.0)
+	print("JOB death ends it ", c2.job == "", " foes ", c2._foes.size(), " alive ", not w.player.dead)
+	c2.start(Contracts.jobs_for(w.get("location") if w.get("location") else Game.location)[0])
+	c2._t = 9999.0
+	await wait(0.4)
+	print("JOB timeout ends it ", c2.job == "")
+	Game.save_game()
+	Game.load_game()
+	print("SAVED rank ", Contracts.rank_of("verdance", "express"), " jacket ", Contracts.jacket())
+	print("JOBS TEST DONE")

@@ -13,7 +13,7 @@ signal call_reinforcements
 signal swallowed
 signal released(by_postmark: bool)
 
-const MAX_HP := 5200.0
+const MAX_HP := 8400.0
 const INSIDE_TIME := 9.0
 
 var display_name := "THE GRAND SORTER"
@@ -442,7 +442,7 @@ func hit(part: String, amount: float) -> void:
 		return
 	var at := throat_position() if part == "throat" else core_position()
 	if part == "core":
-		amount *= 1.6
+		amount *= 1.4
 	elif _state == "stunned":
 		amount *= 1.4
 	hp = maxf(0.0, hp - amount)

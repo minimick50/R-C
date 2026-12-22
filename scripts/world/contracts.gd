@@ -295,10 +295,10 @@ func _next_wave() -> void:
 		var e := Enemy.create(kind, Vector3(p.x, h + (4.5 if kind in ["hornet", "paperwing"] else 0.5), p.z), boss, "Shift Supervisor" if boss else "")
 		e.aggro_range = 70.0
 		level.add_child(e)
-		e.max_hp *= tough
+		e.max_hp *= maxf(1.0, tough / Game.toughness())
 		e.hp = e.max_hp
 		e.cfg = e.cfg.duplicate()
-		e.cfg["damage"] = float(e.cfg["damage"]) * maxf(1.0, Game.max_health / 190.0)
+		e.cfg["damage"] = float(e.cfg["damage"]) * maxf(1.0, Game.max_health / 230.0 / Game.threat())
 		e.active = true
 		e.defeated.connect(_on_down)
 		_foes.append(e)

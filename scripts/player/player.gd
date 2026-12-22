@@ -1312,7 +1312,7 @@ func _melee_hit(step: int) -> void:
 func take_damage(amount: float, from: Vector3, kind := "") -> void:
 	if dead or (_invuln > 0.0 and kind != "fall"):
 		return
-	amount *= Game.damage_taken_multiplier()
+	amount *= Game.damage_taken_multiplier() * (Game.threat() if kind != "fall" else 1.0)
 	Game.health -= amount
 	_since_hurt = 0.0
 	_invuln = 0.35

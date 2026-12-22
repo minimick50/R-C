@@ -189,6 +189,9 @@ Once a world's story is finished, the contracts board beside the Kestrel has rep
 
 Ranks add up to a courier rating, which unlocks seven jackets for Jax. The **Stamps** page of the pause menu shows the album: 24 stamps, one for each episode and for other feats.
 
+## Difficulty
+Enemies hit harder and take more beating the further along the story a world is. Settings has three levels: **Relaxed** (enemies hit about half as hard), **Courier** (the standard game) and **Legend**.
+
 ## Notes
 - Testing was done on Linux with software rendering, in the same Forward+ renderer the Windows build uses. It has not yet been run on a real Windows PC or GPU.
 - The first launch can take a few seconds while shaders compile.

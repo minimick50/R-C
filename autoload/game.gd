@@ -44,6 +44,7 @@ var fov := 75.0
 var music_volume := 0.8
 var sfx_volume := 1.0
 var shake_scale := 1.0
+var difficulty := 1            # 0 relaxed, 1 courier, 2 legend
 var quality := 2               # 0 low, 1 medium, 2 high
 
 # Runtime only
@@ -221,6 +222,20 @@ func damage_multiplier() -> float:
 func weapon_damage(weapon: String, base: float) -> float:
 	var per_rank := {"blaster": 0.3, "crossbow": 0.3, "phaser": 0.3, "wrench": 0.35, "scattergun": 0.3, "arc": 0.3, "seeker": 0.3, "frost": 0.3, "prism": 0.3, "grav": 0.3, "disc": 0.3, "tether": 0.3, "uplink": 0.3, "glider": 0.3, "postmark": 0.3}
 	return base * damage_multiplier() * (1.0 + upgrades.get(weapon, 0) * per_rank.get(weapon, 0.25))
+
+const WORLD_ORDER := ["verdance", "halcyon", "tessaly", "solenne", "embrys", "oriel", "kaldra", "meridian", "seren", "haven", "vesper", "farthing"]
+
+## How far along the story the current world is, from 0 to 11.
+func world_tier() -> int:
+	return maxi(0, WORLD_ORDER.find(location))
+
+## How much harder everything hits here than on the first world.
+func threat() -> float:
+	return (1.0 + 0.12 * world_tier()) * [0.55, 1.0, 1.6][difficulty]
+
+## How much more a robot can take here than on the first world.
+func toughness() -> float:
+	return (1.0 + 0.08 * world_tier()) * [0.85, 1.0, 1.3][difficulty]
 
 func damage_taken_multiplier() -> float:
 	return 1.0 - upgrades.get("armor", 0) * 0.12
@@ -447,6 +462,7 @@ func load_settings() -> void:
 		fullscreen = cfg.get_value("video", "fullscreen", false)
 		fov = cfg.get_value("video", "fov", 75.0)
 		quality = cfg.get_value("video", "quality", 2)
+		difficulty = clampi(cfg.get_value("game", "difficulty", 1), 0, 2)
 		shake_scale = cfg.get_value("video", "shake_scale", 1.0)
 		music_volume = cfg.get_value("audio", "music_volume", 0.8)
 		sfx_volume = cfg.get_value("audio", "sfx_volume", 1.0)
@@ -460,6 +476,7 @@ func save_settings() -> void:
 	cfg.set_value("video", "fullscreen", fullscreen)
 	cfg.set_value("video", "fov", fov)
 	cfg.set_value("video", "quality", quality)
+	cfg.set_value("game", "difficulty", difficulty)
 	cfg.set_value("video", "shake_scale", shake_scale)
 	cfg.set_value("audio", "music_volume", music_volume)
 	cfg.set_value("audio", "sfx_volume", sfx_volume)

@@ -93,7 +93,7 @@ func _rebuild() -> void:
 	sb.border_width_top = 7
 	panel.add_theme_stylebox_override("panel", sb)
 	panel.set_anchors_preset(Control.PRESET_CENTER)
-	var w := 1180.0 if wide else 600.0
+	var w := 1180.0 if wide else 736.0
 	var h := 780.0 if wide else 620.0
 	panel.custom_minimum_size = Vector2(w, h)
 	panel.position = Vector2(-w * 0.5, -h * 0.5 + (22 if wide else 0))
@@ -320,6 +320,21 @@ static func build_settings_controls(parent: Control) -> void:
 	add_slider.call("Camera shake", 0.0, 1.0, Game.shake_scale, func(v): Game.shake_scale = v)
 	add_slider.call("Field of view", 60.0, 100.0, Game.fov, func(v):
 		Game.fov = v)
+	grid.add_child(UI.label("Difficulty", 20))
+	var db := HBoxContainer.new()
+	db.add_theme_constant_override("separation", 6)
+	grid.add_child(db)
+	var levels := ButtonGroup.new()
+	for q in 3:
+		var b := Button.new()
+		b.text = ["Relaxed", "Courier", "Legend"][q]
+		b.tooltip_text = ["Enemies hit about half as hard", "The way it was meant to be", "Enemies hit much harder and take more beating"][q]
+		b.toggle_mode = true
+		b.button_group = levels
+		b.button_pressed = Game.difficulty == q
+		b.add_theme_font_size_override("font_size", 16)
+		b.pressed.connect(func(): Game.difficulty = q)
+		db.add_child(b)
 	grid.add_child(UI.label("Graphics quality", 20))
 	var qb := HBoxContainer.new()
 	qb.add_theme_constant_override("separation", 6)

@@ -131,7 +131,7 @@ func _process(delta: float) -> void:
 	var dir := (aim - from).normalized()
 	if not is_hacked:
 		dir = (aim + Vector3(_player.velocity.x, 0, _player.velocity.z) * 0.25 - from).normalized()
-	var p := Projectile.spawn(get_parent(), from, dir * 34.0, 16.0 if is_hacked else 8.0, "plasma", "player" if is_hacked else "enemy", Color(0.4, 1.0, 0.85) if is_hacked else Color(1.0, 0.4, 0.25))
+	var p := Projectile.spawn(get_parent(), from, dir * 34.0, 16.0 * Game.toughness() if is_hacked else 8.0, "plasma", "player" if is_hacked else "enemy", Color(0.4, 1.0, 0.85) if is_hacked else Color(1.0, 0.4, 0.25))
 	p.exclude = [_body.get_rid()]
 	FX.flash(from, Color(0.4, 1.0, 0.85) if is_hacked else Color(1.0, 0.4, 0.25), 0.5, 0.08)
 	Sfx.play_at("blaster", from, -4.0, 0.8)

@@ -110,7 +110,7 @@ func _ready() -> void:
 	add_to_group("damageable")
 	if display_name == "":
 		display_name = cfg["name"]
-	max_hp = cfg["hp"] * (2.2 if elite else 1.0)
+	max_hp = cfg["hp"] * (2.2 if elite else 1.0) * Game.toughness()
 	hp = max_hp
 	hit_radius = cfg["radius"]
 	collision_layer = 4

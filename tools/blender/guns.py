@@ -8,12 +8,11 @@ import sys
 
 import bpy  # noqa: F401
 import numpy as np
-from mathutils import Vector
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import *  # noqa: E402,F403
-import sculpt  # noqa: E402
-from sculpt import V, ball, blade, box, cap, chain, disc, ell, hoop, points, smax, smin, solid, step  # noqa: E402
+from forge import X, Y, Z, groove, lathe, piece, ring_at, rows, spin, studs, sym  # noqa: E402
+from sculpt import V, ball, blade, box, cap, chain, disc, ell, hoop, smax, smin, step  # noqa: E402
 
 OUT, PREV, ONLY = sys.argv[1], (sys.argv[2] if len(sys.argv) > 2 else ""), sys.argv[3:]
 reset()
@@ -21,75 +20,8 @@ paint(paint_orange=((0.92, 0.45, 0.13), 0.38, 0.15), paint_cream=((0.93, 0.9, 0.
       metal_gun=((0.42, 0.44, 0.48), 0.34, 0.85), steel_part=((0.66, 0.68, 0.72), 0.3, 0.9), dark_grip=((0.12, 0.12, 0.14), 0.65, 0.1), brass_part=((0.84, 0.62, 0.3), 0.28, 0.9), wood_stock=((0.46, 0.3, 0.17), 0.7, 0), leather_wrap=((0.38, 0.24, 0.15), 0.6, 0),
       glow_amber=((1.0, 0.6, 0.2), 0.2, 0, 3.0), glow_green=((0.5, 1.0, 0.4), 0.2, 0, 3.0), glow_cyan=((0.4, 0.8, 1.0), 0.2, 0, 3.2), glow_pink=((1.0, 0.35, 0.55), 0.2, 0, 3.0), glow_lilac=((0.75, 0.6, 1.0), 0.2, 0, 3.5), glow_teal=((0.3, 1.0, 0.8), 0.2, 0, 3.5), glow_ice=((0.55, 0.88, 1.0), 0.2, 0, 3.0),
       glow_prism=((1.0, 0.78, 0.95), 0.2, 0, 3.0), glow_white=((1.0, 1.0, 1.0), 0.2, 0, 5.0), glow_grav=((0.72, 0.55, 1.0), 0.2, 0, 3.5), glow_disc=((0.55, 0.95, 0.85), 0.2, 0, 2.4), glow_gold=((1.0, 0.85, 0.3), 0.2, 0, 3.0))
-X, Y, Z = V(1, 0, 0), V(0, 1, 0), V(0, 0, 1)
-LO, HI = V(-0.44, -0.26, -0.20), V(0.44, 1.05, 0.72)
-
-
 def want(n):
     return not ONLY or n in ONLY
-
-
-def piece(mat, field, tris, cell=0.0044):
-    """A sculpted piece as (verts, faces, material), in Blender space. Finds its own bounds with a coarse look first."""
-    ax = [np.arange(LO[i], HI[i], 0.02) for i in range(3)]
-    g = np.stack(np.meshgrid(*ax, indexing="ij"), axis=-1).reshape(-1, 3)
-    near = g[field(g) < 0.022]
-    lo, hi = near.min(axis=0) - 0.03, near.max(axis=0) + 0.03
-    ob = solid("piece", lambda P: field(np.stack([P[:, 0], P[:, 2], -P[:, 1]], axis=1)), V(lo[0], -hi[2], lo[1]), V(hi[0], -lo[2], hi[1]), cell, tris, mat)
-    out = ([Vector(p) for p in points(ob)], [tuple(q.vertices) for q in ob.data.polygons], mat)
-    me = ob.data
-    bpy.data.objects.remove(ob)
-    bpy.data.meshes.remove(me)
-    return out
-
-
-def sym(Q):
-    P = Q.copy()
-    P[:, 0] = np.abs(P[:, 0])
-    return P
-
-
-def tilted(c, half, deg, r=0.01):
-    """A rounded box leaning back by deg about the X axis."""
-    a = math.radians(deg)
-    ax = [X, V(0, math.cos(a), math.sin(a)), V(0, -math.sin(a), math.cos(a))]
-    return lambda Q: box(Q, c, half, r, ax)
-
-
-def lathe(prof, y=0.05, p=2.0):
-    """A turned shape along +Z. prof: (z, radius) rows."""
-    zs, rs = [k[0] for k in prof], [k[1] for k in prof]
-
-    def f(Q):
-        r = (np.abs(Q[:, 0]) ** p + np.abs(Q[:, 1] - y) ** p) ** (1 / p)
-        return smax((r - np.interp(Q[:, 2], zs, rs)) * 0.8, np.maximum(zs[0] - Q[:, 2], Q[:, 2] - zs[-1]), 0.006)
-    return f
-
-
-def spin(Q, y, n, turn=0.0):
-    """Folds points about the barrel so one claw makes n of them."""
-    a = np.arctan2(Q[:, 1] - y, Q[:, 0]) - turn
-    r = np.hypot(Q[:, 0], Q[:, 1] - y)
-    k = 2 * math.pi / n
-    a = a - np.round(a / k) * k
-    return np.stack([np.cos(a) * r, np.sin(a) * r, Q[:, 2]], axis=1)
-
-
-def rows(f, zs):
-    """The nearest of several copies of a ring at different z."""
-    return lambda Q: np.min(np.stack([f(Q, z) for z in zs]), axis=0)
-
-
-def ring_at(y, r, t, tall=None):
-    return lambda Q, z: hoop(Q, (0, y, z), Z, r, t, tall)
-
-
-def studs(pts, r=0.0075):
-    return lambda Q: np.min(np.stack([ell(sym(Q), p, (r, r, r)) for p in pts]), axis=0)
-
-
-def groove(d, at, w=0.0035, deep=0.004):
-    return d + deep * np.exp(-(at / w) ** 2)
 
 
 def grip(main="dark_grip"):

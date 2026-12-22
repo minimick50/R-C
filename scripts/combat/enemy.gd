@@ -205,6 +205,7 @@ func _build_trooper() -> void:
 	gun.rotation_degrees = Vector3(90, 0, 0)
 	gun.position = Vector3(0, -0.02, 0.02)
 	_parts["gun"] = gun
+	_humanoid.hold = gun.get_node("Hold")
 	_parts["body"] = _humanoid.torso
 
 func _build_aegis_shield() -> void:

@@ -384,7 +384,7 @@ def helmet_trim(P):
 def visor(P):
     q = P - HC
     m = mirror(q)
-    return smax(helm(q) + 0.014, np.maximum(np.maximum(np.abs(m[:, 2] - 0.025 - 0.10 * m[:, 0]) - 0.041, m[:, 0] - 0.17), m[:, 1]), 0.006)
+    return smax(helm(q) + 0.005, np.maximum(np.maximum(np.abs(m[:, 2] - 0.025 - 0.10 * m[:, 0]) - 0.041, m[:, 0] - 0.17), m[:, 1]), 0.006)
 
 
 TB = (HC + V(-0.38, -0.36, -0.21), HC + V(0.38, 0.38, 0.34))

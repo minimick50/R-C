@@ -9,8 +9,8 @@ static func m_metal() -> Material: return Build.mat(Color(0.35, 0.37, 0.4), 0.35
 static func m_dark() -> Material: return Build.mat(Color(0.12, 0.13, 0.15), 0.6, 0.3)
 static func m_wood() -> Material: return Build.mat(Color(0.45, 0.32, 0.2), 0.85)
 static func m_wood_dark() -> Material: return Build.mat(Color(0.32, 0.22, 0.14), 0.85)
-static func m_stone() -> Material: return Build.mat(Color(0.55, 0.56, 0.5), 0.9)
-static func m_stone_dark() -> Material: return Build.mat(Color(0.4, 0.43, 0.38), 0.95)
+static func m_stone() -> Material: return Build.mat(Color(0.55, 0.56, 0.5), 0.9, 0.0, 0.0, "masonry")
+static func m_stone_dark() -> Material: return Build.mat(Color(0.4, 0.43, 0.38), 0.95, 0.0, 0.0, "masonry")
 static func m_moss() -> Material: return Build.mat(Color(0.22, 0.45, 0.18), 0.95)
 
 # ------------------------------------------------------------------ the Kestrel

@@ -152,7 +152,7 @@ static func m_krell() -> Material:
 	return Build.mat(Color(0.95, 0.72, 0.15), 0.45, 0.4)
 
 static func m_stone() -> Material:
-	return Build.mat(Color(0.3, 0.32, 0.4), 0.6, 0.2)
+	return Build.mat(Color(0.34, 0.36, 0.45), 0.6, 0.2, 0.0, "masonry")
 
 static func m_gold() -> Material:
 	return Build.mat(Color(0.78, 0.68, 0.42), 0.3, 0.75)

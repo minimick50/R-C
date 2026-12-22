@@ -149,6 +149,7 @@ static func _smoke(b: Node3D, at: Vector3) -> void:
 ## Dresses a plain prefab box as a working station cabin: corner posts, ribbed panels, portholes, vents, pipes, and
 ## machinery on the roof. base is the height the walls start at. The front (+Z) is left clear for its door and sign.
 static func module(b: Node3D, size: Vector3, base: float, accent: Color, warm := Color(1.0, 0.82, 0.55), roof := true) -> void:
+	b.set_meta("detailed", true)
 	var seed_ := absi(hash(size + b.global_position.round())) % 997
 	var steel := Build.mat(Color(0.34, 0.36, 0.4), 0.45, 0.75)
 	var dark := Build.mat(Color(0.14, 0.15, 0.17), 0.6, 0.3)

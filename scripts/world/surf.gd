@@ -13,6 +13,7 @@ const DIR := "res://assets/textures/"
 const KINDS := {
 	"grain": {"tex": "grain", "tile": 0.55, "bump": 0.8, "vary": 0.45, "grit": 0.5, "wear": 0.35, "edge": "light", "rough": 0.8},
 	"plaster": {"tex": "plaster", "tile": 0.4, "bump": 1.0, "vary": 0.5, "grit": 0.4, "wear": 0.4, "edge": "light", "rough": 0.9},
+	"masonry": {"tex": "paving", "tile": 0.3, "bump": 1.1, "vary": 0.5, "grit": 0.3, "wear": 0.25, "edge": "light", "rough": 0.9},
 	"concrete": {"tex": "concrete", "tile": 0.35, "bump": 1.0, "vary": 0.6, "grit": 0.5, "wear": 0.5, "edge": "light", "rough": 0.9},
 	"slabs": {"tex": "slabs", "tile": 0.25, "bump": 1.2, "vary": 0.6, "grit": 0.5, "wear": 0.4, "edge": "light", "rough": 0.85},
 	"metal": {"tex": "metal", "tile": 0.8, "bump": 0.8, "vary": 0.45, "grit": 0.9, "wear": 0.55, "edge": "steel", "rough": 0.38, "metal": 0.85},

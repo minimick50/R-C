@@ -99,7 +99,9 @@ func _build_environment() -> void:
 	env.background_mode = Environment.BG_SKY
 	env.sky = sky
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
-	env.ambient_light_energy = 0.65
+	env.ambient_light_energy = 0.9
+	env.ambient_light_color = Color(0.85, 0.5, 0.42)
+	env.ambient_light_sky_contribution = 0.35
 	env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	env.tonemap_white = 6.0
@@ -244,6 +246,7 @@ func _build_lava() -> void:
 	# The caldera lake
 	var lake := Build.cyl(self, Ashlands.LAKE_R + 0.6, 0.1, Ashlands.m_lava(), Vector3(Ashlands.CALDERA.x, Ashlands.LAKE_Y, Ashlands.CALDERA.y), Vector3.ZERO, -1.0, 40)
 	lake.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	(lake.material_override as ShaderMaterial).set_shader_parameter("flow", Vector2(0.25, 0.15))
 	Build.light(self, Vector3(Ashlands.CALDERA.x, Ashlands.LAKE_Y + 3.0, Ashlands.CALDERA.y), Color(1.0, 0.45, 0.15), 3.0, 26.0)
 
 func _set_river_crust(on: bool) -> void:

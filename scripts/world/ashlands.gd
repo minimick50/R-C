@@ -187,22 +187,16 @@ static func m_glass() -> Material:
 
 static func m_lava() -> Material:
 	var m := ShaderMaterial.new()
-	var s := Shader.new()
-	s.code = """
-shader_type spatial;
-render_mode unshaded, cull_disabled;
-uniform float crust = 0.0;
-void fragment() {
-	vec2 w = UV * vec2(60.0, 4.0);
-	float flow = sin(w.x * 0.7 - TIME * 0.6 + sin(w.y * 2.0 + TIME * 0.3) * 1.5) * 0.5 + 0.5;
-	float cells = sin(w.x * 2.3 + sin(w.y * 3.1) * 2.0 - TIME * 0.4) * sin(w.y * 2.7 + w.x * 0.4) * 0.5 + 0.5;
-	vec3 hot = mix(vec3(1.0, 0.32, 0.05), vec3(1.0, 0.78, 0.25), flow * cells);
-	vec3 dark = mix(vec3(0.09, 0.08, 0.09), vec3(0.25, 0.22, 0.22), cells);
-	float seams = smoothstep(0.85, 1.0, cells) * 0.4;
-	ALBEDO = mix(hot * 1.6, dark + vec3(0.6, 0.15, 0.02) * seams, crust);
-}
-"""
-	m.shader = s
+	m.shader = preload("res://shaders/lava.gdshader")
+	var f := FastNoiseLite.new()
+	f.frequency = 0.016
+	f.fractal_octaves = 3
+	var t := NoiseTexture2D.new()
+	t.width = 256
+	t.height = 256
+	t.seamless = true
+	t.noise = f
+	m.set_shader_parameter("noise", t)
 	return m
 
 # ================================================================== builders

@@ -43,16 +43,13 @@ func _ready() -> void:
 	match kind:
 		"credits":
 			for i in clamp(amount / 4 + 1, 1, 4):
-				var c := Build.cyl(_visual, 0.12, 0.04, Build.mat(Color(1.0, 0.78, 0.2), 0.25, 0.9, 0.6), Vector3(randf_range(-0.12, 0.12), i * 0.05, randf_range(-0.12, 0.12)), Vector3(90, 0, 0), -1.0, 10)
-				c.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				Models.place(_visual, "props/pick_coin", Vector3(randf_range(-0.12, 0.12), i * 0.05, randf_range(-0.12, 0.12)), randf() * 360.0, 1.15, {}, {"shadow": false, "glow": Color(1.0, 0.7, 0.2), "glow_energy": 0.35})
 		"health":
-			Build.sphere(_visual, 0.2, Build.glow(Color(0.35, 1.0, 0.45), 2.5), Vector3.ZERO, Vector3.ONE, 10)
-			Build.box(_visual, Vector3(0.28, 0.08, 0.08), Build.glow(Color(1, 1, 1), 2.0))
-			Build.box(_visual, Vector3(0.08, 0.28, 0.08), Build.glow(Color(1, 1, 1), 2.0))
+			Models.place(_visual, "props/pick_health", Vector3.ZERO, 0.0, 1.25, {}, {"shadow": false})
+			_halo(Color(0.35, 1.0, 0.45))
 		"bolts":
-			for i in 3:
-				Build.cyl(_visual, 0.025, 0.6, Build.mat(Color(0.6, 0.5, 0.35)), Vector3((i - 1) * 0.07, 0, 0), Vector3(0, 0, 70))
-			Build.box(_visual, Vector3(0.25, 0.08, 0.08), Build.glow(Color(0.5, 1.0, 0.4), 2.0))
+			Models.place(_visual, "props/pick_bolts", Vector3.ZERO, 0.0, 1.2, {}, {"shadow": false}).rotation.z = 0.35
+			_halo(Color(0.55, 1.0, 0.4))
 		"glowfruit":
 			Build.sphere(_visual, 0.22, Build.glow(Color(0.4, 0.75, 1.0), 2.0), Vector3.ZERO, Vector3(1, 1.15, 1), 12)
 			Build.cyl(_visual, 0.02, 0.15, Build.mat(Color(0.3, 0.5, 0.2)), Vector3(0, 0.27, 0))
@@ -64,10 +61,17 @@ func _ready() -> void:
 			Build.box(box, Vector3(0.16, 0.02, 0.12), Build.glow(Color(0.4, 0.9, 1.0), 2.0), Vector3(0.12, 0.19, 0.08))
 			Build.light(_visual, Vector3.UP * 0.6, Color(1.0, 0.7, 0.35), 1.5, 4.0)
 		"datapad":
-			Build.box(_visual, Vector3(0.35, 0.03, 0.25), Build.mat(Color(0.2, 0.22, 0.25), 0.4, 0.5))
-			Build.box(_visual, Vector3(0.29, 0.035, 0.19), Build.glow(Color(0.4, 0.9, 1.0), 1.8))
+			Models.place(_visual, "props/pick_pad", Vector3.ZERO, 0.0, 1.0, {}, {"shadow": false})
+			_halo(Color(0.4, 0.9, 1.0))
 			Build.light(_visual, Vector3.UP * 0.3, Color(0.4, 0.9, 1.0), 1.2, 3.0)
 			_visual.rotation_degrees.x = -25
+
+## A soft ring on the ground side of a pickup, so that it reads from across a field.
+func _halo(c: Color) -> void:
+	for r in [[0.36, 0.39], [0.27, 0.28]]:
+		var t := Build.torus(_visual, r[0], r[1], Build.glow(c, 2.4), Vector3(0, -0.24, 0))
+		t.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		t.visibility_range_end = 60.0
 
 func _physics_process(delta: float) -> void:
 	_t += delta

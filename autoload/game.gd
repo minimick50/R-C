@@ -74,6 +74,7 @@ func _on_node_added(n: Node) -> void:
 func _clouds() -> void:
 	if get_tree().current_scene:
 		CloudDome.add_to(get_tree().current_scene)
+		Detailer.run(get_tree().current_scene)
 
 func _trim(n: WorldEnvironment) -> void:
 	if not is_instance_valid(n) or n.environment == null:

@@ -153,7 +153,7 @@ static func m_adobe_dark() -> Material:
 	return Build.mat(Color(0.7, 0.5, 0.36), 0.9)
 
 static func m_sandstone() -> Material:
-	return Build.mat(Color(0.88, 0.8, 0.66), 0.8)
+	return Build.mat(Color(0.88, 0.8, 0.66), 0.8, 0.0, 0.0, "masonry")
 
 static func m_redrock() -> Material:
 	return Build.mat(Color(0.72, 0.38, 0.24), 0.9)

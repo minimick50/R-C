@@ -167,7 +167,7 @@ static func ground_color(x: float, z: float, h: float, pd: float) -> Color:
 
 # ================================================================== materials
 static func m_stone() -> Material:
-	return Build.mat(Color(0.5, 0.47, 0.5), 0.85, 0.05)
+	return Build.mat(Color(0.5, 0.47, 0.5), 0.85, 0.05, 0.0, "masonry")
 
 static func m_basalt() -> Material:
 	return Build.mat(Color(0.18, 0.16, 0.22), 0.8, 0.1)

@@ -44,6 +44,7 @@ var _reinforcements: Array = []
 var _gate_open := false
 var _fire_t := 0.0
 var _campfire_light: OmniLight3D
+var env: Environment
 
 func _ready() -> void:
 	Game.in_menu = false
@@ -87,7 +88,7 @@ func _exit_tree() -> void:
 
 # ================================================================== environment
 func _build_environment() -> void:
-	var env := Environment.new()
+	env = Environment.new()
 	var sky := Sky.new()
 	var sky_mat := ProceduralSkyMaterial.new()
 	sky_mat.sky_top_color = Color(0.14, 0.13, 0.32)
@@ -101,7 +102,9 @@ func _build_environment() -> void:
 	env.background_mode = Environment.BG_SKY
 	env.sky = sky
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
-	env.ambient_light_energy = 0.6
+	env.ambient_light_energy = 0.65
+	env.ambient_light_color = Color(0.62, 0.56, 0.85)
+	env.ambient_light_sky_contribution = 0.5
 	env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	env.tonemap_white = 6.0
@@ -867,6 +870,7 @@ func _process(delta: float) -> void:
 	_motes.global_position = player.global_position + Vector3(0, 0.5, 0)
 	var night := Twilight.north_side(Vector2(player.global_position.x, player.global_position.z))
 	(_motes.material_override as StandardMaterial3D).albedo_color = Color(0.75, 0.65, 1.0) if night else Color(1.0, 0.85, 0.55)
+	env.ambient_light_energy = move_toward(env.ambient_light_energy, 1.05 if night else 0.65, delta * 0.2)
 	_marker_t -= delta
 	if _marker_t <= 0.0:
 		_marker_t = 0.4

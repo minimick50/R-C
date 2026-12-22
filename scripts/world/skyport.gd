@@ -104,10 +104,10 @@ static func bridge_angles(id: String) -> Array:
 	return out
 
 # ------------------------------------------------------------------ materials
-static func m_deck() -> Material: return Build.mat(Color(0.74, 0.68, 0.6), 0.75)
-static func m_deck_dark() -> Material: return Build.mat(Color(0.55, 0.52, 0.5), 0.75)
-static func m_rock() -> Material: return Build.mat(Color(0.62, 0.45, 0.38), 0.95)
-static func m_rock_dark() -> Material: return Build.mat(Color(0.38, 0.3, 0.36), 0.95)
+static func m_deck() -> Material: return Build.mat(Color(0.56, 0.49, 0.44), 0.7, 0.0, 0.0, "masonry")
+static func m_deck_dark() -> Material: return Build.mat(Color(0.4, 0.37, 0.38), 0.7, 0.0, 0.0, "slabs")
+static func m_rock() -> Material: return Build.mat(Color(0.52, 0.36, 0.31), 0.95, 0.0, 0.0, "cliff_red")
+static func m_rock_dark() -> Material: return Build.mat(Color(0.34, 0.27, 0.33), 0.95, 0.0, 0.0, "rock_dark")
 static func m_white() -> Material: return Build.mat(Color(0.94, 0.93, 0.9), 0.45, 0.1)
 static func m_gold() -> Material: return Build.mat(Color(0.9, 0.7, 0.3), 0.3, 0.85)
 static func m_glass() -> Material: return Build.mat(Color(0.35, 0.65, 0.9, 0.55), 0.05, 0.3)

@@ -3,6 +3,48 @@ extends RefCounted
 ## Builders for the Kestrel, Mossgate, the bridge, Varn's camp and the Sunken Observatory.
 
 # ------------------------------------------------------------------ materials
+static var _stake: ArrayMesh
+
+## A wall of sharpened logs, no two quite the same height, tied together with two rails and rope.
+static func palisade(parent: Node3D, mid: Vector3, size: Vector3) -> void:
+	if _stake == null:
+		var st := SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		var rings := [[0.0, 0.3], [0.45, 0.29], [0.86, 0.27], [1.0, 0.02]]
+		for r in rings.size() - 1:
+			for k in 9:
+				var a0 := k * TAU / 9.0
+				var a1 := (k + 1) * TAU / 9.0
+				var q := [Vector3(cos(a0) * rings[r][1], rings[r][0], sin(a0) * rings[r][1]), Vector3(cos(a1) * rings[r][1], rings[r][0], sin(a1) * rings[r][1]), Vector3(cos(a1) * rings[r + 1][1], rings[r + 1][0], sin(a1) * rings[r + 1][1]), Vector3(cos(a0) * rings[r + 1][1], rings[r + 1][0], sin(a0) * rings[r + 1][1])]
+				var up := 0.0 if r < 2 else 0.7
+				var ns := [Vector3(cos(a0), up, sin(a0)).normalized(), Vector3(cos(a1), up, sin(a1)).normalized()]
+				for j in [[0, 0], [2, 1], [1, 1], [0, 0], [3, 0], [2, 1]]:
+					st.set_normal(ns[j[1]])
+					st.add_vertex(q[j[0]])
+		_stake = st.commit()
+	var along_x := size.x > size.z
+	var long := maxf(size.x, size.z)
+	var n := int(long / 0.52)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(mid)
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.mesh = _stake
+	mm.instance_count = n
+	for i in n:
+		var t := (i + 0.5) / n * long - long * 0.5
+		var h := size.y + rng.randf_range(-0.15, 0.75)
+		var b := Basis.from_euler(Vector3(rng.randf_range(-0.03, 0.03), rng.randf() * TAU, rng.randf_range(-0.03, 0.03)))
+		var w := rng.randf_range(0.9, 1.15)
+		mm.set_instance_transform(i, Transform3D(b.scaled_local(Vector3(w, h, w)), mid + (Vector3(t, 0, 0) if along_x else Vector3(0, 0, t)) - Vector3(0, size.y * 0.5, 0)))
+	var mi := MultiMeshInstance3D.new()
+	mi.multimesh = mm
+	mi.material_override = Build.mat(Color(0.5, 0.36, 0.24), 0.9, 0.0, 0.0, "bark")
+	parent.add_child(mi)
+	for y in [0.12, 0.34]:
+		for s in [-0.36, 0.36]:
+			Build.box(parent, Vector3(long, 0.22, 0.16) if along_x else Vector3(0.16, 0.22, long), Build.mat(Color(0.4, 0.27, 0.17), 0.85, 0.0, 0.0, "planks_dark"), mid + Vector3(0, size.y * y, 0) + (Vector3(0, 0, s) if along_x else Vector3(s, 0, 0)))
+
 static func m_hull() -> Material: return Build.mat(Color(0.93, 0.92, 0.88), 0.35, 0.3)
 static func m_orange() -> Material: return Build.mat(Color(0.95, 0.5, 0.15), 0.4, 0.3)
 static func m_metal() -> Material: return Build.mat(Color(0.35, 0.37, 0.4), 0.35, 0.8)
@@ -129,10 +171,8 @@ static func town(parent: Node3D, c: Vector3) -> Dictionary:
 			# Sink walls a little so uneven ground never shows gaps
 			pos.y -= 0.8
 			size.y += 1.6
-			Build.box(wall, size, wood, pos)
 			Build.collider_box(wall, size, pos)
-			var trim := Build.box(wall, Vector3(size.x + 0.1 if size.x > 1 else 0.8, 0.3, size.z + 0.1 if size.z > 1 else 0.8), metal, pos + Vector3(0, size.y * 0.5, 0))
-			trim.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			palisade(wall, pos, size)
 		# Gate posts with lamps
 		for s in [-1, 1]:
 			var gp: Vector3

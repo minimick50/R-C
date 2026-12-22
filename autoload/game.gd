@@ -56,6 +56,8 @@ var job_text := ""
 var job_marker: Node3D
 var _album_t := 0.0
 var _loose_change := 0.0
+var _slow_t := 0.0
+var _slow_said := false
 var clock := 0.0           # seconds of game time: stops when paused, slows with slow motion
 
 func _ready() -> void:
@@ -84,6 +86,7 @@ func _clouds() -> void:
 		Grade.apply(get_tree().current_scene)
 		Detailer.run(get_tree().current_scene)
 		Cliffs.add_to(get_tree().current_scene)
+		Finish.run(get_tree().current_scene)
 		Contracts.add_to(get_tree().current_scene)
 		Dressing.add_to(get_tree().current_scene)
 
@@ -96,6 +99,12 @@ func _trim(n: WorldEnvironment) -> void:
 	e.volumetric_fog_enabled = e.volumetric_fog_enabled and quality >= 2
 
 func _process(delta: float) -> void:
+	# Struggling for more than a few seconds: say once what would help
+	if not in_menu and not _slow_said and quality > 0 and DisplayServer.get_name() != "headless":
+		_slow_t = _slow_t + delta if Engine.get_frames_per_second() < 38.0 else maxf(0.0, _slow_t - delta * 2.0)
+		if _slow_t > 12.0:
+			_slow_said = true
+			notify.emit("Running slowly? Esc, Settings, Graphics: try %s. It takes effect in the next place you load." % ["", "Low", "Medium"][quality], Color(1.0, 0.8, 0.5))
 	if not get_tree().paused:
 		clock += delta
 	if not in_menu and not get_tree().paused:

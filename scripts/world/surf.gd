@@ -195,7 +195,7 @@ const GROUNDS := {
 		"glint": 0.8, "vary": 0.6, "saturation": 1.7, "brightness": 0.52},
 	"kaldra": {"flat_tex": "red_ground", "path_tex": "dirt", "steep_tex": "sandstone", "flat_tile": 0.22, "path_tile": 0.3, "steep_tint": Color(0.72, 0.4, 0.26), "steep_mix": 0.45, "vary": 0.75, "saturation": 1.15, "brightness": 0.75},
 	"meridian": {"flat_tex": "mud", "path_tex": "paving", "steep_tex": "rock_dark", "flat_tile": 0.2, "path_tile": 0.35, "steep_tint": Color(0.45, 0.36, 0.42), "steep_mix": 0.4, "vary": 0.75, "saturation": 1.15, "brightness": 0.85},
-	"seren": {"flat_tex": "clover", "path_tex": "paving", "steep_tex": "cliff_white", "flat_tile": 0.45, "path_tile": 0.35, "steep_tint": Color(0.86, 0.84, 0.9), "steep_mix": 0.55, "vary": 0.75, "saturation": 1.9, "brightness": 0.46},
+	"seren": {"flat_tex": "clover", "path_tex": "paving", "steep_tex": "cliff_white", "flat_tile": 0.45, "path_tile": 0.35, "steep_tint": Color(0.86, 0.84, 0.9), "steep_mix": 0.55, "vary": 0.75, "saturation": 2.3, "brightness": 0.34},
 	"farthing": {"flat_tex": "grass", "path_tex": "cobble", "steep_tex": "cliff", "path_pick": Vector4(0.0, 0.0, 1.0, -0.38), "flat_tile": 0.5, "path_tile": 0.4,
 		"steep_tint": Color(0.7, 0.55, 0.4), "steep_mix": 0.55, "vary": 0.8, "saturation": 1.15, "brightness": 0.68},
 	"jubilee": {"flat_tex": "clover", "path_tex": "paving", "steep_tex": "cliff_white", "flat_tile": 0.5, "path_tile": 0.35, "steep_tint": Color(0.55, 0.5, 0.64), "steep_mix": 0.5, "vary": 0.5, "saturation": 1.15, "brightness": 0.8},

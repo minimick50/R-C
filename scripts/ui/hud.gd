@@ -36,6 +36,12 @@ var _area_t := 0.0
 var timer_text := ""
 var timer_color := Color(1.0, 0.85, 0.3)
 
+const SMALL := 0.82          # everything drawn on the glass, against the size it was first drawn at
+
+## Where a place in the world falls on the (scaled) glass.
+func _spot(cam: Camera3D, p: Vector3) -> Vector2:
+	return cam.unproject_position(p) / SMALL
+
 func _ready() -> void:
 	add_to_group("hud")
 	layer = 5
@@ -54,8 +60,8 @@ func _ready() -> void:
 	g.fill_to = Vector2(1.0, 0.5)
 	var grad := Gradient.new()
 	grad.set_color(0, Color(0.8, 0.05, 0.0, 0.0))
-	grad.set_color(1, Color(0.8, 0.05, 0.0, 0.85))
-	grad.add_point(0.55, Color(0.8, 0.05, 0.0, 0.0))
+	grad.set_color(1, Color(0.7, 0.04, 0.0, 0.62))
+	grad.add_point(0.74, Color(0.8, 0.05, 0.0, 0.0))
 	g.gradient = grad
 	vignette.texture = g
 	vignette.stretch_mode = TextureRect.STRETCH_SCALE
@@ -74,19 +80,19 @@ func _ready() -> void:
 	obj_panel.set_anchors_preset(Control.PRESET_TOP_RIGHT)
 	obj_panel.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	obj_panel.position = Vector2(-28, 24)
-	obj_panel.custom_minimum_size = Vector2(380, 0)
+	obj_panel.custom_minimum_size = Vector2(310, 0)
 	obj_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(obj_panel)
 	var obj := VBoxContainer.new()
 	obj.add_theme_constant_override("separation", 1)
 	obj.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	obj_panel.add_child(obj)
-	objective_title = _label(21, UI.ORANGE)
+	objective_title = _label(18, UI.ORANGE)
 	objective_title.add_theme_font_override("font", UI.title_font)
 	obj.add_child(objective_title)
-	objective_text = _label(19, UI.CREAM)
+	objective_text = _label(16, UI.CREAM)
 	objective_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	objective_text.custom_minimum_size = Vector2(344, 0)
+	objective_text.custom_minimum_size = Vector2(276, 0)
 	obj.add_child(objective_text)
 
 	# Interaction prompt
@@ -237,7 +243,7 @@ func on_kill(big: bool) -> void:
 	Sfx.play("tell_target", -10.0 if not big else -6.0, 1.3 if not big else 1.0)
 
 func on_player_hurt(_amount: float) -> void:
-	_hurt_flash = 0.6
+	_hurt_flash = 0.5
 
 func _process(delta: float) -> void:
 	if _subtitle_t > 0.0:
@@ -282,7 +288,8 @@ func _draw_hud() -> void:
 	if player == null or not player.controls_enabled:
 		_draw_numbers()
 		return
-	var size := canvas.size
+	var size := canvas.size / SMALL
+	canvas.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE * SMALL)
 	_draw_stats()
 	_draw_weapon(size)
 	_draw_compass(size)
@@ -313,7 +320,7 @@ func _draw_uplink_target() -> void:
 		var h: Node3D = pip.get("hacking")
 		var hp3: Vector3 = player.uplink_point(h)
 		if not cam.is_position_behind(hp3):
-			var hs := cam.unproject_position(hp3)
+			var hs := _spot(cam, hp3)
 			_bar(Rect2(hs + Vector2(-40, 30), Vector2(80, 7)), float(pip.call("hack_progress")), col)
 			_text(hs + Vector2(-60, 54), "HACKING", 13, col, HORIZONTAL_ALIGNMENT_CENTER, 120)
 		return
@@ -323,7 +330,7 @@ func _draw_uplink_target() -> void:
 	var pos: Vector3 = player.uplink_point(t)
 	if cam.is_position_behind(pos):
 		return
-	var sp := cam.unproject_position(pos)
+	var sp := _spot(cam, pos)
 	var s := 20.0 + sin(Time.get_ticks_msec() * 0.01) * 2.0
 	for k in 4:
 		var cx := -1.0 if k % 2 == 0 else 1.0
@@ -345,7 +352,7 @@ func _draw_postmark() -> void:
 	var far := player.global_position.distance_to(player.postmark.global_position)
 	if far < 2.0:
 		return
-	var sp := cam.unproject_position(pos)
+	var sp := _spot(cam, pos)
 	var col := Color(1.0, 0.55, 0.4)
 	_icon("stamp", Rect2(sp - Vector2(15, 15), Vector2(30, 30)), col)
 	canvas.draw_arc(sp, 23.0, -PI * 0.5, -PI * 0.5 + TAU * clampf(player.postmark_t / player.postmark_time(), 0.0, 1.0), 32, col if player.postmark_t > 8.0 else UI.RED, 3.0)
@@ -362,7 +369,7 @@ func _draw_tether_target() -> void:
 	var pos: Vector3 = player._tether_point(t)
 	if cam.is_position_behind(pos):
 		return
-	var sp := cam.unproject_position(pos)
+	var sp := _spot(cam, pos)
 	var pulse := 1.0 + sin(Time.get_ticks_msec() * 0.012) * 0.12
 	var col := Color(0.5, 1.0, 0.85, 0.95)
 	canvas.draw_arc(sp, 18.0 * pulse, 0, TAU, 32, col, 2.5)
@@ -541,7 +548,7 @@ func _draw_waypoint(size: Vector2) -> void:
 	if dist < 3.0:
 		return
 	var behind := cam.is_position_behind(pos)
-	var sp := cam.unproject_position(pos)
+	var sp := _spot(cam, pos)
 	var margin := 60.0
 	if behind:
 		sp = Vector2(size.x - sp.x, size.y - margin)
@@ -561,7 +568,7 @@ func _draw_enemy_bars() -> void:
 		var pos: Vector3 = e.global_position + Vector3.UP * (e.cfg["height"] + 0.7)
 		if cam.is_position_behind(pos):
 			continue
-		var sp := cam.unproject_position(pos)
+		var sp := _spot(cam, pos)
 		var w := 70.0 if not e.elite else 120.0
 		_bar(Rect2(sp.x - w * 0.5, sp.y, w, 7), e.hp / e.max_hp, Color(1.0, 0.35, 0.25) if not e.elite else Color(1.0, 0.6, 0.2))
 		if e.elite or d < 15.0:
@@ -594,7 +601,7 @@ func _draw_numbers() -> void:
 		var pos: Vector3 = n[0] + Vector3.UP * n[3] * 1.2
 		if cam.is_position_behind(pos):
 			continue
-		var sp := cam.unproject_position(pos)
+		var sp := _spot(cam, pos)
 		var col: Color = n[2]
 		col.a = 1.0 - clamp((n[3] - 0.5) / 0.4, 0.0, 1.0)
 		var pop := 1.0 + 0.7 * clampf(1.0 - n[3] / 0.1, 0.0, 1.0)

@@ -17,6 +17,10 @@ Fourth run: weapon levels, evolutions and the training tree (scripts/player/mast
 grind_rail.gd and the riding code in player.gd, models in tools/blender/fair.py), close-up detail and sky rails (closeup.gd). Tests: CC_TEST=jubilee and jubileeboss.
 Do not edit scripts while fastreg.sh is running, and do not export at the same time: both make the tests fail for no real reason.
 
+Fifth run, graphics only: one light grade for every world (grade.gd), grass carpet (meadow.gd + meadow.gdshader), sculpted cliffs, crags and horizons (cliffs.gd,
+tools/blender/cliffs.py), leaf cards on trees and bushes (plants.py fluff(), assets/fx/sprig.png), force-field barriers and soft particles (finish.gd), log palisade, smaller HUD.
+Judge the picture from behind Jax at full size, not from beauty shots. Speed on a real graphics card has never been measured.
+
 Still to do, best first:
 1. Somebody should play it: difficulty curve, contract par times, how the music and sounds actually sound, speed on a real Windows PC.
 2. Art: bridges and gates, boss arenas on the older worlds.

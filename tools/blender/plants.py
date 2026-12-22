@@ -15,7 +15,7 @@ LEAF, BARK, STONE = 1.0, 0.5, 0.0
 
 class Plant:
     def __init__(s):
-        s.v, s.f, s.c = [], [], []
+        s.v, s.f, s.c, s.uv, s.n = [], [], [], {}, {}
 
     def add(s, piece, col, kind, tip=None, axis=None, vary=0.08):
         """col at the bottom fading to tip at the top (or along axis: fn(p) -> 0..1)."""
@@ -32,6 +32,37 @@ class Plant:
         s.f += [tuple(i + b for i in q) for q in f]
         return s
 
+    def fluff(s, c, r, col, tip, size=1.0, count=46, seed=0, flat=0.45):
+        """Real leaves over a clump: small cards, each a sprig of leaves (the shader cuts them out), all shaded as if they were
+        the round clump underneath, which keeps the tree soft instead of noisy."""
+        R = random.Random(seed * 13 + 5)
+        for k in range(count):
+            z = 1 - 2 * (k + 0.5) / count
+            a = k * 2.39996 + R.uniform(-0.3, 0.3)
+            q = math.sqrt(max(0, 1 - z * z))
+            d = Vector((q * math.cos(a), q * math.sin(a), z))
+            if d.z < 0:
+                d.z *= flat
+            at = Vector((d.x * r[0], d.y * r[2], d.z * r[1])) * R.uniform(0.86, 1.1) + G(*c)
+            n = Vector((d.x / r[0], d.y / r[2], d.z / r[1] + 0.12)).normalized()
+            t = n.orthogonal().normalized()
+            t = Quaternion(n, R.uniform(0, math.tau)) @ t
+            b = n.cross(t)
+            tilt = Quaternion(t, R.uniform(-0.75, 0.75)) @ Quaternion(b, R.uniform(-0.6, 0.6))
+            t, b = tilt @ t, tilt @ b
+            h = size * R.uniform(0.75, 1.25) * 0.5
+            i0 = len(s.v)
+            f = 0.5 + 0.5 * d.z
+            shade = R.uniform(0.82, 1.18) * (0.62 + 0.5 * f)
+            cc = [(x + (y - x) * f) * shade for x, y in zip(col, tip)]
+            for (x, y) in ((-1, -1), (1, -1), (1, 1), (-1, 1)):
+                s.uv[len(s.v)] = ((x + 1) / 2, (y + 1) / 2)
+                s.n[len(s.v)] = n
+                s.v.append(at + t * h * x + b * h * y)
+                s.c.append((*cc, LEAF))
+            s.f.append((i0, i0 + 1, i0 + 2, i0 + 3))
+        return s
+
     def save(s, name, ao=0.75, dist=1.2, view=None, samples=24, floor=True):
         if ONLY and name not in ONLY:
             return
@@ -43,12 +74,18 @@ class Plant:
         ob.data.color_attributes.remove(a)
         col = ob.data.color_attributes.new("Col", "FLOAT_COLOR", "POINT")
         for i in range(len(vals)):
-            k = 1 - ao + ao * vals[i]
+            k = 1 - ao + ao * vals[i] if i not in s.uv else 1.0
             r, g, b, kind = s.c[i]
             col.data[i].color = (r * k, g * k, b * (k * 0.9 + 0.1), kind)
         ob.data.color_attributes.active_color = col
         ob.data.color_attributes.render_color_index = ob.data.color_attributes.active_color_index
         rest_uvs(ob)
+        if True:
+            # Leaf cards carry real picture coordinates; everything else is marked as having none
+            layer = ob.data.uv_layers["rest_xy"].data
+            for loop in ob.data.loops:
+                layer[loop.index].uv = s.uv.get(loop.vertex_index, (-1.0, -1.0))
+            ob.data.normals_split_custom_set_from_vertices([s.n.get(i, Vector(v.normal)) for i, v in enumerate(ob.data.vertices)])
         if gnd:
             bpy.data.objects.remove(gnd)
         export(f"{OUT}/{name}.glb", [ob])
@@ -133,12 +170,15 @@ for i in range(6):
     L = 3.0 + (i % 3) * 0.5
     y0 = 9.6 + (i % 3) * 1.0
     t.add(trunk([(0, y0, 0), (math.cos(a) * L * 0.5, y0 + 1.3, math.sin(a) * L * 0.5), (math.cos(a) * L, y0 + 2.6, math.sin(a) * L)], [0.24, 0.18, 0.1], 7), (0.36, 0.25, 0.17), BARK)
-    t.add(leaves((math.cos(a) * L * 1.05, y0 + 3.1, math.sin(a) * L * 1.05), (2.5, 1.35, 2.5), i * 3.1), g1, LEAF, g2)
+    t.add(leaves((math.cos(a) * L * 1.05, y0 + 3.1, math.sin(a) * L * 1.05), (2.2, 1.15, 2.2), i * 3.1), [x * 0.6 for x in g1], LEAF, [x * 0.7 for x in g2])
+    t.fluff((math.cos(a) * L * 1.05, y0 + 3.1, math.sin(a) * L * 1.05), (2.6, 1.4, 2.6), g1, g3, 1.5, 64, i)
     for k in range(2):
         b = a + (k - 0.5) * 0.5
         t.add(trunk([(math.cos(b) * L * 1.2, y0 + 2.6, math.sin(b) * L * 1.2), (math.cos(b) * L * 1.22, y0 + 0.9, math.sin(b) * L * 1.2), (math.cos(b) * L * 1.2, y0 - 0.8 - k, math.sin(b) * L * 1.22)], [0.035, 0.03, 0.015], 4), (0.2, 0.42, 0.14), LEAF)
-t.add(leaves((0, 14.6, 0), (3.3, 1.9, 3.3), 20.0, 24, 15), (0.14, 0.38, 0.14), LEAF, g3)
-t.add(leaves((1.2, 15.6, -0.8), (1.9, 1.3, 1.9), 31.0), (0.2, 0.48, 0.16), LEAF, (0.5, 0.8, 0.28))
+t.add(leaves((0, 14.6, 0), (2.9, 1.6, 2.9), 20.0, 24, 15), (0.09, 0.24, 0.09), LEAF, [x * 0.7 for x in g3])
+t.fluff((0, 14.6, 0), (3.4, 2.0, 3.4), (0.14, 0.38, 0.14), g3, 1.6, 90, 21)
+t.add(leaves((1.2, 15.6, -0.8), (1.6, 1.1, 1.6), 31.0), (0.13, 0.3, 0.1), LEAF, (0.35, 0.56, 0.2))
+t.fluff((1.2, 15.6, -0.8), (2.0, 1.4, 2.0), (0.2, 0.48, 0.16), (0.5, 0.8, 0.28), 1.4, 46, 22)
 t.save("canopy", view=((0, 9, 0), 30), dist=3.0)
 
 t = Plant()
@@ -164,7 +204,8 @@ t.save("fern", view=((0, 0.6, 0), 5.5), dist=0.7)
 
 t = Plant()
 for c, r, sd in [((0, 0.55, 0), (1.15, 0.8, 1.1), 1), ((0.75, 0.6, 0.3), (0.75, 0.62, 0.72), 5), ((-0.62, 0.55, -0.4), (0.7, 0.58, 0.72), 9), ((0.1, 0.5, 0.8), (0.62, 0.5, 0.6), 13), ((-0.2, 1.05, 0.1), (0.62, 0.45, 0.62), 17)]:
-    t.add(leaves(c, r, sd, 16, 10, 0.34, 2.6, 0.7), (0.1, 0.3, 0.12), LEAF, (0.36, 0.66, 0.24))
+    t.add(leaves(c, [x * 0.86 for x in r], sd, 16, 10, 0.34, 2.6, 0.7), (0.06, 0.18, 0.07), LEAF, (0.24, 0.44, 0.16))
+    t.fluff(c, [x * 1.02 for x in r], (0.1, 0.3, 0.12), (0.4, 0.7, 0.26), 0.62, 38, sd, 0.7)
 t.save("bush", view=((0, 0.6, 0), 5.5), dist=0.7)
 
 
@@ -307,7 +348,8 @@ p = Plant()     # Kaldra: a wind-bent copper-leaf tree
 p.add(trunk([(0, -0.2, 0), (0.15, 1.4, 0), (0.1, 2.8, 0.1), (0.7, 4.2, 0)], [0.34, 0.25, 0.2, 0.14], 10, 0.5), (0.24, 0.15, 0.13), BARK, (0.42, 0.27, 0.2))
 p.add(trunk([(0.12, 2.5, 0.05), (-0.8, 3.5, 0.3), (-1.4, 4.1, 0.3)], [0.15, 0.11, 0.06], 7), (0.36, 0.23, 0.18), BARK)
 for c, r, sd in [((0.9, 4.5, 0), (1.7, 0.75, 1.5), 2), ((-1.4, 4.4, 0.3), (1.2, 0.6, 1.1), 6), ((0.2, 5.1, -0.4), (1.15, 0.6, 1.1), 11), ((2.0, 4.2, 0.4), (0.85, 0.45, 0.8), 15)]:
-    p.add(leaves(c, r, sd, 18, 11, 0.32, 2.5), (0.5, 0.14, 0.06), LEAF, (1.0, 0.5, 0.16))
+    p.add(leaves(c, [x * 0.84 for x in r], sd, 18, 11, 0.32, 2.5), (0.3, 0.09, 0.04), LEAF, (0.66, 0.32, 0.1))
+    p.fluff(c, [x * 1.05 for x in r], (0.55, 0.17, 0.07), (1.0, 0.54, 0.18), 0.95, 54, sd)
 p.save("copperleaf", 0.7, 1.2, ((0.2, 3, 0), 11))
 
 p = Plant()     # Seren: a porcelain-barked blossom tree
@@ -316,8 +358,10 @@ for i in range(5):
     a = i * 1.257
     L = 1.9
     p.add(trunk([(0.1, 3.4 + (i % 2) * 0.5, 0), (math.cos(a) * L * 0.6, 4.6, math.sin(a) * L * 0.6), (math.cos(a) * L, 5.3, math.sin(a) * L)], [0.15, 0.1, 0.05], 6), (0.88, 0.86, 0.9), BARK)
-    p.add(leaves((math.cos(a) * L * 1.1, 5.6, math.sin(a) * L * 1.1), (1.5, 0.9, 1.5), i * 4 + 1, 17, 11, 0.32, 2.6), (0.24, 0.55, 0.5) if i % 2 else (0.85, 0.42, 0.58), LEAF, (0.6, 0.95, 0.78) if i % 2 else (1.0, 0.78, 0.84))
-p.add(leaves((0, 6.5, 0), (1.8, 1.05, 1.8), 40, 18, 11, 0.32, 2.6), (0.85, 0.45, 0.6), LEAF, (1.0, 0.84, 0.88))
+    p.add(leaves((math.cos(a) * L * 1.1, 5.6, math.sin(a) * L * 1.1), (1.3, 0.76, 1.3), i * 4 + 1, 17, 11, 0.32, 2.6), (0.16, 0.36, 0.33) if i % 2 else (0.58, 0.28, 0.4), LEAF, (0.42, 0.68, 0.55) if i % 2 else (0.75, 0.56, 0.62))
+    p.fluff((math.cos(a) * L * 1.1, 5.6, math.sin(a) * L * 1.1), (1.55, 0.95, 1.55), (0.24, 0.55, 0.5) if i % 2 else (0.85, 0.42, 0.58), (0.6, 0.95, 0.78) if i % 2 else (1.0, 0.78, 0.84), 0.85, 56, i)
+p.add(leaves((0, 6.5, 0), (1.55, 0.9, 1.55), 40, 18, 11, 0.32, 2.6), (0.58, 0.3, 0.42), LEAF, (0.76, 0.62, 0.66))
+p.fluff((0, 6.5, 0), (1.85, 1.1, 1.85), (0.85, 0.45, 0.6), (1.0, 0.84, 0.88), 0.9, 70, 9)
 p.save("blossom", 0.6, 1.5, ((0, 3.8, 0), 14))
 
 p = Plant()     # Oriel: branching coral

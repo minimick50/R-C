@@ -39,6 +39,7 @@ static func make_material(emission := 0.0, sway := 0.12, push := 0.0) -> ShaderM
 	m.set_shader_parameter("push", push)
 	m.set_shader_parameter("emission_strength", emission)
 	m.set_shader_parameter("leaf_tex", Surf.texture("clover"))
+	m.set_shader_parameter("sprig_tex", load("res://assets/fx/sprig.png"))
 	m.set_shader_parameter("bark_tex", Surf.texture("bark"))
 	m.set_shader_parameter("stone_tex", Surf.texture("rock"))
 	_mats[key] = m

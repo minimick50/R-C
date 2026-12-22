@@ -11,6 +11,7 @@ uniform sampler2D leaf_tex : filter_linear_mipmap, repeat_enable;
 uniform sampler2D bark_tex : filter_linear_mipmap, repeat_enable;
 uniform sampler2D stone_tex : filter_linear_mipmap, repeat_enable;
 uniform float detail = 1.0;
+uniform sampler2D sprig_tex : filter_linear_mipmap, repeat_disable;   // leaf cards: R = light and shade, A = shape
 global uniform vec4 wind;
 global uniform vec3 player_pos;
 global uniform vec4 biome_top;
@@ -18,12 +19,14 @@ global uniform vec4 biome_top;
 varying vec3 pos;
 varying vec3 onrm;
 varying float kind;
+varying float far;
 
 void vertex() {
 	vec3 wp = (MODEL_MATRIX * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
 	pos = VERTEX;
 	onrm = NORMAL;
 	kind = COLOR.a;
+	far = clamp((distance((MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz, CAMERA_POSITION_WORLD) - 12.0) / 90.0, 0.0, 1.0);
 	float h = max(VERTEX.y, 0.0);
 	float t = TIME * (0.9 + wind.w * 0.5) + wp.x * 0.13 + wp.z * 0.11;
 	float gust = 0.6 + 0.4 * sin(TIME * 0.35 + wp.x * 0.02);
@@ -44,7 +47,13 @@ void fragment() {
 	float stone = 1.0 - smoothstep(0.1, 0.35, kind);
 	vec3 a = abs(onrm);
 	vec2 uv = a.y > max(a.x, a.z) ? pos.xz : (a.x > a.z ? pos.zy : pos.xy);
-	if (detail > 0.0) {
+	bool card = UV.x > -0.5;
+	float shape = 1.0;
+	if (card) {
+		vec4 sp = texture(sprig_tex, UV);
+		shape = sp.a * (1.0 + far * 1.4);
+		c *= 0.55 + sp.r * 0.95;
+	} else if (detail > 0.0) {
 		vec4 t;
 		if (leaf > 0.5) {
 			t = texture(leaf_tex, uv * 0.33);
@@ -59,12 +68,14 @@ void fragment() {
 	}
 	vec3 wn = (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz;
 	c = mix(c, biome_top.rgb, smoothstep(0.55, 0.85, wn.y) * biome_top.a * stone * detail);
-	if (!FRONT_FACING) {
+	if (!FRONT_FACING && !card) {
 		NORMAL = -NORMAL;
 	}
 	ALBEDO = c;
+	ALPHA = shape;
+	ALPHA_SCISSOR_THRESHOLD = 0.45;
 	ROUGHNESS = mix(0.9, 0.72, leaf);
 	SPECULAR = 0.25;
-	BACKLIGHT = c * 0.55 * leaf;
+	BACKLIGHT = c * (card ? 0.75 : 0.5) * leaf;
 	EMISSION = c * emission_strength * mix(1.0, 0.25, leaf);
 }

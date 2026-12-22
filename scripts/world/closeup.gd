@@ -300,9 +300,8 @@ static func seren(parent: Node3D) -> void:
 			break
 	Foliage.scatter(parent, Foliage.plant("rock_bare"), stones, Foliage.make_material(0.0, 0.0), tints, false, 420.0)
 	var leaf := QuadMesh.new()
-	leaf.size = Vector2(0.42, 0.42)
-	var vines := batch(parent, leaf, leaves, greens, 0.8, 0.0)
-	(vines.material_override as StandardMaterial3D).cull_mode = BaseMaterial3D.CULL_DISABLED
+	leaf.size = Vector2(0.62, 0.62)
+	Foliage.scatter(parent, leaf, leaves, Foliage.make_material(0.0, 0.0), greens, false)
 
 # ------------------------------------------------------------------ rails in the sky
 static func halcyon_rails(parent: Node3D) -> void:

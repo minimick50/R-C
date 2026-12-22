@@ -404,7 +404,8 @@ func _build_places() -> void:
 		add_child(tree)
 		tree.global_position = _ground(p2.x, p2.y)
 		Build.cyl(tree, 0.3, 4.0, gmat, Vector3(0, 2.0, 0), Vector3(0, 0, 8))
-		Build.sphere(tree, 2.2, Build.mat(Color(0.18, 0.45, 0.3), 0.8), Vector3(0.3, 4.6, 0), Vector3(1, 0.7, 1))
+		Foliage.single(tree, "bush", Vector3(0.3, 3.5, 0), 2.1, 0.7)
+		Foliage.single(tree, "bush", Vector3(-0.4, 4.3, 0.5), 1.5, 2.9)
 		for k in 4:
 			Build.sphere(tree, 0.18, Build.glow(Color(0.4, 0.75, 1.0), 2.0), Vector3(cos(k * 1.6) * 1.6, 4.0, sin(k * 1.6) * 1.6))
 		Build.collider_cyl(tree, 0.35, 4.0, Vector3(0, 2.0, 0))

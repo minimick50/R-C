@@ -94,7 +94,7 @@ func _build() -> void:
 	var solid := StaticBody3D.new()
 	_rig.add_child(solid)
 	Build.collider_box(solid, Vector3(8.4, 9.0, 5.6), Vector3(0, 4.5, -0.6))
-	_throat_hit = _hittable(_rig, "throat", Vector3(0, 4.1, 1.7), Vector3(4.2, 3.2, 1.0))
+	_throat_hit = _hittable(_rig, "throat", Vector3(0, 4.1, 1.95), Vector3(4.2, 3.2, 1.5))
 	_set_hittable(_throat_hit, false)
 	for k in 14:
 		var s := Build.box(self, Vector3(0.07, 0.07, 2.6), Build.glow(Color(1.0, 0.95, 0.8, 0.5), 1.5))

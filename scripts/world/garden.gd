@@ -313,7 +313,7 @@ static func heart_tree(parent: Node3D, pos: Vector3) -> Dictionary:
 	var crown := Build.pivot(root, Vector3(0, 32.0, 0))
 	for k in 9:
 		var off := Vector3(rng.randf_range(-8, 8), rng.randf_range(-2, 4), rng.randf_range(-8, 8))
-		Build.sphere(crown, rng.randf_range(4.5, 7.0), m_leaf(Color(0.35, 0.78, 0.66).lerp(Color(0.6, 0.85, 0.55), rng.randf())), off, Vector3(1, 0.65, 1), 10)
+		Foliage.single(crown, "bush", off - Vector3(0, 3.0, 0), rng.randf_range(4.2, 6.2), rng.randf() * TAU, Color(0.7, 1.5, 1.7).lerp(Color(1.3, 1.5, 1.5), rng.randf()))
 	var lights: Array = []
 	for k in 14:
 		var lp := Vector3(rng.randf_range(-9, 9), rng.randf_range(-5, -1), rng.randf_range(-9, 9))

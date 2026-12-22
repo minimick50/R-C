@@ -55,6 +55,7 @@ var _blink_t := 2.0
 var _cheer_t := -1.0
 var _pose_w := 0.0
 var _slide_w := 0.0
+var _slam_w := 0.0
 
 ## Builds the model and points the Humanoid's hips/torso/head/arm/leg/hand nodes at its bones.
 func build(style: Dictionary, h: Humanoid) -> void:
@@ -387,6 +388,13 @@ func _update_pose(delta: float, h: Humanoid) -> void:
 	# Upper body: talking, aiming, swings and flinches
 	_sample("talk", _loop("talk", h._talk_t), _talk_w, _upper)
 	_sample("aim", 0.0, _aim_w, _arms)
+	_slam_w = move_toward(_slam_w, 1.0 if h.slamming else 0.0, delta * 14.0)
+	if _slam_w > 0.001:
+		_sample("swing2", 0.36 * clip_length("swing2"), _slam_w, _all)
+		_premul(bone["thigh_l"], Quaternion(Vector3.RIGHT, -0.9 * _slam_w))
+		_premul(bone["shin_l"], Quaternion(Vector3.RIGHT, 1.3 * _slam_w))
+		_premul(bone["thigh_r"], Quaternion(Vector3.RIGHT, -0.5 * _slam_w))
+		_premul(bone["shin_r"], Quaternion(Vector3.RIGHT, 1.1 * _slam_w))
 	if h._attack_t >= 0.0:
 		var k := clampf(h._attack_t / SWING_TIME, 0.0, 1.0)
 		var n := "swing%d" % clampi(h._attack_kind, 0, 2)

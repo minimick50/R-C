@@ -22,7 +22,7 @@ const WEAPONS := {
 }
 
 ## What each kind of hit counts towards.
-const KIND := {"blaster": "blaster", "bolt": "crossbow", "phaser": "phaser", "pellet": "scattergun", "arc": "arc", "seeker": "seeker", "frost": "frost", "disc": "disc", "wrench": "wrench", "wrench_heavy": "wrench"}
+const KIND := {"blaster": "blaster", "bolt": "crossbow", "phaser": "phaser", "pellet": "scattergun", "arc": "arc", "seeker": "seeker", "frost": "frost", "disc": "disc", "wrench": "wrench", "wrench_heavy": "wrench", "wrench_slam": "wrench"}
 
 ## id: [name, what one rank does, most ranks, points each, icon, branch]
 const SKILLS := {

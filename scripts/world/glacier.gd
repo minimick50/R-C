@@ -267,12 +267,9 @@ static func hut(parent: Node3D, pos: Vector3, yaw: float) -> void:
 	root.rotation.y = yaw
 	var body := StaticBody3D.new()
 	root.add_child(body)
-	Build.box(root, Vector3(6.0, 3.0, 4.0), Build.mat(Color(0.4, 0.41, 0.45), 0.6, 0.4), Vector3(0, 1.5, 0))
+	Models.place(root, "town/hut_krell")
 	Build.collider_box(body, Vector3(6.0, 3.0, 4.0), Vector3(0, 1.5, 0))
-	Build.box(root, Vector3(6.2, 0.3, 4.2), m_krell(), Vector3(0, 3.1, 0))
-	Build.box(root, Vector3(6.1, 0.2, 4.1), m_snow(), Vector3(0, 3.35, 0))
-	Build.box(root, Vector3(1.4, 2.2, 0.1), m_dark(), Vector3(-1.5, 1.1, 2.02))
-	Build.box(root, Vector3(1.6, 0.5, 0.08), Build.glow(Color(1.0, 0.7, 0.3), 1.5), Vector3(1.3, 2.0, 2.02))
+	Build.box(root, Vector3(5.5, 0.22, 3.6), m_snow(), Vector3(0, 3.42, 0))
 
 static func floodlight(parent: Node3D, pos: Vector3, yaw: float) -> void:
 	var root := Node3D.new()

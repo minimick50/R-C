@@ -86,6 +86,9 @@ var _slide_dir := Vector3.FORWARD
 var _slide_v := 0.0
 var _slide_fx := 0.0
 var _slide_hit := {}
+var slamming := false           # coming down on the wrench: swing it high in the air
+var _slam_t := 0.0              # the held breath at the top
+var _slam_from := 0.0
 var _carry_t := 0.0             # just leapt out of a slide: the speed carries through the air
 var _roll := 0.0
 var rush := 0.0                 # 0 to 1, how fast it all feels (drives the streaks at the edge of the screen)
@@ -470,6 +473,8 @@ func _step(delta: float) -> void:
 			else:
 				g = 31.0
 		velocity.y = maxf(velocity.y - g * delta, -30.0)
+	if slamming:
+		_slam_step(delta)
 	if controls_enabled and not dead and Input.is_action_just_pressed("jump"):
 		_jump_buffer = 0.14
 	if _jump_buffer > 0.0:
@@ -555,6 +560,8 @@ func _step(delta: float) -> void:
 		velocity.y = max(velocity.y, 0.0) if not is_on_floor() else velocity.y
 	elif sliding:
 		hv = _slide_dir * _slide_v
+	elif slamming:
+		hv = hv.move_toward(wish * 7.0, 60.0 * delta)
 	else:
 		var target := wish * speed
 		if gliding:
@@ -587,6 +594,8 @@ func _step(delta: float) -> void:
 	velocity.x -= _impulse.x
 	velocity.z -= _impulse.z
 	_impulse = _impulse.move_toward(Vector3.ZERO, (26.0 if is_on_floor() else 9.0) * delta)
+	if slamming and is_on_floor():
+		_slam_land()
 	_check_landing()
 	if Game.flags.has("rail_boots") and not is_on_floor() and _launch_t < 0.4:
 		_rail_catch()
@@ -606,6 +615,7 @@ func _step(delta: float) -> void:
 	model.lean = lerpf(model.lean, clampf(turn * 0.035, -0.2, 0.2) * clampf(hv.length() / 8.0, 0.0, 1.0), clampf(delta * 9.0, 0.0, 1.0))
 	model.pitch_lean = lerpf(model.pitch_lean, clampf((hv.length() - model.speed) / maxf(delta, 0.001) * 0.0028, -0.14, 0.14), clampf(delta * 9.0, 0.0, 1.0))
 	model.speed = hv.length()
+	model.slamming = slamming
 	model.sliding = sliding or (_dash_t > 0.0 and is_on_floor())
 	model.grounded = is_on_floor() or swimming
 	model.aiming = (aiming or firing or _face_aim_t > 0.0) and current_weapon != "" and _melee_cd <= 0.15
@@ -1389,6 +1399,16 @@ func _melee() -> void:
 	if _melee_cd > 0.0:
 		_melee_buffer = 0.2
 		return
+	if _slam_ready():
+		slamming = true
+		_slam_t = 0.14
+		_slam_from = global_position.y
+		_melee_cd = 0.5
+		_draw_wrench()
+		model.flip_t = 0.0
+		Sfx.play("swing_heavy", -3.0, 0.8)
+		_boots(1.6, 0.3)
+		return
 	_combo = (_combo + 1) % 3 if _combo_window > 0.0 else 0
 	_combo_window = 0.7
 	_melee_cd = 0.38 if _combo < 2 else 0.6
@@ -1414,6 +1434,62 @@ func _melee() -> void:
 	_lunge_t = 0.1
 	var step := _combo
 	get_tree().create_timer(0.13 if step < 2 else 0.17, false).timeout.connect(func(): _melee_hit(step))
+	get_tree().create_timer(0.7, false).timeout.connect(_maybe_stow_wrench)
+
+## A slam needs height, solid ground below, and nobody up here to hit instead.
+func _slam_ready() -> bool:
+	if is_on_floor() or slamming or gliding or swimming or _launch_t > 0.0 or _dash_t > 0.0 or velocity.y > 9.0:
+		return false
+	var q := PhysicsRayQueryParameters3D.create(global_position, global_position + Vector3.DOWN * 40.0, 1, [get_rid()])
+	var under := get_world_3d().direct_space_state.intersect_ray(q)
+	if under.is_empty() or global_position.y - under["position"].y < 1.7 or under["position"].y < Terrain.water_level:
+		return false
+	var near := _nearest_enemy(4.0)
+	return near == null or near.global_position.y < global_position.y - 1.4
+
+func _slam_step(delta: float) -> void:
+	if dead or swimming or gliding or _dash_t > 0.0 or _launch_t > 0.0 or not controls_enabled:
+		slamming = false
+		return
+	_slam_t -= delta
+	_melee_cd = maxf(_melee_cd, 0.2)
+	velocity.y = 1.2 if _slam_t > 0.0 else -34.0
+	if _slam_t <= 0.0:
+		_boots(2.4, 0.1)
+
+## The wrench meets the ground: harder and wider the further he fell.
+func _slam_land() -> void:
+	slamming = false
+	var drop := clampf((_slam_from - global_position.y) / 9.0, 0.0, 1.0)
+	var fwd := Basis(Vector3.UP, _facing) * Vector3(0, 0, 1)
+	var spot := global_position + fwd * 0.9 + Vector3.UP * 0.1
+	var reach := lerpf(3.4, 5.2, drop) + (0.8 if Mastery.trick("wrench") else 0.0)
+	var dmg := Game.weapon_damage("wrench", lerpf(30.0, 48.0, drop))
+	model.attack(2)
+	model._attack_t = HeroRig.SWING_TIME * 0.5
+	_melee_cd = 0.42
+	_combo_window = 0.0
+	_fall_v = 0.0
+	velocity.x = 0.0
+	velocity.z = 0.0
+	for e in get_tree().get_nodes_in_group("damageable"):
+		var er: float = e.get("hit_radius") if e.get("hit_radius") != null else 0.5
+		var to: Vector3 = e.global_position - spot
+		if absf(to.y) < 2.6 and Vector2(to.x, to.z).length() < reach + er:
+			e.take_damage(dmg, global_position, "wrench_slam")
+			FX.sparks(e.global_position + Vector3.UP * 0.6, Color(1.0, 0.8, 0.35), 10, 7.0)
+	FX.ring(spot, Color(1.0, 0.8, 0.35), reach + 1.0, 0.35)
+	FX.ring(spot, Color(0.35, 0.95, 1.0), reach * 0.6, 0.25)
+	FX.dust(spot, 16, 0.9, Color(0.75, 0.7, 0.62, 0.6), 5.0)
+	FX.debris(spot, Color(0.5, 0.46, 0.42), 8, 6.0, 0.14)
+	FX.scorch(spot + Vector3.UP * 0.2, get_floor_normal(), 1.6)
+	Sfx.play("slam_heavy", -2.0)
+	Sfx.play("land_hard", -4.0)
+	_dip_v -= 4.0
+	_fov_punch = -5.0
+	add_trauma(0.45 + 0.25 * drop)
+	Feel.hitstop(0.08)
+	Feel.rumble(0.5, 0.8, 0.2)
 	get_tree().create_timer(0.7, false).timeout.connect(_maybe_stow_wrench)
 
 func _maybe_stow_wrench() -> void:
@@ -1537,6 +1613,7 @@ func recover_from_fall(at: Vector3, facing: float) -> void:
 	_cam_target = at + Vector3(0, 1.65, 0)
 
 func _clear_motion() -> void:
+	slamming = false
 	_impulse = Vector3.ZERO
 	_lunge_t = 0.0
 	_look_ahead = Vector3.ZERO

@@ -34,6 +34,8 @@ The Blender models are made by Python scripts in `tools/blender/` (`jax.py` make
 | Fire | Left mouse | RT |
 | Aim | Right mouse | LT |
 | Wrench melee (tap for combo) | F or V | X |
+| Wrench slam | F or V while high in the air | X |
+| Power slide (jump out of it to leap further) | Hold Q after a dodge | Hold B |
 | Lumen Tether (once you have it) | G | D-pad down or R3 |
 | Pip Uplink (Episode 10) | H | D-pad left |
 | Gust Glider (Episode 11) | Hold Space in the air | Hold A in the air |

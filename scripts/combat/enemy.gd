@@ -59,7 +59,7 @@ var last_hit := -100.0
 ## How each weapon shoves: [push m/s, lift m/s, stagger seconds]
 const SHOVE := {
 	"blaster": [0.9, 0.0, 0.0], "frost": [0.3, 0.0, 0.0], "phaser": [0.0, 0.0, 0.0], "pellet": [1.7, 0.35, 0.12], "bolt": [7.0, 1.0, 0.35],
-	"wrench": [6.0, 1.2, 0.35], "wrench_heavy": [11.0, 8.0, 0.9], "arc": [0.0, 0.0, 0.18], "seeker": [4.0, 2.0, 0.2], "prism": [3.0, 0.0, 0.15],
+	"wrench": [6.0, 1.2, 0.35], "wrench_heavy": [11.0, 8.0, 0.9], "wrench_slam": [7.0, 7.0, 0.8], "arc": [0.0, 0.0, 0.18], "seeker": [4.0, 2.0, 0.2], "prism": [3.0, 0.0, 0.15],
 	"prism_full": [8.0, 2.0, 0.4], "disc": [3.0, 0.5, 0.2], "grav": [5.0, 3.0, 0.4], "tether": [0.0, 0.0, 0.0],
 }
 const WEIGHT := {"scrapper": 0.8, "hornet": 0.8, "duskhound": 0.8, "paperwing": 0.6, "stamper": 2.2, "bulwark": 1.5, "duneborer": 1.5, "rimeback": 1.5, "bruiser": 3.0, "golem": 3.0}
@@ -1247,7 +1247,9 @@ func _play_death() -> void:
 			m.get_tree().create_timer(0.12 * k, false).timeout.connect(func():
 				if is_instance_valid(m):
 					FX.dust(m.global_position, 2, 0.7, Color(0.25, 0.25, 0.28, 0.7), 0.5))
-		t.tween_callback(func(): FX.explosion(m.global_position, 1.8))
+		t.tween_callback(func():
+			FX.explosion(m.global_position, 1.8)
+			Wreck.burst(level, m, away, 5.0))
 	elif kind_of in ["bruiser", "golem", "stamper"]:
 		# Topples like a tree, thumps, then comes apart
 		var axis := Vector3.UP.cross(away).normalized()
@@ -1261,14 +1263,16 @@ func _play_death() -> void:
 		t.tween_interval(0.25)
 		t.tween_callback(func():
 			FX.explosion(at.origin + away * h * 0.5 + Vector3.UP * 0.6, 3.6)
-			FX.debris(at.origin + away * h * 0.4 + Vector3.UP, Color(0.42, 0.36, 0.32) if kind_of == "golem" else Color(0.7, 0.28, 0.18), 12, 9.0, 0.3))
+			FX.debris(at.origin + away * h * 0.4 + Vector3.UP, Color(0.42, 0.36, 0.32) if kind_of == "golem" else Color(0.7, 0.28, 0.18), 12, 9.0, 0.3)
+			Wreck.burst(level, m, away, 7.5))
 	elif kind_of in ["scrapper", "boxer", "skittle", "jack", "goose"]:
 		t.tween_property(m, "global_position", at.origin + away * 1.2 + Vector3.UP * 1.3, 0.22).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
 		t.parallel().tween_property(m, "rotation", m.rotation + Vector3(-0.8, 7.0, 0.5), 0.42)
 		t.tween_property(m, "global_position", at.origin + away * 2.0, 0.2).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
 		t.tween_callback(func():
 			FX.explosion(m.global_position + Vector3.UP * 0.5, 1.8)
-			FX.debris(m.global_position + Vector3.UP * 0.5, Color(0.95, 0.72, 0.15) if kind_of == "scrapper" else Color(0.8, 0.6, 0.38), 8, 7.0, 0.2))
+			FX.debris(m.global_position + Vector3.UP * 0.5, Color(0.95, 0.72, 0.15) if kind_of == "scrapper" else Color(0.8, 0.6, 0.38), 8, 7.0, 0.2)
+			Wreck.burst(level, m, away, 6.0))
 	else:
 		# Beasts are never killed: beaten, they dive into the ground and away
 		var dc: Color = {"rimeback": Color(0.9, 0.95, 1.0), "duneborer": Color(0.92, 0.75, 0.5), "duskhound": Color(0.7, 0.45, 1.0), "magmite": Color(1.0, 0.5, 0.15)}.get(kind_of, Color(0.8, 0.8, 0.8))

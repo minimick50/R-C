@@ -193,6 +193,19 @@ static func module(b: Node3D, size: Vector3, base: float, accent: Color, warm :=
 	_quiet(Build.sphere(b, 0.1, Build.glow(Color(1.0, 0.35, 0.28), 3.0), Vector3(-size.x * 0.4, top + 2.85, -size.z * 0.35), Vector3.ONE, 10))
 
 ## Dresses a desert house: roof parapet, timber beam ends, lattice windows, corner buttresses, water jars and a tiled band.
+## A real sign: a framed board on two brackets with the name painted on it, never wider than its wall.
+static func board(p: Node3D, text: String, at: Vector3, back: Color, kind: String, paint: Color, wall := 8.0) -> void:
+	var w := minf(text.length() * 0.33 + 0.8, wall * 0.92)
+	Build.box(p, Vector3(w, 0.86, 0.12), Build.mat(back, 0.7, 0.4 if kind == "metal" else 0.0, 0.0, kind), at)
+	var rim := Build.mat(paint.darkened(0.25), 0.4, 0.5)
+	for side in [-1, 1]:
+		_quiet(Build.box(p, Vector3(w + 0.14, 0.09, 0.18), rim, at + Vector3(0, 0.44 * side, 0.01)))
+		_quiet(Build.box(p, Vector3(0.09, 0.96, 0.18), rim, at + Vector3((w * 0.5 + 0.03) * side, 0, 0.01)))
+		_quiet(Build.box(p, Vector3(0.1, 0.7, 0.1), rim, at + Vector3(w * 0.32 * side, -0.55, -0.06)))
+	var l := Build.label(p, text, at + Vector3(0, 0, 0.075), paint, 96, false)
+	l.outline_size = 10
+	l.pixel_size *= minf(1.0, (w - 0.4) / maxf(text.length() * 0.32, 0.1))
+
 static func adobe(b: Node3D, size: Vector3, accent: Color) -> void:
 	var clay := Build.mat(Color(0.88, 0.72, 0.53), 0.9, 0.0, 0.0, "plaster")
 	var wood := Build.mat(Color(0.4, 0.26, 0.15), 0.85, 0.0, 0.0, "planks_dark")

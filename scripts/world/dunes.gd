@@ -192,19 +192,18 @@ static func house(parent: Node3D, pos: Vector3, yaw: float, size: Vector3, accen
 	Build.collider_box(body, size, Vector3(0, size.y * 0.5, 0))
 	Build.box(root, Vector3(size.x + 0.3, 0.35, size.z + 0.3), m_adobe_dark(), Vector3(0, size.y, 0))
 	var dome_r: float = min(size.x, size.z) * 0.38
-	Build.sphere(root, dome_r, Build.mat(accent, 0.6, 0.15), Vector3(0, size.y + 0.15, 0), Vector3(1, 0.75, 1), 16)
-	Build.sphere(root, dome_r * 0.22, m_gold(), Vector3(0, size.y + 0.15 + dome_r * 0.78, 0), Vector3.ONE, 8)
+	Models.place(root, "town/dome_desert", Vector3(0, size.y + 0.15, 0), 0.0, dome_r, {"paint_accent": accent})
 	var front := size.z * 0.5
 	Cottage.adobe(root, size, accent)
-	Build.box(root, Vector3(1.6, 2.4, 0.15), m_dark(), Vector3(0, 1.2, front + 0.04))
-	Build.box(root, Vector3(2.0, 0.25, 0.3), m_adobe_dark(), Vector3(0, 2.5, front + 0.1))
-	var awning := Build.box(root, Vector3(size.x * 0.8, 0.06, 1.8), m_cloth(accent), Vector3(0, 2.9, front + 0.9), Vector3(14, 0, 0))
+	Models.place(root, "town/door_desert", Vector3(0, 0, front), 0.0, 1.0, {"paint_accent": accent})
+	var awning := Build.box(root, Vector3(size.x * 0.8, 0.06, 1.8), m_cloth(accent), Vector3(0, 3.35, front + 0.95), Vector3(12, 0, 0))
 	awning.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 	for side in [-1, 1]:
-		Build.cyl(root, 0.06, 2.8, m_wood(), Vector3(size.x * 0.38 * side, 1.4, front + 1.7))
-		Build.box(root, Vector3(0.9, 0.9, 0.08), Build.glow(Color(1.0, 0.8, 0.5), 1.2), Vector3(size.x * 0.3 * side, 2.0, front + 0.03))
+		Build.cyl(root, 0.06, 3.2, m_wood(), Vector3(size.x * 0.38 * side, 1.6, front + 1.75))
+		if size.x > 5.4:
+			Models.place(root, "town/window_desert", Vector3(size.x * 0.34 * side, 1.35, front), 0.0, 0.8, {"paint_accent": accent})
 	if sign_text != "":
-		Build.label(root, sign_text, Vector3(0, size.y + dome_r + 1.4, front * 0.5), accent.lightened(0.35), 84)
+		Cottage.board(root, sign_text, Vector3(0, size.y + 0.95, front + 0.16), Color(0.36, 0.22, 0.13), "planks_dark", Color(1.0, 0.86, 0.6), size.x)
 	Build.light(root, Vector3(0, 2.6, front + 1.4), Color(1.0, 0.75, 0.45), 1.0, 7.0)
 	return root.global_position + Basis(Vector3.UP, yaw) * Vector3(0, 0, front + 2.4)
 
@@ -310,12 +309,8 @@ static func krell_hut(parent: Node3D, pos: Vector3, yaw: float) -> void:
 	root.rotation.y = yaw
 	var body := StaticBody3D.new()
 	root.add_child(body)
-	Build.box(root, Vector3(6.0, 3.0, 4.0), Build.mat(Color(0.42, 0.42, 0.45), 0.6, 0.4), Vector3(0, 1.5, 0))
+	Models.place(root, "town/hut_krell")
 	Build.collider_box(body, Vector3(6.0, 3.0, 4.0), Vector3(0, 1.5, 0))
-	Build.box(root, Vector3(6.2, 0.3, 4.2), m_krell(), Vector3(0, 3.1, 0))
-	Build.box(root, Vector3(1.4, 2.2, 0.1), m_dark(), Vector3(-1.5, 1.1, 2.02))
-	Build.box(root, Vector3(1.6, 0.5, 0.08), Build.glow(Color(1.0, 0.7, 0.3), 1.5), Vector3(1.3, 2.0, 2.02))
-	Build.box(root, Vector3(0.6, 1.2, 0.6), m_dark(), Vector3(2.2, 3.8, -1.0))
 
 static func crate(parent: Node3D, pos: Vector3, yaw: float, krell := true) -> void:
 	Props.crate(parent, pos, yaw, Props.YELLOW, not krell)

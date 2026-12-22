@@ -214,14 +214,13 @@ static func cabin(parent: Node3D, pos: Vector3, yaw: float, size: Vector3, accen
 	for k in 3:
 		Build.box(root, Vector3(size.x + 0.08, 0.06, 0.08), m_dark(), Vector3(0, 1.2 + k * size.y * 0.25, size.z * 0.5))
 	var front := size.z * 0.5
-	Build.box(root, Vector3(1.6, 2.4, 0.15), m_dark(), Vector3(0, 1.8, front + 0.04))
-	Build.box(root, Vector3(1.8, 0.2, 0.3), Build.glow(Color(1.0, 0.7, 0.35), 1.5), Vector3(0, 3.15, front + 0.12))
+	Models.place(root, "town/door_forge", Vector3(0, 0.6, front), 0.0, 1.0, {"paint_accent": accent.darkened(0.15)})
 	for side in [-1, 1]:
-		Build.box(root, Vector3(0.9, 0.7, 0.08), Build.glow(Color(0.5, 0.95, 1.0), 1.3), Vector3(size.x * 0.3 * side, 2.4, front + 0.03))
+		Models.place(root, "town/window_forge", Vector3(size.x * 0.31 * side, 2.35, front))
 	Cottage.module(root, size, 0.6, accent, Color(0.5, 0.95, 1.0))
-	Build.cyl(root, 0.35, 2.4, m_rust(), Vector3(size.x * 0.35, size.y + 1.9, -size.z * 0.25), Vector3.ZERO, 0.28, 10)
+	Models.place(root, "town/roof_forge", Vector3(0, size.y + 0.9, -size.z * 0.18), 0.0 if absi(hash(sign_text)) % 2 == 0 else 180.0, clampf(size.x / 7.0, 0.7, 1.1))
 	if sign_text != "":
-		Build.label(root, sign_text, Vector3(0, size.y + 2.2, front * 0.5), accent.lightened(0.4), 84)
+		Cottage.board(root, sign_text, Vector3(0, size.y + 1.45, front + 0.1), Color(0.16, 0.17, 0.19), "metal", accent.lightened(0.35), size.x)
 	Build.light(root, Vector3(0, 3.0, front + 1.4), Color(1.0, 0.7, 0.4), 1.0, 7.0)
 	return root.global_position + Basis(Vector3.UP, yaw) * Vector3(0, 0, front + 2.2)
 

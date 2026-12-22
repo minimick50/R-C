@@ -223,12 +223,13 @@ static func station(parent: Node3D, pos: Vector3, yaw: float) -> Dictionary:
 	Cottage.module(b, Vector3(12, 5.0, 9), 0.4, Color(0.9, 0.5, 0.2))
 	Build.box(b, Vector3(12.6, 0.5, 9.6), m_steel(), Vector3(0, 5.5, 0))
 	Build.box(b, Vector3(12.2, 0.4, 0.3), Build.glow(Color(0.45, 0.85, 1.0), 1.6), Vector3(0, 4.6, 4.52))
-	Build.box(b, Vector3(1.6, 2.6, 0.15), Structures.m_dark(), Vector3(0, 1.6, 4.52))
+	Models.place(b, "town/door_forge", Vector3(0, 0.3, 4.5), 0.0, 1.05, {"paint_accent": Color(0.85, 0.42, 0.14)})
 	for sx in [-1, 1]:
-		var w := Build.box(b, Vector3(1.8, 1.0, 0.1), Build.glow(Color(1.0, 0.82, 0.55), 1.2), Vector3(sx * 3.6, 3.0, 4.52))
-		w.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		for k in 2:
+			Models.place(b, "town/window_forge", Vector3(sx * (2.7 + 1.7 * k), 2.6, 4.5), 0.0, 1.25, {"glow_cool": Color(1.0, 0.82, 0.55)})
 	Build.collider_box(b, Vector3(12.6, 6.4, 9.6), Vector3(0, 2.8, 0))
-	Build.label(b, "STORMWATCH", Vector3(0, 6.6, 4.6), Color(0.6, 0.9, 1.0), 72, false)
+	Models.place(b, "town/roof_forge", Vector3(2.6, 5.7, -1.2), 0.0, 1.15)
+	Cottage.board(b, "STORMWATCH", Vector3(0, 6.35, 4.6), Color(0.18, 0.2, 0.24), "metal", Color(0.6, 0.9, 1.0), 12.0)
 	# Mast and anemometer on the roof
 	Build.cyl(b, 0.18, 8.0, m_steel(), Vector3(-4.0, 9.5, -2.5), Vector3.ZERO, 0.1, 8)
 	var spinner := Build.pivot(b, Vector3(-4.0, 13.6, -2.5))

@@ -252,14 +252,14 @@ static func shed(parent: Node3D, pos: Vector3, yaw: float, size: Vector3, accent
 	Cottage._smoke(root, Vector3(size.x * 0.28, size.y + 3.8, -size.z * 0.15))
 	Build.collider_box(body, size, Vector3(0, size.y * 0.5 + 0.4, 0))
 	var front := size.z * 0.5
-	Build.box(root, Vector3(1.6, 2.4, 0.15), m_dark(), Vector3(0, 1.6, front + 0.02))
-	Build.box(root, Vector3(1.8, 0.15, 0.2), m_brass(), Vector3(0, 2.85, front + 0.05))
+	Models.place(root, "town/door_forge", Vector3(0, 0.4, front), 0.0, 1.0, {"paint_accent": accent.darkened(0.2), "metal_iron": Color(0.5, 0.36, 0.2)})
 	Build.box(root, Vector3(size.x * 0.8, 0.08, 2.2), Build.mat(accent, 0.85), Vector3(0, size.y + 0.1, front + 1.0), Vector3(-14, 0, 0))
 	for side in [-1, 1]:
 		Build.cyl(root, 0.07, size.y - 0.2, m_brass(), Vector3(size.x * 0.38 * side, (size.y - 0.2) * 0.5 + 0.3, front + 2.0))
-		Build.sphere(root, 0.22, Build.glow(Color(1.0, 0.7, 0.35), 2.5), Vector3(size.x * 0.32 * side, 2.6, front + 0.3), Vector3.ONE, 8)
+		if size.x > 5.4:
+			Models.place(root, "town/window_forge", Vector3(size.x * 0.33 * side, 2.0, front), 0.0, 1.1, {"glow_cool": Color(1.0, 0.72, 0.38), "metal_iron": Color(0.5, 0.36, 0.2)})
 	if sign_text != "":
-		Build.label(root, sign_text, Vector3(0, size.y + 2.6, front * 0.5), accent.lightened(0.3), 80)
+		Cottage.board(root, sign_text, Vector3(0, size.y + 0.75, front + 2.15), Color(0.26, 0.17, 0.12), "planks_dark", Color(1.0, 0.8, 0.45), size.x)
 	Build.light(root, Vector3(0, 2.8, front + 1.6), Color(1.0, 0.75, 0.45), 1.2, 8.0)
 	return root.global_position + Basis(Vector3.UP, yaw) * Vector3(0, 0, front + 2.4)
 

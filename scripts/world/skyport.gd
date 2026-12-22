@@ -245,9 +245,9 @@ static func building(parent: Node3D, pos: Vector3, facing: float, size: Vector3,
 	Build.box(body, size, wm, Vector3(0, size.y * 0.5, 0))
 	Build.collider_box(body, size, Vector3(0, size.y * 0.5, 0))
 	Build.box(body, Vector3(size.x + 0.6, 0.4, size.z + 0.6), m_gold(), Vector3(0, size.y + 0.2, 0))
-	Build.cyl(body, size.x * 0.28, 3.0, wm, Vector3(0, size.y + 1.9, -size.z * 0.15), Vector3.ZERO, size.x * 0.2, 16)
-	Build.sphere(body, size.x * 0.2, m_glass(), Vector3(0, size.y + 3.4, -size.z * 0.15), Vector3(1, 0.7, 1), 16)
-	# Gilded pilasters and tall windows round the other three sides
+	Models.place(body, "post/rotunda", Vector3(0, size.y + 0.35, -size.z * 0.06), 0.0, minf(size.x, size.z) * 0.043, {"plaster_cream": Color(0.94, 0.93, 0.9), "tiles_roof": accent.lerp(Color(0.5, 0.55, 0.68), 0.35)})
+	# Gilded pilasters and tall arched windows round the other three sides
+	var windows := []
 	for side in range(1, 4):
 		var wide: float = size.x if side == 2 else size.z
 		var deep: float = size.z if side == 2 else size.x
@@ -256,11 +256,8 @@ static func building(parent: Node3D, pos: Vector3, facing: float, size: Vector3,
 		for k in bays + 1:
 			Build.box(f, Vector3(0.4, size.y, 0.3), m_white(), Vector3(-wide * 0.5 + k * wide / bays, size.y * 0.5, deep * 0.5 + 0.05))
 			if k < bays:
-				var at := Vector3(-wide * 0.5 + (k + 0.5) * wide / bays, size.y * 0.52, deep * 0.5 + 0.03)
-				Build.box(f, Vector3(1.1, size.y * 0.5, 0.08), Build.glow(Color(1.0, 0.86, 0.62), 0.9), at).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-				Build.box(f, Vector3(1.4, 0.16, 0.34), m_gold(), at + Vector3(0, size.y * 0.27, 0.05))
-				Build.box(f, Vector3(1.4, 0.16, 0.34), am, at - Vector3(0, size.y * 0.27, -0.05))
-				Build.box(f, Vector3(0.07, size.y * 0.5, 0.12), m_gold(), at)
+				var h := size.y * 0.5 / 2.05
+				windows.append(f.transform * Transform3D(Basis.from_scale(Vector3(minf(h, wide / bays * 0.44), h, 1.1)), Vector3(-wide * 0.5 + (k + 0.5) * wide / bays, size.y * 0.27, deep * 0.5)))
 	Build.box(body, Vector3(size.x + 0.36, 0.55, size.z + 0.36), m_deck_dark(), Vector3(0, 0.27, 0))
 	# Front: door, shop windows, upper windows, awning, sign
 	var front := size.z * 0.5
@@ -283,11 +280,8 @@ static func building(parent: Node3D, pos: Vector3, facing: float, size: Vector3,
 		var tall := minf(size.y - 6.1, 2.4)
 		var n := maxi(3, int(size.x / 2.6))
 		for k in n:
-			var at := Vector3((k - (n - 1) * 0.5) * (size.x - 1.6) / n, 5.5 + tall * 0.5, front + 0.03)
-			Build.box(body, Vector3(1.1, tall, 0.1), Build.glow(Color(1.0, 0.86, 0.62), 0.7), at)
-			Build.box(body, Vector3(1.4, 0.16, 0.34), m_gold(), at + Vector3(0, tall * 0.5 + 0.08, 0.05))
-			Build.box(body, Vector3(1.4, 0.16, 0.34), am, at - Vector3(0, tall * 0.5 + 0.08, -0.05))
-			Build.box(body, Vector3(0.07, tall, 0.12), m_gold(), at + Vector3(0, 0, 0.02))
+			windows.append(Transform3D(Basis.from_scale(Vector3(minf(tall / 1.95, 1.05), tall / 2.05, 1.0)), Vector3((k - (n - 1) * 0.5) * (size.x - 1.6) / n, 5.5, front)))
+	Models.many(body, "post/sash", windows, {"plaster_cream": Color(0.94, 0.93, 0.9), "paint_blue": Color(0.82, 0.62, 0.26), "paint_red": accent, "glow_warm": Color(1.0, 0.86, 0.62)})
 	# A sloping striped awning with a hanging edge
 	var strips := int(size.x * 0.9 / 0.9)
 	for k in strips:

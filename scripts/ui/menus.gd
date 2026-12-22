@@ -137,11 +137,11 @@ func _tabs(w: float, h: float, drop: float) -> void:
 		b.text = t[1]
 		b.icon = UI.icon(t[2])
 		b.expand_icon = true
-		b.custom_minimum_size = Vector2(132, 50)
+		b.custom_minimum_size = Vector2(minf(132.0, (w - 40.0 - 8.0 * 5) / 6.0), 50)
 		b.focus_mode = Control.FOCUS_NONE
-		b.add_theme_font_size_override("font_size", 17)
-		b.add_theme_constant_override("icon_max_width", 22)
-		var st := UI.box(UI.ORANGE if on else Color(0.12, 0.18, 0.27), 12, Vector2(14, 6))
+		b.add_theme_font_size_override("font_size", 17 if w > 900.0 else 15)
+		b.add_theme_constant_override("icon_max_width", 22 if w > 900.0 else 17)
+		var st := UI.box(UI.ORANGE if on else Color(0.12, 0.18, 0.27), 12, Vector2(14 if w > 900.0 else 8, 6))
 		st.corner_radius_bottom_left = 0
 		st.corner_radius_bottom_right = 0
 		for k in ["normal", "hover", "pressed"]:
@@ -217,12 +217,12 @@ func _build_stamps() -> void:
 	var grid := GridContainer.new()
 	grid.columns = 8
 	grid.add_theme_constant_override("h_separation", 10)
-	grid.add_theme_constant_override("v_separation", 10)
+	grid.add_theme_constant_override("v_separation", 7)
 	_content.add_child(grid)
 	for id in Album.STAMPS:
 		var s := Album.Stamp.new()
 		s.id = id
-		s.custom_minimum_size = Vector2(128, 142)
+		s.custom_minimum_size = Vector2(128, 118)
 		s.mouse_entered.connect(func(): hint.text = "%s: %s%s" % [Album.STAMPS[id][0], Album.STAMPS[id][1], "  (earned)" if Album.has(id) else ""])
 		grid.add_child(s)
 	_content.add_child(hint)
@@ -234,7 +234,7 @@ func _build_stamps() -> void:
 		var j: Array = Contracts.JACKETS[i]
 		var open_: bool = Contracts.rating() >= int(j[1])
 		var b := Button.new()
-		b.custom_minimum_size = Vector2(148, 62)
+		b.custom_minimum_size = Vector2(148, 50)
 		b.text = j[0] if open_ else "Rating %d" % j[1]
 		b.disabled = not open_
 		b.add_theme_font_size_override("font_size", 17)
@@ -314,6 +314,16 @@ func _build_training() -> void:
 		var lvl := Mastery.weapon_level(id)
 		var st := UI.box(Color(w[4], 0.22) if got and lvl >= 5 else Color(0.1, 0.15, 0.23), 10, Vector2(12, 8))
 		card.add_theme_stylebox_override("panel", st)
+		# Its picture lies behind the writing: in colour once it is yours, a shadow until then
+		var pic := TextureRect.new()
+		pic.texture = UI.icon("gun_" + id)
+		pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		pic.modulate = Color(1, 1, 1, 0.85) if got else Color(0.02, 0.04, 0.08, 0.75)
+		pic.size_flags_horizontal = Control.SIZE_SHRINK_END
+		pic.size_flags_vertical = Control.SIZE_SHRINK_END
+		pic.custom_minimum_size = Vector2(86, 50)
+		card.add_child(pic)
 		var vb := VBoxContainer.new()
 		vb.add_theme_constant_override("separation", 3)
 		card.add_child(vb)
@@ -321,7 +331,8 @@ func _build_training() -> void:
 		if got:
 			vb.add_child(UI.label("Level %d%s" % [lvl, "  (evolved)" if lvl >= 5 else ""], 15, UI.CREAM))
 			var bar := ProgressBar.new()
-			bar.custom_minimum_size = Vector2(150, 9)
+			bar.custom_minimum_size = Vector2(62, 9)
+			bar.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 			bar.max_value = 1.0
 			bar.value = Mastery.progress(id)
 			bar.show_percentage = false

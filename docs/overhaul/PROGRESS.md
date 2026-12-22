@@ -36,6 +36,8 @@ post.py (Farthing's Victorian post office), colossus.py (Oriel's giant). `Models
 world uses cliff.gdshader, painted by position (palettes in Cliffs.PAINT). `Cliffs._horizon` swaps big far-off boxes for mountains and now leaves alone anything within 90 m of a marker, person or enemy: it had eaten
 the walls of Tessaly's Vault, which is kept at x = 600. Wreck takes beaten robots apart; Player._slam_step is the wrench slam. The map (menus.gd, chart.gdshader) is drawn from Terrain.height_at.
 Packaging: copy the project, run tools/dev/slim.py on the copy (drops UVs that only repeat the position, about 5 MB), import, run tools/dev/repack.py there, export.
+Photo mode (scripts/ui/photo_mode.gd, pause menu): looks and the lens blur live in photo.gdshader. The blur reads a second hidden view that holds distances (distance.gdshader), because Camera attributes' depth of field ignored
+distance here. capital.py makes the Ledger, critters.py the wildlife, roadside.py the hover truck and crashed pod.
 Rare crash seen once in a sped-up test run: Godot's own sound mixer frees finished sounds once a frame, and --fixed-fps runs frames far faster than real time.
 
 Still to do, best first:

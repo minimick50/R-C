@@ -111,9 +111,12 @@ class Stamp extends Control:
 		var c: Color = s[3]
 		if got:
 			draw_rect(inner, c)
-			draw_circle(inner.position + Vector2(inner.size.x * 0.5, inner.size.y * 0.42), inner.size.x * 0.33, c.lightened(0.18))
+			draw_circle(inner.position + Vector2(inner.size.x * 0.5, inner.size.y * 0.42), minf(inner.size.x, inner.size.y) * 0.36, c.lightened(0.18))
 		else:
 			draw_rect(inner, Color(0.17, 0.22, 0.31), false, 2.0)
 		var ic := 46.0
 		draw_texture_rect(UI.icon(s[2]), Rect2(inner.position + Vector2(inner.size.x * 0.5 - ic * 0.5, inner.size.y * 0.42 - ic * 0.5), Vector2(ic, ic)), false, UI.CREAM if got else Color(0.32, 0.38, 0.48))
-		draw_string(UI.bold_font, Vector2(inner.position.x, inner.end.y - 8), s[0], HORIZONTAL_ALIGNMENT_CENTER, inner.size.x, 15, UI.CREAM if got else Color(0.5, 0.56, 0.65))
+		var big := 15
+		while big > 11 and UI.bold_font.get_string_size(s[0], HORIZONTAL_ALIGNMENT_LEFT, -1, big).x > inner.size.x - 4.0:
+			big -= 1
+		draw_string(UI.bold_font, Vector2(inner.position.x, inner.end.y - 8), s[0], HORIZONTAL_ALIGNMENT_CENTER, inner.size.x, big, UI.CREAM if got else Color(0.5, 0.56, 0.65))

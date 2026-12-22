@@ -163,6 +163,7 @@ func _build_sky_scenery() -> void:
 	cmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(cmi)
 	# Distant districts of the city on their own mesas
+	var towers := [[], []]
 	for i in 14:
 		var a := i * TAU / 14.0 + rng.randf_range(-0.15, 0.15)
 		var r := rng.randf_range(300.0, 620.0)
@@ -172,9 +173,10 @@ func _build_sky_scenery() -> void:
 		for k in int(rng.randf_range(3, 8)):
 			var off := Vector3(rng.randf_range(-rad, rad) * 0.6, 0, rng.randf_range(-rad, rad) * 0.6)
 			var hh := rng.randf_range(8.0, 40.0)
-			var tw := Build.box(self, Vector3(rng.randf_range(5, 12), hh, rng.randf_range(5, 12)), Skyport.m_white(), base + off + Vector3(0, hh * 0.5, 0))
-			tw.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			Build.sphere(self, 0.9, Build.glow([Color(1.0, 0.7, 0.4), Color(0.4, 0.9, 1.0)][k % 2], 4.0), base + off + Vector3(0, hh + 1.0, 0), Vector3.ONE, 6)
+			var size := Vector3(rng.randf_range(5, 12), hh / 4.0, rng.randf_range(5, 12))
+			towers[k % 2].append(Transform3D(Basis(Vector3.UP, a + k * 0.8) * Basis.from_scale(size * Vector3(1.15, 1.25, 1.15)), base + off))
+	for k in 2:
+		Models.many(self, "town/sky_tower", towers[k], {"plates_steel": [Color(0.92, 0.88, 0.86), Color(0.78, 0.68, 0.74)][k], "glow_cool": [Color(1.0, 0.7, 0.4), Color(0.4, 0.9, 1.0)][k]}, {"shadow": false, "bump": 0.0})
 	# A ringed giant low on the horizon
 	var planet := MeshInstance3D.new()
 	var psm := SphereMesh.new()

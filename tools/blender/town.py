@@ -227,3 +227,35 @@ if want("krell_pylon"):
         cage = np.min(np.stack([chain(Q, [(0.30 * math.cos(a), 4.40, 0.30 * math.sin(a)), (0.62 * math.cos(a), 4.85, 0.62 * math.sin(a)), (0.58 * math.cos(a), 5.40, 0.58 * math.sin(a)), (0.12 * math.cos(a), 5.80, 0.12 * math.sin(a))], [0.05] * 4, 0.02) for a in (0.0, 1.571, 3.142, 4.712)]), axis=0)
         return np.min(np.stack([legs, br, core, cage, box(Q, (0, 4.2, 0), (0.55, 0.16, 0.55), 0.06), ball(Q, (0, 5.86, 0), 0.13)]), axis=0)
     go("krell_pylon", [piece("metal_iron", iron, 5200, 0.042, 0.15), piece("paint_krell", lambda Q: np.min(np.stack([box(Q, (0, 0.10, 0), (1.05, 0.16, 1.05), 0.06), box(Q, (0, 4.44, 0), (0.60, 0.09, 0.60), 0.04), box(np.stack([np.abs(Q[:, 0]), Q[:, 1], np.abs(Q[:, 2])], axis=1), (0.77, 0.42, 0.77), (0.17, 0.26, 0.17), 0.05)]), axis=0), 700, 0.045, 0.15), piece("glow_cool", lambda Q: ball(Q, (0, 5.10, 0), 0.38), 260, 0.06, 0.12)], ((0, 2.9, 0), 13.0, -28))
+
+if want("sky_tower"):
+    # Port Halcyon's far districts: a stepped tower with fins, a crown and lit windows, 1 wide and 4 high, to be scaled up
+    span((-0.75, -0.05, -0.75), (0.75, 4.9, 0.75))
+
+    def sq(Q):
+        return np.stack([np.abs(Q[:, 0]), Q[:, 1], np.abs(Q[:, 2])], axis=1)
+
+    def shell(Q):
+        m = sq(Q)
+        d = np.min(np.stack([box(Q, (0, y, 0), (w, h, w), 0.03) for w, y, h in ((0.50, 0.95, 0.98), (0.42, 2.45, 0.60), (0.33, 3.30, 0.42), (0.22, 3.80, 0.22))]), axis=0)
+        k = lambda v, n, w: np.abs(v / w * n - np.round(v / w * n)) * w / n
+        fins = np.full(len(Q), 1e9)
+        for w, y0, y1 in ((0.50, 0.0, 2.02), (0.42, 1.9, 3.12), (0.33, 3.0, 3.78)):
+            a = np.maximum(np.maximum(k(m[:, 0], 2, w * 0.86) - 0.022, m[:, 0] - w * 0.90), np.abs(m[:, 2] - w - 0.012) - 0.022)
+            b = np.maximum(np.maximum(k(m[:, 2], 2, w * 0.86) - 0.022, m[:, 2] - w * 0.90), np.abs(m[:, 0] - w - 0.012) - 0.022)
+            fins = np.minimum(fins, np.maximum(np.minimum(a, b), np.maximum(y0 - Q[:, 1], Q[:, 1] - y1)))
+        return np.minimum(d, fins)
+
+    def gold(Q):
+        d = np.min(np.stack([smax(np.abs(box(Q, (0, y, 0), (w, 0.03, w), 0.012)) - 0.004, -9 - Q[:, 1], 0.01) for w, y in ((0.535, 1.95), (0.455, 3.07), (0.36, 3.74), (0.25, 4.03))]), axis=0)
+        return np.minimum(d, np.minimum(cap(Q, (0, 4.0, 0), (0, 4.78, 0), 0.035, 0.006), ball(Q, (0, 4.36, 0), 0.07)))
+
+    def windows(Q):
+        m = sq(Q)
+        d = np.full(len(Q), 1e9)
+        for w, y0, y1 in ((0.50, 0.18, 1.80), (0.42, 2.10, 2.95), (0.33, 3.15, 3.62)):
+            row = np.abs(Q[:, 1] / 0.52 - np.round(Q[:, 1] / 0.52)) * 0.52 - 0.215
+            f = lambda u, v: np.maximum(np.maximum(np.abs(np.abs(u / (w * 0.43) - np.round(u / (w * 0.43))) - 0.5) * w * 0.43 - 0.066, u - w * 0.86), np.abs(v - w) - 0.016)
+            d = np.minimum(d, np.maximum(np.maximum(np.minimum(f(m[:, 0], m[:, 2]), f(m[:, 2], m[:, 0])), row), np.maximum(y0 - Q[:, 1], Q[:, 1] - y1)))
+        return d
+    go("sky_tower", [piece("plates_steel", shell, 1500, 0.024, 0.09), piece("brass_gold", gold, 500, 0.016, 0.06), piece("glow_warm", windows, 2200, 0.0145, 0.05), piece("glow_cool", lambda Q: ell(Q, (0, 4.12, 0), (0.14, 0.09, 0.14)), 120, 0.024, 0.06)], ((0, 2.3, 0), 9.5, -30), 0.3)

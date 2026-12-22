@@ -129,8 +129,9 @@ func _birds(g: Dictionary, here: Vector3, delta: float) -> void:
 				n.look_at(n.global_position - v, Vector3.UP)
 				n.scale = Vector3.ONE * float(b["scale"])
 			var flap := sin(_t * 13.0 + b["phase"]) * (0.75 if sin(_t * 0.8 + b["phase"]) > -0.3 else 0.12)
-			(b["l"] as Node3D).rotation.z = flap
-			(b["r"] as Node3D).rotation.z = -flap
+			(b["l"] as Node3D).rotation = Vector3(0, 0, flap)
+			(b["r"] as Node3D).rotation = Vector3(0, 0, -flap)
+			_wings(b, 1.0)
 		else:
 			var spot: Vector3 = b["from"]
 			if n.global_position.distance_to(spot) > 0.15:
@@ -139,14 +140,21 @@ func _birds(g: Dictionary, here: Vector3, delta: float) -> void:
 				(b["l"] as Node3D).rotation.z = flap
 				(b["r"] as Node3D).rotation.z = -flap
 			else:
-				(b["l"] as Node3D).rotation = Vector3(0, 1.25, -0.25)
-				(b["r"] as Node3D).rotation = Vector3(0, -1.25, 0.25)
+				# Wings tucked along the back
+				(b["l"] as Node3D).rotation = Vector3(0.12, 1.42, 0.12)
+				(b["r"] as Node3D).rotation = Vector3(0.12, -1.42, -0.12)
+				_wings(b, 0.62)
 				n.global_position = spot + Vector3.UP * 0.16
-				n.rotation = Vector3(0.75 if sin(_t * 2.6 + b["phase"] * 3.0) > 0.45 else 0.0, b["phase"], 0)
+				n.rotation = Vector3(0.5 if sin(_t * 2.6 + b["phase"] * 3.0) > 0.45 else -0.18, b["phase"], 0)
 				n.scale = Vector3.ONE * float(b["scale"])
 				continue
-			(b["l"] as Node3D).rotation.y = 0.0
-			(b["r"] as Node3D).rotation.y = 0.0
+			(b["l"] as Node3D).rotation = Vector3(0, 0, (b["l"] as Node3D).rotation.z)
+			(b["r"] as Node3D).rotation = Vector3(0, 0, (b["r"] as Node3D).rotation.z)
+			_wings(b, 1.0)
+
+func _wings(b: Dictionary, spread: float) -> void:
+	(b["l"] as Node3D).scale = Vector3(spread, 1, spread)
+	(b["r"] as Node3D).scale = Vector3(spread, 1, spread)
 
 func _flutters(g: Dictionary) -> void:
 	var home: Vector3 = g["home"]

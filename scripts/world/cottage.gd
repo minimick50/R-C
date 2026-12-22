@@ -190,3 +190,39 @@ static func module(b: Node3D, size: Vector3, base: float, accent: Color, warm :=
 	Build.cyl(b, 0.12, size.x * 0.4, steel, Vector3(0, top + 0.5, size.z * 0.28), Vector3(0, 0, 90), -1.0, 12)
 	Build.cyl(b, 0.05, 2.6, steel, Vector3(-size.x * 0.4, top + 1.5, -size.z * 0.35), Vector3.ZERO, 0.03, 8)
 	_quiet(Build.sphere(b, 0.1, Build.glow(Color(1.0, 0.35, 0.28), 3.0), Vector3(-size.x * 0.4, top + 2.85, -size.z * 0.35), Vector3.ONE, 10))
+
+## Dresses a desert house: roof parapet, timber beam ends, lattice windows, corner buttresses, water jars and a tiled band.
+static func adobe(b: Node3D, size: Vector3, accent: Color) -> void:
+	var clay := Build.mat(Color(0.88, 0.72, 0.53), 0.9, 0.0, 0.0, "plaster")
+	var wood := Build.mat(Color(0.4, 0.26, 0.15), 0.85, 0.0, 0.0, "planks_dark")
+	var jar := Build.mat(Color(0.75, 0.42, 0.26), 0.7)
+	var seed_ := absi(hash(size + b.position.round())) % 997
+	for side in 4:
+		var wide: float = size.x if side % 2 == 0 else size.z
+		var deep: float = size.z if side % 2 == 0 else size.x
+		var f := Build.pivot(b, Vector3.ZERO, Vector3(0, side * 90.0, 0))
+		var z := deep * 0.5
+		var teeth := maxi(3, int(wide / 1.1))
+		for k in teeth:
+			Build.box(f, Vector3(0.55, 0.42, 0.34), clay, Vector3(-wide * 0.5 + (k + 0.5) * wide / teeth, size.y + 0.36, z - 0.02))
+		for k in maxi(3, int(wide / 1.4)):
+			_quiet(Build.cyl(f, 0.09, 0.6, wood, Vector3(-wide * 0.5 + 0.6 + k * (wide - 1.2) / (maxi(3, int(wide / 1.4)) - 1), size.y - 0.5, z + 0.12), Vector3(90, 0, 0), -1.0, 10))
+		_quiet(Build.box(f, Vector3(wide + 0.04, 0.3, 0.08), Build.mat(accent.lerp(Color(0.9, 0.85, 0.7), 0.25), 0.55, 0.0, 0.0, "tiles"), Vector3(0, 0.55, z + 0.02)))
+		Build.box(f, Vector3(0.7, size.y * 0.75, 0.7), clay, Vector3(-wide * 0.5 + 0.05, size.y * 0.36, z - 0.05), Vector3(0, 0, 0))
+		if side == 0:
+			continue
+		var bays := maxi(1, int(wide / 3.2))
+		for k in bays:
+			var at := Vector3(-wide * 0.5 + (k + 0.5) * wide / bays, size.y * 0.55, z + 0.02)
+			_quiet(Build.box(f, Vector3(0.95, 1.15, 0.1), Build.glow(Color(1.0, 0.78, 0.46), 0.9), at))
+			_quiet(Build.box(f, Vector3(1.25, 0.16, 0.34), clay, at - Vector3(0, 0.66, -0.06)))
+			_quiet(Build.box(f, Vector3(1.25, 0.14, 0.24), wood, at + Vector3(0, 0.64, 0.05)))
+			for j in 4:
+				_quiet(Build.box(f, Vector3(0.05, 1.15, 0.05), wood, at + Vector3(-0.36 + j * 0.24, 0, 0.07)))
+			for j in 4:
+				_quiet(Build.box(f, Vector3(0.95, 0.05, 0.05), wood, at + Vector3(0, -0.42 + j * 0.28, 0.08)))
+	for k in 3:
+		var s := 0.8 + 0.25 * ((k + seed_) % 3)
+		var at := Vector3((1.0 if seed_ % 2 == 0 else -1.0) * (size.x * 0.5 - 0.3 - k * 0.55), 0, size.z * 0.5 + 0.45 + 0.2 * (k % 2))
+		Build.sphere(b, 0.24 * s, jar, at + Vector3(0, 0.28 * s, 0), Vector3(1, 1.2, 1), 16)
+		_quiet(Build.cyl(b, 0.1 * s, 0.16 * s, jar, at + Vector3(0, 0.6 * s, 0), Vector3.ZERO, 0.14 * s, 14))

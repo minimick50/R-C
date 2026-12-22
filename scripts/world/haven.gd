@@ -420,9 +420,7 @@ func _build_haven() -> void:
 		var a := k * TAU / 6.0 + 0.3
 		var pp := Vector2(Homeland.HAVEN.x + cos(a) * 9.0, Homeland.HAVEN.y + sin(a) * 9.0)
 		var base := _hp(pp.x, pp.y)
-		Build.cyl(self, 0.12, 3.6, Structures.m_wood_dark(), base + Vector3(0, 1.8, 0), Vector3.ZERO, 0.1, 6)
-		var bulb := Build.sphere(self, 0.25, Build.glow(Color(1.0, 0.8, 0.5), 2.4), base + Vector3(0, 3.7, 0), Vector3.ONE, 8)
-		bulb.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		Models.place(self, "props/lamp_street", base, 0.0, 1.08)
 		posts.append(base + Vector3(0, 3.5, 0))
 	for k in 6:
 		var strung := Homeland.lantern_string(self, posts[k], posts[(k + 1) % 6], 5)
@@ -432,7 +430,7 @@ func _build_haven() -> void:
 	for k in 3:
 		var a2 := k * TAU / 3.0 + 1.0
 		var bp := _hv(cos(a2) * 5.0, sin(a2) * 5.0)
-		Build.solid_box(self, Vector3(2.4, 0.5, 0.7), Structures.m_wood(), bp + Vector3(0, 0.45, 0), Vector3(0, rad_to_deg(-a2), 0))
+		Props.bench(self, bp, rad_to_deg(PI * 0.5 - a2))
 
 func _face_centre(p: Vector2) -> float:
 	var d := Homeland.HAVEN - p

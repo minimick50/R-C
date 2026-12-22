@@ -202,10 +202,7 @@ static func dome(parent: Node3D, pos: Vector3, yaw: float, r: float, sign_text :
 	var body := StaticBody3D.new()
 	root.add_child(body)
 	Build.cyl(root, r * 1.12, 0.6, m_stone(), Vector3(0, 0.3, 0), Vector3.ZERO, r * 1.05, 16)
-	var shell := Build.sphere(root, r, m_porcelain(), Vector3(0, 0.6, 0), Vector3(1, 0.85, 1), 18)
-	shell.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
-	Build.torus(root, r * 0.98, r * 1.06, m_gold(), Vector3(0, 0.9, 0))
-	Build.torus(root, r * 0.3, r * 0.36, m_gold(), Vector3(0, 0.6 + r * 0.84, 0))
+	Models.place(root, "props/dome_petal", Vector3(0, 0.6 - 0.6 * r / 4.0, 0), 0.0, r / 4.0)
 	Build.sphere(root, r * 0.22, Build.glow(tint, 2.2), Vector3(0, 0.6 + r * 0.86, 0), Vector3(1, 0.6, 1), 10)
 	var door := Build.box(root, Vector3(1.4, 2.2, 0.3), Build.glow(tint, 1.4), Vector3(0, 1.7, r * 0.93))
 	door.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

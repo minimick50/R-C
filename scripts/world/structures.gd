@@ -185,10 +185,12 @@ static func town(parent: Node3D, c: Vector3) -> Dictionary:
 		_stall(root, sp, stall_cols[i], i == 0)
 	out["bo_stall"] = Vector3(6, 0, 12)
 	# Crates, barrels, lamps
-	var crate_m := Build.mat(Color(0.55, 0.42, 0.25), 0.85)
 	for p in [Vector3(12, 0, -9), Vector3(13.2, 0, -9.3), Vector3(12.5, 1.0, -9.1), Vector3(-12, 0, -11), Vector3(-25, 0, -4), Vector3(25, 0, 12), Vector3(-14, 0, 24), Vector3(3, 0, -26)]:
-		var cb := Build.solid_box(root, Vector3(1.0, 1.0, 1.0), crate_m, p + Vector3(0, 0.5, 0), Vector3(0, randf_range(-20, 20), 0))
-		Build.box(cb, Vector3(1.02, 0.12, 1.02), Structures.m_metal(), Vector3(0, 0.3, 0))
+		Props.crate(root, p, randf_range(-20, 20), Props.YELLOW, true, 0.75)
+	for p in [Vector3(13.6, 0, -7.6), Vector3(-13.2, 0, -12.0), Vector3(-24.2, 0, -2.7), Vector3(-15.2, 0, 24.6)]:
+		Props.barrel(root, p, p.x * 40.0)
+	for p in [Vector3(0, 0, 9.2), Vector3(-9.2, 0, 0), Vector3(0, 0, -9.2)]:
+		Props.bench(root, p + Vector3(0, 0.2, 0), rad_to_deg(atan2(-p.x, -p.z)))
 	for p in [Vector3(-9, 0, -9), Vector3(9, 0, 9), Vector3(-9, 0, 9), Vector3(9, 0, -9), Vector3(-12, 0, 14), Vector3(13, 0, -14)]:
 		_lamp(root, p)
 	# Bounty board
@@ -237,29 +239,18 @@ static func _building(root: Node3D, pos: Vector3, size: Vector3, roof: Color, ki
 			Build.light(b, Vector3(0, 2.6, size.z * 0.5 + 1.5), Color(1.0, 0.8, 0.55), 1.5, 7.0)
 	return b
 
-static func _stall(root: Node3D, pos: Vector3, color: Color, fruit: bool) -> void:
+static func _stall(root: Node3D, pos: Vector3, color: Color, _fruit: bool) -> void:
 	var s := StaticBody3D.new()
 	s.position = pos
 	root.add_child(s)
-	Build.box(s, Vector3(3.2, 0.9, 1.4), Structures.m_wood(), Vector3(0, 0.45, 0))
-	for sx in [-1, 1]:
-		for sz in [-1, 1]:
-			Build.cyl(s, 0.06, 2.6, Structures.m_wood_dark(), Vector3(sx * 1.5, 1.3, sz * 0.65))
-	var aw := Build.box(s, Vector3(3.6, 0.1, 2.0), Build.mat(color, 0.8), Vector3(0, 2.6, 0), Vector3(10, 0, 0))
-	aw.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
-	for k in 5:
-		var c := Color(0.4, 0.75, 1.0) if fruit else Color(randf_range(0.5, 1.0), randf_range(0.3, 0.8), randf_range(0.2, 0.5))
-		var item := Build.sphere(s, 0.18, Build.glow(c, 1.2) if fruit else Build.mat(c, 0.7), Vector3(-1.1 + k * 0.55, 1.05, 0))
-		item.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	Models.place(s, "props/prop_stall", Vector3.ZERO, 0.0, 1.0, {"canvas_main": color})
 	Build.collider_box(s, Vector3(3.2, 0.9, 1.4), Vector3(0, 0.45, 0))
 
 static func _lamp(root: Node3D, p: Vector3) -> void:
 	var s := StaticBody3D.new()
 	s.position = p
 	root.add_child(s)
-	Build.cyl(s, 0.08, 3.2, Structures.m_metal(), Vector3(0, 1.6, 0))
-	Build.box(s, Vector3(0.5, 0.1, 0.5), Structures.m_dark(), Vector3(0, 3.25, 0))
-	Build.sphere(s, 0.2, Build.glow(Color(1.0, 0.8, 0.5), 3.0), Vector3(0, 3.0, 0))
+	Models.place(s, "props/lamp_street")
 	Build.collider_cyl(s, 0.12, 3.2, Vector3(0, 1.6, 0))
 
 # ------------------------------------------------------------------ bridge
@@ -294,19 +285,15 @@ static func camp(parent: Node3D, c: Vector3) -> Dictionary:
 	var root := Node3D.new()
 	root.position = c
 	parent.add_child(root)
-	var canvas := Build.mat(Color(0.82, 0.72, 0.5), 0.9)
 	for t in [[Vector3(-3.5, 0, -2), 20.0], [Vector3(3.0, 0, -3), -25.0]]:
 		var tent := StaticBody3D.new()
 		tent.position = t[0]
 		tent.rotation_degrees.y = t[1]
 		root.add_child(tent)
-		Build.prism(tent, Vector3(3.0, 2.2, 3.6), canvas, Vector3(0, 1.1, 0))
-		Build.box(tent, Vector3(0.9, 1.4, 0.05), Build.mat(Color(0.2, 0.18, 0.15)), Vector3(0, 0.7, 1.79))
+		Models.place(tent, "props/prop_tent")
 		Build.collider_box(tent, Vector3(2.6, 2.2, 3.6), Vector3(0, 1.1, 0))
 	# Campfire (cold) and seats
-	Build.cyl(root, 0.8, 0.15, Structures.m_stone_dark(), Vector3(0, 0.07, 2.5))
-	for k in 4:
-		Build.box(root, Vector3(0.9, 0.12, 0.12), m_wood_dark(), Vector3(0, 0.2, 2.5), Vector3(0, k * 45, 0))
+	Models.place(root, "props/prop_campfire", Vector3(0, 0, 2.5), 0.0, 1.0, {"glow_ember:energy": 0.6})
 	# Table with equipment
 	var table := StaticBody3D.new()
 	table.position = Vector3(3.5, 0, 2.5)
@@ -345,7 +332,7 @@ static func camp(parent: Node3D, c: Vector3) -> Dictionary:
 	Build.sphere(root, 0.15, Build.glow(Color(1.0, 0.75, 0.45), 3.0), Vector3(0, 2.2, 0))
 	Build.cyl(root, 0.04, 2.2, m_metal(), Vector3(0, 1.1, 0))
 	for p in [Vector3(-6, 0.45, 0), Vector3(-6.3, 0.45, 1.0), Vector3(6, 0.45, -1)]:
-		Build.solid_box(root, Vector3(0.9, 0.9, 0.9), Build.mat(Color(0.3, 0.45, 0.4), 0.7), p)
+		Props.crate(root, p - Vector3(0, 0.45, 0), p.z * 30.0, Color(0.3, 0.5, 0.45), false, 0.68)
 	return out
 
 # ------------------------------------------------------------------ the Sunken Observatory

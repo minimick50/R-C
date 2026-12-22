@@ -198,6 +198,7 @@ static func house(parent: Node3D, pos: Vector3, yaw: float, size: Vector3, accen
 	Build.sphere(root, dome_r, Build.mat(accent, 0.6, 0.15), Vector3(0, size.y + 0.15, 0), Vector3(1, 0.75, 1), 16)
 	Build.sphere(root, dome_r * 0.22, m_gold(), Vector3(0, size.y + 0.15 + dome_r * 0.78, 0), Vector3.ONE, 8)
 	var front := size.z * 0.5
+	Cottage.adobe(root, size, accent)
 	Build.box(root, Vector3(1.6, 2.4, 0.15), m_dark(), Vector3(0, 1.2, front + 0.04))
 	Build.box(root, Vector3(2.0, 0.25, 0.3), m_adobe_dark(), Vector3(0, 2.5, front + 0.1))
 	var awning := Build.box(root, Vector3(size.x * 0.8, 0.06, 1.8), m_cloth(accent), Vector3(0, 2.9, front + 0.9), Vector3(14, 0, 0))
@@ -320,14 +321,10 @@ static func krell_hut(parent: Node3D, pos: Vector3, yaw: float) -> void:
 	Build.box(root, Vector3(0.6, 1.2, 0.6), m_dark(), Vector3(2.2, 3.8, -1.0))
 
 static func crate(parent: Node3D, pos: Vector3, yaw: float, krell := true) -> void:
-	var b := Build.solid_box(parent, Vector3(1.4, 1.2, 1.4), m_krell() if krell else m_wood(), pos + Vector3(0, 0.6, 0), Vector3(0, yaw, 0))
-	Build.box(b, Vector3(1.42, 0.15, 1.42), m_dark(), Vector3(0, 0.3, 0))
+	Props.crate(parent, pos, yaw, Props.YELLOW, not krell)
 
 static func lamp(parent: Node3D, pos: Vector3, color: Color) -> void:
-	Build.cyl(parent, 0.08, 3.2, m_wood(), pos + Vector3(0, 1.6, 0))
-	Build.box(parent, Vector3(0.45, 0.45, 0.45), Build.mat(Color(0.35, 0.25, 0.15), 0.8), pos + Vector3(0, 3.3, 0))
-	Build.sphere(parent, 0.18, Build.glow(color, 3.0), pos + Vector3(0, 3.3, 0), Vector3.ONE, 8)
-	Build.light(parent, pos + Vector3(0, 3.0, 0), color, 1.2, 8.0)
+	Props.lamp(parent, "lantern", pos, color, Vector3(0, 3.0, 0), 1.2, 8.0, pos.x * 17.0)
 
 ## A glowing courier ring for the timed run.
 static func race_ring(parent: Node3D, pos: Vector3, yaw: float) -> MeshInstance3D:

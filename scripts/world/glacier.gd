@@ -226,15 +226,10 @@ static func cone_mesh() -> CylinderMesh:
 	return c
 
 static func lamp(parent: Node3D, pos: Vector3, color: Color) -> void:
-	Build.cyl(parent, 0.08, 3.4, m_dark(), pos + Vector3(0, 1.7, 0))
-	Build.box(parent, Vector3(0.5, 0.2, 0.5), m_dark(), pos + Vector3(0, 3.45, 0))
-	Build.sphere(parent, 0.18, Build.glow(color, 3.5), pos + Vector3(0, 3.25, 0), Vector3.ONE, 8)
-	Build.light(parent, pos + Vector3(0, 3.0, 0), color, 1.4, 9.0)
+	Props.lamp(parent, "pole", pos, color, Vector3(0, 3.0, 0), 1.4, 9.0)
 
 static func crate(parent: Node3D, pos: Vector3, yaw: float, krell := true) -> void:
-	var b := Build.solid_box(parent, Vector3(1.4, 1.2, 1.4), m_krell() if krell else Build.mat(Color(0.35, 0.45, 0.6), 0.6), pos + Vector3(0, 0.6, 0), Vector3(0, yaw, 0))
-	Build.box(b, Vector3(1.42, 0.15, 1.42), m_dark(), Vector3(0, 0.3, 0))
-	Build.box(b, Vector3(1.3, 0.08, 1.3), m_snow(), Vector3(0, 0.62, 0))
+	Props.crate(parent, pos, yaw, Props.YELLOW if krell else Color(0.35, 0.5, 0.7), false, 1.0, true)
 
 ## The Krell drill rig: a lattice tower over a shaft, with a spinning bit. Returns the bit pivot.
 static func drill(parent: Node3D, pos: Vector3) -> Node3D:
@@ -284,11 +279,7 @@ static func floodlight(parent: Node3D, pos: Vector3, yaw: float) -> void:
 	parent.add_child(root)
 	root.global_position = pos
 	root.rotation.y = yaw
-	for i in 3:
-		var a := i * TAU / 3.0
-		Build.box(root, Vector3(0.1, 4.6, 0.1), m_dark(), Vector3(cos(a) * 0.7, 2.2, sin(a) * 0.7), Vector3(sin(a) * 10.0, 0, -cos(a) * 10.0))
-	Build.box(root, Vector3(1.6, 0.9, 0.5), m_krell(), Vector3(0, 4.6, 0), Vector3(-20, 0, 0))
-	Build.box(root, Vector3(1.4, 0.7, 0.05), Build.glow(Color(1.0, 0.95, 0.8), 4.0), Vector3(0, 4.55, 0.28), Vector3(-20, 0, 0))
+	Models.place(root, "props/prop_floodlight", Vector3.ZERO, 0.0, 1.0, {"glow_lamp": Color(1.0, 0.95, 0.8)})
 	var sl := SpotLight3D.new()
 	sl.light_color = Color(1.0, 0.92, 0.8)
 	sl.light_energy = 3.0

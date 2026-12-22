@@ -221,10 +221,7 @@ static func tent(parent: Node3D, pos: Vector3, yaw: float, r: float, cloth: Colo
 
 ## A Wayfarer paper lantern on a crooked pole.
 static func lantern_post(parent: Node3D, pos: Vector3, color := Color(1.0, 0.75, 0.42)) -> void:
-	Build.cyl(parent, 0.07, 3.2, m_wood(), pos + Vector3(0, 1.6, 0), Vector3(0, 0, 4), 0.05, 6)
-	Build.box(parent, Vector3(0.8, 0.06, 0.06), m_wood(), pos + Vector3(0.35, 3.1, 0))
-	Build.cyl(parent, 0.2, 0.5, Build.glow(color, 2.6), pos + Vector3(0.7, 2.7, 0), Vector3.ZERO, 0.24, 8)
-	Build.light(parent, pos + Vector3(0.7, 2.7, 0), color, 1.0, 7.0)
+	Props.lamp(parent, "paper", pos, color, Vector3(0.7, 2.7, 0), 1.0, 7.0)
 
 ## A Builder road pylon: a slim stone post with a brass cap and a gold light.
 static func pylon(parent: Node3D, pos: Vector3) -> void:

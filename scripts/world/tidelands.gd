@@ -234,9 +234,7 @@ static func dome(parent: Node3D, pos: Vector3, yaw: float, r: float, accent: Col
 	var body := StaticBody3D.new()
 	root.add_child(body)
 	Build.cyl(root, r + 0.6, 0.6, m_shell(), Vector3(0, 0.3, 0), Vector3.ZERO, -1.0, 20)
-	Build.sphere(root, r, m_coral(), Vector3(0, 0.6, 0), Vector3(1.0, 0.85, 1.0), 20)
-	Build.torus(root, r * 0.98, r * 1.04, m_gold(), Vector3(0, r * 0.45 + 0.6, 0))
-	Build.sphere(root, r * 0.22, Build.mat(accent, 0.4, 0.3), Vector3(0, r * 0.85 + 0.6, 0), Vector3(1, 0.6, 1), 10)
+	Models.place(root, "props/dome_coral", Vector3(0, 0.6 - 0.6 * r / 4.0, 0), 0.0, r / 4.0, {"bone_shell": accent.lerp(Color(0.95, 0.85, 0.82), 0.35)})
 	Build.collider_cyl(body, r * 0.95, r * 0.85 + 0.6, Vector3(0, (r * 0.85 + 0.6) * 0.5, 0))
 	var front := r * 0.95
 	Build.torus(root, 0.75, 0.95, m_gold(), Vector3(0, 1.5, front), Vector3(90, 0, 0))
@@ -250,10 +248,7 @@ static func dome(parent: Node3D, pos: Vector3, yaw: float, r: float, accent: Col
 
 ## A pearl lamp: a slim coral post holding a glowing pearl in a gold cup.
 static func lamp(parent: Node3D, pos: Vector3, color := Color(1.0, 0.9, 0.85)) -> void:
-	Build.cyl(parent, 0.1, 3.0, m_coral(), pos + Vector3(0, 1.5, 0), Vector3.ZERO, 0.06, 8)
-	Build.cyl(parent, 0.28, 0.2, m_gold(), pos + Vector3(0, 3.05, 0), Vector3.ZERO, 0.18, 10)
-	Build.sphere(parent, 0.22, Build.glow(color, 3.0), pos + Vector3(0, 3.3, 0), Vector3.ONE, 10)
-	Build.light(parent, pos + Vector3(0, 3.2, 0), color, 1.1, 8.0)
+	Props.lamp(parent, "coral", pos, color, Vector3(0, 3.2, 0), 1.1, 8.0, pos.x * 31.0)
 
 ## A branching coral tree in white, pink or teal.
 static func coral(parent: Node3D, pos: Vector3, s: float, rng: RandomNumberGenerator) -> void:
@@ -271,8 +266,7 @@ static func crystal_cluster(parent: Node3D, pos: Vector3, s: float, rng: RandomN
 		c.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 static func crate(parent: Node3D, pos: Vector3, yaw: float) -> void:
-	var b := Build.solid_box(parent, Vector3(1.4, 1.2, 1.4), m_krell(), pos + Vector3(0, 0.6, 0), Vector3(0, yaw, 0))
-	Build.box(b, Vector3(1.42, 0.15, 1.42), m_dark(), Vector3(0, 0.3, 0))
+	Props.crate(parent, pos, yaw)
 
 ## A docked Krell frigate: a long armoured hull on landing struts, engines dark.
 static func frigate(parent: Node3D, pos: Vector3, yaw: float, s := 1.0) -> Node3D:

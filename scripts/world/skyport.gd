@@ -198,17 +198,13 @@ static func rails(parent: Node3D, id: String, gaps: Array, gap_width := 7.0, hei
 
 # ------------------------------------------------------------------ props
 static func lamp(parent: Node3D, pos: Vector3, color := Color(1.0, 0.8, 0.5)) -> void:
-	Build.cyl(parent, 0.08, 3.4, m_gold(), pos + Vector3(0, 1.7, 0))
-	Build.sphere(parent, 0.28, Build.glow(color, 3.0), pos + Vector3(0, 3.55, 0), Vector3.ONE, 10)
-	Build.torus(parent, 0.3, 0.38, m_gold(), pos + Vector3(0, 3.4, 0))
-	Build.light(parent, pos + Vector3(0, 3.4, 0), color, 1.4, 9.0)
+	Props.lamp(parent, "gold", pos, color, Vector3(0, 3.4, 0), 1.4, 9.0)
 
 static func jump_pad(parent: Node3D, pos: Vector3) -> Node3D:
 	var n := Node3D.new()
 	n.position = pos
 	parent.add_child(n)
-	Build.cyl(n, 1.5, 0.25, m_steel(), Vector3(0, 0.12, 0), Vector3.ZERO, -1.0, 20)
-	Build.cyl(n, 1.15, 0.28, Build.glow(Color(0.3, 0.95, 1.0), 2.5), Vector3(0, 0.15, 0), Vector3.ZERO, -1.0, 20)
+	Models.place(n, "props/prop_jump_pad")
 	for i in 3:
 		var ring := Build.torus(n, 0.9 - i * 0.2, 1.0 - i * 0.2, Build.glow(Color(0.5, 1.0, 1.0), 3.0), Vector3(0, 0.5 + i * 0.5, 0))
 		ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -231,10 +227,12 @@ static func planter(parent: Node3D, pos: Vector3, rng: RandomNumberGenerator) ->
 		f.mesh = Foliage.plant("flower", [Color(1.0, 0.8, 0.35), Color(1.0, 0.5, 0.65), Color(0.7, 0.8, 1.0)][k % 3])
 
 static func crate(parent: Node3D, pos: Vector3, yaw: float, size := Vector3(2.4, 2.2, 5.0), color := Color(0.95, 0.72, 0.15)) -> void:
-	var body := Build.solid_box(parent, size, Build.mat(color, 0.6, 0.3), pos + Vector3(0, size.y * 0.5, 0), Vector3(0, yaw, 0))
-	for i in int(size.z / 0.8):
-		Build.box(body, Vector3(size.x + 0.04, size.y - 0.3, 0.12), Build.mat(color.darkened(0.25), 0.6, 0.3), Vector3(0, 0, -size.z * 0.5 + 0.4 + i * 0.8))
-	Build.box(body, Vector3(size.x + 0.06, 0.25, size.z + 0.06), m_dark(), Vector3(0, -size.y * 0.5 + 0.12, 0))
+	var body := StaticBody3D.new()
+	body.position = pos
+	body.rotation.y = deg_to_rad(yaw)
+	parent.add_child(body)
+	Build.collider_box(body, size, Vector3(0, size.y * 0.5, 0))
+	Models.place(body, "props/prop_container", Vector3.ZERO, 0.0, 1.0, {"paint_body": color}).scale = size / Vector3(2.4, 2.2, 5.0)
 
 ## A city building whose door faces `facing` (radians, direction of its front).
 static func building(parent: Node3D, pos: Vector3, facing: float, size: Vector3, wall: Color, accent: Color, title: String) -> Node3D:
@@ -281,13 +279,8 @@ static func market_stall(parent: Node3D, pos: Vector3, facing: float, cloth: Col
 	body.position = pos
 	body.rotation.y = facing
 	parent.add_child(body)
-	Build.box(body, Vector3(3.0, 1.0, 1.2), Build.mat(Color(0.5, 0.36, 0.25), 0.8), Vector3(0, 0.5, 0))
 	Build.collider_box(body, Vector3(3.0, 1.0, 1.2), Vector3(0, 0.5, 0))
-	for x in [-1.4, 1.4]:
-		Build.cyl(body, 0.06, 2.6, m_gold(), Vector3(x, 1.3, -0.5))
-	Build.box(body, Vector3(3.4, 0.08, 2.0), Build.mat(cloth, 0.8), Vector3(0, 2.6, 0.1), Vector3(-12, 0, 0))
-	for i in 5:
-		Build.sphere(body, 0.14, Build.mat(Color.from_hsv(randf(), 0.6, 0.95), 0.6), Vector3(-1.1 + i * 0.55, 1.12, 0.1), Vector3.ONE, 8)
+	Models.place(body, "props/prop_stall", Vector3.ZERO, 0.0, 1.0, {"canvas_main": cloth, "planks_dark": Color(0.62, 0.45, 0.3)})
 
 # ------------------------------------------------------------------ landmarks
 static func landing_pad(parent: Node3D) -> void:

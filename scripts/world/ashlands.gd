@@ -235,14 +235,10 @@ static func cabin(parent: Node3D, pos: Vector3, yaw: float, size: Vector3, accen
 	return root.global_position + Basis(Vector3.UP, yaw) * Vector3(0, 0, front + 2.2)
 
 static func crate(parent: Node3D, pos: Vector3, yaw: float, krell := true) -> void:
-	var b := Build.solid_box(parent, Vector3(1.4, 1.2, 1.4), m_krell() if krell else m_rust(), pos + Vector3(0, 0.6, 0), Vector3(0, yaw, 0))
-	Build.box(b, Vector3(1.42, 0.15, 1.42), m_dark(), Vector3(0, 0.3, 0))
+	Props.crate(parent, pos, yaw, Props.YELLOW if krell else Color(0.62, 0.26, 0.16))
 
 static func lamp(parent: Node3D, pos: Vector3, color: Color) -> void:
-	Build.cyl(parent, 0.09, 3.4, m_steel(), pos + Vector3(0, 1.7, 0))
-	Build.box(parent, Vector3(0.5, 0.35, 0.5), m_dark(), pos + Vector3(0, 3.45, 0))
-	Build.sphere(parent, 0.2, Build.glow(color, 3.0), pos + Vector3(0, 3.2, 0), Vector3.ONE, 8)
-	Build.light(parent, pos + Vector3(0, 3.0, 0), color, 1.2, 8.0)
+	Props.lamp(parent, "pole", pos, color, Vector3(0, 3.0, 0), 1.2, 8.0)
 
 ## A starglass crystal cluster: cyan shards that glow against the black rock.
 static func crystal_cluster(parent: Node3D, pos: Vector3, s: float, rng: RandomNumberGenerator) -> void:

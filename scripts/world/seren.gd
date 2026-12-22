@@ -294,7 +294,7 @@ func _build_scenery() -> void:
 		for k in rng.randi_range(4, 8):
 			var o := Vector2.from_angle(rng.randf() * TAU) * rng.randf_range(0.1, 0.72) * rad
 			trees.append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * rng.randf_range(0.7, 1.3)), base + Vector3(o.x, rad * 0.14 * sqrt(1.0 - pow(o.length() / rad, 2.0)) - 0.6, o.y)))
-	Foliage.scatter(self, Cliffs.model("peak"), roots, Surf.make("cliff_white", Color(0.66, 0.63, 0.74), 0.94, 0.0, {"model": true}), [], false)
+	Foliage.scatter(self, Cliffs.model("peak"), roots, Cliffs.rock("seren", Color(0.66, 0.63, 0.74), "cliff"), [], false)
 	Foliage.scatter(self, Foliage.plant("canopy"), trees, Foliage.tinted(Color(0.7, 1.25, 1.15)), [], false)
 	for m in [[Vector3(-380, 260, -560), 46.0, Color(0.95, 0.95, 1.0)], [Vector3(300, 180, -620), 22.0, Color(0.95, 0.85, 0.9)]]:
 		var moon := Build.sphere(self, m[1], Build.glow(m[2], 0.5), m[0], Vector3.ONE, 20)
@@ -305,7 +305,7 @@ func _build_scenery() -> void:
 		var c: Vector2 = isl[1]
 		var r3: float = isl[2]
 		unders.append(Transform3D(Basis(Vector3.RIGHT, PI).rotated(Vector3.UP, r3).scaled(Vector3(r3 * 0.85 / 20.0, 0.85, r3 * 0.85 / 20.0)), Vector3(c.x, -8.0, c.y)))
-	Foliage.scatter(self, Cliffs.model("peak"), unders, Surf.make("cliff_white", Color(0.62, 0.58, 0.68), 0.94, 0.0, {"model": true}), [], false)
+	Foliage.scatter(self, Cliffs.model("peak"), unders, Cliffs.rock("seren", Color(0.62, 0.58, 0.68), "cliff"), [], false)
 	# Light-motes drifting up off the garden
 	_motes = CPUParticles3D.new()
 	_motes.amount = 80

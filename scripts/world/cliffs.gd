@@ -7,14 +7,44 @@ extends Node3D
 ## [surface, colour, horizon shape, pillars, how many crags]
 const ROCK := {
 	"verdance": ["cliff", Color(0.42, 0.43, 0.38), "peak", 0, 60], "haven": ["cliff", Color(0.44, 0.44, 0.4), "peak", 0, 50],
-	"tessaly": ["rock_blue", Color(0.42, 0.5, 0.64), "peak", 0, 60], "solenne": ["cliff_red", Color(0.72, 0.47, 0.31), "mesa", 9, 60],
-	"embrys": ["basalt", Color(0.27, 0.2, 0.21), "peak", 7, 70], "oriel": ["cliff_white", Color(0.62, 0.62, 0.66), "mesa", 6, 60],
-	"kaldra": ["sandstone", Color(0.6, 0.34, 0.23), "mesa", 10, 70], "meridian": ["rock_dark", Color(0.4, 0.33, 0.42), "mesa", 8, 60],
-	"vesper": ["cliff_red", Color(0.4, 0.31, 0.31), "mesa", 4, 60], "farthing": ["cliff", Color(0.58, 0.47, 0.36), "", 0, 45],
-	"jubilee": ["cliff_white", Color(0.44, 0.4, 0.54), "", 0, 40],
+	"tessaly": ["rock_blue", Color(0.42, 0.5, 0.64), "peak", 0, 60], "solenne": ["cliff", Color(0.72, 0.47, 0.31), "mesa", 9, 60],
+	"embrys": ["basalt", Color(0.27, 0.2, 0.21), "peak", 7, 70], "oriel": ["cliff", Color(0.62, 0.62, 0.66), "mesa", 6, 60],
+	"kaldra": ["sandstone", Color(0.5, 0.35, 0.29), "mesa", 10, 70], "meridian": ["rock_dark", Color(0.4, 0.33, 0.42), "mesa", 8, 60],
+	"vesper": ["cliff", Color(0.4, 0.31, 0.31), "mesa", 4, 60], "farthing": ["cliff", Color(0.58, 0.47, 0.36), "", 0, 45],
+	"jubilee": ["cliff", Color(0.44, 0.4, 0.54), "", 0, 40],
+}
+
+## How the rock is painted: light beds, dark beds, how clear the beds are, beds to the metre, rain streaks, shine
+const PAINT := {
+	"verdance": [Color(0.60, 0.60, 0.50), Color(0.27, 0.30, 0.27), 0.45, 0.16, 0.6, 0.0], "haven": [Color(0.64, 0.62, 0.52), Color(0.29, 0.30, 0.27), 0.45, 0.16, 0.55, 0.0],
+	"tessaly": [Color(0.72, 0.84, 0.95), Color(0.20, 0.30, 0.48), 0.75, 0.14, 0.3, 0.75], "solenne": [Color(0.93, 0.76, 0.54), Color(0.50, 0.25, 0.17), 0.95, 0.24, 0.45, 0.0],
+	"embrys": [Color(0.42, 0.31, 0.29), Color(0.12, 0.08, 0.10), 0.6, 0.18, 0.35, 0.25], "oriel": [Color(0.86, 0.84, 0.80), Color(0.40, 0.41, 0.50), 0.7, 0.22, 0.6, 0.0],
+	"kaldra": [Color(0.74, 0.62, 0.50), Color(0.26, 0.19, 0.24), 0.95, 0.2, 0.5, 0.0], "meridian": [Color(0.62, 0.50, 0.60), Color(0.20, 0.15, 0.27), 0.8, 0.2, 0.4, 0.1],
+	"vesper": [Color(0.56, 0.44, 0.40), Color(0.20, 0.15, 0.17), 0.85, 0.22, 0.7, 0.15], "farthing": [Color(0.78, 0.66, 0.48), Color(0.38, 0.28, 0.22), 0.6, 0.2, 0.5, 0.0],
+	"jubilee": [Color(0.66, 0.60, 0.74), Color(0.24, 0.21, 0.36), 0.75, 0.2, 0.4, 0.1], "seren": [Color(0.90, 0.86, 0.94), Color(0.44, 0.41, 0.54), 0.6, 0.12, 0.5, 0.0],
 }
 
 static var _mesh := {}
+static var _mats := {}
+
+## The painted rock of a world; `far` is for the shapes on the horizon, which are many times larger.
+static func rock(w: String, tint: Color, kind: String, far := false) -> ShaderMaterial:
+	var key := "%s|%s|%s" % [w, tint.to_html(), far]
+	if not _mats.has(key):
+		var k: Array = PAINT[w]
+		var m := ShaderMaterial.new()
+		m.shader = preload("res://shaders/cliff.gdshader")
+		m.set_shader_parameter("surface", Surf.texture(Surf.KINDS[kind]["tex"]))
+		m.set_shader_parameter("tint", tint)
+		m.set_shader_parameter("pale", k[0])
+		m.set_shader_parameter("deep", k[1])
+		m.set_shader_parameter("strata", k[2])
+		m.set_shader_parameter("bed", k[3] * (0.4 if far else 1.0))
+		m.set_shader_parameter("streaks", k[4])
+		m.set_shader_parameter("gloss", k[5])
+		m.set_shader_parameter("tile", 0.13 if not far else 0.06)
+		_mats[key] = m
+	return _mats[key]
 
 var world := ""
 var _keep: Array = []
@@ -54,7 +84,7 @@ func _ready() -> void:
 					s += 9.0
 			elif n is Node3D:
 				_keep.append((n as Node3D).global_position)
-	var mat := Surf.make(k[0], k[1], 0.94, 0.0, {"model": true})
+	var mat := rock(world, k[1], k[0])
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash("cliffs" + world)
 	var spots := {}
@@ -242,6 +272,6 @@ func _horizon(shape: String, kind: String, tint: Color) -> void:
 		mm.set_instance_transform(i, list[i])
 	var mi2 := MultiMeshInstance3D.new()
 	mi2.multimesh = mm
-	mi2.material_override = Surf.make(kind, tint, 0.96, 0.0, {"model": true, "tile": 0.05})
+	mi2.material_override = rock(world, tint, kind, true)
 	mi2.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(mi2)

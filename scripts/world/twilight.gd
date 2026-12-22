@@ -225,9 +225,11 @@ static func lantern_post(parent: Node3D, pos: Vector3, color := Color(1.0, 0.75,
 
 ## A Builder road pylon: a slim stone post with a brass cap and a gold light.
 static func pylon(parent: Node3D, pos: Vector3) -> void:
-	Build.solid_box(parent, Vector3(0.6, 3.6, 0.6), m_stone(), pos + Vector3(0, 1.8, 0))
-	Build.box(parent, Vector3(0.75, 0.25, 0.75), m_brass(), pos + Vector3(0, 3.7, 0))
-	Build.sphere(parent, 0.22, m_lamp(), pos + Vector3(0, 4.05, 0), Vector3.ONE, 8)
+	Models.place(parent, "ruins/road_post", pos, 0.0, 1.0, {"glyph_stone": Color(0.52, 0.46, 0.5)})
+	var solid := StaticBody3D.new()
+	parent.add_child(solid)
+	solid.global_position = pos
+	Build.collider_box(solid, Vector3(0.6, 3.6, 0.6), Vector3(0, 1.8, 0))
 	Build.light(parent, pos + Vector3(0, 4.1, 0), Color(1.0, 0.8, 0.45), 1.0, 9.0)
 
 ## Twilight flora: a bundle of tall dark reeds tipped with glowing bulbs.

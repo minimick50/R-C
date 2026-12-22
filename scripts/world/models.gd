@@ -34,11 +34,11 @@ static func make(id: String, palette := {}, opts := {}) -> Node3D:
 	return n
 
 ## Makes a model and puts it in the world in one go.
-static func place(parent: Node, id: String, pos := Vector3.ZERO, yaw_deg := 0.0, scale := 1.0, palette := {}, opts := {}) -> Node3D:
+static func place(parent: Node, id: String, pos := Vector3.ZERO, yaw_deg := 0.0, scale: Variant = 1.0, palette := {}, opts := {}) -> Node3D:
 	var n := make(id, palette, opts)
 	n.position = pos
 	n.rotation.y = deg_to_rad(yaw_deg)
-	n.scale = Vector3.ONE * scale
+	n.scale = scale if scale is Vector3 else Vector3.ONE * float(scale)
 	parent.add_child(n)
 	return n
 

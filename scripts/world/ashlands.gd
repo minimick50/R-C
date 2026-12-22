@@ -243,11 +243,7 @@ static func forge_pillar(parent: Node3D, p: Vector3, h: float, broken := false) 
 	parent.add_child(body)
 	body.global_position = p
 	var hh := h * (0.55 if broken else 1.0)
-	Build.box(body, Vector3(2.0, 0.6, 2.0), m_basalt_light(), Vector3(0, 0.3, 0))
-	Build.box(body, Vector3(1.3, hh, 1.3), m_basalt(), Vector3(0, hh * 0.5 + 0.6, 0))
-	Build.box(body, Vector3(0.2, hh * 0.9, 1.34), Build.glow(Color(1.0, 0.55, 0.2), 2.0), Vector3(0, hh * 0.5 + 0.6, 0))
-	if not broken:
-		Build.box(body, Vector3(2.0, 0.5, 2.0), m_basalt_light(), Vector3(0, hh + 0.85, 0))
+	Models.place(body, "ruins/forge_pillar_broken" if broken else "ruins/forge_pillar", Vector3.ZERO, float(int(absf(p.x * 7.0 + p.z * 3.0)) % 4) * 90.0, Vector3(1.0, h / 9.0, 1.0), {"rock_stone": Color(0.32, 0.26, 0.27)})
 	Build.collider_box(body, Vector3(1.4, hh + 0.6, 1.4), Vector3(0, (hh + 0.6) * 0.5, 0))
 
 ## A refinery prisoner cage: a barred steel box with a glowing Krell lock. Returns [root, door].

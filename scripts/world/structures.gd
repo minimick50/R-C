@@ -409,13 +409,9 @@ static func ruins(parent: Node3D, c: Vector3) -> Dictionary:
 		if i % 5 == 2:
 			h *= 0.5  # crumbled
 		var p := dir * wall_r + Vector3(0, h * 0.5 - 0.3, 0)
-		var seg := Build.box(body, Vector3(1.0, h, 4.6), stone if i % 2 == 0 else stone_d, p)
-		seg.rotation.y = -a
+		Models.place(body, "ruins/court_wall_broken" if i % 5 == 2 or i % 7 == 4 else "ruins/court_wall", dir * wall_r - Vector3(0, 0.1, 0), 90.0 - rad_to_deg(a), Vector3(1.0, maxf(h, 2.6) / 3.45, 1.0), {"glyph_stone": RUIN if i % 2 == 0 else RUIN.darkened(0.12), "glow_rune": Color(0.4, 0.9, 1.0)})
 		var cs := Build.collider_box(body, Vector3(1.0, h, 4.6), p)
 		cs.rotation.y = -a
-		if i % 3 == 0:
-			var m := Build.box(body, Vector3(1.1, 0.3, 4.7), moss, p + Vector3(0, h * 0.5, 0))
-			m.rotation.y = -a
 	# Gate barrier (east)
 	var gate := StaticBody3D.new()
 	gate.position = Vector3(wall_r, 0, 0)
@@ -433,8 +429,7 @@ static func ruins(parent: Node3D, c: Vector3) -> Dictionary:
 	gate.add_child(barrier)
 	var gate_col := Build.collider_box(gate, Vector3(0.6, 6.0, 8.5), Vector3(0, 3.0, 0))
 	for s in [-1, 1]:
-		Build.box(root, Vector3(1.6, 7.0, 1.6), stone, Vector3(wall_r, 3.2, 4.8 * s))
-		Build.box(root, Vector3(1.0, 0.5, 1.0), rune, Vector3(wall_r - 0.4, 6.0, 4.8 * s))
+		Models.place(root, "ruins/gate_tower", Vector3(wall_r, -0.3, 4.8 * s), 90.0, 0.62, {"glyph_stone": RUIN, "rock_stone": RUIN.lightened(0.08), "glow_rune": Color(0.4, 0.9, 1.0)})
 		Build.collider_box(body, Vector3(1.6, 7.0, 1.6), Vector3(wall_r, 3.2, 4.8 * s))
 	Build.box(root, Vector3(2.0, 1.2, 11.2), stone_d, Vector3(wall_r, 7.2, 0))
 	out["gate"] = gate
@@ -470,6 +465,8 @@ static func ruins(parent: Node3D, c: Vector3) -> Dictionary:
 		_pillar(root, p, 4.0, false)
 	return out
 
+const RUIN := Color(0.56, 0.57, 0.5)
+
 static func _pillar(root: Node3D, p: Vector3, h: float, fallen: bool) -> void:
 	var s := StaticBody3D.new()
 	s.position = p + Vector3(0, Terrain.height_at(root.position.x + p.x, root.position.z + p.z) - root.position.y, 0)
@@ -479,9 +476,10 @@ static func _pillar(root: Node3D, p: Vector3, h: float, fallen: bool) -> void:
 		Build.cyl(s, 0.7, h, Structures.m_stone(), Vector3(0, 0.6, 0), Vector3(0, ry, 90))
 		Build.collider_box(s, Vector3(h, 1.3, 1.3), Vector3(0, 0.6, 0), Vector3(0, ry, 0))
 	else:
-		Build.box(s, Vector3(1.8, 0.6, 1.8), Structures.m_stone_dark(), Vector3(0, 0.3, 0))
-		Build.cyl(s, 0.65, h, Structures.m_stone(), Vector3(0, h * 0.5 + 0.5, 0), Vector3.ZERO, 0.6, 10)
-		Build.box(s, Vector3(1.6, 0.2, 1.6), Structures.m_moss(), Vector3(0, h + 0.55, 0))
+		if h < 4.5:
+			Models.place(s, "ruins/column_broken", Vector3.ZERO, fmod(absf(p.x * 41.0 + p.z * 17.0), 360.0), Vector3(1.0, (h + 0.6) / 5.2, 1.0), {"glyph_stone": RUIN})
+		else:
+			Models.place(s, "ruins/column", Vector3.ZERO, 0.0, Vector3(1.0, (h + 0.6) / 9.5, 1.0), {"glyph_stone": RUIN})
 		Build.collider_cyl(s, 0.7, h + 0.6, Vector3(0, (h + 0.6) * 0.5, 0))
 
 ## A resonance pylon: a stone obelisk topped with a crystal that only rings when struck by a bolt.
@@ -489,9 +487,7 @@ static func pylon(parent: Node3D, pos: Vector3, index: int, on_hit: Callable) ->
 	var root := StaticBody3D.new()
 	root.position = pos
 	parent.add_child(root)
-	Build.box(root, Vector3(3.0, 0.8, 3.0), m_stone_dark(), Vector3(0, 0.2, 0))
-	Build.cyl(root, 0.9, 6.0, m_stone(), Vector3(0, 3.4, 0), Vector3.ZERO, 0.45, 4)
-	Build.box(root, Vector3(0.3, 4.0, 0.05), Build.glow(Color(0.4, 0.9, 1.0, 0.6), 1.0), Vector3(0, 3.2, 0.68))
+	Models.place(root, "ruins/obelisk", Vector3.ZERO, 0.0, 1.0, {"glyph_stone": RUIN, "glow_rune": Color(0.4, 0.9, 1.0)})
 	Build.collider_box(root, Vector3(1.6, 6.5, 1.6), Vector3(0, 3.2, 0))
 	var crystal := CrystalTarget.new()
 	crystal.position = Vector3(0, 7.3, 0)

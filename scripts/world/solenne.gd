@@ -557,13 +557,17 @@ func _build_outskirts() -> void:
 func _rp(x: float, z: float, lift := 0.0) -> Vector3:
 	return Vector3(x, Dunes.RUINS_H + lift, z)
 
+const SAND := Color(0.82, 0.69, 0.51)
+
 func _build_ruins() -> void:
 	# The ruin gate at the top of the canyon: two great pylons and a fallen lintel
 	var g := Dunes.point(Dunes.RUINS_GATE.x, Dunes.RUINS_GATE.y)
 	for side in [-1, 1]:
-		var pyl := Build.solid_box(self, Vector3(3.0, 12.0, 3.0), Dunes.m_sandstone(), g + Vector3(7.0 * side, 6.0, 0))
-		Build.box(pyl, Vector3(3.2, 0.4, 3.2), Dunes.m_gold(), Vector3(0, 3.0, 0))
-		Build.box(pyl, Vector3(0.2, 4.0, 1.2), Build.glow(Color(1.0, 0.8, 0.4), 1.5), Vector3(1.55 * -side, 0.5, 0))
+		Models.place(self, "ruins/gate_tower", g + Vector3(7.0 * side, -0.2, 0), 0.0, 1.0, {"glyph_stone": SAND, "rock_stone": SAND.lightened(0.1)})
+		var solid := StaticBody3D.new()
+		add_child(solid)
+		solid.global_position = g + Vector3(7.0 * side, 0, 0)
+		Build.collider_box(solid, Vector3(3.0, 12.0, 3.0), Vector3(0, 6.0, 0))
 	Build.solid_box(self, Vector3(14.0, 1.6, 2.4), Dunes.m_sandstone(), g + Vector3(3.0, 0.8, -6.0), Vector3(0, 25, 8))
 	Build.label(self, "THE SUNSPIRE", g + Vector3(0, 13.5, 0), Color(1.0, 0.85, 0.5), 72)
 	_marker("ruins_gate", g + Vector3.UP)
@@ -587,14 +591,25 @@ func _build_ruins() -> void:
 			Dunes.ruin_pillar(self, _rp(p.x, p.y), rng.randf_range(5.0, 10.0), true)
 		else:
 			var s := Vector3(rng.randf_range(1.5, 4.0), rng.randf_range(0.8, 2.5), rng.randf_range(1.5, 3.0))
-			Build.solid_box(self, s, Dunes.m_sandstone(), _rp(p.x, p.y, s.y * 0.4), Vector3(rng.randf_range(-8, 8), rng.randf() * 90.0, rng.randf_range(-8, 8)))
+			var lump := StaticBody3D.new()
+			add_child(lump)
+			lump.global_position = _rp(p.x, p.y, s.y * 0.4)
+			lump.rotation_degrees = Vector3(rng.randf_range(-8, 8), rng.randf() * 90.0, rng.randf_range(-8, 8))
+			Models.place(lump, "ruins/block", Vector3.ZERO, 0.0, s / Vector3(2.7, 1.64, 2.0), {"glyph_stone": SAND})
+			Build.collider_box(lump, s, Vector3.ZERO)
 	for w in [[Vector2(-30, -110), 0.0], [Vector2(30, -112), 90.0], [Vector2(-22, -72), 70.0]]:
 		var wp: Vector2 = w[0]
-		Build.solid_box(self, Vector3(12.0, 3.5, 1.2), Dunes.m_sandstone(), _rp(wp.x, wp.y, 1.75), Vector3(0, w[1], 0))
-		Build.box(self, Vector3(12.1, 0.2, 1.3), Dunes.m_gold(), _rp(wp.x, wp.y, 3.0), Vector3(0, w[1], 0))
-	var head := Build.sphere(self, 2.4, Dunes.m_sandstone(), _rp(-18, -64, 0.8), Vector3(1.0, 1.15, 0.9), 12)
-	head.rotation_degrees = Vector3(0, 30, 25)
-	Build.box(self, Vector3(3.2, 0.5, 0.3), Dunes.m_gold(), _rp(-17.0, -63.0, 1.6), Vector3(0, 30, 25))
+		Models.place(self, "ruins/wall_run", _rp(wp.x, wp.y, -0.1), w[1], 1.0, {"glyph_stone": SAND})
+		var ws := StaticBody3D.new()
+		add_child(ws)
+		ws.global_position = _rp(wp.x, wp.y)
+		ws.rotation_degrees.y = w[1]
+		Build.collider_box(ws, Vector3(12.0, 3.5, 1.2), Vector3(0, 1.75, 0))
+	Models.place(self, "ruins/colossus_head", _rp(-18, -64, -1.35), 40.0, 1.25, {"glyph_stone": SAND})
+	var hb := StaticBody3D.new()
+	add_child(hb)
+	hb.global_position = _rp(-18, -64, 0.9)
+	Build.collider_cyl(hb, 2.0, 4.2, Vector3.ZERO)
 	# Sun mirrors
 	for i in 3:
 		var m2: Vector2 = Dunes.MIRRORS[i]

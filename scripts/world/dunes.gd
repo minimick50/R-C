@@ -247,11 +247,7 @@ static func ruin_pillar(parent: Node3D, p: Vector3, h: float, broken := false) -
 	parent.add_child(body)
 	body.global_position = p
 	var hh := h * (0.55 if broken else 1.0)
-	Build.box(body, Vector3(1.8, 0.6, 1.8), m_sandstone(), Vector3(0, 0.3, 0))
-	Build.cyl(body, 0.65, hh, m_sandstone(), Vector3(0, hh * 0.5 + 0.6, 0), Vector3.ZERO, -1.0, 10)
-	Build.torus(body, 0.62, 0.74, m_gold(), Vector3(0, hh * 0.6 + 0.6, 0))
-	if not broken:
-		Build.box(body, Vector3(1.9, 0.5, 1.9), m_sandstone(), Vector3(0, hh + 0.85, 0))
+	Models.place(body, "ruins/column_broken" if broken else "ruins/column", Vector3.ZERO, fmod(absf(p.x * 37.0 + p.z * 11.0), 360.0) if broken else 0.0, Vector3(1.0, h / 9.0, 1.0), {"glyph_stone": Color(0.78, 0.64, 0.46)})
 	Build.collider_cyl(body, 0.7, hh + 0.6, Vector3(0, (hh + 0.6) * 0.5, 0))
 
 ## A Veil-builder sun mirror on a stepped dais. Returns [root, pivot]: the pivot turns the disc.

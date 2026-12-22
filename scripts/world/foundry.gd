@@ -247,7 +247,12 @@ static func shed(parent: Node3D, pos: Vector3, yaw: float, size: Vector3, accent
 	Build.box(root, Vector3(size.x + 0.6, 0.4, size.z + 0.6), m_stone_dark(), Vector3(0, 0.2, 0))
 	Build.box(root, size, m_stone(), Vector3(0, size.y * 0.5 + 0.4, 0))
 	Build.box(root, Vector3(size.x + 0.2, 0.3, size.z + 0.2), m_brass(), Vector3(0, size.y * 0.55 + 0.4, 0))
-	Build.prism(root, Vector3(size.x + 1.0, 1.6, size.z + 1.0), m_copper(), Vector3(0, size.y + 1.2, 0))
+	Cottage._roof(root, size, size.y + 0.4, Color(0.62, 0.26, 0.18), size.x >= size.z, "tiles")
+	for sx in [-1, 1]:
+		for sz in [-1, 1]:
+			Build.box(root, Vector3(0.45, size.y, 0.45), m_brass(), Vector3(sx * size.x * 0.5, size.y * 0.5 + 0.4, sz * size.z * 0.5))
+	Build.cyl(root, 0.38, 3.0, m_copper(), Vector3(size.x * 0.28, size.y + 2.2, -size.z * 0.15), Vector3.ZERO, 0.3, 16)
+	Cottage._smoke(root, Vector3(size.x * 0.28, size.y + 3.8, -size.z * 0.15))
 	Build.collider_box(body, size, Vector3(0, size.y * 0.5 + 0.4, 0))
 	var front := size.z * 0.5
 	Build.box(root, Vector3(1.6, 2.4, 0.15), m_dark(), Vector3(0, 1.6, front + 0.02))

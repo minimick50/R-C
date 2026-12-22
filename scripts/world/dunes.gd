@@ -147,7 +147,7 @@ static func ground_color(x: float, z: float, h: float, pd: float) -> Color:
 
 # ================================================================== materials
 static func m_adobe() -> Material:
-	return Build.mat(Color(0.92, 0.78, 0.6), 0.9)
+	return Build.mat(Color(0.92, 0.78, 0.6), 0.9, 0.0, 0.0, "plaster")
 
 static func m_adobe_dark() -> Material:
 	return Build.mat(Color(0.7, 0.5, 0.36), 0.9)

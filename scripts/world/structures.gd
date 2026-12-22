@@ -214,20 +214,8 @@ static func _building(root: Node3D, pos: Vector3, size: Vector3, roof: Color, ki
 	var wall_c := Color(0.82, 0.76, 0.62) if kind != "command" else Color(0.7, 0.72, 0.68)
 	# Raised foundation so it sits well on uneven ground
 	Build.box(b, Vector3(size.x + 0.6, 1.4, size.z + 0.6), Structures.m_stone_dark(), Vector3(0, -0.3, 0))
-	Build.box(b, Vector3(size.x, size.y, size.z), Build.mat(wall_c, 0.85), Vector3(0, size.y * 0.5 + 0.3, 0))
-	# Corner beams
-	for sx in [-1, 1]:
-		for sz in [-1, 1]:
-			Build.box(b, Vector3(0.3, size.y + 0.2, 0.3), Structures.m_wood_dark(), Vector3(sx * size.x * 0.5, size.y * 0.5 + 0.3, sz * size.z * 0.5))
-	# Roof
-	var r := Build.prism(b, Vector3(size.x + 1.2, 2.0, size.z + 1.2), Build.mat(roof, 0.7), Vector3(0, size.y + 1.3, 0))
-	r.rotation_degrees.y = 90 if size.z > size.x else 0
-	# Door and windows on the front (+Z)
-	Build.box(b, Vector3(1.4, 2.4, 0.15), Structures.m_wood_dark(), Vector3(0, 1.5, size.z * 0.5 + 0.02))
-	for sx in [-1, 1]:
-		var w := Build.box(b, Vector3(1.2, 1.0, 0.1), Build.glow(Color(1.0, 0.8, 0.5), 1.2), Vector3(sx * size.x * 0.3, size.y * 0.6 + 0.3, size.z * 0.5 + 0.02))
-		w.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		Build.box(b, Vector3(1.4, 0.12, 0.25), Structures.m_wood_dark(), Vector3(sx * size.x * 0.3, size.y * 0.6 - 0.25, size.z * 0.5 + 0.08))
+	Build.box(b, Vector3(size.x, size.y, size.z), Build.mat(wall_c, 0.88, 0.0, 0.0, "plaster"), Vector3(0, size.y * 0.5 + 0.3, 0))
+	Cottage.dress(b, size, roof, 0.3, {"porch": kind == "house", "chimney": kind != "command", "roof": "slate" if kind == "command" else "tiles"})
 	Build.collider_box(b, Vector3(size.x + 0.6, size.y + 1.4, size.z + 0.6), Vector3(0, size.y * 0.5 - 0.1, 0))
 	match kind:
 		"command":

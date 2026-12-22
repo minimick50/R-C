@@ -161,7 +161,7 @@ static func office(parent: Node3D, pos: Vector3, yaw: float, size: Vector3, sign
 	Build.box(b, size, m_brick(), Vector3(0, size.y * 0.5, 0))
 	Build.box(b, Vector3(size.x + 0.5, 0.6, size.z + 0.5), m_cream(), Vector3(0, 0.3, 0))
 	Build.box(b, Vector3(size.x + 0.7, 0.4, size.z + 0.7), m_cream(), Vector3(0, size.y, 0))
-	Build.prism(b, Vector3(size.x + 1.2, size.y * 0.55, size.z + 1.2), Build.mat(Color(0.14, 0.36, 0.46), 0.6, 0.0, 0.0, "tiles"), Vector3(0, size.y * 1.275 + 0.2, 0))
+	Cottage._roof(b, size, size.y + 0.2, Color(0.16, 0.4, 0.5), size.x >= size.z, "tiles")
 	for sx in [-1, 1]:
 		Build.box(b, Vector3(0.5, size.y, 0.5), m_cream(), Vector3(sx * size.x * 0.5, size.y * 0.5, size.z * 0.5))
 		Build.box(b, Vector3(1.3, 1.5, 0.12), Build.glow(Color(1.0, 0.86, 0.58), 1.0), Vector3(sx * size.x * 0.33, size.y * 0.5, size.z * 0.5 + 0.03))

@@ -176,7 +176,7 @@ static func ground_color(x: float, z: float, h: float, pd: float) -> Color:
 
 # ================================================================== materials
 static func m_plaster() -> Material:
-	return Build.mat(Color(0.9, 0.84, 0.72), 0.85)
+	return Build.mat(Color(0.93, 0.87, 0.75), 0.88, 0.0, 0.0, "plaster")
 
 static func m_krell() -> Material:
 	return Build.mat(Color(0.95, 0.72, 0.15), 0.45, 0.4)
@@ -194,17 +194,7 @@ static func house(parent: Node3D, pos: Vector3, yaw: float, size: Vector3, roof:
 	b.rotation.y = yaw
 	Build.box(b, Vector3(size.x + 0.6, 1.4, size.z + 0.6), Structures.m_stone_dark(), Vector3(0, -0.3, 0))
 	Build.box(b, Vector3(size.x, size.y, size.z), m_plaster(), Vector3(0, size.y * 0.5 + 0.3, 0))
-	for sx in [-1, 1]:
-		for sz in [-1, 1]:
-			Build.box(b, Vector3(0.3, size.y + 0.2, 0.3), Structures.m_wood_dark(), Vector3(sx * size.x * 0.5, size.y * 0.5 + 0.3, sz * size.z * 0.5))
-	var r := Build.prism(b, Vector3(size.x + 1.2, 2.2, size.z + 1.2), Build.mat(roof, 0.7), Vector3(0, size.y + 1.4, 0))
-	r.rotation_degrees.y = 90 if size.z > size.x else 0
-	Build.box(b, Vector3(1.4, 2.4, 0.15), Structures.m_wood_dark(), Vector3(0, 1.5, size.z * 0.5 + 0.02))
-	for sx in [-1, 1]:
-		var w := Build.box(b, Vector3(1.1, 1.0, 0.1), Build.glow(Color(1.0, 0.8, 0.5), 1.2), Vector3(sx * size.x * 0.3, size.y * 0.6 + 0.3, size.z * 0.5 + 0.02))
-		w.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		Build.box(b, Vector3(1.3, 0.12, 0.3), Structures.m_wood_dark(), Vector3(sx * size.x * 0.3, size.y * 0.6 - 0.25, size.z * 0.5 + 0.1))
-		Build.box(b, Vector3(1.1, 0.35, 0.35), Build.mat(Color(0.3, 0.5, 0.2), 0.9), Vector3(sx * size.x * 0.3, size.y * 0.6 - 0.05, size.z * 0.5 + 0.22))
+	Cottage.dress(b, size, roof, 0.3, {"porch": sign_text == ""})
 	Build.collider_box(b, Vector3(size.x + 0.6, size.y + 1.4, size.z + 0.6), Vector3(0, size.y * 0.5 - 0.1, 0))
 	if sign_text != "":
 		Build.label(b, sign_text, Vector3(0, size.y + 0.1, size.z * 0.5 + 0.15), Color(1.0, 0.85, 0.5), 64, false)

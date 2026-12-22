@@ -183,6 +183,7 @@ static func module(parent: Node3D, pos: Vector3, yaw: float, size: Vector3, acce
 	var win := Build.glow(Color(1.0, 0.85, 0.55), 1.6)
 	for i in range(-1, 2, 2):
 		Build.box(root, Vector3(1.2, 0.8, 0.08), win, Vector3(i * size.x * 0.3, 2.2, front + 0.04))
+	Cottage.module(root, size, 0.0, accent, Color(1.0, 0.85, 0.55), false)
 	Build.label(root, sign, Vector3(0, size.y + 1.4, front * 0.6), accent.lightened(0.3), 54)
 	Build.light(root, Vector3(0, 3.0, front + 1.2), Color(1.0, 0.8, 0.55), 1.2, 7.0)
 	# Returns the point just outside the door

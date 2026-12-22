@@ -222,7 +222,8 @@ static func station(parent: Node3D, pos: Vector3, yaw: float) -> Dictionary:
 	b.global_position = pos
 	b.rotation.y = yaw
 	Build.box(b, Vector3(12.6, 1.0, 9.6), Structures.m_stone_dark(), Vector3(0, -0.2, 0))
-	Build.box(b, Vector3(12, 5.0, 9), Build.mat(Color(0.82, 0.78, 0.7), 0.8), Vector3(0, 2.8, 0))
+	Build.box(b, Vector3(12, 5.0, 9), Build.mat(Color(0.82, 0.78, 0.7), 0.8, 0.0, 0.0, "corrugated"), Vector3(0, 2.8, 0))
+	Cottage.module(b, Vector3(12, 5.0, 9), 0.4, Color(0.9, 0.5, 0.2))
 	Build.box(b, Vector3(12.6, 0.5, 9.6), m_steel(), Vector3(0, 5.5, 0))
 	Build.box(b, Vector3(12.2, 0.4, 0.3), Build.glow(Color(0.45, 0.85, 1.0), 1.6), Vector3(0, 4.6, 4.52))
 	Build.box(b, Vector3(1.6, 2.6, 0.15), Structures.m_dark(), Vector3(0, 1.6, 4.52))

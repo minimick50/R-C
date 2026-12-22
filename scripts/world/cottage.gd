@@ -145,3 +145,48 @@ static func _smoke(b: Node3D, at: Vector3) -> void:
 	s.visibility_range_end = 70.0
 	s.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	b.add_child(s)
+
+## Dresses a plain prefab box as a working station cabin: corner posts, ribbed panels, portholes, vents, pipes, and
+## machinery on the roof. base is the height the walls start at. The front (+Z) is left clear for its door and sign.
+static func module(b: Node3D, size: Vector3, base: float, accent: Color, warm := Color(1.0, 0.82, 0.55), roof := true) -> void:
+	var seed_ := absi(hash(size + b.global_position.round())) % 997
+	var steel := Build.mat(Color(0.34, 0.36, 0.4), 0.45, 0.75)
+	var dark := Build.mat(Color(0.14, 0.15, 0.17), 0.6, 0.3)
+	var trim := Build.mat(accent, 0.5, 0.2, 0.0, "paint")
+	var top := base + size.y
+	for sx in [-1, 1]:
+		for sz in [-1, 1]:
+			Build.box(b, Vector3(0.4, size.y + 0.1, 0.4), trim, Vector3(sx * size.x * 0.5, base + size.y * 0.5, sz * size.z * 0.5))
+	for side in range(1, 4):
+		var wide: float = size.x if side == 2 else size.z
+		var deep: float = size.z if side == 2 else size.x
+		var f := Build.pivot(b, Vector3.ZERO, Vector3(0, side * 90.0, 0))
+		var z := deep * 0.5 + 0.04
+		var bays := maxi(2, int(round(wide / 2.2)))
+		var bw := wide / bays
+		for k in range(1, bays):
+			_quiet(Build.box(f, Vector3(0.18, size.y - 0.2, 0.16), steel, Vector3(-wide * 0.5 + k * bw, base + size.y * 0.5, z)))
+		for k in bays:
+			var at := Vector3(-wide * 0.5 + (k + 0.5) * bw, base + size.y * 0.5, z)
+			match (k + side + seed_) % 3:
+				0:
+					_quiet(Build.cyl(f, 0.42, 0.12, Build.glow(warm, 1.2), at + Vector3(0, 0.1, 0), Vector3(90, 0, 0), -1.0, 22))
+					_quiet(Build.torus(f, 0.4, 0.54, steel, at + Vector3(0, 0.1, 0.06), Vector3(90, 0, 0)))
+				1:
+					_quiet(Build.box(f, Vector3(bw * 0.62, 1.0, 0.1), dark, at + Vector3(0, -0.5, 0)))
+					for j in 5:
+						_quiet(Build.box(f, Vector3(bw * 0.58, 0.07, 0.14), steel, at + Vector3(0, -0.86 + j * 0.18, 0.03), Vector3(28, 0, 0)))
+				2:
+					_quiet(Build.box(f, Vector3(0.75, 0.95, 0.26), trim, at + Vector3(-0.1, -0.35, 0.08)))
+					_quiet(Build.box(f, Vector3(0.14, 0.14, 0.05), Build.glow(Color(0.5, 1.0, 0.6), 2.0), at + Vector3(0.08, -0.1, 0.23)))
+					_quiet(Build.cyl(f, 0.06, size.y * 0.5, steel, at + Vector3(-0.3, size.y * 0.22, 0.1), Vector3.ZERO, -1.0, 10))
+	if not roof:
+		return
+	var ac := Build.pivot(b, Vector3(size.x * 0.2 * (1.0 if seed_ % 2 == 0 else -1.0), top + 0.3, -size.z * 0.12))
+	Build.box(ac, Vector3(1.7, 0.85, 1.3), steel, Vector3(0, 0.42, 0))
+	_quiet(Build.cyl(ac, 0.46, 0.14, dark, Vector3(0, 0.88, 0), Vector3.ZERO, -1.0, 20))
+	for k in 3:
+		_quiet(Build.box(ac, Vector3(0.86, 0.05, 0.12), steel, Vector3(0, 0.97, 0), Vector3(0, k * 60.0, 0)))
+	Build.cyl(b, 0.12, size.x * 0.4, steel, Vector3(0, top + 0.5, size.z * 0.28), Vector3(0, 0, 90), -1.0, 12)
+	Build.cyl(b, 0.05, 2.6, steel, Vector3(-size.x * 0.4, top + 1.5, -size.z * 0.35), Vector3.ZERO, 0.03, 8)
+	_quiet(Build.sphere(b, 0.1, Build.glow(Color(1.0, 0.35, 0.28), 3.0), Vector3(-size.x * 0.4, top + 2.85, -size.z * 0.35), Vector3.ONE, 10))

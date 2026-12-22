@@ -219,10 +219,16 @@ static func jump_pad(parent: Node3D, pos: Vector3) -> Node3D:
 static func planter(parent: Node3D, pos: Vector3, rng: RandomNumberGenerator) -> void:
 	var body := Build.solid_box(parent, Vector3(2.4, 0.7, 2.4), m_white(), pos + Vector3(0, 0.35, 0))
 	Build.box(body, Vector3(2.2, 0.1, 2.2), Build.mat(Color(0.3, 0.22, 0.15)), Vector3(0, 0.36, 0))
-	Build.cyl(body, 0.12, 2.6, Build.mat(Color(0.5, 0.36, 0.25)), Vector3(0, 1.6, 0))
-	var leaf := Build.mat(Color(0.95, 0.55, 0.65) if rng.randf() < 0.5 else Color(0.45, 0.75, 0.4), 0.8)
-	Build.sphere(body, 1.3, leaf, Vector3(0, 3.2, 0), Vector3(1.0, 0.75, 1.0), 10)
-	Build.sphere(body, 0.8, leaf, Vector3(0.6, 3.7, 0.3), Vector3.ONE, 8)
+	var pink := rng.randf() < 0.5
+	if pink:
+		Foliage.single(body, "blossom", Vector3(0, 0.35, 0), 0.62, pos.x * 3.0 + pos.z, Color.WHITE, 0.05)
+	else:
+		Foliage.single(body, "canopy", Vector3(0, 0.35, 0), 0.24, pos.x * 3.0 + pos.z, Color(1.1, 1.15, 0.9), 0.05)
+	Build.box(body, Vector3(2.55, 0.12, 2.55), m_gold(), Vector3(0, 0.36, 0)).scale = Vector3(1, 0.6, 1)
+	for k in 5:
+		var a := k * TAU / 5.0 + 0.4
+		var f := Foliage.single(body, "flower", Vector3(cos(a) * 0.85, 0.38, sin(a) * 0.85), 0.42, a, Color.WHITE, 0.2)
+		f.mesh = Foliage.plant("flower", [Color(1.0, 0.8, 0.35), Color(1.0, 0.5, 0.65), Color(0.7, 0.8, 1.0)][k % 3])
 
 static func crate(parent: Node3D, pos: Vector3, yaw: float, size := Vector3(2.4, 2.2, 5.0), color := Color(0.95, 0.72, 0.15)) -> void:
 	var body := Build.solid_box(parent, size, Build.mat(color, 0.6, 0.3), pos + Vector3(0, size.y * 0.5, 0), Vector3(0, yaw, 0))
@@ -243,6 +249,20 @@ static func building(parent: Node3D, pos: Vector3, facing: float, size: Vector3,
 	Build.box(body, Vector3(size.x + 0.6, 0.4, size.z + 0.6), m_gold(), Vector3(0, size.y + 0.2, 0))
 	Build.cyl(body, size.x * 0.28, 3.0, wm, Vector3(0, size.y + 1.9, -size.z * 0.15), Vector3.ZERO, size.x * 0.2, 16)
 	Build.sphere(body, size.x * 0.2, m_glass(), Vector3(0, size.y + 3.4, -size.z * 0.15), Vector3(1, 0.7, 1), 16)
+	# Gilded pilasters and tall windows round the other three sides
+	for side in range(1, 4):
+		var wide: float = size.x if side == 2 else size.z
+		var deep: float = size.z if side == 2 else size.x
+		var f := Build.pivot(body, Vector3.ZERO, Vector3(0, side * 90.0, 0))
+		var bays := maxi(2, int(round(wide / 3.0)))
+		for k in bays + 1:
+			Build.box(f, Vector3(0.4, size.y, 0.3), m_white(), Vector3(-wide * 0.5 + k * wide / bays, size.y * 0.5, deep * 0.5 + 0.05))
+			if k < bays:
+				var at := Vector3(-wide * 0.5 + (k + 0.5) * wide / bays, size.y * 0.52, deep * 0.5 + 0.03)
+				Build.box(f, Vector3(1.1, size.y * 0.5, 0.08), Build.glow(Color(1.0, 0.86, 0.62), 0.9), at).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				Build.box(f, Vector3(1.4, 0.16, 0.34), m_gold(), at + Vector3(0, size.y * 0.27, 0.05))
+				Build.box(f, Vector3(1.4, 0.16, 0.34), am, at - Vector3(0, size.y * 0.27, -0.05))
+				Build.box(f, Vector3(0.07, size.y * 0.5, 0.12), m_gold(), at)
 	# Front: door, windows, awning, sign
 	var front := size.z * 0.5
 	Build.box(body, Vector3(2.0, 2.8, 0.1), Build.glow(Color(1.0, 0.8, 0.55), 1.2), Vector3(0, 1.4, front + 0.02))

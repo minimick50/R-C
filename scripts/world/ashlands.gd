@@ -227,6 +227,7 @@ static func cabin(parent: Node3D, pos: Vector3, yaw: float, size: Vector3, accen
 	Build.box(root, Vector3(1.8, 0.2, 0.3), Build.glow(Color(1.0, 0.7, 0.35), 1.5), Vector3(0, 3.15, front + 0.12))
 	for side in [-1, 1]:
 		Build.box(root, Vector3(0.9, 0.7, 0.08), Build.glow(Color(0.5, 0.95, 1.0), 1.3), Vector3(size.x * 0.3 * side, 2.4, front + 0.03))
+	Cottage.module(root, size, 0.6, accent, Color(0.5, 0.95, 1.0))
 	Build.cyl(root, 0.35, 2.4, m_rust(), Vector3(size.x * 0.35, size.y + 1.9, -size.z * 0.25), Vector3.ZERO, 0.28, 10)
 	if sign_text != "":
 		Build.label(root, sign_text, Vector3(0, size.y + 2.2, front * 0.5), accent.lightened(0.4), 84)

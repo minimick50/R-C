@@ -1,8 +1,19 @@
-"""Builds Jax's weapons (assets/models/gun_*.glb). Barrels point along +Z, up is +Y, the hand is at the origin.
-Run: python guns.py <out_dir> [preview_dir] [name ...]"""
-import sys, os, math
+"""Builds Jax's gadgets (assets/models/gun_*.glb), sculpted chunky and worn like the ones on the character sheet.
+Barrels point along +Z, up is +Y, the hand is at the origin; all coordinates here are Godot's. The muzzle points and the names
+of the moving parts (Core, Blade) are used by scripts/player/gear.gd and player.gd.
+Run: python guns.py <out_dir> [preview_dir] [name ...]      (needs bpy, numpy and scikit-image)"""
+import math
+import os
+import sys
+
+import bpy  # noqa: F401
+import numpy as np
+from mathutils import Vector
+
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import *  # noqa: E402,F403
+import sculpt  # noqa: E402
+from sculpt import V, ball, blade, box, cap, chain, disc, ell, hoop, points, smax, smin, solid, step  # noqa: E402
 
 OUT, PREV, ONLY = sys.argv[1], (sys.argv[2] if len(sys.argv) > 2 else ""), sys.argv[3:]
 reset()
@@ -10,83 +21,329 @@ paint(paint_orange=((0.92, 0.45, 0.13), 0.38, 0.15), paint_cream=((0.93, 0.9, 0.
       metal_gun=((0.42, 0.44, 0.48), 0.34, 0.85), steel_part=((0.66, 0.68, 0.72), 0.3, 0.9), dark_grip=((0.12, 0.12, 0.14), 0.65, 0.1), brass_part=((0.84, 0.62, 0.3), 0.28, 0.9), wood_stock=((0.46, 0.3, 0.17), 0.7, 0), leather_wrap=((0.38, 0.24, 0.15), 0.6, 0),
       glow_amber=((1.0, 0.6, 0.2), 0.2, 0, 3.0), glow_green=((0.5, 1.0, 0.4), 0.2, 0, 3.0), glow_cyan=((0.4, 0.8, 1.0), 0.2, 0, 3.2), glow_pink=((1.0, 0.35, 0.55), 0.2, 0, 3.0), glow_lilac=((0.75, 0.6, 1.0), 0.2, 0, 3.5), glow_teal=((0.3, 1.0, 0.8), 0.2, 0, 3.5), glow_ice=((0.55, 0.88, 1.0), 0.2, 0, 3.0),
       glow_prism=((1.0, 0.78, 0.95), 0.2, 0, 3.0), glow_white=((1.0, 1.0, 1.0), 0.2, 0, 5.0), glow_grav=((0.72, 0.55, 1.0), 0.2, 0, 3.5), glow_disc=((0.55, 0.95, 0.85), 0.2, 0, 2.4), glow_gold=((1.0, 0.85, 0.3), 0.2, 0, 3.0))
-Z = (0, 0, 1)
+X, Y, Z = V(1, 0, 0), V(0, 1, 0), V(0, 0, 1)
+LO, HI = V(-0.44, -0.26, -0.20), V(0.44, 1.05, 0.72)
 
 
 def want(n):
     return not ONLY or n in ONLY
 
 
-def grip(mat="dark_grip"):
-    return [bx(mat, (0, -0.075, -0.005), (0.06, 0.18, 0.085), 0.55, (-14, 0, 0), 5), bx("metal_gun", (0, -0.165, -0.03), (0.066, 0.03, 0.09), 0.5, (-14, 0, 0), 3), tb("metal_gun", [(0, -0.01, 0.045), (0, -0.075, 0.075), (0, -0.075, 0.1), (0, -0.005, 0.12)], [0.008] * 4, 6, hint=(1, 0, 0)), bx("steel_part", (0, -0.035, 0.07), (0.014, 0.045, 0.014), 0.6, n=3)]
+def piece(mat, field, tris, cell=0.0044):
+    """A sculpted piece as (verts, faces, material), in Blender space. Finds its own bounds with a coarse look first."""
+    ax = [np.arange(LO[i], HI[i], 0.02) for i in range(3)]
+    g = np.stack(np.meshgrid(*ax, indexing="ij"), axis=-1).reshape(-1, 3)
+    near = g[field(g) < 0.022]
+    lo, hi = near.min(axis=0) - 0.03, near.max(axis=0) + 0.03
+    ob = solid("piece", lambda P: field(np.stack([P[:, 0], P[:, 2], -P[:, 1]], axis=1)), V(lo[0], -hi[2], lo[1]), V(hi[0], -lo[2], hi[1]), cell, tris, mat)
+    out = ([Vector(p) for p in points(ob)], [tuple(q.vertices) for q in ob.data.polygons], mat)
+    me = ob.data
+    bpy.data.objects.remove(ob)
+    bpy.data.meshes.remove(me)
+    return out
 
 
-def barrel(mat, z0, z1, y, r0, r1=None, n=20):
-    return cy(mat, (0, y, z0), (0, y, z1), r0, r1, n)
+def sym(Q):
+    P = Q.copy()
+    P[:, 0] = np.abs(P[:, 0])
+    return P
 
 
-def go(name, body, extra=(), view=((0, 0.04, 0.2), 1.35, -62)):
+def tilted(c, half, deg, r=0.01):
+    """A rounded box leaning back by deg about the X axis."""
+    a = math.radians(deg)
+    ax = [X, V(0, math.cos(a), math.sin(a)), V(0, -math.sin(a), math.cos(a))]
+    return lambda Q: box(Q, c, half, r, ax)
+
+
+def lathe(prof, y=0.05, p=2.0):
+    """A turned shape along +Z. prof: (z, radius) rows."""
+    zs, rs = [k[0] for k in prof], [k[1] for k in prof]
+
+    def f(Q):
+        r = (np.abs(Q[:, 0]) ** p + np.abs(Q[:, 1] - y) ** p) ** (1 / p)
+        return smax((r - np.interp(Q[:, 2], zs, rs)) * 0.8, np.maximum(zs[0] - Q[:, 2], Q[:, 2] - zs[-1]), 0.006)
+    return f
+
+
+def spin(Q, y, n, turn=0.0):
+    """Folds points about the barrel so one claw makes n of them."""
+    a = np.arctan2(Q[:, 1] - y, Q[:, 0]) - turn
+    r = np.hypot(Q[:, 0], Q[:, 1] - y)
+    k = 2 * math.pi / n
+    a = a - np.round(a / k) * k
+    return np.stack([np.cos(a) * r, np.sin(a) * r, Q[:, 2]], axis=1)
+
+
+def rows(f, zs):
+    """The nearest of several copies of a ring at different z."""
+    return lambda Q: np.min(np.stack([f(Q, z) for z in zs]), axis=0)
+
+
+def ring_at(y, r, t, tall=None):
+    return lambda Q, z: hoop(Q, (0, y, z), Z, r, t, tall)
+
+
+def studs(pts, r=0.0075):
+    return lambda Q: np.min(np.stack([ell(sym(Q), p, (r, r, r)) for p in pts]), axis=0)
+
+
+def groove(d, at, w=0.0035, deep=0.004):
+    return d + deep * np.exp(-(at / w) ** 2)
+
+
+def grip(main="dark_grip"):
+    a = math.radians(-15)
+    up, back = V(0, math.cos(a), math.sin(a)), V(0, -math.sin(a), math.cos(a))
+
+    def handle(Q):
+        d = box(Q, (0, -0.085, -0.008), (0.032, 0.095, 0.046), 0.026, [X, up, back])
+        t = (Q - V(0, -0.085, -0.008)) @ up
+        front = step(0.0, 0.04, (Q - V(0, -0.085, -0.008)) @ back)
+        return d + 0.0055 * np.cos(t * 150) * front
+
+    def metal(Q):
+        guard = chain(Q, [(0, -0.008, 0.052), (0, -0.078, 0.066), (0, -0.092, 0.105), (0, -0.060, 0.138), (0, 0.0, 0.142)], [0.0095] * 5, 0.012)
+        trig = chain(Q, [(0, -0.008, 0.088), (0, -0.040, 0.092), (0, -0.060, 0.104)], [0.010, 0.0085, 0.007], 0.006)
+        cap_ = box(Q, (0, -0.172, -0.034), (0.036, 0.015, 0.050), 0.010, [X, up, back])
+        return np.minimum(np.minimum(guard, trig), np.minimum(cap_, studs([(0.031, -0.060, -0.002), (0.030, -0.125, -0.020)], 0.008)(Q)))
+    return [piece(main, handle, 700), piece("metal_gun", metal, 900)]
+
+
+def go(name, body, extra=(), view=((0, 0.03, 0.22), 1.5, -62), with_grip=True):
     t = Thing(name)
-    t.part("body", (0, 0, 0), grip() + body)
+    t.part("body", (0, 0, 0), (grip() if with_grip else []) + body)
     for n, piv, ps in extra:
         t.part(n, piv, ps)
     t.save(OUT, PREV, samples=20, distance=0.08, view=view)
 
 
 if want("blaster"):
-    go("gun_blaster", [bx("paint_orange", (0, 0.045, 0.1), (0.1, 0.13, 0.3), 0.45, n=7), bx("paint_cream", (0, 0.095, 0.07), (0.07, 0.06, 0.26), 0.5), bx("metal_gun", (0, -0.005, 0.18), (0.075, 0.06, 0.2), 0.4), barrel("metal_gun", 0.22, 0.46, 0.055, 0.036), barrel("steel_part", 0.44, 0.52, 0.055, 0.046, 0.05), barrel("dark_grip", 0.515, 0.525, 0.055, 0.03),
-                       rg("glow_amber", (0, 0.055, 0.3), Z, 0.042, 0.011, 24, 6), rg("glow_amber", (0, 0.055, 0.35), Z, 0.042, 0.011, 24, 6), rg("glow_amber", (0, 0.055, 0.4), Z, 0.042, 0.011, 24, 6), bx("glow_amber", (0, 0.13, 0.1), (0.03, 0.02, 0.12), 0.5), bx("steel_part", (0, 0.135, 0.2), (0.018, 0.035, 0.03), 0.4), cy("brass_part", (0.045, 0.045, 0.06), (0.062, 0.045, 0.06), 0.032, 0.028), cy("brass_part", (-0.045, 0.045, 0.06), (-0.062, 0.045, 0.06), 0.032, 0.028)])
+    def shell(Q):
+        d = smin(box(Q, (0, 0.058, 0.085), (0.066, 0.068, 0.165), 0.045), ell(Q, (0, 0.050, 0.20), (0.062, 0.062, 0.10)), 0.05)
+        d = groove(groove(d, Q[:, 2] - 0.005), Q[:, 2] - 0.155)
+        return smax(d, -disc(sym(Q), (0.070, 0.055, 0.080), X, 0.040, 0.014, 0.004), 0.006)
+
+    def rail(Q):
+        d = box(Q, (0, 0.128, 0.075), (0.026, 0.020, 0.150), 0.012)
+        fin, _ = blade(Q, [(0, 0.120, -0.06), (0, 0.165, -0.085), (0, 0.190, -0.145)], [0.045, 0.036, 0.006], [0.013, 0.011, 0.005], (0, 0.4, 1))
+        return smin(d, fin, 0.015)
+
+    def barrel(Q):
+        d = lathe([(0.20, 0.050), (0.235, 0.034), (0.425, 0.034), (0.455, 0.050), (0.50, 0.060), (0.532, 0.052)], 0.055)(Q)
+        d = smax(d, -cap(Q, (0, 0.055, 0.49), (0, 0.055, 0.60), 0.032), 0.005)
+        tank = groove(cap(Q, (0, -0.018, 0.17), (0, -0.018, 0.345), 0.030), Q[:, 2] - 0.26)
+        clamp = np.minimum(hoop(Q, (0, -0.018, 0.20), Z, 0.031, 0.007, 0.012), hoop(Q, (0, -0.018, 0.33), Z, 0.031, 0.007, 0.012))
+        rims = hoop(sym(Q), (0.066, 0.055, 0.080), X, 0.038, 0.009)
+        return np.min(np.stack([d, tank, clamp, rims, studs([(0.052, 0.105, -0.03), (0.052, 0.105, 0.14), (0.055, 0.005, -0.02)])(Q)]), axis=0)
+
+    def vents(Q):
+        d = box(Q, (0, 0.050, -0.085), (0.050, 0.050, 0.022), 0.014)
+        return np.minimum(d + 0.006 * np.sign(np.sin(Q[:, 1] * 230)) * step(-0.09, -0.10, Q[:, 2]), chain(Q, [(0.03, 0.0, -0.08), (0.058, -0.03, 0.02), (0.045, -0.035, 0.12), (0.02, -0.02, 0.18)], [0.0095] * 4, 0.01))
+    go("gun_blaster", [piece("paint_orange", shell, 2200), piece("paint_cream", rail, 700), piece("metal_gun", barrel, 2600), piece("dark_grip", vents, 900),
+                       piece("glow_amber", lambda Q: np.minimum(rows(ring_at(0.055, 0.041, 0.011, 0.013), (0.270, 0.325, 0.380))(Q), np.minimum(ell(sym(Q), (0.064, 0.055, 0.080), (0.012, 0.030, 0.030)), box(Q, (0, 0.146, 0.09), (0.009, 0.006, 0.06), 0.004))), 900)])
 if want("crossbow"):
-    b = [bx("wood_stock", (0, 0.02, 0.14), (0.075, 0.095, 0.56), 0.5, n=8), bx("metal_gun", (0, 0.05, 0.4), (0.09, 0.08, 0.14), 0.4), bx("leather_wrap", (0, 0.012, 0.24), (0.082, 0.1, 0.1), 0.5), bx("brass_part", (0, 0.07, 0.1), (0.03, 0.02, 0.4), 0.4), cy("brass_part", (-0.06, 0.02, 0.04), (0.06, 0.02, 0.04), 0.03, 0.03), rg("steel_part", (0, 0.05, 0.48), (1, 0, 0), 0.04, 0.01, 20, 6)]
-    for s in (1, -1):
-        b += [tb("metal_gun", [(0.03 * s, 0.055, 0.42), (0.17 * s, 0.06, 0.47), (0.3 * s, 0.06, 0.42), (0.38 * s, 0.06, 0.3)], [0.03, 0.028, 0.022, 0.012], 12, 1.0, (0, 1, 0)), rg("brass_part", (0.375 * s, 0.06, 0.31), (0, 1, 0), 0.022, 0.009, 16, 6), tb("glow_green", [(0.375 * s, 0.062, 0.31), (0, 0.075, 0.16)], [0.006, 0.006], 6), tb("glow_green", [(0.1 * s, 0.06, 0.455), (0.2 * s, 0.065, 0.462)], [0.012, 0.012], 8)]
-    b += [cy("wood_stock", (0, 0.09, 0.16), (0, 0.09, 0.56), 0.011, 0.011, 8), tb("steel_part", [(0, 0.09, 0.55), (0, 0.09, 0.58), (0, 0.09, 0.66)], [0.012, 0.026, 0.003], 8)]
-    go("gun_crossbow", b)
+    def stock(Q):
+        d = smin(box(Q, (0, 0.022, 0.16), (0.040, 0.046, 0.26), 0.030), ell(Q, (0, 0.000, -0.09), (0.036, 0.056, 0.075)), 0.05)
+        return groove(d + 0.0025 * np.sin(Q[:, 0] * 160 + 3 * np.sin(Q[:, 2] * 22) + Q[:, 1] * 90), Q[:, 2] - 0.30)
+
+    def limb(Q):
+        m = sym(Q)
+        d, _ = blade(m, [(0.02, 0.058, 0.425), (0.12, 0.066, 0.475), (0.235, 0.070, 0.455), (0.330, 0.066, 0.370), (0.385, 0.062, 0.270)], [0.034, 0.038, 0.030, 0.022, 0.010], [0.020, 0.019, 0.016, 0.013, 0.008], (0, 1, 0.15))
+        block = box(Q, (0, 0.056, 0.405), (0.056, 0.050, 0.070), 0.018)
+        return np.minimum(smin(d, block, 0.03), cap(Q, (0, 0.056, 0.46), (0, 0.056, 0.53), 0.030, 0.022))
+
+    def brass(Q):
+        m = sym(Q)
+        rail = smax(box(Q, (0, 0.082, 0.19), (0.020, 0.014, 0.26), 0.007), -cap(Q, (0, 0.100, -0.1), (0, 0.100, 0.6), 0.013), 0.003)
+        wheels = groove(disc(m, (0.378, 0.063, 0.292), Y, 0.034, 0.014, 0.006), np.hypot(m[:, 0] - 0.378, m[:, 2] - 0.292) - 0.022)
+        crank = np.minimum(disc(Q, (0.052, 0.015, 0.060), X, 0.034, 0.014, 0.006), chain(Q, [(0.066, 0.015, 0.060), (0.074, 0.060, 0.072), (0.105, 0.064, 0.074)], [0.009, 0.008, 0.012], 0.004))
+        return np.min(np.stack([rail, wheels, crank, hoop(Q, (0, 0.022, 0.245), Z, 0.052, 0.008, 0.014), studs([(0.056, 0.075, 0.375), (0.056, 0.036, 0.435)])(Q)]), axis=0)
+
+    def string(Q):
+        m = sym(Q)
+        return np.minimum(cap(m, (0.376, 0.072, 0.268), (0.010, 0.094, 0.130), 0.0065), cap(m, (0.352, 0.056, 0.320), (0.045, 0.040, 0.36), 0.005))
+
+    def bolt(Q):
+        head = lathe([(0.545, 0.012), (0.565, 0.028), (0.600, 0.020), (0.668, 0.003)], 0.098)(Q)
+        return np.minimum(head, cap(Q, (0, 0.098, 0.16), (0, 0.098, 0.56), 0.0095))
+    go("gun_crossbow", [piece("wood_stock", stock, 1700), piece("metal_gun", limb, 2000), piece("brass_part", brass, 2400), piece("glow_green", lambda Q: np.minimum(string(Q), ell(sym(Q), (0.058, 0.056, 0.405), (0.008, 0.020, 0.026))), 900, 0.0036), piece("steel_part", bolt, 600, 0.0036),
+                        piece("leather_wrap", lambda Q: smax(np.abs(box(Q, (0, 0.022, 0.16), (0.040, 0.046, 0.26), 0.030) - 0.003) - 0.006, np.abs(Q[:, 2] - 0.185) - 0.038, 0.004) + 0.002 * np.sin(Q[:, 2] * 420), 700)], view=((0, 0.03, 0.25), 1.75, -50))
 if want("phaser"):
-    go("gun_phaser", [tb("paint_cream", [(0, 0.04, -0.09), (0, 0.045, -0.03), (0, 0.05, 0.12), (0, 0.045, 0.28), (0, 0.04, 0.34)], [0.03, 0.075, 0.085, 0.07, 0.045], 26, 1.1, (0, 1, 0)), tb("metal_gun", [(0, 0.04, 0.32), (0, 0.04, 0.42), (0, 0.04, 0.52), (0, 0.04, 0.545)], [0.045, 0.034, 0.03, 0.05], 20), bx("paint_blue", (0, 0.13, 0.1), (0.03, 0.05, 0.24), 0.6),
-                      *[rg("glow_cyan", (0, 0.05, 0.03 + i * 0.09), (0, 0.0, 1), 0.084 - i * 0.004, 0.009, 30, 6) for i in range(3)], el("glow_cyan", (0, 0.04, 0.545), (0.032, 0.032, 0.02), 16, 8), *[tb("steel_part", [(math.cos(a) * 0.045, 0.04 + math.sin(a) * 0.045, 0.36), (math.cos(a) * 0.07, 0.04 + math.sin(a) * 0.07, 0.45), (math.cos(a) * 0.05, 0.04 + math.sin(a) * 0.05, 0.55)], [0.009, 0.009, 0.004], 6) for a in (1.57, 3.67, 5.76)]])
+    def pod(Q):
+        d = ell(Q, (0, 0.052, 0.095), (0.088, 0.086, 0.195))
+        d = smin(d, box(Q, (0, 0.095, 0.03), (0.030, 0.050, 0.110), 0.026), 0.04)
+        for z in (0.035, 0.115, 0.190):
+            d = groove(d, Q[:, 2] - z, 0.0075, 0.012)
+        return d
+
+    def nozzle(Q):
+        d = lathe([(0.235, 0.066), (0.275, 0.052), (0.34, 0.030), (0.45, 0.026), (0.485, 0.034), (0.505, 0.030)], 0.045)(Q)
+        s = spin(Q, 0.045, 3, math.pi / 2)
+        prong, _ = blade(s, [(0.030, 0, 0.34), (0.066, 0, 0.42), (0.070, 0, 0.50), (0.040, 0, 0.575)], [0.017, 0.018, 0.013, 0.004], [0.010, 0.010, 0.008, 0.004], (0, 1, 0))
+        return np.minimum(d, prong)
+    go("gun_phaser", [piece("paint_cream", pod, 2400), piece("paint_blue", lambda Q: np.minimum(smax(ell(Q, (0, 0.052, 0.095), (0.093, 0.091, 0.200)), np.maximum(Q[:, 1] - 0.028, -0.2 - Q[:, 2]), 0.008), smax(ell(Q, (0, 0.052, 0.095), (0.093, 0.091, 0.200)), Q[:, 2] + 0.045, 0.008)), 1100),
+                      piece("metal_gun", nozzle, 2200), piece("steel_part", lambda Q: np.minimum(rows(ring_at(0.045, 0.034, 0.008, 0.010), (0.36, 0.40, 0.44))(Q), np.minimum(hoop(Q, (0, 0.049, 0.245), Z, 0.067, 0.010, 0.014), studs([(0.074, 0.078, 0.075), (0.074, 0.078, 0.150)])(Q))), 1000),
+                      piece("glow_cyan", lambda Q: np.minimum(smax(np.abs(ell(Q, (0, 0.052, 0.095), (0.082, 0.080, 0.189))) - 0.004, np.min(np.abs(np.stack([Q[:, 2] - z for z in (0.035, 0.115, 0.190)])), axis=0) - 0.0075, 0.002), np.minimum(ball(Q, (0, 0.045, 0.545), 0.027), box(Q, (0, 0.146, 0.02), (0.009, 0.005, 0.06), 0.004))), 1200)])
 if want("scattergun"):
-    b = [bx("paint_pink", (0, 0.035, 0.1), (0.13, 0.15, 0.34), 0.42, n=7), bx("paint_cream", (0, 0.1, 0.02), (0.1, 0.06, 0.18), 0.5), bx("dark_grip", (0, -0.03, 0.36), (0.12, 0.075, 0.18), 0.5), bx("glow_pink", (0, 0.115, 0.17), (0.11, 0.02, 0.1), 0.5), bx("metal_gun", (0, 0.105, 0.4), (0.03, 0.03, 0.36), 0.4), bx("brass_part", (0, 0.06, 0.29), (0.14, 0.12, 0.04), 0.4)]
-    for k in range(4):
-        b.append(bx("metal_gun", (0, -0.03, 0.3 + k * 0.042), (0.128, 0.08, 0.014), 0.4, n=3))
-    for s in (1, -1):
-        b += [cy("metal_gun", (0.037 * s, 0.06, 0.24), (0.037 * s, 0.06, 0.6), 0.036, 0.036), rg("steel_part", (0.037 * s, 0.06, 0.6), Z, 0.037, 0.012, 22, 6), cy("dark_grip", (0.037 * s, 0.06, 0.602), (0.037 * s, 0.06, 0.61), 0.026, 0.026), cy("glow_pink", (0.066 * s, 0.03, 0.06), (0.072 * s, 0.03, 0.06), 0.022, 0.02)]
-    go("gun_scattergun", b)
+    def body(Q):
+        d = smin(box(Q, (0, 0.040, 0.10), (0.076, 0.080, 0.180), 0.040), box(Q, (0, 0.055, -0.075), (0.050, 0.055, 0.055), 0.035), 0.05)
+        d = groove(groove(d, Q[:, 2] - 0.195), Q[:, 1] - 0.018 - 0.3 * np.maximum(Q[:, 2] - 0.1, 0))
+        return smax(d, -box(sym(Q), (0.082, 0.060, 0.085), (0.014, 0.024, 0.060), 0.008), 0.006)
+
+    def pipes(Q):
+        m = sym(Q)
+        b = cap(m, (0.042, 0.064, 0.22), (0.042, 0.064, 0.585), 0.042) + 0.004 * step(0.25, 0.27, m[:, 2]) * np.sign(np.sin(m[:, 2] * 115)) * step(0.50, 0.48, m[:, 2])
+        lip = hoop(m, (0.042, 0.064, 0.590), Z, 0.042, 0.013, 0.018)
+        b = smax(np.minimum(b, lip), -cap(m, (0.042, 0.064, 0.54), (0.042, 0.064, 0.70), 0.030), 0.004)
+        yoke = np.minimum(box(Q, (0, 0.064, 0.30), (0.092, 0.052, 0.016), 0.010), box(Q, (0, 0.064, 0.52), (0.092, 0.052, 0.014), 0.010))
+        return np.minimum(np.minimum(b, yoke), studs([(0.078, 0.095, 0.02), (0.078, 0.095, 0.155), (0.076, 0.010, 0.05)])(Q))
+
+    def pump(Q):
+        d = box(Q, (0, -0.032, 0.385), (0.062, 0.042, 0.100), 0.026)
+        return np.minimum(d + 0.005 * np.sin(Q[:, 2] * 210), cap(Q, (0, -0.030, 0.20), (0, -0.030, 0.53), 0.018))
+    go("gun_scattergun", [piece("paint_pink", body, 2400), piece("metal_gun", pipes, 3200), piece("dark_grip", pump, 1000), piece("paint_cream", lambda Q: np.minimum(box(Q, (0, 0.128, 0.09), (0.034, 0.018, 0.130), 0.012), box(Q, (0, 0.045, -0.135), (0.044, 0.060, 0.012), 0.010)), 500),
+                          piece("glow_pink", lambda Q: np.min(np.stack([box(sym(Q), (0.070, 0.060, 0.047 + 0.038 * k), (0.008, 0.017, 0.013), 0.006) for k in range(3)] + [disc(sym(Q), (0.042, 0.064, 0.548), Z, 0.029, 0.005, 0.002), box(Q, (0, 0.147, 0.09), (0.010, 0.005, 0.07), 0.004)]), axis=0), 900)])
 if want("arc"):
-    b = [bx("paint_cream", (0, 0.035, 0.08), (0.105, 0.14, 0.28), 0.48, n=7), bx("paint_violet", (0, 0.09, 0.08), (0.075, 0.07, 0.2), 0.5), barrel("metal_gun", 0.2, 0.5, 0.05, 0.024), cy("brass_part", (-0.065, 0.03, 0.03), (0.065, 0.03, 0.03), 0.04, 0.04), el("glow_lilac", (0, 0.05, 0.54), (0.035, 0.035, 0.035), 16, 10)]
-    b += [rg("brass_part", (0, 0.05, 0.25 + k * 0.05), Z, 0.05 - k * 0.003, 0.011, 26, 6) for k in range(5)] + [rg("glow_lilac", (0, 0.05, 0.275 + k * 0.1), Z, 0.044, 0.008, 24, 6) for k in range(2)]
-    for a in (0.52, 2.62, 4.71):
-        b.append(tb("steel_part", [(math.cos(a) * 0.05, 0.05 + math.sin(a) * 0.05, 0.44), (math.cos(a) * 0.1, 0.05 + math.sin(a) * 0.1, 0.52), (math.cos(a) * 0.055, 0.05 + math.sin(a) * 0.055, 0.6)], [0.014, 0.012, 0.003], 8))
-    go("gun_arc", b)
+    def body(Q):
+        d = smin(ell(Q, (0, 0.045, 0.065), (0.070, 0.082, 0.150)), box(Q, (0, 0.040, 0.13), (0.046, 0.054, 0.090), 0.028), 0.04)
+        return groove(groove(d, Q[:, 2] - 0.115), Q[:, 2] + 0.02)
+
+    def coil(Q):
+        d = np.full(len(Q), 1e9)
+        for k in range(6):
+            d = np.minimum(d, hoop(Q, (0, 0.05, 0.235 + 0.040 * k), Z, 0.058 - 0.0035 * k, 0.0135))
+        drum = disc(Q, (0, 0.062, 0.01), X, 0.048, 0.088, 0.010)
+        return np.min(np.stack([d, groove(drum, np.abs(Q[:, 0]) - 0.074), studs([(0.060, 0.090, 0.075), (0.060, 0.010, 0.10)])(Q)]), axis=0)
+
+    def claw(Q):
+        s = spin(Q, 0.05, 3, math.pi / 2)
+        c, _ = blade(s, [(0.030, 0, 0.44), (0.088, 0, 0.485), (0.108, 0, 0.545), (0.078, 0, 0.605), (0.040, 0, 0.622)], [0.018, 0.021, 0.017, 0.010, 0.004], [0.012, 0.012, 0.010, 0.008, 0.004], (0, 1, 0))
+        return np.minimum(c, lathe([(0.17, 0.030), (0.46, 0.028), (0.485, 0.044), (0.505, 0.036)])(Q))
+    go("gun_arc", [piece("paint_cream", body, 1700), piece("paint_violet", lambda Q: np.minimum(smax(ell(Q, (0, 0.045, 0.065), (0.076, 0.088, 0.156)), 0.075 - Q[:, 1], 0.008), box(Q, (0, 0.128, 0.05), (0.018, 0.026, 0.085), 0.014)), 1000), piece("brass_part", coil, 3000), piece("steel_part", claw, 1900),
+                   piece("glow_lilac", lambda Q: np.min(np.stack([ball(Q, (0, 0.05, 0.560), 0.030), disc(Q, (0, 0.062, 0.01), X, 0.026, 0.092, 0.005), cap(Q, (0, 0.05, 0.22), (0, 0.05, 0.45), 0.036)]), axis=0), 1000)])
 if want("seeker"):
-    b = [bx("dark_grip", (0, 0.0, 0.06), (0.1, 0.12, 0.24), 0.45), bx("paint_teal", (0, 0.11, 0.28), (0.24, 0.22, 0.38), 0.32, n=8), bx("paint_cream", (0, 0.11, 0.2), (0.25, 0.23, 0.07), 0.32, n=7), bx("metal_gun", (0, 0.11, 0.465), (0.225, 0.205, 0.04), 0.35), bx("glow_amber", (0, 0.228, 0.12), (0.06, 0.03, 0.07), 0.5), cy("metal_gun", (0.1, 0.24, 0.28), (0.1, 0.24, 0.42), 0.025, 0.025)]
-    for ix in (-1, 1):
-        for iy in (-1, 1):
-            b += [cy("dark_grip", (0.056 * ix, 0.11 + 0.052 * iy, 0.44), (0.056 * ix, 0.11 + 0.052 * iy, 0.49), 0.042, 0.042), tb("glow_teal", [(0.056 * ix, 0.11 + 0.052 * iy, 0.47), (0.056 * ix, 0.11 + 0.052 * iy, 0.5), (0.056 * ix, 0.11 + 0.052 * iy, 0.535)], [0.028, 0.026, 0.003], 14)]
-    go("gun_seeker", b)
+    def pod(Q):
+        d = box(Q, (0, 0.115, 0.265), (0.132, 0.122, 0.205), 0.044)
+        d = groove(groove(d, Q[:, 2] - 0.170), Q[:, 2] - 0.355)
+        for ix in (-1, 1):
+            for iy in (-1, 1):
+                d = smax(d, -cap(Q, (0.060 * ix, 0.115 + 0.056 * iy, 0.42), (0.060 * ix, 0.115 + 0.056 * iy, 0.60), 0.043), 0.006)
+        return d
+
+    def rims(Q):
+        d = np.full(len(Q), 1e9)
+        for ix in (-1, 1):
+            for iy in (-1, 1):
+                d = np.minimum(d, hoop(Q, (0.060 * ix, 0.115 + 0.056 * iy, 0.468), Z, 0.044, 0.009, 0.012))
+        fin = np.minimum(box(sym(Q), (0.140, 0.115, 0.18), (0.014, 0.060, 0.095), 0.010), box(Q, (0, 0.248, 0.24), (0.040, 0.014, 0.120), 0.010))
+        return np.min(np.stack([d, fin, studs([(0.112, 0.216, 0.12), (0.112, 0.216, 0.40), (0.112, 0.014, 0.12), (0.112, 0.014, 0.40)], 0.010)(Q)]), axis=0)
+
+    def missiles(Q):
+        d = np.full(len(Q), 1e9)
+        for ix in (-1, 1):
+            for iy in (-1, 1):
+                c = Q - V(0.060 * ix, 0.115 + 0.056 * iy - 0.05, 0)
+                d = np.minimum(d, lathe([(0.42, 0.030), (0.470, 0.030), (0.500, 0.022), (0.535, 0.003)])(c))
+        return d
+    go("gun_seeker", [piece("dark_grip", lambda Q: np.minimum(box(Q, (0, 0.000, 0.065), (0.056, 0.056, 0.125), 0.022), box(Q, (0, 0.115, 0.050), (0.090, 0.085, 0.022), 0.016) + 0.005 * np.sin(Q[:, 0] * 190)), 1000), piece("paint_teal", pod, 2600, 0.005), piece("metal_gun", rims, 2600),
+                      piece("paint_cream", lambda Q: smax(np.abs(box(Q, (0, 0.115, 0.265), (0.132, 0.122, 0.205), 0.044) - 0.003) - 0.006, np.abs(Q[:, 2] - 0.262) - 0.026, 0.004), 900), piece("glow_teal", lambda Q: np.minimum(missiles(Q), box(sym(Q), (0.154, 0.115, 0.18), (0.004, 0.034, 0.012), 0.003)), 1300)], view=((0, 0.06, 0.24), 1.6, -58))
 if want("frost"):
-    b = [bx("dark_grip", (0, 0.015, 0.08), (0.09, 0.11, 0.26), 0.45), tb("paint_cream", [(0, 0.06, 0.14), (0, 0.06, 0.2), (0, 0.06, 0.4), (0, 0.06, 0.47)], [0.05, 0.078, 0.07, 0.05], 24), cy("paint_blue", (-0.1, 0.13, 0.07), (0.1, 0.13, 0.07), 0.062, 0.062, 24), cy("glow_ice", (-0.106, 0.13, 0.07), (0.106, 0.13, 0.07), 0.035, 0.035), tb("dark_grip", [(0.05, 0.13, 0.12), (0.075, 0.12, 0.2), (0.06, 0.08, 0.26)], [0.014] * 3, 8)]
-    b += [rg("glow_ice", (0, 0.06, 0.24 + k * 0.08), Z, 0.077 - k * 0.003, 0.01, 28, 6) for k in range(3)] + [tb("glow_ice", [(0, 0.06, 0.44), (0, 0.06, 0.61)], [0.035, 0.002], 6)]
-    b += [tb("glow_ice", [(math.cos(a) * 0.045, 0.06 + math.sin(a) * 0.045, 0.45), (math.cos(a) * 0.075, 0.06 + math.sin(a) * 0.075, 0.54)], [0.018, 0.002], 5) for a in (0.6, 2.2, 3.9, 5.3)]
-    go("gun_frost", b)
+    def shell(Q):
+        d = lathe([(0.10, 0.050), (0.145, 0.082), (0.40, 0.074), (0.455, 0.050)], 0.062)(Q)
+        for z in (0.205, 0.285, 0.365):
+            d = groove(d, Q[:, 2] - z, 0.008, 0.013)
+        return smin(d, box(Q, (0, 0.024, 0.075), (0.044, 0.056, 0.115), 0.028), 0.03)
+
+    def flask(Q):
+        t = cap(Q, (-0.085, 0.142, 0.055), (0.085, 0.142, 0.055), 0.058)
+        return groove(groove(t, np.abs(Q[:, 0]) - 0.052), Q[:, 0], 0.003, 0.003)
+
+    def fit(Q):
+        d = np.minimum(hoop(sym(Q), (0.064, 0.142, 0.055), X, 0.059, 0.009, 0.014), chain(Q, [(0.10, 0.12, 0.09), (0.118, 0.07, 0.15), (0.088, 0.05, 0.20)], [0.012] * 3, 0.01))
+        nose = lathe([(0.440, 0.054), (0.462, 0.058), (0.490, 0.044)], 0.062)(Q)
+        return np.min(np.stack([d, nose, disc(Q, (0, 0.205, 0.055), Y, 0.024, 0.014, 0.005), studs([(0.050, 0.055, 0.0), (0.050, 0.0, 0.12)])(Q)]), axis=0)
+
+    def ice(Q):
+        core = lathe([(0.45, 0.038), (0.52, 0.030), (0.625, 0.002)], 0.062, 1.3)(Q)
+        s = spin(Q, 0.062, 5, 0.3)
+        sh = cap(s, (0.040, 0, 0.455), (0.082, 0, 0.555), 0.017, 0.002)
+        s2 = spin(Q, 0.062, 5, 0.93)
+        return np.minimum(np.minimum(core, sh), cap(s2, (0.045, 0, 0.45), (0.095, 0, 0.505), 0.014, 0.002))
+    go("gun_frost", [piece("paint_cream", shell, 2400), piece("paint_blue", flask, 1300), piece("metal_gun", fit, 1900), piece("glow_ice", lambda Q: np.minimum(ice(Q), smax(np.abs(np.hypot(Q[:, 0], Q[:, 1] - 0.062) - 0.068) - 0.005, np.min(np.abs(np.stack([Q[:, 2] - z for z in (0.205, 0.285, 0.365)])), axis=0) - 0.007, 0.002)), 2200, 0.0038)])
 if want("prism"):
-    b = [bx("dark_grip", (0, 0.01, 0.08), (0.11, 0.13, 0.3), 0.42), bx("paint_cream", (0, 0.09, 0.22), (0.17, 0.17, 0.32), 0.4, n=8), bx("brass_part", (0, 0.09, 0.09), (0.18, 0.18, 0.04), 0.4)]
-    for s in (1, -1):
-        b += [tb("brass_part", [(0.09 * s, 0.08, 0.32), (0.125 * s, 0.08, 0.46), (0.1 * s, 0.08, 0.62)], [0.03, 0.026, 0.008], 10, 0.5, (1, 0, 0)), cy("brass_part", (0.08 * s, 0.09, 0.2), (0.1 * s, 0.09, 0.2), 0.05, 0.045), cy("glow_prism", (0.099 * s, 0.09, 0.2), (0.104 * s, 0.09, 0.2), 0.03, 0.03)]
-    b += [tb("glow_prism", [(0, 0.08, 0.37), (0, 0.08, 0.4), (0, 0.08, 0.56), (0, 0.08, 0.6)], [0.05, 0.07, 0.066, 0.02], 6)]
-    go("gun_prism", b, [("Core", (0, 0.08, 0.5), [el("glow_white", (0, 0, 0), (0.05, 0.05, 0.05), 16, 10)])])
+    def body(Q):
+        d = smin(box(Q, (0, 0.085, 0.175), (0.094, 0.090, 0.165), 0.042), box(Q, (0, 0.030, 0.06), (0.050, 0.065, 0.140), 0.030), 0.04)
+        d = groove(groove(d, Q[:, 2] - 0.105), Q[:, 0], 0.003)
+        return smax(d, -disc(sym(Q), (0.098, 0.090, 0.200), X, 0.050, 0.014, 0.004), 0.006)
+
+    def brass(Q):
+        s = spin(Q, 0.08, 4, math.pi / 4)
+        arm, _ = blade(s, [(0.075, 0, 0.30), (0.118, 0, 0.39), (0.122, 0, 0.50), (0.090, 0, 0.60), (0.060, 0, 0.645)], [0.026, 0.028, 0.022, 0.013, 0.005], [0.014, 0.014, 0.012, 0.010, 0.005], (0, 1, 0))
+        col = np.minimum(hoop(Q, (0, 0.080, 0.345), Z, 0.082, 0.017, 0.018), hoop(sym(Q), (0.094, 0.090, 0.200), X, 0.048, 0.010))
+        return np.min(np.stack([arm, col, hoop(Q, (0, 0.080, 0.52), Z, 0.112, 0.008, 0.012), studs([(0.082, 0.155, 0.06), (0.082, 0.155, 0.29), (0.082, 0.020, 0.29)], 0.010)(Q)]), axis=0)
+    go("gun_prism", [piece("paint_cream", body, 2300, 0.005), piece("brass_part", brass, 3000), piece("dark_grip", lambda Q: np.minimum(box(Q, (0, 0.070, 0.005), (0.080, 0.070, 0.024), 0.016) + 0.005 * np.sin(Q[:, 1] * 200), lathe([(0.30, 0.066), (0.365, 0.070)], 0.08)(Q)), 900),
+                     piece("glow_prism", lambda Q: np.minimum(lathe([(0.362, 0.052), (0.41, 0.076), (0.55, 0.070), (0.605, 0.018)], 0.08, 1.35)(Q), ell(sym(Q), (0.090, 0.090, 0.200), (0.014, 0.038, 0.038))), 900)], [("Core", (0, 0.08, 0.5), [el("glow_white", (0, 0, 0), (0.05, 0.05, 0.05), 16, 10)])])
 if want("grav"):
-    b = [bx("dark_grip", (0, 0.01, 0.08), (0.1, 0.12, 0.26), 0.45), tb("paint_violet", [(0, 0.08, 0.1), (0, 0.08, 0.16), (0, 0.08, 0.38), (0, 0.08, 0.44)], [0.06, 0.09, 0.082, 0.06], 26)] + [rg("brass_part", (0, 0.08, 0.17 + k * 0.1), Z, 0.095, 0.017, 32, 8) for k in range(3)]
-    for a in (0.0, 1.571, 3.142, 4.712):
-        b.append(tb("brass_part", [(math.cos(a) * 0.075, 0.08 + math.sin(a) * 0.075, 0.4), (math.cos(a) * 0.14, 0.08 + math.sin(a) * 0.14, 0.5), (math.cos(a) * 0.1, 0.08 + math.sin(a) * 0.1, 0.63)], [0.02, 0.018, 0.005], 8))
-    go("gun_grav", b, [("Core", (0, 0.08, 0.56), [el("glow_grav", (0, 0, 0), (0.062, 0.062, 0.062), 18, 12)])])
+    def body(Q):
+        d = lathe([(0.055, 0.062), (0.105, 0.094), (0.33, 0.086), (0.405, 0.058)], 0.08)(Q)
+        d = smin(d, box(Q, (0, 0.022, 0.055), (0.046, 0.058, 0.110), 0.028), 0.04)
+        s = spin(Q, 0.08, 6)
+        return smax(d, -box(s, (0.094, 0, 0.215), (0.012, 0.020, 0.055), 0.010), 0.006)
+
+    def brass(Q):
+        s = spin(Q, 0.08, 4, math.pi / 4)
+        claw = chain(s, [(0.070, 0, 0.385), (0.135, 0, 0.430), (0.158, 0, 0.510), (0.132, 0, 0.590), (0.088, 0, 0.640)], [0.026, 0.023, 0.020, 0.015, 0.006], 0.02)
+        kn = ball(s, (0.135, 0, 0.430), 0.029)
+        bands = np.minimum(hoop(Q, (0, 0.08, 0.130), Z, 0.094, 0.015, 0.019), hoop(Q, (0, 0.08, 0.300), Z, 0.089, 0.015, 0.019))
+        return np.min(np.stack([smin(claw, kn, 0.01), bands, hoop(Q, (0, 0.08, 0.400), Z, 0.060, 0.014, 0.018)]), axis=0)
+    go("gun_grav", [piece("paint_violet", body, 2300), piece("brass_part", brass, 3200), piece("dark_grip", lambda Q: np.minimum(lathe([(0.02, 0.040), (0.06, 0.068)], 0.08)(Q), chain(Q, [(0.06, 0.02, 0.0), (0.105, 0.03, 0.10), (0.108, 0.055, 0.22), (0.07, 0.07, 0.36)], [0.013] * 4, 0.01)), 700),
+                    piece("glow_grav", lambda Q: smax(np.abs(np.hypot(Q[:, 0], Q[:, 1] - 0.08) - 0.080) - 0.005, np.abs(Q[:, 2] - 0.215) - 0.050, 0.004), 900)], [("Core", (0, 0.08, 0.56), [el("glow_grav", (0, 0, 0), (0.062, 0.062, 0.062), 18, 12)])])
 if want("disc"):
-    b = [bx("leather_wrap", (0, 0.0, 0.08), (0.115, 0.115, 0.28), 0.45, n=6), bx("brass_part", (0, 0.0, -0.01), (0.125, 0.125, 0.03), 0.4), bx("brass_part", (0, 0.0, 0.17), (0.125, 0.125, 0.03), 0.4), tb("brass_part", [(0, 0.04, 0.14), (0, 0.1, 0.2), (0, 0.16, 0.34)], [0.034, 0.028, 0.02], 10, 0.6, (1, 0, 0)), cy("brass_part", (-0.04, 0.16, 0.34), (0.04, 0.16, 0.34), 0.035, 0.035)]
-    bl = [cy("glow_disc", (-0.012, 0, 0), (0.012, 0, 0), 0.155, 0.155, 36), rg("brass_part", (0, 0, 0), (1, 0, 0), 0.158, 0.014, 44, 6)] + [tb("steel_part", [(0, math.sin(a) * 0.14, math.cos(a) * 0.14), (0, math.sin(a + 0.35) * 0.205, math.cos(a + 0.35) * 0.205)], [0.03, 0.003], 8, 0.4, (1, 0, 0)) for a in [k * math.pi / 3 for k in range(6)]]
-    go("gun_disc", b, [("Blade", (0, 0.16, 0.34), bl)])
+    def cuff(Q):
+        d = lathe([(-0.05, 0.066), (0.02, 0.070), (0.19, 0.060)], 0.0, 2.6)(Q)
+        return groove(groove(d, Q[:, 2] - 0.045), Q[:, 2] - 0.115) + 0.002 * np.sin(Q[:, 2] * 300)
+
+    def arm(Q):
+        d = np.minimum(hoop(Q, (0, 0.0, -0.035), Z, 0.066, 0.012, 0.018), hoop(Q, (0, 0.0, 0.180), Z, 0.060, 0.012, 0.018))
+        fork = chain(sym(Q), [(0.028, 0.050, 0.120), (0.034, 0.110, 0.180), (0.032, 0.155, 0.260), (0.028, 0.160, 0.340)], [0.022, 0.020, 0.018, 0.022], 0.02)
+        hub = disc(sym(Q), (0.030, 0.160, 0.340), X, 0.034, 0.014, 0.006)
+        gear = disc(Q, (0, 0.085, 0.120), X, 0.036, 0.022, 0.005) + 0.005 * np.sign(np.sin(np.arctan2(Q[:, 1] - 0.085, Q[:, 2] - 0.120) * 10))
+        return np.min(np.stack([d, fork, hub, gear]), axis=0)
+
+    def saw(Q):
+        a, r = np.arctan2(Q[:, 1] - 0, Q[:, 2]), np.hypot(Q[:, 1], Q[:, 2])
+        k = (a / (2 * math.pi / 11)) % 1.0
+        edge = 0.158 + 0.045 * (1 - k)
+        d = smax((r - edge) * 0.75, np.abs(Q[:, 0]) - 0.011 * step(0.215, 0.12, r) - 0.003, 0.004)
+        return smax(d, -(np.abs(r - 0.105) - 0.026), 0.004)
+    go("gun_disc", [piece("leather_wrap", cuff, 1300), piece("brass_part", arm, 2600), piece("steel_part", studs([(0.064, 0.0, 0.02), (0.060, 0.030, 0.145)], 0.010), 160)],
+       [("Blade", (0, 0.16, 0.34), [piece("steel_part", saw, 2200, 0.004), piece("glow_disc", lambda Q: np.minimum(hoop(Q, (0, 0, 0), X, 0.106, 0.025, 0.007), disc(Q, (0, 0, 0), X, 0.030, 0.016, 0.005)), 900), piece("brass_part", lambda Q: hoop(Q, (0, 0, 0), X, 0.150, 0.010, 0.013), 700)])])
 if want("wrench"):
     t = Thing("gun_wrench")
-    hd = [bx("paint_orange", (0, 0.7, 0), (0.22, 0.2, 0.13), 0.42, n=7), tb("steel_part", [(0.06, 0.74, 0), (0.17, 0.8, 0), (0.2, 0.93, 0), (0.13, 0.99, 0)], [0.055, 0.055, 0.045, 0.025], 12, 1.1), tb("steel_part", [(-0.05, 0.76, 0), (-0.09, 0.86, 0), (-0.04, 0.97, 0), (0.02, 0.98, 0)], [0.05, 0.05, 0.04, 0.022], 12, 1.1), cy("brass_part", (-0.02, 0.7, -0.075), (-0.02, 0.7, 0.075), 0.06, 0.06, 24),
-          cy("glow_gold", (-0.02, 0.7, -0.08), (-0.02, 0.7, 0.08), 0.04, 0.04, 20), bx("steel_part", (-0.15, 0.68, 0), (0.12, 0.17, 0.14), 0.4)]
-    t.part("body", (0, 0, 0), [cy("dark_grip", (0, -0.15, 0), (0, 0.16, 0), 0.032, 0.03), cy("steel_part", (0, 0.15, 0), (0, 0.64, 0), 0.028, 0.034)] + [rg("dark_grip", (0, -0.12 + k * 0.05, 0), (0, 1, 0), 0.031, 0.007, 18, 5) for k in range(6)] + [rg("brass_part", (0, 0.17, 0), (0, 1, 0), 0.034, 0.012, 20, 6), rg("brass_part", (0, 0.6, 0), (0, 1, 0), 0.04, 0.014, 20, 6), el("brass_part", (0, -0.165, 0), (0.04, 0.03, 0.04), 14, 8)] + hd)
-    t.save(OUT, PREV, samples=20, distance=0.08, view=((0, 0.4, 0), 2.2, -20))
+
+    def shaft(Q):
+        d = chain(Q, [(0, -0.13, 0), (0, 0.10, 0), (0, 0.17, 0), (0, 0.60, 0)], [0.036, 0.034, 0.030, 0.042], 0.03)
+        return d + 0.005 * np.sin(Q[:, 1] * 125) * step(0.15, 0.12, Q[:, 1])
+
+    def rod(Q):
+        d = smin(chain(Q, [(0, 0.17, 0), (0, 0.38, 0), (0, 0.62, 0)], [0.036, 0.030, 0.052], 0.05), box(Q, (0, 0.40, 0), (0.026, 0.14, 0.022), 0.010), 0.02)
+        return smax(d, -box(Q, (0, 0.40, 0.03), (0.012, 0.11, 0.012), 0.006), 0.004)
+
+    def head(Q):
+        d = smin(box(Q, (-0.01, 0.700, 0), (0.125, 0.105, 0.078), 0.046), disc(Q, (0.0, 0.700, 0), Z, 0.112, 0.074, 0.03), 0.03)
+        return smax(groove(d, np.abs(Q[:, 0] + 0.01) - 0.082), -disc(Q, (-0.01, 0.700, 0), Z, 0.056, 0.12, 0.004), 0.006)
+
+    def jaws(Q):
+        top = chain(Q, [(0.075, 0.765, 0), (0.185, 0.820, 0), (0.232, 0.930, 0), (0.180, 1.010, 0)], [0.064, 0.062, 0.052, 0.026], 0.03)
+        low = chain(Q, [(-0.060, 0.780, 0), (-0.105, 0.880, 0), (-0.055, 0.965, 0), (0.010, 0.985, 0)], [0.056, 0.050, 0.040, 0.020], 0.03)
+        d = np.minimum(top, low)
+        d = smax(d, np.abs(Q[:, 2]) - 0.044, 0.014)
+        teeth = 0.007 * np.sign(np.sin(Q[:, 1] * 150)) * np.exp(-((np.abs(Q[:, 0] - 0.06) - 0.07) / 0.03) ** 2)
+        return np.minimum(d + teeth, box(Q, (-0.168, 0.690, 0), (0.060, 0.092, 0.080), 0.024))
+
+    def trim(Q):
+        f = hoop(np.stack([Q[:, 0], Q[:, 1], np.abs(Q[:, 2])], axis=1), (-0.01, 0.700, 0.074), Z, 0.058, 0.013)
+        return np.min(np.stack([f, hoop(Q, (0, 0.165, 0), Y, 0.037, 0.011, 0.016), hoop(Q, (0, -0.140, 0), Y, 0.030, 0.013, 0.018), hoop(Q, (0, 0.585, 0), Y, 0.052, 0.013, 0.020)]), axis=0)
+    t.part("body", (0, 0, 0), [piece("dark_grip", lambda Q: smax(shaft(Q), Q[:, 1] - 0.158, 0.006), 1000), piece("steel_part", rod, 900), piece("paint_orange", head, 1900), piece("steel_part", jaws, 2200), piece("brass_part", trim, 1300), piece("glow_gold", lambda Q: disc(Q, (-0.01, 0.700, 0), Z, 0.050, 0.070, 0.008), 260)])
+    t.save(OUT, PREV, samples=20, distance=0.08, view=((0, 0.45, 0), 2.4, -20))

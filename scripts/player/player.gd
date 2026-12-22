@@ -388,6 +388,7 @@ func equip(id: String) -> void:
 func _update_weapon_visibility() -> void:
 	for id in weapon_models:
 		weapon_models[id].visible = (id == current_weapon)
+	model.hold = weapon_models[current_weapon].get_node_or_null("Hold") if weapon_models.has(current_weapon) else null
 	if wrench_model:
 		wrench_model.visible = Game.weapons.has("wrench")
 

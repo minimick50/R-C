@@ -116,6 +116,50 @@ func _hang_points(h: Humanoid, palm: Vector3, style: Dictionary) -> void:
 			g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			h.boot_glow.append(g)
 
+## Bends the left arm so that its palm meets a point on the gun, whatever the rest of the body is doing.
+func _reach(at: Node3D, w: float) -> void:
+	var ua: int = bone["upper_arm_l"]
+	var fa: int = bone["forearm_l"]
+	var ha: int = bone["hand_l"]
+	var inv := skel.global_transform.affine_inverse()
+	var goal := inv * at.global_position
+	var up := (inv.basis * at.global_basis.y).normalized()
+	var s := skel.get_bone_global_pose(ua).origin
+	var l1 := skel.get_bone_global_rest(ua).origin.distance_to(skel.get_bone_global_rest(fa).origin)
+	var l2 := skel.get_bone_global_rest(fa).origin.distance_to(skel.get_bone_global_rest(ha).origin)
+	# The palm turns up under the gun, fingers pointing across it
+	var across := goal - s
+	across = (across - up * across.dot(up)).normalized()
+	var wrist := goal - across * 0.1 - up * 0.05
+	var to := wrist - s
+	var d := clampf(to.length(), absf(l1 - l2) + 0.02, l1 + l2 - 0.004)
+	to = to.normalized()
+	var out := Vector3(-0.75, -0.65, -0.1)
+	out = (out - to * out.dot(to)).normalized()
+	var a := acos(clampf((l1 * l1 + d * d - l2 * l2) / (2.0 * l1 * d), -1.0, 1.0))
+	var elbow := s + (to * cos(a) + out * sin(a)) * l1
+	wrist = s + to * d
+	var rest_u := Vector3(-0.70711, -0.70711, 0)
+	var bend0 := rest_u.cross(Vector3.BACK)
+	var u1 := (elbow - s).normalized()
+	var u2 := (wrist - elbow).normalized()
+	var bend := u1.cross(u2)
+	if bend.length() < 0.01:
+		return
+	bend = bend.normalized()
+	_turn(ua, s, _frame(u1, bend) * _frame(rest_u, bend0).inverse(), w)
+	_turn(fa, elbow, _frame(u2, bend) * _frame(rest_u, bend0).inverse(), w)
+	_turn(ha, wrist, _frame(across, up) * _frame(rest_u, Vector3(0.70711, -0.70711, 0)).inverse(), w)
+
+func _frame(u: Vector3, v: Vector3) -> Basis:
+	return Basis(u, v, u.cross(v))
+
+func _turn(b: int, at: Vector3, turn: Basis, w: float) -> void:
+	var now := skel.get_bone_global_pose(b)
+	var want := (turn * skel.get_bone_global_rest(b).basis).orthonormalized()
+	var q := now.basis.orthonormalized().get_rotation_quaternion().slerp(want.get_rotation_quaternion(), w)
+	skel.set_bone_global_pose(b, Transform3D(Basis(q), now.origin.lerp(at, w)))
+
 func cheer() -> void:
 	_cheer_t = 0.0
 
@@ -394,6 +438,8 @@ func _update_pose(delta: float, h: Humanoid) -> void:
 	for b in _all:
 		skel.set_bone_pose_rotation(b, _rot[b])
 		skel.set_bone_pose_position(b, _pos[b])
+	if h.hold and _aim_w > 0.02 and h._attack_t < 0.0:
+		_reach(h.hold, _aim_w)
 
 	# Mouth and squash-and-stretch
 	if head_mesh and _talk_shape >= 0:

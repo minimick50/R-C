@@ -16,12 +16,23 @@ const INFO := {
 	"wrench": {"name": "Impact Wrench", "color": Color(1.0, 0.85, 0.3)},
 }
 
+const HOLD := {
+	"blaster": Vector3(0, -0.05, 0.26), "crossbow": Vector3(0, -0.02, 0.27), "phaser": Vector3(0, -0.045, 0.16), "scattergun": Vector3(0, -0.075, 0.385), "arc": Vector3(0, -0.01, 0.31),
+	"seeker": Vector3(0, -0.01, 0.26), "frost": Vector3(0, -0.02, 0.27), "prism": Vector3(0, -0.005, 0.25), "grav": Vector3(0, -0.015, 0.22),
+}
+
 static func _gun(id: String, muzzle: Vector3) -> Node3D:
 	var n := Models.make("gun_" + id)
 	var m := Node3D.new()
 	m.name = "Muzzle"
 	m.position = muzzle
 	n.add_child(m)
+	# Where the other hand goes when he aims, and it follows the gun's kick
+	if HOLD.has(id):
+		var h := Node3D.new()
+		h.name = "Hold"
+		h.position = HOLD[id]
+		n.add_child(h)
 	n.scale = Vector3.ONE * 1.28      # big gadgets for big gloves
 	return n
 

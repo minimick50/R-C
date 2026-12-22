@@ -27,7 +27,7 @@ for sid, rs in sorted(by.items()):
 
 def conv(j):
     a, b, loop = j
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", a, "-ac", "2" if loop else "1", "-ar", "44100", "-c:a", "libvorbis", "-q:a", "3" if loop else "4", b], check=True)
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", a, "-ac", "2" if loop else "1", "-ar", "44100", "-c:a", "libvorbis", "-q:a", "1.5" if loop else "2.5", b], check=True)
     imp = '[remap]\n\nimporter="oggvorbisstr"\ntype="AudioStreamOggVorbis"\n\n[params]\n\nloop=%s\nloop_offset=0\nbpm=0\nbeat_count=0\nbar_beats=4\n' % ("true" if loop else "false")
     open(b + ".import", "w").write(imp)
 

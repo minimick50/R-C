@@ -16,7 +16,9 @@ Most things are built in code:
 - The world comes from `scripts/world/`.
 - Jax (and Rina), his Gust Glider and Pip are Blender models in `assets/models/`. Jax has a skeleton and keyed animations (idle, walk, run, jump, fall, glide, landing, three wrench swings, hurt, talk, aim, cheer), mixed in `scripts/player/hero_rig.gd`.
 - The other people share one Blender body (`tools/blender/person.py`) that `scripts/player/person_rig.gd` dresses in different faces, hair, hats and outfits. The enemies, weapons and ships come from `enemies.py`, `guns.py` and `ships.py` in the same folder.
-- Sounds are played by `autoload/sfx.gd` from the clips in `assets/sfx/`; the music is made in code. Hit-stop and slow motion are in `autoload/feel.gd`.
+- Sounds are played by `autoload/sfx.gd` from the clips in `assets/sfx/`; the music in `assets/music/` is written and rendered by `tools/audio/make_music.py`. Hit-stop and slow motion are in `autoload/feel.gd`.
+- Trees, plants and rocks come from `tools/blender/plants.py`; grass and pebbles are laid down by `scripts/world/ground_cover.gd`, and the skies are in `scripts/world/cloud_dome.gd`.
+- Menus and the HUD share their fonts, colours and icons through `scripts/ui/ui.gd`. Graphics quality (Low, Medium, High) is in Settings: try Medium or Low first if the game runs slowly.
 
 The Blender models are made by Python scripts in `tools/blender/` (`jax.py` makes Jax and the glider, `pip.py` makes Pip). To change them, install Blender's Python module (`pip install bpy`, Python 3.13), then run for example `python tools/blender/jax.py assets/models` and reopen the project in Godot.
 

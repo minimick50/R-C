@@ -4,7 +4,8 @@ render_mode cull_back, diffuse_burley, specular_schlick_ggx;
 // Colour comes from the tint; one packed texture per surface kind adds grain, joints and relief (see tools/textures).
 // It is mapped by position, so nothing needs hand-made UVs:
 //   mode 0  shapes made in code (Build): object-space metres. UV and UV2 hold the distance to each face's border.
-//   mode 1  Blender models: the rest position is stored in UV and UV2, so the pattern stays put on moving skin.
+//   mode 1  Blender models: the rest position is stored in UV and UV2, so the pattern stays put on moving skin. Where it is
+//           not (UV2.y = 0, see tools/dev/slim.py) the model is rigid and the point itself will do.
 //           Vertex colour: R = baked ambient occlusion, G = convex edges (wear), B = second-colour mask.
 
 uniform vec4 tint : source_color = vec4(1.0);
@@ -50,7 +51,7 @@ void vertex() {
 		v_pos = VERTEX * s;
 		v_face = vec4(UV, UV2);
 	} else {
-		v_pos = vec3(UV.x, 1.0 - UV.y, UV2.x);
+		v_pos = UV2.y > 0.5 ? vec3(UV.x, 1.0 - UV.y, UV2.x) : VERTEX;
 		v_face = vec4(0.0);
 	}
 	v_onrm = NORMAL;

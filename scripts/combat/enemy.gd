@@ -41,6 +41,19 @@ var home := Vector3.ZERO
 var aggro_range := 20.0
 var active := false
 var last_hit := -100.0
+
+## How each weapon shoves: [push m/s, lift m/s, stagger seconds]
+const SHOVE := {
+	"blaster": [0.9, 0.0, 0.0], "frost": [0.3, 0.0, 0.0], "phaser": [0.0, 0.0, 0.0], "pellet": [1.7, 0.35, 0.12], "bolt": [7.0, 1.0, 0.35],
+	"wrench": [6.0, 1.2, 0.35], "wrench_heavy": [11.0, 8.0, 0.9], "arc": [0.0, 0.0, 0.18], "seeker": [4.0, 2.0, 0.2], "prism": [3.0, 0.0, 0.15],
+	"prism_full": [8.0, 2.0, 0.4], "disc": [3.0, 0.5, 0.2], "grav": [5.0, 3.0, 0.4], "tether": [0.0, 0.0, 0.0],
+}
+const WEIGHT := {"scrapper": 0.8, "hornet": 0.8, "duskhound": 0.8, "bulwark": 1.5, "duneborer": 1.5, "rimeback": 1.5, "bruiser": 3.0, "golem": 3.0}
+static var _corpses := 0
+var _impulse := Vector3.ZERO
+var _last_kind := ""
+var _last_from := Vector3.ZERO
+var _flinch: Tween
 var elite := false
 var drop_bolts := true
 var cfg: Dictionary
@@ -396,7 +409,7 @@ func _trooper_shot() -> void:
 	var p := Projectile.spawn(get_parent(), from, dir * 30.0, cfg["damage"], "blaster", "enemy", Color(1.0, 0.3, 0.2))
 	p.exclude = [get_rid()]
 	p.life = 2.0
-	Sfx.play_at("blaster", from, -6.0, 0.8)
+	Sfx.play_at("en_trooper_shot", from, -4.0)
 
 # ------------------------------------------------------------------ AI
 func _build_magmite() -> void:
@@ -692,6 +705,12 @@ func _gravity_move(delta: float) -> void:
 func _physics_process(delta: float) -> void:
 	if _dead:
 		return
+	if _impulse.length() > 0.05:
+		if (_last_kind == "pellet" or _last_kind == "wrench_heavy" or type == "hornet") or not _ledge_ahead(_impulse):
+			move_and_collide(_impulse * delta)
+		else:
+			_impulse = Vector3.ZERO
+		_impulse = _impulse.move_toward(Vector3.ZERO, (22.0 if is_on_floor() else 7.0) * delta)
 	if _player == null or not is_instance_valid(_player):
 		var ps := get_tree().get_nodes_in_group("player")
 		if ps.is_empty():
@@ -1025,7 +1044,7 @@ func take_damage(amount: float, from: Vector3, kind := "") -> void:
 		if _chill >= 1.0:
 			_freeze(1.6 if elite else 2.6)
 	hp -= amount
-	last_hit = Time.get_ticks_msec() * 0.001
+	last_hit = Game.clock
 	if not active:
 		active = true
 		_state = "chase"
@@ -1034,36 +1053,150 @@ func take_damage(amount: float, from: Vector3, kind := "") -> void:
 			if e != self and e.global_position.distance_to(global_position) < 15.0:
 				e.active = true
 	get_tree().call_group("hud", "damage_number", global_position + Vector3.UP * (cfg["height"] + 0.4), amount, crit)
-	Sfx.play_at("hit", global_position, -4.0)
+	_last_kind = kind
+	_last_from = from
+	var beast := type in ["rimeback", "duneborer", "duskhound"]
+	Sfx.play_at("imp_beast" if beast else ("imp_stone" if type in ["golem", "magmite"] else "imp_robot"), global_position, -6.0 if kind in ["phaser", "frost", "pellet"] else -3.0)
 	var push := global_position - from
 	push.y = 0
 	push = push.normalized()
-	var weight := 3.0 if (type == "bruiser" or type == "golem") else 1.0
-	if kind == "wrench_heavy" and type != "bruiser":
-		velocity = push * 8.0 + Vector3.UP * 9.0
-		_stagger = 0.9
-	elif kind == "pellet":
-		velocity += push * 1.6 / weight
-		_stagger = max(_stagger, 0.12 / weight)
-	elif kind.begins_with("wrench") or kind == "bolt":
-		velocity += push * 5.0 / weight
-		_stagger = 0.35 / weight
+	var weight: float = WEIGHT.get(type, 1.0) * (1.4 if elite else 1.0)
+	var sh: Array = SHOVE.get(kind, SHOVE["blaster"])
+	_impulse = (_impulse + push * float(sh[0]) / weight).limit_length(15.0)
+	if sh[1] > 0.0 and (type != "bruiser" and type != "golem"):
+		velocity.y = maxf(velocity.y, float(sh[1]) / weight) if kind != "pellet" else minf(velocity.y + sh[1], 3.0)
+	if kind == "pellet":
+		_stagger = minf(0.5, maxf(_stagger, 0.0) + sh[2] / weight)
+	elif sh[2] > 0.0:
+		_stagger = maxf(_stagger, float(sh[2]) / weight)
 	elif type == "hornet":
-		_stagger = 0.08
+		_stagger = maxf(_stagger, 0.08)
 	if _stagger >= 0.25 and not elite and type != "bruiser" and type != "golem":
 		_burst = 0
 		if _state == "windup" or _state == "charge_windup":
 			_state = "chase"
 			_attack_cd = maxf(_attack_cd, 0.6)
 	if _model:
-		Surf.fx(_model, "flash", 0.4)
+		Surf.fx(_model, "flash", 0.28)
 		get_tree().create_timer(0.07, false).timeout.connect(_end_flash)
-	if _model:
-		var t := create_tween()
-		_model.scale = Vector3.ONE * (1.12 if not elite else 1.28)
-		t.tween_property(_model, "scale", Vector3.ONE * (1.0 if not elite else 1.15), 0.12)
+		# Rock away from the blow, then spring back
+		var front := Vector3(sin(_model.rotation.y), 0, cos(_model.rotation.y)).dot(push) < 0.0
+		var base := 1.15 if elite else 1.0
+		if _flinch:
+			_flinch.kill()
+		_flinch = create_tween().set_parallel(true)
+		_model.rotation.x = (-0.24 if front else 0.24) / weight * (0.4 if kind in ["phaser", "frost"] else 1.0)
+		_model.scale = Vector3(1.06, 0.94, 1.06) * base
+		_flinch.tween_property(_model, "rotation:x", 0.0, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		_flinch.tween_property(_model, "scale", Vector3.ONE * base, 0.14)
 	if hp <= 0.0:
 		_die()
+
+## The body is handed to the level so that it can fall apart properly while the enemy itself is already gone.
+func _play_death() -> void:
+	var mid := global_position + Vector3.UP * float(cfg["height"]) * 0.5
+	var level := get_parent()
+	if frozen_t > 0.0 and _ice_shell.visible:
+		FX.debris(mid, Color(0.7, 0.9, 1.0), 16, 8.0, 0.2)
+		FX.flash(mid, Color(0.7, 0.93, 1.0), 1.2, 0.25)
+		Sfx.play_at("crystal_break", mid, 0.0)
+		return
+	var trooper := type in ["trooper", "aegis", "bulwark"]
+	Sfx.play_at("en_recall" if trooper else ("en_voice_" + type if type in ["rimeback", "duneborer", "duskhound", "magmite", "golem"] else "en_die_robot"), mid, 0.0)
+	if _corpses >= 8 or level == null or not is_inside_tree():
+		_burst_fx(mid)
+		return
+	_corpses += 1
+	var m := _model
+	var at := m.global_transform
+	remove_child(m)
+	level.add_child(m)
+	m.global_transform = at
+	get_tree().create_timer(0.07, false).timeout.connect(func():
+		if is_instance_valid(m):
+			Surf.fx(m, "flash", 0.0))
+	if _humanoid:
+		_humanoid.speed = 0.0
+		_humanoid.aiming = false
+	_model = Node3D.new()
+	add_child(_model)
+	var away := global_position - _last_from
+	away.y = 0.0
+	away = away.normalized() if away.length() > 0.1 else -at.basis.z
+	var kind_of := type
+	var h: float = cfg["height"]
+	var t := m.create_tween()
+	var gone := func():
+		Enemy._corpses -= 1
+		if is_instance_valid(m):
+			m.queue_free()
+	var dissolve := func(v: float, c: Color): Surf.fx(m, "dissolve", v, c)
+	var blue := Color(0.4, 0.8, 1.0)
+	if _last_kind == "wrench_heavy" and kind_of not in ["bruiser", "golem"]:
+		# Home run
+		t.tween_property(m, "global_position", at.origin + away * 15.0 + Vector3.UP * 9.0, 0.75).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
+		t.parallel().tween_property(m, "rotation", m.rotation + Vector3(13.0, 4.0, 0), 0.75)
+		t.parallel().tween_property(m, "scale", Vector3.ONE * 0.35, 0.75).set_ease(Tween.EASE_IN)
+		t.tween_callback(func():
+			FX.flash(m.global_position, Color(1.0, 0.95, 0.7), 1.0, 0.3)
+			Sfx.play_at("sparkle", m.global_position, 0.0))
+	elif trooper:
+		# Krell recall beacon: a double blink, then he is stretched up a column of light
+		FX.ring(at.origin + Vector3.UP * 0.1, blue, 2.0, 0.4)
+		t.tween_method(func(v: float): Surf.fx(m, "highlight", v, blue), 0.0, 1.0, 0.12)
+		t.tween_method(func(v: float): Surf.fx(m, "highlight", v, blue), 1.0, 0.0, 0.12)
+		t.tween_method(func(v: float): Surf.fx(m, "highlight", v, blue), 0.0, 1.0, 0.1)
+		t.tween_callback(func():
+			FX.flash(at.origin + Vector3.UP, blue, 1.3, 0.3)
+			FX.beam(at.origin, at.origin + Vector3.UP * 14.0, blue, 0.35, 0.35))
+		t.tween_property(m, "scale", Vector3(0.12, 2.6, 0.12), 0.18).set_ease(Tween.EASE_IN)
+		t.parallel().tween_property(m, "global_position", at.origin + Vector3.UP * 2.0, 0.18)
+	elif kind_of == "hornet":
+		var ground := Terrain.height_at(at.origin.x + away.x * 3.0, at.origin.z + away.z * 3.0)
+		var down := Vector3(at.origin.x + away.x * 3.0, maxf(ground, at.origin.y - 14.0) + 0.2, at.origin.z + away.z * 3.0)
+		t.tween_property(m, "global_position", down, 0.65).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
+		t.parallel().tween_property(m, "rotation", m.rotation + Vector3(1.2, 15.0, 2.0), 0.65)
+		for k in 5:
+			m.get_tree().create_timer(0.12 * k, false).timeout.connect(func():
+				if is_instance_valid(m):
+					FX.dust(m.global_position, 2, 0.7, Color(0.25, 0.25, 0.28, 0.7), 0.5))
+		t.tween_callback(func(): FX.explosion(m.global_position, 1.8))
+	elif kind_of in ["bruiser", "golem"]:
+		# Topples like a tree, thumps, then comes apart
+		var axis := Vector3.UP.cross(away).normalized()
+		var from_q := Quaternion(at.basis.orthonormalized())
+		var sc := at.basis.get_scale()
+		t.tween_method(func(k: float): m.global_basis = Basis(Quaternion(axis, k * 1.45) * from_q).scaled_local(sc), 0.0, 1.0, 0.75).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_CUBIC)
+		t.tween_callback(func():
+			FX.dust(at.origin + away * h * 0.6, 12, 1.2, Color(0.75, 0.7, 0.62, 0.6), 4.0)
+			FX.shake_near(at.origin, 0.5)
+			Sfx.play_at("land_hard", at.origin, 2.0))
+		t.tween_interval(0.25)
+		t.tween_callback(func():
+			FX.explosion(at.origin + away * h * 0.5 + Vector3.UP * 0.6, 3.6)
+			FX.debris(at.origin + away * h * 0.4 + Vector3.UP, Color(0.42, 0.36, 0.32) if kind_of == "golem" else Color(0.7, 0.28, 0.18), 12, 9.0, 0.3))
+	elif kind_of == "scrapper":
+		t.tween_property(m, "global_position", at.origin + away * 1.2 + Vector3.UP * 1.3, 0.22).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
+		t.parallel().tween_property(m, "rotation", m.rotation + Vector3(-0.8, 7.0, 0.5), 0.42)
+		t.tween_property(m, "global_position", at.origin + away * 2.0, 0.2).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
+		t.tween_callback(func():
+			FX.explosion(m.global_position + Vector3.UP * 0.5, 1.8)
+			FX.debris(m.global_position + Vector3.UP * 0.5, Color(0.95, 0.72, 0.15), 8, 7.0, 0.2))
+	else:
+		# Beasts are never killed: beaten, they dive into the ground and away
+		var dc: Color = {"rimeback": Color(0.9, 0.95, 1.0), "duneborer": Color(0.92, 0.75, 0.5), "duskhound": Color(0.7, 0.45, 1.0), "magmite": Color(1.0, 0.5, 0.15)}.get(kind_of, Color(0.8, 0.8, 0.8))
+		FX.flash(mid, dc, 1.0, 0.25)
+		t.tween_property(m, "global_position", at.origin + Vector3.UP * 0.7 + away * 0.8, 0.18).set_ease(Tween.EASE_OUT)
+		t.parallel().tween_property(m, "rotation:x", -0.7, 0.18)
+		t.tween_property(m, "global_position", at.origin + away * 2.2 - Vector3.UP * (h + 0.4), 0.35).set_ease(Tween.EASE_IN)
+		t.parallel().tween_property(m, "rotation:x", 1.2, 0.3)
+		t.parallel().tween_callback(func():
+			FX.dust(at.origin + away * 1.6, 12, 0.9, Color(dc, 0.7), 3.0)
+			FX.sparks(at.origin + away * 1.6, dc, 18, 7.0)).set_delay(0.12)
+	t.tween_callback(gone)
+
+func _burst_fx(mid: Vector3) -> void:
+	FX.explosion(mid, 2.0 if type != "bruiser" else 4.0)
 
 func _freeze(time: float) -> void:
 	frozen_t = time
@@ -1105,45 +1238,23 @@ func _die() -> void:
 	remove_from_group("damageable")
 	if _warn != null and is_instance_valid(_warn):
 		_warn.queue_free()
-	if type == "duneborer":
-		FX.sparks(global_position + Vector3.UP, Color(0.92, 0.75, 0.5), 30, 8.0)
-		FX.flash(global_position + Vector3.UP, Color(1.0, 0.85, 0.5), 1.4, 0.3)
-		Sfx.play_at("hurt", global_position, -2.0, 0.8)
-	elif type == "rimeback":
-		# Beaten rimebacks don't die: they flee in a burst of snow and burrow away
-		FX.flash(global_position + Vector3.UP, Color(0.9, 0.95, 1.0), 1.8, 0.35)
-		FX.sparks(global_position + Vector3.UP, Color(0.9, 0.95, 1.0), 30, 8.0)
-		FX.ring(global_position + Vector3.UP * 0.1, Color(0.6, 0.9, 1.0), 3.0, 0.4)
-		Sfx.play_at("hurt", global_position, -2.0, 0.5)
-	elif type == "duskhound":
-		# Beaten duskhounds bolt off into the dusk in a scatter of violet sparks
-		FX.flash(global_position + Vector3.UP * 0.7, Color(0.7, 0.45, 1.0), 1.4, 0.3)
-		FX.sparks(global_position + Vector3.UP * 0.7, Color(0.75, 0.55, 1.0), 22, 7.0)
-		Sfx.play_at("hurt", global_position, -4.0, 1.3)
-	elif type == "golem":
-		FX.explosion(global_position + Vector3.UP * 1.2, 2.6, Color(1.0, 0.6, 0.2))
-		FX.sparks(global_position + Vector3.UP, Color(0.42, 0.36, 0.32), 24, 7.0)
-		Sfx.play_at("clang", global_position, 0.0, 0.5)
-	elif type == "magmite":
-		FX.explosion(global_position + Vector3.UP * 0.7, 2.2, Color(1.0, 0.45, 0.15))
-		FX.sparks(global_position + Vector3.UP, Color(0.25, 0.22, 0.22), 18, 6.0)
-	elif type == "trooper" or type == "aegis" or type == "bulwark":
-		# Krell troopers wear emergency recall beacons: beaten, they blink back to their dropship
-		FX.flash(global_position + Vector3.UP, Color(0.5, 0.85, 1.0), 1.4, 0.3)
-		FX.ring(global_position + Vector3.UP * 0.1, Color(0.5, 0.85, 1.0), 3.0, 0.4)
-		Sfx.play_at("shield", global_position, -2.0, 1.4)
-	else:
-		FX.explosion(global_position + Vector3.UP * cfg["height"] * 0.5, 2.0 if type != "bruiser" else 4.0)
+	_play_death()
 	Game.enemies_defeated += 1
 	Game.add_xp(cfg["xp"] * (2 if elite else 1))
 	var parent := get_parent()
 	var credit_range: Array = cfg["credits"]
 	var c := randi_range(credit_range[0], credit_range[1]) * (2 if elite else 1)
 	var origin := global_position + Vector3.UP * 0.6
-	Pickup.drop(parent, origin, "credits", c)
+	# The same credits as ever, thrown out as a handful of coins
+	var coins := clampi(c / 3, 2, 8)
+	for k in coins:
+		var share := c / coins + (1 if k < c % coins else 0)
+		if share > 0:
+			Pickup.drop(parent, origin, "credits", share)
 	if randf() < 0.35:
 		Pickup.drop(parent, origin, "health", 20)
 	if drop_bolts and Game.weapons.has("crossbow") and randf() < 0.4:
 		Pickup.drop(parent, origin, "bolts", 3)
+	get_tree().call_group("hud", "on_kill", elite)
 	defeated.emit(self)
 	queue_free()

@@ -12,6 +12,7 @@ config/features=PackedStringArray("4.5", "Forward Plus")
 
 Game="*res://autoload/game.gd"
 Sfx="*res://autoload/sfx.gd"
+Feel="*res://autoload/feel.gd"
 Test="*res://_test.tscn"
 
 [display]

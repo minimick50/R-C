@@ -79,7 +79,7 @@ func chime_positions() -> Array:
 func _process(delta: float) -> void:
 	_t += delta
 	_hint_t -= delta
-	var now := Time.get_ticks_msec() * 0.001
+	var now := Game.clock
 	for c in _chimes:
 		var ch := c as Chime
 		var since := now - ch.struck_at
@@ -94,7 +94,7 @@ func _chime_hit(c: Chime, kind: String) -> void:
 	if lit:
 		Sfx.play_at("crystal", c.global_position, -10.0, 1.8)
 		return
-	var now := Time.get_ticks_msec() * 0.001
+	var now := Game.clock
 	c.struck_at = now
 	Sfx.play_at("crystal", c.global_position, -2.0, 1.2 + _chimes.find(c) * 0.25)
 	FX.flash(c.global_position, Color(0.7, 1.0, 0.9), 0.8, 0.15)

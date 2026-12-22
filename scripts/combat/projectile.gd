@@ -20,6 +20,7 @@ var target_marker: MeshInstance3D = null
 var homing_target: Node3D = null
 var turn_rate := 0.0
 var _trail_t := 0.0
+var _normal := Vector3.UP
 
 static func spawn(parent: Node, from: Vector3, vel: Vector3, dmg: float, p_kind: String, p_team: String, p_color: Color) -> Projectile:
 	var p := Projectile.new()
@@ -100,8 +101,8 @@ func _physics_process(delta: float) -> void:
 	if kind == "seeker":
 		_trail_t -= delta
 		if _trail_t <= 0.0:
-			_trail_t = 0.04
-			FX.flash(global_position - velocity.normalized() * 0.3, color, 0.12, 0.18)
+			_trail_t = 0.045
+			FX.dust(global_position - velocity.normalized() * 0.3, 1, 0.32, Color(color.lerp(Color(0.8, 0.8, 0.82), 0.6), 0.6), 0.2)
 	var from := global_position
 	var to := from + velocity * delta
 	var q := PhysicsRayQueryParameters3D.create(from, to)
@@ -113,6 +114,7 @@ func _physics_process(delta: float) -> void:
 		q.collision_mask = LAYER_WORLD | LAYER_PLAYER
 	var hit := get_world_3d().direct_space_state.intersect_ray(q)
 	if hit:
+		_normal = hit.normal
 		_finish(hit.position, hit.collider)
 		return
 	global_position = to
@@ -132,7 +134,10 @@ func _finish(pos: Vector3, collider: Object) -> void:
 			FX.sparks(pos, color, 3, 3.0)
 		else:
 			FX.flash(pos, color, 0.25, 0.1)
-			FX.sparks(pos, color, 8, 4.0)
+			FX.sparks(pos, color, 8, 5.0)
+			if collider != null and FX.damage_target(collider) == null:
+				FX.scorch(pos, _normal, 0.18 if kind != "frost" else 0.1)
+				Sfx.play_at("imp_world_metal" if kind == "bolt" else "imp_world_dirt", pos, -12.0)
 		if collider != null:
 			var t := FX.damage_target(collider)
 			if t != null:

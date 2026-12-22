@@ -23,6 +23,8 @@ var _numbers: Array = []     # [world_pos, text, color, age]
 var _hurt_flash := 0.0
 var _subtitle_t := 0.0
 var _hitmarker := 0.0
+var _hitmarker_kill := 0.0
+var _hit_kind := "hit"
 var _area_t := 0.0
 ## A level can show a countdown (timed runs) here; empty hides it.
 var timer_text := ""
@@ -193,6 +195,15 @@ func fade_to(alpha: float, time := 0.6) -> Tween:
 func damage_number(pos: Vector3, amount: float, crit: bool) -> void:
 	_numbers.append([pos + Vector3(randf_range(-0.3, 0.3), 0, randf_range(-0.3, 0.3)), str(int(round(amount))) + ("!" if crit else ""), Color(1.0, 0.85, 0.3) if crit else Color(1, 1, 1), 0.0])
 	_hitmarker = 0.15
+	if amount <= 0.0:
+		_numbers.pop_back()
+		_hit_kind = "block"
+	elif _hitmarker_kill <= 0.0:
+		_hit_kind = "crit" if crit else "hit"
+
+func on_kill(big: bool) -> void:
+	_hitmarker_kill = 0.3
+	Sfx.play("tell_target", -10.0 if not big else -6.0, 1.3 if not big else 1.0)
 
 func on_player_hurt(_amount: float) -> void:
 	_hurt_flash = 0.6
@@ -204,6 +215,7 @@ func _process(delta: float) -> void:
 			subtitle_panel.visible = false
 	_hurt_flash = max(0.0, _hurt_flash - delta)
 	_hitmarker = max(0.0, _hitmarker - delta)
+	_hitmarker_kill -= delta
 	var low := 0.0
 	if Game.health < Game.max_health * 0.3:
 		low = 0.35 + sin(Time.get_ticks_msec() * 0.006) * 0.15
@@ -437,7 +449,7 @@ func _draw_waypoint(size: Vector2) -> void:
 
 func _draw_enemy_bars() -> void:
 	var cam := player.camera
-	var now := Time.get_ticks_msec() * 0.001
+	var now := Game.clock
 	for e in get_tree().get_nodes_in_group("enemy"):
 		var d: float = e.global_position.distance_to(player.global_position)
 		if d > 40.0 or (now - e.last_hit > 6.0 and not e.elite) or (e.elite and d > 30.0 and now - e.last_hit > 6.0):
@@ -478,7 +490,8 @@ func _draw_numbers() -> void:
 		var sp := cam.unproject_position(pos)
 		var col: Color = n[2]
 		col.a = 1.0 - clamp((n[3] - 0.5) / 0.4, 0.0, 1.0)
-		_text(sp - Vector2(40, 0), n[1], 22 if n[1].ends_with("!") else 18, col, HORIZONTAL_ALIGNMENT_CENTER, 80)
+		var pop := 1.0 + 0.7 * clampf(1.0 - n[3] / 0.1, 0.0, 1.0)
+		_text(sp - Vector2(60, 0), n[1], int((26 if n[1].ends_with("!") else 19) * pop), col, HORIZONTAL_ALIGNMENT_CENTER, 120)
 
 func _draw_crosshair(size: Vector2) -> void:
 	var c := size * 0.5
@@ -487,7 +500,7 @@ func _draw_crosshair(size: Vector2) -> void:
 	if w == "":
 		canvas.draw_circle(c, 2.5, col)
 		return
-	var gap := 8.0 if Input.is_action_pressed("aim") else 12.0
+	var gap := (8.0 if Input.is_action_pressed("aim") else 12.0) + player.bloom * 10.0
 	match w:
 		"crossbow":
 			canvas.draw_arc(c, gap + 4, 0, TAU, 32, col, 1.5)
@@ -500,7 +513,14 @@ func _draw_crosshair(size: Vector2) -> void:
 			for d in [Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT]:
 				canvas.draw_line(c + d * gap, c + d * (gap + 9), col, 2)
 			canvas.draw_circle(c, 1.5, col)
-	if _hitmarker > 0.0:
-		var hc := Color(1.0, 0.85, 0.4, _hitmarker / 0.15)
+	if _hitmarker_kill > 0.0:
+		var ka := clampf(_hitmarker_kill / 0.2, 0.0, 1.0)
+		var kr := 8.0 + (0.3 - _hitmarker_kill) * 30.0
+		for d in [Vector2(1, 1), Vector2(-1, 1), Vector2(1, -1), Vector2(-1, -1)]:
+			canvas.draw_line(c + d * kr, c + d * (kr + 11), Color(1.0, 0.25, 0.2, ka), 3.5)
+	elif _hitmarker > 0.0 and _hit_kind == "block":
+		canvas.draw_arc(c, 16, PI * 0.2, PI * 0.8, 10, Color(0.7, 0.85, 1.0, _hitmarker / 0.15), 3)
+	elif _hitmarker > 0.0:
+		var hc := Color(1.0, 0.6 if _hit_kind == "crit" else 0.85, 0.2 if _hit_kind == "crit" else 0.4, _hitmarker / 0.15)
 		for d in [Vector2(1, 1), Vector2(-1, 1), Vector2(1, -1), Vector2(-1, -1)]:
 			canvas.draw_line(c + d * 6, c + d * 13, hc, 2)

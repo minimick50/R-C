@@ -398,7 +398,7 @@ func _begin_slam() -> void:
 	Sfx.play_at("alarm", titan_position(), -2.0, 0.6)
 	var fist := Build.box(get_parent(), Vector3(3.2, 2.6, 3.2), Build.mat(Color(0.36, 0.31, 0.29), 0.85, 0.1), at + Vector3(0, 30.0, 0))
 	fist.visible = false
-	get_tree().create_timer(1.15).timeout.connect(func():
+	get_tree().create_timer(1.15, false).timeout.connect(func():
 		if not is_instance_valid(fist):
 			return
 		fist.visible = not _dead
@@ -431,7 +431,7 @@ func _slag() -> void:
 	Sfx.play_at("explode", titan_position(), -6.0, 0.35)
 	var count := 3 if phase == 1 else (5 if phase == 2 else 7)
 	for i in count:
-		get_tree().create_timer(0.4 + i * 0.22).timeout.connect(func():
+		get_tree().create_timer(0.4 + i * 0.22, false).timeout.connect(func():
 			if _dead or not is_inside_tree() or _player == null or exposed:
 				return
 			var hand: Node3D = _arms[i % 2]
@@ -533,6 +533,7 @@ func take_damage(amount: float, from: Vector3, kind := "") -> void:
 	if kind.begins_with("grav"):
 		amount *= 0.5
 	hp = maxf(0.0, hp - amount)
+	FX.hit_flash(self)
 	get_tree().call_group("hud", "damage_number", at + Vector3.UP * 1.6, amount, false)
 	FX.sparks(at, Color(1.0, 0.8, 0.4), 6, 4.0)
 	Sfx.play_at("clang" if kind.begins_with("wrench") else "hit", at, -2.0, 0.7)

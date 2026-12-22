@@ -12,12 +12,14 @@ var _vel := Vector3.ZERO
 var _settled := false
 var _visual: Node3D
 var _base_y := 0.0
+var _pull := 0.0
+static var _player: Player
 
 static func drop(parent: Node, pos: Vector3, p_kind: String, p_amount: int) -> Pickup:
 	var p := Pickup.new()
 	p.kind = p_kind
 	p.amount = p_amount
-	p._vel = Vector3(randf_range(-2.5, 2.5), randf_range(4, 6), randf_range(-2.5, 2.5))
+	p._vel = Vector3(randf_range(-3.6, 3.6), randf_range(5, 7.5), randf_range(-3.6, 3.6))
 	parent.add_child(p)
 	p.global_position = pos
 	return p
@@ -69,10 +71,11 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	_t += delta
-	var players := get_tree().get_nodes_in_group("player")
-	if players.is_empty():
-		return
-	var player: Player = players[0]
+	if not is_instance_valid(_player) or not _player.is_inside_tree():
+		_player = get_tree().get_first_node_in_group("player") as Player
+		if _player == null:
+			return
+	var player := _player
 	if not _settled:
 		_vel.y -= 18.0 * delta
 		global_position += _vel * delta
@@ -91,13 +94,16 @@ func _physics_process(delta: float) -> void:
 		return
 	var target := player.global_position + Vector3.UP * 1.0
 	var d := global_position.distance_to(target)
-	var magnet := 4.5 if kind in ["credits", "health", "bolts"] else 1.6
+	var magnet := 6.0 if kind in ["credits", "health", "bolts"] else 1.6
 	if kind == "health" and Game.health >= Game.max_health:
 		magnet = 0.0
 	if kind == "bolts" and Game.bolts >= Game.max_bolts:
 		magnet = 0.0
-	if d < magnet and (_t > 0.4 or _settled):
-		global_position = global_position.move_toward(target, delta * (6.0 + (magnet - d) * 5.0))
+	if magnet > 0.0 and (d < magnet or _pull > 0.0) and (_t > 0.45 or _settled):
+		# Once caught it only speeds up, so nothing ever slips away
+		_pull += delta
+		_settled = true
+		global_position = global_position.move_toward(target, delta * (5.0 + 36.0 * _pull))
 		if d < 0.8:
 			_collect()
 
@@ -105,14 +111,14 @@ func _collect() -> void:
 	match kind:
 		"credits":
 			Game.add_credits(amount)
-			Sfx.play("coin", -4.0)
+			Sfx.coin()
 		"health":
 			Game.heal(amount)
-			Sfx.play("pickup", -4.0, 0.8)
+			Sfx.play("pick_health", -4.0)
 		"bolts":
 			Game.bolts = min(Game.max_bolts, Game.bolts + amount)
 			Game.stats_changed.emit()
-			Sfx.play("pickup", -4.0, 1.2)
+			Sfx.play("pick_bolts", -4.0)
 		_:
 			Sfx.play("pickup", -2.0)
 	if uid != "":

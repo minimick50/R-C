@@ -375,7 +375,7 @@ func _strike() -> void:
 	_set_state("strike")
 	var count := 5 if phase == 1 else (7 if phase == 2 else 9)
 	for i in count:
-		get_tree().create_timer(0.15 + i * 0.2).timeout.connect(func():
+		get_tree().create_timer(0.15 + i * 0.2, false).timeout.connect(func():
 			if _dead or not is_inside_tree() or _player == null or exposed:
 				return
 			var pod: Node3D = _pods[i % 2]
@@ -421,7 +421,7 @@ func _stomp() -> void:
 	Sfx.play_at("alarm", body_position(), -2.0, 0.6)
 	var rings := 1 if phase < 3 else 2
 	for k in rings:
-		get_tree().create_timer(0.7 + k * 0.9).timeout.connect(func():
+		get_tree().create_timer(0.7 + k * 0.9, false).timeout.connect(func():
 			if _dead or not is_inside_tree() or exposed:
 				return
 			var c := Vector3(_rig.global_position.x, floor_y + 0.15, _rig.global_position.z)
@@ -501,7 +501,7 @@ func _update_beams(delta: float) -> void:
 			_beam_hit = true
 			_player.take_damage(18.0, _beam_pivot.global_position, "laser")
 			_player.velocity += Vector3.UP * 5.0
-			get_tree().create_timer(0.6).timeout.connect(func(): _beam_hit = false)
+			get_tree().create_timer(0.6, false).timeout.connect(func(): _beam_hit = false)
 			break
 
 func _clear_beams() -> void:
@@ -530,6 +530,7 @@ func take_damage(amount: float, from: Vector3, kind := "") -> void:
 			Game.say("Pip", "Firewall! Bullets just bounce. Point me at the ports on its sides - press H - and I'll open it up." if Game.flags.has("uplink") else "It's behind a firewall.")
 		return
 	hp = maxf(0.0, hp - amount)
+	FX.hit_flash(self)
 	get_tree().call_group("hud", "damage_number", at + Vector3.UP * 1.6, amount, false)
 	FX.sparks(at, Color(1.0, 0.75, 0.4), 6, 4.0)
 	Sfx.play_at("hit", at, -2.0, 0.8)

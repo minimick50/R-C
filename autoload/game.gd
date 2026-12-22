@@ -45,6 +45,7 @@ var fov := 75.0
 # Runtime only
 var markers := {}         # marker id -> Node3D (registered by the world)
 var in_menu := true
+var clock := 0.0           # seconds of game time: stops when paused, slows with slow motion
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -52,6 +53,8 @@ func _ready() -> void:
 	load_settings()
 
 func _process(delta: float) -> void:
+	if not get_tree().paused:
+		clock += delta
 	if not in_menu and not get_tree().paused:
 		play_time += delta
 

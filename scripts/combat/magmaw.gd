@@ -279,7 +279,7 @@ func _spit() -> void:
 	var count := 3 if phase == 1 else (4 if phase == 2 else 5)
 	Sfx.play_at("engine", _head.global_position, -2.0, 0.7)
 	for i in count:
-		get_tree().create_timer(0.35 + i * 0.22).timeout.connect(func():
+		get_tree().create_timer(0.35 + i * 0.22, false).timeout.connect(func():
 			if _dead or not is_inside_tree() or _player == null:
 				return
 			var target := _player.global_position + Vector3(_player.velocity.x, 0, _player.velocity.z) * 0.6

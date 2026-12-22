@@ -233,7 +233,10 @@ func _update_pose(delta: float, h: Humanoid) -> void:
 			_crest_v -= 6.0
 			_pack_v -= 5.0
 		var stride := lerpf(1.55, 3.3, run_w)
-		_phase = fposmod(_phase + delta * speed / stride, 1.0)
+		var before := _phase
+		_phase = fposmod(_phase + delta * speed / stride * (-1.0 if h.backwards else 1.0), 1.0)
+		if speed > 1.0 and ((before < 0.5) != (_phase < 0.5)):
+			h.stepped.emit(run_w)
 	else:
 		_last_air = h._air_t
 		if _was_grounded:
@@ -284,6 +287,10 @@ func _update_pose(delta: float, h: Humanoid) -> void:
 		var hk := 1.0 - h._hurt_t / 0.25
 		_sample("hurt", hk * clip_length("hurt") * 0.6, 1.0 - hk * 0.5, _upper)
 
+	_premul(bone["spine"], Quaternion(Vector3.BACK, h.lean) * Quaternion(Vector3.RIGHT, h.pitch_lean))
+	if h.arm_kick > 0.05:
+		_premul(bone["upper_arm_r"], Quaternion(Vector3.RIGHT, -deg_to_rad(h.arm_kick)))
+		_premul(bone["chest"], Quaternion(Vector3.RIGHT, -deg_to_rad(h.arm_kick * 0.35)))
 	# Layers on top: aim pitch, fins and backpack on springs, eyelids
 	if _aim_w > 0.01:
 		var pitch := -h.aim_pitch * _aim_w
@@ -330,4 +337,14 @@ func _update_pose(delta: float, h: Humanoid) -> void:
 	_stretch = maxf(0.0, _stretch - delta * 4.0)
 	var sq := sin(_squash * PI) * _squash * 0.6
 	var st := sin(_stretch * PI) * 0.5
+	var spin := 0.0
+	if h.flip_t >= 0.0:
+		h.flip_t += delta
+		var fk := clampf(h.flip_t / 0.4, 0.0, 1.0)
+		spin = TAU * (1.0 - pow(1.0 - fk, 2.0))
+		if fk >= 1.0:
+			h.flip_t = -1.0
+			spin = 0.0
+	root.rotation.x = spin
+	root.position = Vector3(0, 1.0, 0) - Basis(Vector3.RIGHT, spin) * Vector3(0, 1.0, 0)
 	root.scale = Vector3(1.0 + 0.08 * sq - 0.03 * st, 1.0 - 0.12 * sq + 0.06 * st, 1.0 + 0.08 * sq - 0.03 * st)

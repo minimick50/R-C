@@ -251,7 +251,7 @@ func _volley() -> void:
 	var count := 5 if phase == 1 else (7 if phase == 2 else 9)
 	Sfx.play_at("phaser", _frame.global_position, -2.0, 0.6)
 	for i in count:
-		get_tree().create_timer(0.3 + i * 0.09).timeout.connect(func():
+		get_tree().create_timer(0.3 + i * 0.09, false).timeout.connect(func():
 			if _dead or not is_inside_tree() or _player == null or exposed:
 				return
 			var side := -1 if i % 2 == 0 else 1
@@ -279,7 +279,7 @@ func _begin_dash() -> void:
 	_set_state("dash_wind")
 	Sfx.play_at("alarm", _frame.global_position, -6.0, 1.1)
 	var from := _frame.global_position
-	get_tree().create_timer(0.95).timeout.connect(func():
+	get_tree().create_timer(0.95, false).timeout.connect(func():
 		if _dead or _player == null or not is_inside_tree():
 			return
 		var a := Vector2(from.x, from.z)
@@ -297,7 +297,7 @@ func _rain() -> void:
 	Sfx.play_at("crystal", _frame.global_position, 0.0, 0.5)
 	var count := 4 if phase == 2 else 6
 	for i in count:
-		get_tree().create_timer(0.2 + i * 0.25).timeout.connect(func():
+		get_tree().create_timer(0.2 + i * 0.25, false).timeout.connect(func():
 			if _dead or not is_inside_tree() or _player == null:
 				return
 			var target := _player.global_position + Vector3(_player.velocity.x, 0, _player.velocity.z) * 0.7
@@ -374,6 +374,7 @@ func take_damage(amount: float, from: Vector3, kind := "") -> void:
 
 func _hurt(amount: float, at: Vector3, kind: String) -> void:
 	hp = maxf(0.0, hp - amount)
+	FX.hit_flash(self)
 	get_tree().call_group("hud", "damage_number", at + Vector3.UP * 1.6, amount, false)
 	FX.sparks(at, Color(1.0, 0.8, 0.4), 6, 4.0)
 	Sfx.play_at("clang" if kind.begins_with("wrench") else "hit", at, -2.0, 0.8)

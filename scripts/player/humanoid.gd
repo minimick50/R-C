@@ -27,6 +27,12 @@ var _air_t := 0.0
 var _talk_t := 0.0
 var _hurt_t := 0.0
 var gliding := false
+signal stepped(run: float)
+var lean := 0.0             # sideways lean into turns, radians
+var pitch_lean := 0.0       # forward or back lean from speeding up and braking
+var backwards := false      # moving away from where he faces: the walk plays in reverse
+var arm_kick := 0.0         # gun recoil through the arm, degrees
+var flip_t := -1.0          # counts up through a mid-air somersault
 var _rig: HeroRig
 
 ## Builds the figure. style keys: skin, hair, top, top2, pants, boots, hat, glow, scale, backpack, beard

@@ -246,7 +246,7 @@ func _choose_attack() -> void:
 func _volley() -> void:
 	var shots := 6 if phase == 1 else 8
 	for k in shots:
-		get_tree().create_timer(k * 0.14).timeout.connect(func():
+		get_tree().create_timer(k * 0.14, false).timeout.connect(func():
 			if _dead or not is_inside_tree() or _player == null:
 				return
 			var c: Node3D = _cannons[k % 2]
@@ -275,7 +275,7 @@ func _missiles() -> void:
 		marker.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		var from := shield_point() + Vector3(randf_range(-1.5, 1.5), 1.5, -1.4)
 		FX.flash(from, Color(1.0, 0.6, 0.3), 0.3, 0.1)
-		get_tree().create_timer(0.5 + i * 0.16).timeout.connect(func():
+		get_tree().create_timer(0.5 + i * 0.16, false).timeout.connect(func():
 			if _dead or not is_inside_tree():
 				if is_instance_valid(marker):
 					marker.queue_free()
@@ -296,7 +296,7 @@ func _stomp() -> void:
 		var c := global_position + Vector3.UP * 0.15
 		_spawn_wave(c)
 		if phase == 3:
-			get_tree().create_timer(0.6).timeout.connect(func():
+			get_tree().create_timer(0.6, false).timeout.connect(func():
 				if not _dead and is_inside_tree():
 					_spawn_wave(global_position + Vector3.UP * 0.15))
 		Sfx.play_at("explode", c, 0.0, 0.6)
@@ -339,6 +339,7 @@ func take_damage(amount: float, _from: Vector3, kind := "") -> void:
 	var warded := shield > 0.0
 	var dealt := amount * (0.1 if warded else 1.0)
 	hp -= dealt
+	FX.hit_flash(self)
 	var head := shield_point() + Vector3.UP * 2.0
 	get_tree().call_group("hud", "damage_number", head, dealt, false)
 	if warded:

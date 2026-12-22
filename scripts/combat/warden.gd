@@ -237,7 +237,7 @@ func _rain() -> void:
 		var delay := 0.25 + i * 0.18
 		var marker := Build.cyl(get_parent(), 2.2, 0.05, Build.glow(Color(0.5, 0.85, 1.0, 0.4), 2.0), target + Vector3.UP * 0.06, Vector3.ZERO, -1.0, 20)
 		marker.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		get_tree().create_timer(delay).timeout.connect(func():
+		get_tree().create_timer(delay, false).timeout.connect(func():
 			if _dead or not is_inside_tree():
 				if is_instance_valid(marker):
 					marker.queue_free()
@@ -287,6 +287,7 @@ func take_damage(amount: float, _from: Vector3, kind := "") -> void:
 	var warded := phase == 1
 	var dealt := amount * (0.1 if warded else 1.0)
 	hp -= dealt
+	FX.hit_flash(self)
 	var head := _core.global_position + Vector3.UP * 2.2
 	get_tree().call_group("hud", "damage_number", head, dealt, false)
 	if warded:

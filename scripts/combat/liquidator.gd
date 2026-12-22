@@ -350,7 +350,7 @@ func _barrage() -> void:
 	_set_state("barrage")
 	var count := 5 if phase == 1 else (7 if phase == 2 else 9)
 	for i in count:
-		get_tree().create_timer(0.3 + i * 0.22).timeout.connect(func():
+		get_tree().create_timer(0.3 + i * 0.22, false).timeout.connect(func():
 			if _dead or not is_inside_tree() or _player == null or exposed:
 				return
 			var tur: Node3D = _turrets[i % 2]
@@ -396,7 +396,7 @@ func _update_run(delta: float) -> void:
 func _drop_bomb(at: Vector3) -> void:
 	var marker := Build.cyl(get_parent(), 2.4, 0.05, Build.glow(Color(1.0, 0.45, 0.25, 0.5), 2.0), at + Vector3.UP * 0.07, Vector3.ZERO, -1.0, 18)
 	marker.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	get_tree().create_timer(0.85).timeout.connect(func():
+	get_tree().create_timer(0.85, false).timeout.connect(func():
 		if is_instance_valid(marker):
 			marker.queue_free()
 		if _dead or not is_inside_tree():
@@ -450,7 +450,7 @@ func _update_beams(delta: float) -> void:
 			_beam_hit = true
 			_player.take_damage(18.0, _beam_pivot.global_position, "laser")
 			_player.velocity += Vector3.UP * 5.0
-			get_tree().create_timer(0.6).timeout.connect(func(): _beam_hit = false)
+			get_tree().create_timer(0.6, false).timeout.connect(func(): _beam_hit = false)
 			break
 
 func _clear_beams() -> void:
@@ -473,6 +473,7 @@ func take_damage(amount: float, from: Vector3, kind := "") -> void:
 			Game.say("Pip", "Armour plates over the reactor! See the rings underneath? Tether them off - all three!" if Game.flags.has("tether") else "It's armoured underneath.")
 		return
 	hp = maxf(0.0, hp - amount)
+	FX.hit_flash(self)
 	get_tree().call_group("hud", "damage_number", at + Vector3.UP * 1.6, amount, false)
 	FX.sparks(at, Color(0.6, 1.0, 0.85), 6, 4.0)
 	Sfx.play_at("hit", at, -2.0, 0.85)

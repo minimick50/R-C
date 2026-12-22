@@ -284,6 +284,7 @@ func take_damage(amount: float, from: Vector3, kind := "") -> void:
 		return
 	var mult2 := 1.5 if _stun > 0.0 else 1.0
 	hp -= amount * mult2
+	FX.hit_flash(self)
 	get_tree().call_group("hud", "damage_number", head, amount * mult2, mult2 > 1.0)
 	Sfx.play_at("clang" if kind.begins_with("wrench") else "hit", global_position, -2.0)
 	if phase == 1 and hp <= max_hp * 0.5:
@@ -306,12 +307,12 @@ func _die() -> void:
 	remove_from_group("damageable")
 	remove_from_group("boss")
 	for i in 6:
-		get_tree().create_timer(i * 0.25).timeout.connect(func():
+		get_tree().create_timer(i * 0.25, false).timeout.connect(func():
 			FX.explosion(global_position + Vector3(randf_range(-2, 2), randf_range(1, 5), randf_range(-2, 2)), 4.0))
 	Game.add_xp(300)
 	Game.enemies_defeated += 1
 	var parent := get_parent()
-	get_tree().create_timer(1.6).timeout.connect(func():
+	get_tree().create_timer(1.6, false).timeout.connect(func():
 		for i in 6:
 			Pickup.drop(parent, global_position + Vector3.UP * 2.0, "credits", 12)
 		Pickup.drop(parent, global_position + Vector3.UP * 2.0, "health", 40)

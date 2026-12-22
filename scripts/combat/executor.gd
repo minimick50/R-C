@@ -79,7 +79,7 @@ class Drone extends Node3D:
 		if boss:
 			boss._drone_hit(self, kind)
 	func is_shorted() -> bool:
-		return Time.get_ticks_msec() * 0.001 - shorted_at < Executor.SHORT_TIME
+		return Game.clock - shorted_at < Executor.SHORT_TIME
 
 func _ready() -> void:
 	add_to_group("boss")
@@ -204,7 +204,7 @@ func _drone_hit(d: Drone, kind: String) -> void:
 			_hint_t = 8.0
 			Game.say("Pip", "The drones are covering for each other! Disc them - one throw, all three!" if Game.weapons.has("disc") else "Those drones just shrug it off.")
 		return
-	d.shorted_at = Time.get_ticks_msec() * 0.001
+	d.shorted_at = Game.clock
 	FX.sparks(d.global_position, Color(0.5, 1.0, 0.85), 16, 6.0)
 	Sfx.play_at("crystal", d.global_position, 0.0, 0.9)
 	var shorted := 0
@@ -332,7 +332,7 @@ func _volley() -> void:
 	_set_state("volley")
 	var count := 4 if phase == 1 else (6 if phase == 2 else 8)
 	for i in count:
-		get_tree().create_timer(0.3 + i * 0.2).timeout.connect(func():
+		get_tree().create_timer(0.3 + i * 0.2, false).timeout.connect(func():
 			if _dead or not is_inside_tree() or _player == null or exposed:
 				return
 			var can: Node3D = _cannons[i % 2]
@@ -356,7 +356,7 @@ func _invoice() -> void:
 		target = _floor_point(target)
 		var marker := Build.cyl(get_parent(), 2.6, 0.05, Build.glow(Color(1.0, 0.82, 0.3, 0.5), 2.0), target + Vector3.UP * 0.07, Vector3.ZERO, -1.0, 20)
 		marker.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		get_tree().create_timer(1.2 + i * 0.12).timeout.connect(func():
+		get_tree().create_timer(1.2 + i * 0.12, false).timeout.connect(func():
 			if is_instance_valid(marker):
 				marker.queue_free()
 			if _dead or not is_inside_tree():
@@ -459,6 +459,7 @@ func take_damage(amount: float, from: Vector3, kind := "") -> void:
 			Game.say("Pip", "Hardlight shield! It's fed by those three drones - disc them all in one throw." if Game.weapons.has("disc") else "Hardlight shield!")
 		return
 	hp = maxf(0.0, hp - amount)
+	FX.hit_flash(self)
 	get_tree().call_group("hud", "damage_number", at + Vector3.UP * 1.6, amount, false)
 	FX.sparks(at, Color(1.0, 0.8, 0.4), 6, 4.0)
 	Sfx.play_at("clang" if kind.begins_with("wrench") else "hit", at, -2.0, 0.9)

@@ -231,7 +231,7 @@ func _fire_round() -> void:
 func _charged_shot() -> void:
 	FX.flash(_gun.get_node("Muzzle").global_position, Color(1.0, 0.4, 0.15), 0.6, 0.5)
 	Sfx.play_at("phaser", global_position, 0.0, 0.5)
-	get_tree().create_timer(0.55).timeout.connect(func():
+	get_tree().create_timer(0.55, false).timeout.connect(func():
 		if _dead or _player == null:
 			return
 		var from: Vector3 = _gun.get_node("Muzzle").global_position
@@ -300,6 +300,7 @@ func take_damage(amount: float, from: Vector3, kind := "") -> void:
 		return
 	var mult2 := 1.5 if _stun > 0.0 else 1.0
 	hp -= amount * mult2
+	FX.hit_flash(self)
 	_model.hurt()
 	get_tree().call_group("hud", "damage_number", head, amount * mult2, mult2 > 1.0)
 	Sfx.play_at("clang" if kind.begins_with("wrench") else "hit", global_position, -2.0)

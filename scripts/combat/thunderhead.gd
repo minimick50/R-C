@@ -250,7 +250,7 @@ func _bolts() -> void:
 	_set_state("bolts")
 	var count := 4 if phase == 1 else (6 if phase == 2 else 8)
 	for i in count:
-		get_tree().create_timer(0.1 + i * 0.22).timeout.connect(func():
+		get_tree().create_timer(0.1 + i * 0.22, false).timeout.connect(func():
 			if _dead or not is_inside_tree() or _player == null or _player.dead:
 				return
 			var airborne := not _player.is_on_floor()
@@ -346,6 +346,7 @@ func take_damage(amount: float, _from: Vector3, _kind := "") -> void:
 			Game.say("Pip", "Its belly's solid armour! Get above it - glide into a vent, ride it up, and shoot down into the core!")
 		return
 	hp = maxf(0.0, hp - amount)
+	FX.hit_flash(self)
 	get_tree().call_group("hud", "damage_number", at + Vector3.UP * 1.6, amount, false)
 	FX.sparks(at, Color(0.6, 0.9, 1.0), 6, 4.0)
 	Sfx.play_at("hit", at, -2.0, 0.8)

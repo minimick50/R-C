@@ -2,47 +2,221 @@ extends Node
 ## Procedurally generated sound effects and ambience, so the project needs no audio files.
 
 const RATE := 22050
+const DIR := "res://assets/sfx/"
+const VOICES := 28
+const VOICES_3D := 28
+
+## The game's older sound names, each now played with recorded clips: [clip, extra dB]
+const ALIAS := {
+	"blaster": ["wpn_blaster", 0.0], "phaser": ["wpn_phaser_start", 0.0], "crossbow": ["wpn_crossbow", 0.0], "wrench": ["wpn_wrench_swing", 0.0],
+	"hit": ["imp_robot", 0.0], "clang": ["wpn_wrench_hit", 0.0], "explode": ["exp_medium", 2.0], "hurt": ["jax_hurt_thud", 0.0],
+	"jump": ["jax_jump_spring", -4.0], "boost": ["jax_double_jump", -2.0], "pickup": ["pick_item", 0.0], "coin": ["pick_coin", -2.0],
+	"ui": ["ui_click", -2.0], "shield": ["imp_shield", 0.0], "crystal": ["crystal_ring", -2.0], "engine": ["mach_door_hydraulic", 0.0],
+}
+
+## Recorded sounds laid under the synthesised ambience of each world: kind -> [[clip, dB], ...]
+const BEDS := {
+	"jungle": [["amb_jungle_insects", -16.0], ["amb_birds", -13.0]], "haven": [["amb_birds", -12.0], ["amb_river", -26.0]], "city": [["amb_city", -14.0], ["amb_wind", -20.0]],
+	"ice": [["amb_wind_cold", -10.0]], "desert": [["amb_wind", -14.0]], "forge": [["lava_loop", -16.0], ["amb_quake_rumble", -18.0]],
+	"tide": [["amb_wind", -20.0], ["amb_birds", -18.0]], "foundry": [["amb_machine_room", -16.0], ["amb_wind", -20.0]], "meridian": [["amb_night_insects", -16.0], ["amb_wind", -20.0]],
+	"seren": [["amb_birds", -15.0], ["amb_wind", -18.0]], "vesper": [["amb_rain", -10.0], ["amb_wind_cold", -12.0]], "vesper_clear": [["amb_wind", -18.0], ["amb_birds", -16.0]],
+}
+
 var sounds := {}
 var players: Array[AudioStreamPlayer] = []
+var players_3d: Array[AudioStreamPlayer3D] = []
 var ambience: AudioStreamPlayer
 var music: AudioStreamPlayer
+var _index := {}
+var _clips := {}
+var _last_variant := {}
+var _last_time := {}
+var _started := {}            # player -> when it began, so that the oldest voice gives way
+var _loops := {}              # key -> AudioStreamPlayer
+var _beds: Array[AudioStreamPlayer] = []
+var _t := 0.0
+var _coin_n := 0
+var _coin_t := -10.0
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	for i in 32:
+	_make_buses()
+	_index = JSON.parse_string(FileAccess.get_file_as_string(DIR + "index.json"))
+	for i in VOICES:
 		var p := AudioStreamPlayer.new()
+		p.bus = "SFX"
 		add_child(p)
 		players.append(p)
+	for i in VOICES_3D:
+		var q := AudioStreamPlayer3D.new()
+		q.bus = "SFX"
+		q.unit_size = 9.0
+		q.max_distance = 75.0
+		q.attenuation_filter_cutoff_hz = 9000.0
+		q.panning_strength = 0.8
+		add_child(q)
+		players_3d.append(q)
 	_build()
 	ambience = AudioStreamPlayer.new()
-	ambience.volume_db = -14.0
+	ambience.volume_db = -20.0
+	ambience.bus = "Ambience"
 	add_child(ambience)
 	music = AudioStreamPlayer.new()
-	music.volume_db = -20.0
+	music.volume_db = -18.0
+	music.bus = "Music"
 	add_child(music)
 
-func play(id: String, volume_db := 0.0, pitch := 1.0) -> void:
-	if not sounds.has(id):
-		return
-	for p in players:
+func _make_buses() -> void:
+	for n in ["SFX", "Music", "Ambience"]:
+		if AudioServer.get_bus_index(n) < 0:
+			AudioServer.add_bus()
+			AudioServer.set_bus_name(AudioServer.bus_count - 1, n)
+			AudioServer.set_bus_send(AudioServer.bus_count - 1, "Master")
+	var room := AudioEffectReverb.new()
+	room.room_size = 0.35
+	room.damping = 0.6
+	room.wet = 0.07
+	room.dry = 1.0
+	AudioServer.add_bus_effect(AudioServer.get_bus_index("SFX"), room)
+	var lim := AudioEffectHardLimiter.new()
+	lim.ceiling_db = -0.5
+	AudioServer.add_bus_effect(0, lim)
+
+func _process(delta: float) -> void:
+	_t += delta / maxf(Engine.time_scale, 0.05)
+
+func has(id: String) -> bool:
+	return _index.has(id) or sounds.has(id) or ALIAS.has(id)
+
+## Picks a clip (never the same variant twice running). Returns [stream, dB] or an empty array.
+func _pick(id: String) -> Array:
+	var gain := 0.0
+	if ALIAS.has(id):
+		gain = ALIAS[id][1]
+		id = ALIAS[id][0]
+	if _index.has(id):
+		var n := int(_index[id]["n"])
+		var k := randi_range(1, n)
+		if n > 1 and k == _last_variant.get(id, 0):
+			k = k % n + 1
+		_last_variant[id] = k
+		var path := "%s%s_%d.ogg" % [DIR, id, k]
+		if not _clips.has(path):
+			_clips[path] = load(path)
+		return [_clips[path], gain + float(_index[id]["gain"])]
+	if sounds.has(id):
+		return [sounds[id], gain]
+	return []
+
+## Many copies of one sound in the same instant only add noise, so near-identical starts are dropped.
+func _too_soon(id: String) -> bool:
+	if _t - _last_time.get(id, -10.0) < 0.03:
+		return true
+	_last_time[id] = _t
+	return false
+
+func _voice(pool: Array) -> Node:
+	var oldest: Node = pool[0]
+	for p in pool:
 		if not p.playing:
-			p.stream = sounds[id]
-			p.volume_db = volume_db
-			p.pitch_scale = pitch * randf_range(0.95, 1.05)
-			p.play()
-			return
+			_started[p] = _t
+			return p
+		if _started.get(p, 0.0) < _started.get(oldest, 0.0):
+			oldest = p
+	_started[oldest] = _t
+	return oldest
+
+func play(id: String, volume_db := 0.0, pitch := 1.0) -> void:
+	if _too_soon(id):
+		return
+	var c := _pick(id)
+	if c.is_empty():
+		return
+	var p := _voice(players) as AudioStreamPlayer
+	p.stream = c[0]
+	p.volume_db = volume_db + float(c[1])
+	p.pitch_scale = clampf(pow(pitch, 0.7) * randf_range(0.95, 1.05), 0.3, 3.0)
+	p.play()
 
 func play_at(id: String, pos: Vector3, volume_db := 0.0, pitch := 1.0) -> void:
 	var cam := get_viewport().get_camera_3d()
 	if cam == null:
 		play(id, volume_db, pitch)
 		return
-	var d := cam.global_position.distance_to(pos)
-	if d > 60.0:
+	if cam.global_position.distance_to(pos) > 75.0 or _too_soon(id + "@"):
 		return
-	play(id, volume_db - d * 0.35, pitch)
+	var c := _pick(id)
+	if c.is_empty():
+		return
+	var p := _voice(players_3d) as AudioStreamPlayer3D
+	p.stream = c[0]
+	p.global_position = pos
+	p.volume_db = volume_db + float(c[1]) + 3.0
+	p.pitch_scale = clampf(pow(pitch, 0.7) * randf_range(0.94, 1.06), 0.3, 3.0)
+	p.play()
+
+## A held sound such as a beam or a glide. Call it every frame with on = true; it fades in and out by itself.
+func loop(key: String, id: String, on: bool, volume_db := -6.0, pitch := 1.0) -> void:
+	var p: AudioStreamPlayer = _loops.get(key)
+	if p == null:
+		if not on:
+			return
+		var c := _pick(id)
+		if c.is_empty():
+			return
+		p = AudioStreamPlayer.new()
+		p.stream = c[0]
+		p.bus = "SFX"
+		p.set_meta("gain", float(c[1]))
+		p.volume_db = -60.0
+		add_child(p)
+		p.play()
+		_loops[key] = p
+	p.pitch_scale = clampf(pitch, 0.3, 3.0)
+	var want: float = volume_db + float(p.get_meta("gain")) if on else -70.0
+	p.volume_db = move_toward(p.volume_db, want, 6.0 if on else 3.5)
+	if not on and p.volume_db <= -60.0:
+		p.queue_free()
+		_loops.erase(key)
+
+func stop_loops() -> void:
+	for k in _loops:
+		_loops[k].queue_free()
+	_loops.clear()
+
+## Coins climb a scale while they keep coming.
+func coin() -> void:
+	_coin_n = _coin_n + 1 if _t - _coin_t < 0.7 else 0
+	_coin_t = _t
+	var steps := [0, 2, 4, 5, 7, 9, 11, 12, 14, 16]
+	var c := _pick("coin")
+	if c.is_empty():
+		return
+	var p := _voice(players) as AudioStreamPlayer
+	p.stream = c[0]
+	p.volume_db = -6.0 + float(c[1])
+	p.pitch_scale = pow(2.0, float(steps[mini(_coin_n, steps.size() - 1)]) / 12.0) * 0.9
+	p.play()
+
+func _set_bed(kind: String) -> void:
+	for b in _beds:
+		b.queue_free()
+	_beds.clear()
+	for e in BEDS.get(kind, []):
+		var c := _pick(e[0])
+		if c.is_empty():
+			continue
+		var p := AudioStreamPlayer.new()
+		p.stream = c[0]
+		p.bus = "Ambience"
+		p.volume_db = float(e[1]) + float(c[1])
+		add_child(p)
+		p.play()
+		_beds.append(p)
 
 func start_ambience(kind: String) -> void:
+	_set_bed(kind)
+	stop_loops()
 	if kind == "jungle":
 		ambience.stream = sounds["amb_jungle"]
 		ambience.play()

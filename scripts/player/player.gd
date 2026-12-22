@@ -1,0 +1,1303 @@
+class_name Player
+extends CharacterBody3D
+## Jax Vega: third-person movement, camera, guns, Impact Wrench melee, dodge and interaction.
+
+signal died
+
+const WALK_SPEED := 6.5
+const SPRINT_SPEED := 10.0
+const AIM_SPEED := 4.5
+const SWIM_SPEED := 3.5
+const JUMP_VELOCITY := 8.0
+const DOUBLE_JUMP_VELOCITY := 7.5
+const GRAVITY := 22.0
+const DASH_SPEED := 17.0
+const DASH_TIME := 0.22
+const GUNS := ["blaster", "crossbow", "phaser", "scattergun", "arc", "seeker", "frost", "prism", "grav", "disc"]
+
+var controls_enabled := true
+var current_weapon := ""
+var model: Humanoid
+var weapon_models := {}
+var wrench_model: Node3D
+
+# Camera
+var cam_rig: Node3D
+var cam_pitch_node: Node3D
+var spring: SpringArm3D
+var camera: Camera3D
+var yaw := 0.0
+var pitch := -0.15
+var _shake := 0.0
+var _cam_target := Vector3.ZERO
+
+# Movement state
+var _coyote := 0.0
+var _jump_buffer := 0.0
+var _air_jumps := 1
+var _dash_t := 0.0
+var _dash_cd := 0.0
+var _dash_dir := Vector3.ZERO
+var _air_dash := true
+var _facing := 0.0
+var _face_aim_t := 0.0
+var swimming := false
+var _launch_t := 0.0
+
+# Combat state
+var heat := 0.0
+var overheated := false
+var phaser_energy := 100.0
+var _fire_cd := 0.0
+var _melee_cd := 0.0
+var _combo := 0
+var _combo_window := 0.0
+var _invuln := 0.0
+var _since_hurt := 10.0
+var _phaser_tick := 0.0
+var _phaser_beam: MeshInstance3D
+var prism_charge := 0.0
+var _prism_hum := 0.0
+var _grav_orb: Node3D
+var _grav_well: GravWell
+var _disc: Node3D
+var dead := false
+
+# Lumen Tether (Seren gadget, key G)
+const TETHER_SPEED := 30.0
+var tether_target: Node3D
+var _tether_anchor: Node3D
+var _tether_mode := ""
+var _tether_t := 0.0
+var _tether_cd := 0.0
+var _tether_flash_t := 0.0
+var _tether_flash_to := Vector3.ZERO
+var _tether_beam: MeshInstance3D
+var _zip_dir := Vector3.FORWARD
+# Pip Uplink (Episode 10)
+var uplink_target: Node3D
+var _uplink_cd := 0.0
+
+const UPDRAFT_SPEED := 9.0
+var gliding := false
+var in_updraft := false
+var glide_time := 0.0
+var _glider: Node3D
+
+# Interaction
+var focus: Node = null
+
+func _ready() -> void:
+	add_to_group("player")
+	collision_layer = 2
+	collision_mask = 1 | 4
+	floor_snap_length = 0.4
+	floor_max_angle = deg_to_rad(50)
+	var shape := CollisionShape3D.new()
+	var cap := CapsuleShape3D.new()
+	cap.radius = 0.38
+	cap.height = 1.8
+	shape.shape = cap
+	shape.position.y = 0.9
+	add_child(shape)
+	_build_model()
+	_build_camera()
+	_facing = rotation.y
+	yaw = rotation.y + PI
+	rotation = Vector3.ZERO
+	model.rotation.y = _facing
+	for w in Game.weapons:
+		if w != "wrench":
+			current_weapon = w
+	if Game.weapons.has("blaster"):
+		current_weapon = "blaster"
+	_update_weapon_visibility()
+
+func _build_model() -> void:
+	model = Humanoid.new()
+	add_child(model)
+	model.build({"hero": true, "glow": true, "backpack": true, "gauntlet": true})
+	model.set_boot_glow(false)
+	for id in GUNS:
+		var w: Node3D
+		match id:
+			"blaster": w = Gear.blaster()
+			"crossbow": w = Gear.crossbow()
+			"phaser": w = Gear.phaser()
+			"scattergun": w = Gear.scattergun()
+			"arc": w = Gear.arc_caster()
+			"seeker": w = Gear.seeker_pod()
+			"frost": w = Gear.frost_lance()
+			"prism": w = Gear.prism_cannon()
+			"grav": w = Gear.grav_sling()
+			"disc": w = Gear.ricochet_disc()
+		model.hand_r.add_child(w)
+		w.rotation_degrees = Vector3(90, 0, 0)
+		w.position = Vector3(0, -0.02, 0.02)
+		w.visible = false
+		weapon_models[id] = w
+	wrench_model = Gear.wrench()
+	model.torso.add_child(wrench_model)
+	_stow_wrench()
+	_phaser_beam = Build.cyl(self, 0.05, 1.0, Build.glow(Color(0.45, 0.85, 1.0), 5.0))
+	_phaser_beam.top_level = true
+	_phaser_beam.visible = false
+	_phaser_beam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_tether_beam = Build.cyl(self, 0.035, 1.0, Build.glow(Color(0.45, 1.0, 0.85), 4.0))
+	_tether_beam.top_level = true
+	_tether_beam.visible = false
+	_tether_beam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_build_glider()
+
+func _build_glider() -> void:
+	## The Gust Glider (tools/blender/jax.py -> assets/models/glider.glb): a bat-winged glider that unfolds from
+	## Jax's backpack, a brass spar out to each wrist and a fan of ribs with orange membrane between them.
+	_glider = (load("res://assets/models/glider.glb") as PackedScene).instantiate()
+	model.torso.add_child(_glider)
+	var mats := {
+		"cloth": Build.plain(Color(0.95, 0.5, 0.15), 0.75).duplicate(),
+		"cloth2": Build.plain(Color(0.86, 0.38, 0.1), 0.75).duplicate(),
+		"brass": Build.mat(Color(0.7, 0.52, 0.28), 0.32, 0.85),
+		"cyan": Build.glow(Color(0.3, 0.95, 1.0), 2.5),
+	}
+	for k in ["cloth", "cloth2"]:
+		(mats[k] as StandardMaterial3D).cull_mode = BaseMaterial3D.CULL_DISABLED
+	for mi in _glider.find_children("*", "MeshInstance3D", true, false):
+		var m := mi as MeshInstance3D
+		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		for i in m.mesh.get_surface_count():
+			var src := m.mesh.surface_get_material(i)
+			if src and mats.has(src.resource_name):
+				m.set_surface_override_material(i, mats[src.resource_name])
+	_glider.visible = false
+
+func glide_fall_speed() -> float:
+	return 2.6 - 0.4 * Game.upgrades.get("glider", 0)
+
+func glide_speed() -> float:
+	return 9.0 + 1.5 * Game.upgrades.get("glider", 0)
+
+## How strongly an updraft is lifting Jax right now: 0 outside every column, fading to 0 at a column's top.
+func updraft_lift() -> float:
+	var p := global_position
+	var best := 0.0
+	for n in get_tree().get_nodes_in_group("updraft"):
+		if not n.get("active"):
+			continue
+		var c: Vector3 = (n as Node3D).global_position
+		var r: float = n.get("radius")
+		if Vector2(p.x - c.x, p.z - c.z).length() > r:
+			continue
+		var top: float = c.y + float(n.get("height"))
+		if p.y < c.y - 2.0 or p.y > top + 1.0:
+			continue
+		best = maxf(best, clampf((top - p.y) / 4.0, 0.0, 1.0))
+	return best
+
+func _stow_wrench() -> void:
+	if wrench_model.get_parent() != model.torso:
+		wrench_model.reparent(model.torso, false)
+	wrench_model.position = Vector3(0.3, 0.05, -0.38)
+	wrench_model.rotation_degrees = Vector3(0, 0, 150)
+	wrench_model.visible = Game.weapons.has("wrench")
+	if weapon_models.has(current_weapon):
+		weapon_models[current_weapon].visible = true
+
+func _draw_wrench() -> void:
+	wrench_model.reparent(model.hand_r, false)
+	wrench_model.position = Vector3(0, 0, 0)
+	wrench_model.rotation_degrees = Vector3(90, 0, 0)
+	wrench_model.visible = true
+	if weapon_models.has(current_weapon):
+		weapon_models[current_weapon].visible = false
+
+func _build_camera() -> void:
+	cam_rig = Node3D.new()
+	cam_rig.top_level = true
+	add_child(cam_rig)
+	cam_pitch_node = Node3D.new()
+	cam_rig.add_child(cam_pitch_node)
+	spring = SpringArm3D.new()
+	spring.spring_length = 4.4
+	spring.collision_mask = 1
+	spring.margin = 0.3
+	var probe := SphereShape3D.new()
+	probe.radius = 0.25
+	spring.shape = probe
+	spring.add_excluded_object(get_rid())
+	cam_pitch_node.add_child(spring)
+	spring.position = Vector3(0.65, 0, 0)
+	camera = Camera3D.new()
+	camera.fov = Game.fov
+	camera.far = 900.0
+	spring.add_child(camera)
+	camera.current = true
+	_cam_target = global_position + Vector3(0, 1.65, 0)
+	cam_rig.global_position = _cam_target
+
+func snap_camera_behind() -> void:
+	yaw = _facing + PI
+	pitch = -0.15
+
+# ------------------------------------------------------------------ input
+func _unhandled_input(event: InputEvent) -> void:
+	if not controls_enabled or dead:
+		return
+	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+		var sens := 0.0025 * Game.mouse_sensitivity * (0.6 if Input.is_action_pressed("aim") else 1.0)
+		yaw -= event.relative.x * sens
+		pitch -= event.relative.y * sens * (-1.0 if Game.invert_y else 1.0)
+		pitch = clamp(pitch, -1.25, 0.9)
+	if event.is_action_pressed("weapon_1"):
+		equip("blaster")
+	elif event.is_action_pressed("weapon_2"):
+		equip("crossbow")
+	elif event.is_action_pressed("weapon_3"):
+		equip("phaser")
+	elif event.is_action_pressed("weapon_4"):
+		equip("scattergun")
+	elif event.is_action_pressed("weapon_5"):
+		equip("arc")
+	elif event.is_action_pressed("weapon_6"):
+		equip("seeker")
+	elif event.is_action_pressed("weapon_7"):
+		equip("frost")
+	elif event.is_action_pressed("weapon_8"):
+		equip("prism")
+	elif event.is_action_pressed("weapon_9"):
+		equip("grav")
+	elif event.is_action_pressed("weapon_10"):
+		equip("disc")
+	elif event.is_action_pressed("weapon_next"):
+		_cycle_weapon(1)
+	elif event.is_action_pressed("weapon_prev"):
+		_cycle_weapon(-1)
+
+func guns() -> Array:
+	var list := []
+	for w in GUNS:
+		if Game.weapons.has(w):
+			list.append(w)
+	return list
+
+func _cycle_weapon(dir: int) -> void:
+	var list := guns()
+	if list.is_empty():
+		return
+	var i := list.find(current_weapon)
+	equip(list[(i + dir + list.size()) % list.size()])
+
+func equip(id: String) -> void:
+	if not Game.weapons.has(id) or id == current_weapon:
+		return
+	current_weapon = id
+	_fire_cd = 0.2
+	prism_charge = 0.0
+	Sfx.play("ui", -6.0, 0.8)
+	_update_weapon_visibility()
+
+func _update_weapon_visibility() -> void:
+	for id in weapon_models:
+		weapon_models[id].visible = (id == current_weapon)
+	if wrench_model:
+		wrench_model.visible = Game.weapons.has("wrench")
+
+# ------------------------------------------------------------------ main loop
+func _physics_process(delta: float) -> void:
+	_timers(delta)
+	var input := Vector2.ZERO
+	if controls_enabled and not dead:
+		input = Input.get_vector("move_left", "move_right", "move_forward", "move_back")
+		_gamepad_look(delta)
+	var cam_basis := Basis(Vector3.UP, yaw)
+	var wish := cam_basis * Vector3(input.x, 0, input.y)
+	if wish.length() > 1.0:
+		wish = wish.normalized()
+	var aiming := controls_enabled and not dead and Input.is_action_pressed("aim") and current_weapon != ""
+	var firing := controls_enabled and not dead and Input.is_action_pressed("fire") and current_weapon != ""
+	var sprinting := controls_enabled and Input.is_action_pressed("sprint") and not aiming and input.y < 0.3
+	swimming = global_position.y < Terrain.water_level - 1.0
+	_update_tether_beam(delta)
+	if Game.flags.has("tether"):
+		if controls_enabled and not dead:
+			_scan_tether()
+		else:
+			tether_target = null
+	if Game.flags.has("uplink"):
+		if controls_enabled and not dead:
+			_scan_uplink()
+			if Input.is_action_just_pressed("uplink"):
+				_uplink_fire()
+		else:
+			uplink_target = null
+	if _tether_mode != "":
+		_tether_move(delta)
+		return
+	if controls_enabled and not dead and Input.is_action_just_pressed("tether") and Game.flags.has("tether"):
+		_tether_fire()
+		if _tether_mode != "":
+			return
+
+	var speed := WALK_SPEED
+	if swimming:
+		speed = SWIM_SPEED
+	elif aiming:
+		speed = AIM_SPEED
+	elif sprinting:
+		speed = SPRINT_SPEED
+
+	# Gravity, jumping, swimming
+	if is_on_floor():
+		_coyote = 0.12
+		_air_jumps = 1
+		_air_dash = true
+	if swimming:
+		var depth := (Terrain.water_level - 0.9) - global_position.y
+		velocity.y = lerp(velocity.y, clamp(depth * 4.0, -2.0, 3.0), 0.1)
+	elif _dash_t <= 0.0:
+		velocity.y -= GRAVITY * delta
+	if controls_enabled and not dead and Input.is_action_just_pressed("jump"):
+		_jump_buffer = 0.14
+	if _jump_buffer > 0.0:
+		if _coyote > 0.0 or swimming:
+			velocity.y = JUMP_VELOCITY
+			_coyote = 0.0
+			_jump_buffer = 0.0
+			Sfx.play("jump", -4.0)
+		elif _air_jumps > 0:
+			velocity.y = DOUBLE_JUMP_VELOCITY
+			_air_jumps -= 1
+			_jump_buffer = 0.0
+			Sfx.play("boost", -2.0)
+			FX.ring(global_position + Vector3.UP * 0.1, Color(0.3, 0.95, 1.0), 1.6, 0.35)
+			model.set_boot_glow(true, 1.0)
+			get_tree().create_timer(0.35).timeout.connect(func(): model.set_boot_glow(false))
+
+	# Gust Glider: hold jump while falling; an updraft carries an open glider up
+	var was_gliding := gliding
+	gliding = false
+	in_updraft = false
+	if Game.flags.has("glider") and controls_enabled and not dead and not swimming and not is_on_floor() and _dash_t <= 0.0 and _launch_t <= 0.0 and Input.is_action_pressed("jump") and (velocity.y < 0.5 or was_gliding):
+		gliding = true
+	if gliding:
+		var lift := updraft_lift()
+		in_updraft = lift > 0.0
+		if in_updraft:
+			velocity.y = move_toward(velocity.y, UPDRAFT_SPEED * lift, 34.0 * delta)
+		else:
+			velocity.y = maxf(velocity.y, -glide_fall_speed())
+		glide_time += delta
+		if not was_gliding:
+			Sfx.play("boost", -8.0, 0.7)
+	else:
+		glide_time = 0.0
+	if gliding and not _glider.visible:
+		_glider.scale = Vector3(0.15, 0.6, 0.6)
+		var tw := create_tween()
+		tw.tween_property(_glider, "scale", Vector3.ONE, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_glider.visible = gliding
+	model.gliding = gliding
+
+	# Dodge
+	if controls_enabled and not dead and Input.is_action_just_pressed("dodge") and _dash_cd <= 0.0 and (is_on_floor() or _air_dash):
+		_dash_dir = wish.normalized() if wish.length() > 0.1 else Basis(Vector3.UP, _facing) * Vector3(0, 0, 1)
+		_dash_t = DASH_TIME
+		_dash_cd = 0.65
+		_invuln = max(_invuln, DASH_TIME + 0.05)
+		if not is_on_floor():
+			_air_dash = false
+			velocity.y = 1.5
+		Sfx.play("boost", -3.0, 1.3)
+		model.set_boot_glow(true, 2.0)
+		get_tree().create_timer(0.3).timeout.connect(func(): model.set_boot_glow(false))
+
+	# Horizontal movement
+	var hv := Vector3(velocity.x, 0, velocity.z)
+	if _launch_t > 0.0:
+		pass  # jump pad flight keeps its launch arc
+	elif _dash_t > 0.0:
+		hv = _dash_dir * DASH_SPEED
+		velocity.y = max(velocity.y, 0.0) if not is_on_floor() else velocity.y
+	else:
+		var target := wish * speed
+		var accel := 14.0 if is_on_floor() or swimming else 5.0
+		if gliding:
+			target = wish * glide_speed()
+			accel = 3.5 if wish.length() > 0.05 else 0.4
+		if wish.length() < 0.05 and is_on_floor():
+			accel = 18.0
+		hv = hv.lerp(target, clamp(accel * delta, 0.0, 1.0))
+	velocity.x = hv.x
+	velocity.z = hv.z
+	move_and_slide()
+
+	# Facing
+	if aiming or firing or _face_aim_t > 0.0:
+		_facing = lerp_angle(_facing, yaw + PI, clamp(18.0 * delta, 0.0, 1.0))
+	elif hv.length() > 0.5:
+		_facing = lerp_angle(_facing, atan2(hv.x, hv.z), clamp(12.0 * delta, 0.0, 1.0))
+	model.rotation.y = _facing
+
+	# Animation
+	model.speed = hv.length()
+	model.grounded = is_on_floor() or swimming
+	model.aiming = (aiming or firing or _face_aim_t > 0.0) and current_weapon != "" and _melee_cd <= 0.15
+	model.aim_pitch = pitch + 0.15
+
+	if controls_enabled and not dead:
+		_combat(delta, firing)
+		_find_focus()
+		if Input.is_action_just_pressed("interact") and focus != null:
+			focus.interact()
+	else:
+		_phaser_beam.visible = false
+		prism_charge = 0.0
+	if global_position.y < -40.0:
+		take_damage(25.0, global_position, "fall")
+		died.emit()
+
+func _gamepad_look(delta: float) -> void:
+	var look := Input.get_vector("look_left", "look_right", "look_up", "look_down")
+	if look.length() > 0.0:
+		yaw -= look.x * 2.8 * delta * Game.mouse_sensitivity
+		pitch -= look.y * 2.0 * delta * Game.mouse_sensitivity * (-1.0 if Game.invert_y else 1.0)
+		pitch = clamp(pitch, -1.25, 0.9)
+
+func _process(delta: float) -> void:
+	# Camera follows smoothly
+	var aiming := controls_enabled and Input.is_action_pressed("aim") and current_weapon != ""
+	_cam_target = _cam_target.lerp(global_position + Vector3(0, 1.65, 0), clamp(delta * 14.0, 0.0, 1.0))
+	cam_rig.global_position = _cam_target
+	cam_rig.rotation = Vector3(0, yaw, 0)
+	cam_pitch_node.rotation = Vector3(pitch, 0, 0)
+	spring.spring_length = lerp(spring.spring_length, 2.4 if aiming else 4.4, clamp(delta * 10.0, 0.0, 1.0))
+	camera.fov = lerp(camera.fov, Game.fov - (15.0 if aiming else 0.0), clamp(delta * 10.0, 0.0, 1.0))
+	if _shake > 0.0:
+		_shake = max(0.0, _shake - delta * 2.5)
+		camera.h_offset = randf_range(-1, 1) * _shake * 0.15
+		camera.v_offset = randf_range(-1, 1) * _shake * 0.15
+	else:
+		camera.h_offset = 0.0
+		camera.v_offset = 0.0
+
+func shake(amount: float) -> void:
+	_shake = max(_shake, amount)
+
+func _timers(delta: float) -> void:
+	_coyote -= delta
+	_jump_buffer -= delta
+	_dash_t -= delta
+	_dash_cd -= delta
+	_fire_cd -= delta
+	_melee_cd -= delta
+	_combo_window -= delta
+	_invuln -= delta
+	_face_aim_t -= delta
+	_launch_t -= delta
+	_tether_cd -= delta
+	_uplink_cd -= delta
+	_since_hurt += delta
+	heat = max(0.0, heat - delta * (55.0 if overheated else 38.0))
+	if overheated and heat <= 0.0:
+		overheated = false
+	if not (Input.is_action_pressed("fire") and current_weapon == "phaser"):
+		phaser_energy = min(100.0, phaser_energy + delta * 22.0)
+	if _since_hurt > 5.0 and Game.health < Game.max_health and not dead:
+		Game.health = min(Game.max_health, Game.health + delta * 5.0)
+		Game.stats_changed.emit()
+
+# ------------------------------------------------------------------ combat
+func aim_point() -> Vector3:
+	var vp := get_viewport()
+	var center := vp.get_visible_rect().size * 0.5
+	var from := camera.project_ray_origin(center)
+	var dir := camera.project_ray_normal(center)
+	var q := PhysicsRayQueryParameters3D.create(from, from + dir * 250.0)
+	q.exclude = [get_rid()]
+	q.collision_mask = 1 | 4 | 8
+	var hit := get_world_3d().direct_space_state.intersect_ray(q)
+	if hit:
+		# Ignore hits between the camera and the player
+		if (hit.position - from).length() > spring.get_hit_length() + 0.5:
+			return hit.position
+	return from + dir * 250.0
+
+func muzzle_position() -> Vector3:
+	var w: Node3D = weapon_models.get(current_weapon)
+	if w == null:
+		return global_position + Vector3(0, 1.4, 0)
+	var tip: Vector3 = w.get_node("Muzzle").global_position
+	var chest := global_position + Vector3(0, 1.4, 0)
+	var q := PhysicsRayQueryParameters3D.create(chest, tip, 1, [get_rid()])
+	var wall := get_world_3d().direct_space_state.intersect_ray(q)
+	if wall:
+		return wall.position + (chest - tip).normalized() * 0.15
+	return tip
+
+func _combat(delta: float, firing: bool) -> void:
+	if Input.is_action_just_pressed("melee") and Game.weapons.has("wrench"):
+		_melee()
+	if current_weapon == "phaser":
+		_phaser(delta, firing)
+		return
+	_phaser_beam.visible = false
+	if current_weapon == "prism":
+		_prism(delta, firing)
+		return
+	if current_weapon == "grav":
+		var core: Node3D = weapon_models["grav"].get_node("Core")
+		core.scale = Vector3.ONE * ((1.0 + sin(Time.get_ticks_msec() * 0.008) * 0.2) if grav_ready() else 0.4)
+		if firing and not grav_ready() and Input.is_action_just_pressed("fire"):
+			Sfx.play("ui", -10.0, 0.5)
+	if current_weapon == "disc":
+		var blade: Node3D = weapon_models["disc"].get_node("Blade")
+		blade.visible = disc_ready()
+		blade.rotation.x += delta * 4.0
+	if not firing or _fire_cd > 0.0 or _melee_cd > 0.1:
+		return
+	_face_aim_t = 0.6
+	var target := aim_point()
+	var from := muzzle_position()
+	match current_weapon:
+		"blaster":
+			if overheated:
+				return
+			var dir := (target - from).normalized()
+			dir = (dir + Vector3(randf_range(-1, 1), randf_range(-1, 1), randf_range(-1, 1)) * 0.008).normalized()
+			var p := Projectile.spawn(get_parent(), from, dir * 95.0, Game.weapon_damage("blaster", 9.0), "blaster", "player", Color(1.0, 0.6, 0.2))
+			p.exclude = [get_rid()]
+			_fire_cd = 0.13
+			heat += 7.0
+			if heat >= 100.0:
+				overheated = true
+				Sfx.play("alarm", -8.0, 1.5)
+			Sfx.play("blaster", -6.0)
+			FX.flash(from, Color(1.0, 0.7, 0.3), 0.12, 0.06)
+			shake(0.15)
+		"crossbow":
+			if Game.bolts <= 0:
+				if Input.is_action_just_pressed("fire"):
+					Game.notify.emit("Out of bolts - pick up bolt bundles or buy them from Dez.", Color(1, 0.6, 0.4))
+					Sfx.play("ui", -4.0, 0.6)
+				return
+			Game.bolts -= 1
+			Game.stats_changed.emit()
+			var dir2 := (target - from).normalized()
+			var p2 := Projectile.spawn(get_parent(), from, dir2 * 80.0, Game.weapon_damage("crossbow", 48.0), "bolt", "player", Color(0.5, 1.0, 0.4))
+			p2.gravity = 3.0
+			p2.exclude = [get_rid()]
+			if Game.upgrades.get("crossbow", 0) >= 2:
+				p2.explode_radius = 2.5
+			_fire_cd = 0.75
+			Sfx.play("crossbow", -2.0)
+			shake(0.3)
+		"scattergun":
+			var base := (target - from).normalized()
+			var right := base.cross(Vector3.UP).normalized()
+			var up := right.cross(base).normalized()
+			for i in 9:
+				var spread := right * randf_range(-1, 1) * 0.085 + up * randf_range(-1, 1) * 0.06
+				var p3 := Projectile.spawn(get_parent(), from, (base + spread).normalized() * 85.0, Game.weapon_damage("scattergun", 7.5), "pellet", "player", Color(1.0, 0.4, 0.6))
+				p3.life = 0.32
+				p3.exclude = [get_rid()]
+			_fire_cd = 0.8
+			Sfx.play("blaster", 0.0, 0.55)
+			Sfx.play("clang", -10.0, 0.6)
+			FX.flash(from, Color(1.0, 0.5, 0.65), 0.35, 0.08)
+			velocity -= Vector3(base.x, 0, base.z) * 2.5
+			shake(0.45)
+		"arc":
+			_arc_fire(from, target)
+		"seeker":
+			_seeker_fire(from, target)
+		"frost":
+			_frost_fire(from, target)
+		"grav":
+			if grav_ready():
+				_grav_fire(from, target)
+		"disc":
+			if disc_ready():
+				_disc_fire(from, target)
+
+func _prism(delta: float, firing: bool) -> void:
+	## Hold fire to charge the crystal, release to fire a piercing beam.
+	## Only a full charge can crack starglass.
+	var core: Node3D = weapon_models["prism"].get_node("Core")
+	if _melee_cd > 0.1:
+		prism_charge = 0.0
+	elif firing and _fire_cd <= 0.0:
+		_face_aim_t = 0.6
+		var charge_time: float = maxf(0.6, 1.2 - Game.upgrades.get("prism", 0) * 0.15)
+		var before := prism_charge
+		prism_charge = minf(1.0, prism_charge + delta / charge_time)
+		if before < 1.0 and prism_charge >= 1.0:
+			Sfx.play("ui", -2.0, 1.9)
+			FX.flash(muzzle_position(), Color(1, 1, 1), 0.3, 0.1)
+		_prism_hum -= delta
+		if _prism_hum <= 0.0:
+			_prism_hum = 0.14
+			Sfx.play("phaser", -16.0 + prism_charge * 6.0, 0.6 + prism_charge * 0.9)
+	elif not firing and prism_charge > 0.0:
+		if prism_charge >= 0.12:
+			_prism_fire(prism_charge)
+		prism_charge = 0.0
+	var pulse := 1.0 + prism_charge * 2.2 + (sin(Time.get_ticks_msec() * 0.03) * 0.3 * prism_charge)
+	core.scale = Vector3.ONE * pulse
+
+func _prism_fire(charge: float) -> void:
+	var full := charge >= 0.98
+	_fire_cd = 0.35
+	_face_aim_t = 0.6
+	var from := muzzle_position()
+	var target := aim_point()
+	var dir := (target - from).normalized()
+	var reach := 95.0
+	var space := get_world_3d().direct_space_state
+	var end := from + dir * reach
+	var hits: Array = []
+	var q := PhysicsRayQueryParameters3D.create(from, end)
+	q.exclude = [get_rid()]
+	q.collision_mask = 1
+	var hit := space.intersect_ray(q)
+	if hit:
+		end = hit.position
+		var wt := FX.damage_target(hit.collider)
+		if wt != null:
+			hits.append(wt)
+	# The beam pierces every body between the muzzle and the wall it stops at
+	var ex: Array = [get_rid()]
+	for i in 10:
+		var q2 := PhysicsRayQueryParameters3D.create(from, end)
+		q2.exclude = ex
+		q2.collision_mask = 4 | 8
+		var h2 := space.intersect_ray(q2)
+		if not h2:
+			break
+		ex.append(h2.rid)
+		var t := FX.damage_target(h2.collider)
+		if t != null and not t in hits:
+			hits.append(t)
+	var seg := end - from
+	var seg_len := seg.length()
+	var width := 0.7 + charge * 0.7
+	for e in get_tree().get_nodes_in_group("damageable"):
+		var n3 := e as Node3D
+		if n3 == null or n3 == self or n3 in hits or not n3.is_visible_in_tree():
+			continue
+		if n3.get("forwarder") and n3.get("boss") in hits:
+			continue
+		var hr: float = n3.get("hit_radius") if n3.get("hit_radius") != null else 0.6
+		var best := 1e9
+		for off in [0.2, 0.9, 1.6]:
+			var c: Vector3 = n3.global_position + Vector3.UP * off
+			var tt: float = clampf((c - from).dot(seg) / maxf(0.001, seg_len * seg_len), 0.0, 1.0)
+			best = minf(best, c.distance_to(from + seg * tt))
+		if best < width + hr:
+			hits.append(n3)
+	var dmg := Game.weapon_damage("prism", 14.0 + 76.0 * charge)
+	var kind := "prism_full" if full else "prism"
+	for t2 in hits:
+		if is_instance_valid(t2) and t2.has_method("take_damage"):
+			t2.take_damage(dmg, from, kind)
+	_prism_beam_fx(from, end, charge, full)
+	velocity -= Vector3(dir.x, 0, dir.z) * (1.0 + charge * 4.0)
+	shake(0.2 + charge * 0.5)
+	Sfx.play("blaster", -2.0 + charge * 4.0, 0.5 - charge * 0.15)
+	if full:
+		Sfx.play("explode", -10.0, 1.6)
+
+func _prism_beam_fx(from: Vector3, end: Vector3, charge: float, full: bool) -> void:
+	var col := Color(1.0, 0.95, 0.8) if full else Color(1.0, 0.72, 0.95)
+	var root := Node3D.new()
+	get_parent().add_child(root)
+	root.top_level = true
+	var dir := (end - from).normalized()
+	root.global_position = (from + end) * 0.5
+	root.look_at(root.global_position + dir, Vector3.UP if absf(dir.y) < 0.99 else Vector3.RIGHT)
+	root.rotate_object_local(Vector3.RIGHT, PI * 0.5)
+	var seg_len := from.distance_to(end)
+	var r := 0.05 + charge * 0.14
+	var outer := Build.cyl(root, r * 1.8, seg_len, Build.glow(col, 3.0), Vector3.ZERO, Vector3.ZERO, -1.0, 8)
+	var inner := Build.cyl(root, r * 0.7, seg_len, Build.glow(Color(1, 1, 1), 6.0), Vector3.ZERO, Vector3.ZERO, -1.0, 8)
+	outer.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	inner.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	if full:
+		for k in 3:
+			var band := Build.cyl(root, r * 2.6, seg_len, Build.glow([Color(1, 0.4, 0.5), Color(0.4, 1, 0.6), Color(0.45, 0.6, 1)][k], 1.5), Vector3(cos(k * 2.1) * r, 0, sin(k * 2.1) * r), Vector3.ZERO, -1.0, 6)
+			band.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			band.transparency = 0.5
+	var tw := root.create_tween()
+	tw.tween_property(root, "scale", Vector3(0.05, 1.0, 0.05), 0.3 if full else 0.2).set_ease(Tween.EASE_IN)
+	tw.tween_callback(root.queue_free)
+	FX.flash(from, col, 0.4 + charge * 0.4, 0.1)
+	FX.flash(end, col, 0.6 + charge * 1.2, 0.15)
+	FX.sparks(end, col, int(6 + charge * 14), 6.0)
+
+## The Grav Sling: one gravity well at a time. The orb flies slow and drops a little.
+func _grav_fire(from: Vector3, target: Vector3) -> void:
+	_fire_cd = 0.4
+	var flight_time := minf(from.distance_to(target), 45.0) / 30.0
+	var aim_point := target + Vector3.UP * (0.5 * 4.0 * flight_time * flight_time)
+	var dir := (aim_point - from).normalized()
+	var orb := GravWell.throw(get_parent(), from, dir, [get_rid()], Game.upgrades.get("grav", 0))
+	orb.on_well = func(w: GravWell): _grav_well = w
+	_grav_orb = orb
+	Sfx.play("phaser", -4.0, 0.45)
+	Sfx.play("boost", -8.0, 0.6)
+	FX.flash(from, Color(0.72, 0.55, 1.0), 0.35, 0.1)
+	velocity -= Vector3(dir.x, 0, dir.z) * 2.0
+	shake(0.3)
+
+## The Ricochet Disc: one blade, thrown and caught. It chains between targets on its own.
+func _disc_fire(from: Vector3, target: Vector3) -> void:
+	_fire_cd = 0.3
+	var dir := (target - from).normalized()
+	var excl: Array[RID] = [get_rid()]
+	_disc = RicochetDisc.throw(get_parent(), from, dir, self, excl, Game.upgrades.get("disc", 0))
+	(_disc as RicochetDisc).returned.connect(func():
+		_fire_cd = minf(_fire_cd, 0.1)
+		Sfx.play("pickup", -12.0, 1.6))
+	Sfx.play("boost", -6.0, 1.5)
+	Sfx.play("crossbow", -8.0, 1.3)
+	FX.flash(from, Color(0.5, 1.0, 0.85), 0.25, 0.08)
+	shake(0.2)
+
+func disc_ready() -> bool:
+	return _fire_cd <= 0.0 and not is_instance_valid(_disc)
+
+func grav_ready() -> bool:
+	return _fire_cd <= 0.0 and not is_instance_valid(_grav_orb) and not is_instance_valid(_grav_well)
+
+func grav_ready_fraction() -> float:
+	if is_instance_valid(_grav_orb):
+		return 0.0
+	if is_instance_valid(_grav_well):
+		return _grav_well.progress()
+	return 1.0 - clampf(_fire_cd / 0.4, 0.0, 1.0)
+
+func _frost_fire(from: Vector3, target: Vector3) -> void:
+	## A stream of ice shards: each one chills what it hits, enough of them freeze it solid.
+	_fire_cd = 0.15
+	var dir := (target - from).normalized()
+	dir = (dir + Vector3(randf_range(-1, 1), randf_range(-1, 1), randf_range(-1, 1)) * 0.015).normalized()
+	var p := Projectile.spawn(get_parent(), from, dir * 70.0, Game.weapon_damage("frost", 6.0), "frost", "player", Color(0.55, 0.88, 1.0))
+	p.exclude = [get_rid()]
+	p.life = 0.55
+	Sfx.play("blaster", -8.0, 1.9)
+	FX.flash(from, Color(0.6, 0.9, 1.0), 0.18, 0.05)
+
+func _seeker_fire(from: Vector3, target: Vector3) -> void:
+	## Four micro-rockets that each lock onto a different foe in front of Jax (or fly straight).
+	_fire_cd = 1.1
+	var dir := (target - from).normalized()
+	var picks: Array = []
+	for e in get_tree().get_nodes_in_group("damageable"):
+		var n3 := e as Node3D
+		if n3 == null or n3 == self or not n3.is_visible_in_tree() or n3.get("_dead"):
+			continue
+		if not (n3.is_in_group("enemy") or n3.has_method("seeker_lockable")) or n3.get("burrowed"):
+			continue
+		var to := n3.global_position + Vector3.UP - from
+		var d := to.length()
+		if d > 48.0 or to.normalized().dot(dir) < 0.82:
+			continue
+		picks.append([to.normalized().dot(dir) * 2.0 - d / 48.0, n3])
+	picks.sort_custom(func(a, b): return a[0] > b[0])
+	var right := dir.cross(Vector3.UP).normalized()
+	if right.length() < 0.1:
+		right = Vector3.RIGHT
+	for i in 4:
+		var launch := (dir + right * (-0.45 + i * 0.3) + Vector3.UP * 0.35).normalized()
+		var p := Projectile.spawn(get_parent(), from + right * (-0.1 + i * 0.07), launch * 34.0, Game.weapon_damage("seeker", 16.0), "seeker", "player", Color(0.3, 1.0, 0.8))
+		p.exclude = [get_rid()]
+		p.explode_radius = 2.0
+		p.life = 2.6
+		p.turn_rate = 5.5
+		if not picks.is_empty():
+			var tgt: Node3D = picks[i % picks.size()][1]
+			p.homing_target = tgt
+			# Rockets locked onto a boss's drone fly past the boss's own hull
+			var owner_boss = tgt.get("boss")
+			if owner_boss != null and is_instance_valid(owner_boss) and owner_boss.get("_body") != null:
+				p.exclude.append(owner_boss._body.get_rid())
+		else:
+			p.velocity = (dir + right * (-0.06 + i * 0.04)).normalized() * 40.0
+	Sfx.play("crossbow", -3.0, 1.5)
+	Sfx.play("engine", -14.0, 2.4)
+	FX.flash(from, Color(0.3, 1.0, 0.8), 0.3, 0.08)
+	velocity -= Vector3(dir.x, 0, dir.z) * 1.5
+	shake(0.35)
+
+func _arc_fire(from: Vector3, target: Vector3) -> void:
+	## Chain lightning: strikes whatever is under the crosshair (or the nearest foe in front),
+	## then leaps to up to three more enemies close by.
+	_fire_cd = 0.6
+	var dir := (target - from).normalized()
+	var q := PhysicsRayQueryParameters3D.create(from, from + dir * 32.0)
+	q.exclude = [get_rid()]
+	q.collision_mask = 1 | 4 | 8
+	var hit := get_world_3d().direct_space_state.intersect_ray(q)
+	var first: Node = null
+	var end: Vector3 = from + dir * 32.0
+	if hit:
+		end = hit.position
+		first = FX.damage_target(hit.collider)
+	if first == null:
+		var best := 1e9
+		for e in get_tree().get_nodes_in_group("damageable"):
+			var n3 := e as Node3D
+			if n3 == null or n3 == self or not n3.is_visible_in_tree():
+				continue
+			var c := n3.global_position + Vector3.UP
+			var to := c - from
+			var d := to.length()
+			if d > 26.0 or to.normalized().dot(dir) < 0.94:
+				continue
+			if d < best:
+				best = d
+				first = n3
+	var hits: Array = []
+	var dmg := Game.weapon_damage("arc", 26.0)
+	var at := from
+	var next := first
+	while next != null and hits.size() < 4:
+		var n4 := next as Node3D
+		var c2 := n4.global_position + Vector3.UP * 0.9
+		_arc_bolt(at, c2)
+		next.take_damage(dmg, at, "arc")
+		hits.append(next)
+		FX.sparks(c2, Color(0.75, 0.6, 1.0), 8, 5.0)
+		at = c2
+		dmg *= 0.8
+		next = null
+		var bd := 9.5
+		for e in get_tree().get_nodes_in_group("enemy"):
+			if e in hits or not is_instance_valid(e) or e.burrowed:
+				continue
+			var d2: float = e.global_position.distance_to(n4.global_position)
+			if d2 < bd:
+				bd = d2
+				next = e
+	if hits.is_empty():
+		_arc_bolt(from, end)
+		FX.sparks(end, Color(0.75, 0.6, 1.0), 6, 4.0)
+	Sfx.play("phaser", -2.0, 1.6)
+	Sfx.play("shield", -10.0, 2.0)
+	FX.flash(from, Color(0.75, 0.6, 1.0), 0.2, 0.08)
+	shake(0.25)
+
+func _arc_bolt(a: Vector3, b: Vector3) -> void:
+	var segs := 6
+	var prev := a
+	var side := (b - a).cross(Vector3.UP).normalized()
+	if side.length() < 0.1:
+		side = Vector3.RIGHT
+	var up := side.cross(b - a).normalized()
+	for i in range(1, segs + 1):
+		var t := float(i) / segs
+		var p := a.lerp(b, t)
+		if i < segs:
+			p += side * randf_range(-0.45, 0.45) + up * randf_range(-0.35, 0.35)
+		FX.beam(prev, p, Color(0.78, 0.62, 1.0), 0.045, 0.12)
+		prev = p
+
+func _phaser(delta: float, firing: bool) -> void:
+	if not firing or phaser_energy <= 0.0 or _melee_cd > 0.1:
+		_phaser_beam.visible = false
+		return
+	_face_aim_t = 0.6
+	phaser_energy = max(0.0, phaser_energy - delta * 24.0)
+	var from := muzzle_position()
+	var target := aim_point()
+	var q := PhysicsRayQueryParameters3D.create(from, from + (target - from).normalized() * 45.0)
+	q.exclude = [get_rid()]
+	q.collision_mask = 1 | 4 | 8
+	var hit := get_world_3d().direct_space_state.intersect_ray(q)
+	var end: Vector3 = hit.position if hit else from + (target - from).normalized() * 45.0
+	var len := from.distance_to(end)
+	_phaser_beam.visible = true
+	_phaser_beam.global_position = (from + end) * 0.5
+	var dir := (end - from).normalized()
+	_phaser_beam.look_at(_phaser_beam.global_position + dir, Vector3.UP if abs(dir.y) < 0.99 else Vector3.RIGHT)
+	_phaser_beam.rotate_object_local(Vector3.RIGHT, PI * 0.5)
+	_phaser_beam.scale = Vector3(1.0 + sin(Time.get_ticks_msec() * 0.05) * 0.3, len, 1.0 + sin(Time.get_ticks_msec() * 0.05) * 0.3)
+	_phaser_tick -= delta
+	if _phaser_tick <= 0.0:
+		_phaser_tick = 0.1
+		Sfx.play("phaser", -10.0)
+		FX.sparks(end, Color(0.5, 0.85, 1.0), 4, 3.0)
+		if hit:
+			var t := FX.damage_target(hit.collider)
+			if t != null:
+				t.take_damage(Game.weapon_damage("phaser", 34.0) * 0.1, from, "phaser")
+
+func _melee() -> void:
+	if _melee_cd > 0.0:
+		return
+	_combo = (_combo + 1) % 3 if _combo_window > 0.0 else 0
+	_combo_window = 0.7
+	_melee_cd = 0.38 if _combo < 2 else 0.6
+	_draw_wrench()
+	model.attack(_combo)
+	Sfx.play("wrench", -2.0, 1.0 + _combo * 0.1)
+	# Turn to face what the camera is looking at, with a short lunge
+	_facing = yaw + PI
+	var fwd := Basis(Vector3.UP, _facing) * Vector3(0, 0, 1)
+	var nearest := _nearest_enemy(5.0)
+	if nearest != null:
+		var to: Vector3 = nearest.global_position - global_position
+		to.y = 0
+		if to.length() > 0.1:
+			fwd = to.normalized()
+			_facing = atan2(fwd.x, fwd.z)
+	velocity += fwd * 5.0
+	var step := _combo
+	get_tree().create_timer(0.12).timeout.connect(func(): _melee_hit(step))
+	get_tree().create_timer(0.7).timeout.connect(_maybe_stow_wrench)
+
+func _maybe_stow_wrench() -> void:
+	if _melee_cd <= 0.0 and wrench_model.get_parent() != model.torso:
+		_stow_wrench()
+
+func _nearest_enemy(max_dist: float) -> Node3D:
+	var best: Node3D = null
+	var best_d := max_dist
+	for e in get_tree().get_nodes_in_group("enemy"):
+		var d: float = e.global_position.distance_to(global_position)
+		if d < best_d:
+			best_d = d
+			best = e
+	return best
+
+func _melee_hit(step: int) -> void:
+	if dead:
+		return
+	var fwd := Basis(Vector3.UP, _facing) * Vector3(0, 0, 1)
+	var dmg := Game.weapon_damage("wrench", [20.0, 20.0, 38.0][step])
+	var hit_any := false
+	for e in get_tree().get_nodes_in_group("damageable"):
+		var to: Vector3 = (e.global_position + Vector3.UP * 0.5) - (global_position + Vector3.UP * 0.9)
+		var reach: float = 2.9 + (e.get("hit_radius") if e.get("hit_radius") != null else 0.0)
+		if to.length() < reach and fwd.dot(Vector3(to.x, 0, to.z).normalized()) > 0.2:
+			e.take_damage(dmg, global_position, "wrench" if step < 2 else "wrench_heavy")
+			hit_any = true
+	if hit_any:
+		Sfx.play("clang", -2.0, 1.0 - step * 0.1)
+		shake(0.35 if step == 2 else 0.2)
+		FX.flash(global_position + Vector3.UP + fwd * 1.4, Color(1.0, 0.85, 0.3), 0.35, 0.12)
+	if step == 2:
+		FX.ring(global_position + Vector3.UP * 0.1 + fwd * 1.0, Color(1.0, 0.8, 0.3), 2.5, 0.3)
+
+# ------------------------------------------------------------------ damage
+func take_damage(amount: float, from: Vector3, kind := "") -> void:
+	if dead or (_invuln > 0.0 and kind != "fall"):
+		return
+	amount *= Game.damage_taken_multiplier()
+	Game.health -= amount
+	_since_hurt = 0.0
+	_invuln = 0.35
+	model.hurt()
+	shake(0.5)
+	Sfx.play("hurt", -2.0)
+	var push := global_position - from
+	push.y = 0
+	if push.length() > 0.1:
+		velocity += push.normalized() * 6.0 + Vector3.UP * 2.5
+	Game.stats_changed.emit()
+	get_tree().call_group("hud", "on_player_hurt", amount)
+	if Game.health <= 0.0:
+		Game.health = 0.0
+		dead = true
+		died.emit()
+
+## Fires Jax along a ballistic arc that lands on `to` after `time` seconds (jump pads).
+func launch_to(to: Vector3, time := 1.4) -> void:
+	var from := global_position
+	velocity = (to - from) / time
+	velocity.y = (to.y - from.y + 0.5 * GRAVITY * time * time) / time
+	_launch_t = time
+	_coyote = 0.0
+	_air_jumps = 1
+	_air_dash = true
+	model.set_boot_glow(true, 2.0)
+	get_tree().create_timer(time).timeout.connect(func(): model.set_boot_glow(false))
+
+## Puts Jax back on solid ground after a fall, without counting as a death.
+func recover_from_fall(at: Vector3, facing: float) -> void:
+	_tether_release(Vector3.ZERO)
+	global_position = at
+	velocity = Vector3.ZERO
+	_launch_t = 0.0
+	_facing = facing
+	model.rotation.y = facing
+	snap_camera_behind()
+	_cam_target = at + Vector3(0, 1.65, 0)
+
+func respawn(at: Vector3, facing: float) -> void:
+	_tether_release(Vector3.ZERO)
+	global_position = at
+	velocity = Vector3.ZERO
+	dead = false
+	Game.health = Game.max_health
+	heat = 0.0
+	overheated = false
+	phaser_energy = 100.0
+	_facing = facing
+	model.rotation.y = facing
+	snap_camera_behind()
+	_cam_target = at + Vector3(0, 1.65, 0)
+	Game.stats_changed.emit()
+
+# ------------------------------------------------------------------ Lumen Tether
+func tether_range() -> float:
+	return 34.0 + Game.upgrades.get("tether", 0) * 6.0
+
+func tether_hang_time() -> float:
+	return 3.5 + Game.upgrades.get("tether", 0) * 1.0
+
+func is_tethered() -> bool:
+	return _tether_mode != ""
+
+func _tether_point(n: Node3D) -> Vector3:
+	if n.has_method("tether_point"):
+		return n.tether_point()
+	if n is Enemy:
+		var e := n as Enemy
+		return e.global_position + Vector3.UP * float(e.cfg.get("height", 1.4)) * 0.6
+	return n.global_position
+
+func _hand_position() -> Vector3:
+	if model and model.hand_l:
+		return model.hand_l.global_position
+	return global_position + Vector3(0, 1.3, 0)
+
+func _scan_tether() -> void:
+	## Picks the anchor, pull-point or enemy nearest the crosshair that the tether can reach.
+	var origin := camera.global_position
+	var fwd := -camera.global_basis.z
+	var chest := global_position + Vector3.UP * 1.3
+	var best: Node3D = null
+	var best_score := INF
+	for group in ["tether_anchor", "tether_pull", "enemy"]:
+		var is_enemy: bool = group == "enemy"
+		for n in get_tree().get_nodes_in_group(group):
+			var n3 := n as Node3D
+			if n3 == null or n3 == _tether_anchor or not n3.is_visible_in_tree():
+				continue
+			if n3.has_method("tether_enabled") and not n3.tether_enabled():
+				continue
+			var tp := _tether_point(n3)
+			var dist := chest.distance_to(tp)
+			if dist < 2.0 or dist > (22.0 if is_enemy else tether_range()):
+				continue
+			var ang := rad_to_deg(fwd.angle_to((tp - origin).normalized()))
+			if ang > (5.0 if is_enemy else 9.0):
+				continue
+			var score := ang - (2.5 if group == "tether_anchor" else 0.0)
+			if score >= best_score:
+				continue
+			if not _tether_clear(chest, tp):
+				continue
+			best = n3
+			best_score = score
+	tether_target = best
+
+func _tether_clear(a: Vector3, b: Vector3) -> bool:
+	var q := PhysicsRayQueryParameters3D.create(a, b)
+	q.exclude = [get_rid()]
+	q.collision_mask = 1
+	var hit := get_world_3d().direct_space_state.intersect_ray(q)
+	return hit.is_empty() or (hit.position as Vector3).distance_to(b) < 1.5
+
+func _tether_fire() -> void:
+	if _tether_cd > 0.0:
+		return
+	if tether_target == null or not is_instance_valid(tether_target):
+		_tether_cd = 0.25
+		Sfx.play("ui", -10.0, 0.6)
+		return
+	_tether_cd = 0.35
+	var t := tether_target
+	Sfx.play("boost", -5.0, 1.8)
+	Sfx.play("crystal", -9.0, 1.7)
+	FX.flash(_hand_position(), Color(0.5, 1.0, 0.85), 0.3, 0.08)
+	if t.is_in_group("tether_anchor"):
+		_tether_anchor = t
+		_tether_mode = "zip"
+		_tether_t = 0.0
+		_launch_t = 0.0
+		_dash_t = 0.0
+		var to := _tether_point(t) - global_position
+		_zip_dir = Vector3(to.x, 0, to.z).normalized() if Vector2(to.x, to.z).length() > 0.1 else Basis(Vector3.UP, _facing) * Vector3(0, 0, 1)
+		model.set_boot_glow(true, 1.5)
+	elif t.has_method("tether_pull"):
+		_tether_flash_t = 0.3
+		_tether_flash_to = _tether_point(t)
+		t.tether_pull(self)
+		shake(0.25)
+	elif t is Enemy:
+		_tether_flash_t = 0.3
+		_tether_flash_to = _tether_point(t)
+		(t as Enemy).tether_yank(global_position)
+		shake(0.2)
+
+func _tether_move(delta: float) -> void:
+	if not is_instance_valid(_tether_anchor) or dead:
+		_tether_release(Vector3.ZERO)
+		return
+	_tether_t += delta
+	_air_jumps = 1
+	_air_dash = true
+	var hold := _tether_point(_tether_anchor) + Vector3(0, -1.75, 0)
+	if _tether_mode == "zip":
+		var to := hold - global_position
+		var d := to.length()
+		if d < 0.9 or _tether_t > 2.6:
+			if _tether_anchor.get("hang"):
+				_tether_mode = "hang"
+				_tether_t = 0.0
+				velocity = Vector3.ZERO
+				Sfx.play("pickup", -10.0, 1.5)
+			else:
+				_tether_release(_zip_dir * 4.0 + Vector3.UP * 5.0)
+				return
+		else:
+			velocity = to / d * minf(TETHER_SPEED, d / maxf(delta, 0.001))
+			if Vector2(to.x, to.z).length() > 0.3:
+				_zip_dir = Vector3(to.x, 0, to.z).normalized()
+			move_and_slide()
+			_facing = lerp_angle(_facing, atan2(_zip_dir.x, _zip_dir.z), clamp(14.0 * delta, 0.0, 1.0))
+	if _tether_mode == "hang":
+		velocity = Vector3.ZERO
+		global_position = global_position.lerp(hold, clamp(delta * 12.0, 0.0, 1.0))
+		_facing = lerp_angle(_facing, yaw + PI, clamp(10.0 * delta, 0.0, 1.0))
+		if controls_enabled and Input.is_action_just_pressed("jump"):
+			_tether_release(Basis(Vector3.UP, yaw) * Vector3(0, 0, -1) * 5.0 + Vector3.UP * JUMP_VELOCITY)
+			Sfx.play("jump", -4.0)
+			return
+		if controls_enabled and Input.is_action_just_pressed("tether") and tether_target != null:
+			_tether_cd = 0.0
+			_tether_fire()
+			return
+		if _tether_t > tether_hang_time():
+			_tether_release(Vector3.ZERO)
+			return
+	model.rotation.y = _facing
+	model.speed = 0.0
+	model.grounded = false
+	model.aiming = false
+
+func _tether_release(v: Vector3) -> void:
+	if _tether_mode == "":
+		return
+	_tether_mode = ""
+	_tether_anchor = null
+	velocity = v
+	_coyote = 0.0
+	_air_jumps = 1
+	_air_dash = true
+	model.set_boot_glow(false)
+
+func _update_tether_beam(delta: float) -> void:
+	var to := Vector3.ZERO
+	if _tether_mode != "" and is_instance_valid(_tether_anchor):
+		to = _tether_point(_tether_anchor)
+	elif _tether_flash_t > 0.0:
+		_tether_flash_t -= delta
+		to = _tether_flash_to
+	else:
+		_tether_beam.visible = false
+		return
+	var from := _hand_position()
+	var length := from.distance_to(to)
+	if length < 0.2:
+		_tether_beam.visible = false
+		return
+	var dir := (to - from) / length
+	_tether_beam.visible = true
+	_tether_beam.global_position = (from + to) * 0.5
+	_tether_beam.look_at(_tether_beam.global_position + dir, Vector3.UP if absf(dir.y) < 0.99 else Vector3.RIGHT)
+	_tether_beam.rotate_object_local(Vector3.RIGHT, PI * 0.5)
+	_tether_beam.scale = Vector3(1.0, length, 1.0)
+
+# ------------------------------------------------------------------ interaction
+# ------------------------------------------------------------------ Pip Uplink
+func uplink_range() -> float:
+	return 30.0 + Game.upgrades.get("uplink", 0) * 5.0
+
+func uplink_point(n: Node3D) -> Vector3:
+	if n.has_method("hack_point"):
+		return n.hack_point()
+	if n is Enemy:
+		var e := n as Enemy
+		return e.global_position + Vector3.UP * float(e.cfg.get("height", 1.4)) * 0.6
+	return n.global_position
+
+func pip_busy() -> bool:
+	var pip := get_tree().get_first_node_in_group("pip")
+	return pip != null and pip.call("is_hacking")
+
+func _scan_uplink() -> void:
+	## Picks the hackable machine or enemy nearest the crosshair that Pip can reach.
+	var origin := camera.global_position
+	var fwd := -camera.global_basis.z
+	var chest := global_position + Vector3.UP * 1.3
+	var best: Node3D = null
+	var best_score := INF
+	for group in ["hackable", "enemy"]:
+		var is_enemy: bool = group == "enemy"
+		for n in get_tree().get_nodes_in_group(group):
+			var n3 := n as Node3D
+			if n3 == null or not n3.is_visible_in_tree():
+				continue
+			if n3.has_method("hack_enabled") and not n3.hack_enabled():
+				continue
+			if is_enemy and ((n3 as Enemy).frozen_t > 0.0 or (n3 as Enemy).get("burrowed")):
+				continue
+			var tp := uplink_point(n3)
+			var dist := chest.distance_to(tp)
+			if dist < 1.5 or dist > (24.0 if is_enemy else uplink_range()):
+				continue
+			var ang := rad_to_deg(fwd.angle_to((tp - origin).normalized()))
+			if ang > (6.0 if is_enemy else 10.0):
+				continue
+			var score := ang - (3.0 if not is_enemy else 0.0)
+			if score >= best_score:
+				continue
+			if not _tether_clear(chest, tp):
+				continue
+			best = n3
+			best_score = score
+	uplink_target = best
+
+func _uplink_fire() -> void:
+	if _uplink_cd > 0.0:
+		return
+	_uplink_cd = 0.3
+	var pip := get_tree().get_first_node_in_group("pip")
+	if pip == null:
+		return
+	if pip.call("is_hacking"):
+		Sfx.play("ui", -10.0, 0.7)
+		return
+	if uplink_target == null or not is_instance_valid(uplink_target):
+		Sfx.play("ui", -10.0, 0.6)
+		return
+	pip.call("start_hack", uplink_target)
+
+func _find_focus() -> void:
+	var best: Node = null
+	var best_score := 1e9
+	var fwd := Basis(Vector3.UP, yaw) * Vector3(0, 0, -1)
+	for n in get_tree().get_nodes_in_group("interactable"):
+		if not n.is_visible_in_tree() or not n.can_interact():
+			continue
+		var to: Vector3 = n.global_position - global_position
+		var d := to.length()
+		if d > n.radius:
+			continue
+		var score := d - fwd.dot(to.normalized()) * 1.5
+		if score < best_score:
+			best_score = score
+			best = n
+	focus = best

@@ -1,0 +1,552 @@
+class_name Skyport
+extends RefCounted
+## Layout and builders for Port Halcyon: a trade city on floating mesas above a sea of cloud.
+## height_at() describes every walkable surface, so props, pickups, NPCs and enemies agree
+## with the colliders. Anything off a mesa or bridge is open sky.
+
+const VOID := -500.0
+const FALL_Y := -12.0
+const HALF := 160.0
+
+# name: [centre (x, z), radius, deck height]
+const MESAS := {
+	"pad": [Vector2(0, 112), 16.0, 20.0],
+	"prom": [Vector2(0, 30), 40.0, 22.0],
+	"archive": [Vector2(-88, -34), 24.0, 30.0],
+	"depot": [Vector2(88, -36), 30.0, 14.0],
+	"reactor": [Vector2(88, -104), 20.0, 4.0],
+	"arena": [Vector2(-78, 76), 20.0, 20.0],
+	"isle_n": [Vector2(48, 100), 6.0, 27.0],
+	"isle_w": [Vector2(-52, 132), 6.0, 25.0],
+	"isle_e": [Vector2(130, 18), 6.0, 19.0],
+	"isle_sw": [Vector2(-132, -80), 6.0, 36.0],
+	"isle_far": [Vector2(-118, 40), 6.0, 26.0],
+}
+
+# [from (x, z), to (x, z), width, from height, to height]
+const BRIDGES := [
+	[Vector2(0, 97), Vector2(0, 69), 6.0, 20.0, 22.0],
+	[Vector2(-31.5, 7.1), Vector2(-69.4, -20.5), 6.0, 22.0, 30.0],
+	[Vector2(31.2, 6.6), Vector2(64.8, -18.6), 6.0, 22.0, 14.0],
+	[Vector2(-33.6, 49.8), Vector2(-61.6, 66.3), 5.0, 22.0, 20.0],
+]
+
+# [pad position (x, z), landing target (x, z)]
+const JUMP_PADS := [
+	[Vector2(9, 62.5), Vector2(48, 100)],
+	[Vector2(46, 97), Vector2(6, 56)],
+	[Vector2(-9, 121), Vector2(-52, 132)],
+	[Vector2(-50, 129), Vector2(-5, 117)],
+	[Vector2(108, -22), Vector2(130, 18)],
+	[Vector2(128, 15), Vector2(104, -26)],
+	[Vector2(-101, -45), Vector2(-132, -80)],
+	[Vector2(-129, -77), Vector2(-99, -44)],
+	[Vector2(-88.4, 66.6), Vector2(-118, 40)],
+	[Vector2(-115, 43), Vector2(-86, 68)],
+]
+
+static func height_at(x: float, z: float) -> float:
+	var p := Vector2(x, z)
+	var best := VOID
+	for id in MESAS:
+		var m: Array = MESAS[id]
+		if p.distance_to(m[0]) <= m[1]:
+			best = max(best, m[2])
+	for b in BRIDGES:
+		var a: Vector2 = b[0]
+		var ab: Vector2 = b[1] - a
+		var t: float = clamp((p - a).dot(ab) / ab.length_squared(), 0.0, 1.0)
+		if p.distance_to(a + ab * t) <= b[2] * 0.5:
+			best = max(best, lerp(float(b[3]), float(b[4]), t))
+	return best
+
+static func mesa_of(x: float, z: float) -> String:
+	var p := Vector2(x, z)
+	for id in MESAS:
+		var m: Array = MESAS[id]
+		if p.distance_to(m[0]) <= m[1]:
+			return id
+	return ""
+
+static func centre(id: String, lift := 0.0) -> Vector3:
+	var m: Array = MESAS[id]
+	return Vector3(m[0].x, m[2] + lift, m[0].y)
+
+static func point(x: float, z: float, lift := 0.0) -> Vector3:
+	return Vector3(x, height_at(x, z) + lift, z)
+
+static func angle_to(from: Vector2, to: Vector2) -> float:
+	var d := to - from
+	return atan2(d.x, d.y)
+
+## Angle (from the mesa's centre) at which a straight line from `from` to `to` leaves the mesa.
+static func exit_angle(id: String, from: Vector2, to: Vector2) -> float:
+	var m: Array = MESAS[id]
+	var c: Vector2 = m[0]
+	var r: float = m[1]
+	var d := to - from
+	var f := from - c
+	var a := d.dot(d)
+	var b := 2.0 * f.dot(d)
+	var cc := f.dot(f) - r * r
+	var disc: float = max(0.0, b * b - 4.0 * a * cc)
+	var t := (-b + sqrt(disc)) / (2.0 * a)
+	return angle_to(c, from + d * t)
+
+## Directions (as angles) from a mesa's centre to each bridge that touches it.
+static func bridge_angles(id: String) -> Array:
+	var m: Array = MESAS[id]
+	var out := []
+	for b in BRIDGES:
+		for end in [b[0], b[1]]:
+			if end.distance_to(m[0]) < m[1] + 2.0:
+				out.append(angle_to(m[0], end))
+	return out
+
+# ------------------------------------------------------------------ materials
+static func m_deck() -> Material: return Build.mat(Color(0.74, 0.68, 0.6), 0.75)
+static func m_deck_dark() -> Material: return Build.mat(Color(0.55, 0.52, 0.5), 0.75)
+static func m_rock() -> Material: return Build.mat(Color(0.62, 0.45, 0.38), 0.95)
+static func m_rock_dark() -> Material: return Build.mat(Color(0.38, 0.3, 0.36), 0.95)
+static func m_white() -> Material: return Build.mat(Color(0.94, 0.93, 0.9), 0.45, 0.1)
+static func m_gold() -> Material: return Build.mat(Color(0.9, 0.7, 0.3), 0.3, 0.85)
+static func m_glass() -> Material: return Build.mat(Color(0.35, 0.65, 0.9, 0.55), 0.05, 0.3)
+static func m_krell() -> Material: return Build.mat(Color(0.95, 0.72, 0.15), 0.5, 0.4)
+static func m_steel() -> Material: return Build.mat(Color(0.32, 0.34, 0.38), 0.4, 0.8)
+static func m_dark() -> Material: return Build.mat(Color(0.12, 0.13, 0.15), 0.6, 0.3)
+
+# ------------------------------------------------------------------ mesas, bridges, rails
+static func mesa(parent: Node3D, id: String, deck: Material, trim_glow: Color) -> void:
+	var m: Array = MESAS[id]
+	var c: Vector2 = m[0]
+	var r: float = m[1]
+	var h: float = m[2]
+	var sides := 48 if r > 10.0 else 20
+	Build.cyl(parent, r, 1.2, deck, Vector3(c.x, h - 0.6, c.y), Vector3.ZERO, -1.0, sides)
+	Build.cyl(parent, r + 0.35, 0.5, m_deck_dark(), Vector3(c.x, h - 1.15, c.y), Vector3.ZERO, -1.0, sides)
+	var trim := Build.torus(parent, r + 0.25, r + 0.45, Build.glow(trim_glow, 2.0), Vector3(c.x, h - 1.0, c.y))
+	trim.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	# Rocky underside, tapering to a point
+	var depth := 12.0 + r * 0.9
+	var rock := Build.cyl(parent, r * 0.32, depth, m_rock(), Vector3(c.x, h - 1.4 - depth * 0.5, c.y), Vector3.ZERO, r * 0.98, 12)
+	rock.rotation.y = r
+	Build.cyl(parent, r * 0.04, depth * 0.55, m_rock_dark(), Vector3(c.x, h - 1.4 - depth - depth * 0.27, c.y), Vector3.ZERO, r * 0.33, 10)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = int(c.x * 13.0 + c.y * 7.0)
+	for i in int(3 + r * 0.25):
+		var a := rng.randf() * TAU
+		var rr := r * rng.randf_range(0.5, 0.8)
+		Build.sphere(parent, r * rng.randf_range(0.15, 0.3), m_rock_dark() if i % 2 == 0 else m_rock(),
+			Vector3(c.x + sin(a) * rr, h - depth * rng.randf_range(0.35, 0.75), c.y + cos(a) * rr), Vector3(1, 1.6, 1), 8)
+	var body := StaticBody3D.new()
+	body.position = Vector3(c.x, h - 1.0, c.y)
+	parent.add_child(body)
+	Build.collider_cyl(body, r, 2.0, Vector3.ZERO)
+
+static func bridge(parent: Node3D, b: Array) -> void:
+	var a: Vector2 = b[0]
+	var e: Vector2 = b[1]
+	var w: float = b[2]
+	var ha: float = b[3]
+	var hb: float = b[4]
+	var flat := e - a
+	var length := flat.length()
+	var pitch := atan2(hb - ha, length)
+	var span := sqrt(length * length + (hb - ha) * (hb - ha))
+	var mid := Vector3((a.x + e.x) * 0.5, (ha + hb) * 0.5, (a.y + e.y) * 0.5)
+	var body := StaticBody3D.new()
+	body.position = mid
+	body.rotation = Vector3(-pitch, atan2(flat.x, flat.y), 0)
+	parent.add_child(body)
+	Build.box(body, Vector3(w, 0.5, span + 1.0), m_deck(), Vector3(0, -0.25, 0))
+	Build.box(body, Vector3(w * 0.5, 0.9, span), m_steel(), Vector3(0, -0.9, 0))
+	Build.collider_box(body, Vector3(w, 0.5, span + 1.0), Vector3(0, -0.25, 0))
+	var glow := Build.glow(Color(1.0, 0.75, 0.4), 2.0)
+	for side in [-1, 1]:
+		Build.box(body, Vector3(0.14, 0.12, span), m_gold(), Vector3(w * 0.5 * side, 1.0, 0))
+		Build.box(body, Vector3(0.06, 0.05, span), glow, Vector3(w * 0.5 * side, 0.4, 0))
+		Build.collider_box(body, Vector3(0.3, 1.2, span), Vector3(w * 0.5 * side, 0.6, 0))
+		var posts := int(span / 4.0)
+		for i in posts + 1:
+			Build.box(body, Vector3(0.12, 1.0, 0.12), m_white(), Vector3(w * 0.5 * side, 0.5, -span * 0.5 + i * span / max(posts, 1)))
+
+## A railing around a mesa's edge with openings at the given angles.
+static func rails(parent: Node3D, id: String, gaps: Array, gap_width := 7.0, height := 1.1) -> void:
+	var m: Array = MESAS[id]
+	var c: Vector2 = m[0]
+	var r: float = m[1] - 0.3
+	var h: float = m[2]
+	var body := StaticBody3D.new()
+	parent.add_child(body)
+	var count := int(TAU * r / 3.0)
+	var seg := TAU * r / count
+	var half_gap := (gap_width * 0.5 + 0.8) / r
+	for i in count:
+		var a := (i + 0.5) * TAU / count
+		var skip := false
+		for g in gaps:
+			if abs(angle_difference(a, g)) < half_gap:
+				skip = true
+		if skip:
+			continue
+		var p := Vector3(c.x + sin(a) * r, h, c.y + cos(a) * r)
+		var rot := Vector3(0, rad_to_deg(a) + 90.0, 0)
+		Build.box(body, Vector3(seg, 0.12, 0.14), m_gold(), p + Vector3(0, height, 0), rot)
+		Build.box(body, Vector3(seg, 0.05, 0.06), Build.glow(Color(1.0, 0.75, 0.4), 2.0), p + Vector3(0, height * 0.45, 0), rot)
+		Build.box(body, Vector3(0.12, height, 0.12), m_white(), p + Vector3(0, height * 0.5, 0))
+		Build.collider_box(body, Vector3(seg, height + 0.2, 0.3), p + Vector3(0, (height + 0.2) * 0.5, 0), rot)
+
+# ------------------------------------------------------------------ props
+static func lamp(parent: Node3D, pos: Vector3, color := Color(1.0, 0.8, 0.5)) -> void:
+	Build.cyl(parent, 0.08, 3.4, m_gold(), pos + Vector3(0, 1.7, 0))
+	Build.sphere(parent, 0.28, Build.glow(color, 3.0), pos + Vector3(0, 3.55, 0), Vector3.ONE, 10)
+	Build.torus(parent, 0.3, 0.38, m_gold(), pos + Vector3(0, 3.4, 0))
+	Build.light(parent, pos + Vector3(0, 3.4, 0), color, 1.4, 9.0)
+
+static func jump_pad(parent: Node3D, pos: Vector3) -> Node3D:
+	var n := Node3D.new()
+	n.position = pos
+	parent.add_child(n)
+	Build.cyl(n, 1.5, 0.25, m_steel(), Vector3(0, 0.12, 0), Vector3.ZERO, -1.0, 20)
+	Build.cyl(n, 1.15, 0.28, Build.glow(Color(0.3, 0.95, 1.0), 2.5), Vector3(0, 0.15, 0), Vector3.ZERO, -1.0, 20)
+	for i in 3:
+		var ring := Build.torus(n, 0.9 - i * 0.2, 1.0 - i * 0.2, Build.glow(Color(0.5, 1.0, 1.0), 3.0), Vector3(0, 0.5 + i * 0.5, 0))
+		ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		ring.name = "Ring%d" % i
+	Build.light(n, Vector3(0, 1.0, 0), Color(0.3, 0.95, 1.0), 1.5, 6.0)
+	return n
+
+static func planter(parent: Node3D, pos: Vector3, rng: RandomNumberGenerator) -> void:
+	var body := Build.solid_box(parent, Vector3(2.4, 0.7, 2.4), m_white(), pos + Vector3(0, 0.35, 0))
+	Build.box(body, Vector3(2.2, 0.1, 2.2), Build.mat(Color(0.3, 0.22, 0.15)), Vector3(0, 0.36, 0))
+	Build.cyl(body, 0.12, 2.6, Build.mat(Color(0.5, 0.36, 0.25)), Vector3(0, 1.6, 0))
+	var leaf := Build.mat(Color(0.95, 0.55, 0.65) if rng.randf() < 0.5 else Color(0.45, 0.75, 0.4), 0.8)
+	Build.sphere(body, 1.3, leaf, Vector3(0, 3.2, 0), Vector3(1.0, 0.75, 1.0), 10)
+	Build.sphere(body, 0.8, leaf, Vector3(0.6, 3.7, 0.3), Vector3.ONE, 8)
+
+static func crate(parent: Node3D, pos: Vector3, yaw: float, size := Vector3(2.4, 2.2, 5.0), color := Color(0.95, 0.72, 0.15)) -> void:
+	var body := Build.solid_box(parent, size, Build.mat(color, 0.6, 0.3), pos + Vector3(0, size.y * 0.5, 0), Vector3(0, yaw, 0))
+	for i in int(size.z / 0.8):
+		Build.box(body, Vector3(size.x + 0.04, size.y - 0.3, 0.12), Build.mat(color.darkened(0.25), 0.6, 0.3), Vector3(0, 0, -size.z * 0.5 + 0.4 + i * 0.8))
+	Build.box(body, Vector3(size.x + 0.06, 0.25, size.z + 0.06), m_dark(), Vector3(0, -size.y * 0.5 + 0.12, 0))
+
+## A city building whose door faces `facing` (radians, direction of its front).
+static func building(parent: Node3D, pos: Vector3, facing: float, size: Vector3, wall: Color, accent: Color, title: String) -> Node3D:
+	var body := StaticBody3D.new()
+	body.position = pos
+	body.rotation.y = facing
+	parent.add_child(body)
+	var wm := Build.mat(wall, 0.6)
+	var am := Build.mat(accent, 0.5, 0.2)
+	Build.box(body, size, wm, Vector3(0, size.y * 0.5, 0))
+	Build.collider_box(body, size, Vector3(0, size.y * 0.5, 0))
+	Build.box(body, Vector3(size.x + 0.6, 0.4, size.z + 0.6), m_gold(), Vector3(0, size.y + 0.2, 0))
+	Build.cyl(body, size.x * 0.28, 3.0, wm, Vector3(0, size.y + 1.9, -size.z * 0.15), Vector3.ZERO, size.x * 0.2, 16)
+	Build.sphere(body, size.x * 0.2, m_glass(), Vector3(0, size.y + 3.4, -size.z * 0.15), Vector3(1, 0.7, 1), 16)
+	# Front: door, windows, awning, sign
+	var front := size.z * 0.5
+	Build.box(body, Vector3(2.0, 2.8, 0.1), Build.glow(Color(1.0, 0.8, 0.55), 1.2), Vector3(0, 1.4, front + 0.02))
+	Build.box(body, Vector3(2.4, 0.25, 0.25), am, Vector3(0, 2.95, front + 0.1))
+	for side in [-1, 1]:
+		Build.box(body, Vector3(size.x * 0.22, 1.4, 0.08), m_glass(), Vector3(size.x * 0.3 * side, 2.0, front + 0.03))
+		Build.box(body, Vector3(size.x * 0.25, 0.12, 0.1), am, Vector3(size.x * 0.3 * side, 1.25, front + 0.05))
+	Build.prism(body, Vector3(size.x * 0.9, 0.6, 2.2), am, Vector3(0, 3.6, front + 1.0), Vector3(-90, 0, 0))
+	var sign := Build.label(body, title, Vector3(0, 4.6, front + 0.15), accent.lightened(0.35), 64, false)
+	sign.outline_size = 16
+	Build.light(body, Vector3(0, 3.0, front + 1.8), Color(1.0, 0.8, 0.55), 1.5, 8.0)
+	return body
+
+static func market_stall(parent: Node3D, pos: Vector3, facing: float, cloth: Color) -> void:
+	var body := StaticBody3D.new()
+	body.position = pos
+	body.rotation.y = facing
+	parent.add_child(body)
+	Build.box(body, Vector3(3.0, 1.0, 1.2), Build.mat(Color(0.5, 0.36, 0.25), 0.8), Vector3(0, 0.5, 0))
+	Build.collider_box(body, Vector3(3.0, 1.0, 1.2), Vector3(0, 0.5, 0))
+	for x in [-1.4, 1.4]:
+		Build.cyl(body, 0.06, 2.6, m_gold(), Vector3(x, 1.3, -0.5))
+	Build.box(body, Vector3(3.4, 0.08, 2.0), Build.mat(cloth, 0.8), Vector3(0, 2.6, 0.1), Vector3(-12, 0, 0))
+	for i in 5:
+		Build.sphere(body, 0.14, Build.mat(Color.from_hsv(randf(), 0.6, 0.95), 0.6), Vector3(-1.1 + i * 0.55, 1.12, 0.1), Vector3.ONE, 8)
+
+# ------------------------------------------------------------------ landmarks
+static func landing_pad(parent: Node3D) -> void:
+	var c := centre("pad")
+	Build.cyl(parent, 11.0, 0.06, Build.mat(Color(0.25, 0.27, 0.3), 0.7), c + Vector3(0, 0.03, 0), Vector3.ZERO, -1.0, 40)
+	var ring := Build.torus(parent, 10.2, 10.6, Build.glow(Color(1.0, 0.6, 0.2), 2.5), c + Vector3(0, 0.07, 0))
+	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	for i in 8:
+		var a := i * TAU / 8.0
+		Build.sphere(parent, 0.25, Build.glow(Color(0.4, 0.9, 1.0), 3.0), c + Vector3(sin(a) * 13.5, 0.25, cos(a) * 13.5), Vector3.ONE, 8)
+	# Control booth and fuel tanks
+	var booth := Build.solid_box(parent, Vector3(4.0, 3.2, 3.0), m_white(), c + Vector3(11.5, 1.6, 6.0), Vector3(0, -30, 0))
+	Build.box(booth, Vector3(3.6, 1.2, 0.1), m_glass(), Vector3(0, 0.5, 1.52))
+	Build.label(booth, "PAD 7", Vector3(0, 2.0, 1.55), Color(1.0, 0.7, 0.3), 70, false)
+	for k in 2:
+		var t := StaticBody3D.new()
+		parent.add_child(t)
+		t.position = c + Vector3(-12.0, 0, 4.0 - k * 3.2)
+		Build.cyl(t, 1.2, 3.0, m_white(), Vector3(0, 1.5, 0))
+		Build.sphere(t, 1.2, m_white(), Vector3(0, 3.0, 0), Vector3(1, 0.5, 1))
+		Build.box(t, Vector3(2.45, 0.3, 2.45), Build.mat(Color(0.95, 0.5, 0.15)), Vector3(0, 1.0, 0))
+		Build.collider_cyl(t, 1.2, 3.6, Vector3(0, 1.8, 0))
+
+static func promenade(parent: Node3D, rng: RandomNumberGenerator) -> Dictionary:
+	var c := centre("prom")
+	var out := {}
+	# Central orrery: a slowly turning model of the system
+	var base := Build.solid_box(parent, Vector3(5.0, 0.8, 5.0), m_white(), c + Vector3(0, 0.4, 0))
+	base.rotation.y = PI * 0.25
+	Build.cyl(parent, 4.2, 0.4, Build.mat(Color(0.25, 0.55, 0.75), 0.1, 0.3), c + Vector3(0, 0.9, 0), Vector3.ZERO, -1.0, 32)
+	var orrery := Node3D.new()
+	orrery.position = c + Vector3(0, 5.0, 0)
+	parent.add_child(orrery)
+	Build.cyl(parent, 0.15, 4.2, m_gold(), c + Vector3(0, 2.9, 0))
+	Build.sphere(orrery, 0.9, Build.glow(Color(1.0, 0.75, 0.35), 3.0))
+	var planets := [[2.2, 0.3, Color(0.3, 0.75, 0.4)], [3.4, 0.45, Color(0.35, 0.6, 0.95)], [4.6, 0.38, Color(0.75, 0.85, 0.95)], [5.8, 0.6, Color(0.9, 0.55, 0.3)]]
+	for i in planets.size():
+		var pl: Array = planets[i]
+		var arm := Node3D.new()
+		arm.rotation.y = i * 1.7
+		arm.name = "Arm%d" % i
+		orrery.add_child(arm)
+		var ring := Build.torus(orrery, pl[0] - 0.02, pl[0] + 0.02, m_gold())
+		ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		Build.sphere(arm, pl[1], Build.mat(pl[2], 0.5, 0.1, 0.4), Vector3(pl[0], 0, 0))
+	out["orrery"] = orrery
+	Build.light(parent, c + Vector3(0, 6.5, 0), Color(1.0, 0.75, 0.4), 3.0, 18.0)
+	# Inlaid paving rings
+	for rr in [12.0, 24.0]:
+		var inlay := Build.torus(parent, rr - 0.15, rr + 0.15, Build.glow(Color(1.0, 0.7, 0.4), 1.2), c + Vector3(0, 0.02, 0))
+		inlay.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	# Lamps
+	for i in 12:
+		var a := i * TAU / 12.0 + 0.13
+		lamp(parent, c + Vector3(sin(a) * 18.0, 0, cos(a) * 18.0))
+	# Planters and benches
+	for i in 8:
+		var a := i * TAU / 8.0 + 0.39
+		planter(parent, c + Vector3(sin(a) * 9.0, 0, cos(a) * 9.0), rng)
+	return out
+
+## The Archive: a round hall with a glass dome, a sealed door, and three star projectors inside.
+static func archive(parent: Node3D, door_angle: float) -> Dictionary:
+	var c := centre("archive")
+	var out := {}
+	var body := StaticBody3D.new()
+	parent.add_child(body)
+	var r := 12.0
+	var wall_h := 7.0
+	var count := 28
+	var seg := TAU * r / count
+	for i in count:
+		var a := (i + 0.5) * TAU / count
+		if abs(angle_difference(a, door_angle)) < 0.24:
+			continue
+		var p := c + Vector3(sin(a) * r, wall_h * 0.5, cos(a) * r)
+		var rot := Vector3(0, rad_to_deg(a) + 90.0, 0)
+		Build.box(body, Vector3(seg + 0.1, wall_h, 0.9), m_white(), p, rot)
+		Build.collider_box(body, Vector3(seg + 0.1, wall_h, 0.9), p, rot)
+		if i % 2 == 0:
+			Build.box(body, Vector3(0.5, wall_h + 0.4, 1.1), m_gold(), p + Vector3(0, 0.2, 0), rot)
+	# Dome and spire
+	var dome := Build.sphere(parent, r + 0.6, m_glass(), c + Vector3(0, wall_h, 0), Vector3(1, 0.62, 1), 32)
+	dome.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	Build.torus(parent, r + 0.2, r + 0.9, m_gold(), c + Vector3(0, wall_h, 0))
+	Build.cyl(parent, 0.5, 6.0, m_gold(), c + Vector3(0, wall_h + 7.5 + 3.0, 0), Vector3.ZERO, 0.05)
+	Build.sphere(parent, 0.5, Build.glow(Color(0.4, 0.9, 1.0), 4.0), c + Vector3(0, wall_h + 7.6, 0))
+	# Entrance arch and sealed door
+	var dp := c + Vector3(sin(door_angle) * r, 0, cos(door_angle) * r)
+	var arch := Node3D.new()
+	arch.position = dp
+	arch.rotation.y = door_angle
+	parent.add_child(arch)
+	for side in [-1, 1]:
+		Build.box(arch, Vector3(1.0, 8.5, 1.6), m_gold(), Vector3(3.4 * side, 4.25, 0))
+	Build.box(arch, Vector3(7.8, 1.2, 1.6), m_gold(), Vector3(0, 8.6, 0))
+	Build.label(arch, "THE ARCHIVE", Vector3(0, 8.6, 0.85), Color(0.25, 0.15, 0.05), 90, false)
+	var door_body := StaticBody3D.new()
+	arch.add_child(door_body)
+	var door_mesh := Build.box(door_body, Vector3(5.8, 7.0, 0.4), Build.mat(Color(0.35, 0.55, 0.7), 0.3, 0.6), Vector3(0, 3.5, 0))
+	Build.box(door_mesh, Vector3(0.12, 6.8, 0.45), Build.glow(Color(1.0, 0.35, 0.2), 2.5))
+	Build.label(door_mesh, "SEALED BY ORDER OF\nKRELL CONSOLIDATED", Vector3(0, 0.6, 0.25), Color(1.0, 0.75, 0.3), 30, false)
+	var door_col := Build.collider_box(door_body, Vector3(5.8, 7.0, 0.6), Vector3(0, 3.5, 0))
+	out["door_mesh"] = door_mesh
+	out["door_col"] = door_col
+	out["gate_point"] = dp + Vector3(sin(door_angle), 0, cos(door_angle)) * 4.0 + Vector3(0, 0.5, 0)
+	out["inside_point"] = c + Vector3(sin(door_angle), 0, cos(door_angle)) * 6.0 + Vector3(0, 0.5, 0)
+	# Interior: data stacks, floor inlay, projectors and a hidden star chart
+	Build.cyl(parent, 5.0, 0.06, Build.mat(Color(0.2, 0.25, 0.35), 0.3, 0.5), c + Vector3(0, 0.03, 0), Vector3.ZERO, -1.0, 32)
+	var inlay := Build.torus(parent, 7.6, 7.9, Build.glow(Color(0.4, 0.8, 1.0), 1.5), c + Vector3(0, 0.03, 0))
+	inlay.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	for i in 14:
+		var a := (i + 0.5) * TAU / 14.0
+		if abs(angle_difference(a, door_angle)) < 0.5:
+			continue
+		var stack := Build.solid_box(parent, Vector3(2.4, 4.5, 0.8), Build.mat(Color(0.3, 0.25, 0.22), 0.7), c + Vector3(sin(a) * 10.6, 2.25, cos(a) * 10.6), Vector3(0, rad_to_deg(a), 0))
+		for k in 4:
+			Build.box(stack, Vector3(2.2, 0.05, 0.84), Build.glow(Color(0.4, 0.8, 1.0) if k % 2 == 0 else Color(1.0, 0.75, 0.4), 1.5), Vector3(0, -1.6 + k * 1.05, 0))
+	var projectors := []
+	for i in 3:
+		var a := door_angle + PI + (i - 1) * 1.15
+		var pp := c + Vector3(sin(a) * 6.0, 0, cos(a) * 6.0)
+		var ped := Build.solid_box(parent, Vector3(1.4, 1.1, 1.4), m_gold(), pp + Vector3(0, 0.55, 0))
+		ped.rotation.y = a
+		var head := Node3D.new()
+		head.position = pp + Vector3(0, 1.6, 0)
+		parent.add_child(head)
+		Build.cyl(head, 0.45, 0.5, m_steel(), Vector3.ZERO, Vector3(90, 0, 0))
+		var lens := Build.cyl(head, 0.35, 0.1, Build.glow(Color(0.5, 0.5, 0.55), 1.0), Vector3(0, 0, 0.3), Vector3(90, 0, 0))
+		lens.name = "Lens"
+		var beam := Build.cyl(head, 0.06, 1.0, Build.glow(Color(0.5, 0.9, 1.0, 0.6), 3.0), Vector3.ZERO, Vector3.ZERO, -1.0, 8)
+		beam.top_level = true
+		beam.visible = false
+		beam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		beam.name = "Beam"
+		projectors.append(head)
+	out["projectors"] = projectors
+	var chart := Node3D.new()
+	chart.position = c + Vector3(0, 4.2, 0)
+	parent.add_child(chart)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 77
+	for i in 70:
+		var d := Vector3(rng.randfn(), rng.randfn() * 0.6, rng.randfn()).normalized() * rng.randf_range(0.6, 3.0)
+		Build.sphere(chart, rng.randf_range(0.03, 0.09), Build.glow(Color(0.6, 0.9, 1.0) if i % 3 else Color(1.0, 0.8, 0.5), 4.0), d, Vector3.ONE, 4)
+	var tess := Build.sphere(chart, 0.45, Build.glow(Color(0.75, 0.9, 1.0), 3.0), Vector3(1.6, 0.4, -0.6), Vector3.ONE, 12)
+	Build.torus(tess, 0.6, 0.66, Build.glow(Color(1.0, 0.55, 0.2), 4.0))
+	Build.label(chart, "TESSALY", Vector3(1.6, 1.2, -0.6), Color(1.0, 0.8, 0.5), 40)
+	chart.visible = false
+	out["chart"] = chart
+	Build.light(parent, c + Vector3(0, 5.0, 0), Color(0.6, 0.85, 1.0), 2.0, 16.0)
+	Build.light(parent, c + Vector3(0, 2.0, 0), Color(1.0, 0.8, 0.55), 1.2, 12.0)
+	return out
+
+## The Krell depot: containers, warehouses, a barrier on the bridge and a lift down to the reactor.
+static func depot(parent: Node3D, bridge_angle: float) -> Dictionary:
+	var c := centre("depot")
+	var out := {}
+	# Barrier across the bridge entrance
+	var bp := c + Vector3(sin(bridge_angle), 0, cos(bridge_angle)) * 27.5
+	var barrier := StaticBody3D.new()
+	barrier.position = bp
+	barrier.rotation.y = bridge_angle
+	parent.add_child(barrier)
+	for side in [-1, 1]:
+		Build.box(barrier, Vector3(0.8, 4.0, 0.8), m_krell(), Vector3(3.8 * side, 2.0, 0))
+		Build.sphere(barrier, 0.3, Build.glow(Color(1.0, 0.4, 0.15), 3.0), Vector3(3.8 * side, 4.2, 0))
+	var wall_mat := ShaderMaterial.new()
+	wall_mat.shader = load("res://shaders/shield.gdshader")
+	wall_mat.set_shader_parameter("color", Color(1.0, 0.45, 0.15, 1.0))
+	var wall := Build.box(barrier, Vector3(7.0, 3.8, 0.1), wall_mat, Vector3(0, 1.9, 0))
+	wall.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var wall_col := Build.collider_box(barrier, Vector3(7.0, 4.0, 0.6), Vector3(0, 2.0, 0))
+	out["barrier_mesh"] = wall
+	out["barrier_col"] = wall_col
+	out["gate_point"] = bp + Vector3(0, 0.5, 0) - Vector3(sin(bridge_angle), 0, cos(bridge_angle)) * 4.0
+	# Warehouses on the far side
+	building(parent, c + Vector3(16, 0, -16), -PI * 0.75, Vector3(12, 7, 9), Color(0.55, 0.56, 0.6), Color(0.95, 0.72, 0.15), "KRELL DEPOT 4")
+	building(parent, c + Vector3(-17, 0, -6), PI * 0.6, Vector3(9, 5.5, 7), Color(0.55, 0.56, 0.6), Color(0.95, 0.72, 0.15), "ASSET STORAGE")
+	# Containers as cover
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 31
+	var spots := [Vector3(-6, 0, 10), Vector3(6, 0, 4), Vector3(-10, 0, -2), Vector3(2, 0, -8), Vector3(12, 0, 12), Vector3(-2, 0, 18), Vector3(16, 0, 0)]
+	for i in spots.size():
+		var col: Color = [Color(0.95, 0.72, 0.15), Color(0.3, 0.45, 0.6), Color(0.7, 0.3, 0.2)][i % 3]
+		crate(parent, c + spots[i], rng.randf_range(0, 180), Vector3(2.4, 2.2 if i % 2 else 1.4, 4.0), col)
+	# Crane
+	Build.cyl(parent, 0.4, 14.0, m_krell(), c + Vector3(-12, 7, 14))
+	Build.box(parent, Vector3(0.6, 0.6, 14.0), m_krell(), c + Vector3(-12, 13.8, 8), Vector3(0, 0, 0))
+	Build.cyl(parent, 0.03, 6.0, m_dark(), c + Vector3(-12, 10.8, 2))
+	Build.box(parent, Vector3(1.6, 1.2, 1.6), m_steel(), c + Vector3(-12, 7.4, 2))
+	# Floodlights
+	for a in [0.5, 2.4, 4.1, 5.5]:
+		var lp := c + Vector3(sin(a) * 24.0, 0, cos(a) * 24.0)
+		Build.cyl(parent, 0.15, 6.0, m_steel(), lp + Vector3(0, 3.0, 0))
+		Build.box(parent, Vector3(1.2, 0.5, 0.5), Build.glow(Color(1.0, 0.9, 0.7), 2.5), lp + Vector3(0, 6.1, 0))
+		Build.light(parent, lp + Vector3(0, 5.8, 0), Color(1.0, 0.85, 0.6), 2.0, 14.0)
+	# Generator spots and the lift
+	out["generators"] = [c + Vector3(-14, 0, 4), c + Vector3(4, 0, -18), c + Vector3(20, 0, 8)]
+	var lift_pos := c + Vector3(0, 0, -26)
+	Build.cyl(parent, 2.4, 0.3, m_steel(), lift_pos + Vector3(0, 0.15, 0), Vector3.ZERO, -1.0, 24)
+	var lift_ring := Build.torus(parent, 2.2, 2.5, Build.glow(Color(1.0, 0.6, 0.2), 2.5), lift_pos + Vector3(0, 0.32, 0))
+	lift_ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	for side in [-1, 1]:
+		Build.box(parent, Vector3(0.4, 5.0, 0.4), m_krell(), lift_pos + Vector3(2.8 * side, 2.5, 0))
+	Build.box(parent, Vector3(6.0, 0.5, 0.5), m_krell(), lift_pos + Vector3(0, 5.0, 0))
+	Build.label(parent, "REACTOR LIFT", lift_pos + Vector3(0, 5.8, 0), Color(1.0, 0.75, 0.3), 46)
+	out["lift"] = lift_pos
+	out["lift_ring"] = lift_ring
+	# Krell logo banners
+	var sign := Build.solid_box(parent, Vector3(6.0, 2.2, 0.15), m_krell(), c + Vector3(-4, 3.2, 24), Vector3(0, 20, 0))
+	Build.label(sign, "KRELL CONSOLIDATED\nWE SECURE YOUR FUTURE", Vector3(0, 0, 0.09), Color(0.1, 0.1, 0.1), 32, false)
+	return out
+
+static func reactor(parent: Node3D) -> Dictionary:
+	var c := centre("reactor")
+	var out := {}
+	# Hazard ring and grating
+	Build.cyl(parent, 17.0, 0.05, Build.mat(Color(0.25, 0.26, 0.3), 0.6, 0.5), c + Vector3(0, 0.03, 0), Vector3.ZERO, -1.0, 40)
+	for i in 24:
+		var a := i * TAU / 24.0
+		Build.box(parent, Vector3(2.0, 0.06, 0.7), m_krell() if i % 2 == 0 else m_dark(), c + Vector3(sin(a) * 18.5, 0.04, cos(a) * 18.5), Vector3(0, rad_to_deg(a) + 90.0, 0))
+	# Reactor core on the south edge
+	var core_p := c + Vector3(0, 0, -16.5)
+	var core := StaticBody3D.new()
+	core.position = core_p
+	parent.add_child(core)
+	Build.cyl(core, 2.4, 2.0, m_steel(), Vector3(0, 1.0, 0))
+	Build.cyl(core, 1.6, 8.0, Build.mat(Color(0.2, 0.22, 0.26), 0.4, 0.8), Vector3(0, 6.0, 0))
+	for k in 4:
+		Build.torus(core, 1.7, 2.0, Build.glow(Color(1.0, 0.5, 0.15), 3.0), Vector3(0, 3.0 + k * 1.8, 0))
+	Build.sphere(core, 1.2, Build.glow(Color(1.0, 0.6, 0.2), 5.0), Vector3(0, 10.5, 0))
+	Build.collider_cyl(core, 2.4, 12.0, Vector3(0, 6.0, 0))
+	Build.light(core, Vector3(0, 9.0, 3.0), Color(1.0, 0.55, 0.2), 4.0, 26.0)
+	# Pipes
+	for side in [-1, 1]:
+		Build.cyl(parent, 0.5, 16.0, m_steel(), c + Vector3(10.0 * side, 0.6, -6.0), Vector3(90, 30 * side, 0))
+	var lift_pos := c + Vector3(0, 0, 16.0)
+	Build.cyl(parent, 2.4, 0.3, m_steel(), lift_pos + Vector3(0, 0.15, 0), Vector3.ZERO, -1.0, 24)
+	var ring := Build.torus(parent, 2.2, 2.5, Build.glow(Color(1.0, 0.6, 0.2), 2.5), lift_pos + Vector3(0, 0.32, 0))
+	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	out["lift"] = lift_pos
+	out["arena"] = c + Vector3(0, 0, 1.0)
+	return out
+
+static func arena(parent: Node3D, bridge_angle: float) -> Dictionary:
+	var c := centre("arena")
+	var out := {}
+	Build.cyl(parent, 14.0, 0.06, Build.mat(Color(0.3, 0.2, 0.35), 0.6, 0.3), c + Vector3(0, 0.03, 0), Vector3.ZERO, -1.0, 40)
+	var ring := Build.torus(parent, 13.8, 14.3, Build.glow(Color(1.0, 0.3, 0.6), 3.0), c + Vector3(0, 0.07, 0))
+	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	out["ring"] = ring
+	# Stands on the far side from the bridge
+	var body := StaticBody3D.new()
+	parent.add_child(body)
+	for i in 9:
+		var a := bridge_angle + PI + (i - 4) * 0.22
+		for step in 3:
+			var rr := 16.0 + step * 1.3
+			var p := c + Vector3(sin(a) * rr, 0.4 + step * 0.8, cos(a) * rr)
+			var rot := Vector3(0, rad_to_deg(a) + 90.0, 0)
+			Build.box(body, Vector3(3.4, 0.8 + step * 1.6, 1.3), Build.mat(Color(0.45, 0.3, 0.5), 0.7), p - Vector3(0, step * 0.4, 0), rot)
+			Build.collider_box(body, Vector3(3.4, 0.8 + step * 1.6, 1.3), p - Vector3(0, step * 0.4, 0), rot)
+	# Floodlight towers
+	for k in 4:
+		var a := k * TAU / 4.0 + 0.4
+		var tp := c + Vector3(sin(a) * 18.5, 0, cos(a) * 18.5)
+		Build.cyl(parent, 0.25, 9.0, m_steel(), tp + Vector3(0, 4.5, 0))
+		Build.box(parent, Vector3(1.8, 0.8, 0.6), Build.glow(Color(1.0, 0.85, 0.95), 2.5), tp + Vector3(0, 9.2, 0))
+		Build.light(parent, tp + Vector3(0, 8.5, 0), Color(1.0, 0.7, 0.9), 2.0, 22.0)
+	var bp := c + Vector3(sin(bridge_angle), 0, cos(bridge_angle)) * 18.0
+	var banner := Node3D.new()
+	banner.position = bp
+	banner.rotation.y = bridge_angle + PI
+	parent.add_child(banner)
+	for side in [-1, 1]:
+		Build.cyl(banner, 0.2, 6.0, m_gold(), Vector3(3.2 * side, 3.0, 0))
+	Build.box(banner, Vector3(6.6, 1.4, 0.15), Build.mat(Color(0.5, 0.15, 0.35), 0.6), Vector3(0, 5.4, 0))
+	var title := Build.label(banner, "THE HALCYON GAUNTLET", Vector3(0, 5.4, -0.1), Color(1.0, 0.85, 0.95), 52, false)
+	title.rotation.y = PI
+	out["centre"] = c
+	return out

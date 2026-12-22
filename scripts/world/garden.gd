@@ -239,19 +239,17 @@ static func blooms(parent: Node3D, pos: Vector3, s: float, rng: RandomNumberGene
 		f.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		rng.randf_range(-15, 15)
 
-## A Maker arch: two pale stone legs and a gold-banded lintel.
+## A Maker arch: two porcelain horns that grew together, wound with gold (tools/blender/makers.py).
 static func arch(parent: Node3D, pos: Vector3, yaw_deg: float, w := 6.0, h := 7.0) -> void:
 	var root := Node3D.new()
 	parent.add_child(root)
 	root.global_position = pos
 	root.rotation_degrees.y = yaw_deg
+	var body := StaticBody3D.new()
+	root.add_child(body)
 	for side in [-1, 1]:
-		Build.solid_box(root, Vector3(0.9, h, 0.9), m_stone(), Vector3(w * 0.5 * side, h * 0.5, 0))
-		Build.box(root, Vector3(1.1, 0.3, 1.1), m_gold(), Vector3(w * 0.5 * side, h * 0.7, 0))
-	Build.box(root, Vector3(w + 1.6, 0.8, 1.1), m_stone(), Vector3(0, h + 0.4, 0))
-	Build.box(root, Vector3(w + 1.7, 0.2, 1.15), m_gold(), Vector3(0, h + 0.1, 0))
-	var gem := Build.sphere(root, 0.4, m_teal_glow(3.0), Vector3(0, h + 0.4, 0.6), Vector3(1, 1, 0.5), 8)
-	gem.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		Build.collider_box(body, Vector3(0.9, h, 0.9), Vector3(w * 0.5 * side, h * 0.5, 0))
+	Models.place(root, "makers/arch", Vector3.ZERO).scale = Vector3(w / 6.0, h / 7.0, (w / 6.0 + h / 7.0) * 0.5)
 
 ## A waterfall pouring off an island's rim into the clouds.
 static func waterfall(parent: Node3D, pos: Vector3, out: Vector2, width: float) -> void:
@@ -271,11 +269,7 @@ static func bloom_spire(parent: Node3D, pos: Vector3) -> Dictionary:
 	root.global_position = pos
 	var body := StaticBody3D.new()
 	root.add_child(body)
-	Build.cyl(root, 3.4, 1.0, m_stone(), Vector3(0, 0.5, 0), Vector3.ZERO, 3.0, 12)
-	var stalk := Build.cyl(root, 0.9, 12.0, m_porcelain(), Vector3(0, 7.0, 0), Vector3.ZERO, 1.4, 10)
-	stalk.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
-	for k in 4:
-		Build.torus(root, 1.15 - k * 0.08, 1.35 - k * 0.08, m_gold(), Vector3(0, 2.5 + k * 3.0, 0))
+	Models.place(root, "makers/spire")
 	var core := Build.sphere(root, 1.2, Build.glow(Color(0.5, 0.6, 0.6), 0.6), Vector3(0, 14.2, 0), Vector3.ONE, 14)
 	core.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var petals: Array = []
@@ -283,8 +277,7 @@ static func bloom_spire(parent: Node3D, pos: Vector3) -> Dictionary:
 		var a := k * TAU / 6.0
 		var pv := Build.pivot(root, Vector3(cos(a) * 0.9, 13.0, sin(a) * 0.9))
 		pv.rotation.y = -a + PI * 0.5
-		Build.box(pv, Vector3(1.4, 3.4, 0.25), m_porcelain(), Vector3(0, 1.6, 0), Vector3(-14, 0, 0))
-		Build.box(pv, Vector3(1.45, 0.15, 0.3), m_gold(), Vector3(0, 3.2, -0.4), Vector3(-14, 0, 0))
+		Models.place(pv, "makers/petal")
 		petals.append(pv)
 	var beam := Build.cyl(root, 0.8, 200.0, Build.glow(Color(0.5, 1.0, 0.85, 0.45), 2.4), Vector3(0, 115.0, 0), Vector3.ZERO, -1.0, 10)
 	beam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -302,14 +295,7 @@ static func heart_tree(parent: Node3D, pos: Vector3) -> Dictionary:
 	root.add_child(body)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 9595
-	for k in 6:
-		var a := k * TAU / 6.0 + 0.3
-		Build.cyl(root, 0.9, 7.0, m_bark(), Vector3(cos(a) * 3.6, 1.6, sin(a) * 3.6), Vector3(cos(a + PI * 0.5) * 40.0, 0, sin(a + PI * 0.5) * 40.0), 0.4, 7)
-	var trunk := Build.cyl(root, 3.6, 26.0, m_bark(), Vector3(0, 13.0, 0), Vector3.ZERO, 2.6, 12)
-	trunk.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
-	for k in 5:
-		var a2 := k * TAU / 5.0
-		Build.cyl(root, 0.6, 12.0, m_bark(), Vector3(cos(a2) * 5.0, 28.0, sin(a2) * 5.0), Vector3(cos(a2 + PI * 0.5) * 50.0, 0, sin(a2 + PI * 0.5) * 50.0), 0.3, 6)
+	Models.place(root, "makers/heart")
 	var crown := Build.pivot(root, Vector3(0, 32.0, 0))
 	for k in 9:
 		var off := Vector3(rng.randf_range(-8, 8), rng.randf_range(-2, 4), rng.randf_range(-8, 8))

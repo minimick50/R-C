@@ -22,6 +22,7 @@ static func _gun(id: String, muzzle: Vector3) -> Node3D:
 	m.name = "Muzzle"
 	m.position = muzzle
 	n.add_child(m)
+	n.scale = Vector3.ONE * 1.28      # big gadgets for big gloves
 	return n
 
 static func blaster() -> Node3D:

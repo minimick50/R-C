@@ -3,6 +3,23 @@ extends RefCounted
 ## The last look over a level once it is built: see-through sheets become walls of force, square specks become soft ones, and
 ## nothing is drawn that is too small to be seen.
 
+## Smoke made of see-through balls becomes smoke made of soft puffs.
+static func soften(p: CPUParticles3D) -> void:
+	var ball := p.mesh as SphereMesh
+	if ball == null:
+		return
+	var m := (p.material_override if p.material_override else ball.material) as StandardMaterial3D
+	if m == null or m.transparency == BaseMaterial3D.TRANSPARENCY_DISABLED or m.albedo_color.a > 0.9:
+		return
+	var puff := FX._puff_material().duplicate() as StandardMaterial3D
+	puff.albedo_color = Color(m.albedo_color, minf(1.0, m.albedo_color.a * 1.7))
+	var q := QuadMesh.new()
+	q.size = Vector2.ONE * ball.radius * 3.4
+	p.mesh = q
+	p.material_override = puff
+	p.angle_min = -180.0
+	p.angle_max = 180.0
+
 const TINY := 0.4              # metres corner to corner: below this a shadow is only a speck
 const SMALL := 1.3             # below this a thing stops being drawn once it is about five dots tall
 const REACH := 140.0           # how many times its own size away that is
@@ -59,6 +76,7 @@ static func run(scene: Node) -> void:
 	for n in scene.find_children("*", "CPUParticles3D", true, false):
 		var p := n as CPUParticles3D
 		var m := p.material_override as StandardMaterial3D
+		soften(p)
 		if m and p.mesh is QuadMesh and m.albedo_texture == null:
 			m.albedo_texture = dot
 			m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA

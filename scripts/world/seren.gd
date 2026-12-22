@@ -466,12 +466,38 @@ func _build_terrace() -> void:
 	var basin := StaticBody3D.new()
 	add_child(basin)
 	basin.global_position = f
-	Build.cyl(basin, 3.4, 0.7, Garden.m_stone(), Vector3(0, 0.35, 0), Vector3.ZERO, 3.2, 18)
-	Build.torus(basin, 3.1, 3.4, Garden.m_gold(), Vector3(0, 0.72, 0))
+	Models.place(basin, "makers/fountain")
 	var water := Build.cyl(basin, 3.0, 0.1, Build.mat(Color(0.6, 0.88, 1.0, 0.7), 0.05, 0.2), Vector3(0, 0.62, 0), Vector3.ZERO, -1.0, 18)
 	water.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	Build.cyl(basin, 0.5, 2.6, Garden.m_porcelain(), Vector3(0, 1.6, 0), Vector3.ZERO, 0.3, 10)
-	var orb := Build.sphere(basin, 0.6, Garden.m_teal_glow(3.0), Vector3(0, 3.2, 0), Vector3.ONE, 12)
+	# Water spilling from the upper bowl
+	var spill := CPUParticles3D.new()
+	spill.amount = 70
+	spill.lifetime = 0.85
+	spill.preprocess = 1.0
+	spill.emission_shape = CPUParticles3D.EMISSION_SHAPE_RING
+	spill.emission_ring_axis = Vector3.UP
+	spill.emission_ring_radius = 1.2
+	spill.emission_ring_inner_radius = 1.1
+	spill.emission_ring_height = 0.05
+	spill.position = Vector3(0, 2.5, 0)
+	spill.direction = Vector3.UP
+	spill.spread = 12.0
+	spill.initial_velocity_min = 0.2
+	spill.initial_velocity_max = 0.7
+	spill.gravity = Vector3(0, -7.0, 0)
+	spill.scale_amount_min = 0.6
+	spill.scale_amount_max = 1.2
+	var drop := QuadMesh.new()
+	drop.size = Vector2(0.09, 0.16)
+	spill.mesh = drop
+	var wet := StandardMaterial3D.new()
+	wet.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	wet.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	wet.albedo_color = Color(0.85, 0.97, 1.0, 0.75)
+	spill.material_override = wet
+	spill.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	basin.add_child(spill)
+	var orb := Build.sphere(basin, 0.32, Garden.m_teal_glow(3.0), Vector3(0, 3.2, 0), Vector3.ONE, 12)
 	_orb = orb
 	orb.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	Build.light(basin, Vector3(0, 3.4, 0), Color(0.5, 1.0, 0.85), 1.6, 14.0)
@@ -490,9 +516,7 @@ func _build_terrace() -> void:
 		if Garden.path_distance(lp) < 2.5:
 			continue
 		var post := Garden.point(lp.x, lp.y)
-		Build.cyl(self, 0.12, 2.6, Garden.m_porcelain(), post + Vector3(0, 1.3, 0), Vector3.ZERO, 0.08, 6)
-		var bulb := Build.sphere(self, 0.25, Garden.m_teal_glow(2.4), post + Vector3(0, 2.75, 0), Vector3.ONE, 8)
-		bulb.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		Models.place(self, "makers/lamp", post, rad_to_deg(-ang), 1.0)
 
 func _build_spires() -> void:
 	for i in 3:

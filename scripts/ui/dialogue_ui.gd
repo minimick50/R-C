@@ -228,7 +228,7 @@ func _show_face(who: String, model: Humanoid) -> void:
 		var k := f.scale.y
 		_cam.look_at_from_position(Vector3(0, 1.93, 1.95) * k, Vector3(0, 1.86, 0) * k)
 	else:
-		_cam.look_at_from_position(Vector3(0, -0.02, 2.1), Vector3(0, -0.06, 0))
+		_cam.look_at_from_position(Vector3(0, 0.0, 1.3), Vector3(0, 0.0, 0))
 
 ## Whoever is speaking moves their mouth and hands, and appears in the picture.
 func _set_talking(speaker: String) -> void:

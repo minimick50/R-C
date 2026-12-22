@@ -3,7 +3,8 @@ render_mode diffuse_burley, specular_schlick_ggx;
 // A big cartoon eye. UV holds the direction each point faces (centre 0.5, a quarter = 90 degrees), so the iris can look about.
 
 uniform vec4 iris : source_color = vec4(0.45, 0.8, 0.12, 1.0);
-instance uniform vec2 gaze = vec2(0.0);
+// Slot 4: the clothes on the same mesh keep their hit flash in the first slots
+instance uniform vec2 gaze : instance_index(4) = vec2(0.0);
 uniform float iris_size = 0.62;
 uniform float pupil_size = 0.33;
 

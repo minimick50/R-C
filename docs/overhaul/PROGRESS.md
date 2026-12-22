@@ -26,6 +26,11 @@ are gone (the sounds can be fetched again with tools/audio/import_picks.py); man
 background); small things stop being drawn once too small to see (Finish.thrift). tools/dev/publish.sh keeps ONE commit on windows-build: each upload replaces the last.
 Also: Seren's far islands, Halcyon's shop fronts and signs, rock on every sheer bank, a shorter fight before the Ledger.
 
+Seventh run, characters and feel: tools/blender/sculpt.py blends solids like clay (needs numpy and scikit-image beside bpy). Jax (jax_head.py, jax_body.py, jax.py), Pip (pip.py),
+the townsfolk (person.py), walker legs (mech.py, used by bosses.py) and Seren's buildings (makers.py) are all made with it, from the character sheet. New hero, eye and pip_eye shaders;
+`gaze` in eye.gdshader sits in instance slot 4 because clothes on the same mesh use the first slots for hit flashes. Power slide: Player._slide_step. Check new models at full size next to
+the sheet, in the game's own renderer: glTF turns the V of every UV upside down.
+
 Still to do, best first:
 1. Somebody should play it: difficulty curve, contract par times, how the music and sounds actually sound, speed on a real Windows PC.
 2. Art: bridges and gates, boss arenas on the older worlds.

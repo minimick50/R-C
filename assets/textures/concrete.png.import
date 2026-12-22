@@ -3,24 +3,23 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c8k6wgu37iya2"
-path.bptc="res://.godot/imported/concrete.png-8a358c51f81529195a3aed05934b1218.bptc.ctex"
+path="res://.godot/imported/concrete.png-8a358c51f81529195a3aed05934b1218.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://assets/textures/concrete.png"
-dest_files=["res://.godot/imported/concrete.png-8a358c51f81529195a3aed05934b1218.bptc.ctex"]
+dest_files=["res://.godot/imported/concrete.png-8a358c51f81529195a3aed05934b1218.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=4
 compress/high_quality=true
 compress/lossy_quality=0.7
-compress/uastc_level=0
-compress/rdo_quality_loss=0.0
+compress/uastc_level=2
+compress/rdo_quality_loss=8.5
 compress/hdr_compression=1
 compress/normal_map=2
 compress/channel_pack=0

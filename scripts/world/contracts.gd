@@ -17,6 +17,7 @@ const JOBS := {
 	"express": {"name": "Express Round", "icon": "paper-plane-tilt", "about": "Drop a parcel at every mailbox on the round. Sprint, dash and don't stop to chat."},
 	"lost": {"name": "Lost Property", "icon": "package", "about": "Eight parcels have gone astray. Follow the signal: the warmer it gets, the closer you are."},
 	"clear": {"name": "Clear-Out", "icon": "sword", "about": "Three waves of local trouble, toughened up to match you. Finish them all, fast."},
+	"patrol": {"name": "Space Patrol", "icon": "rocket-launch", "about": "Take the Kestrel up and clear the sky above this world. Different trouble on every world."},
 	"clear2": {"name": "Clear-Out: Overtime", "icon": "fire", "about": "The same again, only more of them, and angrier. For couriers with something to prove."},
 }
 const RANKS := ["", "BRONZE", "SILVER", "GOLD"]
@@ -73,7 +74,7 @@ static func roads(w: String) -> Array:
 	return []
 
 static func jobs_for(w: String) -> Array:
-	return ["express", "lost", "clear"] if not roads(w).is_empty() else ["clear", "clear2"]
+	return ["express", "lost", "clear", "patrol"] if not roads(w).is_empty() else ["clear", "clear2", "patrol"]
 
 static func rank_of(w: String, j: String) -> int:
 	return int(Game.flags.get("job_%s_%s" % [w, j], 0))
@@ -141,6 +142,9 @@ func _use() -> void:
 # ------------------------------------------------------------------ starting and stopping
 func start(id: String) -> void:
 	stop("")
+	if id == "patrol":
+		_take_off()
+		return
 	job = id
 	_t = 0.0
 	_left = 0
@@ -155,6 +159,36 @@ func start(id: String) -> void:
 	Sfx.set_music("battle" if id.begins_with("clear") else "explore")
 	level.hud.show_area(String(JOBS[id]["name"]).to_upper())
 	_show()
+
+## Up into orbit: the flight brings Jax back here when it is done.
+func _take_off() -> void:
+	level.player.controls_enabled = false
+	Game.flags["flight_leg"] = "patrol_" + world
+	Game.has_position = false
+	Game.save_game()
+	Sfx.play("ship_launch", 0.0)
+	await level.hud.fade_to(1.0, 0.9).finished
+	Sfx.start_ambience("")
+	get_tree().change_scene_to_file("res://scenes/flight.tscn")
+
+## Writes down a rank and pays for it. Returns the credits earned.
+static func record(w: String, id: String, rank: int, time: float) -> int:
+	var old := rank_of(w, id)
+	var best := best_of(w, id)
+	var before := rating()
+	if rank > old:
+		Game.flags["job_%s_%s" % [w, id]] = rank
+	if best <= 0.0 or time < best:
+		Game.flags["jobtime_%s_%s" % [w, id]] = time
+	var pay: int = [0, 90, 150, 240][rank] + (150 if rank > old else 0)
+	Game.add_credits(pay)
+	Game.add_xp([0, 80, 130, 200][rank])
+	for j in JACKETS:
+		if before < j[1] and rating() >= j[1]:
+			Game.notify.emit("New jacket: %s  -  wear it from the Stamps page of the menu" % j[0], UI.CYAN)
+	Album.check()
+	Game.save_game()
+	return pay
 
 func stop(why: String) -> void:
 	if job == "":

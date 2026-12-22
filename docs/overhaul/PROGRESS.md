@@ -9,7 +9,11 @@ Chance differences (pass on a repeat): havenboss SWEEP, combat HORNET, halcyon S
 Second run of the day: modelled props and domes, detailed Krell and stone walls (scripts/world/detailer.gd), new lava and water, pickups, fill light on dark
 worlds, courier contracts + stamp album + jackets (contracts.gd, album.gd), difficulty levels and world-by-world toughness (Game.threat, Game.toughness).
 
+Third run: space flight rebuilt from scratch (scripts/flight/space.gd, space_hud.gd, space_foe.gd, space_hulk.gd, missions as data in sectors.gd; old flight.gd removed),
+space patrols in the contracts, Kestrel upgrades in the shop, set dressing + hidden caches (scripts/world/dressing.gd), animals (wildlife.gd), models in tools/blender/space.py
+and dressing.py. World textures now import as Basis Universal, which saves about 11 MB.
+
 Still to do, best first:
 1. Somebody should play it: difficulty curve, contract par times, how the music and sounds actually sound, speed on a real Windows PC.
 2. Art: the Archive and arena on Halcyon, the vault inside Tessaly, Seren's islands up close, bridges and gates.
-3. Zip size: GitHub refuses files over 104,857,600 bytes and the build is about 103 MB. New art needs something else trimmed (jax.glb is the biggest model, at 4.4 MB imported).
+3. Zip size: GitHub refuses files over 104,857,600 bytes so check dist/ before publishing. New art needs something else trimmed (jax.glb is the biggest model, at 4.4 MB imported).

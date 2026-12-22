@@ -3,24 +3,23 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c8061hwrlr70e"
-path.bptc="res://.godot/imported/red_ground.png-b6ffe31157c8d34428155ea87c80fd23.bptc.ctex"
+path="res://.godot/imported/red_ground.png-b6ffe31157c8d34428155ea87c80fd23.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://assets/textures/red_ground.png"
-dest_files=["res://.godot/imported/red_ground.png-b6ffe31157c8d34428155ea87c80fd23.bptc.ctex"]
+dest_files=["res://.godot/imported/red_ground.png-b6ffe31157c8d34428155ea87c80fd23.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=4
 compress/high_quality=true
 compress/lossy_quality=0.7
-compress/uastc_level=0
-compress/rdo_quality_loss=0.0
+compress/uastc_level=2
+compress/rdo_quality_loss=8.5
 compress/hdr_compression=1
 compress/normal_map=2
 compress/channel_pack=0

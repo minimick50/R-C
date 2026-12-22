@@ -226,13 +226,9 @@ func _ready():
 	print("SCENE NOW: ", w.name)
 	await wait(4.0)
 	await shot("19_flight")
-	w.dist = 21 * 130.0
-	await wait(9.0)
+	await fly_past()
 	await shot("20_jump_arrive")
-	await wait(12.0)
 	await shot("21_arrive")
-	if is_instance_valid(w):
-		print("STATE ", w.state)
 	await wait(6.0)
 	w = get_tree().current_scene
 	print("SCENE NOW: ", w.name, " location ", Game.location)
@@ -569,10 +565,8 @@ func halcyon_test():
 	print("SCENE NOW: ", w.name, " leg ", w.leg)
 	await wait(3.0)
 	await shot("h23_flight2")
-	w.dist = 21 * 130.0
-	await wait(9.0)
+	await fly_past()
 	await shot("h24_tessaly")
-	await wait(14.0)
 	w = get_tree().current_scene
 	print("SCENE NOW: ", w.name, " location ", Game.location)
 	await shot("h25_tessaly_landing")
@@ -811,10 +805,8 @@ func tessaly_test():
 	print("SCENE NOW: ", w.name, " leg ", w.leg)
 	await wait(3.0)
 	await shot("t25_flight3")
-	w.dist = 21 * 130.0
-	await wait(9.0)
+	await fly_past()
 	await shot("t26_veil")
-	await wait(14.0)
 	w = get_tree().current_scene
 	print("SCENE AFTER VEIL: ", w.name)
 	await wait(5.0)
@@ -1072,10 +1064,8 @@ func solenne_test():
 	print("SCENE NOW: ", w.name, " leg ", w.leg)
 	await wait(3.0)
 	await shot("s30_flight")
-	w.dist = 21 * 130.0
-	await wait(9.0)
+	await fly_past()
 	await shot("s31_veil")
-	await wait(12.0)
 	await shot("s32_embrys")
 	w = get_tree().current_scene
 	print("SCENE AFTER LANE SEVEN: ", w.name)
@@ -1401,10 +1391,8 @@ func embrys_test():
 	print("SCENE NOW: ", w.name, " leg ", w.leg)
 	await wait(3.0)
 	await shot("e30_flight")
-	w.dist = 21 * 130.0
-	await wait(9.0)
+	await fly_past()
 	await shot("e31_lane")
-	await wait(12.0)
 	await shot("e32_oriel")
 	print("SCENE AFTER DEEP LANE: ", get_tree().current_scene.name)
 	log_state("final")
@@ -1733,10 +1721,8 @@ func oriel_test():
 	print("SCENE NOW: ", w.name, " leg ", w.leg)
 	await wait(3.0)
 	await shot("o32_flight")
-	w.dist = 21 * 130.0
-	await wait(9.0)
+	await fly_past()
 	await shot("o33_arrive")
-	await wait(12.0)
 	w = get_tree().current_scene
 	await shot("o34_kaldra")
 	print("SCENE AFTER CRADLE HEADING: ", w.name, " location ", Game.location)
@@ -2025,10 +2011,8 @@ func kaldra_test():
 	print("SCENE NOW: ", w.name, " leg ", w.leg)
 	await wait(3.0)
 	await shot("k34_flight")
-	w.dist = 21 * 130.0
-	await wait(9.0)
+	await fly_past()
 	await shot("k35_arrive")
-	await wait(12.0)
 	w = get_tree().current_scene
 	await shot("k36_meridian")
 	print("SCENE AFTER MAP: ", w.name, " location ", Game.location)
@@ -2364,10 +2348,8 @@ func meridian_test():
 	print("SCENE NOW: ", w.name, " leg ", w.leg)
 	await wait(3.0)
 	await shot("m31_flight")
-	w.dist = 21 * 130.0
-	await wait(9.0)
+	await fly_past()
 	await shot("m32_arrive")
-	await wait(12.0)
 	w = get_tree().current_scene
 	await shot("m33_seren")
 	print("SCENE AFTER ROAD: ", w.name, " location ", Game.location)
@@ -2877,10 +2859,8 @@ func seren_test():
 	print("SCENE NOW: ", w.name, " leg ", w.leg)
 	await wait(3.0)
 	await shot("g34_flight")
-	w.dist = 21 * 130.0
-	await wait(9.0)
+	await fly_past()
 	await shot("g35_arrive")
-	await wait(12.0)
 	print("SCENE AFTER FLIGHT: ", get_tree().current_scene.name, " location ", Game.location)
 	await shot("g36_landed")
 	log_state("final")
@@ -3430,9 +3410,10 @@ func vesper_test():
 	await skip()
 	print("HATCH first option: ", first_opt, "  scene now ", get_tree().current_scene.name)
 	await wait(5.0)
+	await fly_past()
 	w = get_tree().current_scene
 	print("SCENE: ", w.name, " location ", Game.location)
-	await wait(5.0)
+	await wait(2.0)
 	await shot("w02_intro")
 	await skip()
 	log_state("vesper intro")
@@ -3830,66 +3811,116 @@ func vglide_test():
 		await wait(2.0)
 	print("VGLIDE DONE")
 
-## Plays a flight leg: an "active" pilot steers onto the nearest hostile and holds fire; a passive one does nothing.
-func fly_leg(leg: String, active: bool, tag: String) -> void:
+## Flies a whole run the way a player would: turning the stick onto the nearest threat's lead point or the goal, holding
+## the trigger, locking missiles, burning when far and rolling when warned. idle = does nothing at all.
+func fly_leg(leg: String, active: bool, tag: String, limit := 640.0) -> void:
 	Game.flags["flight_leg"] = leg
 	get_tree().change_scene_to_file("res://scenes/flight.tscn")
 	await get_tree().create_timer(0.5).timeout
 	w = get_tree().current_scene
 	var t := 0.0
-	var nxt := 0.0
-	var shot_i := 0
-	var min_hull := 100.0
-	while w.state in ["intro", "fly"] and t < 80.0:
+	var last := -2
+	var stage_t := 0.0
+	var lock_for := 0.0
+	var worst := 100.0
+	while w.state in ["intro", "fly", "dead"] and t < limit:
 		await get_tree().process_frame
-		t += get_process_delta_time()
-		min_hull = minf(min_hull, w.hull)
-		if active:
-			var tgt := Vector2.INF
-			var bd := 9999.0
-			for r in w.raiders:
-				if not r["dead"] and r["ahead"] < 200.0 and r["ahead"] < bd:
-					bd = r["ahead"]
-					tgt = Vector2(r["x"], r["y"])
-			if not w.gunship.is_empty() and not w.gunship["done"]:
-				for tu in w.gunship["turrets"]:
-					if not tu["dead"]:
-						tgt = Vector2(tu["x"], w.gunship["y"] + tu["y"])
-						break
-			# Sidestep any bolt about to arrive
-			for b in w.bolts:
-				if b["ahead"] < 14.0 and Vector2(b["x"] - w.pos2.x, b["y"] - w.pos2.y).length() < 2.6:
-					tgt = w.pos2 + Vector2(6.0 if b["x"] < w.pos2.x else -6.0, 0)
-			if tgt != Vector2.INF:
-				var dv: Vector2 = tgt - w.pos2
-				Input.action_release("move_left"); Input.action_release("move_right"); Input.action_release("move_forward"); Input.action_release("move_back")
-				if dv.x > 0.6: Input.action_press("move_right")
-				elif dv.x < -0.6: Input.action_press("move_left")
-				if dv.y > 0.6: Input.action_press("move_forward")
-				elif dv.y < -0.6: Input.action_press("move_back")
-				Input.action_press("fire")
-			else:
-				Input.action_release("fire")
-		if t > nxt:
-			nxt += 6.0
-			print("  FLY %s t %.0f dist %.0f hull %.0f downed %d/%d turrets %d resets %d raiders %d bolts %d shots %d gunship %s" % [tag, t, w.dist, w.hull, w.downed, w.spawned, w.turrets_down, w.shield_resets, w.raiders.size(), w.bolts.size(), w.shots.size(), not w.gunship.is_empty()])
-			if shot_i < 8:
-				await shot("f_%s_%d" % [tag, shot_i])
-				shot_i += 1
-	for a in ["move_left", "move_right", "move_forward", "move_back", "fire"]:
+		var d := get_process_delta_time()
+		t += d
+		stage_t += d
+		worst = minf(worst, w.hull)
+		if OS.get_environment("CC_TRACE") != "" and int(t) % 20 == 0 and int(t) != int(t - d) and w.stage.get("do", "") == "strike":
+			for h in w.hulks:
+				if h.armed and h.kind != "verdict":
+					var bits := []
+					for p in h.parts:
+						if p.kind != "turret":
+							bits.append("%s %d d%d" % [p.kind, int(p.hp), int(h.part_pos(p).distance_to(w.ship_pos()))])
+					print("  TRACE %d foes %d goal %d speed %d %s" % [int(t), w.foes.size(), int(w.goal.global_position.distance_to(w.ship_pos())), int(w.speed), bits])
+		if w.stage_i != last:
+			if last >= 0:
+				print("  STAGE %s %d %s took %d hull %d shield %d" % [tag, last, w.data["stages"][last]["do"], int(stage_t), int(w.hull), int(w.shield)])
+			last = w.stage_i
+			stage_t = 0.0
+		if not active or w.state != "fly":
+			continue
+		var here: Vector3 = w.ship_pos()
+		var aim := Vector3.INF
+		var bd := 1e9
+		for f in w.foes:
+			if f.awake or w.stage.get("do", "") == "wave":
+				var q: float = f.global_position.distance_to(here)
+				if q < bd:
+					bd = q
+					aim = w.lead_point(f.global_position, f.vel)
+		var doing: String = w.stage.get("do", "")
+		var far := aim != Vector3.INF and bd > 700.0
+		if doing in ["reach", "gate"] or (doing in ["collect", "locks"] and (aim == Vector3.INF or bd > 260.0)) or (doing == "strike" and (aim == Vector3.INF or bd > 70.0)):
+			aim = w.goal.global_position
+			if doing == "strike":
+				# Come at the ship from above, and break off before hitting it
+				if here.distance_to(aim) < 120.0:
+					aim = here + Vector3(0, 200, 0) + w.forward() * 80.0
+			far = here.distance_to(aim) > 420.0
+		if aim == Vector3.INF:
+			aim = here + w.forward() * 100.0
+		var r: int = w.rock_near(here + w.vel * 0.8, 16.0)
+		if r >= 0:
+			aim = here + (here + w.vel * 0.8 - w.rock_pos[r]).normalized() * 100.0 + w.forward() * 40.0
+		var l: Vector3 = w.ship.global_transform.affine_inverse() * aim
+		var want := Vector2(l.x, l.y).limit_length(1.0) if l.z > 0.0 else Vector2(atan2(l.x, -l.z), atan2(l.y, -l.z)) * 2.4
+		w.stick = w.stick.lerp(want.limit_length(1.0), clampf(d * 8.0, 0.0, 1.0))
+		if far and w.boost > 30.0: Input.action_press("sprint")
+		else: Input.action_release("sprint")
+		if doing in ["collect"] and here.distance_to(w.goal.global_position) < 140.0: Input.action_press("move_back")
+		else: Input.action_release("move_back")
+		Input.action_press("fire")
+		lock_for += d
+		if lock_for < 1.5 and w.missiles > 0: Input.action_press("aim")
+		else: Input.action_release("aim")
+		if lock_for > 1.8: lock_for = 0.0
+		if w.hud.warn > 0.0 and w._roll_cd <= 0.0:
+			Input.action_press("jump")
+		else:
+			Input.action_release("jump")
+	for a in ["sprint", "move_back", "fire", "aim", "jump"]:
 		Input.action_release(a)
-	print("FLIGHT %s %s done: state %s dist %.0f downed %d/%d turrets %d hull %.0f (min %.0f) resets %d credits %d" % [tag, leg, w.state, w.dist, w.downed, w.spawned, w.turrets_down, w.hull, min_hull, w.shield_resets, Game.credits])
-	await wait(2.5)
-	await shot("f_%s_jump" % tag)
+	print("FLIGHT %s done: state %s stage %d/%d downed %d resets %d worst hull %d time %d" % [tag, w.state, w.stage_i + 1, w.data["stages"].size(), w.downed, w.resets, int(worst), int(t)])
+
+## Skips the space flight that has just begun, and waits for the landing.
+func fly_past() -> void:
+	w = get_tree().current_scene
+	if w == null or w.name != "Flight":
+		return
+	w._skip_now()
+	for i in 90:
+		await wait(1.0)
+		var now := get_tree().current_scene
+		if now != null and now.name != "Flight":
+			break
+	await wait(3.0)
+	w = get_tree().current_scene
 
 func flight_test():
 	Game.new_game()
 	Game.in_menu = false
-	Game.credits = 0
-	await fly_leg("verdance", true, "active")
-	await wait(18.0)
-	print("SCENE after active leg: ", get_tree().current_scene.name, " location ", Game.location)
-	await fly_leg("kaldra", false, "passive")
+	var legs := ["verdance", "halcyon", "tessaly", "solenne", "embrys", "oriel", "kaldra", "meridian", "seren", "haven", "vesper", "patrol_oriel", "patrol_vesper"]
+	if OS.get_environment("CC_LEGS") != "":
+		legs = Array(OS.get_environment("CC_LEGS").split(","))
+	for leg in legs:
+		Game.level = 12
+		await fly_leg(leg, true, leg)
+		var t := 0.0
+		while get_tree().current_scene != null and get_tree().current_scene.name == "Flight" and t < 60.0:
+			await wait(1.0)
+			t += 1.0
+		await wait(1.0)
+		print("ARRIVED ", leg, " at ", get_tree().current_scene.name if get_tree().current_scene else "nowhere", " location ", Game.location)
+	# Doing nothing must never crash or lock up, and skipping must work
+	await fly_leg("solenne", false, "idle", 60.0)
+	w._skip_now()
+	await wait(40.0)
+	print("SKIPPED to ", get_tree().current_scene.name)
 	print("FLIGHT TEST DONE")
 
 func chars_test():
@@ -4026,6 +4057,7 @@ func farthing_test():
 	print("RINA sent him ", Game.at_stage("dead_letters", 1))
 	w._travel("farthing", "farthing")
 	await wait(9.0)
+	await fly_past()
 	w = get_tree().current_scene
 	await skip()
 	print("SCENE ", w.name, " dead_letters done ", Game.is_quest_done("dead_letters"), " desk stage ", Game.quest_stage("returns_desk"))
@@ -4339,6 +4371,8 @@ func jobs_test():
 			await shot("j_menu_" + world)
 			w.menus.close()
 		for id in Contracts.jobs_for(world):
+			if id == "patrol":
+				continue
 			Game.health = Game.max_health
 			w.player.global_position = Game.markers["ship_hatch"].global_position + Vector3(-1, 0.6, -5)
 			w.player._clear_motion()

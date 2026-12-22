@@ -3,24 +3,23 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cbi3q767dhgqc"
-path.bptc="res://.godot/imported/slabs.png-c0fce5dea74d787413c3356baebe9217.bptc.ctex"
+path="res://.godot/imported/slabs.png-c0fce5dea74d787413c3356baebe9217.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://assets/textures/slabs.png"
-dest_files=["res://.godot/imported/slabs.png-c0fce5dea74d787413c3356baebe9217.bptc.ctex"]
+dest_files=["res://.godot/imported/slabs.png-c0fce5dea74d787413c3356baebe9217.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=4
 compress/high_quality=true
 compress/lossy_quality=0.7
-compress/uastc_level=0
-compress/rdo_quality_loss=0.0
+compress/uastc_level=2
+compress/rdo_quality_loss=8.5
 compress/hdr_compression=1
 compress/normal_map=2
 compress/channel_pack=0

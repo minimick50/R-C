@@ -1022,6 +1022,8 @@ func _travel(scene: String, location: String) -> void:
 	Game.save_game()
 	await hud.fade_to(1.0, 1.0).finished
 	Sfx.start_ambience("")
+	if SpaceFlight.divert(get_tree(), location):
+		return
 	get_tree().change_scene_to_file("res://scenes/%s.tscn" % scene)
 
 # ================================================================== Stormwatch

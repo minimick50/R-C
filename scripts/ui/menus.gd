@@ -30,6 +30,10 @@ const SHOP := [
 	{"id": "uplink", "name": "Pip Uplink: Overclock", "desc": "Pip hacks 30% faster, reaches 5 m further and jams robots 1 s longer per rank", "cost": [220, 320, 440], "max": 3},
 	{"id": "glider", "name": "Gust Glider: Wide Wings", "desc": "Glide faster and sink slower per rank", "cost": [240, 340, 460], "max": 3},
 	{"id": "postmark", "name": "Postmark: Fresh Ink", "desc": "Postmarks last 15 s longer and land 30% harder per rank", "cost": [260, 360, 480], "max": 3},
+	{"id": "ship_guns", "name": "Kestrel: Twin Cannons", "desc": "+25% cannon damage in space per rank", "cost": [150, 260, 380], "max": 3},
+	{"id": "ship_shield", "name": "Kestrel: Deflector", "desc": "+35 shield in space per rank", "cost": [150, 260, 380], "max": 3},
+	{"id": "ship_engine", "name": "Kestrel: Afterburners", "desc": "Flies 12% faster per rank", "cost": [130, 230, 340], "max": 3},
+	{"id": "ship_missiles", "name": "Kestrel: Missile Rack", "desc": "+2 missiles, and each hits 25% harder, per rank", "cost": [170, 280, 400], "max": 3},
 	{"id": "wrench", "name": "Wrench: Impact Core", "desc": "+35% melee damage per rank", "cost": [35, 80, 140], "max": 3},
 	{"id": "armor", "name": "Courier Jacket Plating", "desc": "Take 12% less damage per rank", "cost": [60, 130], "max": 2},
 	{"id": "quiver", "name": "Bigger Quiver", "desc": "+6 maximum bolts", "cost": [30, 60], "max": 2},
@@ -537,6 +541,8 @@ func _build_shop() -> void:
 			continue
 		if item["id"] == "uplink" and not Game.flags.has("uplink"):
 			continue
+		if String(item["id"]).begins_with("ship_") and not Game.flags.has("launched"):
+			continue
 		if item["id"] in ["glider", "postmark"] and not Game.flags.has(item["id"]):
 			continue
 		var cost: int = 0 if maxed else item["cost"][min(rank, item["cost"].size() - 1)]
@@ -546,7 +552,7 @@ func _build_shop() -> void:
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 14)
 		card.add_child(row)
-		var pic: String = {"tether": "link", "uplink": "broadcast", "glider": "parachute", "postmark": "stamp", "armor": "shield", "quiver": "package", "refill": "package", "medkit": "first-aid-kit"}.get(item["id"], "gun_" + item["id"])
+		var pic: String = {"tether": "link", "uplink": "broadcast", "glider": "parachute", "postmark": "stamp", "ship_guns": "crosshair", "ship_shield": "shield", "ship_engine": "rocket-launch", "ship_missiles": "paper-plane-tilt", "armor": "shield", "quiver": "package", "refill": "package", "medkit": "first-aid-kit"}.get(item["id"], "gun_" + item["id"])
 		row.add_child(UI.image(pic, Vector2(104, 70) if pic.begins_with("gun_") else Vector2(104, 52), Color.WHITE if pic.begins_with("gun_") else UI.ORANGE))
 		var box := VBoxContainer.new()
 		box.custom_minimum_size = Vector2(384, 0)

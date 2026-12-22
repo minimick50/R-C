@@ -52,7 +52,21 @@ The Blender models are made by Python scripts in `tools/blender/` (`jax.py` make
 Side jobs: Glowfruit for Bo, the bounty on Rustjaw, and five lost datapads. The trading post sells weapon upgrades.
 
 ## Flying between worlds
-Every trip in the Kestrel is a running dogfight down the space lane. Steer with WASD or the mouse, hold the left mouse button to fire the twin guns (they help aim toward whatever is nearest the crosshair), and Shift to boost. Raiders swing in ahead with red brackets on them and fire glowing bolts at where you are, so keep moving. Steer round the rocks too. The last stretch is blocked by a gunship: knock out the three turrets on its nose. If the hull runs dry, the emergency shield kicks in, so you always get through, and you get salvage credits for everything you shoot down.
+Every trip is open space: fly the Kestrel anywhere you like through asteroid fields, nebulas, wrecks and minefields, with its own mission on each of the eleven routes (dogfights, a freighter to escort, frigates to cripple, an ace pilot, and Crane's flagship, the Ledger).
+
+| Action | Keyboard and mouse | Controller |
+|---|---|---|
+| Steer | Mouse | Left stick |
+| Throttle / brake, slide | W / S, A / D | Right stick |
+| Burn (uses the orange gauge) | Shift | L3 |
+| Barrel roll (dodges shots, shakes off missiles) | Space | A or B |
+| Cannons | Left mouse | RT |
+| Missiles | Hold right mouse to lock, let go to fire | Hold LT, let go |
+
+Aim at the small gold ring ahead of a moving ship. Your shield comes back after a few seconds without being hit. If you lose the ship you restart from the current part of the mission, and the pause menu (Esc) can skip the trip. The shop sells Kestrel upgrades: cannons, deflector, afterburners and missiles.
+
+## Lost caches
+Four lost courier caches are hidden on every world. Pip beeps faster as you get closer; walk up to one to open it.
 
 ## Episode 2 missions (Port Halcyon)
 - **Port of Call**: cross the Promenade, find the Archive sealed, and get the story from Rook and Mags. Mags sells you the Breaker Scattergun.
@@ -186,6 +200,7 @@ Once a world's story is finished, the contracts board beside the Kestrel has rep
 - **Express Round**: drop a parcel at every mailbox round the roads, against the clock.
 - **Lost Property**: find eight stray parcels by the strength of their signal.
 - **Clear-Out**: three waves of enemies, toughened to match your level. Halcyon, Seren and Vesper also have a harder **Overtime** version.
+- **Space Patrol**: take the Kestrel up and clear the sky above that world. A different fight on each one.
 
 Ranks add up to a courier rating, which unlocks seven jackets for Jax. The **Stamps** page of the pause menu shows the album: 24 stamps, one for each episode and for other feats.
 

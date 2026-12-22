@@ -3,24 +3,23 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dmnmpkjq7qgl3"
-path.bptc="res://.godot/imported/scales.png-e7443a83ec40ca964ae1c5eb47a3cafb.bptc.ctex"
+path="res://.godot/imported/scales.png-e7443a83ec40ca964ae1c5eb47a3cafb.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://assets/textures/scales.png"
-dest_files=["res://.godot/imported/scales.png-e7443a83ec40ca964ae1c5eb47a3cafb.bptc.ctex"]
+dest_files=["res://.godot/imported/scales.png-e7443a83ec40ca964ae1c5eb47a3cafb.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=4
 compress/high_quality=true
 compress/lossy_quality=0.7
-compress/uastc_level=0
-compress/rdo_quality_loss=0.0
+compress/uastc_level=2
+compress/rdo_quality_loss=8.5
 compress/hdr_compression=1
 compress/normal_map=2
 compress/channel_pack=0

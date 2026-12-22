@@ -3,24 +3,23 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://b3rgd3k1gldu2"
-path.bptc="res://.godot/imported/thatch.png-4338a303a1be49b9894d7b12bd91487c.bptc.ctex"
+path="res://.godot/imported/thatch.png-4338a303a1be49b9894d7b12bd91487c.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://assets/textures/thatch.png"
-dest_files=["res://.godot/imported/thatch.png-4338a303a1be49b9894d7b12bd91487c.bptc.ctex"]
+dest_files=["res://.godot/imported/thatch.png-4338a303a1be49b9894d7b12bd91487c.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=4
 compress/high_quality=true
 compress/lossy_quality=0.7
-compress/uastc_level=0
-compress/rdo_quality_loss=0.0
+compress/uastc_level=2
+compress/rdo_quality_loss=8.5
 compress/hdr_compression=1
 compress/normal_map=2
 compress/channel_pack=0

@@ -3,24 +3,23 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://ctaisw47lnndp"
-path.bptc="res://.godot/imported/pebbles.png-f08139361c8e2e95c31368f4ec8304ae.bptc.ctex"
+path="res://.godot/imported/pebbles.png-f08139361c8e2e95c31368f4ec8304ae.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://assets/textures/pebbles.png"
-dest_files=["res://.godot/imported/pebbles.png-f08139361c8e2e95c31368f4ec8304ae.bptc.ctex"]
+dest_files=["res://.godot/imported/pebbles.png-f08139361c8e2e95c31368f4ec8304ae.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=4
 compress/high_quality=true
 compress/lossy_quality=0.7
-compress/uastc_level=0
-compress/rdo_quality_loss=0.0
+compress/uastc_level=2
+compress/rdo_quality_loss=8.5
 compress/hdr_compression=1
 compress/normal_map=2
 compress/channel_pack=0

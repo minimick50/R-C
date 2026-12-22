@@ -516,3 +516,106 @@ def preview(path, target=Vector((0, 0, 1.1)), dist=4.2, yaw=25.0, height=0.25, r
     sc.camera = cam
     sc.render.filepath = path
     bpy.ops.render.render(write_still=True)
+
+
+# ---------------------------------------------------------------- a small kit for machines and creatures made of moving parts
+
+def G(x, y, z):
+    """Godot coordinates to Blender."""
+    return Vector((x, -z, y))
+
+
+PALETTE = {}
+
+
+def paint(**kw):
+    """paint(paint_body=((r, g, b), rough, metal[, glow strength])) declares materials."""
+    for n, v in kw.items():
+        material(n, v[0], v[1], v[2], v[3] if len(v) > 3 else 0.0)
+
+
+def bx(mat, c, size, bevel=0.35, rot=(0, 0, 0), n=5):
+    """A rounded box. c, size and rot (degrees) in Godot axes."""
+    v, f = rbox(Vector(), (size[0], size[2], size[1]), bevel, n)
+    R = godot_euler(*rot)
+    return [R @ p + G(*c) for p in v], f, mat
+
+
+def el(mat, c, r, nu=22, nv=14, rough=0.0, freq=3.0, rot=(0, 0, 0), seed=0.0):
+    """An ellipsoid, roughened into rock or fur when `rough` is above zero."""
+    from mathutils import noise
+    v, f = ellipsoid(Vector(), (r[0], r[2], r[1]), nu, nv)
+    R = godot_euler(*rot)
+    o = Vector((seed, seed * 0.7, 3.1))
+    out = []
+    for p in v:
+        k = 1.0 + (noise.noise(p * freq + o) * rough if rough else 0.0)
+        out.append(R @ (p * k) + G(*c))
+    return out, f, mat
+
+
+def tb(mat, pts, radii, n=14, flat=1.0, hint=(0, 0, 1), p=2.0):
+    """A tube through Godot points. radii: one number per point; flat squashes it across `hint`."""
+    P_ = [G(*q) for q in pts]
+    v, f = tube(P_, [(r, r * flat) for r in radii], n, up_hint=G(*hint), p=p)
+    return v, f, mat
+
+
+def cy(mat, a, b, r0, r1=None, n=20):
+    return tb(mat, [a, b], [r0, r0 if r1 is None else r1], n, hint=(0.3, 0.2, 1) if abs(a[2] - b[2]) < abs(a[1] - b[1]) + abs(a[0] - b[0]) else (0, 1, 0))
+
+
+def rg(mat, c, axis, radius, thick, n=36, k=8, squash=1.0, p=2.0):
+    """A ring around an axis."""
+    ax = G(*axis).normalized()
+    u = ax.orthogonal().normalized()
+    w = ax.cross(u).normalized()
+    secs = []
+    for i in range(n):
+        t = 2 * math.pi * i / n
+        d = u * math.cos(t) + w * math.sin(t)
+        secs.append(ring(G(*c) + d * radius, d, ax, thick, thick * squash, k, p))
+    v, f = loft(secs, k, closed=True)
+    return v, f, mat
+
+
+def mirror_x(pieces):
+    out = []
+    for v, f, m in pieces:
+        out.append(([Vector((-p.x, p.y, p.z)) for p in v], [tuple(reversed(q)) for q in f], m))
+    return out
+
+
+class Thing:
+    """A model made of named parts, each with its origin at its hinge."""
+
+    def __init__(self, name):
+        self.name = name
+        self.obs = {}
+
+    def part(self, name, pivot, pieces, parent=None, subdiv=0):
+        """pivot in Godot model space; pieces are given relative to the pivot."""
+        v, f, m = merge(*pieces)
+        ob = make_obj(name, v, f, m, subdiv=subdiv)
+        ob.location = G(*pivot)
+        self.obs[name] = ob
+        if parent:
+            bpy.context.view_layer.update()
+            ob.parent = self.obs[parent]
+            ob.matrix_parent_inverse = self.obs[parent].matrix_world.inverted()
+        return ob
+
+    def save(self, out, prev="", samples=24, distance=0.3, view=None, mask=None):
+        bpy.context.view_layer.update()
+        obs = list(self.obs.values())
+        finish(obs, samples=samples, distance=distance, mask=mask)
+        if prev:
+            os_ = __import__("os")
+            os_.makedirs(prev, exist_ok=True)
+            t, d, yaw = view or ((0, 0.9, 0), 4.0, -30)
+            preview(os_.path.join(prev, self.name + ".png"), target=G(*t), dist=d, yaw=yaw, height=0.25, res=(420, 420))
+        export(f"{out}/{self.name}.glb", obs)
+        print(self.name, "DONE", sum(len(o.data.polygons) for o in obs))
+        for o in obs:
+            bpy.data.objects.remove(o)
+        self.obs = {}

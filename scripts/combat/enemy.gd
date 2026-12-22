@@ -51,6 +51,8 @@ const SHOVE := {
 const WEIGHT := {"scrapper": 0.8, "hornet": 0.8, "duskhound": 0.8, "bulwark": 1.5, "duneborer": 1.5, "rimeback": 1.5, "bruiser": 3.0, "golem": 3.0}
 static var _corpses := 0
 var _impulse := Vector3.ZERO
+var _gait := randf() * TAU
+var _frost_shown := 0.0
 var _last_kind := ""
 var _last_from := Vector3.ZERO
 var _flinch: Tween
@@ -142,92 +144,32 @@ func _ready() -> void:
 	_strafe_dir = 1.0 if randf() > 0.5 else -1.0
 
 # ------------------------------------------------------------------ models
+## Puts a Blender model in place and hands its moving parts to the animation code below.
+func _use(id: String, palette := {}) -> Node3D:
+	var m := Models.make(id, palette)
+	_model.add_child(m)
+	var names := {"body": "body", "head": "head", "arm-1": "arm_l", "arm1": "arm_r", "leg-1": "leg_l", "leg1": "leg_r", "rotor-1": "rotor_l", "rotor1": "rotor_r"}
+	for k in names:
+		var n := m.find_child(names[k], true, false) as Node3D
+		if n:
+			_parts[k] = n
+	_eye = m.find_child("eye", true, false) as MeshInstance3D
+	return m
+
 func _build_scrapper() -> void:
-	var paint := Build.mat(Color(0.95, 0.72, 0.15) if not elite else Color(0.85, 0.25, 0.2), 0.5, 0.4)
-	var metal := Build.mat(Color(0.3, 0.32, 0.35), 0.4, 0.8)
-	var dark := Build.mat(Color(0.12, 0.12, 0.14), 0.6, 0.3)
-	var body := Build.pivot(_model, Vector3(0, 0.85, 0))
-	_parts["body"] = body
-	Build.box(body, Vector3(0.8, 0.55, 0.65), paint, Vector3(0, 0.1, 0))
-	for i in 3:
-		Build.box(body, Vector3(0.82, 0.07, 0.1), dark, Vector3(0, -0.05 + i * 0.13, 0.29), Vector3(0, 0, 25))
-	Build.box(body, Vector3(0.5, 0.25, 0.45), metal, Vector3(0, 0.45, 0))
-	_eye = Build.box(body, Vector3(0.36, 0.08, 0.05), Build.glow(Color(1.0, 0.45, 0.15), 4.0), Vector3(0, 0.47, 0.23))
-	Build.cyl(body, 0.015, 0.4, dark, Vector3(0.15, 0.7, -0.1))
-	Build.sphere(body, 0.04, Build.glow(Color(1, 0.3, 0.2), 3.0), Vector3(0.15, 0.9, -0.1))
-	for side in [-1, 1]:
-		var arm := Build.pivot(body, Vector3(0.48 * side, 0.15, 0.05))
-		Build.box(arm, Vector3(0.14, 0.14, 0.5), metal, Vector3(0, 0, 0.2))
-		Build.box(arm, Vector3(0.06, 0.2, 0.2), dark, Vector3(0.04, 0, 0.5))
-		Build.box(arm, Vector3(0.06, 0.2, 0.2), dark, Vector3(-0.04, 0, 0.5), Vector3(0, 0, 20))
-		_parts["arm%d" % side] = arm
-		var leg := Build.pivot(_model, Vector3(0.25 * side, 0.65, 0))
-		Build.box(leg, Vector3(0.14, 0.5, 0.14), metal, Vector3(0, -0.25, 0))
-		Build.box(leg, Vector3(0.24, 0.1, 0.36), dark, Vector3(0, -0.6, 0.06))
-		_parts["leg%d" % side] = leg
+	_use("enemy_scrapper", {"paint_body": Color(0.85, 0.25, 0.2)} if elite else {})
 
 func _build_hornet() -> void:
-	var paint := Build.mat(Color(0.95, 0.72, 0.15), 0.45, 0.4)
-	var metal := Build.mat(Color(0.3, 0.32, 0.35), 0.4, 0.8)
-	var body := Build.pivot(_model, Vector3(0, 0.4, 0))
-	_parts["body"] = body
-	Build.sphere(body, 0.42, paint, Vector3.ZERO, Vector3(1.0, 0.7, 1.2))
-	Build.box(body, Vector3(0.85, 0.06, 0.2), Build.mat(Color(0.12, 0.12, 0.14)), Vector3(0, 0.05, 0))
-	_eye = Build.sphere(body, 0.14, Build.glow(Color(1.0, 0.45, 0.15), 4.0), Vector3(0, 0, 0.44))
-	Build.cyl(body, 0.06, 0.4, metal, Vector3(0, -0.3, 0.2), Vector3(60, 0, 0))
-	for side in [-1, 1]:
-		var rotor := Build.pivot(body, Vector3(0.62 * side, 0.12, 0))
-		Build.cyl(rotor, 0.32, 0.03, Build.mat(Color(0.8, 0.85, 0.9, 0.35), 0.2), Vector3.ZERO)
-		Build.cyl(rotor, 0.06, 0.12, metal, Vector3.ZERO)
-		_parts["rotor%d" % side] = rotor
+	_use("enemy_hornet", {"paint_body": Color(0.85, 0.25, 0.2)} if elite else {})
 
 func _build_bruiser() -> void:
-	var paint := Build.mat(Color(0.7, 0.28, 0.18), 0.6, 0.4)
-	var metal := Build.mat(Color(0.32, 0.33, 0.35), 0.4, 0.8)
-	var dark := Build.mat(Color(0.12, 0.12, 0.14), 0.6, 0.3)
-	var body := Build.pivot(_model, Vector3(0, 1.6, 0))
-	_parts["body"] = body
-	Build.box(body, Vector3(1.6, 1.1, 1.1), paint, Vector3(0, 0.1, 0))
-	Build.box(body, Vector3(1.0, 0.5, 0.9), metal, Vector3(0, 0.85, -0.1))
-	_eye = Build.box(body, Vector3(0.6, 0.12, 0.05), Build.glow(Color(1.0, 0.45, 0.15), 4.0), Vector3(0, 0.9, 0.36))
-	Build.box(body, Vector3(1.0, 0.3, 0.1), Build.glow(Color(1.0, 0.85, 0.3), 1.5), Vector3(0, -0.2, 0.56))
-	for i in 3:
-		Build.cyl(body, 0.12, 0.6, dark, Vector3(-0.4 + i * 0.4, 0.7, -0.55), Vector3(0, 0, 0))
-	for side in [-1, 1]:
-		var arm := Build.pivot(body, Vector3(1.0 * side, 0.3, 0))
-		Build.sphere(arm, 0.35, metal)
-		Build.box(arm, Vector3(0.45, 1.0, 0.45), paint, Vector3(0, -0.6, 0.0))
-		Build.box(arm, Vector3(0.7, 0.55, 0.7), dark, Vector3(0, -1.3, 0.0))
-		_parts["arm%d" % side] = arm
-		var leg := Build.pivot(_model, Vector3(0.45 * side, 1.1, 0))
-		Build.box(leg, Vector3(0.45, 1.0, 0.45), metal, Vector3(0, -0.5, 0))
-		Build.box(leg, Vector3(0.6, 0.25, 0.8), dark, Vector3(0, -1.0, 0.1))
-		_parts["leg%d" % side] = leg
+	# Named heavies get a livery of their own, so that no two mini-bosses look alike
+	var paints := [Color(0.24, 0.3, 0.42), Color(0.2, 0.42, 0.38), Color(0.45, 0.25, 0.5), Color(0.8, 0.52, 0.12), Color(0.3, 0.32, 0.34), Color(0.62, 0.16, 0.22)]
+	_use("enemy_bruiser", {"paint_red": paints[absi(hash(display_name)) % paints.size()], "glow_eye": Color(1.0, 0.3, 0.2)} if elite else {})
 
 func _build_golem() -> void:
-	var stone := Build.mat(Color(0.42, 0.36, 0.32), 0.85, 0.1)
-	var brass := Build.mat(Color(0.8, 0.58, 0.28), 0.35, 0.8)
-	var core_col := Color(1.0, 0.6, 0.2) if not elite else Color(0.75, 0.55, 1.0)
-	var body := Build.pivot(_model, Vector3(0, 1.6, 0))
-	_parts["body"] = body
-	Build.box(body, Vector3(1.7, 1.3, 1.2), stone, Vector3(0, 0.2, 0), Vector3(0, 0, 3))
-	Build.box(body, Vector3(1.8, 0.25, 1.3), brass, Vector3(0, -0.3, 0))
-	Build.box(body, Vector3(0.9, 0.7, 0.9), stone, Vector3(0, 1.1, 0.05))
-	Build.box(body, Vector3(0.95, 0.12, 0.95), brass, Vector3(0, 1.4, 0.05))
-	_eye = Build.box(body, Vector3(0.55, 0.12, 0.05), Build.glow(core_col, 4.0), Vector3(0, 1.15, 0.52))
-	var heart := Build.sphere(body, 0.28, Build.glow(core_col, 3.0), Vector3(0, 0.25, 0.6), Vector3(1, 1, 0.5), 10)
-	heart.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	for side in [-1, 1]:
-		var arm := Build.pivot(body, Vector3(1.1 * side, 0.55, 0))
-		Build.sphere(arm, 0.42, stone, Vector3.ZERO, Vector3.ONE, 8)
-		Build.box(arm, Vector3(0.5, 1.1, 0.5), stone, Vector3(0, -0.65, 0.0))
-		Build.torus(arm, 0.3, 0.38, brass, Vector3(0, -0.9, 0))
-		Build.box(arm, Vector3(0.8, 0.7, 0.8), stone, Vector3(0, -1.5, 0.05))
-		_parts["arm%d" % side] = arm
-		var leg := Build.pivot(_model, Vector3(0.5 * side, 1.1, 0))
-		Build.box(leg, Vector3(0.55, 1.0, 0.55), stone, Vector3(0, -0.5, 0))
-		Build.box(leg, Vector3(0.7, 0.25, 0.85), brass, Vector3(0, -1.0, 0.1))
-		_parts["leg%d" % side] = leg
+	_use("enemy_golem", {"glow_core": Color(0.75, 0.55, 1.0), "stone_block": Color(0.3, 0.3, 0.4)} if elite else {})
+	Build.light(_parts["body"], Vector3(0, 0.3, 1.0), Color(1.0, 0.6, 0.2) if not elite else Color(0.75, 0.55, 1.0), 1.0, 5.0)
 
 func _build_trooper() -> void:
 	_humanoid = Humanoid.new()
@@ -246,34 +188,15 @@ func _build_trooper() -> void:
 	_parts["body"] = _humanoid.torso
 
 func _build_aegis_shield() -> void:
-	var shield := Node3D.new()
+	var shield := Models.make("shield_aegis", {"glass_pane": Color(0.5, 0.92, 1.0, 0.4), "paint_body": Color(0.85, 0.25, 0.2) if elite else Color(0.95, 0.72, 0.15)})
 	_humanoid.torso.add_child(shield)
-	shield.position = Vector3(-0.12, 0.12, 0.62)
-	var glass := Build.plain(Color(0.55, 0.95, 1.0, 0.55), 0.05, 0.3)
-	glass.emission_enabled = true
-	glass.emission = Color(0.3, 0.8, 1.0)
-	glass.emission_energy_multiplier = 0.6
-	var pane := Build.box(shield, Vector3(0.75, 1.35, 0.08), glass, Vector3(0, 0.1, 0))
-	pane.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	var rim := Build.mat(Color(0.95, 0.72, 0.15) if not elite else Color(0.85, 0.25, 0.2), 0.45, 0.4)
-	Build.box(shield, Vector3(0.82, 0.08, 0.12), rim, Vector3(0, 0.8, 0))
-	Build.box(shield, Vector3(0.82, 0.08, 0.12), rim, Vector3(0, -0.6, 0))
-	Build.box(shield, Vector3(0.12, 0.35, 0.14), Build.glow(Color(0.4, 0.9, 1.0), 2.5), Vector3(0, 0.1, 0.06))
+	shield.position = Vector3(-0.12, 0.25, 0.62)
 	_parts["shield"] = shield
 
 func _build_bulwark_shield() -> void:
-	var shield := Node3D.new()
+	var shield := Models.make("shield_bulwark", {"paint_body": Color(0.85, 0.25, 0.2) if elite else Color(0.95, 0.72, 0.15)})
 	_humanoid.torso.add_child(shield)
-	shield.position = Vector3(-0.12, 0.1, 0.66)
-	var steel := Build.mat(Color(0.34, 0.35, 0.38), 0.4, 0.75)
-	var krell := Build.mat(Color(0.95, 0.72, 0.15) if not elite else Color(0.85, 0.25, 0.2), 0.45, 0.4)
-	var dark := Build.mat(Color(0.1, 0.1, 0.12), 0.5, 0.6)
-	Build.box(shield, Vector3(1.0, 1.6, 0.12), steel, Vector3(0, 0.1, 0))
-	for k in 4:
-		Build.box(shield, Vector3(1.02, 0.12, 0.14), krell if k % 2 == 0 else dark, Vector3(0, -0.5 + k * 0.36, 0.0), Vector3(0, 0, 18))
-	Build.box(shield, Vector3(0.3, 0.2, 0.05), Build.glow(Color(0.5, 0.85, 1.0), 2.0), Vector3(0, 0.72, 0.07))
-	var ring := Build.torus(shield, 0.14, 0.2, Build.glow(Color(0.45, 1.0, 0.85), 3.0), Vector3(0, 0.1, 0.1), Vector3(90, 0, 0))
-	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	shield.position = Vector3(-0.12, 0.18, 0.66)
 	_parts["shield"] = shield
 
 ## The Lumen Tether: rips a bulwark's shield away, or yanks anything else off its feet toward Jax.
@@ -413,94 +336,15 @@ func _trooper_shot() -> void:
 
 # ------------------------------------------------------------------ AI
 func _build_magmite() -> void:
-	var rock := Build.mat(Color(0.2, 0.17, 0.17) if not elite else Color(0.32, 0.12, 0.1), 0.9)
-	var hot := Build.glow(Color(1.0, 0.45, 0.12) if not elite else Color(1.0, 0.75, 0.2), 3.0)
-	var glows := []
-	var body := Build.pivot(_model, Vector3(0, 0.8, 0))
-	_parts["body"] = body
-	Build.sphere(body, 0.8, rock, Vector3(0, 0.15, -0.1), Vector3(1.1, 0.8, 1.25), 9)
-	for k in 5:
-		var plate := Build.box(body, Vector3(0.55, 0.3, 0.5), rock, Vector3(-0.5 + k * 0.25, 0.75 - abs(k - 2) * 0.08, -0.1 - k * 0.05), Vector3(randf_range(-20, 20), randf() * 60.0, randf_range(-20, 20)))
-		plate.scale = Vector3.ONE * (1.0 + (2 - abs(k - 2)) * 0.15)
-	for k in 6:
-		var c := Build.box(body, Vector3(0.06, 0.06, 0.6), hot, Vector3(randf_range(-0.6, 0.6), randf_range(0.0, 0.6), randf_range(-0.5, 0.5)), Vector3(randf_range(-40, 40), randf() * 180.0, 0))
-		glows.append(c)
-	var head := Build.pivot(body, Vector3(0, 0.1, 0.85))
-	_parts["head"] = head
-	Build.sphere(head, 0.42, rock, Vector3.ZERO, Vector3(1.1, 0.8, 1.0), 8)
-	var maw := Build.box(head, Vector3(0.5, 0.12, 0.2), hot, Vector3(0, -0.12, 0.32))
-	glows.append(maw)
-	_eye = Build.box(head, Vector3(0.45, 0.07, 0.05), Build.glow(Color(1.0, 0.85, 0.3), 4.0), Vector3(0, 0.12, 0.38))
-	for side in [-1, 1]:
-		var arm := Build.pivot(body, Vector3(0.75 * side, -0.05, 0.45))
-		Build.box(arm, Vector3(0.28, 0.65, 0.28), rock, Vector3(0, -0.3, 0))
-		Build.box(arm, Vector3(0.36, 0.14, 0.42), rock, Vector3(0, -0.62, 0.08))
-		_parts["arm%d" % side] = arm
-		var leg := Build.pivot(_model, Vector3(0.6 * side, 0.6, -0.5))
-		Build.box(leg, Vector3(0.3, 0.6, 0.3), rock, Vector3(0, -0.3, 0))
-		_parts["leg%d" % side] = leg
-	_parts["glow"] = glows
-	Build.light(body, Vector3(0, 0.6, 0), Color(1.0, 0.45, 0.15), 0.8, 4.0)
+	var m := _use("enemy_magmite", {"basalt_shell": Color(0.36, 0.14, 0.11), "glow_magma": Color(1.0, 0.75, 0.2)} if elite else {})
+	_parts["glow"] = [m.find_child("maw", true, false)]
+	Build.light(_parts["body"], Vector3(0, 0.6, 0), Color(1.0, 0.45, 0.15), 0.8, 4.0)
 
 func _build_rimeback() -> void:
-	var fur := Build.mat(Color(0.86, 0.9, 0.95) if not elite else Color(0.55, 0.6, 0.7), 0.95)
-	var under := Build.mat(Color(0.45, 0.5, 0.6), 0.9)
-	var horn := Build.mat(Color(0.25, 0.22, 0.25), 0.5, 0.2)
-	var ice := Build.glow(Color(0.45, 0.85, 1.0) if not elite else Color(0.75, 0.5, 1.0), 2.2)
-	var body := Build.pivot(_model, Vector3(0, 1.15, 0))
-	_parts["body"] = body
-	Build.sphere(body, 0.85, fur, Vector3(0, 0.1, -0.1), Vector3(1.0, 0.85, 1.35), 12)
-	Build.sphere(body, 0.7, fur, Vector3(0, 0.35, 0.55), Vector3(1.15, 0.95, 0.9), 12)
-	var head := Build.pivot(body, Vector3(0, 0.15, 1.15))
-	_parts["head"] = head
-	Build.box(head, Vector3(0.6, 0.5, 0.6), under, Vector3(0, -0.05, 0.15))
-	Build.box(head, Vector3(0.45, 0.22, 0.35), under, Vector3(0, -0.25, 0.4))
-	_eye = Build.box(head, Vector3(0.42, 0.07, 0.05), Build.glow(Color(0.5, 0.9, 1.0), 3.5), Vector3(0, 0.08, 0.46))
-	for side in [-1, 1]:
-		Build.cyl(head, 0.11, 0.5, horn, Vector3(0.3 * side, 0.15, 0.1), Vector3(-40, 0, -50 * side), 0.02)
-		Build.cyl(head, 0.03, 0.22, Build.mat(Color(0.95, 0.95, 0.9)), Vector3(0.12 * side, -0.38, 0.52), Vector3(10, 0, 0))
-	for k in 5:
-		var z := -0.7 + k * 0.32
-		var spike := Build.cyl(body, 0.16, 0.5 + (2 - abs(k - 2)) * 0.15, ice, Vector3(0, 0.85 + (2 - abs(k - 2)) * 0.05, z), Vector3(-15, 0, 0), 0.0, 6)
-		spike.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	for side in [-1, 1]:
-		var arm := Build.pivot(body, Vector3(0.55 * side, -0.25, 0.65))
-		Build.box(arm, Vector3(0.36, 0.95, 0.36), fur, Vector3(0, -0.45, 0))
-		Build.box(arm, Vector3(0.42, 0.18, 0.5), horn, Vector3(0, -0.92, 0.08))
-		_parts["arm%d" % side] = arm
-		var leg := Build.pivot(_model, Vector3(0.5 * side, 1.0, -0.55))
-		Build.box(leg, Vector3(0.38, 0.95, 0.42), fur, Vector3(0, -0.5, 0))
-		Build.box(leg, Vector3(0.42, 0.16, 0.5), horn, Vector3(0, -0.95, 0.06))
-		_parts["leg%d" % side] = leg
+	_use("enemy_rimeback", {"fur_coat": Color(0.55, 0.6, 0.7), "glow_ice": Color(0.75, 0.5, 1.0)} if elite else {})
 
 func _build_duskhound() -> void:
-	var hide := Build.mat(Color(0.2, 0.18, 0.28) if not elite else Color(0.32, 0.12, 0.16), 0.7, 0.1)
-	var belly := Build.mat(Color(0.36, 0.32, 0.44), 0.8)
-	var stripe := Build.glow(Color(0.7, 0.45, 1.0) if not elite else Color(1.0, 0.4, 0.3), 2.6)
-	var claw := Build.mat(Color(0.85, 0.82, 0.78), 0.4)
-	var body := Build.pivot(_model, Vector3(0, 0.8, 0))
-	_parts["body"] = body
-	Build.sphere(body, 0.5, hide, Vector3(0, 0.05, -0.1), Vector3(0.85, 0.75, 1.6), 10)
-	Build.sphere(body, 0.42, hide, Vector3(0, 0.12, 0.42), Vector3(0.95, 0.9, 1.0), 10)
-	for k in 4:
-		var st := Build.box(body, Vector3(0.82, 0.06, 0.08), stripe, Vector3(0, 0.3 - absf(k - 1.5) * 0.04, -0.5 + k * 0.28), Vector3(-10, 0, 0))
-		st.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	Build.cyl(body, 0.08, 0.9, hide, Vector3(0, 0.2, -0.95), Vector3(-60, 0, 0), 0.02, 6)
-	var head := Build.pivot(body, Vector3(0, 0.25, 0.8))
-	_parts["head"] = head
-	Build.box(head, Vector3(0.42, 0.34, 0.5), hide, Vector3(0, 0, 0.1))
-	Build.box(head, Vector3(0.3, 0.18, 0.4), belly, Vector3(0, -0.12, 0.42))
-	_eye = Build.box(head, Vector3(0.36, 0.06, 0.05), Build.glow(Color(0.85, 0.6, 1.0), 4.0), Vector3(0, 0.07, 0.36))
-	for side in [-1, 1]:
-		Build.cyl(head, 0.06, 0.34, hide, Vector3(0.16 * side, 0.28, -0.05), Vector3(-25, 0, 18 * side), 0.01, 5)
-		var arm := Build.pivot(body, Vector3(0.28 * side, -0.15, 0.4))
-		Build.box(arm, Vector3(0.16, 0.62, 0.18), hide, Vector3(0, -0.3, 0))
-		Build.box(arm, Vector3(0.2, 0.08, 0.26), claw, Vector3(0, -0.62, 0.06))
-		_parts["arm%d" % side] = arm
-		var leg := Build.pivot(_model, Vector3(0.28 * side, 0.75, -0.5))
-		Build.box(leg, Vector3(0.18, 0.66, 0.22), hide, Vector3(0, -0.35, 0))
-		Build.box(leg, Vector3(0.2, 0.08, 0.26), claw, Vector3(0, -0.72, 0.06))
-		_parts["leg%d" % side] = leg
+	_use("enemy_duskhound", {"scales_hide": Color(0.34, 0.12, 0.17), "glow_stripe": Color(1.0, 0.4, 0.3)} if elite else {})
 
 func _rimeback(delta: float, to_player: Vector3, dist: float) -> bool:
 	## Returns true while the rimeback is busy with a charge (it handles its own movement then).
@@ -545,33 +389,7 @@ func _rimeback(delta: float, to_player: Vector3, dist: float) -> bool:
 	return false
 
 func _build_duneborer() -> void:
-	var shell := Build.mat(Color(0.82, 0.55, 0.28) if not elite else Color(0.55, 0.25, 0.2), 0.55, 0.25)
-	var belly := Build.mat(Color(0.95, 0.82, 0.6), 0.8)
-	var dark := Build.mat(Color(0.2, 0.12, 0.1), 0.7)
-	var tooth := Build.mat(Color(0.98, 0.95, 0.85), 0.4)
-	var body := Build.pivot(_model, Vector3(0, 0.9, 0))
-	_parts["body"] = body
-	for k in 4:
-		var r := 0.62 - k * 0.1
-		Build.sphere(body, r, shell, Vector3(0, 0.05 * k, -0.45 * k), Vector3(1.0, 0.85, 1.1), 10)
-		Build.torus(body, r * 0.9, r * 1.02, dark, Vector3(0, 0.05 * k, -0.45 * k + 0.25), Vector3(90, 0, 0))
-	Build.sphere(body, 0.5, belly, Vector3(0, -0.25, 0.1), Vector3(1.0, 0.6, 1.3), 10)
-	var head := Build.pivot(body, Vector3(0, 0.15, 0.55))
-	_parts["head"] = head
-	Build.sphere(head, 0.55, shell, Vector3(0, 0.05, 0.1), Vector3(1.0, 0.9, 0.9), 12)
-	Build.cyl(head, 0.42, 0.2, Build.mat(Color(0.35, 0.08, 0.1), 0.9), Vector3(0, 0.0, 0.48), Vector3(90, 0, 0), -1.0, 14)
-	for i in 10:
-		var a := i * TAU / 10.0
-		Build.cyl(head, 0.06, 0.22, tooth, Vector3(cos(a) * 0.34, sin(a) * 0.34, 0.55), Vector3(90, 0, 0) + Vector3(-sin(a) * 25.0, cos(a) * 25.0, 0), 0.0, 4)
-	_eye = Build.box(head, Vector3(0.5, 0.06, 0.05), Build.glow(Color(1.0, 0.85, 0.3), 3.5), Vector3(0, 0.42, 0.42))
-	for k in 3:
-		var fin := Build.cyl(body, 0.18, 0.55 - k * 0.1, Build.mat(Color(0.5, 0.3, 0.18), 0.5), Vector3(0, 0.62 - k * 0.04, -0.15 - k * 0.45), Vector3(-30, 0, 0), 0.0, 4)
-		fin.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	for side in [-1, 1]:
-		var arm := Build.pivot(body, Vector3(0.5 * side, -0.25, 0.4))
-		Build.box(arm, Vector3(0.2, 0.7, 0.24), shell, Vector3(0, -0.3, 0.12), Vector3(30, 0, 0))
-		Build.box(arm, Vector3(0.12, 0.1, 0.4), dark, Vector3(0, -0.62, 0.35))
-		_parts["arm%d" % side] = arm
+	_use("enemy_duneborer", {"chitin_shell": Color(0.55, 0.25, 0.2)} if elite else {})
 	# What shows above the sand while it swims: a ridge of fins and a dust wake
 	_fin = Node3D.new()
 	add_child(_fin)
@@ -721,6 +539,10 @@ func _physics_process(delta: float) -> void:
 	_state_t += delta
 	_anim += delta
 	_chill = max(0.0, _chill - delta * 0.35)
+	var frost := 1.0 if frozen_t > 0.0 and _ice_shell.visible else _chill * 0.75
+	if absf(frost - _frost_shown) > 0.02 or (frost == 0.0 and _frost_shown > 0.0):
+		_frost_shown = frost
+		Surf.fx(_model, "frost", frost)
 	if frozen_t > 0.0:
 		frozen_t -= delta
 		if frozen_t <= 0.0:
@@ -953,19 +775,23 @@ func _do_melee(dist: float) -> void:
 				_player.take_damage(cfg["damage"] * (1.5 if elite else 1.0), global_position, "claw")
 		Sfx.play_at("wrench", global_position, -4.0, 0.7)
 
-func _animate(_delta: float) -> void:
+func _animate(delta: float) -> void:
 	var body: Node3D = _parts.get("body")
 	var hv := Vector3(velocity.x, 0, velocity.z).length()
 	if type == "hornet":
 		for k in ["rotor-1", "rotor1"]:
 			if _parts.has(k):
-				_parts[k].rotation.y += 0.9
+				_parts[k].rotation.y += 54.0 * delta
 		body.position.y = 0.4 + sin(_anim * 3.0) * 0.08
 		body.rotation.x = clamp(hv * 0.05, 0.0, 0.35)
 		return
-	var step: float = sin(_anim * (4.0 + hv * 1.6)) * clamp(hv / 3.0, 0.0, 1.0) * 0.6
+	_gait += delta * (4.0 + hv * 1.6)
+	var step: float = sin(_gait) * clamp(hv / 3.0, 0.0, 1.0) * 0.6
 	if (type == "rimeback" or type == "duskhound") and _state == "charge":
 		step = sin(_anim * 22.0) * 0.8
+	if _parts.has("head") and type != "duneborer":
+		_parts["head"].rotation.x = sin(_gait * 2.0) * 0.05 * clampf(hv, 0.0, 1.0) + sin(_anim * 1.7) * 0.04
+		_parts["head"].rotation.y = sin(_anim * 0.8) * 0.12 * (1.0 - clampf(hv, 0.0, 1.0))
 	if _parts.has("leg-1"):
 		_parts["leg-1"].rotation.x = step
 		_parts["leg1"].rotation.x = -step

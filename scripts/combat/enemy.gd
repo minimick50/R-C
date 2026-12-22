@@ -62,6 +62,7 @@ const SHOVE := {
 	"wrench": [6.0, 1.2, 0.35], "wrench_heavy": [11.0, 8.0, 0.9], "wrench_slam": [7.0, 7.0, 0.8], "arc": [0.0, 0.0, 0.18], "seeker": [4.0, 2.0, 0.2], "prism": [3.0, 0.0, 0.15],
 	"prism_full": [8.0, 2.0, 0.4], "disc": [3.0, 0.5, 0.2], "grav": [5.0, 3.0, 0.4], "tether": [0.0, 0.0, 0.0],
 }
+const HORNET_AIM := 0.42        # how long a hornet takes aim, in seconds
 const WEIGHT := {"scrapper": 0.8, "hornet": 0.8, "duskhound": 0.8, "paperwing": 0.6, "stamper": 2.2, "bulwark": 1.5, "duneborer": 1.5, "rimeback": 1.5, "bruiser": 3.0, "golem": 3.0}
 static var _corpses := 0
 var _impulse := Vector3.ZERO
@@ -333,6 +334,10 @@ func _trooper(delta: float, to_player: Vector3, dist: float) -> void:
 	if move.length() > 0.1 and _ledge_ahead(move):
 		move = Vector3.ZERO
 		_strafe_dir *= -1.0
+	# He plants his feet to shoot
+	if _burst > 0:
+		move *= 0.2
+	_humanoid.arm_kick = lerpf(_humanoid.arm_kick, 0.0, clampf(delta * 14.0, 0.0, 1.0))
 	var hv := Vector3(velocity.x, 0, velocity.z).lerp(move, clamp(delta * 8.0, 0.0, 1.0))
 	velocity.x = hv.x
 	velocity.z = hv.z
@@ -355,6 +360,8 @@ func _trooper_shot() -> void:
 	var p := Projectile.spawn(get_parent(), from, dir * 30.0, cfg["damage"], "blaster", "enemy", Color(1.0, 0.3, 0.2))
 	p.exclude = [get_rid()]
 	p.life = 2.0
+	_humanoid.arm_kick = 16.0
+	FX.muzzle(_parts["gun"].get_node("Muzzle"), Color(1.0, 0.45, 0.25), 0.26)
 	Sfx.play_at("en_trooper_shot", from, -4.0)
 
 # ------------------------------------------------------------------ AI
@@ -939,9 +946,18 @@ func _fly(delta: float, to_player: Vector3, dist: float) -> void:
 			_state_t = 0.0
 			_strafe_dir *= -1.0
 		_face(flat, delta, 6.0)
-		if _attack_cd <= 0.0 and dist < 28.0 and _stagger <= 0.0:
-			_attack_cd = randf_range(1.6, 2.4)
-			_shoot()
+		# It hangs still and its eye fills with light before it fires; a good hit in that moment spoils the shot
+		if _attack_cd <= 0.0 and dist < 28.0 and _stagger <= 0.0 and _burst == 0:
+			_attack_cd = randf_range(2.0, 2.8)
+			_burst = 1
+			_burst_t = HORNET_AIM
+			FX.flash((_eye if _eye else _parts["body"]).global_position, Color(1.0, 0.45, 0.2), 0.34, HORNET_AIM)
+		elif _burst > 0:
+			_burst_t -= delta
+			if _burst_t <= 0.0:
+				_burst = 0
+				_shoot()
+				_impulse -= flat.normalized() * 4.0
 	else:
 		_wander_t -= delta
 		if _wander_t <= 0.0:
@@ -959,7 +975,10 @@ func _fly(delta: float, to_player: Vector3, dist: float) -> void:
 		desired = desired.normalized() * spd
 	if _stagger > 0.0:
 		desired = Vector3.ZERO
-	velocity = velocity.lerp(desired, clamp(delta * 3.0, 0.0, 1.0))
+		_burst = 0
+	elif _burst > 0:
+		desired *= 0.2
+	velocity = velocity.lerp(desired, clamp(delta * (3.0 if _burst == 0 else 7.0), 0.0, 1.0))
 	move_and_slide()
 
 func _face(dir: Vector3, delta: float, rate: float) -> void:
@@ -1033,7 +1052,7 @@ func _menace(k: float) -> void:
 func _animate(delta: float) -> void:
 	var body: Node3D = _parts.get("body")
 	if frozen_t <= 0.0:
-		_menace(snappedf(clampf(_state_t / (0.75 if type in ["bruiser", "golem"] else 0.4), 0.0, 1.0) * 0.8, 0.1) if _state == "windup" else 0.0)
+		_menace(snappedf(clampf(_state_t / (0.75 if type in ["bruiser", "golem"] else 0.4), 0.0, 1.0) * 0.8, 0.1) if _state == "windup" else (snappedf(clampf(1.0 - _burst_t / HORNET_AIM, 0.0, 1.0) * 0.8, 0.1) if type == "hornet" and _burst > 0 else 0.0))
 	var hv := Vector3(velocity.x, 0, velocity.z).length()
 	if type == "hornet":
 		for k in ["rotor-1", "rotor1"]:

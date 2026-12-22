@@ -272,6 +272,9 @@ static func cyl(parent: Node, radius: float, height: float, material: Material, 
 static func sphere(parent: Node, radius: float, material: Material, pos := Vector3.ZERO, scale := Vector3.ONE, segments := 16) -> MeshInstance3D:
 	if segments == 16:
 		segments = 14 if radius < 0.06 else (24 if radius < 0.6 else 36)
+	else:
+		# Never so few that a ball shows its corners
+		segments = maxi(segments, 12 if radius < 0.15 else (16 if radius < 0.6 else 24))
 	var key := "s%.3f,%d" % [radius, segments]
 	if not _meshes.has(key):
 		var s := SphereMesh.new()

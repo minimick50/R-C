@@ -109,7 +109,9 @@ func _pick(id: String) -> Array:
 		var path := "%s%s_%d.ogg" % [DIR, id, k]
 		if not _clips.has(path):
 			_clips[path] = load(path)
-		return [_clips[path], gain + float(_index[id]["gain"])]
+		# Takes of one sound are not equally loud as recorded: see tools/audio/level_sfx.py
+		var trim: Array = _index[id].get("trim", [])
+		return [_clips[path], gain + float(_index[id]["gain"]) + (float(trim[k - 1]) if k <= trim.size() else 0.0)]
 	if sounds.has(id):
 		return [sounds[id], gain]
 	return []

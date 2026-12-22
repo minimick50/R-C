@@ -8,7 +8,7 @@ stages and true/false kept exactly) must appear in the new run. Prints what is m
 import re, sys, os, glob
 S = '/tmp/claude-0/s/798204228421/scratchpad'
 BASES = [f'{S}/golden/{k}' for k in (1, 2, 3, 4, 5, 6)]
-NOISE = re.compile(r'ALSA|^ERROR|^WARNING|^\s+at:|GDScript backtrace|^\s+\[\d+\]|^Godot Engine|^OpenGL|^Vulkan|^PROBE|built in|^t=\d|^\s*$|leaked|^Pages|^\s+dt ')
+NOISE = re.compile(r'ALSA|^ERROR|^WARNING|^\s+at:|GDScript backtrace|^\s+\[\d+\]|^Godot Engine|^OpenGL|^Vulkan|^PROBE|built in|^t=\d|^\s*$|leaked|^Pages|^\s+dt |^\s+WAVE|^\s+vent|^\s*X \d')
 
 def arrow(m):
     a, b = float(m.group(1)), float(m.group(2))

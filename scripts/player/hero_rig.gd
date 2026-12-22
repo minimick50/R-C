@@ -45,24 +45,14 @@ var _squash := 0.0
 var _stretch := 0.0
 var _blink_t := 2.0
 var _cheer_t := -1.0
+var _pose_w := 0.0
 
 ## Builds the model and points the Humanoid's hips/torso/head/arm/leg/hand nodes at its bones.
 func build(style: Dictionary, h: Humanoid) -> void:
 	root = SCENE.instantiate()
 	add_child(root)
 	skel = root.find_child("Skeleton3D", true, false)
-	for b in skel.get_bone_count():
-		bone[skel.get_bone_name(b)] = b
-		var rest := skel.get_bone_rest(b)
-		_rot.append(rest.basis.get_rotation_quaternion())
-		_pos.append(rest.origin)
-		_rest_rot.append(_rot[b])
-		_rest_pos.append(rest.origin)
-		_all.append(b)
-	for n in UPPER:
-		_upper.append(bone[n])
-	for n in ARMS:
-		_arms.append(bone[n])
+	_read_bones()
 	var ap: AnimationPlayer = root.find_child("AnimationPlayer", true, false)
 	if ap:
 		ap.stop()
@@ -79,13 +69,32 @@ func build(style: Dictionary, h: Humanoid) -> void:
 	_show("Jax_gauntlet", style.get("gauntlet", false))
 	_show("Jax_lashes", style.get("lashes", false))
 	_show("Jax_crest_long", style.get("crest", "swept") == "long")
+	_hang_points(h, PALM, style)
+	_update_pose(0.0, h)
+
+func _read_bones() -> void:
+	for b in skel.get_bone_count():
+		bone[skel.get_bone_name(b)] = b
+		var rest := skel.get_bone_rest(b)
+		_rot.append(rest.basis.get_rotation_quaternion())
+		_pos.append(rest.origin)
+		_rest_rot.append(_rot[b])
+		_rest_pos.append(rest.origin)
+		_all.append(b)
+	for n in UPPER:
+		_upper.append(bone[n])
+	for n in ARMS:
+		_arms.append(bone[n])
+
+## Nodes that follow the bones, for weapons, packs and effects.
+func _hang_points(h: Humanoid, palm: Vector3, style: Dictionary) -> void:
 	h.hips = _attach("hips", Transform3D(Basis(), Vector3(0, 0.95, 0)))
 	h.torso = _attach("spine", Transform3D(Basis(), Vector3(0, 0.95, 0)))
 	h.head = _attach("head", Transform3D(Basis(), Vector3(0, 1.66, 0)))
 	h.arm_r = _attach("upper_arm_r", Transform3D(Basis(Vector3.BACK, deg_to_rad(45.0)), Vector3(0.25, 1.52, 0)))
 	h.arm_l = _attach("upper_arm_l", Transform3D(Basis(Vector3.BACK, deg_to_rad(-45.0)), Vector3(-0.25, 1.52, 0)))
-	h.hand_r = _attach("hand_r", Transform3D(Basis(Vector3.BACK, deg_to_rad(45.0)), PALM))
-	h.hand_l = _attach("hand_l", Transform3D(Basis(Vector3.BACK, deg_to_rad(-45.0)), Vector3(-PALM.x, PALM.y, PALM.z)))
+	h.hand_r = _attach("hand_r", Transform3D(Basis(Vector3.BACK, deg_to_rad(45.0)), palm))
+	h.hand_l = _attach("hand_l", Transform3D(Basis(Vector3.BACK, deg_to_rad(-45.0)), Vector3(-palm.x, palm.y, palm.z)))
 	h.leg_r = _attach("thigh_r", Transform3D(Basis(), Vector3(0.13, 0.92, 0)))
 	h.leg_l = _attach("thigh_l", Transform3D(Basis(), Vector3(-0.13, 0.92, 0)))
 	if style.get("glow", false):
@@ -95,7 +104,6 @@ func build(style: Dictionary, h: Humanoid) -> void:
 			g.scale = Vector3(0.95, 1.0, 1.4)
 			g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			h.boot_glow.append(g)
-	_update_pose(0.0, h)
 
 func cheer() -> void:
 	_cheer_t = 0.0
@@ -274,6 +282,13 @@ func _update_pose(delta: float, h: Humanoid) -> void:
 		if _cheer_t > 2.0:
 			_cheer_t = -1.0
 
+	if h.pose == "kneel":
+		_pose_w = move_toward(_pose_w, 1.0, delta * 3.0)
+	else:
+		_pose_w = move_toward(_pose_w, 0.0, delta * 4.0)
+	_sample("land", 0.0, _pose_w, _all)
+	if h.pose == "stun":
+		_premul(bone["spine"], Quaternion(Vector3.RIGHT, 0.4 + sin(_idle_t * 7.0) * 0.08))
 	# Upper body: talking, aiming, swings and flinches
 	_sample("talk", _loop("talk", h._talk_t), _talk_w, _upper)
 	_sample("aim", 0.0, _aim_w, _arms)
@@ -304,12 +319,14 @@ func _update_pose(delta: float, h: Humanoid) -> void:
 	_crest_v += ((crest_target - _crest) * 70.0 - _crest_v * 7.0 - hip_v * 1.5) * delta
 	_crest += _crest_v * delta
 	_crest = clampf(_crest, -0.5, 0.35)
-	_premul(bone["crest"], Quaternion(Vector3.RIGHT, _crest * 0.6))
-	_premul(bone["crest_tip"], Quaternion(Vector3.RIGHT, _crest))
+	if bone.has("crest"):
+		_premul(bone["crest"], Quaternion(Vector3.RIGHT, _crest * 0.6))
+		_premul(bone["crest_tip"], Quaternion(Vector3.RIGHT, _crest))
 	_pack_v += ((0.0 - _pack) * 90.0 - _pack_v * 9.0 - hip_v * 2.0) * delta
 	_pack += _pack_v * delta
 	_pack = clampf(_pack, -0.25, 0.25)
-	_premul(bone["pack"], Quaternion(Vector3.RIGHT, _pack * 0.5))
+	if bone.has("pack"):
+		_premul(bone["pack"], Quaternion(Vector3.RIGHT, _pack * 0.5))
 	_blink_t -= delta
 	if _blink_t <= 0.0:
 		_blink_t = randf_range(2.2, 5.0)

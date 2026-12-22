@@ -62,7 +62,7 @@ func _build() -> void:
 		"pauldrons": true, "plate": Color(0.85, 0.6, 0.12), "scale": 1.32,
 	})
 	# A scar and a commander's crest
-	Build.box(_model.head, Vector3(0.012, 0.09, 0.01), Build.mat(Color(0.55, 0.3, 0.28)), Vector3(0.07, 0.2, 0.15), Vector3(0, 0, 15))
+	Build.box(_model.head, Vector3(0.011, 0.1, 0.012), Build.mat(Color(0.55, 0.3, 0.28)), Vector3(0.1, 0.14, 0.185), Vector3(-6, 30, 15))
 	# Powered rig on his back with twin jets
 	_rig = Build.box(_model.torso, Vector3(0.5, 0.5, 0.22), Build.mat(Color(0.25, 0.26, 0.3), 0.35, 0.7), Vector3(0, 0.42, -0.24))
 	Build.box(_rig, Vector3(0.4, 0.06, 0.03), Build.glow(Color(1.0, 0.5, 0.15), 3.0), Vector3(0, 0.1, -0.12))
@@ -122,12 +122,12 @@ func _physics_process(delta: float) -> void:
 		_model.speed = 0.0
 		return
 	_t += delta
+	_model.pose = "stun" if _stun > 0.0 else ""
 	if _stun > 0.0:
 		_stun -= delta
 		velocity.x = 0
 		velocity.z = 0
 		_model.speed = 0.0
-		_model.torso.rotation.x = 0.35
 		move_and_slide()
 		return
 	# Bursts continue whatever he's doing
@@ -337,17 +337,14 @@ func _beaten() -> void:
 	FX.explosion(global_position + Vector3.UP * 1.5, 3.0)
 	_model.aiming = false
 	_model.speed = 0.0
-	var t := create_tween()
-	t.tween_property(_model.hips, "position:y", 0.6, 0.4)
-	t.parallel().tween_property(_model.torso, "rotation:x", 0.5, 0.4)
+	_model.pose = "kneel"
 	defeated.emit()
 
 ## Called by the level once the post-fight exchange is over.
 func escape() -> void:
 	_set_jets(true)
 	Sfx.play("boost", 0.0, 0.6)
-	_model.hips.position.y = 0.95
-	_model.torso.rotation.x = 0.0
+	_model.pose = ""
 	var t := create_tween()
 	t.tween_property(self, "global_position", global_position + Vector3(0, 6, 0), 0.8).set_ease(Tween.EASE_IN)
 	t.tween_property(self, "global_position", global_position + Vector3(40, 60, -80), 2.0).set_ease(Tween.EASE_IN)

@@ -247,8 +247,8 @@ func _build_trooper() -> void:
 
 func _build_aegis_shield() -> void:
 	var shield := Node3D.new()
-	_humanoid.hand_l.add_child(shield)
-	shield.position = Vector3(0.05, 0.1, 0.25)
+	_humanoid.torso.add_child(shield)
+	shield.position = Vector3(-0.12, 0.12, 0.62)
 	var glass := Build.plain(Color(0.55, 0.95, 1.0, 0.55), 0.05, 0.3)
 	glass.emission_enabled = true
 	glass.emission = Color(0.3, 0.8, 1.0)
@@ -263,8 +263,8 @@ func _build_aegis_shield() -> void:
 
 func _build_bulwark_shield() -> void:
 	var shield := Node3D.new()
-	_humanoid.hand_l.add_child(shield)
-	shield.position = Vector3(0.05, 0.1, 0.28)
+	_humanoid.torso.add_child(shield)
+	shield.position = Vector3(-0.12, 0.1, 0.66)
 	var steel := Build.mat(Color(0.34, 0.35, 0.38), 0.4, 0.75)
 	var krell := Build.mat(Color(0.95, 0.72, 0.15) if not elite else Color(0.85, 0.25, 0.2), 0.45, 0.4)
 	var dark := Build.mat(Color(0.1, 0.1, 0.12), 0.5, 0.6)

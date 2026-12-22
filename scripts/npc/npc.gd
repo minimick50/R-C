@@ -14,6 +14,7 @@ var _wait := 0.0
 var _base_yaw := 0.0
 var _marker: Label3D
 var _name_label: Label3D
+var _mark_y := 2.75
 var _player: Node3D
 var marker_check: Callable   # returns "!" "?" or ""
 
@@ -37,6 +38,11 @@ static func create(parent: Node, id: String, p_name: String, p_title: String, po
 		n._name_label.visible = false
 		n._marker = Build.label(n, "", Vector3(0, 2.75, 0), Color(1.0, 0.85, 0.2), 110)
 		n.interact_point = Interactable.create(n, Vector3(0, 1.0, 0), "Talk to " + p_name, on_talk, 3.0)
+	var tall: float = 2.12 * float(style.get("scale", 1.0))
+	if n._name_label:
+		n._name_label.position.y = tall + 0.2
+		n._mark_y = tall + 0.7
+	n.add_to_group("npc")
 	n._home = pos
 	n._target = pos
 	return n
@@ -74,4 +80,4 @@ func _process(delta: float) -> void:
 		var m: String = marker_check.call() if marker_check.is_valid() else ""
 		_marker.text = m
 		_marker.modulate = Color(1.0, 0.85, 0.2) if m == "!" else Color(0.4, 0.9, 1.0)
-		_marker.position.y = 2.75 + sin(Time.get_ticks_msec() * 0.004) * 0.08
+		_marker.position.y = _mark_y + sin(Time.get_ticks_msec() * 0.004) * 0.08

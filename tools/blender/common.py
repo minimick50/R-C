@@ -357,6 +357,59 @@ def bake_ao(objs, samples=64, distance=0.35):
         bpy.ops.object.bake(type="AO")
 
 
+def edge_mask(me):
+    """How sharply convex each vertex is, 0 to 1, for worn edges."""
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    out = [0.0] * len(bm.verts)
+    for v in bm.verts:
+        ks = []
+        for e in v.link_edges:
+            if len(e.link_faces) == 2:
+                ks.append(e.calc_face_angle_signed(0.0) / max(e.calc_length(), 0.004))
+        if ks:
+            out[v.index] = smoothstep(9.0, 45.0, max(ks) * 0.6 + sum(ks) / len(ks) * 0.4)
+    bm.free()
+    return out
+
+
+def rest_uvs(ob):
+    """Stores the rest position in two UV sets (Godot axes), which is how shaders/surf.gdshader maps its textures."""
+    me = ob.data
+    while me.uv_layers:
+        me.uv_layers.remove(me.uv_layers[0])
+    me.uv_layers.new(name="rest_xy")
+    me.uv_layers.new(name="rest_z")
+    mw = ob.matrix_world
+    pos = [mw @ v.co for v in me.vertices]
+    a = me.uv_layers["rest_xy"].data
+    b = me.uv_layers["rest_z"].data
+    for loop in me.loops:
+        q = pos[loop.vertex_index]
+        a[loop.index].uv = (q.x, q.z)
+        b[loop.index].uv = (-q.y, 0.0)
+
+
+def finish(objs, samples=32, distance=0.25, mask=None, bake=True):
+    """AO, edge wear, second-colour mask and rest-position UVs: everything the game's surface shader expects."""
+    if bake:
+        bake_ao(objs, samples=samples, distance=distance)
+    for ob in objs:
+        edges = edge_mask(ob.data)
+        me = ob.data
+        ao = me.color_attributes.get("ao")
+        vals = [ao.data[i].color[0] for i in range(len(me.vertices))] if ao else [1.0] * len(me.vertices)
+        if ao:
+            me.color_attributes.remove(ao)
+        col = me.color_attributes.new("Col", "FLOAT_COLOR", "POINT")
+        for i, v in enumerate(me.vertices):
+            m = mask(ob, ob.matrix_world @ v.co) if mask else 0.0
+            col.data[i].color = (max(0.3, vals[i]), edges[i], m, 1.0)
+        me.color_attributes.active_color = col
+        me.color_attributes.render_color_index = me.color_attributes.active_color_index
+        rest_uvs(ob)
+
+
 def write_colors(ob, fn):
     """fn(pos, ao) -> (r, g, b). Writes the final COLOR_0 from the baked AO."""
     me = ob.data

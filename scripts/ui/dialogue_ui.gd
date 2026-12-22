@@ -121,7 +121,8 @@ func _show_current() -> void:
 	var t := _tween
 	t.tween_property(text_label, "visible_ratio", 1.0, max(0.25, entry[1].length() * 0.018))
 	t.tween_callback(func(): _typing = false)
-	Sfx.play("talk", -8.0, 1.6 if speaker == "Pip" else 1.0)
+	_set_talking(speaker)
+	Sfx.play("pip_chirp" if speaker == "Pip" else "talk", -10.0)
 
 func _pick(cb) -> void:
 	Sfx.play("ui", -4.0)
@@ -156,7 +157,17 @@ func _unhandled_input(event: InputEvent) -> void:
 			_index += 1
 			_show_current()
 
+## Whoever is speaking moves their mouth and hands.
+func _set_talking(speaker: String) -> void:
+	for n in get_tree().get_nodes_in_group("npc"):
+		if n.model:
+			n.model.talking = speaker != "" and (n.display_name == speaker or n.display_name.begins_with(speaker + " ") or n.display_name.ends_with(" " + speaker) or speaker.begins_with(n.display_name + " "))
+	var p := get_tree().get_first_node_in_group("player")
+	if p and p.model:
+		p.model.talking = speaker == "Jax"
+
 func _end() -> void:
+	_set_talking("")
 	active = false
 	visible = false
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED

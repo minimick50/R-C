@@ -392,6 +392,7 @@ func take_damage(amount: float, from: Vector3, kind := "") -> void:
 		return
 	var dealt := amount * (1.0 if not frozen else 1.2)
 	_spike_hp[best] -= dealt
+	FX.hit_flash(self)
 	hp = 0.0
 	for v in _spike_hp:
 		hp += max(v, 0.0)

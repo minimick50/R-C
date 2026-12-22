@@ -1864,7 +1864,7 @@ func _toggle_pause() -> void:
 	vb.add_child(how)
 	GameMenus.build_settings_controls(vb)
 	var first: Button = null
-	for e in [["Resume", _toggle_pause], ["Let Pip fly this one (skip ahead)" if not data.has("patrol") else "Abandon the patrol", _skip], ["Title screen", _quit]]:
+	for e in [["Resume", _toggle_pause], ["Photo mode", _photo], ["Let Pip fly this one (skip ahead)" if not data.has("patrol") else "Abandon the patrol", _skip], ["Title screen", _quit]]:
 		var b := Button.new()
 		b.text = e[0]
 		b.custom_minimum_size = Vector2(0, 46)
@@ -1874,6 +1874,10 @@ func _toggle_pause() -> void:
 		if first == null:
 			first = b
 	first.call_deferred("grab_focus")
+
+func _photo() -> void:
+	_toggle_pause()
+	PhotoMode.start(self, null)
 
 func _skip() -> void:
 	_toggle_pause()

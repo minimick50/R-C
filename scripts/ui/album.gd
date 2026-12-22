@@ -13,6 +13,7 @@ const STAMPS := {
 	"scrap": ["Scrap Merchant", "Defeat 300 robots", "robot", Color(0.6, 0.48, 0.32)], "favours": ["Good Neighbour", "Finish every side job", "star", Color(0.3, 0.66, 0.42)], "reader": ["Well Read", "Find 30 records", "book-open", Color(0.44, 0.4, 0.74)],
 	"beacon": ["Lost Property", "Open 12 lost courier caches", "package", Color(0.8, 0.36, 0.26)], "beacons": ["Nothing Left Behind", "Open every lost courier cache", "map-trifold", Color(0.3, 0.6, 0.66)],
 	"wings": ["Ace Courier", "Shoot down 100 ships in the Kestrel", "airplane-tilt", Color(0.36, 0.5, 0.8)],
+	"photo": ["Wish You Were Here", "Take a picture in photo mode", "star", Color(0.95, 0.62, 0.42)],
 	"evolved": ["Growing Up", "Evolve a weapon", "sword", Color(0.9, 0.5, 0.3)], "arsenal2": ["Arms Race", "Evolve five weapons", "crown", Color(0.7, 0.36, 0.66)], "scholar": ["Star Pupil", "Spend 15 training points", "book-open", Color(0.36, 0.62, 0.5)],
 	"savings": ["Nest Egg", "Hold 5,000 credits at once", "coins", Color(0.84, 0.64, 0.2)], "veteran": ["Old Hand", "Reach level 25", "trophy", Color(0.66, 0.4, 0.26)], "maxed": ["Perfectionist", "Upgrade anything to its last rank", "gear-six", Color(0.42, 0.62, 0.36)],
 }
@@ -39,7 +40,7 @@ static func _earned(id: String) -> bool:
 					if Contracts.rank_of(w, j) == 0:
 						return false
 			return true
-		"clean_sweep", "inside_job": return Game.flags.has(id)
+		"clean_sweep", "inside_job", "photo": return Game.flags.has(id)
 		"arsenal": return Game.weapons.size() >= 11
 		"scrap": return Game.enemies_defeated >= 300
 		"favours":

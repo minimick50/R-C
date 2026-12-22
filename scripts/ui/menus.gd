@@ -190,6 +190,9 @@ func _build_pause() -> void:
 	_button("Map", func(): open("map"))
 	_button("Training and weapons" + ("   (%d points to spend)" % Mastery.points() if Mastery.points() > 0 else ""), func(): open("training"))
 	_button("Stamps and jackets", func(): open("stamps"))
+	_button("Photo mode", func():
+		close()
+		PhotoMode.start(get_parent(), player))
 	_button("Settings", func(): open("settings"))
 	_button("Save Game", func():
 		if player:

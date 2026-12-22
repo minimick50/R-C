@@ -54,6 +54,7 @@ func _ready() -> void:
 	_build_valley()
 	_build_dig()
 	_build_vault()
+	Closeup.vault(self, _vp)
 	_build_npcs()
 	_build_enemies()
 	_build_pickups()
@@ -1077,6 +1078,8 @@ func _on_ship_hatch() -> void:
 				opts.append(["Fly to Vesper.", _travel_vesper])
 				if Game.quests.has("returns_desk") or Game.at_stage("dead_letters", 1):
 					opts.append(["Fly to Farthing.", _travel_farthing])
+					if Game.quests.has("golden_ticket"):
+						opts.append(["Fly to Jubilee.", _travel_jubilee])
 	elif Game.at_stage("cold_heart", 4) or Game.is_quest_done("cold_heart"):
 		opts.append(["Set course for the Veil.", _launch_veil])
 	opts.append(["Fly back to Port Halcyon.", _travel_halcyon])
@@ -1146,6 +1149,16 @@ func _travel_farthing() -> void:
 	await hud.fade_to(1.0, 1.0).finished
 	Sfx.start_ambience("")
 	get_tree().change_scene_to_file("res://scenes/farthing.tscn")
+
+func _travel_jubilee() -> void:
+	_launching = true
+	player.controls_enabled = false
+	Game.location = "jubilee"
+	Game.has_position = false
+	Game.save_game()
+	await hud.fade_to(1.0, 1.0).finished
+	Sfx.start_ambience("")
+	get_tree().change_scene_to_file("res://scenes/jubilee.tscn")
 
 func _travel_haven() -> void:
 	_launching = true

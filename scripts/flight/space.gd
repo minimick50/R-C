@@ -123,7 +123,7 @@ func _ready() -> void:
 	var tier: int = maxi(0, Game.WORLD_ORDER.find(from))
 	toughness = 1.0 + 0.05 * tier + [-0.15, 0.0, 0.3][Game.difficulty]
 	threat = (1.0 + 0.07 * tier) * [0.5, 1.0, 1.55][Game.difficulty]
-	tint = "board" if from in ["kaldra", "meridian", "seren", "haven"] else ("syndicate" if from == "vesper" else "krell")
+	tint = "board" if from in ["kaldra", "meridian", "seren", "haven"] else ("syndicate" if from in ["vesper", "jubilee"] else "krell")
 	missiles = max_missiles()
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	_build_sky(from)
@@ -1785,7 +1785,7 @@ func _land_at(world: String) -> void:
 	Sfx.stop_loops()
 	Game.location = world
 	Game.has_position = false
-	Game.flags.erase({"halcyon": "checkpoint_h", "tessaly": "checkpoint_t", "solenne": "checkpoint_s", "embrys": "checkpoint_e", "oriel": "checkpoint_o", "kaldra": "checkpoint_k", "meridian": "checkpoint_m", "seren": "checkpoint_g", "haven": "checkpoint_hv", "vesper": "checkpoint_vs", "farthing": "checkpoint_fa"}.get(world, ""))
+	Game.flags.erase({"halcyon": "checkpoint_h", "tessaly": "checkpoint_t", "solenne": "checkpoint_s", "embrys": "checkpoint_e", "oriel": "checkpoint_o", "kaldra": "checkpoint_k", "meridian": "checkpoint_m", "seren": "checkpoint_g", "haven": "checkpoint_hv", "vesper": "checkpoint_vs", "farthing": "checkpoint_fa", "jubilee": "checkpoint_ju"}.get(world, ""))
 	Game.save_game()
 	hud.fade(1.0, 1.1)
 	await get_tree().create_timer(1.2).timeout
@@ -1821,6 +1821,8 @@ static func divert(tree: SceneTree, world: String) -> bool:
 		leg_ = "haven"
 	elif world == "farthing" and not Game.flags.has("farthing_intro"):
 		leg_ = "vesper"
+	elif world == "jubilee" and not Game.flags.has("jubilee_intro"):
+		leg_ = "farthing"
 	if leg_ == "":
 		return false
 	Game.flags["flight_leg"] = leg_

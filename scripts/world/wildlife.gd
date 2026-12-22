@@ -16,6 +16,7 @@ const LIVES := {
 	"seren": {"flutter": [12, 4, 1.4, {"glow_cool": Color(1.0, 0.85, 0.5)}], "bird": [5, 6, 1.0, {"feather_a": Color(1.0, 0.8, 0.4)}], "hopper": [5, 3, 1.0, {"skin_a": Color(0.95, 0.9, 0.8)}]},
 	"haven": {"bird": [5, 6, 1.0, {"feather_a": Color(0.7, 0.3, 0.25)}], "hopper": [8, 3, 1.0, {}], "flutter": [8, 4, 1.0, {"glow_cool": Color(0.6, 0.9, 1.0)}]},
 	"vesper": {"bird": [5, 5, 1.3, {"feather_a": Color(0.35, 0.36, 0.42)}], "crab": [5, 2, 1.2, {"chitin_a": Color(0.4, 0.4, 0.46)}]},
+	"jubilee": {"flutter": [14, 5, 1.2, {"glow_cool": Color(1.0, 0.7, 0.45)}], "bird": [4, 6, 1.0, {"feather_a": Color(0.95, 0.95, 0.98)}], "hopper": [6, 3, 1.0, {"skin_a": Color(0.95, 0.75, 0.85)}]},
 	"farthing": {"bird": [7, 7, 1.2, {"feather_a": Color(0.96, 0.92, 0.82), "feather_b": Color(1, 1, 1), "paint_body": Color(0.85, 0.3, 0.2)}], "hopper": [7, 3, 1.0, {"skin_a": Color(0.8, 0.45, 0.25)}], "flutter": [7, 4, 1.4, {"glow_cool": Color(1.0, 0.9, 0.75)}]},
 }
 

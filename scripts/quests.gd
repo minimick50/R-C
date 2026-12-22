@@ -590,6 +590,61 @@ const QUESTS := {
 		],
 		"reward": {"xp": 1400, "credits": 900},
 	},
+	"golden_ticket": {
+		"title": "The Golden Ticket", "main": true, "next": "roll_up",
+		"summary": "Rina's last letter had a golden ticket in it: free entry to a funfair moon called Jubilee. She went on ahead to see what was going on. She hasn't come back.",
+		"stages": [
+			{"text": "Fly the Kestrel to Jubilee", "marker": "ship_hatch"},
+		],
+		"reward": {"xp": 150, "credits": 80},
+	},
+	"roll_up": {
+		"title": "Roll Up, Roll Up", "main": true, "next": "three_bulbs",
+		"summary": "Jubilee is free to enter and very expensive to leave, and a showman called Dandy Fairweather has rigged every game. Rina is at the Main Gate with a plan.",
+		"stages": [
+			{"text": "Find Rina at the Main Gate", "marker": "npc_rina"},
+			{"text": "Ride the practice rail to the end", "marker": "practice"},
+			{"text": "Go back to Rina", "marker": "npc_rina"},
+		],
+		"reward": {"xp": 500, "credits": 250},
+	},
+	"three_bulbs": {
+		"title": "Three Golden Bulbs", "main": true, "next": "the_big_top",
+		"summary": "Three golden bulbs run the fair, and Dandy has made them into prizes that can't be won. One is at the top of the Comet, one is at the top of the Helter-Skelter, and one is behind the counter at Dead-Eye Ducks.",
+		"stages": [
+			{"text": "Win the golden bulbs from the three rides", "marker": "bulb", "count": 3},
+			{"text": "Go back to Rina at the Main Gate", "marker": "npc_rina"},
+		],
+		"reward": {"xp": 900, "credits": 500},
+	},
+	"the_big_top": {
+		"title": "The Big Top", "main": true, "next": "",
+		"summary": "Dandy Fairweather will let Jax spin the Wheel of Fortune for the whole moon. It has never landed on the jackpot. Something will have to be done about that.",
+		"stages": [
+			{"text": "Fit the golden bulbs to the gate of the Big Top", "marker": "big_top"},
+			{"text": "Beat the Wheel of Fortune", "marker": "wheel"},
+			{"text": "Go back to Rina at the Main Gate", "marker": "npc_rina"},
+		],
+		"reward": {"xp": 1700, "credits": 1000},
+	},
+	"runaway_prizes": {
+		"title": "Runaway Prizes", "main": false, "next": "",
+		"summary": "Wren won six toy bears, and all six ran away. They are hopping about on the lawns. They tire if you chase them.",
+		"stages": [
+			{"text": "Catch the runaway bears", "marker": "prize", "count": 6},
+			{"text": "Tell Wren they're all caught", "marker": "npc_wren"},
+		],
+		"reward": {"xp": 500, "credits": 350},
+	},
+	"the_juggler": {
+		"title": "Bounty: The Juggler", "main": false, "next": "",
+		"summary": "A machine in the north-west of Jubilee throws live fireworks at people and calls it an act. Korr would like it closed.",
+		"stages": [
+			{"text": "Close down the Juggler", "marker": "juggler"},
+			{"text": "Tell Korr at the Main Gate", "marker": "npc_korr"},
+		],
+		"reward": {"xp": 600, "credits": 450},
+	},
 	"wish_you_were_here": {
 		"title": "Wish You Were Here", "main": false, "next": "",
 		"summary": "Five of Clementine's postcards blew away along Farthing's roads. She says they aren't worth anything.",
@@ -729,7 +784,7 @@ const QUESTS := {
 }
 
 ## Every side mission in the series, for the end-of-episode summaries.
-const SIDE_QUESTS := ["glowfruit", "bounty", "datapads", "gauntlet", "lost_mail", "weather_eyes", "frostjaw", "dry_spell", "express", "glass_act", "slagjaw", "pearl_diver", "hesk", "spare_parts", "grinder", "wayfinding", "collector", "seedkeeping", "underwriter", "lost_parcels", "bailiff", "stray_sondes", "quartermaster", "wish_you_were_here", "stamp_collector"]
+const SIDE_QUESTS := ["glowfruit", "bounty", "datapads", "gauntlet", "lost_mail", "weather_eyes", "frostjaw", "dry_spell", "express", "glass_act", "slagjaw", "pearl_diver", "hesk", "spare_parts", "grinder", "wayfinding", "collector", "seedkeeping", "underwriter", "lost_parcels", "bailiff", "stray_sondes", "quartermaster", "wish_you_were_here", "stamp_collector", "runaway_prizes", "the_juggler"]
 
 const DATAPADS := {
 	"pad_ship": ["Landing Advisory", "Verdance traffic control: storm season. Pilots are reminded that the clearing south of Mossgate is the only flat ground for a hundred kilometres. Please stop landing in the river."],
@@ -780,5 +835,9 @@ const DATAPADS := {
 	"pad_f_overdue": ["Overdue Yard Tally", "'Day 1: one parcel overdue. Day 2: one parcel overdue.' It goes on like that for four million lines, and then: 'Day 4,015,722: everything overdue.'"],
 	"pad_f_archive": ["Archive Index, Page One", "'Item 1. One box, small, purple. To: Postmaster. From: all of us. Status: awaiting courier. Status: awaiting courier. Status: awaiting courier.'"],
 	"pad_f_hall": ["Builder Works Order", "Pip translates: 'Make it kind. Make it careful. Make it so that nothing is ever lost.' Then, in smaller letters: 'Did anyone tell it when to stop?'"],
+	"pad_j_gate": ["Jubilee: Terms of Entry", "'Entry: FREE! Rides: FREE! Prizes: FREE to whoever wins them! Exit: 400 credits, payable in advance, on leaving. The Management is always right. The Management is Dandy Fairweather.'"],
+	"pad_j_comet": ["Builder Maintenance Slate", "Pip translates: 'Greased the Comet. Tested the Comet. Tested the Comet again. Tested the Comet forty-one more times. It is very important to be thorough.'"],
+	"pad_j_lawn": ["The Lost Lawn", "Scratched under a teacup, in Builder script: 'We sat here all afternoon and did nothing at all. I would do it again.'"],
+	"pad_j_top": ["Dandy's Accounts", "'Wheel of Fortune. Spins to date: 9,114. Jackpots to date: 0. Tears to date: (crossed out). Note to self: buy new brake pads.'"],
 	"pad_ruins": ["Observatory Inscription", "Translated by Pip: 'Those who carry the lens may follow the song to the Archive.' Pip adds: 'I believe the word may also be translated as playlist.'"],
 }

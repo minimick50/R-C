@@ -129,6 +129,18 @@ var _glider: Node3D
 # Interaction
 var focus: Node = null
 
+# Rail Boots
+var rail: GrindRail
+var rail_s := 0.0
+var rail_v := 0.0             # metres a second along the rail: negative rides it backwards
+var _rail_y := 0.0            # height of a hop above the rail
+var _rail_vy := 0.0
+var _rail_cd := 0.0
+var _rail_off: GrindRail
+var _rail_hop := {}           # a leap across to another rail: {to, s, dir, from, t}
+var _rail_fx := 0.0
+var _look_t := 10.0           # seconds since the camera was last moved by hand
+
 func _ready() -> void:
 	add_to_group("player")
 	collision_layer = 2
@@ -307,6 +319,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		var sens := 0.0025 * Game.mouse_sensitivity * (0.6 if Input.is_action_pressed("aim") else 1.0)
+		_look_t = 0.0
 		yaw -= event.relative.x * sens
 		pitch -= event.relative.y * sens * (-1.0 if Game.invert_y else 1.0)
 		pitch = clamp(pitch, -1.25, 0.9)
@@ -404,6 +417,9 @@ func _step(delta: float) -> void:
 		_postmark_step(delta)
 	if _tether_mode != "":
 		_tether_move(delta)
+		return
+	if rail != null or not _rail_hop.is_empty():
+		_rail_move(delta, input, sprinting, aiming, firing)
 		return
 	if controls_enabled and not dead and Input.is_action_just_pressed("tether") and Game.flags.has("tether"):
 		_tether_fire()
@@ -548,6 +564,8 @@ func _step(delta: float) -> void:
 	velocity.z -= _impulse.z
 	_impulse = _impulse.move_toward(Vector3.ZERO, (26.0 if is_on_floor() else 9.0) * delta)
 	_check_landing()
+	if Game.flags.has("rail_boots") and not is_on_floor() and _launch_t < 0.4:
+		_rail_catch()
 
 	# Facing
 	if aiming or firing or _face_aim_t > 0.0:
@@ -587,6 +605,7 @@ func _step(delta: float) -> void:
 func _gamepad_look(delta: float) -> void:
 	var look := Input.get_vector("look_left", "look_right", "look_up", "look_down")
 	if look.length() > 0.0:
+		_look_t = 0.0
 		yaw -= look.x * 2.8 * delta * Game.mouse_sensitivity
 		pitch -= look.y * 2.0 * delta * Game.mouse_sensitivity * (-1.0 if Game.invert_y else 1.0)
 		pitch = clamp(pitch, -1.25, 0.9)
@@ -688,7 +707,7 @@ func _surface() -> String:
 	if global_position.y > Terrain.height_at(global_position.x, global_position.z) + 0.3:
 		return "foot_metal"
 	return {"verdance": "foot_grass", "haven": "foot_grass", "seren": "foot_grass", "halcyon": "foot_metal", "tessaly": "foot_snow", "solenne": "foot_sand",
-		"oriel": "foot_sand", "kaldra": "foot_dirt", "farthing": "foot_grass"}.get(Game.location, "foot_stone")
+		"oriel": "foot_sand", "kaldra": "foot_dirt", "farthing": "foot_grass", "jubilee": "foot_grass"}.get(Game.location, "foot_stone")
 
 func _on_step(run: float) -> void:
 	if not is_on_floor() or _dash_t > 0.0:
@@ -788,6 +807,8 @@ func _timers(delta: float) -> void:
 	_uplink_cd -= delta
 	_since_hurt += delta
 	_wind_cd -= delta
+	_rail_cd -= delta
+	_look_t += delta
 	heat = max(0.0, heat - delta * (55.0 if overheated else 38.0))
 	if overheated and heat <= 0.0:
 		overheated = false
@@ -1370,6 +1391,7 @@ func take_damage(amount: float, from: Vector3, kind := "") -> void:
 
 ## Fires Jax along a ballistic arc that lands on `to` after `time` seconds (jump pads).
 func launch_to(to: Vector3, time := 1.4) -> void:
+	leave_rail()
 	var from := global_position
 	velocity = (to - from) / time
 	velocity.y = (to.y - from.y + 0.5 * GRAVITY * time * time) / time
@@ -1384,6 +1406,7 @@ func launch_to(to: Vector3, time := 1.4) -> void:
 
 ## Puts Jax back on solid ground after a fall, without counting as a death.
 func recover_from_fall(at: Vector3, facing: float) -> void:
+	leave_rail()
 	_tether_release(Vector3.ZERO)
 	global_position = at
 	velocity = Vector3.ZERO
@@ -1403,6 +1426,7 @@ func _clear_motion() -> void:
 	_was_floor = true
 
 func respawn(at: Vector3, facing: float) -> void:
+	leave_rail()
 	clear_postmark()
 	postmark_locked = false
 	_tether_release(Vector3.ZERO)
@@ -1419,6 +1443,177 @@ func respawn(at: Vector3, facing: float) -> void:
 	snap_camera_behind()
 	_cam_target = at + Vector3(0, 1.65, 0)
 	Game.stats_changed.emit()
+
+# ------------------------------------------------------------------ Rail Boots
+## In the air and close above a rail: the boots grab it.
+func _rail_catch() -> void:
+	if velocity.y > 5.0:
+		return
+	for r in get_tree().get_nodes_in_group("grind_rail"):
+		var g := r as GrindRail
+		if not g.enabled or (g == _rail_off and _rail_cd > 0.0):
+			continue
+		var s := g.nearest(global_position)
+		var p := g.at(s)
+		if Vector2(p.x - global_position.x, p.z - global_position.z).length() < 1.15 and global_position.y > p.y - 0.7 and global_position.y < p.y + 0.9:
+			var d := g.along(s)
+			var flow := velocity.dot(d)
+			if absf(flow) < 1.5:
+				flow = (Basis(Vector3.UP, yaw) * Vector3(0, 0, -1)).dot(d)
+			if not g.loop and s < 2.0:
+				flow = 1.0
+			elif not g.loop and s > g.length - 2.0:
+				flow = -1.0
+			_mount(g, s, signf(flow) if flow != 0.0 else 1.0)
+			return
+
+func _mount(g: GrindRail, s: float, dir: float) -> void:
+	var carried := Vector2(velocity.x, velocity.z).length()
+	rail = g
+	rail_s = s
+	rail_v = dir * clampf(maxf(absf(rail_v), carried), 12.0, 26.0)
+	_rail_y = 0.0
+	_rail_vy = 0.0
+	_rail_hop = {}
+	gliding = false
+	_glider.visible = false
+	_impulse = Vector3.ZERO
+	_air_jumps = 1 + Mastery.rank("triple")
+	_air_dash = true
+	Sfx.play("imp_world_metal", -4.0, 1.4)
+	FX.sparks(global_position, Color(1.0, 0.85, 0.5), 14, 6.0)
+	add_trauma(0.12)
+	Feel.rumble(0.3, 0.2, 0.12)
+
+func leave_rail() -> void:
+	if rail == null and _rail_hop.is_empty():
+		return
+	_rail_off = rail
+	_rail_cd = 0.6
+	rail = null
+	_rail_hop = {}
+	_rail_y = 0.0
+	Sfx.loop("grind", "wpn_phaser_loop", false)
+
+func is_grinding() -> bool:
+	return rail != null or not _rail_hop.is_empty()
+
+func _rail_move(delta: float, input: Vector2, sprinting: bool, aiming: bool, firing: bool) -> void:
+	var before := global_position
+	if dead:
+		leave_rail()
+		return
+	if not _rail_hop.is_empty():
+		# Between two rails: a quick arc to where the other one will be
+		var h := _rail_hop
+		h["t"] += delta / 0.4
+		var k: float = minf(h["t"], 1.0)
+		var to: GrindRail = h["to"]
+		global_position = (h["from"] as Vector3).lerp(to.at(h["s"]) + Vector3.UP * 0.02, k) + Vector3.UP * sin(k * PI) * 1.7
+		velocity = (global_position - before) / maxf(delta, 0.001)
+		if k >= 1.0:
+			_mount(to, h["s"], h["dir"])
+	else:
+		var d := rail.along(rail_s)
+		var dir := signf(rail_v)
+		var want := rail.speed * (1.3 if sprinting else 0.6 if input.y > 0.4 else 1.0) - d.y * dir * 15.0
+		rail_v = dir * move_toward(absf(rail_v), clampf(want, 8.0, 30.0), (22.0 if want < absf(rail_v) else 15.0) * delta)
+		rail_s += rail_v * delta
+		if _rail_y > 0.0 or _rail_vy > 0.0:
+			_rail_vy -= 25.0 * delta
+			_rail_y = maxf(0.0, _rail_y + _rail_vy * delta)
+			if _rail_y == 0.0:
+				_rail_vy = 0.0
+				Sfx.play("imp_world_metal", -10.0, 1.6)
+				FX.sparks(global_position, Color(1.0, 0.85, 0.5), 8, 5.0)
+		if rail.ends_at(rail_s):
+			var out := d * absf(rail_v) * dir
+			var pad := rail.landing
+			var at_end := rail_s >= rail.length
+			leave_rail()
+			if pad != Vector3.INF and at_end:
+				launch_to(pad, 1.1)
+			else:
+				velocity = out + Vector3.UP * 5.0
+			return
+		if rail.loop:
+			rail_s = fposmod(rail_s, rail.length)
+		global_position = rail.at(rail_s) + Vector3.UP * (0.02 + _rail_y)
+		velocity = (global_position - before) / maxf(delta, 0.001)
+		for b in rail.blocks:
+			if b[2] and absf(b[0] - rail_s) < 0.9 and _rail_y < 0.75:
+				rail.break_block(b)
+				rail_v *= 0.55
+				take_damage(10.0, global_position + d * dir * 2.0, "block")
+				if rail == null:
+					return
+		if controls_enabled and Input.is_action_just_pressed("jump"):
+			_rail_jump(input, d * dir)
+		elif controls_enabled and Input.is_action_just_pressed("dodge"):
+			# Step off, with a push to the side held
+			var off := Basis(Vector3.UP, yaw) * Vector3(input.x, 0, input.y)
+			var v := velocity * 0.6 + off * 7.0
+			leave_rail()
+			velocity = Vector3(v.x, 5.0, v.z)
+			return
+	# The camera drifts round to look along the rail unless it is being used
+	var go := Vector3(velocity.x, 0, velocity.z)
+	if go.length() > 2.0:
+		if _look_t > 0.7 and not aiming and not firing:
+			yaw = lerp_angle(yaw, atan2(-go.x, -go.z), clampf(delta * 2.6, 0.0, 1.0))
+			pitch = lerpf(pitch, clampf(-0.16 + velocity.normalized().y * 0.5, -0.7, 0.4), clampf(delta * 2.0, 0.0, 1.0))
+		_facing = lerp_angle(_facing, (yaw + PI) if (aiming or firing or _face_aim_t > 0.0) else atan2(go.x, go.z), clampf(delta * 14.0, 0.0, 1.0))
+	model.rotation.y = _facing
+	var turn := wrapf(_facing - _last_facing, -PI, PI) / maxf(delta, 0.001)
+	_last_facing = _facing
+	model.lean = lerpf(model.lean, clampf(-turn * 0.12, -0.5, 0.5), clampf(delta * 6.0, 0.0, 1.0))
+	model.speed = 0.0
+	model.grounded = _rail_y <= 0.0 and _rail_hop.is_empty()
+	model.aiming = (aiming or firing or _face_aim_t > 0.0) and current_weapon != "" and _melee_cd <= 0.15
+	model.aim_pitch = pitch + 0.15
+	_fall_v = 0.0
+	_rail_fx -= delta
+	var touching := rail != null and _rail_y <= 0.0
+	Sfx.loop("grind", "wpn_phaser_loop", touching, -17.0, 0.55 + absf(rail_v) * 0.02)
+	if touching and _rail_fx <= 0.0:
+		_rail_fx = 0.05
+		FX.sparks(global_position, Color(1.0, 0.85, 0.5), 3, 4.0)
+	_fov_add = maxf(_fov_add, absf(rail_v) * 0.2)
+	if controls_enabled:
+		_combat(delta, firing)
+
+func _rail_jump(input: Vector2, go: Vector3) -> void:
+	if _rail_y > 0.05:
+		# A second jump in the air lets go of the rail
+		var v := velocity
+		leave_rail()
+		velocity = Vector3(v.x, DOUBLE_JUMP_VELOCITY, v.z)
+		_air_jumps = Mastery.rank("triple")
+		_launch_t = 0.0
+		model.flip_t = 0.0
+		Sfx.play("boost", -2.0)
+		return
+	Sfx.play("jump", -3.0)
+	if absf(input.x) > 0.4:
+		var side := (Basis(Vector3.UP, yaw) * Vector3(signf(input.x), 0, 0)).normalized()
+		var ahead := global_position + go * absf(rail_v) * 0.4
+		var best := 9.0
+		for r in get_tree().get_nodes_in_group("grind_rail"):
+			var g := r as GrindRail
+			if g == rail or not g.enabled:
+				continue
+			var s := g.nearest(ahead)
+			var to := g.at(s) - ahead
+			if to.length() < best and Vector3(to.x, 0, to.z).normalized().dot(side) > 0.3:
+				best = to.length()
+				_rail_hop = {"to": g, "s": s, "dir": 1.0 if g.along(s).dot(go) >= 0.0 else -1.0, "from": global_position, "t": 0.0}
+		if not _rail_hop.is_empty():
+			_rail_off = rail
+			rail = null
+			model.flip_t = 0.0
+			return
+	_rail_vy = 9.6
+	_rail_y = 0.06
 
 # ------------------------------------------------------------------ Postmark
 func postmark_time() -> float:
@@ -1474,6 +1669,7 @@ func _stamp() -> void:
 
 ## Snaps Jax back to his postmark, and knocks back anything standing on it.
 func recall() -> void:
+	leave_rail()
 	if postmark == null or not is_instance_valid(postmark):
 		return
 	var from := global_position

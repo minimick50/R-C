@@ -2,7 +2,7 @@ extends Node
 ## Camera and staging tools for checking art, animation and performance. Not part of the game.
 ## Run through _test.gd with CC_TEST=script CC_SCRIPT=/path/to/steps.gd, where steps.gd has: func run(L) -> void.
 
-const ORDER := ["jungle", "halcyon", "tessaly", "solenne", "embrys", "oriel", "kaldra", "meridian", "seren", "haven", "vesper", "farthing"]
+const ORDER := ["jungle", "halcyon", "tessaly", "solenne", "embrys", "oriel", "kaldra", "meridian", "seren", "haven", "vesper", "farthing", "jubilee"]
 const LOCATION := {"jungle": "verdance"}
 const QUESTS := {
 	"jungle": ["touchdown", "signed_for", "off_the_map", "observatory", "liftoff"],
@@ -15,12 +15,13 @@ const QUESTS := {
 	"meridian": ["off_the_edge", "the_long_road", "toll_road", "the_lantern", "wayfinding", "collector"],
 	"seren": ["the_garden", "bloom_spires", "hostile_acquisition", "the_heartseed", "seedkeeping", "underwriter"],
 	"haven": ["homecoming", "signal_boost", "repossession", "final_notice", "lost_parcels", "bailiff"],
+	"jubilee": ["golden_ticket", "roll_up", "three_bulbs", "the_big_top", "runaway_prizes", "the_juggler"],
 	"farthing": ["dead_letters", "returns_desk", "three_seals", "special_delivery", "the_last_post", "wish_you_were_here", "stamp_collector"],
 	"vesper": ["return_to_sender", "stormwatch", "lightning_rods", "boarding_party", "eye_of_the_storm", "stray_sondes", "quartermaster"],
 }
 const WEAPONS := {
 	"jungle": ["blaster", "wrench"], "halcyon": ["crossbow", "phaser"], "tessaly": ["scattergun"], "solenne": ["arc"], "embrys": ["seeker"],
-	"oriel": ["frost"], "kaldra": ["prism"], "meridian": ["grav"], "seren": ["disc"], "haven": [], "vesper": [], "farthing": [],
+	"oriel": ["frost"], "kaldra": ["prism"], "meridian": ["grav"], "seren": ["disc"], "haven": [], "vesper": [], "farthing": [], "jubilee": [],
 }
 
 var t: Node                     # the _test.gd node, for its helpers
@@ -79,6 +80,9 @@ func level(id: String, opts := {}) -> Node:
 	if i >= ORDER.find("farthing"):
 		Game.flags["glider"] = true
 		Game.quests["dead_letters"] = {"stage": 9, "done": true, "counter": 0}
+	if i >= ORDER.find("jubilee"):
+		Game.flags["postmark"] = true
+		Game.quests["golden_ticket"] = {"stage": 9, "done": true, "counter": 0}
 	for f in opts.get("flags", []):
 		Game.flags[f] = true
 	Game.level = opts.get("level", 1 + i * 3)
@@ -87,7 +91,7 @@ func level(id: String, opts := {}) -> Node:
 	Game.credits = 1000 + 400 * i
 	Game.location = LOCATION.get(id, id)
 	Game.in_menu = false
-	var first: String = opts.get("start", "stormwatch" if id == "vesper" else "returns_desk" if id == "farthing" else QUESTS[id][0])
+	var first: String = opts.get("start", "stormwatch" if id == "vesper" else "returns_desk" if id == "farthing" else "roll_up" if id == "jubilee" else QUESTS[id][0])
 	if first != "":
 		Game.start_quest(first, false)
 	get_viewport().disable_3d = true

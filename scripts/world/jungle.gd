@@ -737,6 +737,8 @@ func _on_ship_hatch() -> void:
 				opts.append(["Fly to Vesper.", _travel_vesper])
 				if Game.quests.has("returns_desk") or Game.at_stage("dead_letters", 1):
 					opts.append(["Fly to Farthing.", _travel_farthing])
+					if Game.quests.has("golden_ticket"):
+						opts.append(["Fly to Jubilee.", _travel_jubilee])
 		opts.append(["Not yet - I want to look around a bit longer.", func(): pass])
 		_talk([
 			["Pip", "Fuel cell installed, nav computer loaded with Ilsa's coordinates. Ready when you are." if not Game.quests.has("homecoming") else "Haven's just over the hills. Or anywhere else - say the word."],
@@ -762,6 +764,16 @@ func _travel_farthing() -> void:
 	await hud.fade_to(1.0, 1.0).finished
 	Sfx.start_ambience("")
 	get_tree().change_scene_to_file("res://scenes/farthing.tscn")
+
+func _travel_jubilee() -> void:
+	_launching = true
+	player.controls_enabled = false
+	Game.location = "jubilee"
+	Game.has_position = false
+	Game.save_game()
+	await hud.fade_to(1.0, 1.0).finished
+	Sfx.start_ambience("")
+	get_tree().change_scene_to_file("res://scenes/jubilee.tscn")
 
 func _travel_haven() -> void:
 	_launching = true

@@ -311,6 +311,27 @@ def farthing():     # Farthing: a brass band on its morning round
     return s
 
 
+def organ(f, d):      # a steam organ: stopped pipes, a little out of tune with themselves
+    a, b = flute(f, d + 0.04, 0.5) * 0.8, flute(f * 2.004, d + 0.04, 0.3) * 0.35
+    n = min(len(a), len(b))
+    return a[:n] + b[:n]
+
+
+def jubilee():      # Jubilee: a fairground organ at ten past eight in the evening
+    s = Song(152, 60, "major", [1, 1, 4, 5, 6, 2, 5, 1], room=2.0)
+    s.bass(round_bass, ALL, [(0, 0.45, 0), (2, 0.45, 2)], -2, 0.5)
+    s.arp(keys, ALL, [None, 2, None, 2, None, 2, None, 3], 0.5, 0, 0.26, 0.2, 0.3)
+    s.arp(organ, ALL, [None, 0, None, 0, None, 0, None, 0], 0.5, 0, 0.13, 0.16, 0.2)
+    s.beat16(ALL, kick="x.......x.......", clap="....x.......x...", shaker="..x...x...x...x.", tick="x...x...x...x...")
+    s.melody("5:.5 6:.5 5:.5 4:.5 3 1' | 5:1.5 4:.5 3:2 | 6:.5 7:.5 6:.5 5:.5 4 1' | 7:2 5:2 | 1':.5 7:.5 6:.5 5:.5 6 3' | 2':1.5 1':.5 6:2 | 5:.5 6:.5 7:.5 1':.5 2' 7 | 1':3 r", organ, 0, 1, 0.42, 0.1, 0.15)
+    s.melody(THEME, organ, 8, 1, 0.4, -0.12, 0.1, 2)
+    s.melody(THEME, box, 8, 2, 0.22, 0.25, 0.25)
+    s.pad(glass, range(8, 16), 0, 0.09)
+    s.fill(7, snare, 0.2)
+    s.fill(15, snare, 0.24)
+    return s
+
+
 # ------------------------------------------------------------ fights
 def fight(bpm, key, mode, chords, riff, hook, kit, lead=big_horns, bass=growl, swing_theme=True, pads=strings, room=1.4, arp=None):
     s = Song(bpm, key, mode, chords, room=room, wet=0.18)
@@ -350,6 +371,7 @@ def receiver(): return fight(120, 57, "minor", [1, 1, 2, 1, 6, 4, 2, 5], [(0, 0.
 def sorter(): return fight(132, 53, "minor", [1, 1, 4, 5, 6, 4, 2, 5], [(0, 0.45, 0), (1, 0.45, 2), (2, 0.45, 0), (3, 0.3, 2), (3.5, 0.3, 3)], "5:.5 5:.5 5 1' 7 | 6:.5 6:.5 4 2:2 | 5:.5 5:.5 6 7 2' | 1':3 r | 3':.5 3':.5 1' 6 4 | 2':1.5 1':.5 7:2 | 4 6 1' 2' | 7:4", {"kick": "x.......x.......", "snare": "....X..x....X.xx", "tick": "x.x.x.x.x.x.x.x.", "anvil": "............X..."}, lead=horns)
 
 
+def wheel(): return fight(158, 55, "harm", [1, 1, 4, 5, 6, 4, 5, 1], [(0, 0.4, 0), (1, 0.4, 2), (2, 0.4, 0), (3, 0.4, 2)], "5:.5 6:.5 5:.5 4:.5 3 1' | 7:1.5 6:.5 5:2 | 4:.5 5:.5 6:.5 1':.5 4':2 | 2':4 | 3':.5 2':.5 1':.5 7:.5 6 3' | 4' 1' 6 4 | 5:.5 6:.5 7:.5 2':.5 7:2 | 1':4", {"kick": "x...x...x...x...", "snare": "....X..x....X.x.", "tick": "x.x.x.x.x.x.x.x.", "crash": "................"}, lead=organ)
 def thunderhead(): return fight(146, 50, "minor", [1, 1, 7, 7, 6, 6, 4, 5], [(0, 0.4, 0), (0.75, 0.4, 0), (1.5, 0.4, 0), (2.25, 0.4, 3), (3, 0.4, 2), (3.5, 0.4, 0)], "1' r:.5 1':.5 7 5 | 3':2 1':2 | 2':1.5 7:.5 4:2 | 2':4 | 1':1.5 6:.5 3:2 | 6 1' 3' 6' | 4' 3' 1' 6 | 2':4", DRIVE, pads=glass)
 
 
@@ -403,7 +425,7 @@ def st_death():
     return once(96, 57, "minor", 4.0, f, -18.0)
 
 
-TRACKS = [explore, city, ice, desert, forge, tide, foundry, meridian, seren, haven, home, vesper, battle, finale, titan, executor, liquidator, receiver, thunderhead, farthing, sorter]
+TRACKS = [explore, city, ice, desert, forge, tide, foundry, meridian, seren, haven, home, vesper, battle, finale, titan, executor, liquidator, receiver, thunderhead, farthing, sorter, jubilee, wheel]
 STINGS = [st_mission, st_victory, st_area, st_item, st_death]
 
 

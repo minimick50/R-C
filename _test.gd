@@ -65,6 +65,14 @@ func _ready():
 		await jobs_test()
 		get_tree().quit()
 		return
+	if OS.get_environment("CC_TEST") == "jubilee":
+		await jubilee_test()
+		get_tree().quit()
+		return
+	if OS.get_environment("CC_TEST") == "jubileeboss":
+		await jubileeboss_test()
+		get_tree().quit()
+		return
 	if OS.get_environment("CC_TEST") == "farthing":
 		await farthing_test()
 		get_tree().quit()
@@ -3886,6 +3894,226 @@ func fly_leg(leg: String, active: bool, tag: String, limit := 640.0) -> void:
 	for a in ["sprint", "move_back", "fire", "aim", "jump"]:
 		Input.action_release(a)
 	print("FLIGHT %s done: state %s stage %d/%d downed %d resets %d worst hull %d time %d" % [tag, w.state, w.stage_i + 1, w.data["stages"].size(), w.downed, w.resets, int(worst), int(t)])
+
+# ================================================================== Episode 13: Jubilee
+func jsp(at: Vector3) -> void:
+	w.player.leave_rail()
+	w.player.global_position = at + Vector3.UP * 0.4
+	w.player.velocity = Vector3.ZERO
+	w.player._clear_motion()
+
+## Jumps onto a rail near its start and rides it, hopping the barriers, until it lets go. Returns seconds ridden.
+func grind(r: GrindRail, from := 3.0, limit := 60.0) -> float:
+	var p: Player = w.player
+	jsp(r.at(from) + Vector3.UP * 1.2)
+	p.velocity = r.along(from) * 8.0
+	var t := 0.0
+	var on := 0.0
+	var hurt0: float = Game.health
+	while t < limit:
+		await get_tree().physics_frame
+		t += 1.0 / 60.0
+		if p.rail == r:
+			on += 1.0 / 60.0
+			for b in r.blocks:
+				var gap: float = (b[0] - p.rail_s) * signf(p.rail_v)
+				if b[2] and gap > 0.0 and gap < absf(p.rail_v) * 0.28 and p._rail_y <= 0.0:
+					Input.action_press("jump")
+			await get_tree().physics_frame
+			Input.action_release("jump")
+		elif on > 0.0 and not p.is_grinding():
+			break
+	print("RIDE ", r.name, " length ", int(r.length), " rode ", snappedf(on, 0.1) > 1.0, " took hits ", Game.health < hurt0 - 1.0, " ended near end ", p.global_position.distance_to(r.at(r.length)) < 14.0)
+	return on
+
+func jubilee_setup(quests: Array, flags: Array) -> void:
+	vesper_setup(["return_to_sender", "stormwatch", "lightning_rods", "boarding_party", "eye_of_the_storm", "dead_letters", "returns_desk", "three_seals", "special_delivery", "the_last_post"] + quests,
+		["vesper_intro", "vesper_done", "stormbreak", "glider", "postmark", "farthing_intro", "farthing_done", "farthing_free", "hall_open", "sorter_done", "seal_0", "seal_1", "seal_2", "sorter_met"] + flags)
+
+func jubilee_test():
+	jubilee_setup([], [])
+	Game.location = "farthing"
+	get_tree().change_scene_to_file("res://scenes/farthing.tscn")
+	await wait(4.0)
+	w = get_tree().current_scene
+	w._on_ship_hatch(); await wait(0.3)
+	print("TICKET ", Game.at_stage("golden_ticket", 0), " hatch says ", w.dialogue.choice_box.get_child(0).text if w.dialogue._choosing else "-")
+	await skip()
+	if get_tree().current_scene == w and not w._launching:
+		w._travel("jubilee", "jubilee")
+	await wait(4.0)
+	await fly_past()
+	w = get_tree().current_scene
+	await wait(5.0)
+	await skip()
+	print("SCENE ", w.name, " ticket done ", Game.is_quest_done("golden_ticket"), " roll_up ", Game.quest_stage("roll_up"))
+	await shot("ju01_arrive")
+	w._talk_rina(); await wait(0.3); await skip()
+	print("BOOTS ", Game.flags.has("rail_boots"), " stage ", Game.quest_stage("roll_up"))
+	await grind(w.get_node("Practice"))
+	await wait(1.5)
+	print("PRACTISED stage ", Game.quest_stage("roll_up"))
+	w._talk_rina(); await wait(0.3); await skip()
+	print("BULBS quest ", Game.at_stage("three_bulbs", 0))
+	for e in get_tree().get_nodes_in_group("enemy"):
+		if e.type in ["goose", "skittle"] or e.global_position.y < 6.0 and not e.elite:
+			e.queue_free()
+	await wait(0.3)
+	await grind(w.comet_rail, 6.0)
+	await wait(1.6)
+	print("CROWN landed ", w.player.is_on_floor(), " bulb away ", int(w.player.global_position.distance_to(w.bulbs["comet"]["at"])))
+	w._take_bulb("comet")
+	await grind(w.get_node("HomeRun"), 1.5)
+	await wait(1.5)
+	print("HOME at gate ", Vector2(w.player.global_position.x, w.player.global_position.z).distance_to(Fairground.GATE) < 30.0)
+	# The side rail can be leapt to from the coaster
+	jsp(w.comet_rail.at(w.comet_rail.length * 0.44) + Vector3.UP * 1.0)
+	w.player.yaw = atan2(-w.comet_rail.along(w.comet_rail.length * 0.44).x, -w.comet_rail.along(w.comet_rail.length * 0.44).z)
+	w.player.velocity = w.comet_rail.along(w.comet_rail.length * 0.44) * 12.0
+	await wait(0.5)
+	var was: String = w.player.rail.name if w.player.rail else "none"
+	Input.action_press("move_right"); Input.action_press("jump")
+	await wait(0.1)
+	Input.action_release("jump")
+	await wait(0.6)
+	Input.action_release("move_right")
+	print("LEAP from ", was, " to ", w.player.rail.name if w.player.rail else "none")
+	w.player.leave_rail()
+	# The gallery: a shot about every three quarters of a second
+	jsp(w._vp(Fairground.GALLERY) + Vector3(-3, 0, 0))
+	await wait(0.3)
+	w._start_gallery(); await wait(0.2); await skip()
+	var g := 0.0
+	while w.gallery["on"] and g < 60.0:
+		await wait(0.75)
+		g += 0.75
+		for d in w.ducks:
+			if d.visible and d.down <= 0.0 and d.value > 0 and randf() < 0.3:
+				d.take_damage(5.0, w.player.global_position, "blaster")
+				break
+	print("GALLERY won ", Game.flags.has("gallery_won"))
+	await skip()
+	for e in get_tree().get_nodes_in_group("enemy"):
+		if e.type == "skittle":
+			e.queue_free()
+	w._take_bulb("gallery")
+	# The Helter-Skelter: every cup must meet the balcony below and the one above
+	var ok := true
+	for k in w.cups.size():
+		var c: Array = w.cups[k]
+		var lo: float = c[2] - 0.25
+		var hi: float = c[3] - 0.25
+		var below: float = 0.0 if k == 0 else 1.6 + k * 4.9 + 0.2
+		var above: float = 1.6 + (k + 1) * 4.9 + 0.2
+		if absf(lo - below) > 1.2 or absf(hi - above) > 1.2:
+			ok = false
+			print("CUP ", k, " lo ", lo, " below ", below, " hi ", hi, " above ", above)
+	print("CUPS meet the balconies ", ok)
+	for e in get_tree().get_nodes_in_group("enemy"):
+		if e.type == "jack" and not e.elite:
+			e.queue_free()
+	var cup: AnimatableBody3D = w.cups[2][0]
+	jsp(cup.global_position + Vector3.UP * 0.3)
+	var y0: float = w.player.global_position.y
+	var most := 0.0
+	for i in 200:
+		await get_tree().physics_frame
+		most = maxf(most, absf(w.player.global_position.y - y0))
+	print("CUP carries him ", most > 1.5, " still on ", w.player.global_position.distance_to(cup.global_position) < 2.5)
+	w._take_bulb("helter")
+	await grind(w.get_node("Slide"), 1.5)
+	await wait(1.0)
+	print("BULBS ", w._bulb_count(), " stage ", Game.quest_stage("three_bulbs"), " korr ", w.npcs["korr"].visible)
+	w._talk_rina(); await wait(0.3); await skip()
+	print("BIG TOP ", Game.at_stage("the_big_top", 0))
+	# Side jobs
+	w._talk_wren(); await wait(0.3); await skip()
+	if not Game.quests.has("runaway_prizes"): Game.start_quest("runaway_prizes")
+	await wait(0.3)
+	var chased := 0.0
+	for i in 6:
+		while not Game.flags.has("prize_%d" % i) and chased < 120.0:
+			var to: Vector3 = w.prizes[i]["node"].global_position - w.player.global_position
+			if to.length() > 14.0:
+				jsp(w.prizes[i]["node"].global_position + Vector3(10, 1, 0))
+			else:
+				w.player.global_position += (to * Vector3(1, 0, 1)).normalized() * 0.166
+			await get_tree().physics_frame
+			chased += 1.0 / 60.0
+	print("PRIZES stage ", Game.quest_stage("runaway_prizes"))
+	w._talk_wren(); await wait(0.3); await skip()
+	w._talk_korr(); await wait(0.3); await skip()
+	if not Game.quests.has("the_juggler"): Game.start_quest("the_juggler")
+	w.markers["juggler"]._die()
+	await wait(0.4)
+	w._talk_korr(); await wait(0.3); await skip()
+	print("SIDES ", Game.is_quest_done("runaway_prizes"), " ", Game.is_quest_done("the_juggler"))
+	w._open_gate(); await wait(1.5)
+	print("GATE open ", w.gate_body.collision_layer == 0, " stage ", Game.quest_stage("the_big_top"))
+	await _wheel_fight()
+	await wait(9.0); await skip()
+	print("AFTER stage ", Game.quest_stage("the_big_top"), " free ", Game.flags.has("jubilee_free"))
+	w._talk_rina(); await wait(0.3); await skip(); await wait(2.0)
+	print("END panel ", w._end_panel != null, " done ", Game.flags.has("jubilee_done"))
+	await shot("ju20_end")
+	if w._end_panel: w.close_end_panel()
+	Game.save_game()
+	get_tree().change_scene_to_file("res://scenes/jubilee.tscn")
+	await wait(4.0)
+	w = get_tree().current_scene
+	print("RELOAD gate ", w.gate_body.collision_layer == 0, " wheel retired ", w.wheel._dead)
+	print("JUBILEE TEST DONE")
+
+## Fights the Wheel the way it asks to be fought: ride the ring for the bells, then shoot the hub on a jackpot.
+func _wheel_fight() -> void:
+	jsp(w._vp(Fairground.BIGTOP) + Vector3(0, 0, 25.0))
+	await wait(1.0); await skip(); await wait(0.5)
+	var b: FortuneWheel = w.wheel
+	print("WHEEL active ", b.active)
+	var t := 0.0
+	var jackpots := 0
+	var seen := {}
+	var last := ""
+	var deaths := 0
+	Game.weapons.append("blaster") if not Game.weapons.has("blaster") else null
+	w.player.equip("blaster")
+	while is_instance_valid(b) and not b._dead and t < 400.0:
+		await get_tree().physics_frame
+		t += 1.0 / 60.0
+		if Game.health < Game.max_health * 0.3:
+			Game.health = Game.max_health
+			deaths += 1
+		seen[b._state] = true
+		if b._state == "jackpot" and last != "jackpot":
+			jackpots += 1
+			print("JACK ", jackpots, " at ", int(t), " hp ", int(b.hp))
+		last = b._state
+		for e in w._reinforcements:
+			if is_instance_valid(e) and not e._dead and randf() < 0.01:
+				e._die()
+		var p: Player = w.player
+		if b._state == "jackpot":
+			if p.is_grinding(): p.leave_rail()
+			aim_at(b.hub_position())
+			Input.action_press("fire")
+		else:
+			Input.action_release("fire")
+			if not p.is_grinding() and p.is_on_floor() or p.global_position.y < 1.5 and not p.is_grinding():
+				jsp(w.ring_rail.at(randf() * w.ring_rail.length) + Vector3.UP * 0.9)
+	Input.action_release("fire")
+	print("WHEEL beaten ", b._dead, " jackpots ", jackpots > 2, " phases ", b.phase, " refills ", deaths, " time ", int(t), " saw ", seen.keys())
+
+func jubileeboss_test():
+	jubilee_setup(["golden_ticket", "roll_up", "three_bulbs"], ["jubilee_intro", "rail_boots", "bulb_comet", "bulb_gallery", "bulb_helter", "gallery_won", "top_open"])
+	Game.quests["the_big_top"] = {"stage": 1, "done": false, "counter": 0}
+	Game.location = "jubilee"
+	Game.level = 36
+	Game.has_position = false
+	get_tree().change_scene_to_file("res://scenes/jubilee.tscn")
+	await wait(4.0)
+	w = get_tree().current_scene
+	await _wheel_fight()
+	print("JUBILEE BOSS DONE")
 
 ## Skips the space flight that has just begun, and waits for the landing.
 func fly_past() -> void:

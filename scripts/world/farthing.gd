@@ -1089,6 +1089,10 @@ func _intro() -> void:
 # ================================================================== the Kestrel
 func _on_ship_hatch() -> void:
 	var opts := []
+	if Game.flags.has("farthing_done") and not Game.quests.has("golden_ticket"):
+		Game.start_quest("golden_ticket")
+	if Game.quests.has("golden_ticket"):
+		opts.append(["Fly to Jubilee.", func(): _travel("jubilee", "jubilee")])
 	for w in [["Vesper", "vesper", "vesper"], ["Haven Falls (Verdance)", "haven", "haven"], ["Mossgate (Verdance)", "jungle", "verdance"], ["Seren", "seren", "seren"], ["Meridian", "meridian", "meridian"], ["Kaldra", "kaldra", "kaldra"], ["Oriel", "oriel", "oriel"], ["Embrys", "embrys", "embrys"], ["Solenne", "solenne", "solenne"], ["Tessaly", "tessaly", "tessaly"], ["Port Halcyon", "halcyon", "halcyon"]]:
 		var scene: String = w[1]
 		var loc: String = w[2]
@@ -1118,6 +1122,8 @@ func _travel(scene: String, location: String) -> void:
 	Game.save_game()
 	await hud.fade_to(1.0, 1.0).finished
 	Sfx.start_ambience("")
+	if SpaceFlight.divert(get_tree(), location):
+		return
 	get_tree().change_scene_to_file("res://scenes/%s.tscn" % scene)
 
 # ================================================================== Window One
@@ -1364,9 +1370,11 @@ func _final_talk() -> void:
 		["Jax", "...I told her she never wrote."],
 		["Pip", "What do you want to do?"],
 		["Jax", "Find me a pen. We'll drop this one off by hand."],
+		["Pip", "Oh! There's a twelfth. It's dated Tuesday. 'Dear Jax, somebody sent me a golden ticket to a funfair. Gone to have a look. Back by tea.' ...Jax. It's Friday."],
 	], func():
 		Game.advance_quest("the_last_post")
 		Game.flags["farthing_done"] = true
+		Game.start_quest("golden_ticket")
 		Game.save_game()
 		_show_end_panel())
 

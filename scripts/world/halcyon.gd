@@ -275,6 +275,7 @@ func _build_world() -> void:
 	# The Archive
 	var ac: Vector2 = Skyport.MESAS["archive"][0]
 	archive = Skyport.archive(self, Skyport.angle_to(ac, Skyport.BRIDGES[1][1]))
+	Closeup.archive(self, Skyport.centre("archive"), Skyport.angle_to(ac, Skyport.BRIDGES[1][1]))
 	_marker("archive_gate", archive["gate_point"])
 	_marker("archive_inside", archive["inside_point"])
 	for i in 3:
@@ -309,6 +310,8 @@ func _build_world() -> void:
 	# The Gauntlet
 	var arc: Vector2 = Skyport.MESAS["arena"][0]
 	arena = Skyport.arena(self, Skyport.angle_to(arc, Skyport.BRIDGES[3][1]))
+	Closeup.arena(self, Skyport.centre("arena"), Skyport.angle_to(arc, Skyport.BRIDGES[3][1]))
+	Closeup.halcyon_rails(self)
 	_marker("arena_ring", arena["centre"] + Vector3.UP)
 	# Lamps along the landing pad and islets
 	for id in ["isle_n", "isle_w", "isle_e", "isle_sw", "isle_far"]:
@@ -743,6 +746,8 @@ func _on_ship_hatch() -> void:
 				opts.append(["Fly to Vesper.", _travel_vesper])
 				if Game.quests.has("returns_desk") or Game.at_stage("dead_letters", 1):
 					opts.append(["Fly to Farthing.", _travel_farthing])
+					if Game.quests.has("golden_ticket"):
+						opts.append(["Fly to Jubilee.", _travel_jubilee])
 	opts.append(["Fly back to Verdance.", _travel_verdance])
 	opts.append(["Not yet.", func(): pass])
 	_talk([
@@ -810,6 +815,16 @@ func _travel_farthing() -> void:
 	await hud.fade_to(1.0, 1.0).finished
 	Sfx.start_ambience("")
 	get_tree().change_scene_to_file("res://scenes/farthing.tscn")
+
+func _travel_jubilee() -> void:
+	_launching = true
+	player.controls_enabled = false
+	Game.location = "jubilee"
+	Game.has_position = false
+	Game.save_game()
+	await hud.fade_to(1.0, 1.0).finished
+	Sfx.start_ambience("")
+	get_tree().change_scene_to_file("res://scenes/jubilee.tscn")
 
 func _travel_haven() -> void:
 	_launching = true

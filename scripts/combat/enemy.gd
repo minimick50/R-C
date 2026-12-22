@@ -17,9 +17,14 @@ extends CharacterBody3D
 ## Farthing's lost post fights back: boxers sit about looking like parcels until Jax is close, then the lid lifts and the
 ## gloves come out; stampers hop after him and leap to stamp the ground he stands on (a ring shows where); paperwings
 ## are folded birds that circle in flocks and dive.
+## Jubilee's fairground robots: prize geese put their heads down and charge; skittles hop about in tens and knock each other
+## flying when one goes down; and jacks sit in their boxes lobbing fireworks, ducking under the lid between volleys.
 ## Any enemy hit by enough Frost Lance shards freezes solid for a few seconds and takes extra damage.
 
 signal defeated(enemy: Enemy)
+
+## These two charge in the same way.
+const HOUNDS := ["duskhound", "goose"]
 
 const TYPES := {
 	"scrapper": {"name": "Krell Scrapper", "hp": 45.0, "speed": 5.2, "damage": 11.0, "xp": 15, "credits": [4, 9], "radius": 0.55, "height": 1.3},
@@ -35,6 +40,9 @@ const TYPES := {
 	"boxer": {"name": "Boxed Boxer", "hp": 80.0, "speed": 5.4, "damage": 14.0, "xp": 30, "credits": [8, 14], "radius": 0.6, "height": 1.5},
 	"stamper": {"name": "Stamper", "hp": 150.0, "speed": 5.0, "damage": 20.0, "xp": 48, "credits": [12, 20], "radius": 0.75, "height": 2.4},
 	"paperwing": {"name": "Paperwing", "hp": 30.0, "speed": 8.5, "damage": 9.0, "xp": 16, "credits": [3, 7], "radius": 0.55, "height": 0.8},
+	"goose": {"name": "Prize Goose", "hp": 85.0, "speed": 6.0, "damage": 13.0, "xp": 32, "credits": [8, 14], "radius": 0.55, "height": 1.7},
+	"skittle": {"name": "Skittle", "hp": 48.0, "speed": 5.6, "damage": 10.0, "xp": 20, "credits": [4, 9], "radius": 0.45, "height": 1.6},
+	"jack": {"name": "Jack-in-the-Box", "hp": 110.0, "speed": 0.0, "damage": 14.0, "xp": 38, "credits": [10, 16], "radius": 0.65, "height": 1.9},
 	"duskhound": {"name": "Duskhound", "hp": 60.0, "speed": 6.2, "damage": 12.0, "xp": 24, "credits": [5, 10], "radius": 0.6, "height": 1.2},
 }
 
@@ -141,6 +149,9 @@ func _ready() -> void:
 		"golem": _build_golem()
 		"duskhound": _build_duskhound()
 		"boxer": _build_boxer()
+		"goose": _use("enemy_goose", {"feather_white": Color(0.98, 0.75, 0.3), "paint_teal": Color(0.8, 0.15, 0.2)} if elite else {})
+		"skittle": _use("enemy_skittle", {"paint_white": Color(0.98, 0.78, 0.3)} if elite else {})
+		"jack": _build_jack()
 		"stamper": _build_stamper()
 		"paperwing": _use("enemy_paperwing", {"plain_white": Color(1.0, 0.85, 0.5)} if elite else {})
 	if elite:
@@ -387,6 +398,46 @@ func _boxer_wake() -> void:
 		Game.flags["boxer_hint"] = true
 		Game.say("Pip", "That parcel's got GLOVES! Jax, some of these boxes are boxing!")
 
+func _build_jack() -> void:
+	var m := _use("enemy_jack", {"paint_violet": Color(0.75, 0.15, 0.2)} if elite else {})
+	for k in ["lid", "spring"]:
+		_parts[k] = m.find_child(k, true, false)
+	_jack_pose(0.0)
+
+## up: 0 shut in the box, 1 sprung right out.
+func _jack_pose(up: float) -> void:
+	_parts["lid"].rotation.x = -1.9 * minf(1.0, up * 2.0)
+	_parts["spring"].scale.y = maxf(0.05, up * 1.25)
+	_parts["spring"].visible = up > 0.05
+	_parts["head"].position.y = lerpf(0.28, 1.4, up) + sin(_anim * 9.0) * 0.06 * up
+	_parts["head"].scale = Vector3.ONE * lerpf(0.7, 1.0, up)
+	_parts["head"].visible = up > 0.03
+	_parts["head"].rotation.z = sin(_anim * 6.0) * 0.12 * up
+
+var _jack_up := 0.0
+
+func _jack(delta: float, to_player: Vector3, dist: float) -> void:
+	velocity.x = 0.0
+	velocity.z = 0.0
+	_gravity_move(delta)
+	var out := active and dist < 34.0 and _stagger <= 0.0 and fmod(_state_t, 5.2) < 3.4
+	_jack_up = move_toward(_jack_up, 1.0 if out else 0.0, delta * (5.0 if out else 3.0))
+	_jack_pose(_jack_up)
+	if not active:
+		return
+	_face(Vector3(to_player.x, 0, to_player.z), delta, 6.0)
+	if _jack_up >= 1.0 and _attack_cd <= 0.0:
+		_attack_cd = 0.85 if not elite else 0.55
+		var from: Vector3 = _parts["head"].global_position + Vector3.UP * 0.9
+		var target := _player.global_position + Vector3(_player.velocity.x, 0, _player.velocity.z) * 0.6 + Vector3(randf_range(-1.6, 1.6), 0, randf_range(-1.6, 1.6))
+		var t := 1.15
+		var p := Projectile.spawn(get_parent(), from, (target - from) / t + Vector3.UP * 0.5 * 14.0 * t, cfg["damage"], "mortar", "enemy", [Color(1.0, 0.4, 0.4), Color(0.4, 0.9, 1.0), Color(1.0, 0.8, 0.3)][randi() % 3])
+		p.gravity = 14.0
+		p.explode_radius = 2.0
+		p.exclude = [get_rid()]
+		p.life = 3.0
+		Sfx.play_at("boost", from, -4.0, 1.5)
+
 func _build_stamper() -> void:
 	_use("enemy_stamper", {"wood_handle": Color(0.25, 0.14, 0.3), "paint_blue": Color(0.7, 0.16, 0.14)} if elite else {})
 	_warn = Build.cyl(self, 3.2, 0.05, Build.glow(Color(1.0, 0.3, 0.25, 0.5), 1.5), Vector3(0, 0.08, 0), Vector3.ZERO, -1.0, 28)
@@ -529,7 +580,7 @@ func _rimeback(delta: float, to_player: Vector3, dist: float) -> bool:
 		_gravity_move(delta)
 		return true
 	if _state == "charge":
-		var spd: float = cfg["speed"] * (2.6 if type == "duskhound" else 3.4)
+		var spd: float = cfg["speed"] * (2.6 if type in HOUNDS else 3.4)
 		if _ledge_ahead(_charge_dir) or is_on_wall() and _state_t > 0.15:
 			_state_t = 9.0
 		velocity.x = _charge_dir.x * spd
@@ -749,6 +800,9 @@ func _physics_process(delta: float) -> void:
 	elif type == "stamper":
 		_stamper(delta, to_player, dist)
 		return
+	elif type == "jack":
+		_jack(delta, to_player, dist)
+		return
 	elif type == "paperwing":
 		_paperwing(delta, to_player, dist)
 		return
@@ -757,7 +811,7 @@ func _physics_process(delta: float) -> void:
 		if _stagger > 0.0:
 			_humanoid.hurt()
 		return
-	elif (type == "rimeback" or type == "duskhound") and _rimeback(delta, to_player, dist):
+	elif (type == "rimeback" or type in HOUNDS) and _rimeback(delta, to_player, dist):
 		pass
 	elif type == "duneborer":
 		_duneborer(delta, to_player, dist)
@@ -784,7 +838,7 @@ func _walk(delta: float, to_player: Vector3, dist: float) -> void:
 		if _state_t > (0.9 if (type == "bruiser" or type == "golem") else 0.6):
 			_state = "chase"
 	elif active:
-		var reach := 1.9 if (type == "scrapper" or type == "duskhound") else (2.6 if type in ["rimeback", "magmite", "boxer"] else 3.2)
+		var reach := 1.9 if (type == "scrapper" or type in HOUNDS) else (2.6 if type in ["rimeback", "magmite", "boxer"] else 3.2)
 		if type == "magmite" and dist > 6.0 and dist < 20.0 and _attack_cd <= 0.0:
 			_attack_cd = randf_range(2.6, 3.4)
 			_lob()
@@ -967,6 +1021,12 @@ func _animate(delta: float) -> void:
 		body.rotation.x = clamp(hv * 0.05, 0.0, 0.35)
 		return
 	_gait += delta * (4.0 + hv * 1.6)
+	if type == "skittle":
+		# It hops, and it wobbles, and it never quite falls over
+		body.position.y = 0.12 + absf(sin(_gait)) * 0.22 * clampf(hv / 2.0, 0.0, 1.0)
+		body.rotation.z = sin(_gait) * 0.2 * clampf(hv / 2.0, 0.15, 1.0)
+		body.rotation.x = -0.4 * clampf(_state_t / 0.4, 0.0, 1.0) if _state == "windup" else (lerpf(0.7, 0.0, clampf(_state_t / 0.4, 0.0, 1.0)) if _state == "recover" else 0.0)
+		return
 	if type == "boxer":
 		var bob := absf(sin(_gait * 1.5))
 		body.position.y = 0.72 + bob * 0.1
@@ -984,7 +1044,7 @@ func _animate(delta: float) -> void:
 		_parts["arm-1" if _strafe_dir > 0.0 else "arm1"].scale = Vector3(1, 1, other)
 		return
 	var step: float = sin(_gait) * clamp(hv / 3.0, 0.0, 1.0) * 0.6
-	if (type == "rimeback" or type == "duskhound") and _state == "charge":
+	if (type == "rimeback" or type in HOUNDS) and _state == "charge":
 		step = sin(_anim * 22.0) * 0.8
 	if _parts.has("head") and type != "duneborer":
 		_parts["head"].rotation.x = sin(_gait * 2.0) * 0.05 * clampf(hv, 0.0, 1.0) + sin(_anim * 1.7) * 0.04
@@ -992,8 +1052,8 @@ func _animate(delta: float) -> void:
 	if _parts.has("leg-1"):
 		_parts["leg-1"].rotation.x = step
 		_parts["leg1"].rotation.x = -step
-	var base_y := 0.85 if type == "scrapper" else (1.15 if type == "rimeback" else (0.8 if (type == "magmite" or type == "duskhound") else 1.6))
-	if (type == "rimeback" or type == "duskhound") and _state == "charge_windup":
+	var base_y := 0.85 if type == "scrapper" else (1.15 if type == "rimeback" else (0.8 if (type == "magmite" or type in HOUNDS) else 1.6))
+	if (type == "rimeback" or type in HOUNDS) and _state == "charge_windup":
 		body.rotation.x = -0.15
 		_parts["arm-1"].rotation.x = -0.6
 		_parts["arm1"].rotation.x = -0.6
@@ -1201,7 +1261,7 @@ func _play_death() -> void:
 		t.tween_callback(func():
 			FX.explosion(at.origin + away * h * 0.5 + Vector3.UP * 0.6, 3.6)
 			FX.debris(at.origin + away * h * 0.4 + Vector3.UP, Color(0.42, 0.36, 0.32) if kind_of == "golem" else Color(0.7, 0.28, 0.18), 12, 9.0, 0.3))
-	elif kind_of in ["scrapper", "boxer"]:
+	elif kind_of in ["scrapper", "boxer", "skittle", "jack", "goose"]:
 		t.tween_property(m, "global_position", at.origin + away * 1.2 + Vector3.UP * 1.3, 0.22).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
 		t.parallel().tween_property(m, "rotation", m.rotation + Vector3(-0.8, 7.0, 0.5), 0.42)
 		t.tween_property(m, "global_position", at.origin + away * 2.0, 0.2).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
@@ -1265,6 +1325,13 @@ func _die() -> void:
 	if _warn != null and is_instance_valid(_warn):
 		_warn.queue_free()
 	_play_death()
+	if type == "skittle":
+		# Strike!
+		for e in get_tree().get_nodes_in_group("enemy"):
+			if e != self and e.type == "skittle" and is_instance_valid(e) and e.global_position.distance_to(global_position) < 3.4:
+				var push: Vector3 = (e.global_position - global_position).normalized()
+				e._impulse = push * 11.0
+				e.take_damage.call_deferred(max_hp * 0.55, global_position, _last_kind)
 	Game.enemies_defeated += 1
 	Game.add_xp(cfg["xp"] * (2 if elite else 1))
 	Mastery.gain(_last_kind, cfg["xp"] * (2 if elite else 1) * 0.5)

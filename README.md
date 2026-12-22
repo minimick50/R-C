@@ -195,6 +195,17 @@ After the Episode 11 ending Rina calls: somebody is stealing the post. Fly home 
 
 Side jobs: **Wish You Were Here** (Clementine's five postcards, upgrades the Postmark) and **Bounty: The Stamp Collector** (Korr, at the Returns Desk once you have one seal).
 
+## Episode 13 missions (Jubilee)
+At the end of Episode 12 a golden ticket turns up in Rina's letters. Board the Kestrel and fly to Jubilee, the funfair moon.
+1. **Roll Up, Roll Up**: find Rina at the Main Gate and get the Rail Boots. Jump onto any glowing rail and they grab it. Space hops what's in the way, left or right plus Space leaps to a rail beside you, Shift goes faster, and Q steps off.
+2. **Three Golden Bulbs**: ride the Comet up to the Crown, score 22 at Dead-Eye Ducks (yellow 1, pink 3, Dandy's face -2), and climb the Helter-Skelter on the moving teacups. The slide is the way down.
+3. **The Big Top**: the Wheel of Fortune can only be hurt on a JACKPOT. Ride the ring rail and pass the bells to jam its brake, then shoot the hub while its doors are open.
+
+Side jobs: **Runaway Prizes** (six toy bears, for Wren) and **Bounty: The Juggler** (Korr, once you have one bulb). There are sky rails on Port Halcyon and Seren too, for when you go back.
+
+## Training and weapon levels
+Press K (or open the pause menu). Every level you gain is a point for one of fifteen skills, and you can take them all back for free. Weapons gain experience from what they defeat and from hitting bosses: +8% damage a level, a new trick at level 3, and an evolution with a new name at level 5.
+
 ## Courier contracts, stamps and jackets
 Once a world's story is finished, the contracts board beside the Kestrel has repeatable jobs for it, ranked bronze, silver or gold:
 - **Express Round**: drop a parcel at every mailbox round the roads, against the clock.
@@ -202,7 +213,7 @@ Once a world's story is finished, the contracts board beside the Kestrel has rep
 - **Clear-Out**: three waves of enemies, toughened to match your level. Halcyon, Seren and Vesper also have a harder **Overtime** version.
 - **Space Patrol**: take the Kestrel up and clear the sky above that world. A different fight on each one.
 
-Ranks add up to a courier rating, which unlocks seven jackets for Jax. The **Stamps** page of the pause menu shows the album: 24 stamps, one for each episode and for other feats.
+Ranks add up to a courier rating, which unlocks seven jackets for Jax. The **Stamps** page of the pause menu shows the album: 31 stamps, one for each episode and for other feats.
 
 ## Difficulty
 Enemies hit harder and take more beating the further along the story a world is. Settings has three levels: **Relaxed** (enemies hit about half as hard), **Courier** (the standard game) and **Legend**.

@@ -198,6 +198,7 @@ const GROUNDS := {
 	"seren": {"flat_tex": "clover", "path_tex": "paving", "steep_tex": "cliff_white", "flat_tile": 0.45, "path_tile": 0.35, "steep_tint": Color(0.86, 0.84, 0.9), "steep_mix": 0.55, "vary": 0.75},
 	"farthing": {"flat_tex": "grass", "path_tex": "cobble", "steep_tex": "cliff", "path_pick": Vector4(0.0, 0.0, 1.0, -0.38), "flat_tile": 0.5, "path_tile": 0.4,
 		"steep_tint": Color(0.7, 0.55, 0.4), "steep_mix": 0.55, "saturation": 1.1, "vary": 0.8},
+	"jubilee": {"flat_tex": "clover", "path_tex": "paving", "steep_tex": "cliff_white", "flat_tile": 0.5, "path_tile": 0.35, "steep_tint": Color(0.55, 0.5, 0.64), "steep_mix": 0.5, "saturation": 1.15, "vary": 0.5},
 	"vesper": {"flat_tex": "rubble", "path_tex": "mud", "steep_tex": "cliff_red", "flat_tile": 0.3, "path_tile": 0.25, "steep_tint": Color(0.5, 0.36, 0.34), "steep_mix": 0.45, "vary": 0.75},
 }
 

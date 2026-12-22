@@ -15,6 +15,7 @@ const WORLDS := {
 	"meridian": {"sea": Color(0.2, 0.16, 0.34), "low": Color(0.62, 0.44, 0.3), "high": Color(0.85, 0.66, 0.4), "air": Color(0.8, 0.6, 1.0), "level": 0.36, "cover": 0.2, "caps": 0.05, "night": 1.2},
 	"seren": {"sea": Color(0.7, 0.8, 0.95), "low": Color(0.5, 0.82, 0.74), "high": Color(0.95, 0.97, 1.0), "air": Color(0.7, 0.9, 1.0), "level": 0.58, "cover": 0.8, "caps": 0.0},
 	"vesper": {"sea": Color(0.2, 0.18, 0.24), "low": Color(0.5, 0.3, 0.24), "high": Color(0.62, 0.42, 0.32), "air": Color(0.55, 0.6, 0.95), "level": 0.3, "cover": 0.95, "caps": 0.0, "cloud": Color(0.42, 0.43, 0.55, 1.0)},
+	"jubilee": {"sea": Color(0.08, 0.3, 0.42), "low": Color(0.14, 0.45, 0.35), "high": Color(0.7, 0.5, 0.65), "air": Color(1.0, 0.6, 0.75), "level": 0.4, "cover": 0.3, "caps": 0.05, "night": 3.0},
 	"farthing": {"sea": Color(0.14, 0.34, 0.5), "low": Color(0.85, 0.62, 0.2), "high": Color(0.8, 0.34, 0.16), "air": Color(1.0, 0.85, 0.6), "level": 0.42, "cover": 0.4, "caps": 0.04},
 }
 const DOWN := {"verdance": "haven", "halcyon": "halcyon"}
@@ -110,6 +111,15 @@ const RUNS := {
 			{"do": "gate", "text": "Follow the parcels", "say": [["Jax", "If you want to know where the post goes... go with the post."]]},
 		],
 		"arrive": [["Pip", "It's lovely! It's all gold! It's completely covered in boxes!"], ["Rina", "(over comms) Farthing. It's real. Grandad wasn't making it up. Don't stand still, Jax."]]},
+	"farthing": {"to": "jubilee", "name": "TEN PAST EIGHT", "sky": [Color(0.02, 0.03, 0.09), Color(0.95, 0.35, 0.6), Color(0.2, 0.7, 0.85), 0.9, Color(1.0, 0.75, 0.65)], "rocks": [130, Vector3(900, 320, 1000), "ice", 28.0], "station": Vector3(180, 70, -820), "traffic": 9, "mines": 14,
+		"stages": [
+			{"do": "talk", "say": [["Pip", "Clear of Farthing. There's a queue. Jax, there's an actual QUEUE. All these ships have got golden tickets."], ["Jax", "And how many are coming the other way?"], ["Pip", "...None. Oh. I don't like that."]]},
+			{"do": "wave", "foes": [{"wasp": 8}, {"wasp": 6, "dart": 3}], "text": "Shoot down the ticket inspectors", "say": [["Dandy Fairweather", "(on every channel) Tickets please! TICKETS please! My little inspectors will just be checking your hull for weapons. By removing it."]]},
+			{"do": "collect", "n": 5, "what": "lifeboat", "spread": 430.0, "guard": {"wasp": 2}, "text": "Pick up the people who tried to leave", "say": [["Pip", "Lifeboats! Somebody DID try to leave. They've been drifting out here with a balloon."]]},
+			{"do": "ace", "name": "THE BARKER", "hp": 1500, "text": "Deal with the Barker", "taunts": ["Step right up!", "No refunds!", "You must be THIS TALL to shoot me down!"], "say": [["Dandy Fairweather", "Oh, a TROUBLEMAKER. Barker! Show this gentleman to the end of the queue."]]},
+			{"do": "gate", "text": "Follow the lights", "say": [["Jax", "Hold on, Rina."]]},
+		],
+		"arrive": [["Pip", "Oh, LOOK at it. It's all lit up. It's got a rollercoaster you can see from SPACE."], ["Jax", "Ten past eight in the evening, all the way round. That's not possible."], ["Pip", "Neither am I, and I'm lovely."]]},
 }
 
 ## Patrols: a repeatable run above each world, from the contracts board. par = seconds for gold, silver and bronze.
@@ -117,9 +127,9 @@ const PATROLS := {
 	"verdance": [[{"dart": 3}, {"dart": 3, "wasp": 4}, {"dart": 4, "lancer": 1}], [110, 170, 320]], "halcyon": [[{"wasp": 8}, {"dart": 4, "wasp": 4}, {"lancer": 2, "dart": 3}], [120, 180, 330]],
 	"tessaly": [[{"dart": 4}, {"lancer": 2}, {"dart": 4, "wasp": 6}], [130, 190, 340]], "solenne": [[{"dart": 5}, "frigate"], [150, 230, 400]], "embrys": [[{"dart": 3, "wasp": 5}, "ace"], [140, 220, 400]],
 	"oriel": [[{"lancer": 2, "dart": 3}, "frigate"], [160, 240, 420]], "kaldra": [[{"sentinel": 2}, {"dart": 5, "lancer": 2}], [140, 210, 380]], "meridian": [[{"wasp": 10}, {"dart": 4, "lancer": 2}, {"wasp": 6, "sentinel": 1}], [150, 220, 390]],
-	"seren": [[{"sentinel": 2}, "frigate"], [170, 250, 430]], "haven": [[{"dart": 4}, {"dart": 4, "lancer": 1}, {"lancer": 3}], [130, 195, 360]], "vesper": [[{"skiff": 3}, {"skiff": 4, "wasp": 4}, "ace"], [170, 250, 430]], "farthing": [[{"wasp": 8, "sentinel": 1}, {"dart": 4, "skiff": 2}, "ace"], [180, 260, 450]],
+	"seren": [[{"sentinel": 2}, "frigate"], [170, 250, 430]], "haven": [[{"dart": 4}, {"dart": 4, "lancer": 1}, {"lancer": 3}], [130, 195, 360]], "vesper": [[{"skiff": 3}, {"skiff": 4, "wasp": 4}, "ace"], [170, 250, 430]], "jubilee": [[{"wasp": 10}, {"skiff": 3, "dart": 3}, {"lancer": 3, "wasp": 6}, "ace"], [200, 290, 480]], "farthing": [[{"wasp": 8, "sentinel": 1}, {"dart": 4, "skiff": 2}, "ace"], [180, 260, 450]],
 }
-const PATROL_SKY := {"verdance": "verdance", "halcyon": "halcyon", "tessaly": "tessaly", "solenne": "solenne", "embrys": "embrys", "oriel": "oriel", "kaldra": "kaldra", "meridian": "meridian", "seren": "seren", "haven": "verdance", "vesper": "haven", "farthing": "vesper"}
+const PATROL_SKY := {"verdance": "verdance", "halcyon": "halcyon", "tessaly": "tessaly", "solenne": "solenne", "embrys": "embrys", "oriel": "oriel", "kaldra": "kaldra", "meridian": "meridian", "seren": "seren", "haven": "verdance", "vesper": "haven", "farthing": "vesper", "jubilee": "farthing"}
 
 static func planet(id: String) -> Dictionary:
 	return WORLDS["verdance" if id == "haven" else id]

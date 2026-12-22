@@ -6,12 +6,12 @@ extends Node3D
 ## ranks add up to a courier rating, which unlocks jackets.
 
 const FINALE := {"verdance": "liftoff", "halcyon": "the_archive", "tessaly": "cold_heart", "solenne": "hostile_director", "embrys": "heart_of_forge", "oriel": "ascendant",
-	"kaldra": "great_forge", "meridian": "the_lantern", "seren": "the_heartseed", "haven": "final_notice", "vesper": "eye_of_the_storm", "farthing": "the_last_post"}
+	"kaldra": "great_forge", "meridian": "the_lantern", "seren": "the_heartseed", "haven": "final_notice", "vesper": "eye_of_the_storm", "farthing": "the_last_post", "jubilee": "the_big_top"}
 const CREW := {
 	"verdance": ["scrapper", "scrapper", "hornet", "bruiser"], "halcyon": ["trooper", "hornet", "scrapper", "bruiser"], "tessaly": ["rimeback", "scrapper", "trooper", "rimeback"],
 	"solenne": ["duneborer", "trooper", "scrapper", "bruiser"], "embrys": ["magmite", "trooper", "hornet", "bruiser"], "oriel": ["aegis", "trooper", "hornet", "bruiser"],
 	"kaldra": ["golem", "trooper", "scrapper", "golem"], "meridian": ["duskhound", "duskhound", "trooper", "bruiser"], "seren": ["bulwark", "hornet", "trooper", "bruiser"],
-	"haven": ["bulwark", "scrapper", "hornet", "bruiser"], "vesper": ["trooper", "hornet", "duskhound", "bulwark"], "farthing": ["boxer", "paperwing", "stamper", "stamper"],
+	"haven": ["bulwark", "scrapper", "hornet", "bruiser"], "vesper": ["trooper", "hornet", "duskhound", "bulwark"], "farthing": ["boxer", "paperwing", "stamper", "stamper"], "jubilee": ["skittle", "goose", "jack", "goose"],
 }
 const JOBS := {
 	"express": {"name": "Express Round", "icon": "paper-plane-tilt", "about": "Drop a parcel at every mailbox on the round. Sprint, dash and don't stop to chat."},
@@ -71,6 +71,7 @@ static func roads(w: String) -> Array:
 		"meridian": return Twilight.PATHS
 		"haven": return Homeland.PATHS
 		"farthing": return Postlands.PATHS
+		"jubilee": return Fairground.PATHS
 	return []
 
 static func jobs_for(w: String) -> Array:

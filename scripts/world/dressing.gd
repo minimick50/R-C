@@ -13,6 +13,7 @@ const SOLID := {
 	"wreck_pod": [3.4, 1.8, 5.2], "hover_truck": [1.7, 1.3, 2.6], "generator": [1.8, 1.1, 1.0], "cable_reel": [0.9, 1.2, 1.2], "pipe_stack": [2.5, 1.5, 3.8], "sat_dish": [0.5, 2.4], "antenna": [0.4, 5.0],
 	"barrier": [2.2, 0.85, 0.6], "vending": [1.1, 2.1, 0.8], "planter": [2.2, 0.7, 0.9], "ac_unit": [1.2, 1.05, 0.9], "terminal": [0.4, 1.2], "ice_spikes": [0.8, 2.2], "cairn": [0.6, 1.3], "sled": [0.9, 0.8, 2.4],
 	"skeleton": [0.6, 1.2, 5.6], "pots": [0.7, 0.8], "anchor": [2.2, 0.6, 1.0], "fish_traps": [1.7, 0.9, 0.7], "buoy": [0.65, 1.8], "telescope": [0.5, 1.5], "crystals": [0.8, 1.8], "vent": [0.85, 0.9], "parcel_heap": [1.1, 0.8],
+	"fair/popcorn": [1.6, 2.4, 1.1], "fair/teacup": [1.7, 1.3], "fair/horse": [0.6, 1.0, 1.5], "fair/ticket_booth": [2.0, 2.6, 1.7],
 	"props/prop_crate": [1.4, 1.2, 1.4], "props/prop_crate_wood": [1.4, 1.2, 1.4], "props/prop_barrel": [0.45, 1.1], "props/prop_bench": [2.1, 0.5, 0.6], "props/prop_campfire": [0.8, 0.3], "props/prop_tent": [2.8, 1.6, 3.4],
 	"props/prop_fence": [2.5, 1.1, 0.12], "props/prop_container": [2.4, 2.2, 5.0], "props/prop_floodlight": [0.4, 4.0],
 }
@@ -60,6 +61,11 @@ const SCENES := {
 	"parcels": [2.4, ["parcel_heap", 0, 0, 0, 1.2], ["postbox", 1.8, 0.6, -20, 1.0]],
 	"parcels_big": [4.2, ["parcel_heap", 0, 0, 0, 2.1], ["parcel_heap", 2.9, 1.0, 80, 1.1], ["cart", -2.9, 1.2, 150, 1.0], ["postbox", 1.6, 2.8, 10, 1.0]],
 	"postbox": [1.0, ["postbox", 0, 0, 0, 1.0]],
+	"fair_cart": [2.4, ["fair/popcorn", 0, 0, 0, 1.1], ["props/prop_bench", 2.2, 0.4, -20, 0.9]],
+	"fair_balloons": [1.6, ["fair/balloons", 0, 0, 0, 1.2], ["props/prop_crate_wood", 0.9, 0.5, 20, 0.6]],
+	"fair_teacup": [2.6, ["fair/teacup", 0, 0, 0, 1.0]],
+	"fair_horse": [1.8, ["fair/horse", 0, 0, 0, 1.1, 0.9], ["planter", 0, -1.3, 0, 0.8]],
+	"fair_booth": [2.6, ["fair/ticket_booth", 0, 0, 0, 1.15], ["barrier", -2.2, 1.0, 40, 0.8]],
 	"vending": [1.4, ["vending", 0, 0, 0, 1.0]],
 	"planter": [1.5, ["planter", 0, 0, 0, 1.0]],
 	"planters": [2.4, ["planter", 0, 0, 0, 1.0], ["props/prop_bench", 0.0, 1.2, 0, 1.0]],
@@ -83,6 +89,7 @@ const WORLDS := {
 	"haven": {"road": ["farmyard", "signpost", "cart_stop", "postbox", "well", "rest", "woodcutter", "milestone", "checkpoint", "farmyard"], "wild": {"farmyard": 5, "fallen": 5, "woodcutter": 4, "arch": 2, "ruins": 2, "camp": 2, "wreck": 3, "boat": 2}, "stone": Color(0.6, 0.6, 0.54), "rock": Color(0.48, 0.49, 0.46)},
 	"vesper": {"road": ["checkpoint", "power", "relay", "cargo", "pipes", "antenna", "signpost", "wreck"], "wild": {"wreck": 5, "relay": 4, "antenna": 5, "pipes": 3, "columns": 3, "ruins": 2, "depot": 2}, "stone": Color(0.46, 0.46, 0.52), "rock": Color(0.36, 0.35, 0.39)},
 	"farthing": {"road": ["postbox", "parcels", "cart_stop", "signpost", "parcels_big", "rest", "farmyard", "postbox"], "wild": {"parcels_big": 9, "parcels": 7, "fallen": 5, "arch": 2, "cart_stop": 4, "columns": 2}, "stone": Color(0.76, 0.68, 0.56), "rock": Color(0.6, 0.53, 0.45)},
+	"jubilee": {"road": ["fair_cart", "rest", "fair_balloons", "signpost", "planters", "fair_teacup", "postbox", "fair_booth"], "wild": {"fair_teacup": 7, "fair_balloons": 7, "fair_horse": 8, "fair_cart": 5, "arch": 3, "columns": 4, "face": 2}, "stone": Color(0.7, 0.62, 0.72), "rock": Color(0.45, 0.42, 0.55)},
 	"halcyon": {"road": [], "deck": {"planters": 9, "planter": 8, "vending": 6, "kiosk": 5, "cargo": 8, "ac": 14, "dish": 6, "antenna": 5, "parked": 5, "power": 2}, "wild": {}, "stone": Color(0.78, 0.78, 0.8), "rock": Color(0.6, 0.6, 0.62)},
 }
 
@@ -128,7 +135,7 @@ func _ready() -> void:
 	if not is_inside_tree():
 		return
 	_space = get_world_3d().direct_space_state
-	_path = {"verdance": Terrain.path_distance, "tessaly": Glacier.path_distance, "solenne": Dunes.path_distance, "embrys": Ashlands.path_distance, "oriel": Tidelands.path_distance, "kaldra": Foundry.path_distance, "meridian": Twilight.path_distance, "seren": Garden.path_distance, "haven": Homeland.path_distance, "vesper": Stormfront.path_distance, "farthing": Postlands.path_distance}.get(world, Callable())
+	_path = {"verdance": Terrain.path_distance, "tessaly": Glacier.path_distance, "solenne": Dunes.path_distance, "embrys": Ashlands.path_distance, "oriel": Tidelands.path_distance, "kaldra": Foundry.path_distance, "meridian": Twilight.path_distance, "seren": Garden.path_distance, "haven": Homeland.path_distance, "vesper": Stormfront.path_distance, "farthing": Postlands.bare_distance, "jubilee": Fairground.bare_distance}.get(world, Callable())
 	_player = get_tree().get_first_node_in_group("player")
 	_find_keep_clear()
 	if w.has("deck"):

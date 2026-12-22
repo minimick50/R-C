@@ -234,6 +234,11 @@ func _process(delta: float) -> void:
 	var to := target - global_position
 	if to.length() > 25.0:
 		global_position = target
+	if player.is_grinding():
+		# On a rail he has to work to keep up, well out to one side of the camera
+		target += Basis(Vector3.UP, player.yaw) * Vector3(1.1, 0.2, -2.6)
+		global_position = global_position.lerp(target, clampf(delta * 14.0, 0.0, 1.0)) + player.velocity * delta * 0.9
+		to = Vector3.ZERO
 	_vel = _vel.lerp(to * 6.0, clamp(delta * 5.0, 0.0, 1.0))
 	global_position += _vel * delta
 	# Look where the camera looks, or at the player when idle

@@ -9,6 +9,7 @@ const LOOKS := {   # cover, opacity, lit colour, shaded colour, speed, stars
 	"oriel": [0.44, 0.9, Color(1.0, 0.97, 0.95), Color(0.62, 0.78, 0.92), 0.9, 0.0], "kaldra": [0.4, 0.75, Color(1.0, 0.76, 0.56), Color(0.62, 0.36, 0.46), 1.1, 0.15],
 	"meridian": [0.4, 0.75, Color(1.0, 0.72, 0.55), Color(0.36, 0.26, 0.5), 0.8, 0.9], "seren": [0.5, 0.95, Color(1.0, 0.99, 0.97), Color(0.7, 0.78, 0.95), 0.8, 0.0],
 	"farthing": [0.46, 0.95, Color(1.0, 0.96, 0.87), Color(0.82, 0.7, 0.68), 0.9, 0.0],
+	"jubilee": [0.42, 0.85, Color(1.0, 0.62, 0.62), Color(0.32, 0.26, 0.5), 0.8, 0.5],
 	"vesper": [0.85, 0.85, Color(0.5, 0.5, 0.6), Color(0.2, 0.19, 0.28), 5.0, 0.0], "menu": [0.45, 0.85, Color(1.0, 0.8, 0.66), Color(0.75, 0.5, 0.6), 1.0, 0.2],
 }
 static var _noise: NoiseTexture2D

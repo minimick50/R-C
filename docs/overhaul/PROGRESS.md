@@ -13,7 +13,11 @@ Third run: space flight rebuilt from scratch (scripts/flight/space.gd, space_hud
 space patrols in the contracts, Kestrel upgrades in the shop, set dressing + hidden caches (scripts/world/dressing.gd), animals (wildlife.gd), models in tools/blender/space.py
 and dressing.py. World textures now import as Basis Universal, which saves about 11 MB.
 
+Fourth run: weapon levels, evolutions and the training tree (scripts/player/mastery.gd, page in menus.gd), Episode 13 Jubilee (jubilee.gd, fairground.gd, fortune_wheel.gd,
+grind_rail.gd and the riding code in player.gd, models in tools/blender/fair.py), close-up detail and sky rails (closeup.gd). Tests: CC_TEST=jubilee and jubileeboss.
+Do not edit scripts while fastreg.sh is running, and do not export at the same time: both make the tests fail for no real reason.
+
 Still to do, best first:
 1. Somebody should play it: difficulty curve, contract par times, how the music and sounds actually sound, speed on a real Windows PC.
-2. Art: the Archive and arena on Halcyon, the vault inside Tessaly, Seren's islands up close, bridges and gates.
+2. Art: bridges and gates, boss arenas on the older worlds.
 3. Zip size: GitHub refuses files over 104,857,600 bytes so check dist/ before publishing. New art needs something else trimmed (jax.glb is the biggest model, at 4.4 MB imported).

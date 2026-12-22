@@ -102,6 +102,8 @@ func _ready() -> void:
 	_build_heart()
 	_build_routes()
 	_build_seeds()
+	Closeup.seren(self)
+	Closeup.seren_rails(self)
 	_build_npcs()
 	_build_enemies()
 	_build_pickups()
@@ -1263,6 +1265,8 @@ func _on_ship_hatch() -> void:
 		opts.append(["Lift off. Fly home to Verdance.", _launch_seren])
 	if Game.quests.has("returns_desk") or Game.at_stage("dead_letters", 1):
 		opts.append(["Fly to Farthing.", func(): _travel("farthing")])
+		if Game.quests.has("golden_ticket"):
+			opts.append(["Fly to Jubilee.", func(): _travel("jubilee")])
 	opts.append(["Fly back to Meridian.", func(): _travel("meridian")])
 	opts.append(["Fly back to Kaldra.", func(): _travel("kaldra")])
 	opts.append(["Fly back to Oriel.", func(): _travel("oriel")])

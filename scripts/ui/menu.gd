@@ -217,6 +217,8 @@ func _continue() -> void:
 		get_tree().change_scene_to_file("res://scenes/haven.tscn")
 	elif Game.location == "vesper":
 		get_tree().change_scene_to_file("res://scenes/vesper.tscn")
+	elif Game.location == "jubilee":
+		get_tree().change_scene_to_file("res://scenes/jubilee.tscn")
 	elif Game.location == "farthing":
 		get_tree().change_scene_to_file("res://scenes/farthing.tscn")
 	else:

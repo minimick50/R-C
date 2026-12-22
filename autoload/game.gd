@@ -81,7 +81,9 @@ func _on_node_added(n: Node) -> void:
 func _clouds() -> void:
 	if get_tree().current_scene:
 		CloudDome.add_to(get_tree().current_scene)
+		Grade.apply(get_tree().current_scene)
 		Detailer.run(get_tree().current_scene)
+		Cliffs.add_to(get_tree().current_scene)
 		Contracts.add_to(get_tree().current_scene)
 		Dressing.add_to(get_tree().current_scene)
 

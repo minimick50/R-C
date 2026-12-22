@@ -1,0 +1,228 @@
+class_name Cliffs
+extends Node3D
+## Rock for the edges of the world (models from tools/blender/cliffs.py). Every map used to end in a smooth slope with
+## square corners and plain boxes on the horizon. This stands two staggered rows of cliffs round the rim, breaks up steep
+## ground with crags and slabs, and swaps far-off blocks for mesas and mountains of the same size. Always in the same places.
+
+## [surface, colour, horizon shape, pillars, how many crags]
+const ROCK := {
+	"verdance": ["cliff", Color(0.42, 0.43, 0.38), "peak", 0, 60], "haven": ["cliff", Color(0.44, 0.44, 0.4), "peak", 0, 50],
+	"tessaly": ["rock_blue", Color(0.42, 0.5, 0.64), "peak", 0, 60], "solenne": ["cliff_red", Color(0.72, 0.47, 0.31), "mesa", 9, 60],
+	"embrys": ["basalt", Color(0.27, 0.2, 0.21), "peak", 7, 70], "oriel": ["cliff_white", Color(0.62, 0.62, 0.66), "mesa", 6, 60],
+	"kaldra": ["sandstone", Color(0.6, 0.34, 0.23), "mesa", 10, 70], "meridian": ["rock_dark", Color(0.4, 0.33, 0.42), "mesa", 8, 60],
+	"vesper": ["cliff_red", Color(0.4, 0.31, 0.31), "mesa", 4, 60], "farthing": ["cliff", Color(0.58, 0.47, 0.36), "", 0, 45],
+	"jubilee": ["cliff_white", Color(0.44, 0.4, 0.54), "", 0, 40],
+}
+
+static var _mesh := {}
+
+var world := ""
+var _keep: Array = []
+var _path := Callable()
+
+static func add_to(scene: Node) -> void:
+	if scene == null or not ("player" in scene) or not ROCK.has(Game.location) or scene.has_node("Cliffs"):
+		return
+	var c := Cliffs.new()
+	c.name = "Cliffs"
+	c.world = Game.location
+	scene.add_child(c)
+
+static func model(id: String) -> Mesh:
+	if not _mesh.has(id):
+		var n: Node = (load("res://assets/models/cliffs/%s.glb" % id) as PackedScene).instantiate()
+		var mi := (n if n is MeshInstance3D else n.find_children("*", "MeshInstance3D", true, false)[0]) as MeshInstance3D
+		_mesh[id] = mi.mesh
+		n.free()
+	return _mesh[id]
+
+static func path_of(w: String) -> Callable:
+	return {"verdance": Terrain.path_distance, "tessaly": Glacier.path_distance, "solenne": Dunes.path_distance, "embrys": Ashlands.path_distance, "oriel": Tidelands.path_distance, "kaldra": Foundry.path_distance, "meridian": Twilight.path_distance, "haven": Homeland.path_distance, "vesper": Stormfront.path_distance, "farthing": Postlands.bare_distance, "jubilee": Fairground.bare_distance}[w]
+
+func _ready() -> void:
+	var k: Array = ROCK[world]
+	_path = path_of(world)
+	for m in Game.markers.values():
+		if is_instance_valid(m) and m is Node3D:
+			_keep.append((m as Node3D).global_position)
+	for g in ["enemy", "npc", "interactable", "updraft", "tether_anchor", "boss", "player", "grind_rail"]:
+		for n in get_tree().get_nodes_in_group(g):
+			if n is GrindRail:
+				var s := 0.0
+				while s < n.length:
+					_keep.append(n.at(s))
+					s += 9.0
+			elif n is Node3D:
+				_keep.append((n as Node3D).global_position)
+	var mat := Surf.make(k[0], k[1], 0.94, 0.0, {"model": true})
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash("cliffs" + world)
+	var spots := {}
+	var body := StaticBody3D.new()
+	add_child(body)
+	_rim(rng, spots, body)
+	_slopes(rng, spots, body, k[4], k[3])
+	for id in spots:
+		Foliage.scatter(self, model(id), spots[id], mat)
+	if k[2] != "":
+		_horizon(k[2], k[0], k[1])
+
+func _near(p: Vector3, r: float) -> bool:
+	for q in _keep:
+		if Vector2(p.x - q.x, p.z - q.z).length_squared() < r * r:
+			return true
+	return false
+
+func _put(spots: Dictionary, id: String, t: Transform3D) -> void:
+	if not spots.has(id):
+		spots[id] = []
+	spots[id].append(t)
+
+func _rim(rng: RandomNumberGenerator, spots: Dictionary, body: StaticBody3D) -> void:
+	for row in 2:
+		var far: float = [181.0, 193.0][row]
+		for side in 4:
+			var out := Vector3([0, 1, 0, -1][side], 0, [1, 0, -1, 0][side])
+			var along := Vector3(out.z, 0, -out.x)
+			var t := -far - 2.0
+			while t < far + 2.0:
+				var id: String = ["wall_a", "wall_b", "wall_c"][rng.randi() % 3]
+				var s := rng.randf_range(0.85, 1.25) * (1.0 if row == 0 else 1.45)
+				var p := out * (far + rng.randf_range(-3.0, 2.5)) + along * t
+				t += rng.randf_range(10.5, 13.5) * (1.0 if row == 0 else 1.3)
+				var y := Terrain.height_at(clampf(p.x, -199, 199), clampf(p.z, -199, 199))
+				var front := p - out * 5.0
+				if row == 0 and (_near(p, 15.0) or float(_path.call(Vector2(front.x, front.z))) < 9.0):
+					continue
+				if Terrain.water_level > -50.0 and y < Terrain.water_level + 0.6:
+					continue
+				# Corners turn to face the middle rather than one side
+				var face := atan2(-out.x, -out.z) + rng.randf_range(-0.28, 0.28)
+				if absf(p.dot(along)) > far - 14.0:
+					face = atan2(-p.x, -p.z)
+				var low := Terrain.height_at(clampf(front.x, -199, 199), clampf(front.z, -199, 199))
+				var at := Vector3(p.x, minf(y, low + 3.0) - 1.6, p.z)
+				_put(spots, id, Transform3D(Basis(Vector3.UP, face).scaled(Vector3(s, s * rng.randf_range(0.85, 1.25), s)), at))
+				if row == 0:
+					Build.collider_box(body, Vector3(15.0 * s, 30.0, 6.0 * s), at + Vector3(0, 12.0, 0) + Vector3(sin(face), 0, cos(face)) * -2.6, Vector3(0, rad_to_deg(face), 0))
+
+func _slopes(rng: RandomNumberGenerator, spots: Dictionary, body: StaticBody3D, crags: int, pillars: int) -> void:
+	var made := []
+	var c := 0
+	var sl := 0
+	var w := 0
+	for i in 5200:
+		if c >= crags and sl >= 70:
+			break
+		var x := rng.randf_range(-170, 170)
+		var z := rng.randf_range(-170, 170)
+		var y := Terrain.height_at(x, z)
+		if y < -40.0 or (Terrain.water_level > -50.0 and y < Terrain.water_level + 0.8):
+			continue
+		var g := Vector2(Terrain.height_at(x + 2.0, z) - Terrain.height_at(x - 2.0, z), Terrain.height_at(x, z + 2.0) - Terrain.height_at(x, z - 2.0)) / 4.0
+		var steep := g.length()
+		if steep < 0.3:
+			continue
+		var p := Vector3(x, y, z)
+		var pd: float = _path.call(Vector2(x, z))
+		var close := false
+		for q in made:
+			if p.distance_to(q) < 7.0:
+				close = true
+				break
+		if close or pd < 7.5 or _near(p, 9.0):
+			continue
+		var face := atan2(-g.x, -g.y) + rng.randf_range(-0.5, 0.5)
+		if steep > 1.0 and w < 46:
+			# A real drop: a piece of cliff set into it, looking out over the low side
+			var low := Terrain.height_at(x - g.x / steep * 6.0, z - g.y / steep * 6.0)
+			var high := Terrain.height_at(x + g.x / steep * 5.0, z + g.y / steep * 5.0)
+			var tall := clampf(high - low, 4.0, 22.0)
+			var sc := (tall + 1.5) / 13.0
+			var fc := atan2(-g.x, -g.y) + rng.randf_range(-0.16, 0.16)
+			_put(spots, ["wall_a", "wall_b", "wall_c"][rng.randi() % 3], Transform3D(Basis(Vector3.UP, fc).scaled(Vector3(clampf(sc, 0.45, 0.9), sc * 0.85, clampf(sc, 0.4, 0.8))), Vector3(x, low - 0.8, z)))
+			w += 1
+			made.append(p)
+			continue
+		if steep > 0.6 and c < crags:
+			var s := rng.randf_range(0.7, 1.7)
+			_put(spots, "crag", Transform3D(Basis(Vector3.UP, face).scaled(Vector3(s, s * rng.randf_range(0.8, 1.3), s)), p - Vector3(0, 0.9 * s, 0)))
+			Build.collider_cyl(body, 1.7 * s, 5.0 * s, p + Vector3(0, 1.4 * s, 0))
+			c += 1
+			made.append(p)
+		elif steep <= 0.6 and sl < 70:
+			var s := rng.randf_range(0.5, 1.3)
+			var up := Vector3(-g.x, 1.0, -g.y).normalized()
+			_put(spots, "slabs", Transform3D((Basis(Quaternion(Vector3.UP, up)) * Basis(Vector3.UP, rng.randf() * TAU)).scaled(Vector3.ONE * s), p - Vector3(0, 0.35 * s, 0)))
+			sl += 1
+			made.append(p)
+	for i in 400:
+		if pillars <= 0:
+			break
+		var x := rng.randf_range(-160, 160)
+		var z := rng.randf_range(-160, 160)
+		var y := Terrain.height_at(x, z)
+		var p := Vector3(x, y, z)
+		if y < -40.0 or (Terrain.water_level > -50.0 and y < Terrain.water_level + 0.5) or float(_path.call(Vector2(x, z))) < 13.0 or _near(p, 22.0):
+			continue
+		var s := rng.randf_range(0.6, 1.25)
+		_put(spots, "pillar", Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(s, s, s)), p - Vector3(0, 0.8, 0)))
+		Build.collider_cyl(body, 3.2 * s, 16.0 * s, p + Vector3(0, 8.0 * s, 0))
+		_keep.append(p)
+		pillars -= 1
+
+## Anything big, plain and far away becomes a mountain or a mesa of the same size.
+func _horizon(shape: String, kind: String, tint: Color) -> void:
+	var found := []
+	var todo: Array = get_parent().get_children()
+	while not todo.is_empty():
+		var n: Node = todo.pop_back()
+		if n == self or n is CanvasLayer or n is Player:
+			continue
+		var mi := n as MeshInstance3D
+		if mi and mi.visible and mi.mesh and not (mi.mesh is SphereMesh and mi.scale.y > mi.scale.x * 0.6 or mi.mesh is TorusMesh or mi.mesh is QuadMesh or mi.mesh is PlaneMesh) and mi.name != "Dome":
+			var box := mi.global_transform * mi.get_aabb()
+			var mid := box.get_center()
+			var way := maxf(absf(mid.x), absf(mid.z))
+			if (way > 206.0 or Vector2(mid.x, mid.z).length() > 240.0) and way < 900.0 and box.size.y > 10.0 and maxf(box.size.x, box.size.z) > 8.0 and box.size.x < 260.0 and box.size.z < 260.0 and box.position.y < 130.0:
+				# Stacked pieces are one hill
+				var joined := false
+				for f in found:
+					var fc: Vector3 = (f[1] as AABB).get_center()
+					if Vector2(fc.x - mid.x, fc.z - mid.z).length() < 9.0:
+						f[1] = (f[1] as AABB).merge(box)
+						(f[0] as Array).append(mi)
+						joined = true
+						break
+				if not joined:
+					found.append([[mi], box])
+				continue
+		for c in n.get_children():
+			if c is Node3D and not (c is GPUParticles3D):
+				todo.append(c)
+	if found.is_empty():
+		return
+	var m := model(shape)
+	var own := m.get_aabb()
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash("horizon" + world)
+	var list := []
+	for f in found:
+		var b: AABB = f[1]
+		for piece in f[0]:
+			(piece as MeshInstance3D).visible = false
+		var wide := maxf(b.size.x, b.size.z) * 1.12
+		var s := Vector3(wide / own.size.x, b.size.y * rng.randf_range(0.95, 1.2) / own.size.y, wide / own.size.z * 0.85)
+		var at := b.get_center()
+		list.append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(s), Vector3(at.x, b.position.y - own.position.y * s.y - 2.0, at.z)))
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.mesh = m
+	mm.instance_count = list.size()
+	for i in list.size():
+		mm.set_instance_transform(i, list[i])
+	var mi2 := MultiMeshInstance3D.new()
+	mi2.multimesh = mm
+	mi2.material_override = Surf.make(kind, tint, 0.96, 0.0, {"model": true, "tile": 0.05})
+	mi2.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(mi2)

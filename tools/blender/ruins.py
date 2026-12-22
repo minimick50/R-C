@@ -310,3 +310,111 @@ if want("coral_spire"):
         d = smin(d, foot, 0.18)
         return d + 0.022 * np.abs(noise(Q, 5.0)) + 0.012 * noise(Q, 11.0)
     go("coral_spire", [piece("rock_stone", coral, 4200, 0.046, 0.2), piece("brass_trim", lambda Q: np.min(np.stack([hoop(Q, (0, 0.52, 0), Y, 0.86, 0.055, 0.09), hoop(Q, (0, 3.10, 0), Y, 0.44, 0.05, 0.08), hoop(Q, (0, 4.2, 0), Y, 0.42, 0.035, 0.05)]), axis=0), 900, 0.034, 0.12), piece("glow_rune", lambda Q: ball(Q, (0, 4.22, 0), 0.30), 260, 0.05, 0.12)], ((0, 2.4, 0), 10.5, -28))
+
+
+# ---- roadside ruins for Dressing (assets/models/dress/ruin_*.glb): same places and sizes as SOLID in dressing.gd expects
+paint(masonry_block=((0.6, 0.6, 0.55), 0.9, 0), stone_pale=((0.7, 0.69, 0.64), 0.85, 0), plain_green=((0.3, 0.46, 0.2), 0.95, 0), glow_cool=((0.45, 0.9, 1.0), 0.3, 0, 1.6))
+
+
+def moss(stone, low=0.35, k=0.5):
+    """Moss lying on whatever faces up: a skin over the stone where the noise lets it grow."""
+    def f(Q):
+        e = 0.06
+        up = (stone(Q + V(0, e, 0)) - stone(Q)) / e
+        return smax(np.abs(stone(Q)) - 0.035, np.maximum(0.72 - up, np.maximum(k * 0.5 - noise(Q, 1.1), low - Q[:, 1])) * 0.35, 0.03)
+    return f
+
+
+def put(name, parts, view, distance=0.5):
+    t = Thing(name)
+    t.part(name, (0, 0, 0), parts)
+    t.save(OUT, PREV, samples=20, distance=distance, view=view)
+
+
+def drum(Q, c, ax, r, half, seed=0.0):
+    ax = V(*ax) / np.linalg.norm(ax)
+    q = Q - V(*c)
+    h = q @ ax
+    p = q - h[:, None] * ax
+    s_ = np.cross(ax, V(0.31, 0.2, 0.93))
+    s_ /= np.linalg.norm(s_)
+    a = np.arctan2(p @ s_, p @ np.cross(ax, s_))
+    return smax((np.sqrt((p ** 2).sum(1)) - r + 0.045 * np.abs(np.cos(a * 6)) ** 0.6) * 0.85, np.abs(h + 0.10 * noise(Q + seed, 1.9)) - half, 0.04)
+
+
+if want("ruin_column"):
+    span((-1.2, -0.3, -1.2), (2.4, 4.2, 2.2))
+
+    def shaft(Q):
+        d = drum(Q, (0, 1.05, 0), (0, 1, 0), 0.50, 0.60)
+        d = np.minimum(d, drum(Q, (0.02, 2.15, 0.01), (0.03, 1, 0), 0.48, 0.50, 3))
+        d = np.minimum(d, smax(drum(Q, (0.05, 3.05, 0.02), (0.05, 1, 0.02), 0.46, 0.60, 5), (Q[:, 1] - 3.25 - 0.55 * Q[:, 0] - 0.4 * noise(Q, 1.7)) * 0.8, 0.03))
+        d = np.minimum(d, drum(Q, (1.25, 0.42, 1.0), (0.8, 0.0, 0.6), 0.44, 0.52, 9))
+        return chipped(Q, d, 0.08, 1.6) + worn(Q, 0.02, 2.2)
+
+    def base(Q):
+        d = np.min(np.stack([box(Q, (0, 0.10, 0), (0.64, 0.14, 0.64), 0.05), disc(Q, (0, 0.33, 0), Y, 0.60, 0.11, 0.05)] + [box(Q, (x, 0.08, z), (s, s * 0.7, s * 0.8), 0.04) for x, z, s in ((-0.85, 0.6, 0.17), (0.7, -0.75, 0.14), (0.45, 0.95, 0.12))]), axis=0)
+        return chipped(Q, d, 0.06, 1.8) + worn(Q, 0.015, 2.4)
+    put("ruin_column", [piece("masonry_block", shaft, 2300, 0.045, 0.16), piece("stone_pale", base, 700, 0.045, 0.16), piece("plain_green", moss(lambda Q: np.minimum(shaft(Q), base(Q)), 0.3, 0.1), 500, 0.05, 0.12)], ((0.4, 1.7, 0.3), 10.0, -28))
+
+if want("ruin_wall"):
+    span((-3.1, -0.3, -0.9), (3.4, 3.4, 1.7))
+
+    def wall_(Q):
+        d = box(Q, (0, 1.25, 0), (2.5, 1.35, 0.34), 0.06)
+        row = np.floor(Q[:, 1] / 0.52)
+        d = d + 0.055 * np.exp(-((Q[:, 1] / 0.52 - np.round(Q[:, 1] / 0.52)) / 0.055) ** 2)
+        a = (Q[:, 0] + row * 0.37) / 0.95
+        d = d + 0.055 * np.exp(-((a - np.round(a)) / 0.032) ** 2) + 0.03 * np.sin(np.floor(a) * 5.1 + row * 3.7)
+        top = 2.55 - 0.42 * np.maximum(Q[:, 0] + 1.2, 0) + 0.25 * np.sign(np.sin(np.floor((Q[:, 0] + row * 0.37) / 0.95) * 2.7))
+        d = smax(d, (Q[:, 1] - top - 0.25 * noise(Q, 1.6)) * 0.85, 0.04)
+        rub = np.min(np.stack([box(Q, (x, s * 0.45, z), (s, s * 0.62, s * 0.8), 0.05, [V(math.cos(x * 3), 0.1, math.sin(x * 3)), Y, V(-math.sin(x * 3), 0, math.cos(x * 3))]) for x, z, s in ((2.2, 0.85, 0.42), (2.75, 0.35, 0.33), (1.3, 0.75, 0.30), (0.5, 0.95, 0.24), (2.0, -0.55, 0.26))]), axis=0)
+        return chipped(Q, np.minimum(d, rub), 0.09, 1.5) + worn(Q, 0.022, 2.0)
+
+    def trim_(Q):
+        d = smax(box(Q, (-1.75, 2.62, 0), (0.75, 0.13, 0.46), 0.04), Q[:, 0] + 1.15 + 0.2 * noise(Q, 2), 0.03)
+        for s in (1, -1):
+            d = np.minimum(d, np.minimum(hoop(Q, (-1.55, 1.45, 0.34 * s), Z, 0.42, 0.055), disc(Q, (-1.55, 1.45, 0.34 * s), Z, 0.15, 0.06, 0.02)))
+        return np.minimum(d, box(Q, (0, 0.08, 0), (2.56, 0.14, 0.46), 0.05)) + worn(Q, 0.012, 2.4)
+    put("ruin_wall", [piece("masonry_block", wall_, 3400, 0.050, 0.2), piece("stone_pale", trim_, 1100, 0.040, 0.14), piece("plain_green", moss(wall_, 0.5, 0.05), 800, 0.05, 0.12)], ((0, 1.2, 0), 10.0, -28))
+
+if want("ruin_arch"):
+    span((-3.0, -0.4, -1.2), (3.0, 5.9, 2.5))
+
+    def arch_(Q):
+        r, a = np.hypot(Q[:, 0], Q[:, 1] - 3.3), np.arctan2(Q[:, 1] - 3.3, Q[:, 0])
+        k = a / math.pi * 9
+        d = np.maximum(np.abs(r - 1.92) - 0.42, np.maximum(np.abs(Q[:, 2]) - 0.46, 3.3 - Q[:, 1])) + 0.055 * np.exp(-((k - np.round(k)) / 0.07) ** 2)
+        d = smax(d, 0.62 - a - 0.12 * noise(Q, 1.8), 0.04)                       # the right-hand side has fallen
+        for s in (1, -1):
+            p = box(Q, (1.92 * s, 1.65, 0), (0.42, 1.68, 0.46), 0.06)
+            p = p + 0.055 * np.exp(-((Q[:, 1] / 0.62 - np.round(Q[:, 1] / 0.62)) / 0.05) ** 2)
+            if s > 0:
+                p = smax(p, (Q[:, 1] - 2.95 - 0.35 * (Q[:, 0] - 1.9) - 0.3 * noise(Q, 1.9)) * 0.85, 0.03)
+            d = np.minimum(d, p)
+        rub = np.min(np.stack([box(Q, (x, s * 0.5, z), (s, s * 0.7, s * 0.8), 0.06, [V(math.cos(z * 2), 0.12, math.sin(z * 2)), Y, V(-math.sin(z * 2), 0, math.cos(z * 2))]) for x, z, s in ((1.0, 1.3, 0.46), (0.1, 1.75, 0.36), (1.75, 1.75, 0.30), (-0.7, 1.1, 0.24))]), axis=0)
+        return chipped(Q, np.minimum(d, rub), 0.09, 1.4) + worn(Q, 0.022, 2.0)
+
+    def pale(Q):
+        k_ = 1.0 + 0.42 * (Q[:, 1] - 5.2)
+        key = box(np.stack([Q[:, 0] / k_, Q[:, 1], Q[:, 2]], axis=1), (0, 5.20, 0), (0.27, 0.48, 0.58), 0.06)
+        imp = np.min(np.stack([box(Q, (-1.92, 3.36, 0), (0.58, 0.14, 0.60), 0.05), box(Q, (-1.92, 0.12, 0), (0.60, 0.20, 0.62), 0.06), box(Q, (1.92, 0.12, 0), (0.60, 0.20, 0.62), 0.06)]), axis=0)
+        return np.minimum(key, imp) + worn(Q, 0.012, 2.4)
+    put("ruin_arch", [piece("masonry_block", arch_, 3400, 0.055, 0.22), piece("stone_pale", pale, 900, 0.045, 0.16), piece("plain_green", moss(arch_, 1.0, 0.05), 900, 0.055, 0.14)], ((0, 2.6, 0.3), 15.0, -24))
+
+if want("ruin_head"):
+    span((-2.4, -1.5, -2.0), (2.7, 3.4, 2.2))
+    ct, st = math.cos(0.16), math.sin(0.16)
+
+    def lean_(Q):
+        q = Q - V(0, 0.55, 0)
+        return np.stack([q[:, 0] * ct + q[:, 1] * st, -q[:, 0] * st + q[:, 1] * ct, q[:, 2]], axis=1)
+
+    def head_(Q):
+        q = lean_(Q)
+        d = smin(face(q, (0, 0.45, 0.30), 1.55), ell(q, (0, 0.55, -0.25), (1.05, 1.30, 0.98)), 0.2)
+        d = groove(d, np.where(q[:, 1] > 0.1, np.abs(q[:, 0] + 0.42 + 0.2 * np.sin(q[:, 1] * 3) + 0.1 * noise(Q, 2.4)), 9.0), 0.03, 0.08)
+        rub = np.min(np.stack([box(Q, (1.75, 0.05, 0.85), (0.42, 0.34, 0.36), 0.06), box(Q, (-1.35, -0.1, 0.95), (0.28, 0.24, 0.26), 0.05)]), axis=0)
+        return chipped(Q, np.minimum(d, rub), 0.09, 1.2) + worn(Q, 0.024, 1.8)
+    put("ruin_head", [piece("masonry_block", head_, 5000, 0.045, 0.2), piece("stone_pale", lambda Q: smax(np.abs(ell(lean_(Q), (0, 0.55, -0.25), (1.07, 1.32, 1.0))) - 0.06, np.abs(lean_(Q)[:, 1] - 1.05) - 0.10, 0.03), 400, 0.05, 0.16),
+                      piece("glow_cool", lambda Q: ell(sym(lean_(Q) - V(0, 0.45, 0.30)), (0.30 * 1.55, 0.18 * 1.55, 0.262 * 1.55), (0.185 * 1.55, 0.062 * 1.55, 0.05 * 1.55)), 200, 0.03, 0.08), piece("plain_green", moss(head_, 0.9, 0.05), 700, 0.05, 0.14)], ((0, 0.9, 0), 8.5, -28))

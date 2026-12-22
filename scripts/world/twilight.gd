@@ -193,9 +193,6 @@ static func m_krell() -> Material:
 static func m_lamp() -> Material:
 	return Build.glow(Color(1.0, 0.78, 0.42), 3.0)
 
-static func m_dusk() -> Material:
-	return Build.glow(Color(0.6, 0.5, 1.0, 0.9), 2.0)
-
 # ================================================================== builders
 ## A Wayfarer tent: a patched canvas cone on poles, with a prayer-banner on top. Returns the door point.
 static func tent(parent: Node3D, pos: Vector3, yaw: float, r: float, cloth: Color, sign_text := "") -> Vector3:

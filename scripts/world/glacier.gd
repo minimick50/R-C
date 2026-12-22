@@ -215,15 +215,6 @@ static func multimesh(parent: Node3D, mesh: Mesh, xforms: Array, material: Mater
 	parent.add_child(mi)
 	return mi
 
-static func cone_mesh() -> CylinderMesh:
-	var c := CylinderMesh.new()
-	c.top_radius = 0.0
-	c.bottom_radius = 1.0
-	c.height = 1.0
-	c.radial_segments = 8
-	c.rings = 1
-	return c
-
 static func lamp(parent: Node3D, pos: Vector3, color: Color) -> void:
 	Props.lamp(parent, "pole", pos, color, Vector3(0, 3.0, 0), 1.4, 9.0)
 

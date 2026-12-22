@@ -89,6 +89,7 @@ var _slide_hit := {}
 var slamming := false           # coming down on the wrench: swing it high in the air
 var _slam_t := 0.0              # the held breath at the top
 var _slam_from := 0.0
+var _dodges := 0                # how often he has dodged since the level began
 var _carry_t := 0.0             # just leapt out of a slide: the speed carries through the air
 var _roll := 0.0
 var rush := 0.0                 # 0 to 1, how fast it all feels (drives the streaks at the edge of the screen)
@@ -497,6 +498,9 @@ func _step(delta: float) -> void:
 			velocity.y = DOUBLE_JUMP_VELOCITY
 			_air_jumps -= 1
 			_jump_buffer = 0.0
+			if not Game.flags.has("slam_hint") and Game.weapons.has("wrench") and _nearest_enemy(12.0) != null:
+				Game.flags["slam_hint"] = true
+				Game.notify.emit("Swing the wrench up here (%s) to come down on them with a slam." % UI.key("melee"), Color(1.0, 0.8, 0.35))
 			_launch_t = 0.0
 			_jump_cut_ok = true
 			model._air_t = 0.0
@@ -548,6 +552,9 @@ func _step(delta: float) -> void:
 		FX.dust(global_position, 6, 0.5)
 		Feel.rumble(0.3, 0.1, 0.12)
 		_boots(2.0, 0.3)
+		_dodges += 1
+		if _dodges == 4 and not Game.flags.has("slide_hint"):
+			Game.notify.emit("Try keeping dodge (%s) held on the ground: Jax slides on his boots." % UI.key("dodge"), Color(0.4, 0.95, 1.0))
 
 	# Horizontal movement
 	var hv := Vector3(velocity.x, 0, velocity.z)
@@ -1456,6 +1463,9 @@ func _slam_step(delta: float) -> void:
 	velocity.y = 1.2 if _slam_t > 0.0 else -34.0
 	if _slam_t <= 0.0:
 		_boots(2.4, 0.1)
+	# Something is holding him up that is not a floor, a robot's head for one: that will do
+	if _slam_t < -0.12 and get_real_velocity().y > -2.0:
+		_slam_land()
 
 ## The wrench meets the ground: harder and wider the further he fell.
 func _slam_land() -> void:
@@ -1475,8 +1485,15 @@ func _slam_land() -> void:
 	for e in get_tree().get_nodes_in_group("damageable"):
 		var er: float = e.get("hit_radius") if e.get("hit_radius") != null else 0.5
 		var to: Vector3 = e.global_position - spot
-		if absf(to.y) < 2.6 and Vector2(to.x, to.z).length() < reach + er:
-			e.take_damage(dmg, global_position, "wrench_slam")
+		var tall: float = e.cfg["height"] if e is Enemy else 1.8
+		if to.y < 2.6 and to.y > -tall - 0.9 and Vector2(to.x, to.z).length() < reach + er:
+			# Square on its head: that hurts more, and he springs off it
+			var on_top := to.y < -tall * 0.6 and Vector2(e.global_position.x - global_position.x, e.global_position.z - global_position.z).length() < er + 0.7
+			e.take_damage(dmg * (1.4 if on_top else 1.0), global_position, "wrench_slam")
+			if on_top:
+				velocity.y = 9.0
+				_jump_cut_ok = false
+				_air_jumps = maxi(_air_jumps, 1)
 			FX.sparks(e.global_position + Vector3.UP * 0.6, Color(1.0, 0.8, 0.35), 10, 7.0)
 	FX.ring(spot, Color(1.0, 0.8, 0.35), reach + 1.0, 0.35)
 	FX.ring(spot, Color(0.35, 0.95, 1.0), reach * 0.6, 0.25)

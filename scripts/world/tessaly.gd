@@ -289,7 +289,6 @@ func _build_scenery() -> void:
 		cs.position = pos + Vector3(0, 1.5 * s, 0)
 		tree_body.add_child(cs)
 		placed += 1
-	var cone := Glacier.cone_mesh()
 	Foliage.scatter(self, Foliage.plant("pine"), greens, Foliage.make_material(0.0, 0.05))
 	var trunk := CylinderMesh.new()
 	trunk.top_radius = 0.5

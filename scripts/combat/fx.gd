@@ -251,6 +251,26 @@ static func ring(pos: Vector3, color: Color, max_radius := 6.0, time := 0.5) -> 
 	t.parallel().tween_property(r, "transparency", 1.0, time).set_ease(Tween.EASE_IN)
 	t.tween_callback(r.queue_free)
 
+## A red circle on the ground that fills up as the blow comes: be out of it when it is full.
+static func danger(pos: Vector3, radius: float, time: float) -> Node3D:
+	var root := _root()
+	if root == null:
+		return null
+	var hold := Node3D.new()
+	root.add_child(hold)
+	hold.global_position = pos
+	var red := Color(1.0, 0.26, 0.18)
+	var rim := Build.torus(hold, radius - 0.14, radius, Build.glow(Color(red, 0.85), 2.4))
+	rim.scale.y = 0.1
+	rim.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var disc := Build.cyl(hold, radius, 0.02, Build.glow(Color(red, 0.28), 1.4), Vector3.ZERO, Vector3.ZERO, -1.0, 40)
+	disc.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	disc.scale = Vector3(0.05, 1, 0.05)
+	var t := hold.create_tween()
+	t.tween_property(disc, "scale", Vector3.ONE, time)
+	t.tween_callback(hold.queue_free)
+	return hold
+
 static func beam(from: Vector3, to: Vector3, color: Color, width := 0.05, time := 0.06) -> void:
 	var root := _root()
 	if root == null:

@@ -84,6 +84,8 @@ var _stagger := 0.0
 var _wander_target := Vector3.ZERO
 var _wander_t := 0.0
 var _anim := 0.0
+var _circle: Node3D            # the danger circle under a slam that is on its way
+var _menace_k := 0.0            # how red it glows while it winds up
 var _player: Player
 var _dead := false
 var _strafe_dir := 1.0
@@ -835,6 +837,8 @@ func _walk(delta: float, to_player: Vector3, dist: float) -> void:
 			_do_melee(dist)
 			_state = "recover"
 			_state_t = 0.0
+			if type == "scrapper" and dist > 1.3:
+				_impulse += flat.normalized() * 5.0
 	elif _state == "recover":
 		if _state_t > (0.9 if (type == "bruiser" or type == "golem") else 0.6):
 			_state = "chase"
@@ -847,8 +851,7 @@ func _walk(delta: float, to_player: Vector3, dist: float) -> void:
 			_state = "windup"
 			_state_t = 0.0
 			_attack_cd = 1.6 if type in ["scrapper", "boxer"] else 2.6
-			if type == "bruiser" or type == "golem":
-				Sfx.play_at("alarm", global_position, -6.0, 0.7)
+			_telegraph()
 		elif dist > reach * 0.8:
 			move = flat.normalized() * speed
 		else:
@@ -1011,8 +1014,26 @@ func _do_melee(dist: float) -> void:
 					_player.shove(to.normalized() * 9.0)
 		Sfx.play_at("wrench", global_position, -4.0, 0.7)
 
+## Fair warning: a glint in the eye, and for the heavies a circle on the ground where the blow will land.
+func _telegraph() -> void:
+	var red := Color(1.0, 0.3, 0.2)
+	FX.flash(_eye.global_position if _eye else global_position + Vector3.UP * float(cfg["height"]), red, 0.5 if type != "scrapper" else 0.32, 0.18)
+	if type == "bruiser" or type == "golem":
+		Sfx.play_at("alarm", global_position, -6.0, 0.7)
+		_circle = FX.danger(global_position + Basis(Vector3.UP, _model.rotation.y) * Vector3(0, 0, 1.5) + Vector3.UP * 0.08, 5.0, 0.75)
+	else:
+		Sfx.play_at("ui", global_position, -14.0, 1.9)
+
+func _menace(k: float) -> void:
+	if k == _menace_k or _model == null:
+		return
+	_menace_k = k
+	Surf.fx(_model, "highlight", k, Color(1.0, 0.3, 0.2))
+
 func _animate(delta: float) -> void:
 	var body: Node3D = _parts.get("body")
+	if frozen_t <= 0.0:
+		_menace(snappedf(clampf(_state_t / (0.75 if type in ["bruiser", "golem"] else 0.4), 0.0, 1.0) * 0.8, 0.1) if _state == "windup" else 0.0)
 	var hv := Vector3(velocity.x, 0, velocity.z).length()
 	if type == "hornet":
 		for k in ["rotor-1", "rotor1"]:
@@ -1065,13 +1086,19 @@ func _animate(delta: float) -> void:
 	var arm_r: Node3D = _parts.get("arm1")
 	if _state == "windup":
 		var k: float = clamp(_state_t / (0.75 if (type == "bruiser" or type == "golem") else 0.4), 0.0, 1.0)
-		arm_l.rotation.x = -k * 2.2
-		arm_r.rotation.x = -k * 2.2
-		body.rotation.x = -k * 0.25
+		# Up quickly, then a held breath with a tremble in it
+		var e := 1.0 - pow(1.0 - k, 3.0)
+		var shiver := sin(_anim * 55.0) * 0.05 * smoothstep(0.5, 1.0, k)
+		arm_l.rotation.x = -e * 2.3 + shiver
+		arm_r.rotation.x = -e * 2.3 - shiver
+		body.rotation.x = -e * 0.28
 	elif _state == "recover":
-		arm_l.rotation.x = lerp(0.8, 0.0, clamp(_state_t * 2.0, 0.0, 1.0))
+		# Down in a blur, the whole body behind it, and slowly upright again
+		var hit := clampf(_state_t / 0.07, 0.0, 1.0)
+		var back := smoothstep(0.12, 0.55, _state_t)
+		arm_l.rotation.x = lerpf(lerpf(-2.3, -0.5, hit), 0.0, back)
 		arm_r.rotation.x = arm_l.rotation.x
-		body.rotation.x = 0.2 * (1.0 - clamp(_state_t * 2.0, 0.0, 1.0))
+		body.rotation.x = lerpf(lerpf(-0.28, 0.42, hit), 0.0, back)
 	else:
 		arm_l.rotation.x = -step * 0.5
 		arm_r.rotation.x = step * 0.5
@@ -1329,6 +1356,8 @@ func _die() -> void:
 	remove_from_group("damageable")
 	if _warn != null and is_instance_valid(_warn):
 		_warn.queue_free()
+	if is_instance_valid(_circle):
+		_circle.queue_free()
 	_play_death()
 	if type == "skittle":
 		# Strike!

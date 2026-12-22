@@ -210,9 +210,6 @@ static func m_krell() -> Material:
 static func m_grav() -> Material:
 	return Build.glow(Color(0.72, 0.55, 1.0, 0.85), 2.2)
 
-static func m_ember() -> Material:
-	return Build.glow(Color(1.0, 0.5, 0.15), 3.0)
-
 static func m_slag() -> Material:
 	var m := ShaderMaterial.new()
 	var s := Shader.new()

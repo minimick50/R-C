@@ -53,7 +53,6 @@ static func m_wood() -> Material: return Build.mat(Color(0.45, 0.32, 0.2), 0.85)
 static func m_wood_dark() -> Material: return Build.mat(Color(0.32, 0.22, 0.14), 0.85)
 static func m_stone() -> Material: return Build.mat(Color(0.55, 0.56, 0.5), 0.9, 0.0, 0.0, "masonry")
 static func m_stone_dark() -> Material: return Build.mat(Color(0.4, 0.43, 0.38), 0.95, 0.0, 0.0, "masonry")
-static func m_moss() -> Material: return Build.mat(Color(0.22, 0.45, 0.18), 0.95)
 
 # ------------------------------------------------------------------ the Kestrel
 ## Jax's courier ship. Faces +Z (nose). Returns the ship root; its cargo ramp is at the back (-Z).
@@ -385,7 +384,6 @@ static func ruins(parent: Node3D, c: Vector3) -> Dictionary:
 	parent.add_child(root)
 	var stone := m_stone()
 	var stone_d := m_stone_dark()
-	var moss := m_moss()
 	var rune := Build.glow(Color(0.4, 0.9, 1.0), 1.5)
 	var body := StaticBody3D.new()
 	root.add_child(body)

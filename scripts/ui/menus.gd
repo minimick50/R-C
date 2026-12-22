@@ -72,6 +72,13 @@ func close() -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not visible:
+		if event.is_action_pressed("training") and player and player.controls_enabled and not player.dead:
+			get_viewport().set_input_as_handled()
+			open("training")
+		return
+	if event.is_action_pressed("training") and current == "training":
+		get_viewport().set_input_as_handled()
+		close()
 		return
 	if event.is_action_pressed("pause") or (event.is_action_pressed("journal") and current == "journal") or (event.is_action_pressed("map") and current == "map"):
 		get_viewport().set_input_as_handled()
@@ -90,7 +97,7 @@ func _rebuild() -> void:
 	dim.color = Color(0.02, 0.05, 0.1, 0.8)
 	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root.add_child(dim)
-	var wide: bool = current in ["journal", "map", "shop", "stamps", "contracts"]
+	var wide: bool = current in ["journal", "map", "shop", "stamps", "contracts", "training"]
 	var panel := PanelContainer.new()
 	var sb := UI.box(Color(UI.NAVY, 0.97), 20, Vector2(38, 28))
 	sb.border_color = UI.ORANGE
@@ -114,6 +121,7 @@ func _rebuild() -> void:
 		"map": _build_map()
 		"shop": _build_shop()
 		"stamps": _build_stamps()
+		"training": _build_training()
 		"contracts": _build_contracts()
 
 ## Folder tabs along the top, so every page is one click away.
@@ -123,7 +131,7 @@ func _tabs(w: float, h: float, drop: float) -> void:
 	hb.set_anchors_preset(Control.PRESET_CENTER)
 	hb.position = Vector2(-w * 0.5 + 20, -h * 0.5 + drop - 50)
 	root.add_child(hb)
-	for t in [["pause", "PAUSED", "package"], ["journal", "JOURNAL", "book-open"], ["map", "MAP", "map-trifold"], ["stamps", "STAMPS", "stamp"], ["settings", "SETTINGS", "gear-six"]]:
+	for t in [["pause", "PAUSED", "package"], ["journal", "JOURNAL", "book-open"], ["map", "MAP", "map-trifold"], ["training", "TRAINING", "lightning"], ["stamps", "STAMPS", "stamp"], ["settings", "SETTINGS", "gear-six"]]:
 		var on: bool = t[0] == current
 		var b := Button.new()
 		b.text = t[1]
@@ -180,6 +188,7 @@ func _build_pause() -> void:
 			close())
 	_button("Mission Journal", func(): open("journal"))
 	_button("Map", func(): open("map"))
+	_button("Training and weapons" + ("   (%d points to spend)" % Mastery.points() if Mastery.points() > 0 else ""), func(): open("training"))
 	_button("Stamps and jackets", func(): open("stamps"))
 	_button("Settings", func(): open("settings"))
 	_button("Save Game", func():
@@ -241,6 +250,90 @@ func _build_stamps() -> void:
 			Sfx.play("ui", -2.0, 1.2)
 			_rebuild())
 		row.add_child(b)
+
+# ------------------------------------------------------------------ training
+func _build_training() -> void:
+	_title("TRAINING   -   %d point%s to spend" % [Mastery.points(), "" if Mastery.points() == 1 else "s"])
+	var hint := UI.label("Every level is worth one point. Click a skill to learn it.", 18, UI.MUTED)
+	var cols := HBoxContainer.new()
+	cols.add_theme_constant_override("separation", 14)
+	_content.add_child(cols)
+	for b in 3:
+		var vb := VBoxContainer.new()
+		vb.add_theme_constant_override("separation", 7)
+		vb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		cols.add_child(vb)
+		var tint: Color = Mastery.BRANCHES[b][1]
+		vb.add_child(UI.label(Mastery.BRANCHES[b][0], 24, tint, UI.title_font))
+		for id in Mastery.SKILLS:
+			var s: Array = Mastery.SKILLS[id]
+			if int(s[5]) != b:
+				continue
+			var r := Mastery.rank(id)
+			var full: bool = r >= int(s[2])
+			var k := Button.new()
+			k.custom_minimum_size = Vector2(350, 54)
+			k.alignment = HORIZONTAL_ALIGNMENT_LEFT
+			k.icon = UI.icon(s[4])
+			k.expand_icon = true
+			k.add_theme_constant_override("icon_max_width", 28)
+			k.add_theme_font_size_override("font_size", 18)
+			k.text = "  %s   %s" % [s[0], "\u25cf".repeat(r) + "\u25cb".repeat(int(s[2]) - r)]
+			var st := UI.box(Color(tint, 0.34) if full else Color(tint, 0.17) if r > 0 else Color(0.1, 0.15, 0.23), 10, Vector2(14, 6))
+			if Mastery.can_learn(id):
+				st.set_border_width_all(2)
+				st.border_color = tint
+			for m in ["normal", "hover", "pressed", "focus"]:
+				k.add_theme_stylebox_override(m, st)
+			k.add_theme_color_override("icon_normal_color", tint if r > 0 or Mastery.can_learn(id) else Color(0.4, 0.46, 0.55))
+			var about := "%s: %s  -  %s" % [s[0], s[1], "learned" if full else "%d point%s" % [s[3], "" if s[3] == 1 else "s"]]
+			k.mouse_entered.connect(func(): hint.text = about)
+			k.focus_entered.connect(func(): hint.text = about)
+			k.pressed.connect(func():
+				if Mastery.learn(id):
+					Sfx.play("ui_confirm", 0.0)
+					_rebuild()
+				else:
+					Sfx.play("ui", -4.0, 0.6))
+			vb.add_child(k)
+	_content.add_child(hint)
+	_text("WEAPONS   -   they grow by defeating things. Level 3 teaches a trick, level 5 is an evolution.", 19, UI.GOLD)
+	var grid := GridContainer.new()
+	grid.columns = 6
+	grid.add_theme_constant_override("h_separation", 10)
+	grid.add_theme_constant_override("v_separation", 8)
+	_content.add_child(grid)
+	for id in Mastery.WEAPONS:
+		var got: bool = Game.weapons.has(id)
+		var w: Array = Mastery.WEAPONS[id]
+		var card := PanelContainer.new()
+		card.custom_minimum_size = Vector2(174, 92)
+		var lvl := Mastery.weapon_level(id)
+		var st := UI.box(Color(w[4], 0.22) if got and lvl >= 5 else Color(0.1, 0.15, 0.23), 10, Vector2(12, 8))
+		card.add_theme_stylebox_override("panel", st)
+		var vb := VBoxContainer.new()
+		vb.add_theme_constant_override("separation", 3)
+		card.add_child(vb)
+		vb.add_child(UI.label(Mastery.weapon_name(id) if got else "Not found yet", 17, w[4] if got else Color(0.4, 0.46, 0.55), UI.title_font))
+		if got:
+			vb.add_child(UI.label("Level %d%s" % [lvl, "  (evolved)" if lvl >= 5 else ""], 15, UI.CREAM))
+			var bar := ProgressBar.new()
+			bar.custom_minimum_size = Vector2(150, 9)
+			bar.max_value = 1.0
+			bar.value = Mastery.progress(id)
+			bar.show_percentage = false
+			bar.add_theme_stylebox_override("background", UI.box(Color(0, 0, 0, 0.5), 4, Vector2.ZERO))
+			bar.add_theme_stylebox_override("fill", UI.box(w[4], 4, Vector2.ZERO))
+			vb.add_child(bar)
+			var tip := "%s: level 3 - %s.  Level 5 - becomes the %s: %s." % [w[0], w[2], w[1], String(w[3]).to_lower()]
+			card.mouse_entered.connect(func(): hint.text = tip)
+		grid.add_child(card)
+	var again := _button("Forget every skill and get the points back (free)", func():
+		Mastery.unlearn_all()
+		_rebuild())
+	again.custom_minimum_size = Vector2(0, 40)
+	again.add_theme_font_size_override("font_size", 17)
+	again.disabled = Mastery.spent() == 0
 
 # ------------------------------------------------------------------ contracts
 func _build_contracts() -> void:

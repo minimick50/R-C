@@ -15,6 +15,8 @@ var _comment_cd := 20.0
 
 var hacking: Node3D
 var _hack_t := 0.0
+var _zap_t := 0.0
+var _zap_at := Vector3.INF
 var _hack_time := 1.0
 var _hack_fly_t := 0.0
 
@@ -183,6 +185,39 @@ func _finish_hack(t: Node3D, point: Vector3) -> void:
 		t.hack_done(player)
 
 # ------------------------------------------------------------------ frame
+## With training, Pip takes a shot of his own at whatever is close and already fighting.
+func _zap(delta: float) -> void:
+	_zap_t -= delta
+	_beam.visible = _zap_t > _zap_every() - 0.09 and _zap_at != Vector3.INF
+	var r := Mastery.rank("zapper")
+	if r == 0 or _zap_t > 0.0 or player.dead or not player.controls_enabled:
+		return
+	_zap_t = 0.25
+	_zap_at = Vector3.INF
+	var best := 14.0
+	var who: Node3D = null
+	for e in get_tree().get_nodes_in_group("enemy"):
+		var d: float = e.global_position.distance_to(global_position)
+		if d < best and e.active and not e.burrowed:
+			best = d
+			who = e
+	if who == null:
+		return
+	_zap_t = _zap_every()
+	_zap_at = who.global_position + Vector3.UP * 0.8
+	var from := global_position
+	_beam.global_position = (from + _zap_at) * 0.5
+	_beam.look_at(_zap_at, Vector3.UP if absf((_zap_at - from).normalized().y) < 0.98 else Vector3.RIGHT)
+	_beam.rotate_object_local(Vector3.RIGHT, PI * 0.5)
+	_beam.scale = Vector3(1, from.distance_to(_zap_at), 1)
+	_beam.visible = true
+	Sfx.play_at("pip_chirp", from, -6.0, 1.6)
+	FX.sparks(_zap_at, Color(1.0, 0.6, 0.25), 5, 4.0)
+	who.take_damage(9.0 * r * Game.damage_multiplier(), from, "zap")
+
+func _zap_every() -> float:
+	return 1.5
+
 func _process(delta: float) -> void:
 	if player == null:
 		return
@@ -191,7 +226,7 @@ func _process(delta: float) -> void:
 	if is_hacking():
 		_update_hack(delta)
 		return
-	_beam.visible = false
+	_zap(delta)
 	var side := Basis(Vector3.UP, player.yaw) * Vector3(1.15, 0, -0.9)
 	var target := player.global_position + Vector3(0, 2.15 + sin(_t * 2.2) * 0.1, 0) + side * 0.9
 	var ground := Terrain.height_at(target.x, target.z)

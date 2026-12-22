@@ -98,7 +98,7 @@ func _physics_process(delta: float) -> void:
 		return
 	var target := player.global_position + Vector3.UP * 1.0
 	var d := global_position.distance_to(target)
-	var magnet := 6.0 if kind in ["credits", "health", "bolts"] else 1.6
+	var magnet := 6.0 + 3.0 * Mastery.rank("magnet") if kind in ["credits", "health", "bolts"] else 1.6
 	if kind == "health" and Game.health >= Game.max_health:
 		magnet = 0.0
 	if kind == "bolts" and Game.bolts >= Game.max_bolts:

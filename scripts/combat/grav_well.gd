@@ -67,7 +67,7 @@ static func throw(parent: Node, from: Vector3, dir: Vector3, exclude: Array, ran
 	var o := Orb.new()
 	o.velocity = dir.normalized() * 30.0
 	o.exclude = exclude
-	o.well_radius = 6.0 + rank * 0.6
+	o.well_radius = (6.0 + rank * 0.6) * (1.4 if Mastery.evolved("grav") else 1.0)
 	o.well_time = 2.2 + rank * 0.35
 	o.well_damage = Game.weapon_damage("grav", 40.0)
 	parent.add_child(o)

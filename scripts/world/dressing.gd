@@ -431,7 +431,7 @@ func _process(delta: float) -> void:
 		var d := n.global_position.distance_to(_player.global_position)
 		if d < 1.9:
 			_open(c)
-		elif d < 26.0 and _beep <= 0.0:
+		elif d < (52.0 if Mastery.rank("ears") > 0 else 26.0) and _beep <= 0.0:
 			_beep = clampf(d / 14.0, 0.28, 1.8)
 			Sfx.play_at("tell_target", n.global_position + Vector3.UP, -8.0, 1.5)
 			if not Game.flags.has("cache_hint"):

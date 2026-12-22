@@ -6,6 +6,7 @@ signal quest_updated(quest_id: String)
 signal notify(text: String, color: Color)
 signal subtitle(speaker: String, text: String)
 signal level_up(new_level: int)
+signal weapon_grew(id: String)
 
 const SAVE_PATH := "user://cosmic_courier_save.json"
 const SETTINGS_PATH := "user://settings.cfg"
@@ -54,6 +55,7 @@ var job_title := ""        # a courier contract in progress takes over the track
 var job_text := ""
 var job_marker: Node3D
 var _album_t := 0.0
+var _loose_change := 0.0
 var clock := 0.0           # seconds of game time: stops when paused, slows with slow motion
 
 func _ready() -> void:
@@ -109,7 +111,7 @@ func _setup_input() -> void:
 		"jump": [KEY_SPACE], "sprint": [KEY_SHIFT], "dodge": [KEY_Q, KEY_CTRL],
 		"interact": [KEY_E], "melee": [KEY_F, KEY_V], "reload": [KEY_R],
 		"weapon_1": [KEY_1], "weapon_2": [KEY_2], "weapon_3": [KEY_3], "weapon_4": [KEY_4], "weapon_5": [KEY_5], "weapon_6": [KEY_6], "weapon_7": [KEY_7], "weapon_8": [KEY_8], "weapon_9": [KEY_9], "weapon_10": [KEY_0],
-		"journal": [KEY_J, KEY_TAB], "map": [KEY_M], "pause": [KEY_ESCAPE, KEY_P], "tether": [KEY_G], "uplink": [KEY_H], "postmark": [KEY_T],
+		"journal": [KEY_J, KEY_TAB], "training": [KEY_K], "map": [KEY_M], "pause": [KEY_ESCAPE, KEY_P], "tether": [KEY_G], "uplink": [KEY_H], "postmark": [KEY_T],
 	}
 	for action in keys:
 		_add_action(action)
@@ -209,11 +211,15 @@ func add_xp(amount: int) -> void:
 		max_health += 15.0
 		health = max_health
 		level_up.emit(level)
-		notify.emit("LEVEL UP!  Level %d  -  Max health +15, damage +6%%" % level, Color(1, 0.85, 0.3))
+		notify.emit("LEVEL UP!  Level %d  -  Max health +15, damage +6%%, and a training point (K to spend it)" % level, Color(1, 0.85, 0.3))
 		Sfx.play("levelup")
 	stats_changed.emit()
 
 func add_credits(amount: int) -> void:
+	if amount > 0:
+		_loose_change += amount * 0.1 * Mastery.rank("nose")
+		amount += int(_loose_change)
+		_loose_change -= int(_loose_change)
 	credits += amount
 	stats_changed.emit()
 
@@ -222,7 +228,7 @@ func damage_multiplier() -> float:
 
 func weapon_damage(weapon: String, base: float) -> float:
 	var per_rank := {"blaster": 0.3, "crossbow": 0.3, "phaser": 0.3, "wrench": 0.35, "scattergun": 0.3, "arc": 0.3, "seeker": 0.3, "frost": 0.3, "prism": 0.3, "grav": 0.3, "disc": 0.3, "tether": 0.3, "uplink": 0.3, "glider": 0.3, "postmark": 0.3}
-	return base * damage_multiplier() * (1.0 + upgrades.get(weapon, 0) * per_rank.get(weapon, 0.25))
+	return base * damage_multiplier() * (1.0 + upgrades.get(weapon, 0) * per_rank.get(weapon, 0.25)) * Mastery.damage_bonus(weapon)
 
 const WORLD_ORDER := ["verdance", "halcyon", "tessaly", "solenne", "embrys", "oriel", "kaldra", "meridian", "seren", "haven", "vesper", "farthing"]
 

@@ -32,7 +32,7 @@ static func throw(parent: Node, from: Vector3, dir: Vector3, thrower: Node3D, p_
 	d.owner_player = thrower
 	d.velocity = dir.normalized() * SPEED
 	d.exclude = p_exclude
-	d.max_hits = 3 + rank
+	d.max_hits = 3 + rank + (4 if Mastery.evolved("disc") else 2 if Mastery.trick("disc") else 0)
 	d.damage = Game.weapon_damage("disc", 26.0)
 	parent.add_child(d)
 	d.global_position = from

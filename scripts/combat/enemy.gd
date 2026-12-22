@@ -1053,6 +1053,9 @@ func take_damage(amount: float, from: Vector3, kind := "") -> void:
 	var crit := kind == "bolt" and randf() < 0.25
 	if crit:
 		amount *= 1.6
+	if not crit and kind != "" and Mastery.weapon_of(kind) != "" and randf() < 0.06 * Mastery.rank("eye"):
+		crit = true
+		amount *= 2.0
 	if (frozen_t > 0.0 and kind != "frost") or (lifted_t > 0.0 and type == "golem"):
 		amount *= 1.5
 	elif type == "magmite" and kind != "frost":
@@ -1264,6 +1267,13 @@ func _die() -> void:
 	_play_death()
 	Game.enemies_defeated += 1
 	Game.add_xp(cfg["xp"] * (2 if elite else 1))
+	Mastery.gain(_last_kind, cfg["xp"] * (2 if elite else 1) * 0.5)
+	if Mastery.rank("overkill") > 0 and _last_kind != "":
+		var mid := global_position + Vector3.UP
+		FX.explosion(mid, 3.5, Color(1.0, 0.6, 0.25))
+		for e in get_tree().get_nodes_in_group("enemy"):
+			if e != self and is_instance_valid(e) and e.global_position.distance_to(global_position) < 4.5:
+				e.take_damage.call_deferred(max_hp * 0.3, mid, "")
 	var parent := get_parent()
 	var credit_range: Array = cfg["credits"]
 	var c := randi_range(credit_range[0], credit_range[1]) * (2 if elite else 1)

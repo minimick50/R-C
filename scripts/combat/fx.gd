@@ -274,6 +274,9 @@ static var _flash_at := {}
 
 ## A boss's body blinks when a hit really counts. The blow that finishes it plays out in slow motion.
 static func hit_flash(boss: Node) -> void:
+	var pl := boss.get_tree().get_first_node_in_group("player") as Player if boss.is_inside_tree() else null
+	if pl:
+		Mastery.hit_boss(pl.current_weapon)
 	var id := boss.get_instance_id()
 	if Game.clock - _flash_at.get(id, -1.0) < 0.09:
 		return

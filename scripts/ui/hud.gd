@@ -459,8 +459,8 @@ func _gauge(w: String) -> Array:
 		"crossbow": return [float(Game.bolts) / maxf(Game.max_bolts, 1.0), col if Game.bolts > 0 else UI.RED, "%d BOLTS" % Game.bolts]
 		"phaser": return [player.phaser_energy / 100.0, col, "ENERGY"]
 		"scattergun": return [1.0 - clampf(player._fire_cd / 0.8, 0.0, 1.0), col, "SHELLS"]
-		"arc": return [1.0 - clampf(player._fire_cd / 0.6, 0.0, 1.0), col, "CHAINS BETWEEN ENEMIES"]
-		"seeker": return [1.0 - clampf(player._fire_cd / 1.1, 0.0, 1.0), col, "LOCKS ON BY ITSELF"]
+		"arc": return [1.0 - clampf(player._fire_cd / 0.6, 0.0, 1.0), col, "CHAINS"]
+		"seeker": return [1.0 - clampf(player._fire_cd / 1.1, 0.0, 1.0), col, "LOCKS ON"]
 		"frost": return [1.0, col, "FREEZES SOLID"]
 		"prism": return [player.prism_charge, Color.WHITE if player.prism_charge >= 0.98 else col, "RELEASE!" if player.prism_charge >= 0.98 else "HOLD TO CHARGE"]
 		"grav": return [player.grav_ready_fraction(), col, "READY" if player.grav_ready() else "WELL ACTIVE"]
@@ -479,10 +479,16 @@ func _draw_weapon(size: Vector2) -> void:
 	var pop := 1.0 + _weapon_t * 0.25
 	var iw := Vector2(134, 70) * pop
 	_icon("gun_" + w, Rect2(r.position + Vector2(79, 49) - iw * 0.5, iw))
-	canvas.draw_string(UI.title_font, r.position + Vector2(162, 34), info["name"].to_upper(), HORIZONTAL_ALIGNMENT_LEFT, 212, 19, col.lerp(Color.WHITE, 0.25))
+	canvas.draw_string(UI.title_font, r.position + Vector2(162, 34), Mastery.weapon_name(w).to_upper(), HORIZONTAL_ALIGNMENT_LEFT, 212, 19, col.lerp(Color.WHITE, 0.25))
+	var lvl := Mastery.weapon_level(w)
+	for k in 5:
+		var at := r.position + Vector2(300 + k * 14, 80)
+		canvas.draw_circle(at, 4.5, col if k < lvl else Color(1, 1, 1, 0.16))
+		if k == lvl:
+			canvas.draw_arc(at, 4.5, -PI * 0.5, -PI * 0.5 + TAU * Mastery.progress(w), 14, col, 2.0)
 	var g := _gauge(w)
 	_bar(Rect2(r.position + Vector2(164, 48), Vector2(198, 13)), g[0], g[1])
-	canvas.draw_string(font, r.position + Vector2(162, 84), g[2], HORIZONTAL_ALIGNMENT_LEFT, 212, 14, UI.MUTED)
+	canvas.draw_string(font, r.position + Vector2(162, 84), g[2], HORIZONTAL_ALIGNMENT_LEFT, 128, 14, UI.MUTED)
 	# The rack: every gun he owns
 	var owned := []
 	for i in SLOTS.size():

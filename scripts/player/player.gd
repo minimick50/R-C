@@ -91,6 +91,7 @@ var _combo := 0
 var _combo_window := 0.0
 var _invuln := 0.0
 var _since_hurt := 10.0
+var _wind_cd := 0.0
 var _phaser_tick := 0.0
 var _phaser_ramp := 0.0
 var _phaser_beam: MeshInstance3D
@@ -416,11 +417,13 @@ func _step(delta: float) -> void:
 		speed = AIM_SPEED
 	elif sprinting:
 		speed = SPRINT_SPEED
+	if not swimming:
+		speed *= 1.0 + 0.05 * Mastery.rank("feet")
 
 	# Gravity, jumping, swimming
 	if is_on_floor():
 		_coyote = 0.12
-		_air_jumps = 1
+		_air_jumps = 1 + Mastery.rank("triple")
 		_air_dash = true
 	if swimming:
 		var depth := (Terrain.water_level - 0.9) - global_position.y
@@ -494,7 +497,7 @@ func _step(delta: float) -> void:
 	if controls_enabled and not dead and Input.is_action_just_pressed("dodge") and _dash_cd <= 0.0 and _launch_t < 0.15 and (is_on_floor() or _air_dash):
 		_dash_dir = wish.normalized() if wish.length() > 0.1 else Basis(Vector3.UP, _facing) * Vector3(0, 0, 1)
 		_dash_t = DASH_TIME
-		_dash_cd = 0.65
+		_dash_cd = 0.65 * (1.0 - 0.15 * Mastery.rank("dodge"))
 		_invuln = max(_invuln, DASH_TIME + 0.05)
 		if not is_on_floor():
 			_air_dash = false
@@ -784,13 +787,14 @@ func _timers(delta: float) -> void:
 	_tether_cd -= delta
 	_uplink_cd -= delta
 	_since_hurt += delta
+	_wind_cd -= delta
 	heat = max(0.0, heat - delta * (55.0 if overheated else 38.0))
 	if overheated and heat <= 0.0:
 		overheated = false
 	if not (Input.is_action_pressed("fire") and current_weapon == "phaser"):
 		phaser_energy = min(100.0, phaser_energy + delta * 22.0)
-	if _since_hurt > 5.0 and Game.health < Game.max_health and not dead:
-		Game.health = min(Game.max_health, Game.health + delta * 5.0)
+	if _since_hurt > 5.0 - 1.25 * Mastery.rank("medic") and Game.health < Game.max_health and not dead:
+		Game.health = min(Game.max_health, Game.health + delta * (5.0 + 4.0 * Mastery.rank("medic")))
 		Game.stats_changed.emit()
 
 # ------------------------------------------------------------------ combat
@@ -851,8 +855,10 @@ func _combat(delta: float, firing: bool) -> void:
 			dir = (dir + Vector3(randf_range(-1, 1), randf_range(-1, 1), randf_range(-1, 1)) * 0.008).normalized()
 			var p := Projectile.spawn(get_parent(), from, dir * 95.0, Game.weapon_damage("blaster", 9.0), "blaster", "player", Color(1.0, 0.6, 0.2))
 			p.exclude = [get_rid()]
-			_fire_cd = 0.13
-			heat += 7.0
+			if Mastery.evolved("blaster"):
+				p.explode_radius = 1.5
+			_fire_cd = 0.13 / (1.0 + 0.06 * Mastery.rank("hands"))
+			heat += 4.7 if Mastery.trick("blaster") else 7.0
 			if heat >= 100.0:
 				overheated = true
 				Sfx.play("wpn_overheat", -4.0)
@@ -868,12 +874,13 @@ func _combat(delta: float, firing: bool) -> void:
 			Game.bolts -= 1
 			Game.stats_changed.emit()
 			var dir2 := (target - from).normalized()
-			var p2 := Projectile.spawn(get_parent(), from, dir2 * 80.0, Game.weapon_damage("crossbow", 48.0), "bolt", "player", Color(0.5, 1.0, 0.4))
-			p2.gravity = 3.0
-			p2.exclude = [get_rid()]
-			if Game.upgrades.get("crossbow", 0) >= 2:
-				p2.explode_radius = 2.5
-			_fire_cd = 0.75
+			for k in ([0, -1, 1] if Mastery.evolved("crossbow") else [0]):
+				var p2 := Projectile.spawn(get_parent(), from, dir2.rotated(Vector3.UP, k * 0.07) * 80.0, Game.weapon_damage("crossbow", 48.0), "bolt", "player", Color(0.5, 1.0, 0.4))
+				p2.gravity = 3.0
+				p2.exclude = [get_rid()]
+				if Game.upgrades.get("crossbow", 0) >= 2:
+					p2.explode_radius = 2.5
+			_fire_cd = (0.5 if Mastery.trick("crossbow") else 0.75) / (1.0 + 0.06 * Mastery.rank("hands"))
 			Sfx.play("crossbow", -3.0)
 			get_tree().create_timer(0.3, false).timeout.connect(func(): Sfx.play("wpn_crossbow_ratchet", -10.0))
 			_recoil("crossbow")
@@ -881,12 +888,12 @@ func _combat(delta: float, firing: bool) -> void:
 			var base := (target - from).normalized()
 			var right := base.cross(Vector3.UP).normalized()
 			var up := right.cross(base).normalized()
-			for i in 9:
+			for i in (14 if Mastery.evolved("scattergun") else 9):
 				var spread := right * randf_range(-1, 1) * 0.085 + up * randf_range(-1, 1) * 0.06
 				var p3 := Projectile.spawn(get_parent(), from, (base + spread).normalized() * 85.0, Game.weapon_damage("scattergun", 7.5), "pellet", "player", Color(1.0, 0.4, 0.6))
-				p3.life = 0.32
+				p3.life = 0.48 if Mastery.trick("scattergun") else 0.32
 				p3.exclude = [get_rid()]
-			_fire_cd = 0.8
+			_fire_cd = 0.8 / (1.0 + 0.06 * Mastery.rank("hands"))
 			Sfx.play("wpn_scatter", -2.0)
 			get_tree().create_timer(0.34, false).timeout.connect(func(): Sfx.play("wpn_scatter_pump", -8.0))
 			shove(Vector3(-base.x, 0, -base.z) * 5.0)
@@ -912,7 +919,7 @@ func _prism(delta: float, firing: bool) -> void:
 		prism_charge = 0.0
 	elif firing and _fire_cd <= 0.0:
 		_face_aim_t = 0.6
-		var charge_time: float = maxf(0.6, 1.2 - Game.upgrades.get("prism", 0) * 0.15)
+		var charge_time: float = maxf(0.6, 1.2 - Game.upgrades.get("prism", 0) * 0.15) * (0.67 if Mastery.trick("prism") else 1.0)
 		var before := prism_charge
 		prism_charge = minf(1.0, prism_charge + delta / charge_time)
 		if before < 1.0 and prism_charge >= 1.0:
@@ -978,7 +985,7 @@ func _prism_fire(charge: float) -> void:
 			best = minf(best, c.distance_to(from + seg * tt))
 		if best < width + hr:
 			hits.append(n3)
-	var dmg := Game.weapon_damage("prism", 14.0 + 76.0 * charge)
+	var dmg := Game.weapon_damage("prism", 14.0 + 76.0 * charge) * (1.5 if full and Mastery.evolved("prism") else 1.0)
 	var kind := "prism_full" if full else "prism"
 	for t2 in hits:
 		if is_instance_valid(t2) and t2.has_method("take_damage"):
@@ -1059,18 +1066,21 @@ func grav_ready_fraction() -> float:
 
 func _frost_fire(from: Vector3, target: Vector3) -> void:
 	## A stream of ice shards: each one chills what it hits, enough of them freeze it solid.
-	_fire_cd = 0.15
+	_fire_cd = (0.1 if Mastery.trick("frost") else 0.15) / (1.0 + 0.06 * Mastery.rank("hands"))
 	var dir := (target - from).normalized()
 	dir = (dir + Vector3(randf_range(-1, 1), randf_range(-1, 1), randf_range(-1, 1)) * 0.015).normalized()
 	var p := Projectile.spawn(get_parent(), from, dir * 70.0, Game.weapon_damage("frost", 6.0), "frost", "player", Color(0.55, 0.88, 1.0))
 	p.exclude = [get_rid()]
 	p.life = 0.55
+	if Mastery.evolved("frost"):
+		p.explode_radius = 1.8
 	Sfx.play("wpn_frost", -9.0)
 	_recoil("frost")
 
 func _seeker_fire(from: Vector3, target: Vector3) -> void:
 	## Four micro-rockets that each lock onto a different foe in front of Jax (or fly straight).
-	_fire_cd = 1.1
+	_fire_cd = 1.1 / (1.0 + 0.06 * Mastery.rank("hands"))
+	var volley := 6 if Mastery.trick("seeker") else 4
 	var dir := (target - from).normalized()
 	var picks: Array = []
 	for e in get_tree().get_nodes_in_group("damageable"):
@@ -1089,7 +1099,7 @@ func _seeker_fire(from: Vector3, target: Vector3) -> void:
 	if right.length() < 0.1:
 		right = Vector3.RIGHT
 	# The rockets leave in a quick ripple, the first on the trigger pull itself
-	for i in 4:
+	for i in volley:
 		if i > 0:
 			await get_tree().create_timer(0.05, false).timeout
 			if dead or not is_inside_tree():
@@ -1097,10 +1107,10 @@ func _seeker_fire(from: Vector3, target: Vector3) -> void:
 		from = muzzle_position()
 		Sfx.play("wpn_seeker", -5.0, 0.95 + i * 0.06)
 		_recoil("seeker", 0.6)
-		var launch := (dir + right * (-0.45 + i * 0.3) + Vector3.UP * 0.35).normalized()
+		var launch := (dir + right * (-0.45 + i * 0.9 / (volley - 1)) + Vector3.UP * 0.35).normalized()
 		var p := Projectile.spawn(get_parent(), from + right * (-0.1 + i * 0.07), launch * 34.0, Game.weapon_damage("seeker", 16.0), "seeker", "player", Color(0.3, 1.0, 0.8))
 		p.exclude = [get_rid()]
-		p.explode_radius = 2.0
+		p.explode_radius = 3.2 if Mastery.evolved("seeker") else 2.0
 		p.life = 2.6
 		p.turn_rate = 5.5
 		if not picks.is_empty():
@@ -1118,7 +1128,8 @@ func _seeker_fire(from: Vector3, target: Vector3) -> void:
 func _arc_fire(from: Vector3, target: Vector3) -> void:
 	## Chain lightning: strikes whatever is under the crosshair (or the nearest foe in front),
 	## then leaps to up to three more enemies close by.
-	_fire_cd = 0.6
+	_fire_cd = (0.4 if Mastery.evolved("arc") else 0.6) / (1.0 + 0.06 * Mastery.rank("hands"))
+	var most := 6 if Mastery.trick("arc") else 4
 	var dir := (target - from).normalized()
 	var q := PhysicsRayQueryParameters3D.create(from, from + dir * 32.0)
 	q.exclude = [get_rid()]
@@ -1147,7 +1158,7 @@ func _arc_fire(from: Vector3, target: Vector3) -> void:
 	var dmg := Game.weapon_damage("arc", 26.0)
 	var at := from
 	var next := first
-	while next != null and hits.size() < 4:
+	while next != null and hits.size() < most:
 		var n4 := next as Node3D
 		var c2 := n4.global_position + Vector3.UP * 0.9
 		_arc_bolt(at, c2)
@@ -1203,7 +1214,7 @@ func _phaser(delta: float, firing: bool) -> void:
 	_gun_kick = lerpf(_gun_kick, 0.02 + randf() * 0.005, 0.3)
 	bloom = 0.3 + _phaser_ramp * 0.3
 	_face_aim_t = 0.6
-	phaser_energy = max(0.0, phaser_energy - delta * 24.0)
+	phaser_energy = max(0.0, phaser_energy - delta * (18.0 if Mastery.trick("phaser") else 24.0))
 	var from := muzzle_position()
 	var target := aim_point()
 	var q := PhysicsRayQueryParameters3D.create(from, from + (target - from).normalized() * 45.0)
@@ -1228,6 +1239,12 @@ func _phaser(delta: float, firing: bool) -> void:
 			var t := FX.damage_target(hit.collider)
 			if t != null:
 				t.take_damage(Game.weapon_damage("phaser", 34.0) * 0.1, from, "phaser")
+				if Mastery.evolved("phaser"):
+					for e in get_tree().get_nodes_in_group("enemy"):
+						if e != t and is_instance_valid(e) and not e.burrowed and e.global_position.distance_to(end) < 8.0:
+							_arc_bolt(end, e.global_position + Vector3.UP * 0.9)
+							e.take_damage(Game.weapon_damage("phaser", 34.0) * 0.07, end, "phaser")
+							break
 
 func _melee() -> void:
 	if _melee_cd > 0.0:
@@ -1282,7 +1299,7 @@ func _melee_hit(step: int) -> void:
 	var hit_any := false
 	for e in get_tree().get_nodes_in_group("damageable"):
 		var to: Vector3 = (e.global_position + Vector3.UP * 0.5) - (global_position + Vector3.UP * 0.9)
-		var reach: float = 2.9 + (e.get("hit_radius") if e.get("hit_radius") != null else 0.0)
+		var reach: float = (3.7 if Mastery.trick("wrench") else 2.9) + (e.get("hit_radius") if e.get("hit_radius") != null else 0.0)
 		if to.length() < reach and fwd.dot(Vector3(to.x, 0, to.z).normalized()) > 0.2:
 			e.take_damage(dmg, global_position, "wrench" if step < 2 else "wrench_heavy")
 			hit_any = true
@@ -1305,6 +1322,13 @@ func _melee_hit(step: int) -> void:
 			Sfx.play("imp_world_metal", -6.0)
 			FX.sparks(wall.position, Color(1.0, 0.85, 0.4), 8, 5.0)
 			add_trauma(0.12)
+	if step == 2 and Mastery.evolved("wrench"):
+		FX.ring(global_position + Vector3.UP * 0.1, Color(1.0, 0.75, 0.3), 7.5, 0.4)
+		FX.dust(global_position, 14, 0.8)
+		for e in get_tree().get_nodes_in_group("enemy"):
+			var d: float = e.global_position.distance_to(global_position)
+			if d > 3.7 and d < 7.5 and not e.burrowed:
+				e.take_damage(dmg * 0.7, global_position, "wrench_heavy")
 	if step == 2:
 		FX.ring(global_position + Vector3.UP * 0.1 + fwd * 1.0, Color(1.0, 0.8, 0.3), 2.5, 0.3)
 
@@ -1312,7 +1336,7 @@ func _melee_hit(step: int) -> void:
 func take_damage(amount: float, from: Vector3, kind := "") -> void:
 	if dead or (_invuln > 0.0 and kind != "fall"):
 		return
-	amount *= Game.damage_taken_multiplier() * (Game.threat() if kind != "fall" else 1.0)
+	amount *= (1.0 - 0.05 * Mastery.rank("skin")) * Game.damage_taken_multiplier() * (Game.threat() if kind != "fall" else 1.0)
 	Game.health -= amount
 	_since_hurt = 0.0
 	_invuln = 0.35
@@ -1329,6 +1353,14 @@ func take_damage(amount: float, from: Vector3, kind := "") -> void:
 		_jump_cut_ok = false
 	Game.stats_changed.emit()
 	get_tree().call_group("hud", "on_player_hurt", amount)
+	if Game.health <= 0.0 and kind != "fall" and Mastery.rank("wind") > 0 and _wind_cd <= 0.0:
+		_wind_cd = 60.0
+		_invuln = 2.0
+		Game.health = Game.max_health * 0.25
+		Game.stats_changed.emit()
+		FX.ring(global_position + Vector3.UP * 0.2, Color(0.5, 1.0, 0.7), 5.0, 0.5)
+		Feel.slowmo(0.35, 0.4, 0.5)
+		Game.notify.emit("SECOND WIND!", Color(0.5, 1.0, 0.7))
 	if Game.health <= 0.0:
 		Game.health = 0.0
 		dead = true

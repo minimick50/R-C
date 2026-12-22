@@ -257,14 +257,11 @@ static func lamp(parent: Node3D, pos: Vector3, color := Color(1.0, 0.9, 0.85)) -
 
 ## A branching coral tree in white, pink or teal.
 static func coral(parent: Node3D, pos: Vector3, s: float, rng: RandomNumberGenerator) -> void:
-	var col: Color = [Color(0.95, 0.6, 0.68), Color(0.96, 0.94, 0.9), Color(0.45, 0.85, 0.82), Color(1.0, 0.75, 0.45)][rng.randi() % 4]
-	var m := Build.mat(col, 0.65)
+	var col: Color = [Color(1, 1, 1), Color(1.0, 1.5, 1.4), Color(0.45, 1.6, 1.5), Color(1.05, 1.25, 0.8)][rng.randi() % 4]
+	Foliage.single(parent, "coral", pos, s * 1.7, rng.randf() * TAU, col, 0.0)
 	for k in rng.randi_range(4, 7):
-		var h := rng.randf_range(1.2, 3.2) * s
-		var tilt := Vector3(rng.randf_range(-30, 30), rng.randf() * 360.0, rng.randf_range(-30, 30))
-		var b := Build.cyl(parent, 0.18 * s, h, m, pos + Vector3(rng.randf_range(-0.5, 0.5) * s, h * 0.45, rng.randf_range(-0.5, 0.5) * s), tilt, 0.08 * s, 6)
-		b.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
-		Build.sphere(b, 0.16 * s, m, Vector3(0, h * 0.5, 0), Vector3.ONE, 6)
+		for d in 6:
+			rng.randf()
 
 ## A starglass crystal cluster: Vance's stockpiled fuel, spilled and growing.
 static func crystal_cluster(parent: Node3D, pos: Vector3, s: float, rng: RandomNumberGenerator) -> void:

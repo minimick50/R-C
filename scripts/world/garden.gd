@@ -217,19 +217,17 @@ static func dome(parent: Node3D, pos: Vector3, yaw: float, r: float, sign_text :
 
 ## A lumen tree: a pale twisting trunk with a crown of teal leaves and hanging lights.
 static func lumen_tree(parent: Node3D, pos: Vector3, s: float, rng: RandomNumberGenerator) -> void:
-	var lean := Vector3(rng.randf_range(-8, 8), 0, rng.randf_range(-8, 8))
-	var h := 5.5 * s
-	var trunk := Build.cyl(parent, 0.28 * s, h, m_bark(), pos + Vector3(0, h * 0.5, 0), lean, 0.18 * s, 7)
-	trunk.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
-	var top := pos + Basis.from_euler(lean * PI / 180.0) * Vector3(0, h, 0)
-	var leaf := m_leaf(Color(0.3, 0.75, 0.62).lerp(Color(0.5, 0.82, 0.55), rng.randf()))
+	var yaw := rng.randf_range(-8, 8) * 0.4
+	rng.randf_range(-8, 8)
+	var warm := rng.randf()
+	Foliage.single(parent, "blossom", pos, s * 0.95, yaw, Color(1, 1, 1) if warm < 0.6 else Color(0.8, 1.0, 1.05))
 	for k in 4:
-		var off := Vector3(rng.randf_range(-1.4, 1.4), rng.randf_range(-0.4, 0.8), rng.randf_range(-1.4, 1.4)) * s
-		Build.sphere(parent, rng.randf_range(1.3, 2.0) * s, leaf, top + off, Vector3(1, 0.7, 1), 8)
+		for d in 4:
+			rng.randf()
 	for k in 3:
 		var a := rng.randf() * TAU
-		var lp := top + Vector3(cos(a) * 1.8 * s, -1.2 * s - rng.randf() * 0.6, sin(a) * 1.8 * s)
-		var bulb := Build.sphere(parent, 0.14 * s, m_teal_glow(3.0), lp, Vector3(1, 1.3, 1), 6)
+		var lp := pos + Vector3(cos(a) * 1.9 * s, 4.1 * s - rng.randf() * 0.6, sin(a) * 1.9 * s)
+		var bulb := Build.sphere(parent, 0.14 * s, m_teal_glow(3.0), lp, Vector3(1, 1.3, 1), 10)
 		bulb.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 ## A cluster of lumen blooms: big pale flowers with glowing centres.
@@ -238,13 +236,11 @@ static func blooms(parent: Node3D, pos: Vector3, s: float, rng: RandomNumberGene
 	for k in rng.randi_range(3, 6):
 		var off := Vector3(rng.randf_range(-1.0, 1.0), 0, rng.randf_range(-1.0, 1.0)) * s
 		var h := rng.randf_range(0.5, 1.3) * s
-		var stem := Build.cyl(parent, 0.04 * s, h, m_leaf(Color(0.3, 0.6, 0.4)), pos + off + Vector3(0, h * 0.5, 0), Vector3.ZERO, 0.03 * s, 4)
-		stem.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		var c: Color = cols[rng.randi() % cols.size()]
-		var head := Build.cyl(parent, 0.12 * s, 0.1 * s, Build.mat(c, 0.6), pos + off + Vector3(0, h, 0), Vector3(rng.randf_range(-15, 15), 0, rng.randf_range(-15, 15)), 0.32 * s, 7)
-		head.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		var core := Build.sphere(parent, 0.09 * s, Build.glow(c, 2.6), pos + off + Vector3(0, h + 0.06 * s, 0), Vector3.ONE, 5)
-		core.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var f := Foliage.single(parent, "flower", pos + off, h / 1.25, rng.randf_range(-15, 15), Color.WHITE, 0.4)
+		f.mesh = Foliage.plant("flower", cols[rng.randi() % cols.size()])
+		f.material_override = Foliage.make_material(0.8, 0.4)
+		f.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		rng.randf_range(-15, 15)
 
 ## A Maker arch: two pale stone legs and a gold-banded lintel.
 static func arch(parent: Node3D, pos: Vector3, yaw_deg: float, w := 6.0, h := 7.0) -> void:

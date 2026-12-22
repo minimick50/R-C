@@ -197,13 +197,8 @@ static func dome(parent: Node3D, pos: Vector3, radius: float, color: Color) -> v
 	Build.torus(body, radius - 0.1, radius + 0.25, m_dark(), Vector3(0, 0.15, 0))
 	Build.collider_cyl(body, radius * 0.9, radius * 1.3, Vector3(0, radius * 0.3, 0))
 
-static func pine(mm_green: Array, mm_snow: Array, trunks: Array, pos: Vector3, s: float) -> void:
-	trunks.append(Transform3D(Basis().scaled(Vector3(0.35 * s, 1.6 * s, 0.35 * s)), pos + Vector3(0, 0.8 * s, 0)))
-	for k in 3:
-		var r := (1.9 - k * 0.5) * s
-		var y := (1.4 + k * 1.3) * s
-		mm_green.append(Transform3D(Basis().scaled(Vector3(r, 2.0 * s, r)), pos + Vector3(0, y + 1.0 * s, 0)))
-		mm_snow.append(Transform3D(Basis().scaled(Vector3(r * 0.75, 1.1 * s, r * 0.75)), pos + Vector3(0, y + 1.75 * s, 0)))
+static func pine(mm_green: Array, _mm_snow: Array, _trunks: Array, pos: Vector3, s: float) -> void:
+	mm_green.append(Transform3D(Basis(Vector3.UP, pos.x * 7.3 + pos.z).scaled(Vector3.ONE * s * 0.86), pos))
 
 static func multimesh(parent: Node3D, mesh: Mesh, xforms: Array, material: Material, shadows := true) -> MultiMeshInstance3D:
 	var mm := MultiMesh.new()

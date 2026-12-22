@@ -182,6 +182,7 @@ func _build_terrain() -> void:
 	var mat := ShaderMaterial.new()
 	mat.shader = preload("res://shaders/ground.gdshader")
 	Surf.ground(mat, "embrys")
+	GroundCover.add_to(self, "embrys", Ashlands.path_distance)
 	var noise_tex := NoiseTexture2D.new()
 	noise_tex.width = 256
 	noise_tex.height = 256
@@ -323,7 +324,7 @@ func _build_scenery() -> void:
 	rm.height = 2.0
 	rm.radial_segments = 7
 	rm.rings = 4
-	Glacier.multimesh(self, rm, rocks, Ashlands.m_basalt())
+	Foliage.rocks(self, rocks, Color(0.34, 0.27, 0.29))
 	var cols := []
 	var col_body := StaticBody3D.new()
 	add_child(col_body)

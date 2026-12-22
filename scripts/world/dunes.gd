@@ -210,18 +210,11 @@ static func house(parent: Node3D, pos: Vector3, yaw: float, size: Vector3, accen
 	Build.light(root, Vector3(0, 2.6, front + 1.4), Color(1.0, 0.75, 0.45), 1.0, 7.0)
 	return root.global_position + Basis(Vector3.UP, yaw) * Vector3(0, 0, front + 2.4)
 
-static func palm(trunks: Array, fronds: Array, pos: Vector3, s: float, rng: RandomNumberGenerator) -> void:
-	var lean := Vector3(rng.randf_range(-0.25, 0.25), 1.0, rng.randf_range(-0.25, 0.25)).normalized()
-	var top := pos
-	for k in 6:
-		var seg := pos + lean * (k * 0.9 * s) + Vector3(0, 0.45 * s, 0)
-		trunks.append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(0.28 * s, 0.5 * s, 0.28 * s)), seg))
-		top = seg
-	top += Vector3(0, 0.5 * s, 0)
-	for k in 7:
-		var a := k * TAU / 7.0 + rng.randf() * 0.3
-		var b := Basis(Vector3.UP, a) * Basis(Vector3.RIGHT, 0.45)
-		fronds.append(Transform3D(b.scaled(Vector3(0.7 * s, 0.08 * s, 2.6 * s)), top + Basis(Vector3.UP, a) * Vector3(0, -0.3 * s, 1.2 * s)))
+static func palm(trunks: Array, _fronds: Array, pos: Vector3, s: float, rng: RandomNumberGenerator) -> void:
+	var yaw := rng.randf_range(-0.25, 0.25) * 12.0
+	for k in 14:
+		rng.randf()
+	trunks.append(Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3.ONE * s * 0.72), pos))
 
 static func multimesh(parent: Node3D, mesh: Mesh, xforms: Array, material: Material, shadows := true) -> MultiMeshInstance3D:
 	return Glacier.multimesh(parent, mesh, xforms, material, shadows)

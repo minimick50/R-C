@@ -182,6 +182,7 @@ func _build_terrain() -> void:
 	var mat := ShaderMaterial.new()
 	mat.shader = preload("res://shaders/ground.gdshader")
 	Surf.ground(mat, "meridian")
+	GroundCover.add_to(self, "meridian", Twilight.path_distance)
 	var noise_tex := NoiseTexture2D.new()
 	noise_tex.width = 256
 	noise_tex.height = 256
@@ -281,7 +282,7 @@ func _build_scenery() -> void:
 	rm.height = 2.0
 	rm.radial_segments = 6
 	rm.rings = 4
-	Glacier.multimesh(self, rm, rocks, Build.mat(Color(0.3, 0.27, 0.32), 0.9))
+	Foliage.rocks(self, rocks, Color(0.42, 0.36, 0.44))
 	for i in 150:
 		var x2 := rng.randf_range(-182, 182)
 		var z2 := rng.randf_range(-182, 182)

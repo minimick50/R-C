@@ -225,6 +225,7 @@ func _build_terrain() -> void:
 	var mat := ShaderMaterial.new()
 	mat.shader = preload("res://shaders/ground.gdshader")
 	Surf.ground(mat, "vesper")
+	GroundCover.add_to(self, "vesper", Stormfront.path_distance)
 	var noise_tex := NoiseTexture2D.new()
 	noise_tex.width = 256
 	noise_tex.height = 256
@@ -1343,6 +1344,8 @@ func _stormbreak() -> void:
 	Sfx.play("shield", 4.0, 0.4)
 	player._shake = 0.8
 	rain.emitting = false
+	if has_node("CloudDome"):
+		$CloudDome.change(0.32, Color(1.0, 0.9, 0.78), Color(0.66, 0.62, 0.74), 6.0)
 	var sm := env.sky.sky_material as ProceduralSkyMaterial
 	var tw := create_tween().set_parallel(true)
 	tw.tween_property(sm, "sky_top_color", Color(0.22, 0.42, 0.75), 6.0)

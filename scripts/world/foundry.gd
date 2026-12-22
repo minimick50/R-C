@@ -270,15 +270,14 @@ static func lamp(parent: Node3D, pos: Vector3, color := Color(1.0, 0.7, 0.35)) -
 
 ## A copper-leaf tree: a twisted dark trunk and a crown of rust-orange leaf clusters.
 static func tree(parent: Node3D, pos: Vector3, s: float, rng: RandomNumberGenerator) -> void:
-	var trunk := Build.mat(Color(0.22, 0.16, 0.14), 0.9)
-	var leaf: Color = [Color(0.85, 0.42, 0.2), Color(0.72, 0.3, 0.18), Color(0.92, 0.62, 0.28), Color(0.6, 0.28, 0.32)][rng.randi() % 4]
+	var leaf: Color = [Color(1, 1, 1), Color(0.85, 0.75, 0.85), Color(1.0, 1.2, 1.2), Color(0.75, 0.75, 1.0)][rng.randi() % 4]
 	var h := rng.randf_range(4.0, 6.5) * s
-	var t := Build.cyl(parent, 0.28 * s, h, trunk, pos + Vector3(0, h * 0.5, 0), Vector3(rng.randf_range(-6, 6), 0, rng.randf_range(-6, 6)), 0.16 * s, 7)
-	t.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
-	var lm := Build.mat(leaf, 0.85)
+	var yaw := rng.randf_range(-6, 6)
+	rng.randf_range(-6, 6)
+	Foliage.single(parent, "copperleaf", pos, h / 4.4, yaw, leaf)
 	for k in rng.randi_range(3, 5):
-		var off := Vector3(rng.randf_range(-1.4, 1.4), rng.randf_range(-0.4, 1.0), rng.randf_range(-1.4, 1.4)) * s
-		Build.sphere(parent, rng.randf_range(1.1, 1.7) * s, lm, pos + Vector3(0, h, 0) + off, Vector3(1, 0.75, 1), 8)
+		for d in 4:
+			rng.randf()
 
 ## A heap of Builder scrap: tumbled stone blocks, a bent brass ring and a dead gear.
 static func scrap(parent: Node3D, pos: Vector3, s: float, rng: RandomNumberGenerator) -> void:

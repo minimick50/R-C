@@ -178,6 +178,7 @@ func _build_terrain() -> void:
 	var mat := ShaderMaterial.new()
 	mat.shader = preload("res://shaders/ground.gdshader")
 	Surf.ground(mat, "solenne")
+	GroundCover.add_to(self, "solenne", Dunes.path_distance)
 	var noise_tex := NoiseTexture2D.new()
 	noise_tex.width = 256
 	noise_tex.height = 256
@@ -307,10 +308,9 @@ func _build_scenery() -> void:
 	seg.bottom_radius = 1.0
 	seg.height = 1.0
 	seg.radial_segments = 6
-	Dunes.multimesh(self, seg, trunks, Build.mat(Color(0.55, 0.42, 0.28), 0.9))
+	Foliage.scatter(self, Foliage.palm_tree(), trunks, Foliage.make_material(0.0, 0.1))
 	var frond := BoxMesh.new()
 	frond.size = Vector3(1, 1, 1)
-	Dunes.multimesh(self, frond, fronds, Dunes.m_palm())
 	# Red boulders, dry scrub and tall hoodoo stacks
 	var rocks := []
 	var rock_body := StaticBody3D.new()
@@ -335,7 +335,7 @@ func _build_scenery() -> void:
 	rm.height = 2.0
 	rm.radial_segments = 7
 	rm.rings = 4
-	Dunes.multimesh(self, rm, rocks, Dunes.m_redrock())
+	Foliage.rocks(self, rocks, Color(0.86, 0.48, 0.34))
 	var scrub := []
 	for i in 260:
 		var x3 := rng.randf_range(-180, 180)

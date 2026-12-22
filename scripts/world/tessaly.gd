@@ -171,6 +171,7 @@ func _build_terrain() -> void:
 	var mat := ShaderMaterial.new()
 	mat.shader = preload("res://shaders/ground.gdshader")
 	Surf.ground(mat, "tessaly")
+	GroundCover.add_to(self, "tessaly", Glacier.path_distance)
 	var noise_tex := NoiseTexture2D.new()
 	noise_tex.width = 256
 	noise_tex.height = 256
@@ -288,14 +289,12 @@ func _build_scenery() -> void:
 		tree_body.add_child(cs)
 		placed += 1
 	var cone := Glacier.cone_mesh()
-	Glacier.multimesh(self, cone, greens, Build.mat(Color(0.12, 0.3, 0.26), 0.9))
-	Glacier.multimesh(self, cone, snows, Glacier.m_snow())
+	Foliage.scatter(self, Foliage.plant("pine"), greens, Foliage.make_material(0.0, 0.05))
 	var trunk := CylinderMesh.new()
 	trunk.top_radius = 0.5
 	trunk.bottom_radius = 0.6
 	trunk.height = 1.0
 	trunk.radial_segments = 6
-	Glacier.multimesh(self, trunk, trunks, Build.mat(Color(0.3, 0.2, 0.15), 0.9))
 	var rocks := []
 	var rock_caps := []
 	var rock_body := StaticBody3D.new()
@@ -322,8 +321,7 @@ func _build_scenery() -> void:
 	rm.height = 2.0
 	rm.radial_segments = 7
 	rm.rings = 4
-	Glacier.multimesh(self, rm, rocks, Glacier.m_rock())
-	Glacier.multimesh(self, rm, rock_caps, Glacier.m_snow(), false)
+	Foliage.rocks(self, rocks, Color(0.5, 0.56, 0.7))
 	var spires := []
 	for i in 46:
 		var a := rng.randf() * TAU

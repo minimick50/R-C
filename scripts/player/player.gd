@@ -587,6 +587,7 @@ func _process(delta: float) -> void:
 	if seen.distance_to(global_position) > 1.5:
 		seen = global_position
 	model.position = seen - global_position
+	RenderingServer.global_shader_parameter_set("player_pos", seen)
 	var aiming := controls_enabled and Input.is_action_pressed("aim") and current_weapon != ""
 	var hv := Vector3(velocity.x, 0, velocity.z)
 	_look_ahead = _look_ahead.lerp(Vector3.ZERO if aiming else (hv * 0.09).limit_length(0.9), clampf(delta * 3.0, 0.0, 1.0))

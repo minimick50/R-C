@@ -224,6 +224,7 @@ func _build_terrain() -> void:
 	var mat := ShaderMaterial.new()
 	mat.shader = preload("res://shaders/ground.gdshader")
 	Surf.ground(mat, "oriel")
+	GroundCover.add_to(self, "oriel", Tidelands.path_distance)
 	var noise_tex := NoiseTexture2D.new()
 	noise_tex.width = 256
 	noise_tex.height = 256
@@ -405,7 +406,7 @@ func _build_scenery() -> void:
 	rm.height = 2.0
 	rm.radial_segments = 7
 	rm.rings = 4
-	Glacier.multimesh(self, rm, rocks, Build.mat(Color(0.88, 0.84, 0.8), 0.8))
+	Foliage.rocks(self, rocks, Color(0.95, 0.9, 0.88))
 	for i in 140:
 		var x2 := rng.randf_range(-182, 182)
 		var z2 := rng.randf_range(-182, 182)

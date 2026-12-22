@@ -33,9 +33,11 @@ var backwards := false      # moving away from where he faces: the walk plays in
 var arm_kick := 0.0         # gun recoil through the arm, degrees
 var flip_t := -1.0          # counts up through a mid-air somersault
 var _rig: HeroRig
+var look := {}              # the style he was built with
 
 ## Builds the figure. style keys: skin, hair, top, top2, pants, boots, hat, glow, scale, backpack, beard
 func build(style: Dictionary) -> void:
+	look = style
 	if style.get("hero", false):
 		scale = Vector3.ONE * float(style.get("scale", 1.0))
 		_rig = HeroRig.new()

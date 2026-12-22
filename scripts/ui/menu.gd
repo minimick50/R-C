@@ -65,7 +65,7 @@ func _build_scene() -> void:
 		var a := rng.randf() * TAU
 		var r := rng.randf_range(14, 55)
 		var p := Vector3(cos(a) * r, 0, sin(a) * r)
-		p.y = sqrt(max(0.0, 3600.0 - p.x * p.x - p.z * p.z)) * 0.5 - 15.0 - 0.3
+		p.y = sqrt(max(0.0, 3600.0 - p.x * p.x - p.z * p.z)) * 0.25 - 15.0 - 0.3
 		var tr := Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * rng.randf_range(0.8, 1.3)), p)
 		if i % 4 == 0:
 			trees.append(tr)
@@ -116,33 +116,32 @@ func _build_ui() -> void:
 	shade.anchor_bottom = 1.0
 	shade.anchor_right = 0.6
 	ui.add_child(shade)
-	var title := Label.new()
-	title.text = "COSMIC COURIER"
-	title.add_theme_font_size_override("font_size", 92)
-	title.add_theme_color_override("font_color", Color(1.0, 0.62, 0.22))
-	title.add_theme_color_override("font_outline_color", Color(0.05, 0.08, 0.12))
-	title.add_theme_constant_override("outline_size", 14)
-	title.position = Vector2(90, 110)
+	UI.setup()
+	var tag := PanelContainer.new()
+	tag.add_theme_stylebox_override("panel", UI.box(UI.ORANGE, 8, Vector2(16, 5)))
+	tag.position = Vector2(94, 84)
+	tag.add_child(UI.label("VEGA COURIER CO.   \u2022   ANYWHERE, EVENTUALLY", 18, UI.NAVY, UI.bold_font))
+	ui.add_child(tag)
+	var title := UI.label("COSMIC\nCOURIER", 118, UI.CREAM, UI.title_font)
+	title.add_theme_color_override("font_outline_color", UI.NAVY)
+	title.add_theme_constant_override("outline_size", 24)
+	title.add_theme_constant_override("line_spacing", -34)
+	title.position = Vector2(90, 118)
 	ui.add_child(title)
-	var sub := Label.new()
-	sub.text = "EPISODE 1  -  VERDANCE"
-	sub.add_theme_font_size_override("font_size", 28)
-	sub.add_theme_color_override("font_color", Color(0.4, 0.95, 1.0))
-	sub.position = Vector2(96, 225)
-	ui.add_child(sub)
+	title.pivot_offset = Vector2(0, 120)
+	title.rotation_degrees = -2.0
+	title.scale = Vector2.ONE * 0.9
+	title.create_tween().tween_property(title, "scale", Vector2.ONE, 0.7).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	panel = VBoxContainer.new()
-	panel.position = Vector2(96, 320)
+	panel.position = Vector2(96, 400)
 	panel.custom_minimum_size = Vector2(380, 0)
 	panel.add_theme_constant_override("separation", 12)
 	ui.add_child(panel)
 	_main_buttons()
-	var foot := Label.new()
-	foot.text = "WASD move  |  Mouse look  |  Space jump  |  Shift sprint  |  Q dodge  |  E interact  |  LMB fire  |  RMB aim  |  F wrench  |  1-3 weapons  |  J journal  |  M map  |  Esc pause"
-	foot.add_theme_font_size_override("font_size", 15)
-	foot.add_theme_color_override("font_color", Color(0.85, 0.9, 0.95, 0.8))
+	var foot := UI.label("Eleven episodes across the long lanes", 16, UI.MUTED)
 	foot.anchor_top = 1.0
 	foot.anchor_bottom = 1.0
-	foot.position = Vector2(96, -50)
+	foot.position = Vector2(98, -46)
 	ui.add_child(foot)
 
 func _clear() -> void:
@@ -153,7 +152,7 @@ func _button(text: String, cb: Callable) -> Button:
 	var b := Button.new()
 	b.text = text
 	b.custom_minimum_size = Vector2(380, 58)
-	b.add_theme_font_size_override("font_size", 24)
+	b.add_theme_font_size_override("font_size", 25)
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	b.pressed.connect(func():
 		Sfx.play("ui", -4.0)

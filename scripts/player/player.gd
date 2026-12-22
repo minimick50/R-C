@@ -625,7 +625,7 @@ func _process(delta: float) -> void:
 		_shake = 0.0
 	_trauma = maxf(0.0, _trauma - 1.5 * delta)
 	_noise_t += delta * 24.0
-	var s := _trauma * _trauma
+	var s := _trauma * _trauma * Game.shake_scale
 	camera.rotation_degrees = Vector3(_kick.x + 1.8 * s * _wobble(0), _kick.y + 1.6 * s * _wobble(1), 2.8 * s * _wobble(2))
 	camera.position = Vector3(0.12 * s * _wobble(3), 0.12 * s * _wobble(4), 0.0)
 	_animate_gun(delta)
@@ -1324,6 +1324,8 @@ func take_damage(amount: float, from: Vector3, kind := "") -> void:
 	if Game.health <= 0.0:
 		Game.health = 0.0
 		dead = true
+		Sfx.sting("death")
+		Feel.slowmo(0.35, 0.4, 0.5)
 		died.emit()
 
 ## Fires Jax along a ballistic arc that lands on `to` after `time` seconds (jump pads).

@@ -5,9 +5,9 @@ render_mode cull_back, diffuse_burley;
 // surface for paths and patches (picked out of the vertex colour), and cliffs on steep slopes.
 
 uniform sampler2D detail_noise : filter_linear_mipmap, repeat_enable;
-uniform sampler2D flat_tex : filter_linear_mipmap_anisotropic, repeat_enable;
-uniform sampler2D path_tex : filter_linear_mipmap_anisotropic, repeat_enable;
-uniform sampler2D steep_tex : filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D flat_tex : filter_linear_mipmap, repeat_enable;
+uniform sampler2D path_tex : filter_linear_mipmap, repeat_enable;
+uniform sampler2D steep_tex : filter_linear_mipmap, repeat_enable;
 uniform float flat_tile = 0.35;
 uniform float path_tile = 0.35;
 uniform float steep_tile = 0.12;
@@ -45,31 +45,39 @@ float hash(vec2 p) {
 	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
 }
 
-vec4 two_scale(sampler2D t, vec2 uv, float far) {
-	vec4 a = texture(t, uv);
-	vec4 b = texture(t, uv.yx * vec2(-0.23, 0.23) + 0.37);
-	// Up close the fine pattern leads; further away the large copy hides the repeats
-	vec4 m = mix(a, b, 0.25 + 0.5 * far);
-	m.rg = mix(a.rg, b.rg, 0.2 + 0.6 * far);
+// Close up one copy of the pattern is enough; further off a second, larger copy hides the repeats.
+vec4 two_scale(sampler2D t, vec2 uv, vec2 dx, vec2 dy, float far) {
+	vec4 m = vec4(0.0);
+	if (far < 0.97) {
+		m = textureGrad(t, uv, dx, dy);
+	}
+	if (far > 0.03) {
+		vec4 b = textureGrad(t, uv.yx * vec2(-0.23, 0.23) + 0.37, dx.yx * vec2(-0.23, 0.23), dy.yx * vec2(-0.23, 0.23));
+		m = mix(m, b, far);
+	}
 	return m;
 }
 
 void fragment() {
 	vec3 n = normalize(world_nrm);
 	float dist = length(VERTEX);
-	float far = smoothstep(12.0, 70.0, dist);
+	float far = smoothstep(9.0, 45.0, dist);
+	vec2 qx = dFdx(world_pos.xz);
+	vec2 qy = dFdy(world_pos.xz);
+	vec3 wx3 = dFdx(world_pos);
+	vec3 wy3 = dFdy(world_pos);
 	vec2 q = world_pos.xz;
 	float macro = texture(detail_noise, q * 0.011).r;
 	float mid = texture(detail_noise, q * 0.053 + 0.31).r;
 	vec3 base = COLOR.rgb;
 
-	vec4 fl = two_scale(flat_tex, q * flat_tile, far);
+	vec4 fl = two_scale(flat_tex, q * flat_tile, qx * flat_tile, qy * flat_tile, far);
 	float pick = dot(base, path_pick.rgb) + path_pick.a;
 	float path = smoothstep(-path_soft, path_soft, pick + (fl.a - 0.5) * path_soft * 1.6 + (mid - 0.5) * path_soft);
 	vec4 top = fl;
 	float bump_top = flat_bump;
 	if (path > 0.004) {
-		vec4 pa = two_scale(path_tex, q * path_tile, far);
+		vec4 pa = two_scale(path_tex, q * path_tile, qx * path_tile, qy * path_tile, far);
 		float k = clamp((path - 0.5) * 2.2 + 0.5 + (pa.a - fl.a) * 0.6, 0.0, 1.0);
 		top = mix(fl, pa, k);
 		bump_top = mix(flat_bump, path_bump, k);
@@ -84,10 +92,18 @@ void fragment() {
 	if (steep > 0.004) {
 		vec3 w = abs(n);
 		w.y = 0.0;
-		w = w * w * w;
+		w = w * w * w * w;
 		w /= max(w.x + w.z, 1e-4);
-		vec4 sx = two_scale(steep_tex, vec2(world_pos.z, -world_pos.y) * steep_tile, far);
-		vec4 sz = two_scale(steep_tex, vec2(world_pos.x, -world_pos.y) * steep_tile, far);
+		w.x = smoothstep(0.12, 0.88, w.x);
+		w.z = 1.0 - w.x;
+		vec4 sx = vec4(0.5);
+		vec4 sz = vec4(0.5);
+		if (w.x > 0.004) {
+			sx = two_scale(steep_tex, vec2(world_pos.z, -world_pos.y) * steep_tile, vec2(wx3.z, -wx3.y) * steep_tile, vec2(wy3.z, -wy3.y) * steep_tile, far);
+		}
+		if (w.z > 0.004) {
+			sz = two_scale(steep_tex, vec2(world_pos.x, -world_pos.y) * steep_tile, vec2(wx3.x, -wx3.y) * steep_tile, vec2(wy3.x, -wy3.y) * steep_tile, far);
+		}
 		vec4 st = sx * w.x + sz * w.z;
 		vec2 tx = sx.rg * 2.0 - 1.0;
 		vec2 tz = sz.rg * 2.0 - 1.0;

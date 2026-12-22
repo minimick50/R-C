@@ -2,9 +2,8 @@ class_name HUD
 extends CanvasLayer
 ## In-game heads-up display. Most elements are drawn directly onto one Control for crispness.
 
-const C_ACCENT := Color(0.35, 0.95, 1.0)
-const C_ORANGE := Color(1.0, 0.6, 0.2)
-const C_PANEL := Color(0.03, 0.07, 0.1, 0.72)
+const C_ACCENT := UI.CYAN
+const C_ORANGE := UI.ORANGE
 
 var player: Player
 var canvas: Control
@@ -15,6 +14,13 @@ var prompt_label: Label
 var subtitle_panel: PanelContainer
 var subtitle_label: RichTextLabel
 var notify_box: VBoxContainer
+var obj_panel: PanelContainer
+var _ghost := 1.0             # the pale bar that trails behind lost health
+var _shown_credits := 0.0
+var _credit_pop := 0.0
+var _weapon_t := 0.0
+var _last_weapon := ""
+var _boss_ghost := 1.0
 var vignette: TextureRect
 var fade: ColorRect
 var area_label: Label
@@ -33,7 +39,8 @@ var timer_color := Color(1.0, 0.85, 0.3)
 func _ready() -> void:
 	add_to_group("hud")
 	layer = 5
-	font = ThemeDB.fallback_font
+	UI.setup()
+	font = UI.bold_font
 	canvas = Control.new()
 	canvas.set_anchors_preset(Control.PRESET_FULL_RECT)
 	canvas.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -58,43 +65,38 @@ func _ready() -> void:
 	add_child(vignette)
 	move_child(vignette, 0)
 
-	# Objective tracker (top right)
+	# Objective tracker (top right): a delivery docket
+	obj_panel = PanelContainer.new()
+	var ds := UI.box(UI.PANEL, 10, Vector2(18, 10))
+	ds.border_color = UI.ORANGE
+	ds.border_width_right = 5
+	obj_panel.add_theme_stylebox_override("panel", ds)
+	obj_panel.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	obj_panel.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	obj_panel.position = Vector2(-28, 24)
+	obj_panel.custom_minimum_size = Vector2(380, 0)
+	obj_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(obj_panel)
 	var obj := VBoxContainer.new()
-	obj.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	obj.position = Vector2(-470, 26)
-	obj.custom_minimum_size = Vector2(440, 0)
+	obj.add_theme_constant_override("separation", 1)
 	obj.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(obj)
-	objective_title = _label(22, C_ORANGE)
-	objective_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	obj_panel.add_child(obj)
+	objective_title = _label(21, UI.ORANGE)
+	objective_title.add_theme_font_override("font", UI.title_font)
 	obj.add_child(objective_title)
-	objective_text = _label(19, Color(0.95, 0.97, 1.0))
-	objective_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	objective_text = _label(19, UI.CREAM)
 	objective_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	objective_text.custom_minimum_size = Vector2(440, 0)
+	objective_text.custom_minimum_size = Vector2(344, 0)
 	obj.add_child(objective_text)
-	var hint := _label(14, Color(0.7, 0.8, 0.85, 0.8))
-	hint.text = "J  Journal     M  Map"
-	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	obj.add_child(hint)
 
 	# Interaction prompt
-	prompt_label = _label(22, Color.WHITE)
-	prompt_label.set_anchors_preset(Control.PRESET_CENTER)
-	prompt_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	prompt_label.custom_minimum_size = Vector2(600, 0)
-	prompt_label.position = Vector2(-300, 90)
+	prompt_label = _label(23, Color.WHITE)
+	prompt_label.visible = false
 	add_child(prompt_label)
 
 	# Subtitles (Pip barks, radio)
 	subtitle_panel = PanelContainer.new()
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.02, 0.05, 0.08, 0.7)
-	sb.set_corner_radius_all(8)
-	sb.content_margin_left = 18
-	sb.content_margin_right = 18
-	sb.content_margin_top = 10
-	sb.content_margin_bottom = 10
+	var sb := UI.box(UI.PANEL, 14, Vector2(22, 10))
 	subtitle_panel.add_theme_stylebox_override("panel", sb)
 	subtitle_panel.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
 	subtitle_panel.custom_minimum_size = Vector2(760, 0)
@@ -113,13 +115,16 @@ func _ready() -> void:
 
 	# Notification feed (left)
 	notify_box = VBoxContainer.new()
-	notify_box.position = Vector2(28, 190)
-	notify_box.custom_minimum_size = Vector2(620, 0)
+	notify_box.position = Vector2(28, 176)
+	notify_box.custom_minimum_size = Vector2(480, 0)
+	notify_box.add_theme_constant_override("separation", 6)
 	notify_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(notify_box)
 
 	# Area title
-	area_label = _label(44, Color(1, 1, 1))
+	area_label = _label(54, UI.CREAM)
+	area_label.add_theme_font_override("font", UI.title_font)
+	area_label.add_theme_constant_override("outline_size", 14)
 	area_label.set_anchors_preset(Control.PRESET_CENTER_TOP)
 	area_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	area_label.custom_minimum_size = Vector2(900, 0)
@@ -153,24 +158,40 @@ func _refresh_objective() -> void:
 	if q == "" or not Game.is_quest_active(q):
 		objective_title.text = ""
 		objective_text.text = ""
+		obj_panel.visible = false
 		return
+	obj_panel.visible = true
 	objective_title.text = Game.quest_def(q)["title"].to_upper()
-	objective_text.text = Game.objective_text(q)
+	var fresh := Game.objective_text(q)
+	if fresh != objective_text.text:
+		objective_text.text = fresh
+		obj_panel.modulate = Color(1.7, 1.5, 1.2)
+		create_tween().tween_property(obj_panel, "modulate", Color.WHITE, 0.6)
 
 func show_notification(text: String, color: Color) -> void:
-	var l := _label(20, color)
+	var card := PanelContainer.new()
+	var st := UI.box(UI.PANEL, 8, Vector2(14, 6))
+	st.border_color = color
+	st.border_width_left = 5
+	card.add_theme_stylebox_override("panel", st)
+	card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var l := _label(18, color.lerp(UI.CREAM, 0.45))
 	l.text = text
+	l.add_theme_constant_override("outline_size", 0)
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	l.custom_minimum_size = Vector2(620, 0)
-	notify_box.add_child(l)
+	l.custom_minimum_size = Vector2(440, 0)
+	card.add_child(l)
+	notify_box.add_child(card)
 	if notify_box.get_child_count() > 5:
 		notify_box.get_child(0).queue_free()
-	var t := l.create_tween()
-	l.modulate.a = 0.0
-	t.tween_property(l, "modulate:a", 1.0, 0.25)
+	card.modulate.a = 0.0
+	card.scale = Vector2(0.7, 1.0)
+	var t := card.create_tween()
+	t.tween_property(card, "modulate:a", 1.0, 0.15)
+	t.parallel().tween_property(card, "scale", Vector2.ONE, 0.28).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	t.tween_interval(5.0)
-	t.tween_property(l, "modulate:a", 0.0, 0.8)
-	t.tween_callback(l.queue_free)
+	t.tween_property(card, "modulate:a", 0.0, 0.6)
+	t.tween_callback(card.queue_free)
 
 func show_subtitle(speaker: String, text: String) -> void:
 	var col := "#5ff2ff" if speaker == "Pip" else "#ffb060"
@@ -178,12 +199,16 @@ func show_subtitle(speaker: String, text: String) -> void:
 	subtitle_panel.visible = true
 	_subtitle_t = 2.5 + text.length() * 0.055
 	if speaker == "Pip":
-		Sfx.play("talk", -6.0, 1.6)
+		Sfx.play("pip_chirp", -8.0)
 
 func show_area(title: String) -> void:
+	Sfx.sting("area")
 	area_label.text = title
+	area_label.pivot_offset = Vector2(450, 40)
+	area_label.scale = Vector2.ONE * 0.86
+	create_tween().tween_property(area_label, "scale", Vector2.ONE, 4.0).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
 	var t := create_tween()
-	t.tween_property(area_label, "modulate:a", 1.0, 0.8)
+	t.tween_property(area_label, "modulate:a", 1.0, 0.5)
 	t.tween_interval(2.5)
 	t.tween_property(area_label, "modulate:a", 0.0, 1.2)
 
@@ -224,13 +249,24 @@ func _process(delta: float) -> void:
 		n[3] += delta
 	_numbers = _numbers.filter(func(n): return n[3] < 0.9)
 	if player and player.focus != null and player.controls_enabled:
-		prompt_label.text = "[E]  " + player.focus.prompt
+		prompt_label.text = player.focus.prompt
 	else:
 		prompt_label.text = ""
 	if Game.tracked_quest != "":
 		var txt := Game.objective_text(Game.tracked_quest)
 		if txt != objective_text.text and Game.is_quest_active(Game.tracked_quest):
 			_refresh_objective()
+	var hf := Game.health / Game.max_health
+	_ghost = maxf(hf, _ghost - delta * (0.0 if _hurt_flash > 0.25 else 0.45))
+	if absf(_shown_credits - Game.credits) > 0.5:
+		if Game.credits > _shown_credits:
+			_credit_pop = 1.0
+		_shown_credits = move_toward(_shown_credits, Game.credits, maxf(absf(Game.credits - _shown_credits) * 6.0, 20.0) * delta)
+	_credit_pop = maxf(0.0, _credit_pop - delta * 4.0)
+	if player and player.current_weapon != _last_weapon:
+		_last_weapon = player.current_weapon
+		_weapon_t = 1.0
+	_weapon_t = maxf(0.0, _weapon_t - delta * 3.5)
 	canvas.queue_redraw()
 
 # ------------------------------------------------------------------ drawing
@@ -249,6 +285,7 @@ func _draw_hud() -> void:
 		_text(Vector2(0, 150), timer_text, 34, timer_color, HORIZONTAL_ALIGNMENT_CENTER, size.x)
 	_draw_numbers()
 	_draw_crosshair(size)
+	_draw_prompt(size)
 	_draw_tether_target()
 	_draw_uplink_target()
 
@@ -282,7 +319,7 @@ func _draw_uplink_target() -> void:
 		var c := sp + Vector2(cx, cy) * s
 		canvas.draw_line(c, c - Vector2(cx * 9.0, 0), col, 2.5)
 		canvas.draw_line(c, c - Vector2(0, cy * 9.0), col, 2.5)
-	var label := "H  JAM" if t.is_in_group("enemy") else "H  HACK"
+	var label := UI.key("uplink") + ("  JAM" if t.is_in_group("enemy") else "  HACK")
 	_text(sp + Vector2(-50, -30), label, 14, col, HORIZONTAL_ALIGNMENT_CENTER, 100)
 
 func _draw_tether_target() -> void:
@@ -304,107 +341,139 @@ func _draw_tether_target() -> void:
 		var a := k * PI * 0.5 + Time.get_ticks_msec() * 0.002
 		var d := Vector2(cos(a), sin(a))
 		canvas.draw_line(sp + d * 22.0 * pulse, sp + d * 30.0 * pulse, col, 2.5)
-	var label := "G  PULL" if (t.is_in_group("tether_pull") or t.is_in_group("enemy")) else "G  TETHER"
+	var label := UI.key("tether") + ("  PULL" if (t.is_in_group("tether_pull") or t.is_in_group("enemy")) else "  TETHER")
 	_text(sp + Vector2(-50, 48), label, 14, col, HORIZONTAL_ALIGNMENT_CENTER, 100)
 
 func _text(pos: Vector2, text: String, size: int, color: Color, align := HORIZONTAL_ALIGNMENT_LEFT, width := -1.0) -> void:
 	canvas.draw_string_outline(font, pos, text, align, width, size, 5, Color(0, 0, 0, 0.8))
 	canvas.draw_string(font, pos, text, align, width, size, color)
 
-func _bar(rect: Rect2, frac: float, color: Color, back := Color(0, 0, 0, 0.55)) -> void:
-	canvas.draw_rect(rect.grow(2), Color(0, 0, 0, 0.6))
-	canvas.draw_rect(rect, back)
-	canvas.draw_rect(Rect2(rect.position, Vector2(rect.size.x * clamp(frac, 0.0, 1.0), rect.size.y)), color)
+func _bar(rect: Rect2, frac: float, color: Color, back := Color(0, 0, 0, 0.55), ghost := -1.0) -> void:
+	var r := rect.size.y * 0.5
+	_pill(rect.grow(3), Color(0.02, 0.04, 0.07, 0.85))
+	_pill(rect, back)
+	if ghost > frac:
+		_pill(Rect2(rect.position, Vector2(maxf(rect.size.y, rect.size.x * clampf(ghost, 0.0, 1.0)), rect.size.y)), Color(1.0, 0.9, 0.8, 0.75))
+	if frac > 0.001:
+		var w := maxf(r * 2.0, rect.size.x * clampf(frac, 0.0, 1.0))
+		_pill(Rect2(rect.position, Vector2(w, rect.size.y)), color)
+		if rect.size.y > 8.0:
+			_pill(Rect2(rect.position + Vector2(r * 0.6, rect.size.y * 0.16), Vector2(maxf(w - r * 1.2, 1.0), rect.size.y * 0.24)), Color(1, 1, 1, 0.28))
+
+var _boxes := {}
+
+func _pill(rect: Rect2, color: Color, radius := -1) -> void:
+	var k := "%s|%d" % [color.to_html(), radius if radius >= 0 else int(rect.size.y)]
+	if not _boxes.has(k):
+		if _boxes.size() > 150:
+			_boxes.clear()
+		_boxes[k] = UI.box(color, radius if radius >= 0 else int(ceil(rect.size.y * 0.5)))
+	canvas.draw_style_box(_boxes[k], rect)
+
+func _icon(name: String, rect: Rect2, color := Color.WHITE) -> void:
+	canvas.draw_texture_rect(UI.icon(name), rect, false, color)
+
+## A little key cap with what to press on it.
+func _keycap(pos: Vector2, text: String, size := 20) -> float:
+	var w := maxf(size * 1.7, UI.bold_font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x + size)
+	_pill(Rect2(pos + Vector2(0, 3), Vector2(w, size * 1.6)), Color(0.55, 0.5, 0.42), 7)
+	_pill(Rect2(pos, Vector2(w, size * 1.6)), UI.CREAM, 7)
+	canvas.draw_string(font, pos + Vector2(0, size * 1.17), text, HORIZONTAL_ALIGNMENT_CENTER, w, size, UI.NAVY)
+	return w
+
+func _draw_prompt(size: Vector2) -> void:
+	if prompt_label.text == "":
+		return
+	var tw := font.get_string_size(prompt_label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x
+	var x := size.x * 0.5 - (tw + 70.0) * 0.5
+	var y := size.y * 0.5 + 96.0
+	_pill(Rect2(x - 8, y - 6, tw + 86, 46), UI.PANEL, 12)
+	var w := _keycap(Vector2(x, y), UI.key("interact"))
+	canvas.draw_string(font, Vector2(x + w + 12, y + 25), prompt_label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color.WHITE)
 
 func _draw_stats() -> void:
-	var x := 30.0
-	var y := 34.0
-	# Level badge
-	canvas.draw_circle(Vector2(x + 26, y + 26), 28, Color(0.03, 0.07, 0.1, 0.85))
-	canvas.draw_arc(Vector2(x + 26, y + 26), 28, -PI * 0.5, -PI * 0.5 + TAU * float(Game.xp) / Game.xp_for_next(), 40, C_ACCENT, 4)
-	_text(Vector2(x, y + 20), "LV", 13, Color(0.7, 0.85, 0.9), HORIZONTAL_ALIGNMENT_CENTER, 52)
-	_text(Vector2(x, y + 42), str(Game.level), 24, Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER, 52)
+	var x := 28.0
+	var y := 24.0
+	_pill(Rect2(x, y, 412, 98), UI.PANEL, 14)
+	# Level stamp, ringed by experience
+	var c := Vector2(x + 48, y + 49)
+	canvas.draw_circle(c, 35, UI.ORANGE)
+	canvas.draw_circle(c, 29, UI.NAVY)
+	canvas.draw_arc(c, 36, -PI * 0.5, -PI * 0.5 + TAU * float(Game.xp) / Game.xp_for_next(), 48, UI.CYAN, 5, true)
+	canvas.draw_string(font, c + Vector2(-30, -10), "LEVEL", HORIZONTAL_ALIGNMENT_CENTER, 60, 12, UI.MUTED)
+	canvas.draw_string(UI.title_font, c + Vector2(-30, 17), str(Game.level), HORIZONTAL_ALIGNMENT_CENTER, 60, 30, UI.CREAM)
 	# Health
 	var hf := Game.health / Game.max_health
-	var hcol := Color(0.3, 0.95, 0.5) if hf > 0.3 else Color(1.0, 0.3, 0.25)
-	_text(Vector2(x + 68, y + 14), "JAX VEGA", 15, Color(1, 1, 1, 0.85))
-	_bar(Rect2(x + 68, y + 22, 300, 16), hf, hcol)
-	_text(Vector2(x + 74, y + 36), "%d / %d" % [ceil(Game.health), Game.max_health], 13, Color.WHITE)
-	_bar(Rect2(x + 68, y + 44, 300, 5), float(Game.xp) / Game.xp_for_next(), C_ACCENT)
+	var hcol := UI.GREEN if hf > 0.3 else UI.RED
+	_icon("heart", Rect2(x + 94, y + 13, 24, 24), hcol)
+	_bar(Rect2(x + 124, y + 15, 270, 20), hf, hcol, Color(0, 0, 0, 0.55), _ghost)
+	canvas.draw_string_outline(font, Vector2(x + 124, y + 32), "%d / %d" % [ceil(Game.health), Game.max_health], HORIZONTAL_ALIGNMENT_CENTER, 270, 16, 5, Color(0, 0, 0, 0.7))
+	canvas.draw_string(font, Vector2(x + 124, y + 32), "%d / %d" % [ceil(Game.health), Game.max_health], HORIZONTAL_ALIGNMENT_CENTER, 270, 16, Color.WHITE)
 	# Credits
-	canvas.draw_circle(Vector2(x + 76, y + 70), 7, Color(1.0, 0.78, 0.2))
-	_text(Vector2(x + 90, y + 77), "%d credits" % Game.credits, 18, Color(1.0, 0.85, 0.4))
+	var s := 1.0 + _credit_pop * 0.18
+	_icon("coins", Rect2(x + 94, y + 52, 26 * s, 26 * s), UI.GOLD)
+	canvas.draw_string(UI.title_font, Vector2(x + 128, y + 74), str(int(round(_shown_credits))), HORIZONTAL_ALIGNMENT_LEFT, -1, int(24 * s), UI.GOLD)
+	# Gadgets
+	var gx := x + 372.0
+	for g in [["glider", "parachute", player.gliding, Color(0.5, 0.9, 1.0)], ["uplink", "broadcast", player.uplink_target != null, Color(1.0, 0.62, 0.25)], ["tether", "link", player.tether_target != null, Color(0.5, 1.0, 0.85)]]:
+		if Game.flags.has(g[0]):
+			_icon(g[1], Rect2(gx, y + 53, 24, 24), g[3] if g[2] else Color(g[3], 0.35))
+			gx -= 34.0
+
+const SLOTS := ["blaster", "crossbow", "phaser", "scattergun", "arc", "seeker", "frost", "prism", "grav", "disc"]
+
+## How full the current weapon's gauge is, its colour, and a word about it.
+func _gauge(w: String) -> Array:
+	var col: Color = Gear.INFO[w]["color"]
+	match w:
+		"blaster": return [player.heat / 100.0, UI.RED if player.overheated else col.lerp(UI.RED, player.heat / 130.0), "OVERHEATED" if player.overheated else "HEAT"]
+		"crossbow": return [float(Game.bolts) / maxf(Game.max_bolts, 1.0), col if Game.bolts > 0 else UI.RED, "%d BOLTS" % Game.bolts]
+		"phaser": return [player.phaser_energy / 100.0, col, "ENERGY"]
+		"scattergun": return [1.0 - clampf(player._fire_cd / 0.8, 0.0, 1.0), col, "SHELLS"]
+		"arc": return [1.0 - clampf(player._fire_cd / 0.6, 0.0, 1.0), col, "CHAINS BETWEEN ENEMIES"]
+		"seeker": return [1.0 - clampf(player._fire_cd / 1.1, 0.0, 1.0), col, "LOCKS ON BY ITSELF"]
+		"frost": return [1.0, col, "FREEZES SOLID"]
+		"prism": return [player.prism_charge, Color.WHITE if player.prism_charge >= 0.98 else col, "RELEASE!" if player.prism_charge >= 0.98 else "HOLD TO CHARGE"]
+		"grav": return [player.grav_ready_fraction(), col, "READY" if player.grav_ready() else "WELL ACTIVE"]
+		"disc": return [1.0 if player.disc_ready() else 0.0, col, "IN HAND" if player.disc_ready() else "IN FLIGHT"]
+	return [1.0, col, ""]
 
 func _draw_weapon(size: Vector2) -> void:
-	var r := Rect2(size.x - 600, size.y - 130, 570, 100)
-	canvas.draw_rect(r, C_PANEL)
-	canvas.draw_rect(Rect2(r.position, Vector2(4, r.size.y)), C_ORANGE)
 	var w := player.current_weapon
 	if w == "":
-		_text(r.position + Vector2(18, 36), "NO WEAPON", 20, Color(0.7, 0.7, 0.7))
-	else:
-		var info: Dictionary = Gear.INFO[w]
-		_text(r.position + Vector2(18, 30), info["name"].to_upper(), 20, info["color"])
-		match w:
-			"blaster":
-				_bar(Rect2(r.position + Vector2(18, 40), Vector2(290, 9)), player.heat / 100.0, Color(1.0, 0.3, 0.2) if player.overheated else Color(1.0, 0.65, 0.25))
-				_text(r.position + Vector2(18, 66), "OVERHEATED" if player.overheated else "HEAT", 13, Color(1, 0.4, 0.3) if player.overheated else Color(0.8, 0.85, 0.9))
-			"crossbow":
-				_text(r.position + Vector2(18, 62), "BOLTS  %d / %d" % [Game.bolts, Game.max_bolts], 18, Color.WHITE if Game.bolts > 0 else Color(1, 0.4, 0.3))
-			"phaser":
-				_bar(Rect2(r.position + Vector2(18, 40), Vector2(290, 9)), player.phaser_energy / 100.0, Color(0.4, 0.8, 1.0))
-				_text(r.position + Vector2(18, 66), "ENERGY", 13, Color(0.8, 0.85, 0.9))
-			"scattergun":
-				_bar(Rect2(r.position + Vector2(18, 40), Vector2(290, 9)), 1.0 - clamp(player._fire_cd / 0.8, 0.0, 1.0), Color(1.0, 0.4, 0.6))
-				_text(r.position + Vector2(18, 66), "PUMP", 13, Color(0.8, 0.85, 0.9))
-			"arc":
-				_bar(Rect2(r.position + Vector2(18, 40), Vector2(290, 9)), 1.0 - clamp(player._fire_cd / 0.6, 0.0, 1.0), Color(0.75, 0.6, 1.0))
-				_text(r.position + Vector2(18, 66), "CHARGE  -  chains between enemies", 13, Color(0.8, 0.85, 0.9))
-			"seeker":
-				_bar(Rect2(r.position + Vector2(18, 40), Vector2(290, 9)), 1.0 - clamp(player._fire_cd / 1.1, 0.0, 1.0), Color(0.3, 1.0, 0.8))
-				_text(r.position + Vector2(18, 66), "RELOAD  -  rockets lock onto targets ahead", 13, Color(0.8, 0.85, 0.9))
-			"frost":
-				_bar(Rect2(r.position + Vector2(18, 40), Vector2(290, 9)), 1.0, Color(0.55, 0.88, 1.0))
-				_text(r.position + Vector2(18, 66), "CHILL  -  freezes enemies, cools magma", 13, Color(0.8, 0.85, 0.9))
-			"prism":
-				var full: bool = player.prism_charge >= 0.98
-				_bar(Rect2(r.position + Vector2(18, 40), Vector2(290, 9)), player.prism_charge, Color(1.0, 1.0, 1.0) if full else Color(1.0, 0.78, 0.95))
-				_text(r.position + Vector2(18, 66), "FULL CHARGE  -  release to break starglass" if full else "CHARGE  -  hold fire, release to shoot", 13, Color(1, 0.95, 0.7) if full else Color(0.8, 0.85, 0.9))
-			"grav":
-				var ready: bool = player.grav_ready()
-				_bar(Rect2(r.position + Vector2(18, 40), Vector2(290, 9)), player.grav_ready_fraction(), Color(0.72, 0.55, 1.0) if ready else Color(0.45, 0.4, 0.6))
-				_text(r.position + Vector2(18, 66), "WELL READY  -  pulls enemies in, rips Builder plates loose" if ready else "WELL ACTIVE  -  recharging", 13, Color(0.85, 0.8, 1.0) if ready else Color(0.7, 0.7, 0.75))
-			"disc":
-				var in_hand: bool = player.disc_ready()
-				_bar(Rect2(r.position + Vector2(18, 40), Vector2(290, 9)), 1.0 if in_hand else 0.0, Color(0.5, 1.0, 0.85) if in_hand else Color(0.35, 0.5, 0.48))
-				_text(r.position + Vector2(18, 66), "IN HAND  -  bounces between targets, rings Builder chimes" if in_hand else "IN FLIGHT  -  coming back", 13, Color(0.8, 1.0, 0.92) if in_hand else Color(0.7, 0.7, 0.75))
-	# Slots
-	var slots := ["blaster", "crossbow", "phaser", "scattergun", "arc", "seeker", "frost", "prism", "grav", "disc"]
-	for i in 10:
-		var sx := r.position.x + 18 + i * 46
-		var sy := r.position.y + 92
-		var owned := Game.weapons.has(slots[i])
-		var col: Color = Gear.INFO[slots[i]]["color"] if owned else Color(0.4, 0.4, 0.4, 0.6)
-		if slots[i] == w:
-			canvas.draw_rect(Rect2(sx - 4, sy - 14, 44, 20), Color(col.r, col.g, col.b, 0.25))
-		_text(Vector2(sx, sy), "%d %s" % [(i + 1) % 10, slots[i].substr(0, 4).to_upper()], 12, col)
-	if Game.weapons.has("wrench"):
-		_text(r.position + Vector2(492, 92), "F WRENCH", 12, Color(1.0, 0.85, 0.3))
-	if Game.flags.has("tether"):
-		var tcol := Color(0.5, 1.0, 0.85) if player.tether_target != null else Color(0.45, 0.7, 0.65)
-		_text(r.position + Vector2(492, 72), "G TETHER", 12, tcol)
-	if Game.flags.has("uplink"):
-		var ucol := Color(1.0, 0.62, 0.25) if player.uplink_target != null else Color(0.75, 0.55, 0.4)
-		_text(r.position + Vector2(492, 52), "H UPLINK", 12, ucol)
-	if Game.flags.has("glider"):
-		var gcol := Color(0.5, 0.9, 1.0) if player.gliding else Color(0.45, 0.6, 0.7)
-		_text(r.position + Vector2(492, 32), "UPDRAFT" if player.in_updraft else "SPC GLIDE", 12, gcol)
+		return
+	var r := Rect2(size.x - 408, size.y - 152, 380, 98)
+	var info: Dictionary = Gear.INFO[w]
+	var col: Color = info["color"]
+	_pill(r, UI.PANEL, 14)
+	_pill(Rect2(r.position + Vector2(8, 8), Vector2(142, 82)), Color(col, 0.16 + _weapon_t * 0.4), 10)
+	var pop := 1.0 + _weapon_t * 0.25
+	var iw := Vector2(134, 70) * pop
+	_icon("gun_" + w, Rect2(r.position + Vector2(79, 49) - iw * 0.5, iw))
+	canvas.draw_string(UI.title_font, r.position + Vector2(162, 34), info["name"].to_upper(), HORIZONTAL_ALIGNMENT_LEFT, 212, 19, col.lerp(Color.WHITE, 0.25))
+	var g := _gauge(w)
+	_bar(Rect2(r.position + Vector2(164, 48), Vector2(198, 13)), g[0], g[1])
+	canvas.draw_string(font, r.position + Vector2(162, 84), g[2], HORIZONTAL_ALIGNMENT_LEFT, 212, 14, UI.MUTED)
+	# The rack: every gun he owns
+	var owned := []
+	for i in SLOTS.size():
+		if Game.weapons.has(SLOTS[i]):
+			owned.append(i)
+	var sx := size.x - 28.0 - owned.size() * 38.0
+	for i in owned:
+		var id: String = SLOTS[i]
+		var c: Color = Gear.INFO[id]["color"]
+		var on := id == w
+		_pill(Rect2(sx, size.y - 48, 34, 26), Color(c, 0.9) if on else UI.PANEL, 7)
+		_icon("gun_" + id, Rect2(sx + 3, size.y - 43, 28, 16), Color.WHITE if on else Color(1, 1, 1, 0.75))
+		canvas.draw_string(font, Vector2(sx, size.y - 9), str((i + 1) % 10), HORIZONTAL_ALIGNMENT_CENTER, 34, 12, c if on else UI.MUTED)
+		sx += 38.0
 
 func _draw_compass(size: Vector2) -> void:
 	var cx := size.x * 0.5
 	var w := 520.0
 	var top := 20.0
-	canvas.draw_rect(Rect2(cx - w * 0.5, top, w, 30), Color(0.03, 0.07, 0.1, 0.55))
+	_pill(Rect2(cx - w * 0.5, top, w, 30), UI.PANEL)
 	var yaw := player.yaw
 	var dirs := {"N": 0.0, "NE": -PI * 0.25, "E": -PI * 0.5, "SE": -PI * 0.75, "S": PI, "SW": PI * 0.75, "W": PI * 0.5, "NW": PI * 0.25}
 	for k in dirs:
@@ -473,11 +542,14 @@ func _draw_boss(size: Vector2) -> void:
 	var w := 640.0
 	var x := size.x * 0.5 - w * 0.5
 	var y := 84.0
-	_text(Vector2(x, y - 8), b.display_name, 20, Color(1.0, 0.75, 0.35), HORIZONTAL_ALIGNMENT_CENTER, w)
-	_bar(Rect2(x, y, w, 14), b.hp / b.max_hp, Color(1.0, 0.4, 0.2))
+	var bf: float = b.hp / b.max_hp
+	_boss_ghost = maxf(bf, minf(_boss_ghost, 1.0) - get_process_delta_time() * 0.12) if _boss_ghost >= bf else bf
+	canvas.draw_string_outline(UI.title_font, Vector2(x, y - 9), b.display_name, HORIZONTAL_ALIGNMENT_CENTER, w, 26, 9, Color(0, 0, 0, 0.8))
+	canvas.draw_string(UI.title_font, Vector2(x, y - 9), b.display_name, HORIZONTAL_ALIGNMENT_CENTER, w, 26, Color(1.0, 0.78, 0.4))
+	_bar(Rect2(x, y, w, 18), bf, Color(1.0, 0.4, 0.2), Color(0, 0, 0, 0.6), _boss_ghost)
 	if b.shield > 0.0:
-		_bar(Rect2(x, y + 18, w, 8), b.shield / b.max_shield, Color(0.4, 0.85, 1.0))
-		_text(Vector2(x, y + 44), b.shield_hint, 15, Color(0.5, 0.9, 1.0), HORIZONTAL_ALIGNMENT_CENTER, w)
+		_bar(Rect2(x, y + 26, w, 8), b.shield / b.max_shield, Color(0.4, 0.85, 1.0))
+		_text(Vector2(x, y + 54), b.shield_hint, 15, Color(0.5, 0.9, 1.0), HORIZONTAL_ALIGNMENT_CENTER, w)
 
 func _draw_numbers() -> void:
 	if player == null:

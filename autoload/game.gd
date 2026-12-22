@@ -41,6 +41,10 @@ var invert_y := false
 var master_volume := 0.8
 var fullscreen := false
 var fov := 75.0
+var music_volume := 0.8
+var sfx_volume := 1.0
+var shake_scale := 1.0
+var quality := 2               # 0 low, 1 medium, 2 high
 
 # Runtime only
 var markers := {}         # marker id -> Node3D (registered by the world)
@@ -51,6 +55,28 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_setup_input()
 	load_settings()
+	UI.setup()
+	get_tree().node_added.connect(_on_node_added)
+
+func _input(event: InputEvent) -> void:
+	if event is InputEventJoypadButton or (event is InputEventJoypadMotion and absf(event.axis_value) > 0.5):
+		UI.using_pad = true
+	elif event is InputEventKey or event is InputEventMouseButton:
+		UI.using_pad = false
+
+## Every world's lighting is trimmed to the chosen graphics quality as it loads.
+func _on_node_added(n: Node) -> void:
+	if n is WorldEnvironment:
+		n.add_to_group("_env")
+		_trim.call_deferred(n)
+
+func _trim(n: WorldEnvironment) -> void:
+	if not is_instance_valid(n) or n.environment == null:
+		return
+	var e := n.environment
+	e.ssao_enabled = quality >= 1
+	e.ssil_enabled = false
+	e.volumetric_fog_enabled = e.volumetric_fog_enabled and quality >= 2
 
 func _process(delta: float) -> void:
 	if not get_tree().paused:
@@ -185,6 +211,8 @@ func damage_taken_multiplier() -> float:
 func give_weapon(id: String) -> void:
 	if not weapons.has(id):
 		weapons.append(id)
+		if not in_menu:
+			Sfx.sting("item")
 		stats_changed.emit()
 
 func heal(amount: float) -> void:
@@ -257,8 +285,8 @@ func complete_quest(id: String) -> void:
 		parts.append("+%d credits" % reward["credits"])
 	if reward.get("xp", 0) > 0:
 		parts.append("+%d XP" % reward["xp"])
+	Sfx.sting("mission")
 	notify.emit("Mission complete: %s   %s" % [def.get("title", id), "  ".join(parts)], Color(1.0, 0.8, 0.3))
-	Sfx.play("complete")
 	if reward.get("xp", 0) > 0:
 		add_xp(reward["xp"])
 	if tracked_quest == id:
@@ -399,6 +427,10 @@ func load_settings() -> void:
 		master_volume = cfg.get_value("audio", "master_volume", 0.8)
 		fullscreen = cfg.get_value("video", "fullscreen", false)
 		fov = cfg.get_value("video", "fov", 75.0)
+		quality = cfg.get_value("video", "quality", 2)
+		shake_scale = cfg.get_value("video", "shake_scale", 1.0)
+		music_volume = cfg.get_value("audio", "music_volume", 0.8)
+		sfx_volume = cfg.get_value("audio", "sfx_volume", 1.0)
 	apply_settings()
 
 func save_settings() -> void:
@@ -408,10 +440,26 @@ func save_settings() -> void:
 	cfg.set_value("audio", "master_volume", master_volume)
 	cfg.set_value("video", "fullscreen", fullscreen)
 	cfg.set_value("video", "fov", fov)
+	cfg.set_value("video", "quality", quality)
+	cfg.set_value("video", "shake_scale", shake_scale)
+	cfg.set_value("audio", "music_volume", music_volume)
+	cfg.set_value("audio", "sfx_volume", sfx_volume)
 	cfg.save(SETTINGS_PATH)
 	apply_settings()
 
 func apply_settings() -> void:
 	AudioServer.set_bus_volume_db(0, linear_to_db(max(master_volume, 0.0001)))
+	for b in [["Music", music_volume], ["SFX", sfx_volume], ["Ambience", sfx_volume]]:
+		var i := AudioServer.get_bus_index(b[0])
+		if i >= 0:
+			AudioServer.set_bus_volume_db(i, linear_to_db(maxf(b[1], 0.0001)))
+	var vp := get_viewport()
+	if vp:
+		vp.msaa_3d = [Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_2X][quality]
+		vp.scaling_3d_scale = [0.67, 0.85, 1.0][quality]
+		vp.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR if quality < 2 else Viewport.SCALING_3D_MODE_BILINEAR
+	RenderingServer.directional_shadow_atlas_set_size([1024, 2048, 4096][quality], true)
+	for n in get_tree().get_nodes_in_group("_env"):
+		_trim(n)
 	if DisplayServer.get_name() != "headless":
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if fullscreen else DisplayServer.WINDOW_MODE_WINDOWED)

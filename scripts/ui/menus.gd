@@ -82,26 +82,23 @@ func _rebuild() -> void:
 	for c in root.get_children():
 		c.queue_free()
 	var dim := ColorRect.new()
-	dim.color = Color(0.0, 0.02, 0.04, 0.78)
+	dim.color = Color(0.02, 0.05, 0.1, 0.8)
 	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root.add_child(dim)
+	var wide: bool = current in ["journal", "map", "shop"]
 	var panel := PanelContainer.new()
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.04, 0.09, 0.12, 0.96)
-	sb.border_color = Color(1.0, 0.6, 0.2, 0.8)
-	sb.border_width_left = 3
-	sb.set_corner_radius_all(12)
-	sb.content_margin_left = 36
-	sb.content_margin_right = 36
-	sb.content_margin_top = 28
-	sb.content_margin_bottom = 28
+	var sb := UI.box(Color(UI.NAVY, 0.97), 20, Vector2(38, 28))
+	sb.border_color = UI.ORANGE
+	sb.border_width_top = 7
 	panel.add_theme_stylebox_override("panel", sb)
 	panel.set_anchors_preset(Control.PRESET_CENTER)
-	var w := 1100.0 if current in ["journal", "map", "shop"] else 560.0
-	var h := 760.0 if current in ["journal", "map", "shop"] else 600.0
+	var w := 1180.0 if wide else 600.0
+	var h := 780.0 if wide else 620.0
 	panel.custom_minimum_size = Vector2(w, h)
-	panel.position = Vector2(-w * 0.5, -h * 0.5)
+	panel.position = Vector2(-w * 0.5, -h * 0.5 + (22 if wide else 0))
 	root.add_child(panel)
+	if current != "shop":
+		_tabs(w, h, 22.0 if wide else 0.0)
 	_content = VBoxContainer.new()
 	_content.add_theme_constant_override("separation", 12)
 	panel.add_child(_content)
@@ -112,12 +109,35 @@ func _rebuild() -> void:
 		"map": _build_map()
 		"shop": _build_shop()
 
+## Folder tabs along the top, so every page is one click away.
+func _tabs(w: float, h: float, drop: float) -> void:
+	var hb := HBoxContainer.new()
+	hb.add_theme_constant_override("separation", 8)
+	hb.set_anchors_preset(Control.PRESET_CENTER)
+	hb.position = Vector2(-w * 0.5 + 20, -h * 0.5 + drop - 50)
+	root.add_child(hb)
+	for t in [["pause", "PAUSED", "package"], ["journal", "JOURNAL", "book-open"], ["map", "MAP", "map-trifold"], ["settings", "SETTINGS", "gear-six"]]:
+		var on: bool = t[0] == current
+		var b := Button.new()
+		b.text = t[1]
+		b.icon = UI.icon(t[2])
+		b.expand_icon = true
+		b.custom_minimum_size = Vector2(132, 50)
+		b.focus_mode = Control.FOCUS_NONE
+		b.add_theme_font_size_override("font_size", 17)
+		b.add_theme_constant_override("icon_max_width", 22)
+		var st := UI.box(UI.ORANGE if on else Color(0.12, 0.18, 0.27), 12, Vector2(14, 6))
+		st.corner_radius_bottom_left = 0
+		st.corner_radius_bottom_right = 0
+		for k in ["normal", "hover", "pressed"]:
+			b.add_theme_stylebox_override(k, st)
+		b.add_theme_color_override("font_color", UI.NAVY if on else UI.CREAM)
+		b.add_theme_color_override("icon_normal_color", UI.NAVY if on else UI.CREAM)
+		b.pressed.connect(func(): open(t[0]))
+		hb.add_child(b)
+
 func _title(text: String) -> void:
-	var l := Label.new()
-	l.text = text
-	l.add_theme_font_size_override("font_size", 34)
-	l.add_theme_color_override("font_color", Color(1.0, 0.65, 0.25))
-	_content.add_child(l)
+	_content.add_child(UI.label(text, 38, UI.ORANGE, UI.title_font))
 
 func _text(text: String, size := 18, color := Color(0.9, 0.93, 0.95), parent: Control = null) -> Label:
 	var l := Label.new()
@@ -125,6 +145,8 @@ func _text(text: String, size := 18, color := Color(0.9, 0.93, 0.95), parent: Co
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	l.add_theme_font_size_override("font_size", size)
 	l.add_theme_color_override("font_color", color)
+	if size <= 17:
+		l.add_theme_font_override("font", UI.body_font)
 	(parent if parent else _content).add_child(l)
 	return l
 
@@ -192,29 +214,51 @@ static func build_settings_controls(parent: Control) -> void:
 		grid.add_child(s)
 	add_slider.call("Mouse sensitivity", 0.2, 3.0, Game.mouse_sensitivity, func(v):
 		Game.mouse_sensitivity = v)
-	add_slider.call("Volume", 0.0, 1.0, Game.master_volume, func(v):
+	add_slider.call("Master volume", 0.0, 1.0, Game.master_volume, func(v):
 		Game.master_volume = v
 		Game.apply_settings())
+	add_slider.call("Music volume", 0.0, 1.0, Game.music_volume, func(v):
+		Game.music_volume = v
+		Game.apply_settings())
+	add_slider.call("Sound volume", 0.0, 1.0, Game.sfx_volume, func(v):
+		Game.sfx_volume = v
+		Game.apply_settings())
+	add_slider.call("Camera shake", 0.0, 1.0, Game.shake_scale, func(v): Game.shake_scale = v)
 	add_slider.call("Field of view", 60.0, 100.0, Game.fov, func(v):
 		Game.fov = v)
-	var l2 := Label.new()
-	l2.text = "Invert look"
-	l2.add_theme_font_size_override("font_size", 20)
-	grid.add_child(l2)
-	var inv := CheckButton.new()
-	inv.button_pressed = Game.invert_y
-	inv.toggled.connect(func(v): Game.invert_y = v)
-	grid.add_child(inv)
-	var l3 := Label.new()
-	l3.text = "Fullscreen"
-	l3.add_theme_font_size_override("font_size", 20)
-	grid.add_child(l3)
-	var fs := CheckButton.new()
-	fs.button_pressed = Game.fullscreen
-	fs.toggled.connect(func(v):
+	grid.add_child(UI.label("Graphics quality", 20))
+	var qb := HBoxContainer.new()
+	qb.add_theme_constant_override("separation", 6)
+	grid.add_child(qb)
+	var group := ButtonGroup.new()
+	for q in 3:
+		var b := Button.new()
+		b.text = ["Low", "Medium", "High"][q]
+		b.toggle_mode = true
+		b.button_group = group
+		b.button_pressed = Game.quality == q
+		b.add_theme_font_size_override("font_size", 16)
+		b.pressed.connect(func():
+			Game.quality = q
+			Game.apply_settings())
+		qb.add_child(b)
+	var add_switch := func(text: String, value: bool, cb: Callable):
+		grid.add_child(UI.label(text, 20))
+		var b := Button.new()
+		b.toggle_mode = true
+		b.button_pressed = value
+		b.text = "On" if value else "Off"
+		b.custom_minimum_size = Vector2(90, 0)
+		b.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		b.add_theme_font_size_override("font_size", 16)
+		b.toggled.connect(func(v):
+			b.text = "On" if v else "Off"
+			cb.call(v))
+		grid.add_child(b)
+	add_switch.call("Invert look", Game.invert_y, func(v): Game.invert_y = v)
+	add_switch.call("Fullscreen", Game.fullscreen, func(v):
 		Game.fullscreen = v
 		Game.apply_settings())
-	grid.add_child(fs)
 
 # ------------------------------------------------------------------ journal
 func _build_journal() -> void:
@@ -246,12 +290,12 @@ func _build_journal() -> void:
 				continue
 			any = true
 			var def := Game.quest_def(qid)
-			var col := Color(1.0, 0.75, 0.35) if not done else Color(0.5, 0.6, 0.6)
+			var col := UI.GOLD if not done else Color(0.5, 0.6, 0.6)
 			var tracked: bool = qid == Game.tracked_quest
 			var t := _text(("> " if tracked else "") + def["title"] + ("   (complete)" if done else ""), 22, col, left)
 			if not done:
 				_text(def["summary"], 15, Color(0.75, 0.82, 0.86), left)
-				_text("Objective: " + Game.objective_text(qid), 17, Color(0.5, 0.95, 1.0), left)
+				_text("Objective: " + Game.objective_text(qid), 17, UI.CYAN, left)
 				if not tracked:
 					var b := Button.new()
 					b.text = "Track this mission"
@@ -268,13 +312,13 @@ func _build_journal() -> void:
 		done_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	if not any:
 		_text("No missions yet.", 18, Color(0.7, 0.7, 0.7), left)
-	_text("RECORDS", 22, Color(1.0, 0.75, 0.35), right)
+	_text("RECORDS", 22, UI.GOLD, right)
 	var found := 0
 	for pid in QuestData.DATAPADS:
 		if Game.collected.has(pid):
 			found += 1
 			var pad: Array = QuestData.DATAPADS[pid]
-			_text(pad[0], 17, Color(0.5, 0.95, 1.0), right)
+			_text(pad[0], 17, UI.CYAN, right)
 			_text(pad[1], 14, Color(0.8, 0.85, 0.88), right)
 	if found == 0:
 		_text("Datapads you find will appear here.", 15, Color(0.6, 0.65, 0.7), right)
@@ -340,7 +384,7 @@ func _draw_map() -> void:
 	var half: float = info["half"]
 	var to_map := func(p: Vector3) -> Vector2:
 		return origin + Vector2((p.x + half) / (half * 2.0), (p.z + half) / (half * 2.0)) * side
-	var font := ThemeDB.fallback_font
+	var font := UI.bold_font
 	var places: Array = info["places"]
 	for pl in places:
 		var mp: Vector2 = to_map.call(Vector3(pl[1].x, 0, pl[1].y))
@@ -368,7 +412,7 @@ func _build_shop() -> void:
 	grid.add_theme_constant_override("v_separation", 10)
 	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var scroll := ScrollContainer.new()
-	scroll.custom_minimum_size = Vector2(1028, 560)
+	scroll.custom_minimum_size = Vector2(1100, 570)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	scroll.follow_focus = true
 	_content.add_child(scroll)
@@ -387,11 +431,19 @@ func _build_shop() -> void:
 		if item["id"] == "glider" and not Game.flags.has("glider"):
 			continue
 		var cost: int = 0 if maxed else item["cost"][min(rank, item["cost"].size() - 1)]
+		var card := PanelContainer.new()
+		card.add_theme_stylebox_override("panel", UI.box(Color(0.1, 0.15, 0.23), 12, Vector2(14, 10)))
+		grid.add_child(card)
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 14)
+		card.add_child(row)
+		var pic: String = {"tether": "link", "uplink": "broadcast", "glider": "parachute", "armor": "shield", "quiver": "package", "refill": "package", "medkit": "first-aid-kit"}.get(item["id"], "gun_" + item["id"])
+		row.add_child(UI.image(pic, Vector2(104, 70) if pic.begins_with("gun_") else Vector2(104, 52), Color.WHITE if pic.begins_with("gun_") else UI.ORANGE))
 		var box := VBoxContainer.new()
-		box.custom_minimum_size = Vector2(500, 0)
-		grid.add_child(box)
+		box.custom_minimum_size = Vector2(384, 0)
+		row.add_child(box)
 		var rank_text := "" if item["max"] > 10 else "   Rank %d/%d" % [rank, item["max"]]
-		_text(item["name"] + rank_text, 19, Color(0.5, 0.95, 1.0), box)
+		_text(item["name"] + rank_text, 19, UI.CYAN, box)
 		_text(item["desc"], 14, Color(0.75, 0.8, 0.85), box)
 		var b := Button.new()
 		b.text = "Maxed" if maxed else "Buy  -  %d credits" % cost

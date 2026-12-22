@@ -14,6 +14,11 @@ var text_label: RichTextLabel
 var choice_box: VBoxContainer
 var hint: Label
 var active := false
+var _frame: PanelContainer
+var _view: SubViewport
+var _cam: Camera3D
+var _radio: TextureRect
+var _faces := {}
 
 var _lines: Array = []
 var _index := 0
@@ -30,41 +35,74 @@ const SPEAKER_COLORS := {
 func _ready() -> void:
 	layer = 8
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	UI.setup()
 	panel = PanelContainer.new()
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.03, 0.07, 0.1, 0.9)
-	sb.border_color = Color(1.0, 0.6, 0.2, 0.8)
-	sb.border_width_top = 3
-	sb.set_corner_radius_all(10)
-	sb.content_margin_left = 30
-	sb.content_margin_right = 30
-	sb.content_margin_top = 18
-	sb.content_margin_bottom = 18
+	var sb := UI.box(Color(UI.NAVY, 0.94), 18, Vector2(24, 20))
+	sb.border_color = UI.ORANGE
+	sb.border_width_top = 5
 	panel.add_theme_stylebox_override("panel", sb)
 	panel.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
-	panel.custom_minimum_size = Vector2(980, 190)
-	panel.position = Vector2(-490, -240)
+	panel.custom_minimum_size = Vector2(1080, 210)
+	panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	panel.position = Vector2(-540, -250)
 	add_child(panel)
+	var hb := HBoxContainer.new()
+	hb.add_theme_constant_override("separation", 24)
+	panel.add_child(hb)
+	# A live picture of whoever is talking
+	_frame = PanelContainer.new()
+	_frame.add_theme_stylebox_override("panel", UI.box(Color(0.16, 0.25, 0.36), 14, Vector2(5, 5), UI.ORANGE, 3))
+	_frame.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	hb.add_child(_frame)
+	var holder := SubViewportContainer.new()
+	holder.stretch = true
+	holder.custom_minimum_size = Vector2(160, 160)
+	_frame.add_child(holder)
+	_view = SubViewport.new()
+	_view.size = Vector2i(160, 160)
+	_view.msaa_3d = Viewport.MSAA_4X
+	_view.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	holder.add_child(_view)
+	_cam = Camera3D.new()
+	_cam.fov = 28.0
+	_cam.near = 0.1
+	_cam.far = 8.0
+	var env := Environment.new()
+	env.background_mode = Environment.BG_COLOR
+	env.background_color = Color(0.16, 0.25, 0.36)
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env.ambient_light_color = Color(0.9, 0.93, 1.0)
+	env.ambient_light_energy = 0.75
+	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	_view.own_world_3d = true
+	_cam.environment = env
+	_view.add_child(_cam)
+	for l in [[Vector3(-35, 35, 0), Color(1.0, 0.95, 0.86), 1.5], [Vector3(-10, -140, 0), Color(0.55, 0.8, 1.0), 1.2]]:
+		var d := DirectionalLight3D.new()
+		d.rotation_degrees = l[0]
+		d.light_color = l[1]
+		d.light_energy = l[2]
+		_view.add_child(d)
+	_radio = UI.image("broadcast", Vector2(160, 160), UI.ORANGE)
+	_frame.add_child(_radio)
 	var vb := VBoxContainer.new()
-	vb.add_theme_constant_override("separation", 8)
-	panel.add_child(vb)
-	speaker_label = Label.new()
-	speaker_label.add_theme_font_size_override("font_size", 24)
+	vb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	vb.add_theme_constant_override("separation", 6)
+	hb.add_child(vb)
+	speaker_label = UI.label("", 28, UI.ORANGE, UI.title_font)
 	vb.add_child(speaker_label)
 	text_label = RichTextLabel.new()
 	text_label.bbcode_enabled = true
 	text_label.fit_content = true
 	text_label.scroll_active = false
-	text_label.add_theme_font_size_override("normal_font_size", 22)
-	text_label.custom_minimum_size = Vector2(900, 60)
+	text_label.add_theme_font_size_override("normal_font_size", 23)
+	text_label.add_theme_color_override("default_color", UI.CREAM)
+	text_label.custom_minimum_size = Vector2(800, 66)
 	vb.add_child(text_label)
 	choice_box = VBoxContainer.new()
 	choice_box.add_theme_constant_override("separation", 6)
 	vb.add_child(choice_box)
-	hint = Label.new()
-	hint.text = "E / Space / Click  to continue"
-	hint.add_theme_font_size_override("font_size", 14)
-	hint.add_theme_color_override("font_color", Color(0.6, 0.7, 0.75))
+	hint = UI.label("E / Space / Click  to continue", 15, UI.MUTED)
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	vb.add_child(hint)
 	visible = false
@@ -109,9 +147,10 @@ func _show_current() -> void:
 			first.grab_focus()
 		return
 	hint.visible = true
+	hint.text = "%s  to continue" % UI.key("interact")
 	var speaker: String = entry[0]
 	speaker_label.text = speaker.to_upper()
-	speaker_label.add_theme_color_override("font_color", SPEAKER_COLORS.get(speaker, Color(0.9, 0.9, 0.9)))
+	speaker_label.add_theme_color_override("font_color", SPEAKER_COLORS.get(speaker, UI.GOLD))
 	text_label.text = entry[1]
 	text_label.visible_ratio = 0.0
 	_typing = true
@@ -157,14 +196,54 @@ func _unhandled_input(event: InputEvent) -> void:
 			_index += 1
 			_show_current()
 
-## Whoever is speaking moves their mouth and hands.
+## The picture is a small studio of its own, with a copy of the speaker in it, so it costs next to nothing to draw.
+func _show_face(who: String, model: Humanoid) -> void:
+	for k in _faces:
+		_faces[k].visible = false
+	var live := model != null or who == "Pip"
+	_view.get_parent().visible = live
+	_radio.visible = not live
+	_view.render_target_update_mode = SubViewport.UPDATE_WHEN_VISIBLE if live and visible else SubViewport.UPDATE_DISABLED
+	if not live:
+		return
+	if not _faces.has(who):
+		if who == "Pip":
+			var pip := Pip.new()
+			_view.add_child(pip)
+			pip.remove_from_group("pip")
+			pip.set_process(false)
+			pip.set_physics_process(false)
+			_faces[who] = pip
+		else:
+			var h := Humanoid.new()
+			_view.add_child(h)
+			h.build(model.look)
+			_faces[who] = h
+	var f: Node3D = _faces[who]
+	f.visible = true
+	f.position = Vector3.ZERO
+	f.rotation = Vector3(0, 0.32, 0)
+	if f is Humanoid:
+		(f as Humanoid).talking = true
+		var k := f.scale.y
+		_cam.look_at_from_position(Vector3(0, 1.93, 1.95) * k, Vector3(0, 1.86, 0) * k)
+	else:
+		_cam.look_at_from_position(Vector3(0, -0.02, 2.1), Vector3(0, -0.06, 0))
+
+## Whoever is speaking moves their mouth and hands, and appears in the picture.
 func _set_talking(speaker: String) -> void:
+	var face: Humanoid = null
 	for n in get_tree().get_nodes_in_group("npc"):
 		if n.model:
-			n.model.talking = speaker != "" and (n.display_name == speaker or n.display_name.begins_with(speaker + " ") or n.display_name.ends_with(" " + speaker) or speaker.begins_with(n.display_name + " "))
+			n.model.talking = n.visible and speaker != "" and (n.display_name == speaker or n.display_name.begins_with(speaker + " ") or n.display_name.ends_with(" " + speaker) or speaker.begins_with(n.display_name + " "))
+			if n.model.talking:
+				face = n.model
 	var p := get_tree().get_first_node_in_group("player")
 	if p and p.model:
 		p.model.talking = speaker == "Jax"
+		if speaker == "Jax":
+			face = p.model
+	_show_face(speaker, face)
 
 func _end() -> void:
 	_set_talking("")

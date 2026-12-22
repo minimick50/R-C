@@ -285,6 +285,9 @@ static func hit_flash(boss: Node) -> void:
 	if boss.get("hp") != null and boss.hp <= 0.0 and not boss.has_meta("_final"):
 		boss.set_meta("_final", true)
 		Feel.slowmo(0.25, 0.55, 0.7)
+		Sfx.play_at("exp_boss_final", (boss as Node3D).global_position, 2.0)
+		Sfx.set_music("")
+		boss.get_tree().create_timer(1.6, false).timeout.connect(func(): Sfx.sting("victory"))
 		shake_near((boss as Node3D).global_position, 0.6)
 
 ## Finds the node that can take damage for a collider (the collider or one of its parents).

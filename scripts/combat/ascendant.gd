@@ -71,35 +71,20 @@ func _ready() -> void:
 func _build() -> void:
 	_frame = Node3D.new()
 	add_child(_frame)
-	var hull := Build.mat(Color(0.93, 0.93, 0.95), 0.25, 0.6)
-	var dark := Build.mat(Color(0.14, 0.15, 0.2), 0.4, 0.7)
-	var krell := Build.mat(Color(0.95, 0.72, 0.15), 0.4, 0.5)
-	var glass := Build.plain(Color(0.5, 0.95, 1.0, 0.7), 0.05, 0.3)
-	glass.emission_enabled = true
-	glass.emission = Color(0.3, 0.85, 1.0)
-	glass.emission_energy_multiplier = 1.4
 	# The cradle Vance sits in: a hull with a gold collar and a glass canopy frame
-	Build.sphere(_frame, 1.6, hull, Vector3(0, -0.6, 0), Vector3(1.3, 0.8, 1.2), 16)
-	Build.box(_frame, Vector3(3.4, 0.5, 2.6), dark, Vector3(0, -0.1, 0))
-	Build.torus(_frame, 1.55, 1.8, krell, Vector3(0, 0.1, 0))
-	Build.box(_frame, Vector3(1.2, 1.4, 0.3), dark, Vector3(0, 0.6, -1.0))
-	for side in [-1, 1]:
-		Build.cyl(_frame, 0.08, 2.2, krell, Vector3(1.2 * side, 1.0, 0.2), Vector3(0, 0, 25 * side), -1.0, 6)
+	Models.skin(_frame, "boss_ascendant", "frame")
 	_core = Build.sphere(_frame, 0.6, Build.glow(Color(0.4, 0.95, 1.0), 5.0), Vector3(0, -1.3, 0), Vector3.ONE, 12)
 	_core.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	# Crystal wings: six starglass blades fanned behind, slowly turning
 	for k in 6:
 		var b := Build.pivot(_frame, Vector3(0, 0.6, -1.2))
 		b.rotation.z = -1.25 + k * 0.5
-		var blade := Build.cyl(b, 0.35, 4.2, glass, Vector3(0, 2.6, 0), Vector3.ZERO, 0.0, 4)
-		blade.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		Models.skin(b, "boss_ascendant", "blade")
 		_blades.append(b)
 	# Two gun-arms with crystal lenses
 	for side in [-1, 1]:
 		var arm := Build.pivot(_frame, Vector3(2.0 * side, -0.3, 0.4))
-		Build.box(arm, Vector3(0.7, 0.7, 2.4), hull, Vector3(0, 0, 0.6))
-		Build.box(arm, Vector3(0.75, 0.2, 2.45), krell, Vector3(0, 0.3, 0.6))
-		Build.cyl(arm, 0.32, 0.6, glass, Vector3(0, 0, 1.9), Vector3(90, 0, 0), 0.0, 6)
+		Models.skin(arm, "boss_ascendant", "arm_r" if side > 0 else "arm_l")
 	# Vance himself, in his good suit
 	_vance = Humanoid.new()
 	_frame.add_child(_vance)

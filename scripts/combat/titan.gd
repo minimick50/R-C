@@ -96,41 +96,26 @@ func _build() -> void:
 	_rig = Node3D.new()
 	add_child(_rig)
 	_rig.global_position = _base_pos
-	var stone := Build.mat(Color(0.36, 0.31, 0.29), 0.85, 0.1)
-	var stone2 := Build.mat(Color(0.27, 0.24, 0.24), 0.9, 0.05)
 	var brass := Build.mat(Color(0.82, 0.6, 0.3), 0.3, 0.85)
 	var dim := Build.mat(Color(0.5, 0.12, 0.08), 0.5)
 	# Legs, sunk into the slag
-	for side in [-1, 1]:
-		Build.box(_rig, Vector3(3.2, 6.0, 3.4), stone2, Vector3(2.6 * side, 2.4, -0.5))
-		Build.box(_rig, Vector3(3.4, 0.6, 3.6), brass, Vector3(2.6 * side, 4.6, -0.5))
+	Models.skin(_rig, "boss_titan", "legs")
 	_torso = Build.pivot(_rig, Vector3(0, 6.0, 0))
-	Build.box(_torso, Vector3(6.0, 2.0, 4.0), stone2, Vector3(0, 0.6, 0))
-	Build.box(_torso, Vector3(9.0, 7.0, 5.0), stone, Vector3(0, 4.6, 0))
-	Build.box(_torso, Vector3(9.3, 0.6, 5.3), brass, Vector3(0, 1.4, 0))
-	Build.box(_torso, Vector3(9.3, 0.6, 5.3), brass, Vector3(0, 7.8, 0))
-	Build.box(_torso, Vector3(5.2, 4.4, 0.5), brass, Vector3(0, 4.4, 2.55))
+	Models.skin(_torso, "boss_titan", "torso")
 	_core = Build.sphere(_torso, 1.6, dim, Vector3(0, 4.2, 2.6), Vector3(1, 1, 0.55), 18)
 	_core.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	for side in [-1, 1]:
-		var s1 := Build.box(_torso, Vector3(0.3, 6.0, 0.3), dim, Vector3(3.4 * side, 4.6, 2.55))
+		var s1 := Build.box(_torso, Vector3(0.28, 3.4, 0.3), dim, Vector3(3.15 * side, 3.4, 2.4))
 		_seams.append(s1)
-		Build.sphere(_torso, 2.4, stone, Vector3(5.6 * side, 6.6, 0), Vector3.ONE, 14)
-		Build.torus(_torso, 2.0, 2.5, brass, Vector3(5.6 * side, 6.6, 0), Vector3(0, 0, 90))
 		var arm := Build.pivot(_torso, Vector3(5.8 * side, 6.4, 0))
-		Build.box(arm, Vector3(2.2, 4.6, 2.2), stone, Vector3(0, -2.6, 0))
-		Build.torus(arm, 1.0, 1.35, brass, Vector3(0, -4.9, 0))
-		Build.box(arm, Vector3(2.0, 3.8, 2.0), stone2, Vector3(0, -6.8, 0.6))
-		Build.box(arm, Vector3(3.0, 2.4, 3.0), stone, Vector3(0, -9.2, 0.8))
-		var s2 := Build.box(arm, Vector3(0.25, 4.0, 0.25), dim, Vector3(0, -6.8, 1.65))
+		Models.skin(arm, "boss_titan", "arm_r" if side > 0 else "arm_l")
+		var s2 := Build.box(arm, Vector3(0.28, 2.6, 0.25), dim, Vector3(0, -6.6, 1.82))
 		_seams.append(s2)
 		_arms.append(arm)
 	_head = Build.pivot(_torso, Vector3(0, 8.4, 0.4))
-	Build.box(_head, Vector3(4.0, 3.6, 3.8), stone, Vector3(0, 1.8, 0))
-	Build.box(_head, Vector3(4.3, 0.6, 4.1), brass, Vector3(0, 3.5, 0))
-	Build.box(_head, Vector3(3.2, 1.6, 0.4), stone2, Vector3(0, 1.2, 1.95))
+	Models.skin(_head, "boss_titan", "head")
 	for side in [-1, 1]:
-		_eyes.append(Build.box(_head, Vector3(1.0, 0.35, 0.2), Build.glow(Color(1.0, 0.25, 0.15), 5.0), Vector3(0.85 * side, 2.2, 1.95)))
+		_eyes.append(Build.box(_head, Vector3(1.0, 0.35, 0.2), Build.glow(Color(1.0, 0.25, 0.15), 5.0), Vector3(0.85 * side, 2.2, 2.0)))
 	# A brass crown-ring behind the head, the Builders' mark
 	var halo := Build.torus(_head, 3.0, 3.4, brass, Vector3(0, 2.4, -2.2), Vector3(90, 0, 0))
 	halo.name = "Halo"

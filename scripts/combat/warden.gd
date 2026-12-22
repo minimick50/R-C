@@ -49,18 +49,13 @@ func _crystal(alpha := 0.85) -> Material:
 func _build() -> void:
 	_core = Node3D.new()
 	add_child(_core)
-	var shell := Build.mat(Color(0.82, 0.9, 1.0, 0.75), 0.1, 0.3)
-	var dark := Build.mat(Color(0.16, 0.18, 0.26), 0.3, 0.7)
-	Build.cyl(_core, 1.3, 1.9, shell, Vector3(0, 0.95, 0), Vector3.ZERO, 0.0, 6)
-	Build.cyl(_core, 0.0, 1.9, shell, Vector3(0, -0.95, 0), Vector3.ZERO, 1.3, 6)
 	_heart = Build.sphere(_core, 0.6, Build.glow(Color(0.55, 0.95, 1.0), 5.0), Vector3.ZERO, Vector3.ONE, 14)
 	for i in 3:
 		var r := Build.torus(_core, 1.75 + i * 0.35, 1.85 + i * 0.35, Build.glow(Color(0.6, 0.9, 1.0), 2.5))
 		r.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		_rings.append(r)
-	# A mask-like face plate
-	Build.box(_core, Vector3(1.0, 0.25, 0.1), dark, Vector3(0, 0.35, 1.05), Vector3(-30, 0, 0))
-	Build.box(_core, Vector3(0.8, 0.08, 0.05), Build.glow(Color(1.0, 0.95, 0.7), 4.0), Vector3(0, 0.38, 1.12), Vector3(-30, 0, 0))
+	Models.skin(_core, "boss_warden", "core")
+	Build.box(_core, Vector3(0.72, 0.09, 0.05), Build.glow(Color(1.0, 0.95, 0.7), 4.0), Vector3(0, 0.45, 1.42))
 	Build.light(_core, Vector3.ZERO, Color(0.5, 0.9, 1.0), 3.0, 14.0)
 	_body = StaticBody3D.new()
 	_body.collision_layer = 4

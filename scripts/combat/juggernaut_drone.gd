@@ -17,13 +17,7 @@ func _ready() -> void:
 	collision_layer = 8
 	collision_mask = 0
 	add_to_group("damageable")
-	var paint := Build.mat(Color(0.95, 0.72, 0.15), 0.45, 0.4)
-	var dark := Build.mat(Color(0.14, 0.15, 0.18), 0.4, 0.7)
-	Build.sphere(self, 0.6, paint, Vector3.ZERO, Vector3(1.0, 0.7, 1.0), 12)
-	Build.cyl(self, 0.72, 0.12, dark, Vector3.ZERO, Vector3.ZERO, -1.0, 16)
-	Build.sphere(self, 0.2, Build.glow(Color(0.4, 0.9, 1.0), 4.0), Vector3(0, -0.35, 0), Vector3.ONE, 8)
-	for side in [-1, 1]:
-		Build.box(self, Vector3(0.5, 0.05, 0.25), dark, Vector3(0.75 * side, 0.05, 0))
+	Models.skin(self, "boss_juggernaut", "drone")
 	_ring = Build.torus(self, 0.85, 0.95, Build.glow(Color(0.4, 0.9, 1.0), 2.0), Vector3.ZERO)
 	_ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_beam = Build.box(self, Vector3(0.06, 0.06, 1.0), Build.glow(Color(0.4, 0.9, 1.0, 0.6), 2.5), Vector3.ZERO)

@@ -15,6 +15,7 @@ const ALIAS := {
 
 static var _scenes := {}
 static var _glass := {}
+static var _kits := {}
 
 static func has(id: String) -> bool:
 	return ResourceLoader.exists(DIR + id + ".glb")
@@ -47,6 +48,24 @@ static func part(root: Node, part_name: String) -> Node3D:
 		n.name = part_name
 		root.add_child(n)
 	return n
+
+## Hangs one part of a many-part model on a node that a script moves (see tools/blender/bosses.py). Returns the mesh.
+static func skin(parent: Node, id: String, part_name: String, palette := {}, pos := Vector3.ZERO) -> MeshInstance3D:
+	if not _kits.has(id):
+		var kit := make(id)
+		_kits[id] = {}
+		for n in kit.find_children("*", "MeshInstance3D", true, false):
+			_kits[id][String(n.name)] = (n as MeshInstance3D).mesh
+		kit.free()
+	var m := MeshInstance3D.new()
+	m.name = part_name.to_pascal_case()
+	m.mesh = _kits[id].get(part_name)
+	if m.mesh == null:
+		push_error("Model %s has no part called %s" % [id, part_name])
+	m.position = pos
+	parent.add_child(m)
+	dress(m, palette)
+	return m
 
 static func dress(root: Node, palette := {}, opts := {}) -> void:
 	for mi in Surf.meshes(root):

@@ -45,46 +45,26 @@ func _ready() -> void:
 	_build()
 
 func _build() -> void:
-	var paint := Build.mat(Color(0.95, 0.72, 0.15), 0.45, 0.4)
-	var dark := Build.mat(Color(0.14, 0.15, 0.18), 0.45, 0.7)
-	var metal := Build.mat(Color(0.38, 0.4, 0.44), 0.35, 0.8)
-	var red := Build.mat(Color(0.75, 0.18, 0.15), 0.5, 0.3)
 	_root = Node3D.new()
 	add_child(_root)
 	_hull = Build.pivot(_root, Vector3(0, 5.2, 0))
-	Build.box(_hull, Vector3(4.4, 1.8, 5.0), paint, Vector3(0, 0, 0))
-	Build.box(_hull, Vector3(4.6, 0.3, 5.2), dark, Vector3(0, -0.9, 0))
-	for i in 4:
-		Build.box(_hull, Vector3(4.42, 0.12, 0.25), dark, Vector3(0, 0.3, -1.8 + i * 1.2), Vector3(0, 0, 0))
-	# Cockpit with Vance inside
-	Build.box(_hull, Vector3(2.2, 1.4, 1.8), dark, Vector3(0, 1.2, 1.6))
-	var glass := Build.mat(Color(0.5, 0.8, 1.0, 0.35), 0.05, 0.3)
-	Build.box(_hull, Vector3(1.9, 1.0, 0.08), glass, Vector3(0, 1.3, 2.52), Vector3(-15, 0, 0))
+	Models.skin(_hull, "boss_juggernaut", "hull")
+	# Vance sits behind an open windscreen, where everyone can see him
 	_vance = Humanoid.new()
 	_hull.add_child(_vance)
 	_vance.build({
-		"skin": Color(0.85, 0.7, 0.6), "hair": Color(0.85, 0.85, 0.82), "hair_style": "short",
+		"skin": Color(0.85, 0.7, 0.6), "hair": Color(0.42, 0.42, 0.44), "hair_style": "short",
 		"top": Color(0.95, 0.95, 0.92), "top2": Color(0.75, 0.18, 0.15), "pants": Color(0.2, 0.2, 0.24),
 		"boots": Color(0.1, 0.1, 0.12), "gloves": Color(0.1, 0.1, 0.12), "pauldrons": true, "plate": Color(0.95, 0.72, 0.15),
 	})
 	_vance.scale = Vector3.ONE * 0.62
 	_vance.position = Vector3(0, 0.55, 1.75)
-	_eye = Build.box(_hull, Vector3(2.6, 0.12, 0.05), Build.glow(Color(1.0, 0.35, 0.2), 4.0), Vector3(0, 0.25, 2.52))
-	# Missile racks on the back
-	for side in [-1, 1]:
-		var rack := Build.box(_hull, Vector3(1.2, 1.0, 1.6), metal, Vector3(1.4 * side, 1.4, -1.4))
-		for k in 6:
-			Build.sphere(rack, 0.12, red, Vector3(-0.35 + (k % 3) * 0.35, 0.25 - floor(k / 3) * 0.4, 0.82), Vector3.ONE, 6)
-	Build.cyl(_hull, 0.05, 2.0, dark, Vector3(-1.6, 2.2, -2.0))
-	Build.sphere(_hull, 0.12, Build.glow(Color(1.0, 0.3, 0.2), 4.0), Vector3(-1.6, 3.2, -2.0), Vector3.ONE, 6)
-	Build.label(_hull, "KRELL CONSOLIDATED", Vector3(0, 0.3, -2.55), Color(0.15, 0.15, 0.17), 40, false).rotation_degrees = Vector3(0, 180, 0)
+	_eye = Build.box(_hull, Vector3(2.5, 0.14, 0.06), Build.glow(Color(1.0, 0.35, 0.2), 4.0), Vector3(0, 0.25, 2.63))
+	Build.label(_hull, "KRELL CONSOLIDATED", Vector3(0, 0.3, -2.72), Color(0.15, 0.15, 0.17), 40, false).rotation_degrees = Vector3(0, 180, 0)
 	# Cannon arms
 	for side in [-1, 1]:
 		var arm := Build.pivot(_hull, Vector3(2.6 * side, -0.1, 0.8))
-		Build.sphere(arm, 0.6, dark, Vector3.ZERO, Vector3.ONE, 10)
-		Build.box(arm, Vector3(0.8, 0.8, 2.4), paint, Vector3(0, 0, 0.9))
-		Build.cyl(arm, 0.22, 1.4, metal, Vector3(0, 0, 2.6), Vector3(90, 0, 0))
-		Build.torus(arm, 0.22, 0.32, dark, Vector3(0, 0, 3.3), Vector3(90, 0, 0))
+		Models.skin(arm, "boss_juggernaut", "arm_r" if side > 0 else "arm_l")
 		var m := Node3D.new()
 		m.name = "Muzzle"
 		m.position = Vector3(0, 0, 3.4)
@@ -95,12 +75,7 @@ func _build() -> void:
 		var sx := -1.0 if i % 2 == 0 else 1.0
 		var sz := -1.0 if i < 2 else 1.0
 		var hip := Build.pivot(_root, Vector3(2.1 * sx, 4.6, 1.8 * sz))
-		Build.sphere(hip, 0.6, dark, Vector3.ZERO, Vector3.ONE, 10)
-		var thigh := Build.box(hip, Vector3(0.6, 0.6, 3.0), paint, Vector3(1.0 * sx, 0.5, 0.0), Vector3(0, 0, -30 * sx))
-		thigh.rotation_degrees = Vector3(0, 90 * sx, -25)
-		Build.box(hip, Vector3(0.5, 4.8, 0.5), metal, Vector3(2.2 * sx, -1.8, 0.4 * sz))
-		Build.box(hip, Vector3(1.4, 0.4, 1.6), dark, Vector3(2.2 * sx, -4.4, 0.4 * sz))
-		Build.box(hip, Vector3(0.7, 0.8, 0.7), red, Vector3(2.2 * sx, 0.6, 0.4 * sz))
+		Models.skin(hip, "boss_juggernaut", "leg_%s_%s" % ["f" if sz > 0.0 else "b", "r" if sx > 0.0 else "l"])
 		_legs.append(hip)
 	Build.light(_hull, Vector3(0, -1.5, 2.5), Color(1.0, 0.6, 0.35), 2.0, 14.0)
 	_body = StaticBody3D.new()

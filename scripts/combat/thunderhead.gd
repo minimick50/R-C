@@ -69,40 +69,26 @@ func _ready() -> void:
 	_build()
 
 func _build() -> void:
-	var hull_mat := Build.mat(Color(0.3, 0.3, 0.33), 0.45, 0.65)
-	var red := Stormfront.m_syndicate()
-	var dark := Build.mat(Color(0.1, 0.1, 0.12), 0.5, 0.6)
-	var brass := Stormfront.m_brass()
 	_rig = Node3D.new()
 	add_child(_rig)
 	_rig.global_position = arena_center + Vector3(0, floor_y + HOVER_H, -10.0)
 	_hull = Build.pivot(_rig, Vector3.ZERO)
 	# The disc: a thick armoured saucer, red bands, a raised rim round the core well
-	Build.cyl(_hull, 6.4, 1.6, hull_mat, Vector3(0, 0, 0), Vector3.ZERO, 5.6, 20)
-	Build.cyl(_hull, 5.4, 1.4, dark, Vector3(0, -1.4, 0), Vector3.ZERO, 6.2, 20)
-	Build.torus(_hull, 6.2, 6.7, red, Vector3(0, 0.2, 0))
-	Build.torus(_hull, 2.2, 2.9, brass, Vector3(0, 0.85, 0))
-	for k in 8:
-		var a := k * TAU / 8.0
-		Build.box(_hull, Vector3(0.5, 0.5, 2.2), red, Vector3(cos(a) * 4.0, 0.85, sin(a) * 4.0), Vector3(0, -rad_to_deg(a) + 90.0, 0))
+	Models.skin(_hull, "boss_thunderhead", "hull")
 	# The cockpit dome at the front, with Vex's chair inside
 	Build.sphere(_hull, 1.6, Build.mat(Color(0.5, 0.75, 0.9, 0.55), 0.1, 0.3), Vector3(0, 1.0, 4.2), Vector3(1, 0.7, 1), 14)
-	Build.box(_hull, Vector3(0.8, 0.9, 0.6), red, Vector3(0, 1.0, 4.0))
 	# Four lightning coils on outrigger arms
 	for k in 4:
 		var a := PI * 0.25 + k * PI * 0.5
 		var arm := Build.pivot(_hull, Vector3(cos(a) * 6.4, 0.2, sin(a) * 6.4))
-		Build.box(arm, Vector3(2.4, 0.5, 0.6), hull_mat, Vector3(-cos(a) * 1.0, 0, -sin(a) * 1.0), Vector3(0, -rad_to_deg(a), 0))
-		Build.cyl(arm, 0.5, 3.0, brass, Vector3(0, 1.2, 0), Vector3.ZERO, 0.3, 10)
-		for j in 3:
-			Build.torus(arm, 0.55, 0.8, dark, Vector3(0, 0.4 + j * 0.9, 0))
+		Models.skin(arm, "boss_thunderhead", "coil")
+		Models.skin(arm, "boss_thunderhead", "arm").rotation.y = -a
 		var g := Build.sphere(arm, 0.45, Build.glow(Color(0.6, 0.85, 1.0), 3.0), Vector3(0, 2.9, 0), Vector3.ONE, 10)
 		g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		_coils.append(g)
 	# The turbine underneath
 	_rotor = Build.pivot(_hull, Vector3(0, -2.2, 0))
-	for k in 6:
-		Build.box(_rotor, Vector3(7.0, 0.12, 0.7), dark, Vector3.ZERO, Vector3(0, k * 30.0, 12))
+	Models.skin(_rotor, "boss_thunderhead", "rotor")
 	var under := Build.cyl(_hull, 2.0, 0.3, Build.glow(Color(0.5, 0.8, 1.0, 0.8), 2.0), Vector3(0, -2.2, 0), Vector3.ZERO, -1.0, 14)
 	under.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	Build.label(_hull, "GALE SYNDICATE  -  THUNDERHEAD", Vector3(0, 4.2, 0), Color(1.0, 0.5, 0.4), 56)

@@ -74,51 +74,29 @@ func _ready() -> void:
 	_update_body()
 
 func _build() -> void:
-	var rock := Build.mat(Color(0.16, 0.12, 0.12), 0.85)
-	var plate := Build.mat(Color(0.28, 0.2, 0.18), 0.7, 0.2)
-	var hot := Build.glow(Color(1.0, 0.45, 0.1), 3.0)
-	var krell := Build.mat(Color(0.95, 0.72, 0.15), 0.45, 0.5)
-	var dark := Build.mat(Color(0.14, 0.15, 0.18), 0.45, 0.7)
 	# Body segments, largest near the lake
 	for i in SEGMENTS:
 		var r := lerpf(2.3, 1.45, float(i) / (SEGMENTS - 1))
-		var seg := Build.sphere(self, r, rock, Vector3.ZERO, Vector3(1.0, 0.9, 1.0), 12)
-		Build.box(seg, Vector3(r * 0.9, r * 0.5, r * 1.2), plate, Vector3(0, r * 0.75, 0), Vector3(0, 0, 0))
-		var belly := Build.sphere(seg, r * 0.8, hot, Vector3(0, -r * 0.35, 0), Vector3(0.9, 0.5, 1.0), 8)
-		belly.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var seg := Models.skin(self, "boss_magmaw", "segment")
+		seg.scale = Vector3.ONE * r
 		_segments.append(seg)
 	_head = Node3D.new()
 	add_child(_head)
-	Build.sphere(_head, 1.7, rock, Vector3(0, 0, 0.3), Vector3(1.2, 0.85, 1.5), 16)
-	Build.box(_head, Vector3(2.6, 0.5, 2.8), plate, Vector3(0, 1.1, 0.2), Vector3(-6, 0, 0))
+	Models.skin(_head, "boss_magmaw", "head")
 	for side in [-1, 1]:
-		var horn := Build.cyl(_head, 0.35, 2.4, plate, Vector3(1.1 * side, 1.4, -0.9), Vector3(-55, 0, -25 * side), 0.05, 8)
-		horn.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
-		var eye := Build.sphere(_head, 0.28, Build.glow(Color(1.0, 0.85, 0.3), 5.0), Vector3(0.85 * side, 0.55, 1.6), Vector3(1.0, 0.6, 1.0), 8)
+		var eye := Build.sphere(_head, 0.28, Build.glow(Color(1.0, 0.85, 0.3), 5.0), Vector3(0.88 * side, 0.72, 1.62), Vector3(1.0, 0.6, 1.0), 14)
 		_eyes.append(eye)
-		Build.box(_head, Vector3(0.12, 0.12, 1.6), hot, Vector3(1.4 * side, 0.1, 0.6), Vector3(0, 10 * side, 0))
-	for k in 4:
-		Build.box(_head, Vector3(0.14, 0.7, 0.6), plate, Vector3(0, 1.45, -0.6 + k * 0.6), Vector3(-20, 0, 0))
-	# Upper teeth and the jaw
-	for k in 5:
-		Build.cyl(_head, 0.12, 0.5, Build.mat(Color(0.95, 0.9, 0.8), 0.4), Vector3(-0.8 + k * 0.4, -0.55, 2.1), Vector3(180, 0, 0), 0.0, 6)
 	_jaw = Build.pivot(_head, Vector3(0, -0.4, -0.3))
-	Build.sphere(_jaw, 1.3, rock, Vector3(0, -0.35, 1.3), Vector3(1.1, 0.45, 1.3), 12)
-	var mouth := Build.sphere(_jaw, 1.0, hot, Vector3(0, 0.0, 1.3), Vector3(1.0, 0.25, 1.2), 10)
-	mouth.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	Models.skin(_jaw, "boss_magmaw", "jaw")
 	# The Krell control collar round the neck, with its three spikes
 	_collar = Build.pivot(_head, Vector3(0, 0, -1.9))
-	Build.torus(_collar, 1.55, 2.05, krell, Vector3.ZERO, Vector3(90, 0, 0))
-	Build.torus(_collar, 1.95, 2.1, dark, Vector3(0, 0, 0.35), Vector3(90, 0, 0))
-	Build.box(_collar, Vector3(1.0, 0.6, 0.6), dark, Vector3(0, -2.0, 0))
-	Build.sphere(_collar, 0.22, Build.glow(Color(1.0, 0.3, 0.2), 4.0), Vector3(0, -2.3, 0.2), Vector3.ONE, 8)
+	Models.skin(_collar, "boss_magmaw", "collar")
 	for i in 3:
 		var a := PI * 0.5 + i * TAU / 3.0
 		var sp := Build.pivot(_collar, Vector3(cos(a) * 2.0, sin(a) * 2.0, 0))
 		sp.rotation.z = a - PI * 0.5
-		Build.cyl(sp, 0.42, 0.6, dark, Vector3(0, 0.2, 0), Vector3.ZERO, -1.0, 8)
-		Build.cyl(sp, 0.3, 1.5, krell, Vector3(0, 1.1, 0), Vector3.ZERO, 0.05, 8)
-		var tip := Build.sphere(sp, 0.25, Build.glow(Color(1.0, 0.3, 0.2), 5.0), Vector3(0, 1.3, 0), Vector3.ONE, 8)
+		Models.skin(sp, "boss_magmaw", "spike")
+		var tip := Build.sphere(sp, 0.26, Build.glow(Color(1.0, 0.3, 0.2), 5.0), Vector3(0, 1.45, 0), Vector3.ONE, 14)
 		tip.name = "Tip"
 		_spikes.append(sp)
 	_ice = Build.sphere(_head, 2.2, Build.mat(Color(0.7, 0.9, 1.0, 0.5), 0.05, 0.3), Vector3(0, 0.1, 0.2), Vector3(1.25, 0.95, 1.6), 14)

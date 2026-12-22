@@ -86,38 +86,31 @@ func _ready() -> void:
 	_home = arena_center + Vector3(0, 0, -(arena_radius - 11.0))
 	_build()
 
+## Chairwoman Crane at the controls: white suit, steel-grey hair, not a crease on her.
+static func _seat_crane(parent: Node3D, pos: Vector3, size: float) -> void:
+	var crane := Humanoid.new()
+	parent.add_child(crane)
+	crane.build({"skin": Color(0.78, 0.6, 0.5), "hair": Color(0.75, 0.75, 0.78), "hair_style": "bun", "top": Color(0.93, 0.93, 0.95), "top2": Color(0.82, 0.62, 0.3),
+		"pants": Color(0.9, 0.9, 0.92), "boots": Color(0.15, 0.15, 0.18), "outfit": "coat", "build": "slim", "scale": size})
+	crane.position = pos
+
 func _build() -> void:
-	var hull_mat := Build.mat(Color(0.26, 0.27, 0.31), 0.45, 0.6)
-	var krell := Build.mat(Color(0.95, 0.72, 0.15), 0.45, 0.4)
-	var dark := Build.mat(Color(0.1, 0.1, 0.12), 0.5, 0.6)
 	_rig = Node3D.new()
 	add_child(_rig)
 	_rig.global_position = Vector3(_home.x, floor_y, _home.z)
 	_hull = Build.pivot(_rig, Vector3(0, 6.5, 0))
-	Build.box(_hull, Vector3(7.0, 2.6, 8.0), hull_mat, Vector3(0, 0, 0))
-	Build.box(_hull, Vector3(7.2, 0.5, 8.2), krell, Vector3(0, 1.1, 0))
-	Build.box(_hull, Vector3(5.0, 1.6, 5.0), hull_mat, Vector3(0, 2.0, -0.8))
-	for k in 5:
-		Build.box(_hull, Vector3(0.6, 0.12, 8.1), dark, Vector3(-2.4 + k * 1.2, -1.25, 0))
+	Models.skin(_hull, "boss_executor", "hull")
 	# The cockpit, with Crane inside: a gold-tinted glass dome
 	_cockpit = Build.sphere(_hull, 1.7, Build.mat(Color(0.95, 0.8, 0.4, 0.55), 0.05, 0.4), Vector3(0, 2.6, 2.4), Vector3(1.2, 0.8, 1.0), 16)
-	var crane := Build.pivot(_hull, Vector3(0, 2.4, 2.4))
-	Build.box(crane, Vector3(0.5, 0.8, 0.4), Build.mat(Color(0.92, 0.92, 0.94), 0.6), Vector3(0, 0.1, 0))
-	Build.sphere(crane, 0.22, Build.mat(Color(0.78, 0.6, 0.5), 0.8), Vector3(0, 0.7, 0), Vector3.ONE, 8)
-	Build.box(crane, Vector3(0.3, 0.12, 0.3), Build.mat(Color(0.75, 0.75, 0.78), 0.6), Vector3(0, 0.88, -0.02))
+	_seat_crane(_hull, Vector3(0, 1.75, 2.05), 0.92)
 	for side in [-1, 1]:
 		var can := Build.pivot(_hull, Vector3(4.1 * side, 0.6, 1.0))
-		Build.box(can, Vector3(1.4, 1.4, 2.4), hull_mat, Vector3.ZERO)
-		for b in 2:
-			Build.cyl(can, 0.18, 2.4, dark, Vector3(0.35 * (b * 2 - 1), 0, 1.8), Vector3(90, 0, 0), -1.0, 8)
-		Build.box(can, Vector3(1.45, 0.3, 2.45), krell, Vector3(0, 0.55, 0))
+		Models.skin(can, "boss_executor", "cannon_r" if side > 0 else "cannon_l")
 		_cannons.append(can)
 	for ix in [-1, 1]:
 		for iz in [-1, 1]:
 			var leg := Build.pivot(_rig, Vector3(3.2 * ix, 6.0, 3.2 * iz))
-			Build.box(leg, Vector3(1.0, 1.0, 4.0), hull_mat, Vector3(1.6 * ix, 0.6, 1.6 * iz), Vector3(0, rad_to_deg(atan2(ix, iz)), 0))
-			Build.box(leg, Vector3(0.9, 6.6, 0.9), hull_mat, Vector3(3.0 * ix, -2.8, 3.0 * iz))
-			Build.box(leg, Vector3(1.6, 0.4, 1.6), krell, Vector3(3.0 * ix, -6.0, 3.0 * iz))
+			Models.skin(leg, "boss_executor", "leg_%s_%s" % ["f" if iz > 0 else "b", "r" if ix > 0 else "l"])
 			_legs.append(leg)
 	_bubble = Build.sphere(_rig, 7.2, Build.mat(Color(0.95, 0.8, 0.35, 0.16), 0.05, 0.3), Vector3(0, 6.5, 0), Vector3(1.0, 0.85, 1.0), 24)
 	_bubble.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -137,8 +130,7 @@ func _build() -> void:
 		var d := Drone.new()
 		d.boss = self
 		add_child(d)
-		d.body_mesh = Build.sphere(d, 0.6, Build.mat(Color(0.9, 0.88, 0.85), 0.3, 0.5), Vector3.ZERO, Vector3(1, 0.7, 1), 12)
-		Build.torus(d, 0.7, 0.85, krell, Vector3.ZERO)
+		d.body_mesh = Models.skin(d, "boss_executor", "drone")
 		d.eye = Build.sphere(d, 0.2, Build.glow(Color(1.0, 0.8, 0.3), 4.0), Vector3(0, 0, 0.5), Vector3.ONE, 8)
 		d.eye.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		var hb := StaticBody3D.new()

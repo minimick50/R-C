@@ -92,35 +92,18 @@ func _home() -> Vector3:
 	return arena_center + Vector3(0, 0, -(arena_radius - 12.0))
 
 func _build() -> void:
-	var hull_mat := Build.mat(Color(0.3, 0.31, 0.34), 0.45, 0.6)
-	var krell := Build.mat(Color(0.95, 0.72, 0.15), 0.45, 0.4)
-	var dark := Build.mat(Color(0.1, 0.1, 0.12), 0.5, 0.6)
 	_rig = Node3D.new()
 	add_child(_rig)
 	var h := _home()
 	_rig.global_position = Vector3(h.x, floor_y + HOVER, h.z)
 	_hull = Build.pivot(_rig, Vector3.ZERO)
-	Build.box(_hull, Vector3(10.0, 2.4, 15.0), hull_mat, Vector3(0, 0, 0))
-	Build.prism(_hull, Vector3(10.0, 2.4, 3.0), hull_mat, Vector3(0, 0, 9.0), Vector3(90, 0, 0))
-	Build.box(_hull, Vector3(10.2, 0.4, 15.2), krell, Vector3(0, 1.0, 0))
-	for k in 6:
-		Build.box(_hull, Vector3(10.3, 0.12, 0.5), dark, Vector3(0, -0.4, -6.0 + k * 2.4))
-	# The bridge tower, with Crane at the glass
-	Build.box(_hull, Vector3(4.6, 3.4, 4.4), hull_mat, Vector3(0, 2.9, -3.0))
-	_bridge_glass = Build.box(_hull, Vector3(4.2, 1.0, 0.2), Build.mat(Color(0.95, 0.8, 0.4, 0.6), 0.05, 0.4), Vector3(0, 3.6, -0.75))
-	var crane := Build.pivot(_hull, Vector3(0, 3.0, -1.4))
-	Build.box(crane, Vector3(0.5, 0.8, 0.4), Build.mat(Color(0.92, 0.92, 0.94), 0.6), Vector3(0, 0.1, 0))
-	Build.sphere(crane, 0.22, Build.mat(Color(0.78, 0.6, 0.5), 0.8), Vector3(0, 0.7, 0), Vector3.ONE, 8)
-	Build.box(crane, Vector3(0.3, 0.12, 0.3), Build.mat(Color(0.75, 0.75, 0.78), 0.6), Vector3(0, 0.88, -0.02))
-	Build.cyl(_hull, 0.12, 3.0, dark, Vector3(1.4, 6.0, -3.6))
-	Build.box(_hull, Vector3(1.6, 0.9, 0.08), krell, Vector3(1.4, 7.0, -3.6))
+	Models.skin(_hull, "boss_liquidator", "hull")
+	_bridge_glass = Build.box(_hull, Vector3(4.2, 1.0, 0.2), Build.mat(Color(0.95, 0.8, 0.4, 0.6), 0.05, 0.4), Vector3(0, 3.6, -0.4))
+	Executor._seat_crane(_hull, Vector3(0, 2.1, -0.62), 0.95)
 	Build.label(_hull, "KRELL BOARD  -  ASSET RECOVERY", Vector3(0, 5.4, -3.0), Color(1.0, 0.8, 0.3), 52)
 	for side in [-1, 1]:
 		var tur := Build.pivot(_hull, Vector3(5.6 * side, 0.2, 3.0))
-		Build.box(tur, Vector3(1.6, 1.4, 1.8), hull_mat, Vector3.ZERO)
-		for b in 2:
-			Build.cyl(tur, 0.16, 2.2, dark, Vector3(0.35 * (b * 2 - 1), -0.1, 1.6), Vector3(90, 0, 0), -1.0, 8)
-		Build.box(tur, Vector3(1.65, 0.3, 1.85), krell, Vector3(0, 0.55, 0))
+		Models.skin(tur, "boss_liquidator", "turret_r" if side > 0 else "turret_l")
 		_turrets.append(tur)
 		for k in 2:
 			var eng := Build.cyl(_hull, 0.8, 0.4, Build.glow(Color(1.0, 0.6, 0.25), 3.0), Vector3(3.6 * side, -1.35, -4.5 + k * 9.0), Vector3.ZERO, 0.6, 12)
@@ -137,8 +120,7 @@ func _build() -> void:
 		pl.position = [Vector3(-1.7, -2.2, 0.0), Vector3(1.7, -2.2, 0.0), Vector3(0.0, -2.2, 2.8)][i]
 		pl.rotation_degrees = Vector3(0, i * 120.0, 0)
 		pl.mesh_root = Build.pivot(pl, Vector3.ZERO)
-		Build.box(pl.mesh_root, Vector3(2.4, 0.5, 2.4), hull_mat, Vector3.ZERO)
-		Build.box(pl.mesh_root, Vector3(2.5, 0.12, 2.5), krell, Vector3(0, 0.2, 0))
+		Models.skin(pl.mesh_root, "boss_liquidator", "plate")
 		var ring := Build.torus(pl.mesh_root, 0.42, 0.55, Garden.m_teal_glow(3.0), Vector3(0, -0.3, 0))
 		ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		pl.add_to_group("tether_pull")

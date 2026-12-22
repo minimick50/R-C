@@ -95,9 +95,6 @@ func _home() -> Vector3:
 	return arena_center + Vector3(0, 0, -(arena_radius - 14.0))
 
 func _build() -> void:
-	var hull_mat := Build.mat(Color(0.28, 0.29, 0.32), 0.45, 0.65)
-	var krell := Build.mat(Color(0.95, 0.72, 0.15), 0.45, 0.4)
-	var dark := Build.mat(Color(0.1, 0.1, 0.12), 0.5, 0.6)
 	var red := Build.glow(Color(1.0, 0.3, 0.2), 3.0)
 	_rig = Node3D.new()
 	add_child(_rig)
@@ -105,41 +102,29 @@ func _build() -> void:
 	_rig.global_position = Vector3(h.x, floor_y, h.z)
 	_hull = Build.pivot(_rig, Vector3(0, STAND_H, 0))
 	# The chassis: a heavy armoured box with a sloped front, a sensor head and two missile pods
-	Build.box(_hull, Vector3(7.0, 2.6, 8.0), hull_mat, Vector3.ZERO)
-	Build.box(_hull, Vector3(7.2, 0.35, 8.2), krell, Vector3(0, 1.2, 0))
-	Build.prism(_hull, Vector3(7.0, 2.6, 2.4), hull_mat, Vector3(0, 0, 5.2), Vector3(90, 0, 0))
-	for k in 5:
-		Build.box(_hull, Vector3(7.1, 0.12, 0.4), dark, Vector3(0, -0.5, -3.2 + k * 1.6))
+	Models.skin(_hull, "boss_receiver", "hull")
 	var head := Build.pivot(_hull, Vector3(0, 1.9, 3.0))
-	Build.box(head, Vector3(3.0, 1.6, 2.4), hull_mat, Vector3.ZERO)
-	Build.box(head, Vector3(3.1, 0.2, 2.5), krell, Vector3(0, 0.75, 0))
+	Models.skin(head, "boss_receiver", "head")
 	_eye = Build.box(head, Vector3(2.2, 0.45, 0.12), red, Vector3(0, 0.1, 1.22))
 	_eye.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	Build.label(_hull, "KRELL BOARD  -  OFFICE OF THE RECEIVER", Vector3(0, 3.6, 0), Color(1.0, 0.8, 0.3), 56)
 	for side in [-1, 1]:
 		var pod := Build.pivot(_hull, Vector3(2.6 * side, 2.0, -1.8))
-		Build.box(pod, Vector3(1.8, 1.4, 2.6), hull_mat, Vector3.ZERO)
-		for k in 4:
-			var tube := Build.cyl(pod, 0.22, 0.3, dark, Vector3(-0.45 + (k % 2) * 0.9, 0.75, -0.6 + int(k / 2.0) * 1.2), Vector3.ZERO, -1.0, 8)
-			tube.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		Models.skin(pod, "boss_receiver", "pod_r" if side > 0 else "pod_l")
 		_pods.append(pod)
 	# Four legs: hip pivots on the chassis corners, each with an upper strut and a lower strut
 	for k in 4:
 		var sx := -1.0 if k % 2 == 0 else 1.0
 		var sz := -1.0 if k < 2 else 1.0
 		var hip := Build.pivot(_hull, Vector3(3.6 * sx, -0.6, 3.0 * sz))
-		Build.sphere(hip, 0.8, dark, Vector3.ZERO, Vector3.ONE, 10)
 		var upper := Build.pivot(hip, Vector3.ZERO)
-		Build.box(upper, Vector3(4.0, 0.9, 0.9), hull_mat, Vector3(1.7 * sx, 0.9, 0), Vector3(0, 0, 28 * sx))
+		Models.skin(upper, "boss_receiver", "upper_r" if sx > 0.0 else "upper_l")
 		var knee := Build.pivot(upper, Vector3(3.4 * sx, 1.8, 0))
-		Build.sphere(knee, 0.7, krell, Vector3.ZERO, Vector3.ONE, 10)
-		Build.box(knee, Vector3(0.8, 7.6, 0.8), hull_mat, Vector3(0.6 * sx, -3.6, 0), Vector3(0, 0, -9 * sx))
-		Build.cyl(knee, 1.1, 0.5, dark, Vector3(1.2 * sx, -7.4, 0), Vector3.ZERO, 0.8, 10)
+		Models.skin(knee, "boss_receiver", "knee_r" if sx > 0.0 else "knee_l")
 		_legs.append([hip, upper, knee, sx, sz])
 	# The core, inside the firewall dome
 	_core = Build.sphere(_hull, 1.4, Build.glow(Color(1.0, 0.5, 0.2), 1.2), Vector3(0, -1.9, 0.5), Vector3.ONE, 14)
 	_core.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	Build.torus(_hull, 1.5, 1.8, krell, Vector3(0, -1.9, 0.5))
 	_core_light = Build.light(_hull, Vector3(0, -2.8, 0.5), Color(1.0, 0.5, 0.2), 1.0, 14.0)
 	_firewall = Build.sphere(_hull, 6.4, Build.glow(Color(1.0, 0.45, 0.2, 0.18), 1.2), Vector3(0, -0.4, 0.3), Vector3(1, 0.75, 1.05), 20)
 	_firewall.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -149,8 +134,7 @@ func _build() -> void:
 		p.boss = self
 		_hull.add_child(p)
 		p.position = Vector3(6.6 * side, -1.6, -0.5)
-		Build.box(p, Vector3(0.9, 1.4, 1.4), dark, Vector3(-0.3 * side, 0, 0))
-		Build.cyl(p, 0.6, 1.4, hull_mat, Vector3(-1.0 * side, 0, 0), Vector3(0, 0, 90), -1.0, 10)
+		Models.skin(p, "boss_receiver", "port_r" if side > 0 else "port_l")
 		p.ring = Build.torus(p, 0.42, 0.56, Build.glow(Color(1.0, 0.6, 0.25), 3.0), Vector3(0.12 * side, 0, 0), Vector3(0, 0, 90))
 		p.ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		p.lamp = Build.sphere(p, 0.26, Build.glow(Color(1.0, 0.3, 0.2), 3.0), Vector3(0.15 * side, 0, 0), Vector3.ONE, 8)

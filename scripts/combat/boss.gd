@@ -56,44 +56,20 @@ func _ready() -> void:
 func _build() -> void:
 	_model = Node3D.new()
 	add_child(_model)
-	var paint := Build.mat(Color(0.95, 0.7, 0.15), 0.45, 0.4)
-	var metal := Build.mat(Color(0.3, 0.31, 0.34), 0.35, 0.85)
-	var dark := Build.mat(Color(0.1, 0.1, 0.12), 0.6, 0.3)
 	_body = Build.pivot(_model, Vector3(0, 3.2, 0))
-	Build.box(_body, Vector3(3.6, 1.8, 4.4), paint, Vector3.ZERO)
-	Build.box(_body, Vector3(3.7, 0.3, 4.5), dark, Vector3(0, -0.85, 0))
-	for i in 5:
-		Build.box(_body, Vector3(3.62, 0.18, 0.3), dark, Vector3(0, 0.2, -1.8 + i * 0.9), Vector3(0, 0, 0))
-	# Cockpit
-	Build.box(_body, Vector3(2.2, 1.0, 1.4), metal, Vector3(0, 1.2, 1.2))
+	Models.skin(_body, "boss_excavator", "body")
 	_eye = Build.box(_body, Vector3(1.8, 0.35, 0.1), Build.glow(Color(1.0, 0.45, 0.15), 4.0), Vector3(0, 1.3, 1.92))
-	# Mortar pods
-	for side in [-1, 1]:
-		var pod := Build.box(_body, Vector3(1.0, 0.9, 1.6), metal, Vector3(1.3 * side, 1.3, -1.2))
-		for j in 3:
-			Build.cyl(pod, 0.16, 0.3, dark, Vector3(-0.25 + j * 0.25, 0.5, 0.2))
-			Build.cyl(pod, 0.12, 0.05, Build.glow(Color(1.0, 0.4, 0.2), 2.0), Vector3(-0.25 + j * 0.25, 0.66, 0.2))
-	# Drill arm
 	_drill = Build.pivot(_body, Vector3(0, -0.2, 2.3))
-	Build.cyl(_drill, 0.7, 0.6, metal, Vector3(0, 0, 0.2), Vector3(90, 0, 0))
-	var cone := Build.cyl(_drill, 0.75, 2.6, Build.mat(Color(0.75, 0.75, 0.78), 0.25, 0.95), Vector3(0, 0, 1.7), Vector3(90, 0, 0), 0.02, 10)
-	for k in 4:
-		Build.box(cone, Vector3(0.12, 2.2, 0.12), dark, Vector3(0.35, 0, 0), Vector3(0, k * 45, 0))
+	Models.skin(_drill, "boss_excavator", "drill")
 	# Exhaust and warning lights
 	for side in [-1, 1]:
-		Build.cyl(_body, 0.25, 1.4, dark, Vector3(0.9 * side, 1.4, -2.0))
 		Build.light(_body, Vector3(1.85 * side, 0.4, 2.0), Color(1.0, 0.5, 0.2), 1.5, 6.0)
 	# Legs
 	for i in 4:
 		var sx: float = -1.0 if i % 2 == 0 else 1.0
 		var sz: float = -1.0 if i < 2 else 1.0
 		var leg := Build.pivot(_model, Vector3(1.9 * sx, 3.0, 1.6 * sz))
-		Build.sphere(leg, 0.5, metal)
-		Build.box(leg, Vector3(0.55, 1.8, 0.55), paint, Vector3(0.65 * sx, 0.5, 0), Vector3(0, 0, -52 * sx))
-		var knee := Build.pivot(leg, Vector3(1.3 * sx, 1.0, 0))
-		Build.sphere(knee, 0.4, metal)
-		Build.box(knee, Vector3(0.45, 4.0, 0.45), metal, Vector3(0, -2.0, 0))
-		Build.box(knee, Vector3(0.9, 0.3, 0.9), dark, Vector3(0, -3.9, 0))
+		Models.skin(leg, "boss_excavator", "leg_%s_%s" % ["f" if sz > 0.0 else "b", "r" if sx > 0.0 else "l"])
 		_legs.append(leg)
 	# Phase shield (hidden until phase 2)
 	_shield_mesh = MeshInstance3D.new()

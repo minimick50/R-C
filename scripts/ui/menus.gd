@@ -475,6 +475,9 @@ static func build_settings_controls(parent: Control) -> void:
 			b.text = "On" if v else "Off"
 			cb.call(v))
 		grid.add_child(b)
+	add_switch.call("Keep it smooth", Game.smooth, func(v):
+		Game.smooth = v
+		Game.apply_settings())
 	add_switch.call("Invert look", Game.invert_y, func(v): Game.invert_y = v)
 	add_switch.call("Fullscreen", Game.fullscreen, func(v):
 		Game.fullscreen = v

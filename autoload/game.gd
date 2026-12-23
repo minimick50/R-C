@@ -47,6 +47,8 @@ var sfx_volume := 1.0
 var shake_scale := 1.0
 var difficulty := 1            # 0 relaxed, 1 courier, 2 legend
 var quality := 2               # 0 low, 1 medium, 2 high
+var smooth := true             # lower the resolution a little while the frame rate suffers (see Pace)
+var _pace := Pace.new()
 
 # Runtime only
 var markers := {}         # marker id -> Node3D (registered by the world)
@@ -100,6 +102,9 @@ func _trim(n: WorldEnvironment) -> void:
 	e.volumetric_fog_enabled = e.volumetric_fog_enabled and quality >= 2
 
 func _process(delta: float) -> void:
+	if smooth and not in_menu and not get_tree().paused and DisplayServer.get_name() != "headless" and OS.get_environment("CC_TEST") == "":
+		if _pace.step(Engine.get_frames_per_second(), minf(delta / maxf(Engine.time_scale, 0.05), 0.2)):
+			_set_scale()
 	# Struggling for more than a few seconds: say once what would help
 	if not in_menu and not _slow_said and quality > 0 and DisplayServer.get_name() != "headless":
 		_slow_t = _slow_t + delta if Engine.get_frames_per_second() < 38.0 else maxf(0.0, _slow_t - delta * 2.0)
@@ -470,6 +475,7 @@ func load_settings() -> void:
 		fullscreen = cfg.get_value("video", "fullscreen", false)
 		fov = cfg.get_value("video", "fov", 75.0)
 		quality = cfg.get_value("video", "quality", 2)
+		smooth = cfg.get_value("video", "smooth", true)
 		difficulty = clampi(cfg.get_value("game", "difficulty", 1), 0, 2)
 		shake_scale = cfg.get_value("video", "shake_scale", 1.0)
 		music_volume = cfg.get_value("audio", "music_volume", 0.8)
@@ -484,6 +490,7 @@ func save_settings() -> void:
 	cfg.set_value("video", "fullscreen", fullscreen)
 	cfg.set_value("video", "fov", fov)
 	cfg.set_value("video", "quality", quality)
+	cfg.set_value("video", "smooth", smooth)
 	cfg.set_value("game", "difficulty", difficulty)
 	cfg.set_value("video", "shake_scale", shake_scale)
 	cfg.set_value("audio", "music_volume", music_volume)
@@ -491,7 +498,14 @@ func save_settings() -> void:
 	cfg.save(SETTINGS_PATH)
 	apply_settings()
 
+func _set_scale() -> void:
+	var s: float = [0.67, 0.85, 1.0][quality] * (_pace.value if smooth else 1.0)
+	get_viewport().scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR if s < 0.99 else Viewport.SCALING_3D_MODE_BILINEAR
+	get_viewport().scaling_3d_scale = maxf(s, 0.5)
+
 func apply_settings() -> void:
+	var hz := DisplayServer.screen_get_refresh_rate()
+	_pace.target = clampf(hz, 30.0, 60.0) if hz > 1.0 else 60.0
 	AudioServer.set_bus_volume_db(0, linear_to_db(max(master_volume, 0.0001)))
 	for b in [["Music", music_volume], ["SFX", sfx_volume], ["Ambience", sfx_volume]]:
 		var i := AudioServer.get_bus_index(b[0])
@@ -500,8 +514,7 @@ func apply_settings() -> void:
 	var vp := get_viewport()
 	if vp:
 		vp.msaa_3d = [Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_2X][quality]
-		vp.scaling_3d_scale = [0.67, 0.85, 1.0][quality]
-		vp.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR if quality < 2 else Viewport.SCALING_3D_MODE_BILINEAR
+		_set_scale()
 	RenderingServer.directional_shadow_atlas_set_size([1024, 2048, 4096][quality], true)
 	for n in get_tree().get_nodes_in_group("_env"):
 		_trim(n)

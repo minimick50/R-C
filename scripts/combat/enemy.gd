@@ -171,7 +171,7 @@ func _ready() -> void:
 func _use(id: String, palette := {}) -> Node3D:
 	var m := Models.make(id, palette)
 	_model.add_child(m)
-	var names := {"body": "body", "head": "head", "arm-1": "arm_l", "arm1": "arm_r", "leg-1": "leg_l", "leg1": "leg_r", "rotor-1": "rotor_l", "rotor1": "rotor_r"}
+	var names := {"body": "body", "head": "head", "arm-1": "arm_l", "arm1": "arm_r", "leg-1": "leg_l", "leg1": "leg_r", "rotor-1": "rotor_l", "rotor1": "rotor_r", "glove-1": "glove_l", "glove1": "glove_r"}
 	for k in names:
 		var n := m.find_child(names[k], true, false) as Node3D
 		if n:
@@ -203,7 +203,7 @@ func _build_trooper() -> void:
 		"pants": Color(0.22, 0.23, 0.26), "boots": Color(0.15, 0.15, 0.17), "gloves": Color(0.15, 0.15, 0.17),
 		"hat": "helmet", "helmet_color": plate, "pauldrons": true, "plate": plate, "hair_style": "bald",
 	})
-	var gun := Gear.blaster()
+	var gun := Gear.krell(plate)
 	_humanoid.hand_r.add_child(gun)
 	gun.rotation_degrees = Vector3(90, 0, 0)
 	gun.position = Vector3(0, -0.02, 0.02)
@@ -1033,6 +1033,11 @@ func _do_melee(dist: float) -> void:
 					_player.shove(to.normalized() * 9.0)
 		Sfx.play_at("wrench", global_position, -4.0, 0.7)
 
+## Stretches a boxer's spring while the glove on the end of it keeps its shape.
+func _punch(side: int, reach: float) -> void:
+	_parts["arm%d" % side].scale = Vector3(1, 1, reach)
+	_parts["glove%d" % side].scale = Vector3(1, 1, 1.0 / reach)
+
 ## Fair warning: a glint in the eye, and for the heavies a circle on the ground where the blow will land.
 func _telegraph() -> void:
 	var red := Color(1.0, 0.3, 0.2)
@@ -1081,8 +1086,9 @@ func _animate(delta: float) -> void:
 			jab = 1.0 - 0.5 * clampf(_state_t / 0.4, 0.0, 1.0)
 		elif _state == "recover":
 			jab = lerpf(3.4, 1.0, clampf(_state_t / 0.35, 0.0, 1.0))
-		_parts["arm1" if _strafe_dir > 0.0 else "arm-1"].scale = Vector3(1, 1, jab)
-		_parts["arm-1" if _strafe_dir > 0.0 else "arm1"].scale = Vector3(1, 1, other)
+		var lead := 1 if _strafe_dir > 0.0 else -1
+		_punch(lead, jab)
+		_punch(-lead, other)
 		return
 	var step: float = sin(_gait) * clamp(hv / 3.0, 0.0, 1.0) * 0.6
 	if (type == "rimeback" or type in HOUNDS) and _state == "charge":

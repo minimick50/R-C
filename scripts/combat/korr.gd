@@ -73,17 +73,12 @@ func _build() -> void:
 		flame.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		_jets.append(flame)
 	# Heavy rifle
-	_gun = Node3D.new()
-	var body := Build.mat(Color(0.18, 0.18, 0.2), 0.35, 0.7)
-	Build.box(_gun, Vector3(0.12, 0.16, 0.6), body, Vector3(0, 0.02, 0.2))
-	Build.cyl(_gun, 0.045, 0.4, body, Vector3(0, 0.05, 0.62), Vector3(90, 0, 0))
-	Build.box(_gun, Vector3(0.13, 0.04, 0.4), Build.glow(Color(1.0, 0.45, 0.15), 2.5), Vector3(0, 0.12, 0.2))
-	var m := Node3D.new()
-	m.name = "Muzzle"
-	m.position = Vector3(0, 0.05, 0.85)
-	_gun.add_child(m)
+	_gun = Gear.commander()
+	_gun.scale = Vector3.ONE * 1.15
 	_model.hand_r.add_child(_gun)
 	_gun.rotation_degrees = Vector3(90, 0, 0)
+	_gun.position = Vector3(0, -0.02, 0.02)
+	_model.hold = _gun.get_node("Hold")
 	# Kinetic barrier
 	_barrier = Build.sphere(self, 2.0, _barrier_material(), Vector3(0, 1.5, 0), Vector3(1, 1.15, 1), 24)
 	_barrier.visible = false

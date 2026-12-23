@@ -19,10 +19,11 @@ const INFO := {
 const HOLD := {
 	"blaster": Vector3(0, -0.05, 0.26), "crossbow": Vector3(0, -0.02, 0.27), "phaser": Vector3(0, -0.045, 0.16), "scattergun": Vector3(0, -0.075, 0.385), "arc": Vector3(0, -0.01, 0.31),
 	"seeker": Vector3(0, -0.01, 0.26), "frost": Vector3(0, -0.02, 0.27), "prism": Vector3(0, -0.005, 0.25), "grav": Vector3(0, -0.015, 0.22),
+	"krell": Vector3(0, -0.005, 0.36), "commander": Vector3(0, -0.05, 0.42),
 }
 
-static func _gun(id: String, muzzle: Vector3) -> Node3D:
-	var n := Models.make("gun_" + id)
+static func _gun(id: String, muzzle: Vector3, palette := {}) -> Node3D:
+	var n := Models.make("gun_" + id, palette)
 	var m := Node3D.new()
 	m.name = "Muzzle"
 	m.position = muzzle
@@ -38,6 +39,13 @@ static func _gun(id: String, muzzle: Vector3) -> Node3D:
 
 static func blaster() -> Node3D:
 	return _gun("blaster", Vector3(0, 0.055, 0.53))
+
+## What Krell Consolidated hands to its soldiers, and the one it keeps for a commander.
+static func krell(paint: Color) -> Node3D:
+	return _gun("krell", Vector3(0, 0.052, 0.66), {"paint_krell": paint})
+
+static func commander() -> Node3D:
+	return _gun("commander", Vector3(0, 0.078, 0.86))
 
 static func crossbow() -> Node3D:
 	return _gun("crossbow", Vector3(0, 0.09, 0.67))

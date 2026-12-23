@@ -321,6 +321,21 @@ func _port_hand(p: Vector3, d: Array) -> void:
 static func _state(q: String) -> int:
 	return 2 if Game.is_quest_done(q) else (1 if Game.quests.has(q) else 0)
 
+## What there is to do on a world just for the fun of it: [what the board says, how far he has got (0, 1 or 2), what people say of it].
+static func pastime(id: String) -> Array:
+	var how := func(game: String) -> int: return 2 if Pastime.won(game) else (1 if Pastime.best(game) > 0.0 else 0)
+	match id:
+		"verdance": return ["Ride the log run", how.call("logs"), "Otis is sending the timber down again. By the river, just outside the palisade. He says you can ride it. I say you can fall in."]
+		"tessaly": return ["Beat Gudrun at stones", 2 if Stones.wins() > 0 else (1 if Game.flags.has("stones_lost") else 0), "Gudrun's out on the lake looking for somebody to beat at stones. Eleven winters, she's won. Eleven!"]
+		"solenne": return ["Finds in the Dune Sea, %d of %d" % [DuneDig.found(), DuneDig.RELICS.size()], 2 if DuneDig.found() >= DuneDig.RELICS.size() else (1 if DuneDig.found() > 0 else 0), "Zeb's out in the Dune Sea, east of the oasis, digging up a giant. Take the robot. Zeb likes the robot."]
+		"embrys": return ["Light the Cinder Organ", 2 if Game.flags.has("organ_lit") else 0, "Have you climbed the Cinder Organ? Out in the fields. Every step's a note. Nobody's ever lit it."]
+		"oriel": return ["Giant clams, %d of %d pearls" % [Shallows.got(), Shallows.CLAMS.size()], 2 if Shallows.got() >= Shallows.CLAMS.size() else (1 if Shallows.got() > 0 else 0), "Have you met the clams? Down at the Pearl shallows. Bring a towel."]
+		"kaldra": return ["Sort Hedda's scrap with the magnet", how.call("magnet"), "Hedda wants somebody to drive the big magnet, over in the scrapfields. It's a crane. You get to drive a CRANE."]
+		"meridian": return ["Catch the falling stars", how.call("starfall"), "Old Ephraim's out with his telescope again. Bits of the sky keep landing near him. He'd like somebody to catch them."]
+		"haven": return ["Skim a stone further than Bram", how.call("skim"), "Mind Bram, down on the little pier. He'll tell you he's skimmed eleven. He tells everybody."]
+		"vesper": return ["Bottle some lightning", how.call("jars"), "Tilda Ampere's buying lightning. By the jar. East along the flats. It's the place that keeps getting struck."]
+	return []
+
 ## Everything there is to do on a world: [what kind of thing, what it is called, 0 not begun, 1 under way, 2 done]
 static func todo(id: String) -> Array:
 	var out := []
@@ -336,13 +351,9 @@ static func todo(id: String) -> Array:
 	out.append(["letter", "The letter in the Undermail", _state("um_" + id)])
 	var n := Dressing.cache_count(id) if Dressing.WORLDS.has(id) else Dressing.CACHES
 	out.append(["caches", "Courier caches, %d of %d found" % [n, Dressing.CACHES], 2 if n >= Dressing.CACHES else (1 if n > 0 else 0)])
-	if id == "oriel":
-		var c := Shallows.got()
-		out.append(["pastime", "Giant clams, %d of %d pearls" % [c, Shallows.CLAMS.size()], 2 if c >= Shallows.CLAMS.size() else (1 if c > 0 else 0)])
-	if id == "embrys":
-		out.append(["pastime", "Light the Cinder Organ", 2 if Game.flags.has("organ_lit") else 0])
-	if id == "tessaly":
-		out.append(["pastime", "Beat Gudrun at stones", 2 if Stones.wins() > 0 else (1 if Game.flags.has("stones_lost") else 0)])
+	var past := pastime(id)
+	if not past.is_empty():
+		out.append(["pastime", past[0], past[1]])
 	var f := Fish.count(id)
 	out.append(["fish", "Fish, %d of %d kinds" % [f, Fish.KINDS[id].size()], 2 if f >= Fish.KINDS[id].size() else (1 if f > 0 else 0)])
 	var gold := 0
@@ -362,7 +373,7 @@ func _next_thing() -> String:
 			"town": return "Somebody in town was asking for a courier. '%s', it said on the slip." % t[1] if t[2] == 0 else "How's '%s' coming along?" % t[1]
 			"away": return "There's work through the pass, if you've not been. '%s', they call it." % t[1] if t[2] == 0 else "How's '%s' coming along?" % t[1]
 			"letter": return "They say there's a letter still down in the old sorting station. After all this time!"
-			"pastime": return {"embrys": "Have you climbed the Cinder Organ? Out in the fields. Every step's a note. Nobody's ever lit it.", "oriel": "Have you met the clams? Down at the Pearl shallows. Bring a towel.", "tessaly": "Gudrun's out on the lake looking for somebody to beat at stones. Eleven winters, she's won. Eleven!"}[world]
+			"pastime": return pastime(world)[2]
 			"caches": return "Couriers used to leave little boxes about for each other. %s, last I counted." % String(t[1]).get_slice(", ", 1).capitalize()
 			"fish": return "If you want some peace, there's good fishing near the town. %s, so far." % String(t[1]).get_slice(", ", 1).capitalize()
 			"contracts": return "If you want to show off, there's always the contracts. %s so far." % String(t[1]).get_slice(", ", 1).capitalize()

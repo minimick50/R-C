@@ -102,6 +102,8 @@ func _ready() -> void:
 		_horizon(k[2], k[0], k[1])
 
 func _near(p: Vector3, r: float) -> bool:
+	if not Terrain.height_override.is_valid() and LogRun.beside(p):
+		return true
 	for q in _keep:
 		if Vector2(p.x - q.x, p.z - q.z).length_squared() < r * r:
 			return true

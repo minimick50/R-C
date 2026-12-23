@@ -43,6 +43,7 @@ func _ready() -> void:
 	_build_foliage()
 	_build_places()
 	_build_npcs()
+	LogRun.add_to(self)
 	_build_enemies()
 	_build_pickups()
 	_build_player()

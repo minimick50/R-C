@@ -104,6 +104,12 @@ Every landing place has a notice board that lists what is still to be done on th
 - **The giant clams** (Oriel, the Pearl shallows): ten clams that yawn, shiver and snap shut, each with a pearl in it. Be quick. A shut one is as good as a trampoline.
 - **Stones** (Tessaly, the Glass Lake): run at your stone to send it off, let go before the red line, then get ahead of it and sweep. Four each against Gudrun, who has not lost in eleven winters. She will not play while there are rimebacks on the ice.
 - **The Cinder Organ** (Embrys, the Cinder Fields): a stair of basalt columns where every step plays a note. Wait for the geysers, do not dawdle near the top, and bring it fire.
+- **The log run** (Verdance, outside Mossgate's palisade): hop from log to log down a hundred and ten metres of river. They sink if you stand about, and some of them blink.
+- **The Dune Sea** (Solenne, east of the oasis): Zeb lends Pip a detector. He ticks faster the nearer you are to something buried. Eight finds, a stranded ship and most of a giant.
+- **The big magnet** (Kaldra, the scrapfields): climb up to Hedda's cab, drive the crane, and drop copper, iron and brass in the right skips before the whistle.
+- **Starfall** (Meridian, north-east of Wayfarers' Rest): stand where each star is going to land. Jump, and catch it higher, for more. Catch enough and there is a new picture in the sky for good.
+- **Skimming stones** (Haven Falls, the little pier by the bridge): wind up, let go, and press again each time the stone touches the water. Bram has done eleven.
+- **Bottled lightning** (Vesper, the flats east of Stormwatch): run into the ring, set down a jar, and be somewhere else when it lands.
 
 ## Inside the Kestrel
 Step inside from any landing site: the prompt is to the left of the ramp as you face it. There is a bunk to rest and save in, a rail of jackets, a board of weapons, a kettle, a radio and a table to choose where to fly from. A shelf fills up with a snow globe for every world you finish, and a notice board with the letters you deliver.

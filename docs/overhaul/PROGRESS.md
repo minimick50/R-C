@@ -63,6 +63,8 @@ save puts him. vault.gd builds the shell, doors and dressing of a hall; station.
 Seren was replanted (seren_garden.gd): `_band` lays a bed of flowers in a ring, `_pave` a stone path that follows the ground, `kept` is where scattered trees may not go. Its cloud sea is the same shader as Halcyon's.
 Krell and the Board: every prefab is now the one sculpted hut (krell/hut, stretched to size by Twilight.prefab, Glacier.hut and Dunes.krell_hut). Tessaly's dig has a drilling rig and a proper Vault door, Meridian a toll gate (Boom lifts the arm),
 Jubilee a station for the Comet, and Haven's yard the real things its labels name.
+Traffic (scripts/world/traffic.gd): trucks, a mail coach, a snowcat and woolly-drawn wagons go up and down a stretch of road on eleven worlds, stop for Jax and can be ridden on. A road for one needs a turning circle at each end:
+run tools/dev/traffic_test.gd on the world and it lists anything solid in the way.
 Being inside: scripts/undermail/indoors.gd does the hiding, stopping and putting back for the stations and for the Kestrel (cabin.gd, one room built when Jax steps in; test tools/dev/cabin_test.gd, models tools/blender/cabin.py).
 Houses cast one combined shadow each (one_shadow.gd: put a node in the "house" group). After adding models run tools/dev/noshade.py: it stops Godot storing a shadow shape for models the game gives its own. A piece that ends with far more triangles than it asked for is usually made of thin scraps: make it solid, or several pieces.
 Sounds were repacked without loss by OptiVorbis (tools/dev/ovrun; each checked to decode to the very same samples), 0.88 MB saved: do the same for any new one.

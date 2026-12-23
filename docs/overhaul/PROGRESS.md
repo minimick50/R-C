@@ -103,7 +103,7 @@ an imagined room behind it (Surf.pane, Models.PANES).
 crystal.gdshader (Surf.crystal, Carve.crystal) is starglass; Models.rooms() puts rooms behind the windows of a model whose windows are all one surface (the coral dome).
 Speed: the grass map (meadow.gd) reads the finished ground instead of working its height out again, and does the sixty metres round Jax first. Foliage.scatter splits any wide batch that has a range,
 because the engine measures a range from the middle of a batch. Jax casts a one-piece shadow a fifth as detailed as he is (OneShadow.of_figure). weld.gd joins still pieces of one material in one 30 m cell into one mesh about two seconds after a level is up. It leaves alone anything that a script holds in a variable, that has
-a name, a group or a child, or that changes while it is watched. If you need a piece to change later, keep it in a variable or give it a name. OneShadow.far_figure: people are one piece
+a name, a group or a child, or that changes while it is watched. If you need a piece to change later, keep it in a variable or give it a name. It works in stages from _process (WAITING to DONE). OneShadow.far_figure: people are one piece
 beyond 26 m. chores.gd: everything that works behind the scenes shares one allowance of time per frame (Chores.begin / Chores.due); use it for anything new, and prefer a step in _process
 to a loop with await, which leaves things hanging if the level is closed early. The engine allows about 4,096 meshes with instance shader values by default; project.godot raises it.
 Tools: tools/dev/same_test.gd takes a frozen view before and after the welding. Shadow maps are half of all drawing.

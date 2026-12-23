@@ -20,6 +20,13 @@ static var wait := false          # tools/dev/same_test.gd looks at a level befo
 var pieces := 0                  # how many there were, and how many there are now
 var welds := 0
 var finished := false
+enum Stage {WAITING, ASKING, CHOOSING, WATCHING, JOINING, DONE}
+var _stage := Stage.WAITING
+var _frames := 0
+var _todo: Array = []
+var _seen := {}
+var _piles: Array = []           # [what they have in common, the pieces]
+var _seam: Seam
 var _held := {}
 var _thinning: Array = []        # [task, piece, who is to wear it]
 static var _fields := {}         # script -> the names of the variables in it that could hold something
@@ -31,49 +38,63 @@ static func run(scene: Node) -> void:
 	w.name = "Weld"
 	scene.add_child(w)
 
-## Waits for the next frame once this one's share is used up. False if the level has gone in the meantime.
-func _rest() -> bool:
-	if Chores.due():
-		await get_tree().process_frame
-		Chores.begin()
-	return is_inside_tree()
-
-func _ready() -> void:
-	var scene := get_parent()
-	for k in 600:
-		await get_tree().process_frame
-		if not is_inside_tree():
-			return
-		var d := scene.get_node_or_null("Dressing") as Dressing
-		if k > 40 and (d == null or d.finished) and scene.has_meta("leafy"):
-			break
+## A step or a few every frame, never a long wait with things in hand, so that a level can close at any moment.
+func _process(_delta: float) -> void:
+	_wear_thinned()
+	if _stage == Stage.WAITING:
+		_frames += 1
+		var d := get_parent().get_node_or_null("Dressing") as Dressing
+		if _frames > 600 or _frames > 40 and (d == null or d.finished) and get_parent().has_meta("leafy"):
+			_todo = get_tree().root.find_children("*", "", true, false)
+			_todo.append(get_tree().root)
+			_stage = Stage.ASKING
+		return
+	if _stage == Stage.WATCHING:
+		_frames += 1
+		if _frames > WATCH and not wait:
+			_sort()
+			_stage = Stage.JOINING
+		return
+	if _stage == Stage.DONE:
+		if _thinning.is_empty():
+			set_process(false)
+		return
 	Chores.begin()
-	for n in [get_tree().root] + get_tree().root.find_children("*", "", true, false):
-		if is_instance_valid(n) and n.get_script() != null:
-			_look_in(n)
-			if not await _rest():
-				return
-	var seen := {}
-	for n in scene.find_children("*", "MeshInstance3D", true, false):
-		if not is_instance_valid(n) or not n.is_inside_tree():
-			continue
-		var m := n as MeshInstance3D
-		if _still(m, scene):
-			seen[m] = [m.global_transform, m.material_override, m.mesh, m.cast_shadow, m.visibility_range_end]
-		if not await _rest():
+	while _stage != Stage.WATCHING and _stage != Stage.DONE:
+		match _stage:
+			Stage.ASKING: _ask()
+			Stage.CHOOSING: _choose()
+			Stage.JOINING: _join()
+		if Chores.due():
 			return
-	_held.clear()
-	for k in WATCH:
-		await get_tree().process_frame
-		if not is_inside_tree():
-			return
-	while wait:
-		await get_tree().process_frame
+
+## Who holds on to what.
+func _ask() -> void:
+	if _todo.is_empty():
+		_todo = get_parent().find_children("*", "MeshInstance3D", true, false)
+		_stage = Stage.CHOOSING
+		return
+	var n: Variant = _todo.pop_back()
+	if is_instance_valid(n) and n != self and n.get_script() != null:
+		_look_in(n)
+
+func _choose() -> void:
+	if _todo.is_empty():
+		_held.clear()
+		_frames = 0
+		_stage = Stage.WATCHING
+		return
+	var m: Variant = _todo.pop_back()
+	if is_instance_valid(m) and m.is_inside_tree() and _still(m, get_parent()):
+		_seen[m] = [m.global_transform, m.material_override, m.mesh, m.cast_shadow, m.visibility_range_end]
+
+## Those that did not change while they were watched, by material and neighbourhood.
+func _sort() -> void:
 	var piles := {}
-	for m in seen:
+	for m in _seen:
 		if not is_instance_valid(m) or not m.is_inside_tree() or not m.is_visible_in_tree() or m.get_child_count() > 0:
 			continue
-		var was: Array = seen[m]
+		var was: Array = _seen[m]
 		if m.global_transform != was[0] or m.material_override != was[1] or m.mesh != was[2] or m.cast_shadow != was[3] or m.visibility_range_end != was[4]:
 			continue
 		var at: Vector3 = (m as MeshInstance3D).global_position
@@ -84,30 +105,54 @@ func _ready() -> void:
 		if not piles.has(key):
 			piles[key] = []
 		piles[key].append(m)
-	Chores.begin()
+	_seen.clear()
 	for key in piles:
-		var pile: Array = piles[key].filter(func(m): return is_instance_valid(m) and m.is_inside_tree())
-		if pile.size() < (3 if key[5] else 2):
-			continue
-		var mid := (Vector3(key[4]) + Vector3.ONE * 0.5) * CELL
-		var one: GeometryInstance3D = _flock(pile, mid) if key[5] else await _join(pile, mid)
-		if one == null:
+		if piles[key].size() >= (3 if key[5] else 2):
+			_piles.append([key, piles[key]])
+
+## The next piece of the pile in hand, or the next pile.
+func _join() -> void:
+	if _seam == null:
+		if _piles.is_empty():
+			finished = true
+			_stage = Stage.DONE
 			return
-		one.material_override = key[0] if key[5] or (key[0] as ShaderMaterial).shader != Surf.SHADER else _baked(key[0])
-		one.cast_shadow = key[1]
-		one.layers = key[3]
-		if key[2] > 0.0:
-			one.visibility_range_end = key[2]
-		add_child(one)
-		one.global_position = mid
-		pieces += pile.size()
-		welds += 1
-		for m in pile:
-			if is_instance_valid(m):
-				m.queue_free()
-			if not await _rest():
-				return
-	finished = true
+		var next: Array = _piles.pop_back()
+		var pile: Array = next[1].filter(func(m): return is_instance_valid(m) and m.is_inside_tree())
+		var key: Array = next[0]
+		if pile.size() < (3 if key[5] else 2):
+			return
+		var mid := (Vector3(key[4]) + Vector3.ONE * 0.5) * CELL
+		if key[5]:
+			_put(_flock(pile, mid), key, pile, mid)
+			return
+		_seam = Seam.new()
+		_seam.key = key
+		_seam.pile = pile
+		_seam.mid = mid
+		return
+	if _seam.done < _seam.pile.size():
+		var m: Variant = _seam.pile[_seam.done]
+		_seam.done += 1
+		if is_instance_valid(m):
+			_seam.add(m)
+		return
+	_put(_seam.close(self), _seam.key, _seam.pile, _seam.mid)
+	_seam = null
+
+func _put(one: GeometryInstance3D, key: Array, pile: Array, mid: Vector3) -> void:
+	one.material_override = key[0] if key[5] or (key[0] as ShaderMaterial).shader != Surf.SHADER else _baked(key[0])
+	one.cast_shadow = key[1]
+	one.layers = key[3]
+	if key[2] > 0.0:
+		one.visibility_range_end = key[2]
+	add_child(one)
+	one.global_position = mid
+	pieces += pile.size()
+	welds += 1
+	for m in pile:
+		if is_instance_valid(m):
+			m.queue_free()
 
 # ------------------------------------------------------------------ what may be touched
 ## Everything a script has in its variables, however deep in lists it is.
@@ -188,7 +233,12 @@ static func _baked(m: ShaderMaterial) -> ShaderMaterial:
 		_mats[m] = d
 	return _mats[m]
 
-func _join(pile: Array, mid: Vector3) -> MeshInstance3D:
+## One mesh in the making.
+class Seam extends RefCounted:
+	var key: Array
+	var pile: Array
+	var mid: Vector3
+	var done := 0
 	var v := PackedVector3Array()
 	var nrm := PackedVector3Array()
 	var uv := PackedVector2Array()
@@ -196,15 +246,12 @@ func _join(pile: Array, mid: Vector3) -> MeshInstance3D:
 	var was := PackedVector3Array()
 	var way := PackedVector3Array()
 	var ids := PackedInt32Array()
-	for m in pile:
-		if not await _rest():
-			return null
-		if not is_instance_valid(m):
-			continue
-		var a: Array = (m as MeshInstance3D).mesh.surface_get_arrays(0)
+
+	func add(m: MeshInstance3D) -> void:
+		var a: Array = m.mesh.surface_get_arrays(0)
 		var pv: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
 		var pn: PackedVector3Array = a[Mesh.ARRAY_NORMAL]
-		var t: Transform3D = (m as MeshInstance3D).global_transform
+		var t := m.global_transform
 		var s := t.basis.get_scale().abs()
 		t.origin -= mid
 		var from := v.size()
@@ -229,23 +276,25 @@ func _join(pile: Array, mid: Vector3) -> MeshInstance3D:
 		else:
 			for i in a[Mesh.ARRAY_INDEX] as PackedInt32Array:
 				ids.append(from + i)
-	var arr := []
-	arr.resize(Mesh.ARRAY_MAX)
-	arr[Mesh.ARRAY_VERTEX] = v
-	arr[Mesh.ARRAY_NORMAL] = nrm
-	arr[Mesh.ARRAY_TEX_UV] = uv
-	arr[Mesh.ARRAY_TEX_UV2] = uv2
-	arr[Mesh.ARRAY_CUSTOM0] = was.to_byte_array().to_float32_array()
-	arr[Mesh.ARRAY_CUSTOM1] = way.to_byte_array().to_float32_array()
-	arr[Mesh.ARRAY_INDEX] = ids
-	var out := ArrayMesh.new()
-	var flags := (Mesh.ARRAY_CUSTOM_RGB_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT) | (Mesh.ARRAY_CUSTOM_RGB_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM1_SHIFT)
-	out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr, [], {}, flags)
-	var one := MeshInstance3D.new()
-	one.mesh = out
-	if ids.size() > PLAIN * 3 and DisplayServer.get_name() != "headless":
-		_thin(one, arr, flags)
-	return one
+
+	func close(w: Weld) -> MeshInstance3D:
+		var arr := []
+		arr.resize(Mesh.ARRAY_MAX)
+		arr[Mesh.ARRAY_VERTEX] = v
+		arr[Mesh.ARRAY_NORMAL] = nrm
+		arr[Mesh.ARRAY_TEX_UV] = uv
+		arr[Mesh.ARRAY_TEX_UV2] = uv2
+		arr[Mesh.ARRAY_CUSTOM0] = was.to_byte_array().to_float32_array()
+		arr[Mesh.ARRAY_CUSTOM1] = way.to_byte_array().to_float32_array()
+		arr[Mesh.ARRAY_INDEX] = ids
+		var out := ArrayMesh.new()
+		var flags := (Mesh.ARRAY_CUSTOM_RGB_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT) | (Mesh.ARRAY_CUSTOM_RGB_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM1_SHIFT)
+		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr, [], {}, flags)
+		var one := MeshInstance3D.new()
+		one.mesh = out
+		if ids.size() > PLAIN * 3 and DisplayServer.get_name() != "headless":
+			w._thin(one, arr, flags)
+		return one
 
 ## The models came with simpler versions of themselves for far away, and joining them loses those. The joined piece gets its own,
 ## worked out on another core, and nobody waits for it.
@@ -254,12 +303,8 @@ func _thin(one: MeshInstance3D, arr: Array, flags: int) -> void:
 	piece.add_surface(Mesh.PRIMITIVE_TRIANGLES, arr, [], {}, null, "", flags)
 	var task := WorkerThreadPool.add_task(piece.generate_lods.bind(60.0, 25.0, []))
 	_thinning.append([task, piece, one])
-	set_process(true)
 
-func _process(_delta: float) -> void:
-	if _thinning.is_empty():
-		set_process(false)
-		return
+func _wear_thinned() -> void:
 	for i in range(_thinning.size() - 1, -1, -1):
 		var job: Array = _thinning[i]
 		if WorkerThreadPool.is_task_completed(job[0]):

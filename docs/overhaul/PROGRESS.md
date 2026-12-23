@@ -62,7 +62,8 @@ save puts him. vault.gd builds the shell, doors and dressing of a hall; station.
 `finish(r)` when the way should open (or leave `locked` false), and add `_name` to tools/dev/undermail_test.gd, which plays all of it with real input. Stations stand at a height of 700. Models: tools/blender/undermail.py.
 Seren was replanted (seren_garden.gd): `_band` lays a bed of flowers in a ring, `_pave` a stone path that follows the ground, `kept` is where scattered trees may not go. Its cloud sea is the same shader as Halcyon's.
 Being inside: scripts/undermail/indoors.gd does the hiding, stopping and putting back for the stations and for the Kestrel (cabin.gd, one room built when Jax steps in; test tools/dev/cabin_test.gd, models tools/blender/cabin.py).
-Houses cast one combined shadow each (one_shadow.gd: put a node in the "house" group). Surface textures use the strongest lossless squeeze (project setting basis_universal/zstd_supercompression_level), 0.46 MB saved.
+Houses cast one combined shadow each (one_shadow.gd: put a node in the "house" group). Sounds were repacked without loss by OptiVorbis (tools/dev/ovrun; each checked to decode to the very same samples), 0.88 MB saved: do the same for any new one.
+Surface textures use the strongest lossless squeeze (project setting basis_universal/zstd_supercompression_level), 0.46 MB saved.
 Plain scenery on the horizon is swapped for simple copies up to 420 m out (cliffs.gd). The zip is packed with 7-Zip's slowest deflate, about 1 MB smaller for the same contents.
 
 Still to do, best first:

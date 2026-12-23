@@ -39,9 +39,8 @@ static func down(b: MeshInstance3D) -> void:
 		_open(b, 1.0, 0.0, 0.45).tween_callback(func(): b.visible = false)
 
 static func _open(b: MeshInstance3D, a: float, z: float, time: float) -> Tween:
-	var old = b.get_meta("opening", null)
-	if old is Tween and old.is_valid():
-		old.kill()
+	if b.has_meta("opening"):
+		(b.get_meta("opening") as Tween).kill()
 	var t := b.create_tween()
 	b.set_meta("opening", t)
 	t.tween_method(func(v: float): (b.material_override as ShaderMaterial).set_shader_parameter("open", v), a, z, time)

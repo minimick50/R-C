@@ -135,7 +135,7 @@ func _steer(want: Vector3, turn: float, delta: float) -> void:
 		axis = global_basis.y
 	axis = axis.normalized()
 	var step := minf(ang, turn * delta)
-	var next := fwd.rotated(axis, step)
+	var next := fwd.rotated(axis, step).normalized()
 	_roll = lerpf(_roll, clampf(-axis.dot(Vector3.UP) * minf(ang, 0.7) * 1.7, -1.3, 1.3), clampf(delta * 3.0, 0.0, 1.0))
 	var up := Vector3.UP if absf(next.y) < 0.97 else global_basis.y
 	global_basis = Basis.looking_at(next, up).rotated(next, -_roll + _spin)

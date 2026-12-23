@@ -316,17 +316,13 @@ static func dropship(parent: Node3D, pos: Vector3, yaw: float, s := 1.0) -> Node
 	root.global_position = pos
 	root.rotation.y = yaw
 	root.scale = Vector3.ONE * s
-	var hull := Build.mat(Color(0.3, 0.31, 0.35), 0.45, 0.6)
-	Build.box(root, Vector3(6, 3.4, 14), hull, Vector3(0, 3.2, 0))
-	Build.box(root, Vector3(6.2, 0.6, 14.2), m_krell(), Vector3(0, 4.0, 0))
-	Build.box(root, Vector3(4, 1.6, 4), Build.glow(Color(0.5, 0.85, 1.0), 1.2), Vector3(0, 4.6, 5.0))
-	for side in [-1, 1]:
-		Build.box(root, Vector3(5, 0.5, 6), hull, Vector3(5.0 * side, 4.2, -2), Vector3(0, 0, 25 * side))
-		for k in 2:
-			Build.cyl(root, 0.9, 1.6, m_dark(), Vector3(3.6 * side, 1.4, -4.0 + k * 8.0), Vector3.ZERO, -1.0, 10)
+	Models.place(root, "krell/dropship")
 	var body := StaticBody3D.new()
 	root.add_child(body)
-	Build.collider_box(body, Vector3(6, 5, 14), Vector3(0, 2.8, 0))
+	Build.collider_box(body, Vector3(5, 4.6, 14), Vector3(0, 3.0, 0))
+	for z in [-3.7, 2.3]:
+		for side in [-1, 1]:
+			Build.collider_cyl(body, 1.1, 3.6, Vector3(4.45 * side, 3.1, z))
 	return root
 
 ## The fallen ring segment Anvilhome is built inside: a huge brass-and-stone arc, half buried.

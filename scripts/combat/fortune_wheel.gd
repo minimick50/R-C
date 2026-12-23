@@ -354,7 +354,7 @@ func _run_balls(delta: float) -> void:
 		var n: Node3D = e["node"]
 		var d: Vector3 = e["dir"]
 		n.global_position += d * delta * (15.0 + phase * 2.5)
-		(e["ball"] as Node3D).rotate(Vector3(d.z, 0, -d.x), delta * 11.0)
+		(e["ball"] as Node3D).rotate(Vector3(d.z, 0, -d.x).normalized(), delta * 11.0)
 		if not e["hit"] and _player and not _player.dead and n.global_position.distance_to(_player.global_position + Vector3.UP * 0.9) < 2.05:
 			e["hit"] = true
 			_player.take_damage(18.0, n.global_position, "bowl")

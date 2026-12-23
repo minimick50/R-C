@@ -69,7 +69,8 @@ func _physics_process(delta: float) -> void:
 			if hit:
 				b["hits"] += 1
 				var hard := -v.y
-				v = v.bounce(hit["normal"]) * Vector3(0.62, 0.42, 0.62)
+				var up: Vector3 = hit["normal"]
+				v = v.bounce(up.normalized() if up.length() > 0.1 else Vector3.UP) * Vector3(0.62, 0.42, 0.62)
 				b["s"] = b["s"] * 0.6
 				n.global_position = hit["position"] + Vector3.UP * float(b["r"])
 				step = Vector3.ZERO

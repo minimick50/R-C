@@ -180,9 +180,11 @@ func loop(key: String, id: String, on: bool, volume_db := -6.0, pitch := 1.0) ->
 		add_child(p)
 		p.play()
 		_loops[key] = p
-	p.pitch_scale = clampf(pitch, 0.3, 3.0)
+	pitch = clampf(pitch, 0.3, 3.0)
+	if absf(p.pitch_scale - pitch) > 0.002:
+		p.pitch_scale = pitch
 	var want: float = volume_db + float(p.get_meta("gain")) if on else -70.0
-	p.volume_db = move_toward(p.volume_db, want, 6.0 if on else 3.5)
+	_level(p, move_toward(p.volume_db, want, 6.0 if on else 3.5))
 	if not on and p.volume_db <= -60.0:
 		p.queue_free()
 		_loops.erase(key)
@@ -281,11 +283,20 @@ func sting(id: String) -> void:
 	p.play()
 	_duck = 1.0
 
+## Every change of volume makes the engine hand its mixer a new record and throw the old one away, so only real changes count.
+func _level(p: AudioStreamPlayer, db: float) -> void:
+	if absf(p.volume_db - db) > 0.02:
+		p.volume_db = db
+
 func _mix_music(delta: float) -> void:
 	_music_fade = minf(1.0, _music_fade + delta / FADE)
 	_duck = move_toward(_duck, 0.0, delta * 0.45)
 	var low := -10.0 if get_tree().paused else 0.0
-	music.volume_db = lerpf(music.volume_db, MUSIC_DB + low - _duck * 12.0, 0.2) if _music_fade >= 1.0 else linear_to_db(maxf(0.001, sin(_music_fade * PI * 0.5))) + MUSIC_DB
+	var want := MUSIC_DB + low - _duck * 12.0
+	if _music_fade < 1.0:
+		_level(music, linear_to_db(maxf(0.001, sin(_music_fade * PI * 0.5))) + MUSIC_DB)
+	else:
+		_level(music, lerpf(music.volume_db, want, 0.2) if absf(music.volume_db - want) > 0.1 else want)
 	if _music_b and _music_b.playing:
 		_music_b.volume_db = linear_to_db(maxf(0.001, cos(_music_fade * PI * 0.5))) + MUSIC_DB
 		if _music_fade >= 1.0:

@@ -1683,8 +1683,8 @@ func _enter_lane() -> void:
 	_dome.visible = false
 	_world_from.visible = false
 	for n in get_children():
-		if n is MultiMeshInstance3D or n == _spire or n == _station or n in hulks or n in _mines:
-			(n as Node3D).visible = false
+		if n is Node3D and (n is MultiMeshInstance3D or n == _spire or n == _station or n is SpaceHulk or _mines.has(n)):
+			n.visible = false
 	for w in get_children():
 		if w is Node3D and String(w.name).begins_with("Wreck"):
 			w.visible = false

@@ -535,18 +535,11 @@ func _build_yard() -> void:
 	Foundry.dropship(self, _yd(-12, -10, 0.3), deg_to_rad(20.0), 0.9)
 	Foundry.dropship(self, _yd(12, -10, 0.3), deg_to_rad(-15.0), 0.9)
 	_marker("yard_pad", _yd(0, -10, 0.5))
-	var tower := Build.solid_box(self, Vector3(7, 12, 7), Foundry.m_steel(), _yd(-18, 8, 6.0))
-	Build.box(tower, Vector3(7.2, 1.0, 7.2), Foundry.m_krell(), Vector3(0, 3.0, 0))
-	Build.box(tower, Vector3(8.0, 2.6, 8.0), Build.glow(Color(0.5, 0.85, 1.0, 0.8), 1.2), Vector3(0, 7.2, 0))
-	Build.label(self, "KRELL BOARD  -  LANE EXTRACTION, KALDRA", _yd(-18, 14, 15.0), Color(1.0, 0.8, 0.3), 56)
+	var tower := Structures.stand(self, "krell/tower", _yd(-18, 8), Vector3(7, 12, 7))
+	Cottage.board(tower, "LANE EXTRACTION, KALDRA", Vector3(0, 10.6, 3.05), Color(0.1, 0.11, 0.13), "metal", Color(1.0, 0.78, 0.25), 9.0)
 	# The flak guns that keep the Kestrel out of the sky
 	for k in 3:
-		var gp := _yd(10.0 + k * 7.0, 10.0)
-		var gun := Build.solid_box(self, Vector3(3.2, 1.8, 3.2), Foundry.m_steel(), gp + Vector3(0, 0.9, 0))
-		Build.box(gun, Vector3(3.3, 0.4, 3.3), Foundry.m_krell(), Vector3(0, 0.7, 0))
-		for side in [-1, 1]:
-			var barrel := Build.cyl(self, 0.25, 5.0, Foundry.m_dark(), gp + Vector3(0.5 * side, 3.0, 0), Vector3(-55, 20.0 * k, 0), -1.0, 8)
-			barrel.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+		Structures.stand(self, "krell/flak", _yd(10.0 + k * 7.0, 10.0), Vector3(3.2, 3.0, 3.2), 1.0, {}, 180.0 + 20.0 * k)
 	Build.label(self, "FLAK BATTERY", _yd(17, 10, 7.0), Color(1.0, 0.8, 0.3), 48)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 7676

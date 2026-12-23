@@ -527,23 +527,18 @@ func _rf(dx: float, dz: float, lift := 0.0) -> Vector3:
 	return Ashlands.point(Ashlands.REFINERY.x + dx, Ashlands.REFINERY.y + dz, lift)
 
 func _build_refinery() -> void:
-	var steel := Ashlands.m_steel()
-	var krell := Ashlands.m_krell()
 	var dark := Ashlands.m_dark()
 	# Main hall
-	var hall := Build.solid_box(self, Vector3(22, 10, 12), steel, _rf(8, -12, 5.0))
-	Build.box(hall, Vector3(22.2, 1.0, 12.2), krell, Vector3(0, 3.0, 0))
-	Build.box(hall, Vector3(22.4, 0.4, 12.4), dark, Vector3(0, 5.2, 0))
-	Build.box(hall, Vector3(6.0, 4.0, 0.2), Build.glow(Color(1.0, 0.55, 0.2), 1.4), Vector3(-4, -2.5, 6.05))
-	Build.label(self, "KRELL CONSOLIDATED  -  STARGLASS REFINERY E-7", _rf(8, -5.8, 12.0), Color(1.0, 0.8, 0.3), 56)
+	var hall := Structures.stand(self, "krell/hall", _rf(8, -12), Vector3(22, 12, 12))
+	Cottage.board(hall, "KRELL CONSOLIDATED  -  STARGLASS REFINERY E-7", Vector3(0, 10.5, 5.95), Color(0.1, 0.11, 0.13), "metal", Color(1.0, 0.78, 0.25), 18.0)
+	Build.light(self, _rf(4, -4.5, 2.5), Color(1.0, 0.55, 0.22), 3.0, 14.0)
 	# Smokestacks with smoke
 	for k in 3:
 		var sp := _rf(-2.0 + k * 8.0, -20.0)
 		var stack := StaticBody3D.new()
 		add_child(stack)
 		stack.global_position = sp
-		Build.cyl(stack, 1.6, 22.0, Ashlands.m_rust(), Vector3(0, 11.0, 0), Vector3.ZERO, 1.2, 12)
-		Build.torus(stack, 1.2, 1.5, krell, Vector3(0, 18.0, 0))
+		Models.place(stack, "krell/stack", Vector3(0, -0.2, 0), 25.0 * k)
 		Build.collider_cyl(stack, 1.6, 22.0, Vector3(0, 11.0, 0))
 		var smoke := CPUParticles3D.new()
 		smoke.amount = 20
@@ -571,9 +566,7 @@ func _build_refinery() -> void:
 		var tank := StaticBody3D.new()
 		add_child(tank)
 		tank.global_position = tp
-		Build.cyl(tank, 3.0, 6.0, steel, Vector3(0, 3.0, 0), Vector3.ZERO, -1.0, 16)
-		Build.cyl(tank, 3.05, 1.2, Ashlands.m_glass(), Vector3(0, 3.5, 0), Vector3.ZERO, -1.0, 16)
-		Build.sphere(tank, 3.0, steel, Vector3(0, 6.0, 0), Vector3(1, 0.4, 1), 14)
+		Models.place(tank, "krell/tank", Vector3.ZERO, 90.0 + 40.0 * k)
 		Build.collider_cyl(tank, 3.0, 7.0, Vector3(0, 3.5, 0))
 	# The Heartfire pipeline: from the caldera, over the ruins, into the refinery
 	var pipe_pts := [Vector2(-30, -116), Vector2(-14, -104), Vector2(10, -88), Vector2(34, -76), Vector2(50, -70)]
@@ -585,12 +578,26 @@ func _build_refinery() -> void:
 		var y: float = max(Ashlands.height_at(a.x, a.y), Ashlands.height_at(b.x, b.y)) + 3.5
 		Build.cyl(self, 0.7, seg_len + 0.6, Ashlands.m_rust(), Vector3(mid.x, y, mid.y), Vector3(90, rad_to_deg(atan2(b.x - a.x, b.y - a.y)), 0), -1.0, 10)
 		Build.box(self, Vector3(0.4, y - Ashlands.height_at(a.x, a.y), 0.4), dark, Vector3(a.x, (y + Ashlands.height_at(a.x, a.y)) * 0.5, a.y))
+		# Couplings along it, and an elbow over each support
+		Build.sphere(self, 0.95, Ashlands.m_rust(), Vector3(a.x, y, a.y))
+		for t in [0.25, 0.5, 0.75]:
+			var c := a.lerp(b, t)
+			var ring := Build.torus(self, 0.62, 0.92, dark, Vector3(c.x, y, c.y), Vector3(90, rad_to_deg(atan2(b.x - a.x, b.y - a.y)), 0))
+			ring.scale.y = 1.3
 	# Walls round the yard, with a gate on the north
 	for w in [[Vector3(-14, 0, 2), Vector3(1.2, 4.0, 30)], [Vector3(30, 0, 2), Vector3(1.2, 4.0, 30)], [Vector3(8, 0, 17), Vector3(12, 4.0, 1.2)], [Vector3(-8, 0, 17), Vector3(10, 4.0, 1.2)], [Vector3(26, 0, 17), Vector3(8, 4.0, 1.2)]]:
 		var wp: Vector3 = w[0]
 		var ws: Vector3 = w[1]
-		var wall := Build.solid_box(self, ws, steel, _rf(wp.x, wp.z, 2.0))
-		Build.box(wall, Vector3(ws.x + 0.1, 0.3, ws.z + 0.1), krell, Vector3(0, 1.9, 0))
+		var wall := StaticBody3D.new()
+		add_child(wall)
+		wall.position = _rf(wp.x, wp.z)
+		Build.collider_box(wall, ws, Vector3(0, 2.0, 0))
+		var along := ws.z > ws.x
+		var length := maxf(ws.x, ws.z)
+		var n := maxi(1, roundi(length / 6.0))
+		for k in n:
+			var off := (float(k) + 0.5) * length / n - length * 0.5
+			Models.place(wall, "krell/yard_wall", Vector3(0, -0.1, off) if along else Vector3(off, -0.1, 0), 90.0 if along else 0.0, Vector3(length / n / 6.0, 1.0, 1.0))
 	for side in [-1, 1]:
 		Glacier.floodlight(self, _rf(18.0 + side * 3.5, 18.5), PI)
 	_marker("refinery_gate", Ashlands.point(Ashlands.REFINERY_GATE.x, Ashlands.REFINERY_GATE.y, 1.0))

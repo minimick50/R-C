@@ -569,6 +569,7 @@ func _build_pearls() -> void:
 			return Game.at_stage("pearl_diver", 0) and not Game.flags.has("pearl_%d" % idx))
 	_marker("pearl", pearls[0].global_position + Vector3.UP * 2.0)
 	_marker("pearl_bay", Tidelands.point(Tidelands.PEARL_BAY.x, Tidelands.PEARL_BAY.y, 1.0))
+	Shallows.add_to(self)
 
 func _dk(dx: float, dz: float, lift := 0.0) -> Vector3:
 	return Tidelands.point(Tidelands.DOCKS.x + dx, Tidelands.DOCKS.y + dz, lift)

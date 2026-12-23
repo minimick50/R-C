@@ -98,7 +98,7 @@ and cloud_shade, and Indoors switches them off. The snow, sand and puddles had b
 function that could. shaders/weather.gdshaderinc holds the cloud shadows. Finish.settle() decides how much lies on each thing: a lot on roofs and ruins, patches on what is walked on,
 none on whoever can shake it off. Surf.settle() only touches shared materials.
 Shapes: carve.gd makes hoodoos, arches, basalt, shards, bare trees, cacti and drifts in code; wilds.gd puts them in open country after everything else (COUNTRY says what and how many).
-sky_isle.gd is what is under Port Halcyon. leafy.gd puts leaves on clipped hedges, arches, planters and ruins, sampled from the green surface of each model. pane.gdshader is a window with
+sky_isle.gd is what is under Port Halcyon. leafy.gd (a step per frame, part of the level) puts leaves on clipped hedges, arches, planters and ruins, sampled from the green surface of each model. pane.gdshader is a window with
 an imagined room behind it (Surf.pane, Models.PANES).
 crystal.gdshader (Surf.crystal, Carve.crystal) is starglass; Models.rooms() puts rooms behind the windows of a model whose windows are all one surface (the coral dome).
 Speed: the grass map (meadow.gd) reads the finished ground instead of working its height out again, and does the sixty metres round Jax first. Foliage.scatter splits any wide batch that has a range,

@@ -1,5 +1,5 @@
 class_name Leafy
-extends RefCounted
+extends Node3D
 ## Real leaves on the clipped hedges, rose arches, topiary, planters and overgrown ruins, whose models only hold the smooth shape
 ## underneath. Points are picked all over the green parts of each model once, and every copy is then dressed from the same list.
 
@@ -16,50 +16,62 @@ const MOST := 420                # on any one thing
 static var _spots := {}
 static var _card: QuadMesh
 
-static func grow(scene: Node) -> void:
-	if scene == null or not ("player" in scene) or scene.has_meta("leafy"):
+var _beds := {}
+var _left: Array = []
+
+static func add_to(scene: Node) -> void:
+	if scene == null or not ("player" in scene) or scene.has_node("Leafy"):
 		return
-	var beds := {}
-	var tree := scene.get_tree()
+	var l := Leafy.new()
+	l.name = "Leafy"
+	scene.add_child(l)
+
+## The dressing goes in a little after the level is up, and the leaves go on last of all.
+func _process(_delta: float) -> void:
+	var d := get_parent().get_node_or_null("Dressing") as Dressing
+	if d and not d.finished:
+		return
+	if _left.is_empty():
+		_left = get_parent().find_children("*", "MeshInstance3D", true, false)
+		_left.reverse()
 	Chores.begin()
-	for n in scene.find_children("*", "MeshInstance3D", true, false):
-		if not is_instance_valid(n):
+	while not _left.is_empty():
+		var n: Variant = _left.pop_back()
+		if is_instance_valid(n) and _cover(n) and Chores.due():
+			return
+	get_parent().set_meta("leafy", true)
+	set_process(false)
+	_plant()
+
+## True if it was something that wanted leaves.
+func _cover(mi: MeshInstance3D) -> bool:
+	if mi.mesh == null or mi.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY:
+		return false
+	var file := mi.mesh.resource_path.get_slice("::", 0).get_file()
+	if not GREENS.has(file):
+		return false
+	var g: Array = GREENS[file]
+	for i in mi.mesh.get_surface_count():
+		var m := mi.mesh.surface_get_material(i)
+		if m == null or m.resource_name != g[0]:
 			continue
-		var mi := n as MeshInstance3D
-		if mi.mesh == null or mi.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY:
-			continue
-		var file := mi.mesh.resource_path.get_slice("::", 0).get_file()
-		if not GREENS.has(file):
-			continue
-		var g: Array = GREENS[file]
-		for i in mi.mesh.get_surface_count():
-			var m := mi.mesh.surface_get_material(i)
-			if m == null or m.resource_name != g[0]:
-				continue
-			var worn := mi.get_active_material(i) as ShaderMaterial
-			var tint: Color = worn.get_shader_parameter("tint") if worn and worn.shader == Surf.SHADER else Color(0.3, 0.5, 0.25)
-			if tint.g < maxf(tint.r, tint.b) * 0.8:
-				continue
-			_dress(beds, mi.global_transform, _points(mi.mesh, i, file, g), tint, float(g[2]))
-			if Chores.due():
-				await tree.process_frame
-				if not is_instance_valid(scene) or not scene.is_inside_tree():
-					return
-				Chores.begin()
-				if not is_instance_valid(mi):
-					break
-	scene.set_meta("leafy", true)
-	if beds.is_empty():
-		return
+		var worn := mi.get_active_material(i) as ShaderMaterial
+		var tint: Color = worn.get_shader_parameter("tint") if worn and worn.shader == Surf.SHADER else Color(0.3, 0.5, 0.25)
+		if tint.g >= maxf(tint.r, tint.b) * 0.8:
+			_dress(_beds, mi.global_transform, _points(mi.mesh, i, file, g), tint, float(g[2]))
+	return true
+
+func _plant() -> void:
 	if _card == null:
 		_card = QuadMesh.new()
 		_card.size = Vector2.ONE
 	var mat := Foliage.make_material(0.0, 0.0)
-	for k in beds:
+	for k in _beds:
 		var root := Node3D.new()
-		scene.add_child(root)
+		add_child(root)
 		root.position = Vector3(k.x * CELL, 0, k.y * CELL)
-		Foliage.scatter(root, _card, beds[k][0], mat, beds[k][1], false, 78.0)
+		Foliage.scatter(root, _card, _beds[k][0], mat, _beds[k][1], false, 78.0)
+	_beds = {}
 
 static func _dress(beds: Dictionary, t: Transform3D, spots: Array, tint: Color, size: float) -> void:
 	var rng := RandomNumberGenerator.new()

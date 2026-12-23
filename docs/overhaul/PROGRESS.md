@@ -116,7 +116,8 @@ Halcyon's is a mesa in Skyport.MESAS with its own bridge. post_round.gd is the p
 road between. The world builders place themselves in their parent's space for yaw and lamps but in the world's for position: pass a plain angle and to_global(at).
 Do not keep a house or the quarter itself in a script variable: Weld leaves alone whatever a script holds.
 Tests: tools/dev/round_test.gd walks a round and then to every door, stairs included.
-Closing: Models.finish() waits for shadow shapes still being worked out. Without it the game never closed if it was shut in its first seconds.
+Closing: the game used to stay behind as a process when it was shut. The engine (4.5.1) deadlocks on the way out if its low-priority work queue is not empty, and its own shader compiling fills that queue.
+Game._exit_tree sends an empty job to the back of the queue and waits for it. Leave that last: anything handed to WorkerThreadPool afterwards brings the fault back.
 
 Still to do, best first:
 1. Somebody should play it: difficulty curve, contract par times, how the music and sounds actually sound, speed on a real Windows PC.

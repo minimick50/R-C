@@ -109,8 +109,14 @@ func _clouds() -> void:
 		OneShadow.run(get_tree().current_scene)
 		Weld.run(get_tree().current_scene)
 
+## On the way out. If the engine shuts down while low-priority work is still waiting its turn (its own shaders, mostly), its helpers fall
+## asleep over it and the game never closes. An empty job joins the back of that line, and when it comes round the line is empty.
 func _exit_tree() -> void:
 	Models.finish()
+	WorkerThreadPool.wait_for_task_completion(WorkerThreadPool.add_task(_last_out))
+
+static func _last_out() -> void:
+	pass
 
 func _trim(n: WorldEnvironment) -> void:
 	if not is_instance_valid(n) or n.environment == null:

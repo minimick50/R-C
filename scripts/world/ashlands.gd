@@ -196,7 +196,7 @@ static func m_lava() -> Material:
 # ================================================================== builders
 ## A Cinder Rest building: a squat, riveted steel cabin on stilts with a teal stripe, vents and a lit door.
 ## Returns the point just outside the door.
-static func cabin(parent: Node3D, pos: Vector3, yaw: float, size: Vector3, accent: Color, sign_text := "") -> Vector3:
+static func cabin(parent: Node3D, pos: Vector3, yaw: float, size: Vector3, accent: Color, sign_text := "", flat := false) -> Vector3:
 	var root := Node3D.new()
 	parent.add_child(root)
 	root.global_position = pos
@@ -214,8 +214,9 @@ static func cabin(parent: Node3D, pos: Vector3, yaw: float, size: Vector3, accen
 	Models.place(root, "town/door_forge", Vector3(0, 0.6, front), 0.0, 1.0, {"paint_accent": accent.darkened(0.15)})
 	for side in [-1, 1]:
 		Models.place(root, "town/window_forge", Vector3(size.x * 0.31 * side, 2.35, front))
-	Cottage.module(root, size, 0.6, accent, Color(0.5, 0.95, 1.0))
-	Models.place(root, "town/roof_forge", Vector3(0, size.y + 0.9, -size.z * 0.18), 0.0 if absi(hash(sign_text)) % 2 == 0 else 180.0, clampf(size.x / 7.0, 0.7, 1.1))
+	Cottage.module(root, size, 0.6, accent, Color(0.5, 0.95, 1.0), not flat)
+	if not flat:
+		Models.place(root, "town/roof_forge", Vector3(0, size.y + 0.9, -size.z * 0.18), 0.0 if absi(hash(sign_text)) % 2 == 0 else 180.0, clampf(size.x / 7.0, 0.7, 1.1))
 	if sign_text != "":
 		Cottage.board(root, sign_text, Vector3(0, size.y + 1.45, front + 0.1), Color(0.16, 0.17, 0.19), "metal", accent.lightened(0.35), size.x)
 	Build.light(root, Vector3(0, 3.0, front + 1.4), Color(1.0, 0.7, 0.4), 1.0, 7.0)

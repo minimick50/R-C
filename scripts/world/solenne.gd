@@ -372,7 +372,7 @@ func _clear_ground(x: float, z: float, zone_margin: float, path_margin: float) -
 	if DuneDig.on(Vector2(x, z)):
 		return false
 	var p := Vector2(x, z)
-	if Dunes.in_zone(p, zone_margin) or Dunes.path_distance(p) < path_margin:
+	if Quarter.covers("solenne", p, zone_margin) or Dunes.in_zone(p, zone_margin) or Dunes.path_distance(p) < path_margin:
 		return false
 	for v in Dunes.JAMMERS + Dunes.PUMPS + Dunes.MIRRORS + Dunes.RACE:
 		if p.distance_to(v) < 9.0:

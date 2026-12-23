@@ -231,7 +231,7 @@ void fragment() {
 # ================================================================== builders
 ## An Anvilhome workshop: a copper-roofed shed of salvaged Builder plate with a canvas awning.
 ## Returns the point just outside the door.
-static func shed(parent: Node3D, pos: Vector3, yaw: float, size: Vector3, accent: Color, sign_text := "") -> Vector3:
+static func shed(parent: Node3D, pos: Vector3, yaw: float, size: Vector3, accent: Color, sign_text := "", flat := false) -> Vector3:
 	var root := Node3D.new()
 	parent.add_child(root)
 	root.global_position = pos
@@ -242,12 +242,14 @@ static func shed(parent: Node3D, pos: Vector3, yaw: float, size: Vector3, accent
 	Build.box(root, size, m_stone(), Vector3(0, size.y * 0.5 + 0.4, 0))
 	Build.box(root, Vector3(size.x + 0.2, 0.3, size.z + 0.2), m_brass(), Vector3(0, size.y * 0.55 + 0.4, 0))
 	root.add_to_group("house")
-	Cottage._roof(root, size, size.y + 0.4, Color(0.62, 0.26, 0.18), size.x >= size.z, "tiles")
+	if not flat:
+		Cottage._roof(root, size, size.y + 0.4, Color(0.62, 0.26, 0.18), size.x >= size.z, "tiles")
 	for sx in [-1, 1]:
 		for sz in [-1, 1]:
 			Build.box(root, Vector3(0.45, size.y, 0.45), m_brass(), Vector3(sx * size.x * 0.5, size.y * 0.5 + 0.4, sz * size.z * 0.5))
-	Build.cyl(root, 0.38, 3.0, m_copper(), Vector3(size.x * 0.28, size.y + 2.2, -size.z * 0.15), Vector3.ZERO, 0.3, 16)
-	Cottage._smoke(root, Vector3(size.x * 0.28, size.y + 3.8, -size.z * 0.15))
+	if not flat:
+		Build.cyl(root, 0.38, 3.0, m_copper(), Vector3(size.x * 0.28, size.y + 2.2, -size.z * 0.15), Vector3.ZERO, 0.3, 16)
+		Cottage._smoke(root, Vector3(size.x * 0.28, size.y + 3.8, -size.z * 0.15))
 	Build.collider_box(body, size, Vector3(0, size.y * 0.5 + 0.4, 0))
 	var front := size.z * 0.5
 	Models.place(root, "town/door_forge", Vector3(0, 0.4, front), 0.0, 1.0, {"paint_accent": accent.darkened(0.2), "metal_iron": Color(0.5, 0.36, 0.2)})

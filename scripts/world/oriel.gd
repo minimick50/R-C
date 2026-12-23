@@ -421,7 +421,7 @@ func _build_scenery() -> void:
 
 func _clear_ground(x: float, z: float, zone_margin: float, path_margin: float) -> bool:
 	var p := Vector2(x, z)
-	if Tidelands.in_zone(p, zone_margin) or Tidelands.path_distance(p) < path_margin:
+	if Quarter.covers("oriel", p, zone_margin) or Tidelands.in_zone(p, zone_margin) or Tidelands.path_distance(p) < path_margin:
 		return false
 	if Tidelands.rift_distance(p) < Tidelands.RIFT_HALF + 5.0:
 		return false

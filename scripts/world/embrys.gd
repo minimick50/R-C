@@ -362,7 +362,7 @@ func _build_scenery() -> void:
 
 func _clear_ground(x: float, z: float, zone_margin: float, path_margin: float) -> bool:
 	var p := Vector2(x, z)
-	if Ashlands.in_zone(p, zone_margin) or Ashlands.path_distance(p) < path_margin:
+	if Quarter.covers("embrys", p, zone_margin) or Ashlands.in_zone(p, zone_margin) or Ashlands.path_distance(p) < path_margin:
 		return false
 	if Ashlands.river_distance(p) < Ashlands.RIVER_HALF + 6.0:
 		return false

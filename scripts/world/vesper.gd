@@ -258,7 +258,7 @@ func _ok_for_plant(x: float, z: float, margin: float) -> bool:
 	if absf(x) > 184.0 or absf(z) > 184.0:
 		return false
 	var p := Vector2(x, z)
-	if Stormfront.path_distance(p) < 2.5 or p.distance_to(Stormfront.EYE) < Stormfront.ARENA_R + 4.0:
+	if Quarter.covers("vesper", p) or Stormfront.path_distance(p) < 2.5 or p.distance_to(Stormfront.EYE) < Stormfront.ARENA_R + 4.0:
 		return false
 	for v in Stormfront.ANCHOR_VENTS + Stormfront.PINNACLE_VENTS + [Stormfront.GALLOWS_VENT, Stormfront.MAST_VENT]:
 		if p.distance_to(v) < 6.0 + margin:

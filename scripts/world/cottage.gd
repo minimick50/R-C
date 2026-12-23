@@ -73,12 +73,12 @@ static func dress(b: Node3D, size: Vector3, roof: Color, base := 0.3, style := {
 			leaf.scale.x *= 0.45
 			_quiet(leaf)
 
-static func _roof(b: Node3D, size: Vector3, high: float, roof: Color, along_x: bool, kind: String) -> void:
+static func _roof(b: Node3D, size: Vector3, high: float, roof: Color, along_x: bool, kind: String, steep := 0.36) -> void:
 	## Overlapping courses up two slopes, a ridge, barge boards, and a plastered gable at each end.
 	var r := Build.pivot(b, Vector3(0, high, 0), Vector3(0, 0.0 if along_x else 90.0, 0))
 	var long := (size.x if along_x else size.z) + 1.5
 	var span := (size.z if along_x else size.x) + 1.7
-	var rise := span * 0.36
+	var rise := span * steep
 	var slope := atan2(rise, span * 0.5)
 	var run := sqrt(rise * rise + span * span * 0.25)
 	var rows := maxi(4, int(run / 0.75))

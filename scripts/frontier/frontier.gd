@@ -127,6 +127,7 @@ static func _read(w: String) -> Plan:
 
 ## The world's own height function hands its answer through here.
 static func blend(w: String, x: float, z: float, h: float) -> float:
+	h = Quarter.level(w, x, z, h)
 	var p := plan(w)
 	if p == null:
 		return h
@@ -135,6 +136,7 @@ static func blend(w: String, x: float, z: float, h: float) -> float:
 
 ## The same for how far it is to the nearest road.
 static func near_road(w: String, at: Vector2, best: float) -> float:
+	best = Quarter.near(w, at, best)
 	var p := plan(w)
 	if p == null or at.dot(p.out) < 60.0:
 		return best

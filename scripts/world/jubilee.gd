@@ -257,7 +257,7 @@ func _build_terrain() -> void:
 
 func _ok_for_plant(x: float, z: float, margin: float) -> bool:
 	var p := Vector2(x, z)
-	return absf(x) < 184.0 and absf(z) < 184.0 and Fairground.path_distance(p) > 2.8 + margin and p.distance_to(WhackABoard.SPOT) > 11.0 + margin and not Fairground.in_zone(p, margin)
+	return not Quarter.covers("jubilee", p, margin) and absf(x) < 184.0 and absf(z) < 184.0 and Fairground.path_distance(p) > 2.8 + margin and p.distance_to(WhackABoard.SPOT) > 11.0 + margin and not Fairground.in_zone(p, margin)
 
 func _build_foliage() -> void:
 	var rng := RandomNumberGenerator.new()

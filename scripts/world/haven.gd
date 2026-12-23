@@ -274,7 +274,7 @@ func _ok_for_plant(x: float, z: float, zone_margin: float, path_margin: float) -
 	if absf(x) > 186.0 or absf(z) > 186.0:
 		return false
 	var p := Vector2(x, z)
-	if Homeland.in_zone(p, zone_margin) or Homeland.path_distance(p) < path_margin:
+	if Quarter.covers("haven", p, zone_margin) or Homeland.in_zone(p, zone_margin) or Homeland.path_distance(p) < path_margin:
 		return false
 	if Homeland.river_factor(x, z) > 0.0:
 		return false

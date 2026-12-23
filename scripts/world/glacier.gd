@@ -158,8 +158,18 @@ static func m_gold() -> Material:
 	return Build.mat(Color(0.78, 0.68, 0.42), 0.3, 0.75)
 
 # ================================================================== builders
+## The curved roof, with snow along the top of it.
+static func _barrel(root: Node3D, size: Vector3, accent: Color) -> void:
+	var roof := Build.cyl(root, size.z * 0.5, size.x - 0.04, Build.mat(accent, 0.5, 0.3), Vector3(0, size.y, 0), Vector3(0, 0, 90), -1.0, 24)
+	roof.scale = Vector3(0.45, 1, 1)
+	var snow := Build.cyl(root, size.z * 0.35, size.x - 0.2, m_snow(), Vector3(0, size.y + size.z * 0.0675 + 0.08, 0), Vector3(0, 0, 90), -1.0, 24)
+	snow.scale = Vector3(0.45, 1, 1)
+	for k in [-0.5, -0.17, 0.17, 0.5]:
+		var rib := Build.cyl(root, size.z * 0.5 + 0.08, 0.3, m_dark(), Vector3(k * (size.x - 0.4), size.y, 0), Vector3(0, 0, 90), -1.0, 24)
+		rib.scale = Vector3(0.47, 1, 1)
+
 ## A Frostline prefab: insulated box, curved roof, lit windows, a door and a sign.
-static func module(parent: Node3D, pos: Vector3, yaw: float, size: Vector3, accent: Color, sign: String) -> Vector3:
+static func module(parent: Node3D, pos: Vector3, yaw: float, size: Vector3, accent: Color, sign: String, flat := false) -> Vector3:
 	var root := Node3D.new()
 	parent.add_child(root)
 	root.global_position = pos
@@ -168,13 +178,8 @@ static func module(parent: Node3D, pos: Vector3, yaw: float, size: Vector3, acce
 	root.add_child(body)
 	Build.box(root, size, m_panel(), Vector3(0, size.y * 0.5, 0))
 	Build.collider_box(body, size, Vector3(0, size.y * 0.5, 0))
-	var roof := Build.cyl(root, size.z * 0.5, size.x - 0.04, Build.mat(accent, 0.5, 0.3), Vector3(0, size.y, 0), Vector3(0, 0, 90), -1.0, 24)
-	roof.scale = Vector3(0.45, 1, 1)
-	var snow := Build.cyl(root, size.z * 0.35, size.x - 0.2, m_snow(), Vector3(0, size.y + size.z * 0.0675 + 0.08, 0), Vector3(0, 0, 90), -1.0, 24)
-	snow.scale = Vector3(0.45, 1, 1)
-	for k in [-0.5, -0.17, 0.17, 0.5]:
-		var rib := Build.cyl(root, size.z * 0.5 + 0.08, 0.3, m_dark(), Vector3(k * (size.x - 0.4), size.y, 0), Vector3(0, 0, 90), -1.0, 24)
-		rib.scale = Vector3(0.47, 1, 1)
+	if not flat:
+		_barrel(root, size, accent)
 	Build.box(root, Vector3(size.x + 0.3, 0.4, size.z + 0.3), m_dark(), Vector3(0, 0.2, 0))
 	Build.box(root, Vector3(size.x + 0.2, 0.3, size.z + 0.2), m_dark(), Vector3(0, size.y - 0.1, 0))
 	var front := size.z * 0.5

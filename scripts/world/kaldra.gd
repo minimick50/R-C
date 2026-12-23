@@ -358,7 +358,7 @@ func _build_scenery() -> void:
 
 func _clear_ground(x: float, z: float, zone_margin: float, path_margin: float) -> bool:
 	var p := Vector2(x, z)
-	if Foundry.in_zone(p, zone_margin) or Foundry.path_distance(p) < path_margin:
+	if Quarter.covers("kaldra", p, zone_margin) or Foundry.in_zone(p, zone_margin) or Foundry.path_distance(p) < path_margin:
 		return false
 	if absf(z - Foundry.cliff_z(x)) < 6.0:
 		return false

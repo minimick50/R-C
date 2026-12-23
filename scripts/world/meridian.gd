@@ -309,7 +309,7 @@ func _clear_ground(x: float, z: float, zone_margin: float, path_margin: float) -
 	if Vector2(x, z).distance_to(Starfall.SPOT) < 26.0:
 		return false
 	var p := Vector2(x, z)
-	if Twilight.in_zone(p, zone_margin) or Twilight.path_distance(p) < path_margin:
+	if Quarter.covers("meridian", p, zone_margin) or Twilight.in_zone(p, zone_margin) or Twilight.path_distance(p) < path_margin:
 		return false
 	if absf(z - Twilight.ridge_z(x)) < 14.0:
 		return false

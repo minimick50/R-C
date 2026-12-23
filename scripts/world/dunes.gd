@@ -181,7 +181,7 @@ static func m_cloth(c: Color) -> Material:
 # ================================================================== builders
 ## A Saltreach house: thick adobe walls, a domed roof, an awning and a lit doorway.
 ## Returns the point just outside the door.
-static func house(parent: Node3D, pos: Vector3, yaw: float, size: Vector3, accent: Color, sign_text := "") -> Vector3:
+static func house(parent: Node3D, pos: Vector3, yaw: float, size: Vector3, accent: Color, sign_text := "", flat := false) -> Vector3:
 	var root := Node3D.new()
 	parent.add_child(root)
 	root.global_position = pos
@@ -192,7 +192,8 @@ static func house(parent: Node3D, pos: Vector3, yaw: float, size: Vector3, accen
 	Build.collider_box(body, size, Vector3(0, size.y * 0.5, 0))
 	Build.box(root, Vector3(size.x + 0.3, 0.35, size.z + 0.3), m_adobe_dark(), Vector3(0, size.y, 0))
 	var dome_r: float = min(size.x, size.z) * 0.38
-	Models.place(root, "town/dome_desert", Vector3(0, size.y + 0.15, 0), 0.0, dome_r, {"paint_accent": accent})
+	if not flat:
+		Models.place(root, "town/dome_desert", Vector3(0, size.y + 0.15, 0), 0.0, dome_r, {"paint_accent": accent})
 	var front := size.z * 0.5
 	Cottage.adobe(root, size, accent)
 	Models.place(root, "town/door_desert", Vector3(0, 0, front), 0.0, 1.0, {"paint_accent": accent})

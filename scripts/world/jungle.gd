@@ -241,7 +241,7 @@ func _ok_for_plant(x: float, z: float, zone_margin: float, path_margin: float) -
 	if abs(x) > 188.0 or abs(z) > 188.0:
 		return false
 	var p := Vector2(x, z)
-	if Terrain.in_zone(p, zone_margin):
+	if Quarter.covers("verdance", p, zone_margin) or Terrain.in_zone(p, zone_margin):
 		return false
 	if Terrain.path_distance(p) < path_margin:
 		return false

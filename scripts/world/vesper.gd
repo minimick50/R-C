@@ -1356,6 +1356,7 @@ func _stormbreak() -> void:
 	Sfx.play("shield", 4.0, 0.4)
 	player._shake = 0.8
 	rain.emitting = false
+	Grade.weather.call_deferred("vesper")
 	if has_node("CloudDome"):
 		$CloudDome.change(0.32, Color(1.0, 0.9, 0.78), Color(0.66, 0.62, 0.74), 6.0)
 	var sm := env.sky.sky_material as ProceduralSkyMaterial

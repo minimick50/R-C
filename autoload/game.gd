@@ -83,6 +83,7 @@ func _on_node_added(n: Node) -> void:
 		_trim.call_deferred(n)
 
 func _clouds() -> void:
+	Grade.weather("", false)
 	if get_tree().current_scene:
 		Frontier.add_to(get_tree().current_scene)
 		Skyland.add_sky(get_tree().current_scene)
@@ -97,8 +98,10 @@ func _clouds() -> void:
 		Detailer.run(get_tree().current_scene)
 		Cliffs.add_to(get_tree().current_scene)
 		Finish.run(get_tree().current_scene)
+		Finish.settle(get_tree().current_scene)
 		Contracts.add_to(get_tree().current_scene)
 		Dressing.add_to(get_tree().current_scene)
+		Wilds.add_to(get_tree().current_scene)
 		Finish.thrift(get_tree().current_scene)
 		OneShadow.run(get_tree().current_scene)
 

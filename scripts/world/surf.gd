@@ -71,6 +71,7 @@ const KINDS := {
 }
 
 static var _cache := {}
+static var _shared := {}
 static var _tex := {}
 
 static func texture(name: String) -> Texture2D:
@@ -117,7 +118,23 @@ static func make(kind: String, color: Color, rough := -1.0, metal := -1.0, opts 
 		if o not in ["model", "dress", "tint2", "glow", "glow_energy", "soak"]:
 			m.set_shader_parameter(o, opts[o])
 	_cache[key] = m
+	_shared[m] = true
 	return m
+
+static var _settled := {}
+
+## The same material with more or less of the world's snow, sand or moss lying on it. Only for materials that everybody shares:
+## one that somebody has made for themselves may be about to change colour, and is left alone.
+static func settle(m: Material, amount: float) -> Material:
+	var s := m as ShaderMaterial
+	if s == null or s.shader != SHADER or not _shared.has(s) or absf(float(s.get_shader_parameter("dressing")) - amount) < 0.05:
+		return m
+	var key := [s, amount]
+	if not _settled.has(key):
+		var d := s.duplicate() as ShaderMaterial
+		d.set_shader_parameter("dressing", amount)
+		_settled[key] = d
+	return _settled[key]
 
 ## A shared lamp or energy material (opaque). For see-through glows use Build.glow with an alpha below 1.
 static func glow(color: Color, energy := 2.5) -> ShaderMaterial:
@@ -179,11 +196,11 @@ const GROUNDS := {
 	"haven": {"flat_tex": "grass", "path_tex": "dirt", "steep_tex": "cliff", "path_pick": Vector4(1.0, -1.0, 0.0, 0.02), "flat_tile": 0.5, "path_tile": 0.3,
 		"steep_tint": Color(0.52, 0.49, 0.45), "steep_mix": 0.55, "vary": 0.8, "saturation": 1.15, "brightness": 0.62},
 	"tessaly": {"flat_tex": "snow", "path_tex": "snow_rock", "steep_tex": "rock_blue", "flat_tile": 0.16, "path_tile": 0.2, "steep_tint": Color(0.42, 0.5, 0.66), "steep_mix": 0.45,
-		"glint": 3.0, "vary": 0.55, "rough_flat": 0.8, "flat_bump": 1.3, "saturation": 1.1, "brightness": 0.78},
+		"glint": 3.0, "vary": 0.55, "rough_flat": 0.8, "flat_bump": 1.3, "saturation": 1.1, "brightness": 0.86, "snowy": 1.0},
 	"solenne": {"flat_tex": "sand", "path_tex": "sand_fine", "steep_tex": "cliff", "flat_tile": 0.22, "path_tile": 0.35, "steep_tint": Color(0.8, 0.52, 0.34), "steep_mix": 0.5,
 		"glint": 1.2, "vary": 0.65, "saturation": 1.25, "brightness": 0.62},
 	"embrys": {"flat_tex": "basalt", "path_tex": "dirt", "steep_tex": "basalt", "flat_tile": 0.14, "path_tile": 0.3, "steep_tint": Color(0.2, 0.14, 0.16), "steep_mix": 0.45,
-		"vary": 0.75, "flat_bump": 1.2, "saturation": 1.1, "brightness": 0.85},
+		"vary": 0.8, "flat_bump": 1.5, "saturation": 0.95, "brightness": 0.56, "crack_glow": Color(1.0, 0.3, 0.05), "crack_energy": 2.6, "crack_level": 0.24},
 	"oriel": {"flat_tex": "beach", "path_tex": "pebbles", "steep_tex": "cliff", "flat_tile": 0.3, "path_tile": 0.4, "steep_tint": Color(0.75, 0.74, 0.8), "steep_mix": 0.4,
 		"glint": 0.8, "vary": 0.6, "saturation": 1.7, "brightness": 0.52},
 	"kaldra": {"flat_tex": "red_ground", "path_tex": "dirt", "steep_tex": "sandstone", "flat_tile": 0.22, "path_tile": 0.3, "steep_tint": Color(0.72, 0.4, 0.26), "steep_mix": 0.45, "vary": 0.75, "saturation": 1.15, "brightness": 0.75},

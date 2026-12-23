@@ -16,15 +16,19 @@ global uniform vec4 wind;
 global uniform vec3 player_pos;
 global uniform vec4 biome_top;
 
+#include "res://shaders/weather.gdshaderinc"
+
 varying vec3 pos;
 varying vec3 onrm;
 varying float kind;
 varying float far;
+varying vec3 sky;
 
 void vertex() {
 	vec3 wp = (MODEL_MATRIX * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
 	pos = VERTEX;
 	onrm = NORMAL;
+	sky = under_clouds((MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz);
 	kind = COLOR.a;
 	far = clamp((distance((MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz, CAMERA_POSITION_WORLD) - 12.0) / 90.0, 0.0, 1.0);
 	float h = max(VERTEX.y, 0.0);
@@ -71,7 +75,7 @@ void fragment() {
 	if (!FRONT_FACING && !card) {
 		NORMAL = -NORMAL;
 	}
-	ALBEDO = c;
+	ALBEDO = c * sky;
 	ALPHA = shape;
 	ALPHA_SCISSOR_THRESHOLD = 0.45;
 	ROUGHNESS = mix(0.9, 0.72, leaf);

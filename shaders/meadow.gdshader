@@ -24,6 +24,8 @@ uniform float brightness = 1.0;
 global uniform vec4 wind;
 global uniform vec3 player_pos;
 
+#include "res://shaders/weather.gdshaderinc"
+
 varying vec3 shade;
 varying float up;
 varying vec3 ground_n;
@@ -75,7 +77,7 @@ void vertex() {
 	float grey = dot(c, vec3(0.299, 0.587, 0.114));
 	c = mix(vec3(grey), c, saturation * mix(0.9, 1.12, mid)) * brightness * mix(0.86, 1.14, macro) * mix(0.93, 1.07, mid);
 	vec3 top = mix(c, tip.rgb * brightness, tip_mix) * mix(0.85, 1.3, r2);
-	shade = mix(c * 0.62, top, k);
+	shade = mix(c * 0.62, top, k) * under_clouds(VERTEX);
 	up = k;
 }
 

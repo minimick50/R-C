@@ -30,8 +30,11 @@ uniform float glint = 0.0;                                // snow and sand spark
 uniform vec4 crack_glow : source_color = vec4(0.0, 0.0, 0.0, 1.0);
 uniform float crack_energy = 0.0;
 uniform float crack_level = 0.25;
+uniform float snowy = 0.0;                               // clean white, blue in the hollows, carved by the wind
 
 global uniform float biome_wet;
+
+#include "res://shaders/weather.gdshaderinc"
 
 varying vec3 world_pos;
 varying vec3 world_nrm;
@@ -129,17 +132,30 @@ void fragment() {
 	c *= mix(1.0, shade * 2.0, vary);
 	c *= mix(0.86, 1.14, macro) * mix(0.93, 1.07, mid);
 	c *= mix(0.78, 1.0, smoothstep(0.0, 0.45, height));     // the low spots sit in shade
+	if (snowy > 0.0) {
+		float lay = snowy * (1.0 - cliff) * (1.0 - path * 0.6);
+		// Ridges the wind has cut, long one way and short the other
+		vec2 cut = vec2(dot(q, vec2(0.92, 0.39)) * 0.042, dot(q, vec2(-0.39, 0.92)) * 0.105) + (mid - 0.5) * 0.09;
+		float ridge = texture(detail_noise, cut).r;
+		float beyond = texture(detail_noise, cut + vec2(0.0, 0.028)).r;
+		grad += vec3(-0.39, 0.0, 0.92) * (ridge - beyond) * 1.5 * lay * mix(0.35, 1.0, macro);
+		float light = dot(c, vec3(0.299, 0.587, 0.114));
+		float hollow = 1.0 - smoothstep(0.26, 0.74, ridge * 0.55 + shade * 0.45);
+		c = mix(c, mix(vec3(0.98, 1.0, 1.03), vec3(0.74, 0.86, 1.05), hollow) * light * mix(1.12, 1.0, hollow), lay * 0.85);
+	}
 	float r = clamp(rough + (0.5 - height) * 0.08, 0.05, 1.0);
 
 	float relief = mix(1.0, 0.35, far);
 	vec3 wn = normalize(n + grad * relief);
 
+	float mirror = 0.0;
 	// Rain: everything darkens, and level hollows fill with puddles that catch the sky
 	if (biome_wet > 0.01) {
 		float level = smoothstep(0.90, 0.985, n.y);
 		float pool = smoothstep(0.52, 0.66, mid * 0.55 + macro * 0.35 + (0.5 - height) * 0.35 + 0.05) * level * biome_wet;
 		c *= mix(1.0, 0.68, biome_wet);
-		c = mix(c, c * 0.45, pool);
+		c = mix(c, vec3(0.62, 0.68, 0.78), pool * 0.8);
+		mirror = pool * 0.86;
 		r = mix(mix(r, 0.45, biome_wet * 0.8), 0.04, pool);
 		vec2 rp = q * 2.4;
 		vec2 cell = floor(rp);
@@ -152,7 +168,7 @@ void fragment() {
 
 	vec3 e = vec3(0.0);
 	if (crack_energy > 0.0) {
-		float heat = smoothstep(crack_level, 0.0, height - (macro - 0.5) * 0.25) * smoothstep(0.35, 0.75, mid + 0.1);
+		float heat = smoothstep(crack_level, crack_level * 0.25, height - (macro - 0.5) * 0.25) * smoothstep(0.42, 0.66, mid * 0.6 + macro * 0.4) * (1.0 - cliff);
 		e += crack_glow.rgb * heat * crack_energy * (0.8 + 0.2 * sin(TIME * 1.3 + macro * 20.0));
 	}
 	if (glint > 0.0 && dist < 45.0) {
@@ -165,10 +181,11 @@ void fragment() {
 		e += vec3(1.0) * s * step(0.86, h1) * glint * (1.0 - dist / 45.0) * smoothstep(0.35, 0.1, length(fract(gp) - 0.5));
 	}
 
-	ALBEDO = c;
+	ALBEDO = c * under_clouds(world_pos);
 	EMISSION = e;
 	ROUGHNESS = r;
 	SPECULAR = mix(0.25, 0.5, biome_wet);
+	METALLIC = mirror;
 	NORMAL = normalize((VIEW_MATRIX * vec4(wn, 0.0)).xyz);
 	AO = mix(0.6, 1.0, smoothstep(0.0, 0.5, height));
 	AO_LIGHT_AFFECT = 0.25;

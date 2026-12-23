@@ -37,6 +37,8 @@ uniform float glow_energy = 0.0;
 global uniform vec4 biome_top;
 global uniform float biome_wet;
 
+#include "res://shaders/weather.gdshaderinc"
+
 // Per-object effects set from code (see Surf.fx): x = hit flash, y = frost, z = dissolve, w = highlight
 instance uniform vec4 fx = vec4(0.0);
 instance uniform vec4 fx_tint : source_color = vec4(1.0, 1.0, 1.0, 1.0);
@@ -136,7 +138,14 @@ void fragment() {
 	c = mix(c, crease, ao_power);
 
 	vec3 wn = (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz;
-	float top = smoothstep(0.45, 0.8, wn.y + (shade - 0.5) * 0.7) * biome_top.a * dressing;
+	vec3 at = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	float top = 0.0;
+	if (biome_top.a * dressing > 0.01 && wn.y > 0.2) {
+		// It lies thick on roofs and in patches where people walk
+		float lie = w_noise(at.xz * 0.45) * 0.6 + w_noise(at.xz * 1.7 + 9.0) * 0.4;
+		float much = biome_top.a * dressing;
+		top = smoothstep(0.32, 0.66, wn.y + (shade - 0.5) * 0.5) * smoothstep(1.0 - much - 0.16, 1.0 - much + 0.16, lie * 0.8 + shade * 0.2);
+	}
 	c = mix(c, biome_top.rgb * mix(0.85, 1.15, shade), top);
 	r = mix(r, 0.92, top);
 	m *= 1.0 - top;
@@ -166,7 +175,7 @@ void fragment() {
 	e += fx_tint.rgb * fx.x * (0.9 + 1.6 * pow(1.0 - facing, 1.5));
 	e += fx_tint.rgb * fx.w * pow(1.0 - facing, 2.5) * 2.0;
 
-	ALBEDO = c * (1.0 - fx.x * 0.6);
+	ALBEDO = c * (1.0 - fx.x * 0.6) * under_clouds(at);
 	EMISSION = e;
 	ROUGHNESS = r;
 	METALLIC = m;

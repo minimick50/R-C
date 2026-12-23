@@ -52,6 +52,10 @@ wind={
 "type": "vec4",
 "value": Vector4(1, 0, 0.35, 1)
 }
+cloud_shade={
+"type": "vec4",
+"value": Vector4(0, 0.02, 1, 0.4)
+}
 player_pos={
 "type": "vec3",
 "value": Vector3(0, -1000, 0)

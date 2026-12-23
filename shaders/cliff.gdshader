@@ -19,6 +19,8 @@ uniform float dressing : hint_range(0.0, 1.0) = 0.6;
 global uniform vec4 biome_top;
 global uniform float biome_wet;
 
+#include "res://shaders/weather.gdshaderinc"
+
 varying vec3 v_at;
 varying vec3 v_up;
 varying float v_foot;
@@ -129,7 +131,7 @@ void fragment() {
 	c = mix(c, biome_top.rgb * mix(0.85, 1.15, shade), max(top, drift));
 	float wet = biome_wet * 0.8;
 	c *= 1.0 - 0.3 * wet;
-	ALBEDO = c;
+	ALBEDO = c * under_clouds(v_at);
 	ROUGHNESS = mix(mix(0.94, 0.42, gloss * (1.0 - top)), 0.3, wet * 0.6);
 	SPECULAR = 0.4;
 	AO = mix(1.0, ao, 0.8);

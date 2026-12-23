@@ -33,6 +33,7 @@ func go_in(level: Node3D, stay: Array, door: Vector3, ground: Callable, air: Env
 	surface = Terrain.height_override
 	Terrain.height_override = ground
 	_run(false)
+	Grade.weather(Game.location, false)
 	for e in w.get_tree().get_nodes_in_group("_env"):
 		_env = e.environment
 		e.environment = air
@@ -47,6 +48,7 @@ func come_out() -> void:
 	_kept.clear()
 	Terrain.height_override = surface
 	_run(true)
+	Grade.weather(Game.location)
 	for e in w.get_tree().get_nodes_in_group("_env"):
 		e.environment = _env
 	w.player.postmark_locked = false

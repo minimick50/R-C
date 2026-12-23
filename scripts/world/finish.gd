@@ -51,6 +51,44 @@ static func _alive(n: Node, scene: Node) -> bool:
 		n = n.get_parent()
 	return false
 
+const LOW := 0.75               # lower than this, and near the ground, is a floor
+
+## Snow, sand and moss lie thick on roofs, ruins and anything that stands about, but floors, boards and paving are walked on:
+## those keep only patches. Nothing settles on whoever can shake it off.
+static func settle(scene: Node) -> void:
+	if scene == null or scene.has_meta("settled") or float(Grade.WEATHER.get(Game.location, [0, 0.0])[1]) <= 0.0:
+		return
+	scene.set_meta("settled", true)
+	for n in scene.find_children("*", "MeshInstance3D", true, false):
+		var mi := n as MeshInstance3D
+		if mi.mesh == null or mi.skin != null or mi.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY or _goes(mi, scene):
+			continue
+		var amount := _lies(mi.global_transform * mi.mesh.get_aabb())
+		if mi.material_override:
+			mi.material_override = Surf.settle(mi.material_override, amount)
+			continue
+		for i in mi.mesh.get_surface_count():
+			var m := mi.get_active_material(i)
+			var t := Surf.settle(m, amount)
+			if t != m:
+				mi.set_surface_override_material(i, t)
+	for n in scene.find_children("*", "MultiMeshInstance3D", true, false):
+		var many := n as MultiMeshInstance3D
+		if many.multimesh == null or many.multimesh.instance_count == 0 or many.multimesh.mesh == null or many.material_override == null:
+			continue
+		many.material_override = Surf.settle(many.material_override, _lies(many.global_transform * many.multimesh.get_instance_transform(0) * many.multimesh.mesh.get_aabb()))
+
+static func _lies(box: AABB) -> float:
+	var c := box.get_center()
+	return 0.3 if box.size.y < LOW and box.end.y - Terrain.height_at(c.x, c.z) < 1.1 else 0.8
+
+static func _goes(n: Node, scene: Node) -> bool:
+	while n != null and n != scene:
+		if n is CharacterBody3D or n is Pickup or n is NPC or n is AnimatableBody3D or n is Mover or n.is_in_group("boss") or n.is_in_group("enemy") or n.is_in_group("wildlife") or n is Wildlife or n is Townsfolk or n is Pip:
+			return true
+		n = n.get_parent()
+	return false
+
 static func run(scene: Node) -> void:
 	if scene == null or scene.has_meta("finished_level"):
 		return

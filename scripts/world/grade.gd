@@ -12,6 +12,24 @@ const LOOKS := {
 	"jubilee": [1.1, 0.72, 1.7, 0.6, 1.25, 1.14],
 }
 
+## What has settled on roofs, rocks and ruins, how much of it, how soaked everything is, and how dark the clouds' shadows are.
+const WEATHER := {
+	"verdance": [Color(0.3, 0.44, 0.16), 0.3, 0.0, 0.42], "halcyon": [Color(0.95, 0.86, 0.76), 0.0, 0.0, 0.3], "tessaly": [Color(0.9, 0.94, 1.0), 0.86, 0.0, 0.3],
+	"solenne": [Color(0.9, 0.72, 0.48), 0.5, 0.0, 0.3], "embrys": [Color(0.34, 0.29, 0.3), 0.55, 0.0, 0.2], "oriel": [Color(0.5, 0.72, 0.5), 0.2, 0.0, 0.4],
+	"kaldra": [Color(0.78, 0.44, 0.24), 0.42, 0.0, 0.26], "meridian": [Color(0.6, 0.46, 0.42), 0.36, 0.0, 0.2], "seren": [Color(0.5, 0.74, 0.5), 0.22, 0.0, 0.3],
+	"haven": [Color(0.34, 0.48, 0.18), 0.3, 0.0, 0.44], "vesper": [Color(0.3, 0.36, 0.2), 0.25, 1.0, 0.14], "farthing": [Color(0.74, 0.52, 0.26), 0.36, 0.0, 0.42],
+	"jubilee": [Color(0.4, 0.5, 0.46), 0.16, 0.0, 0.22],
+}
+
+## Puts a world's weather on everything in it, or takes it off again for a room.
+static func weather(world: String, out_of_doors := true) -> void:
+	var k: Array = WEATHER.get(world, [Color.WHITE, 0.0, 0.0, 0.0])
+	var wet: float = k[2] if not (world == "vesper" and Game.flags.has("stormbreak")) else 0.35
+	var on := 1.0 if out_of_doors else 0.0
+	RenderingServer.global_shader_parameter_set("biome_top", Color(k[0], float(k[1]) * on))
+	RenderingServer.global_shader_parameter_set("biome_wet", wet * on)
+	RenderingServer.global_shader_parameter_set("cloud_shade", Vector4(float(k[3]) * on, 0.021, 2.6, 1.0))
+
 static func apply(scene: Node) -> void:
 	if scene == null or scene.has_meta("_graded") or not LOOKS.has(Game.location) or not ("player" in scene):
 		return
@@ -19,6 +37,7 @@ static func apply(scene: Node) -> void:
 	if envs.is_empty():
 		return
 	scene.set_meta("_graded", true)
+	weather(Game.location)
 	var k: Array = LOOKS[Game.location]
 	var e: Environment = (envs[0] as WorldEnvironment).environment
 	e.tonemap_mode = Environment.TONE_MAPPER_AGX

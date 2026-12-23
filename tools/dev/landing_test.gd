@@ -9,7 +9,7 @@ func run(L) -> void:
 	for e in L.get_tree().get_nodes_in_group("enemy"):
 		e.queue_free()
 	for n in p.find_children("*", "Node3D", true, false):
-		if not (n is Interactable):
+		if not is_instance_valid(n) or not (n is Interactable):
 			continue
 		for k in (3 if n.prompt.begins_with("Talk") else 1):
 			n.interact()

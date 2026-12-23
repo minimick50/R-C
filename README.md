@@ -92,6 +92,10 @@ Every world has a second land. On the eleven ground worlds a pass runs through t
 | Farthing | The Night Mail Line | A train to ride, with mailbags to catch from its roof |
 | Jubilee | The Crazy Green | Six holes of golf, played with the wrench |
 
+## Towns
+
+People live in the towns now. They walk the lanes, stop to talk to each other, step out of Jax's way and say what is on their minds, which changes once the trouble there is over and again when the town's lost letter arrives. One of them is a child who will follow you about. Trucks, a mail coach and wagons drawn by woollies use the roads between; they stop for you, and you can ride on the roof.
+
 ## Inside the Kestrel
 Step inside from any landing site: the prompt is to the left of the ramp as you face it. There is a bunk to rest and save in, a rail of jackets, a board of weapons, a kettle, a radio and a table to choose where to fly from. A shelf fills up with a snow globe for every world you finish, and a notice board with the letters you deliver.
 

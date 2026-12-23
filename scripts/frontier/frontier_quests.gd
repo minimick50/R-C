@@ -151,6 +151,129 @@ const QUESTS := {
 		],
 		"reward": {"xp": 280, "credits": 320},
 	},
+	"harvest": {
+		"title": "Harvest Supper",
+		"summary": "The Krell have clamped the three windmills in the Orchard for unlicensed use of wind. No mills, no flour. No flour, no supper. And supper is tonight.",
+		"stages": [
+			{"text": "Find the keeper of the Orchard", "marker": "npc_bramble"},
+			{"text": "Smash the clamps on the three windmills", "marker": "mill", "count": 3},
+			{"text": "Save the harvest in the barn", "marker": "barn"},
+			{"text": "Sit down with Nan Bramble", "marker": "npc_bramble"},
+		],
+		"reward": {"xp": 720, "credits": 700},
+	},
+	"woollies": {
+		"title": "Nine Woollies",
+		"summary": "It is Corin's first day, and all nine woollies are out. They run away from anybody who comes near, which is the trick of it.",
+		"stages": [
+			{"text": "Herd the woollies into their pen", "marker": "woolly", "count": 9},
+			{"text": "Tell Corin they are all home", "marker": "npc_corin"},
+		],
+		"reward": {"xp": 320, "credits": 360},
+	},
+	"long_glide": {
+		"title": "A Dragon by the Tail",
+		"summary": "Windbreak Canyon has lost its wind, and a kite maker has lost a dragon in what is left of it. Free the turbines, ride the streams, and catch it.",
+		"stages": [
+			{"text": "Find the kite maker in Windbreak Canyon", "marker": "npc_zeph"},
+			{"text": "Release the brakes on the three turbines", "marker": "turbine", "count": 3},
+			{"text": "Glide round the wind streams and catch the dragon by its tail", "marker": "dragon"},
+			{"text": "Go back to Zephyrine", "marker": "npc_zeph"},
+		],
+		"reward": {"xp": 780, "credits": 740},
+	},
+	"snapped_strings": {
+		"title": "Big Kevin and Friends",
+		"summary": "Every one of Gus's kites snapped its string at the same time. They will be on top of the little stacks, mostly.",
+		"stages": [
+			{"text": "Find the lost kites", "marker": "lost_kite", "count": 6},
+			{"text": "Give the kites back to Gus", "marker": "npc_gust"},
+		],
+		"reward": {"xp": 320, "credits": 360},
+	},
+	"night_mail": {
+		"title": "The 11:52",
+		"summary": "The night mail to Far Sorting has been held at a red signal for four years. Turn the signals green, then ride her roof and catch the mail as it goes by.",
+		"stages": [
+			{"text": "Talk to the stationmaster at Farthing Halt", "marker": "npc_penny"},
+			{"text": "Knock the three jammed signals to green", "marker": "signal", "count": 3},
+			{"text": "Catch the mailbags from the roof of the train", "marker": "mailbag", "count": 5},
+			{"text": "Defeat THE HIGHWAYMAN at Far Sorting", "marker": "highwayman"},
+			{"text": "Tell Penny Farthing the mail is through", "marker": "npc_penny"},
+		],
+		"reward": {"xp": 860, "credits": 820},
+	},
+	"left_luggage": {
+		"title": "Left Luggage",
+		"summary": "Oskar put his seven cases on the roof of the train, because somebody told him to. They came off on the bends.",
+		"stages": [
+			{"text": "Find the suitcases along the line", "marker": "suitcase", "count": 7},
+			{"text": "Take them to Oskar", "marker": "npc_oskar"},
+		],
+		"reward": {"xp": 340, "credits": 380},
+	},
+	"crazy_green": {
+		"title": "Par for the Course",
+		"summary": "Six holes of crazy golf, one wrench, and a goose that says nobody is allowed to finish.",
+		"stages": [
+			{"text": "Find the greenkeeper", "marker": "npc_mulligan"},
+			{"text": "Finish all six holes", "marker": "golf", "count": 6},
+			{"text": "Defeat THE ALBATROSS", "marker": "albatross"},
+			{"text": "Tell Mulligan the Green is open", "marker": "npc_mulligan"},
+		],
+		"reward": {"xp": 900, "credits": 860},
+	},
+	"last_whale": {
+		"title": "The Last Whale Round",
+		"summary": "Bess the sky whale goes round Halcyon once an evening, and always has. Tonight she is waiting at the Cloudwharf and will not leave, because the Krell have her calf on three ropes.",
+		"stages": [
+			{"text": "Cross the new bridge to the Cloudwharf", "marker": "npc_moll"},
+			{"text": "Break the three net winches", "marker": "winch", "count": 3},
+			{"text": "Defeat THE HARPOONER on the lookout", "marker": "harpooner"},
+			{"text": "Ride Bess all the way round the city", "marker": "whale"},
+			{"text": "Tell Moll Tidewater all about it", "marker": "npc_moll"},
+		],
+		"reward": {"xp": 420, "credits": 420},
+	},
+	"fallen_stars": {
+		"title": "As High As a Whale",
+		"summary": "Eight stars have fallen and got stuck in the air, all the way round the city, at just about the height of a whale.",
+		"stages": [
+			{"text": "Catch the fallen stars from the back of the whale", "marker": "fallen_star", "count": 8},
+			{"text": "Take the stars to Teo", "marker": "npc_teo"},
+		],
+		"reward": {"xp": 260, "credits": 280},
+	},
+	"first_song": {
+		"title": "The First Song",
+		"summary": "The Makers sang their bridges. The Cantor still knows the songs, but has no hands to play them with.",
+		"stages": [
+			{"text": "Find where the singing comes from", "marker": "npc_cantor"},
+			{"text": "Play back the three lines on the crystals", "marker": "choir_stage", "count": 3},
+			{"text": "Cross the bridges of light and wake the three voices", "marker": "voice", "count": 3},
+			{"text": "Silence THE CRITIC on the Bower", "marker": "critic"},
+			{"text": "Listen to the First Song with the Cantor", "marker": "npc_cantor"},
+		],
+		"reward": {"xp": 760, "credits": 720},
+	},
+	"loose_notes": {
+		"title": "Seven Loose Notes",
+		"summary": "Some notes of the First Song were shaken loose when the Krell came. They are all over the garden, looking as if they have forgotten something.",
+		"stages": [
+			{"text": "Find the loose notes among the islands", "marker": "song_note", "count": 7},
+			{"text": "Take them to the Cantor", "marker": "npc_cantor"},
+		],
+		"reward": {"xp": 320, "credits": 340},
+	},
+	"lost_ducks": {
+		"title": "A Hundred and Eight Ducks",
+		"summary": "Dot has a hundred and eight ducks, except that the eight gold ones have gone exploring.",
+		"stages": [
+			{"text": "Find the golden ducks", "marker": "gold_duck", "count": 8},
+			{"text": "Bring them back to Dot", "marker": "npc_dot"},
+		],
+		"reward": {"xp": 340, "credits": 380},
+	},
 }
 
 const PADS := {
@@ -161,4 +284,10 @@ const PADS := {
 	"pad_fr_shoals": ["Tide Table, Laminated", "'IN: soon. OUT: soon. Complaints about the tide should be addressed to the moon.'"],
 	"pad_fr_bone": ["Krell Salvage Estimate", "'One (1) ring, brass and stone. Weight: yes. Estimated time to dismantle: six weeks. Crossed out: six months. Crossed out: send more diggers. Crossed out: do NOT send more diggers.'"],
 	"pad_fr_hollow": ["Lamplighter's Rules", "'1. Light the lamps. 2. If a lamp is lit, leave it. 3. If something is humming, let it. 4. If something is NOT humming, run.'"],
+	"pad_fr_orchard": ["Notice of Clamping", "'You have been using wind without a licence. To appeal, please breathe into the attached form.'"],
+	"pad_fr_wind": ["Kite Maker's Notebook", "'Day 1: made a dragon. Day 2: made it longer. Day 5: made it longer. Day 6: cannot find dragon.'"],
+	"pad_fr_mail": ["Dead Letter", "'To whoever finds this: hello. That is all. I just like getting letters, and I thought you might too.'"],
+	"pad_sky_wharf": ["Harbour Bylaw 212", "'Whales have right of way. Whales have always had right of way. Do not argue with the whale.'"],
+	"pad_sky_choir": ["Programme Notes", "Pip translates: 'The First Song lasts four minutes. Please do not clap between the bridges.'"],
+	"pad_fr_golf": ["Rules of the Green (Goose Edition)", "'1. No golf. 2. HONK. 3. See rule 1.'"],
 }

@@ -29,6 +29,11 @@ const ISLES := [
 	["seed_2", Vector2(-170, 120), 6.0, 11.0],
 	["seed_3", Vector2(100, 70), 6.0, 12.0],
 	["seed_4", Vector2(10, -80), 6.0, 13.0],
+	["choir", Vector2(126, 134), 21.0, 15.0],
+	["chime_a", Vector2(170, 100), 8.0, 17.0],
+	["chime_b", Vector2(180, 146), 8.0, 19.0],
+	["chime_c", Vector2(148, 182), 8.0, 21.0],
+	["chime_d", Vector2(92, 180), 12.0, 23.0],
 ]
 
 const SPIRES := ["spire_east", "spire_south", "spire_west"]
@@ -43,6 +48,8 @@ const FLATS := [
 	[Vector2(52, 18), 24.0, 10.0, 8.0],
 	[Vector2(-50, -122), 31.0, 14.0, 3.0],
 	[Vector2(150, -50), 9.0, 12.0, 4.0],
+	[Vector2(126, 134), 15.0, 15.0, 4.0],
+	[Vector2(92, 180), 7.0, 23.0, 3.0],
 ]
 
 const PATHS := [

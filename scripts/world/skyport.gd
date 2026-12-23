@@ -21,6 +21,9 @@ const MESAS := {
 	"isle_e": [Vector2(130, 18), 6.0, 19.0],
 	"isle_sw": [Vector2(-132, -80), 6.0, 36.0],
 	"isle_far": [Vector2(-118, 40), 6.0, 26.0],
+	"wharf": [Vector2(-19, -78), 22.0, 18.0],
+	"nets": [Vector2(-66, -132), 13.0, 26.0],
+	"lookout": [Vector2(34, -136), 14.0, 30.0],
 }
 
 # [from (x, z), to (x, z), width, from height, to height]
@@ -29,6 +32,7 @@ const BRIDGES := [
 	[Vector2(-31.5, 7.1), Vector2(-69.4, -20.5), 6.0, 22.0, 30.0],
 	[Vector2(31.2, 6.6), Vector2(64.8, -18.6), 6.0, 22.0, 14.0],
 	[Vector2(-33.6, 49.8), Vector2(-61.6, 66.3), 5.0, 22.0, 20.0],
+	[Vector2(-6.7, -8.4), Vector2(-15.2, -57.0), 6.0, 22.0, 18.0],
 ]
 
 # [pad position (x, z), landing target (x, z)]
@@ -43,6 +47,10 @@ const JUMP_PADS := [
 	[Vector2(-129, -77), Vector2(-99, -44)],
 	[Vector2(-88.4, 66.6), Vector2(-118, 40)],
 	[Vector2(-115, 43), Vector2(-86, 68)],
+	[Vector2(-32, -89.5), Vector2(-62, -127)],
+	[Vector2(-57.5, -127), Vector2(-27, -84)],
+	[Vector2(-5, -88), Vector2(28, -131)],
+	[Vector2(24.5, -130), Vector2(-10, -83)],
 ]
 
 static func height_at(x: float, z: float) -> float:
@@ -190,7 +198,7 @@ static func rails(parent: Node3D, id: String, gaps: Array, gap_width := 7.0, hei
 		if skip:
 			continue
 		var p := Vector3(c.x + sin(a) * r, h, c.y + cos(a) * r)
-		var rot := Vector3(0, rad_to_deg(a) + 90.0, 0)
+		var rot := Vector3(0, rad_to_deg(a), 0)
 		Build.box(body, Vector3(seg, 0.12, 0.14), m_gold(), p + Vector3(0, height, 0), rot)
 		Build.box(body, Vector3(seg, 0.05, 0.06), Build.glow(Color(1.0, 0.75, 0.4), 2.0), p + Vector3(0, height * 0.45, 0), rot)
 		Build.box(body, Vector3(0.12, height, 0.12), m_white(), p + Vector3(0, height * 0.5, 0))

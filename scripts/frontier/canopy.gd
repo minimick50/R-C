@@ -44,6 +44,12 @@ func tone(a: float, b: float, h: float, c: Color) -> Color:
 		c = c.lerp(Color(0.36, 0.34, 0.22), 0.6)
 	return c
 
+func bare(a: float, b: float) -> bool:
+	for t in TREES:
+		if Vector2(a, b).distance_to(t[0]) < 14.0:
+			return true
+	return false
+
 func build() -> void:
 	water(Terrain.WATER_LEVEL)
 	_giants()

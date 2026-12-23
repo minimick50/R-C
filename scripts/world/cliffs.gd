@@ -145,10 +145,10 @@ func _rim(rng: RandomNumberGenerator, spots: Dictionary, body: StaticBody3D) -> 
 ## The same two rows round the land beyond the pass, which is a rounded square.
 func _ring(rng: RandomNumberGenerator, spots: Dictionary, body: StaticBody3D, more: Frontier.Plan) -> void:
 	for row in 2:
-		var share: float = [0.90, 0.985][row]
+		var share: float = [0.875, 0.975][row]
 		var t := 0.0
 		while t < TAU:
-			var s := rng.randf_range(0.85, 1.25) * (1.0 if row == 0 else 1.45)
+			var s := rng.randf_range(0.85, 1.25) * (1.0 if row == 0 else 1.65)
 			var c := cos(t)
 			var d := sin(t)
 			var r := more.half * share / pow(c * c * c * c + d * d * d * d, 0.25)
@@ -156,14 +156,14 @@ func _ring(rng: RandomNumberGenerator, spots: Dictionary, body: StaticBody3D, mo
 			var q := more.world_at(c * r, d * r)
 			var way := (more.mid - q).normalized()
 			q += way * rng.randf_range(-3.0, 2.5)
-			var front := q + way * 5.0
+			var front := q + way * 8.0
 			if Frontier.in_pass(q.x, q.y, 17.0) or (row == 0 and (_near(Vector3(q.x, 0, q.y), 13.0) or float(_path.call(front)) < 8.0)):
 				continue
 			var y := Terrain.height_at(q.x, q.y)
 			if Terrain.water_level > -50.0 and y < Terrain.water_level + 0.6:
 				continue
 			var face := atan2(way.x, way.y) + rng.randf_range(-0.28, 0.28)
-			var at := Vector3(q.x, minf(y, Terrain.height_at(front.x, front.y) + 3.0) - 1.6, q.y)
+			var at := Vector3(q.x, minf(y, Terrain.height_at(front.x, front.y) + 0.8) - 1.6, q.y)
 			_put(spots, ["wall_a", "wall_b", "wall_c"][rng.randi() % 3], Transform3D(Basis(Vector3.UP, face).scaled(Vector3(s, s * rng.randf_range(0.85, 1.25), s)), at))
 			if row == 0:
 				Build.collider_box(body, Vector3(15.0 * s, 30.0, 6.0 * s), at + Vector3(0, 12.0, 0) + Vector3(sin(face), 0, cos(face)) * -2.6, Vector3(0, rad_to_deg(face), 0))
@@ -252,7 +252,12 @@ func _face(spots: Dictionary, rng: RandomNumberGenerator, x: float, z: float, g:
 	var high := Terrain.height_at(x + g.x / steep * 5.0, z + g.y / steep * 5.0)
 	var sc := (clampf(high - low, 4.0, 22.0) + 1.5) / 13.0
 	var turn := atan2(-g.x, -g.y) + rng.randf_range(-0.16, 0.16)
-	_put(spots, ["wall_a", "wall_b", "wall_c"][rng.randi() % 3], Transform3D(Basis(Vector3.UP, turn).scaled(Vector3(clampf(sc, 0.45, 0.9), sc * 0.85, clampf(sc, 0.4, 0.8))), Vector3(x, low - 0.8, z)))
+	var piece: String = ["wall_a", "wall_b", "wall_c"][rng.randi() % 3]
+	var tall := sc * 0.85
+	if Frontier.inside(x, z):
+		# The tops out here are for landing on: no rock may stand up over the edge
+		tall = (clampf(high - low, 3.0, 40.0) + 0.8 - rng.randf_range(0.15, 1.3)) / {"wall_a": 17.8, "wall_b": 14.0, "wall_c": 20.6}[piece]
+	_put(spots, piece, Transform3D(Basis(Vector3.UP, turn).scaled(Vector3(clampf(sc, 0.45, 0.9), tall, clampf(sc, 0.4, 0.8))), Vector3(x, low - 0.8, z)))
 
 ## Anything big, plain and far away becomes a mountain or a mesa of the same size. Rooms kept out there (Tessaly's Vault) are
 ## left alone: there is always a marker, a person or an enemy in them.

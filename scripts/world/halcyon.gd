@@ -449,7 +449,8 @@ func _build_player() -> void:
 		checkpoint = Vector3(cp[0], cp[1], cp[2])
 		checkpoint_yaw = cp[3]
 	var pos := start
-	if Game.has_position and Game.player_position.y > Skyport.FALL_Y:
+	# Not if he was on a whale or a rail when the game was saved: there is nothing to stand on there now
+	if Game.has_position and Game.player_position.y > Skyport.FALL_Y and Skyport.height_at(Game.player_position.x, Game.player_position.z) > -100.0:
 		pos = Game.player_position
 	player.position = pos
 	player.rotation.y = checkpoint_yaw if not Game.has_position else PI
@@ -488,7 +489,7 @@ func _build_triggers() -> void:
 # ================================================================== map hooks
 func map_info() -> Dictionary:
 	var places := []
-	for p in [["Landing pad", "pad"], ["The Promenade", "prom"], ["The Archive", "archive"], ["Krell depot", "depot"], ["Reactor deck", "reactor"], ["The Gauntlet", "arena"]]:
+	for p in [["Landing pad", "pad"], ["The Promenade", "prom"], ["The Archive", "archive"], ["Krell depot", "depot"], ["Reactor deck", "reactor"], ["The Gauntlet", "arena"], ["The Cloudwharf", "wharf"], ["The nets", "nets"], ["The lookout", "lookout"]]:
 		places.append([p[0], Skyport.MESAS[p[1]][0]])
 	return {"title": "PORT HALCYON  -  HARBOUR CHART", "half": Skyport.HALF, "places": places}
 

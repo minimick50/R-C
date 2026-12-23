@@ -56,6 +56,7 @@ var _facing := 0.0
 var _last_facing := 0.0
 var _face_aim_t := 0.0
 var swimming := false
+var wind := Vector3.ZERO         # the stream of air an open glider is in, set afresh every step by a WindStream
 var weight := 1.0                # less than 1 inside a FloatField, which sets it afresh every step
 var _launch_t := 0.0
 var _pad_brake := 0.0
@@ -591,6 +592,11 @@ func _step(delta: float) -> void:
 				if hv.length() > 7.0:
 					FX.dust(global_position, 3, 0.45)
 			hv = hv.move_toward(target, a * delta)
+	if wind != Vector3.ZERO:
+		if gliding:
+			hv = hv.move_toward(Vector3(wind.x, 0, wind.z) + wish * 5.0, 45.0 * delta)
+			velocity.y = move_toward(velocity.y, wind.y, 70.0 * delta)
+		wind = Vector3.ZERO
 	_lunge_t -= delta
 	if _lunge_t > 0.0 and _launch_t <= 0.0:
 		var ahead := global_position + _lunge_v.normalized() * 1.2

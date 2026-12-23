@@ -337,7 +337,7 @@ func _build_scenery() -> void:
 		var x := rng.randf_range(-185, 185)
 		var z := rng.randf_range(-185, 185)
 		var id := Garden.isle_at(Vector2(x, z))
-		if id == "" or id.begins_with("seed") or not _clear_ground(x, z, id):
+		if id == "" or id.begins_with("seed") or id.begins_with("chime") or not _clear_ground(x, z, id):
 			continue
 		var roll := rng.randf()
 		if roll < 0.3 and id != "yard":
@@ -796,6 +796,7 @@ func _route_list() -> Array:
 		["spire_east", "seed_1", 1, ""],
 		["landing", "seed_2", 0, ""],
 		["yard", "seed_3", 0, ""],
+		["yard", "choir", 3, ""],
 	]
 
 func _build_routes() -> void:
@@ -1084,7 +1085,7 @@ func _build_triggers() -> void:
 func map_info() -> Dictionary:
 	var places := [["Landing stone", Garden.isle_centre("landing")], ["Keepers' Terrace", Garden.isle_centre("terrace")], ["East Spire", Garden.isle_centre("spire_east")],
 		["South Spire", Garden.isle_centre("spire_south")], ["West Spire", Garden.isle_centre("spire_west")], ["The Yard", Garden.isle_centre("yard")],
-		["Underwriter's isle", Garden.isle_centre("underwriter")], ["The Heart Garden", Garden.isle_centre("heart")]]
+		["Underwriter's isle", Garden.isle_centre("underwriter")], ["The Heart Garden", Garden.isle_centre("heart")], ["The Choir", Garden.isle_centre("choir")], ["The Bower", Garden.isle_centre("chime_d")]]
 	return {"title": "SEREN  -  THE MAKERS' GARDEN", "half": Garden.HALF, "places": places}
 
 func map_color(x: float, z: float) -> Color:

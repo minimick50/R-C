@@ -75,14 +75,16 @@ func run(_L) -> void:
 	var id := OS.get_environment("CC_WORLD")
 	w = await L.level(id, {"wait": 0.8, "flags": [id + "_intro", "intro_done"]})
 	await L.skip()
-	f = w.get_node("Frontier")
+	f = w.get_node_or_null("Frontier")
+	if f == null:
+		f = w.get_node("Skyland")
 	Game.max_health = 999999.0
 	Game.health = 999999.0
 	for e in L.get_tree().get_nodes_in_group("enemy"):
 		if not e.elite:
 			e.queue_free()
 	var bad := 0
-	if f is Frontier:
+	if f.p != null:
 		var g: Vector2 = f.p.out * 148.0 + f.p.side.abs() * f.p.gate_mid(148.0)
 		await put(Vector3(g.x, Terrain.height_at(g.x, g.y), g.y))
 		for u in [172.0, 190.0, 210.0, 232.0, 246.0]:
@@ -491,3 +493,435 @@ func tides() -> void:
 			Input.action_release("move_forward")
 			Input.action_release("jump")
 		print("WALK on to the stack at %s tide: %s" % ["high" if high else "low", top])
+
+# ------------------------------------------------------------------ Haven
+func haven() -> void:
+	await put(f.at(-88, -1))
+	await L.wait(0.6)
+	await talk("bramble")
+	at_stage("harvest", 1)
+	# The three ways up on to the galleries
+	var j = w.player
+	for i in 3:
+		var c: Vector3 = f.at(f.MILLS[i].x, f.MILLS[i].y)
+		var to_farm := deg_to_rad(f.look(c, f.at(f.BARN.x, f.BARN.y)))
+		var fwd := Vector3(sin(to_farm), 0, cos(to_farm))
+		var side := fwd.cross(Vector3.UP)
+		var up := false
+		if i == 0:
+			var foot := c - side * 5.0 - fwd * 9.5
+			await put(Vector3(foot.x, Terrain.height_at(foot.x, foot.z) + 0.2, foot.z))
+			await go("mill stair", c - side * 5.0 - fwd * 1.4 + Vector3.UP * 4.9, 8.0, 0.8)
+			up = await go("on to the gallery", c - side * 4.2 + Vector3.UP * 5.1, 5.0, 0.9)
+		elif i == 1:
+			var h := c - side * 7.4
+			await put(Vector3(h.x, Terrain.height_at(h.x, h.z) + 3.4, h.z))
+			var t := 0.0
+			while t < 4.0 and not (j.is_on_floor() and j.global_position.y > c.y + 4.6):
+				var d: Vector3 = c - side * 4.2 - j.global_position
+				j.yaw = atan2(-d.x, -d.z)
+				if j.global_position.y > c.y + 4.0:
+					Input.action_press("move_forward")
+				await L.get_tree().physics_frame
+				t += 1.0 / 60.0
+				if Vector2(d.x, d.z).length() < 0.6:
+					Input.action_release("move_forward")
+			Input.action_release("move_forward")
+			up = j.global_position.y > c.y + 4.6
+		else:
+			var ok := 0
+			for k in 3:
+				var top: Vector3 = c - side * (9.6 - k * 1.9) + fwd * (k - 1.0) * 1.2
+				top.y = c.y - 0.4 + (k + 1) * 1.45
+				if k == 0:
+					var s := top - side * 3.0
+					await put(Vector3(s.x, Terrain.height_at(s.x, s.z) + 0.2, s.z))
+				if await hop(top):
+					ok += 1
+			up = await hop(c - side * 4.2 + Vector3.UP * 5.1)
+			print("WALK crates climbed: ", ok, " of 3")
+		print("WALK up mill %d: %s (%.1f above its foot)" % [i, up, j.global_position.y - c.y])
+		await smash(f.mills[i][1])
+	await L.wait(0.3)
+	at_stage("harvest", 2)
+	await hold(f.siege, f.siege.global_position + Vector3(-14, 0, 6))
+	at_stage("harvest", 3)
+	await talk("bramble")
+	finished("harvest")
+	await talk("corin")
+	# Herd one for real, from behind, then send the others home
+	var s = null
+	for k in L.get_tree().get_nodes_in_group("woolly"):
+		if not k.penned:
+			s = k
+			break
+	var t := 0.0
+	var pen: Vector3 = f.at(f.PEN.x, f.PEN.y)
+	while not s.penned and t < 40.0:
+		var away: Vector3 = (s.global_position - pen) * Vector3(1, 0, 1)
+		var behind: Vector3 = s.global_position + away.normalized() * 5.0
+		behind.y = Terrain.height_at(behind.x, behind.z) + 0.1
+		if int(t * 60.0) % 30 == 0:
+			j.global_position = behind
+		await L.get_tree().physics_frame
+		t += 1.0 / 60.0
+	print("WALK herded a woolly home: %s (%.0fs)" % [s.penned, t])
+	for k in L.get_tree().get_nodes_in_group("woolly"):
+		if not k.penned:
+			await put(f.at(-60, 0))
+			k.global_position = pen
+			await L.wait(0.15)
+	at_stage("woollies", 1)
+	await talk("corin")
+	finished("woollies")
+
+## One jump, or two, on to this place.
+func hop(goal: Vector3) -> bool:
+	var j = w.player
+	var t := 0.0
+	var jumps := 0
+	while t < 5.0:
+		var d: Vector3 = goal - j.global_position
+		if Vector2(d.x, d.z).length() < 0.9 and j.is_on_floor() and absf(d.y) < 0.8:
+			break
+		j.yaw = atan2(-d.x, -d.z)
+		if Vector2(d.x, d.z).length() > 0.35:
+			Input.action_press("move_forward")
+		else:
+			Input.action_release("move_forward")
+		if j.is_on_floor() and d.y > 0.3 and Vector2(d.x, d.z).length() < 3.6:
+			jumps = 1
+			Input.action_press("jump")
+		elif jumps == 1 and j.velocity.y < 1.0 and d.y > -0.5:
+			Input.action_release("jump")
+			await L.get_tree().physics_frame
+			Input.action_press("jump")
+			jumps = 2
+		await L.get_tree().physics_frame
+		t += 1.0 / 60.0
+		if j.velocity.y < 0.0:
+			Input.action_release("jump")
+	Input.action_release("move_forward")
+	Input.action_release("jump")
+	return t < 5.0
+
+# ------------------------------------------------------------------ Vesper
+func vesper() -> void:
+	Game.flags["glider"] = true
+	var j = w.player
+	await put(f.at(-88, -3))
+	await L.wait(0.6)
+	await talk("zeph")
+	at_stage("long_glide", 1)
+	# Up the first vent on the glider
+	await put(f.at(f.VENTS[0].x, f.VENTS[0].y, 0.5))
+	Input.action_press("jump")
+	await L.wait(0.2)
+	Input.action_release("jump")
+	await L.wait(0.25)
+	Input.action_press("jump")
+	await L.wait(6.0)
+	print("WALK up the vent to %.1f (the launching rock is %.1f)" % [j.global_position.y, f.STACKS[0][2]])
+	Input.action_release("jump")
+	# Down each stream, holding the glider open
+	for i in 4:
+		var st = f.streams[i]
+		if not st.active:
+			print("STORY stream %d is not blowing  <-- WANTED on" % i)
+		var a: Vector3 = st.curve.sample_baked(2.0)
+		j.global_position = a + Vector3.UP * 0.5
+		j.velocity = Vector3(0, -1, 0)
+		await L.get_tree().physics_frame
+		Input.action_press("jump")
+		var goal: Vector3 = f.top([1, 2, 3, 0][i])
+		var t := 0.0
+		var best := 1e9
+		while t < 25.0:
+			await L.get_tree().physics_frame
+			t += 1.0 / 60.0
+			var d := Vector2(j.global_position.x - goal.x, j.global_position.z - goal.z).length()
+			best = minf(best, d)
+			if d < f.STACKS[[1, 2, 3, 0][i]][1] - 1.5:
+				Input.action_release("jump")
+			if j.is_on_floor() and t > 1.0:
+				break
+		Input.action_release("jump")
+		print("WALK stream %d landed him %.1f m from the middle of the next stack, %.1f above its top, after %.0fs" % [i, Vector2(j.global_position.x - goal.x, j.global_position.z - goal.z).length(), j.global_position.y - goal.y, t], "" if absf(j.global_position.y - goal.y) < 1.5 else "  <-- WANTED on top")
+		if i < 3:
+			f._free(i)
+			await L.wait(0.2)
+	at_stage("long_glide", 2)
+	# After the dragon
+	var st = f.streams[0]
+	j.global_position = st.curve.sample_baked(4.0)
+	j.velocity = Vector3.ZERO
+	Input.action_press("jump")
+	f._ds = 75.0
+	var t := 0.0
+	while t < 40.0 and not f._caught:
+		await L.get_tree().physics_frame
+		t += 1.0 / 60.0
+		var d: Vector3 = f.dragon.global_position - j.global_position
+		j.yaw = atan2(-d.x, -d.z)
+		Input.action_press("move_forward")
+		if j.is_on_floor():
+			j.global_position = f.dragon.global_position - f.dragon.global_basis.z * 24.0
+			j.velocity = Vector3.ZERO
+			Input.action_release("jump")
+			await L.get_tree().physics_frame
+			Input.action_press("jump")
+	Input.action_release("jump")
+	Input.action_release("move_forward")
+	print("WALK caught the dragon: %s (%.0fs)" % [f._caught, t])
+	at_stage("long_glide", 3)
+	await L.wait(1.0)
+	await talk("zeph")
+	finished("long_glide")
+	await talk("gust")
+	await gather("lost_kite")
+	at_stage("snapped_strings", 1)
+	await talk("gust")
+	finished("snapped_strings")
+
+# ------------------------------------------------------------------ Farthing
+func farthing() -> void:
+	var j = w.player
+	var tr = f.train
+	await put(f.at(-90, 0))
+	await L.wait(0.6)
+	await talk("penny")
+	at_stage("night_mail", 1)
+	var n := 0
+	for k in L.get_tree().get_nodes_in_group("damageable"):
+		if k is Knock and k.global_position.distance_to(f.at(0, 0)) < 130.0:
+			k.take_damage(1.0, j.global_position, "wrench")
+			n += 1
+			await L.wait(0.1)
+	print("WALK levers knocked: ", n)
+	at_stage("night_mail", 2)
+	# From the platform on to the roof
+	var c = tr.cars[2]
+	var plat: Vector3 = tr.point(tr.curve.get_closest_offset(c.global_position))
+	var out: Vector3 = tr.way(tr.curve.get_closest_offset(c.global_position)).cross(Vector3.UP).normalized()
+	await put(plat + out * 3.6 + Vector3.UP * 1.2)
+	print("WALK on the platform at %.1f above the rails" % (j.global_position.y - f.DECK))
+	print("WALK up on to the roof from the platform: ", await hop(c.global_position + Vector3.UP * 3.6))
+	# Ride round and jump for every bag
+	var t := 0.0
+	var fell := 0
+	var from: float = tr.s
+	while t < 90.0 and Game.at_stage("night_mail", 2):
+		await L.get_tree().physics_frame
+		t += 1.0 / 60.0
+		if not tr.aboard(j):
+			fell += 1
+			await put(c.global_position + Vector3.UP * 3.4)
+		for h in f.hooks:
+			var d: Vector3 = h[0].global_position - j.global_position
+			if not h[1] and Vector2(d.x, d.z).length() < 4.0 and j.is_on_floor():
+				Input.action_press("jump")
+				await L.get_tree().physics_frame
+				await L.get_tree().physics_frame
+				Input.action_release("jump")
+	print("WALK rode the train for %.0fs, fell off %d times, bags left %d" % [t, fell, f.hooks.filter(func(h): return not h[1]).size()])
+	for i in f.hooks.size():
+		if not f.hooks[i][1]:
+			print("WALK bag %d was never in reach  <-- WANTED caught" % i)
+			f._take(i)
+	await L.wait(0.3)
+	at_stage("night_mail", 3)
+	await smash(f.robber)
+	await L.wait(0.3)
+	at_stage("night_mail", 4)
+	await talk("penny")
+	finished("night_mail")
+	await talk("oskar")
+	await gather("suitcase")
+	at_stage("left_luggage", 1)
+	await talk("oskar")
+	finished("left_luggage")
+
+# ------------------------------------------------------------------ Jubilee
+func jubilee() -> void:
+	var j = w.player
+	await put(f.at(-88, 7))
+	await L.wait(0.6)
+	await talk("mulligan")
+	at_stage("crazy_green", 1)
+	for e in L.get_tree().get_nodes_in_group("enemy"):
+		e.queue_free()
+	Engine.max_physics_steps_per_frame = 8
+	# A player who knows the line but not the timing
+	for h in f.holes:
+		var b = h.ball
+		var t := 0.0
+		var hits := 0
+		var backs := 0
+		var lies := []
+		while not b.done and hits < 24 and t < 120.0:
+			await L.get_tree().physics_frame
+			t += 1.0 / 60.0
+			if not b.rest() or b._quiet > 0.0:
+				continue
+			# Aim for the furthest corner that can be seen from here
+			var here := Vector2(b.global_position.x, b.global_position.z)
+			var goal: Vector2 = h._flat[-1]
+			for k in range(h._flat.size() - 1, -1, -1):
+				var clear := true
+				for s in 12:
+					if h.off_line(here.lerp(h._flat[k], s / 12.0)) > h.width * 0.5 - 0.5:
+						clear = false
+				if clear and here.distance_to(h._flat[k]) > 0.7:
+					goal = h._flat[k]
+					break
+			var d := goal - here
+			var at_: Vector3 = b.global_position - Vector3(d.x, 0, d.y).normalized() * 1.2
+			lies.append("%.0f" % d.length())
+			b.take_damage(10.0 if d.length() > 9.0 else 1.0 + d.length() * 2.0, at_, "wrench" if d.length() > 9.0 else "blaster")
+			hits += 1
+		print("WALK hole %d: %s in %d (par %d), %.0fs, lies %s" % [h.number, "IN" if b.done else "NOT IN  <-- WANTED in", b.strokes, h.par, t, " ".join(lies)])
+		if not b.done:
+			b._sink()
+		await L.wait(0.3)
+	at_stage("crazy_green", 2)
+	await smash(f.boss)
+	await L.wait(0.3)
+	at_stage("crazy_green", 3)
+	await talk("mulligan")
+	finished("crazy_green")
+	await talk("dot")
+	await gather("gold_duck")
+	at_stage("lost_ducks", 1)
+	await talk("dot")
+	finished("lost_ducks")
+
+# ------------------------------------------------------------------ Halcyon
+func halcyon() -> void:
+	var j = w.player
+	# Down the new bridge on foot
+	await put(Terrain.height_at(-5.5, -2.0) * Vector3.UP + Vector3(-5.5, 0, -2.0))
+	print("WALK over the new bridge: ", await go("bridge", f.at(-14.6, -54.0), 14.0, 2.0) and await go("on to the wharf", f.at(-17, -66), 6.0, 2.0))
+	await L.wait(0.6)
+	await talk("moll")
+	at_stage("last_whale", 1)
+	# Out by jump pad and back again
+	for k in [[Vector2(-32, -89.5), "nets"], [Vector2(-57.5, -127), "wharf"], [Vector2(-5, -88), "lookout"], [Vector2(24.5, -130), "wharf"]]:
+		await put(f.at(k[0].x, k[0].y))
+		var t := 0.0
+		while t < 6.0 and not (t > 1.0 and j.is_on_floor()):
+			await L.get_tree().physics_frame
+			t += 1.0 / 60.0
+		var on := Skyport.mesa_of(j.global_position.x, j.global_position.z)
+		print("WALK jump pad to %s landed him on: %s" % [k[1], on], "" if on == k[1] else "  <-- WANTED %s" % k[1])
+	for k in f.winches:
+		await smash(k[0])
+	await L.wait(0.3)
+	at_stage("last_whale", 2)
+	await smash(f.boss)
+	await L.wait(0.3)
+	at_stage("last_whale", 3)
+	# On to her back from the jetty, and round
+	var b = f.bess
+	var t := 0.0
+	while t < 90.0 and not (b._i == 0 and b._pause > 5.0):
+		await L.get_tree().physics_frame
+		t += 1.0 / 60.0
+	await put(f.at(-19 - 18, -78, 0.1))
+	await go("jetty", Vector3(-49.4, 18.1, -78), 6.0, 0.8)
+	print("WALK on to her back: ", await go("whale", b.global_position, 5.0, 1.2), " aboard ", f.aboard())
+	var fell := 0
+	t = 0.0
+	while t < 100.0 and Game.at_stage("last_whale", 3):
+		await L.get_tree().physics_frame
+		t += 1.0 / 60.0
+		if not f.aboard():
+			fell += 1
+			await put(b.global_position)
+		# Step to whichever side the next star is on
+		var near = null
+		for s in L.get_tree().get_nodes_in_group("fallen_star"):
+			if s.global_position.distance_to(j.global_position) < 26.0:
+				near = s
+		if near:
+			var l: Vector3 = b.to_local(near.global_position)
+			var me: Vector3 = b.to_local(j.global_position)
+			var d: Vector3 = b.global_basis * Vector3(clampf(l.x, -2.0, 2.0) - me.x, 0, 0)
+			if d.length() > 0.4:
+				j.yaw = atan2(-d.x, -d.z)
+				Input.action_press("move_forward")
+				await L.get_tree().physics_frame
+				Input.action_release("move_forward")
+	print("WALK rode Bess for %.0fs, fell off %d times, stars left %d of 8" % [t, fell, L.get_tree().get_nodes_in_group("fallen_star").size()])
+	at_stage("last_whale", 4)
+	await talk("moll")
+	finished("last_whale")
+	if not Game.quests.has("fallen_stars"):
+		await talk("teo")
+	await gather("fallen_star")
+	at_stage("fallen_stars", 1)
+	await talk("teo")
+	finished("fallen_stars")
+
+# ------------------------------------------------------------------ Seren
+func seren() -> void:
+	Game.flags["tether"] = true
+	var j = w.player
+	# The line of anchors from the Yard, each within reach of the next
+	var line := []
+	for an in w.anchors:
+		var q := Vector2(an.global_position.x, an.global_position.z)
+		var a := Garden.isle_centre("yard")
+		var d: Vector2 = Garden.isle_centre("choir") - a
+		var s := (q - a).dot(d.normalized())
+		if s > 20.0 and s < d.length() - 5.0 and absf((q - a).cross(d.normalized())) < 1.0:
+			line.append([s, an.global_position])
+	line.sort_custom(func(a, b): return a[0] < b[0])
+	var far := 0.0
+	for i in line.size() - 1:
+		far = maxf(far, (line[i][1] as Vector3).distance_to(line[i + 1][1]))
+	print("WALK anchors on the way to the Choir: %d, longest reach %.0f of %.0f" % [line.size(), far, j.tether_range()], "" if far < j.tether_range() - 1.0 and line.size() == 5 else "  <-- WANTED shorter")
+	await put(f.at(f.STAGE.x, f.STAGE.y - 12))
+	await L.wait(0.6)
+	await talk("cantor")
+	at_stage("first_song", 1)
+	var hit := func(i: int):
+		for k in L.get_tree().get_nodes_in_group("damageable"):
+			if k is Knock and k.global_position.distance_to(f.chimes[i][2] + Vector3.UP * 3.2) < 0.5:
+				k.take_damage(1.0, j.global_position, "wrench")
+	# One wrong note first, then all three lines right
+	while not f._listening:
+		await L.get_tree().physics_frame
+	hit.call(3)
+	await L.wait(0.5)
+	print("STORY a wrong note stops the line: ", not f._listening and f._song == 0)
+	for s in 3:
+		var t := 0.0
+		while not f._listening and t < 12.0:
+			await L.get_tree().physics_frame
+			t += 1.0 / 60.0
+		for k in f.SONGS[s]:
+			hit.call(k)
+			await L.wait(0.45)
+	at_stage("first_song", 2)
+	await L.wait(3.0)
+	for i in 3:
+		var to: Vector2 = f.ISLES[i]
+		var dir: Vector2 = (to - f.STAGE).normalized()
+		await put(f.at(f.STAGE.x + dir.x * 15.5, f.STAGE.y + dir.y * 15.5))
+		print("WALK over bridge %d: " % i, await go("bridge of light", f.at(to.x - dir.x * 4.5, to.y - dir.y * 4.5), 9.0, 1.4))
+		f._wake(i)
+	await L.wait(3.0)
+	at_stage("first_song", 3)
+	var dir: Vector2 = (f.BOWER - f.STAGE).normalized()
+	await put(f.at(f.STAGE.x + dir.x * 15.5, f.STAGE.y + dir.y * 15.5))
+	print("WALK over the last bridge: ", await go("bridge of light", f.at(f.BOWER.x - dir.x * 8.0, f.BOWER.y - dir.y * 8.0), 9.0, 1.4))
+	await smash(f.boss)
+	await L.wait(0.3)
+	at_stage("first_song", 4)
+	await talk("cantor")
+	finished("first_song")
+	await talk("cantor")
+	await gather("song_note")
+	at_stage("loose_notes", 1)
+	await talk("cantor")
+	finished("loose_notes")

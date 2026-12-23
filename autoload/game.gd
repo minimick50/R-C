@@ -85,6 +85,7 @@ func _on_node_added(n: Node) -> void:
 func _clouds() -> void:
 	if get_tree().current_scene:
 		Frontier.add_to(get_tree().current_scene)
+		Skyland.add_sky(get_tree().current_scene)
 		CloudDome.add_to(get_tree().current_scene)
 		Grade.apply(get_tree().current_scene)
 		Detailer.run(get_tree().current_scene)

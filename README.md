@@ -1,6 +1,6 @@
-# Cosmic Courier — Episodes 1 to 12
+# Cosmic Courier — Episodes 1 to 13
 
-A third-person sci-fi action-adventure made in Godot 4.5. You play Jax Vega, a blue, big-grinned freelance courier in a red jacket, with Pip, his one-eyed brass robot, flying beside him on little orange wings. Episode 1 is the jungle world Verdance. Episode 2 is Port Halcyon, a city on floating rocks above the clouds. Episode 3 is Tessaly, an ice world with a frontier station and a buried alien vault. Episode 4 is Solenne, a desert world past the Veil where a lost colony has lived for three hundred years. Episode 5 is Embrys, a volcanic forge world at the end of Veil lane seven. Episode 6 is Oriel, an ocean world of coral and starglass at the end of the deep lane, where the story with Director Vance ends. Episode 7 is Kaldra, the Builders' foundry world, where the Krell Board has clamped the Forge Titan that made the lanes. Episode 8 is Meridian, past the edge of every chart: a world locked half in day and half in night, where Wayfarer nomads walk the Builders' Long Road. Episode 9 is Seren, the Makers' garden: floating islands above a sea of cloud, crossed with the Lumen Tether, where the story with Chairwoman Crane ends. Episode 10 is Homecoming: Jax flies back to Verdance, to his home town of Haven Falls. Episode 11 is Stormbreak: a parcel with no sender leads to Vesper, a storm moon of high mesas, crossed with the Gust Glider. Episode 12 is Dead Letters: on Farthing, a golden world where every lost parcel in the galaxy ends up, Jax gets the Postmark, which snaps him back to any spot he has stamped, and takes on the Grand Sorter from the inside.
+A third-person sci-fi action-adventure made in Godot 4.5. You play Jax Vega, a blue, big-grinned freelance courier in a red jacket, with Pip, his one-eyed brass robot, flying beside him on little orange wings. Episode 1 is the jungle world Verdance. Episode 2 is Port Halcyon, a city on floating rocks above the clouds. Episode 3 is Tessaly, an ice world with a frontier station and a buried alien vault. Episode 4 is Solenne, a desert world past the Veil where a lost colony has lived for three hundred years. Episode 5 is Embrys, a volcanic forge world at the end of Veil lane seven. Episode 6 is Oriel, an ocean world of coral and starglass at the end of the deep lane, where the story with Director Vance ends. Episode 7 is Kaldra, the Builders' foundry world, where the Krell Board has clamped the Forge Titan that made the lanes. Episode 8 is Meridian, past the edge of every chart: a world locked half in day and half in night, where Wayfarer nomads walk the Builders' Long Road. Episode 9 is Seren, the Makers' garden: floating islands above a sea of cloud, crossed with the Lumen Tether, where the story with Chairwoman Crane ends. Episode 10 is Homecoming: Jax flies back to Verdance, to his home town of Haven Falls. Episode 11 is Stormbreak: a parcel with no sender leads to Vesper, a storm moon of high mesas, crossed with the Gust Glider. Episode 12 is Dead Letters: on Farthing, a golden world where every lost parcel in the galaxy ends up, Jax gets the Postmark, which snaps him back to any spot he has stamped, and takes on the Grand Sorter from the inside. Episode 13 is Jubilee, a fairground world with a wheel of fortune at its heart.
 
 ## Running it (Windows)
 1. Unzip `CosmicCourier_Windows.zip` anywhere.
@@ -72,6 +72,25 @@ Every trip is open space: fly the Kestrel anywhere you like through asteroid fie
 | Missiles | Hold right mouse to lock, let go to fire | Hold LT, let go |
 
 Aim at the small gold ring ahead of a moving ship. Your shield comes back after a few seconds without being hit. If you lose the ship you restart from the current part of the mission, and the pause menu (Esc) can skip the trip. The shop sells Kestrel upgrades: cannons, deflector, afterburners and missiles.
+
+## Beyond the cliffs
+Every world has a second land. On the eleven ground worlds a pass runs through the cliffs to it (it is on the map, and the map page can show the new land); Halcyon and Seren have new islands instead. Each has its own landmark, people, two quests and something new to do.
+
+| World | New land | What is there |
+|---|---|---|
+| Verdance | The Canopy | A village in the tops of great trees, over a lagoon |
+| Halcyon | The Cloudwharf | Cloud fishers, and a sky whale to ride round the city |
+| Tessaly | The Iron Whale | An icebreaker frozen into a lake |
+| Solenne | The Drowned City | A sunbeam to steer from mirror to mirror |
+| Embrys | The Glassworks | Bucket lines and steam vents over a ring of lava |
+| Oriel | The Shoals | A bay where the tide comes in and goes out again |
+| Kaldra | The Boneyard | A fallen Builder ring, and places where things weigh very little |
+| Meridian | Moth Hollow | A dark valley to light, lamp by lamp, and a great moth |
+| Seren | The Choir | Tunes to play back on crystals; a right one makes a bridge of light |
+| Haven | The Orchard | Windmills, a barn to defend and nine woollies to herd |
+| Vesper | Windbreak Canyon | Streams of wind to glide along, and a paper dragon to catch |
+| Farthing | The Night Mail Line | A train to ride, with mailbags to catch from its roof |
+| Jubilee | The Crazy Green | Six holes of golf, played with the wrench |
 
 ## Lost caches
 Four lost courier caches are hidden on every world. Pip beeps faster as you get closer; walk up to one to open it.

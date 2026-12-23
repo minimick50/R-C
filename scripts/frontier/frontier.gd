@@ -9,6 +9,7 @@ extends Node3D
 
 const LANDS := {
 	"verdance": "canopy", "tessaly": "whale", "solenne": "drowned", "embrys": "glassworks", "oriel": "shoals", "kaldra": "boneyard", "meridian": "hollow",
+	"haven": "orchard", "vesper": "windbreak", "farthing": "nightmail", "jubilee": "green",
 }
 const CELLS := 108
 
@@ -65,7 +66,7 @@ class Plan:
 		var v := x * absf(side.x) + z * absf(side.y)
 		var l := local(x, z)
 		if u > 196.0 and absf(l.y) < half + 40.0:
-			var g := ground(x, z, l.x, l.y) + pow(maxf(0.0, rim(l.x, l.y) - 0.76) / 0.24, 1.6) * 40.0
+			var g := ground(x, z, l.x, l.y) + pow(clampf((rim(l.x, l.y) - 0.872) / 0.10, 0.0, 1.15), 1.2) * 23.0
 			if has_carve:
 				g = code.carve(x, z, l.x, l.y, g)
 			h = lerpf(minf(h, 60.0), g, smoothstep(199.0, 234.0, u))
@@ -391,6 +392,7 @@ func _process(delta: float) -> void:
 		return
 	var at: Vector3 = w.player.global_position
 	var is_in := inside(at.x, at.z, 1.0)
+	_veil(not is_in and at.x * p.out.x + at.z * p.out.y < 116.0)
 	if is_in != _was_in:
 		_was_in = is_in
 		if is_in:
@@ -402,6 +404,43 @@ func _process(delta: float) -> void:
 			Game.flags["news_frontier_" + p.world] = true
 			Game.notify.emit("There is a way through the cliffs to %s. It is on the map (%s)." % [p.title, UI.key("map")], Color(1.0, 0.8, 0.35))
 	point_markers()
+
+# ================================================================== what cannot be seen
+var _veiled := false
+var _put_away: Array = []
+
+## While Jax is well inside the old world, everything out here that the cliffs hide is switched off. What stands above them stays,
+## and so does the gateway.
+func _veil(on: bool) -> void:
+	if on == _veiled:
+		return
+	_veiled = on
+	if on:
+		for c in get_children():
+			var n := c as Node3D
+			if n and n.visible and n != land and not (n is Enemy) and _hidden_from_afar(n):
+				n.visible = false
+				_put_away.append(n)
+		return
+	for n in _put_away:
+		if is_instance_valid(n):
+			(n as Node3D).visible = true
+	_put_away.clear()
+
+func _hidden_from_afar(n: Node3D) -> bool:
+	var at_ := n.global_position
+	if n is Light3D:
+		return at_.x * p.out.x + at_.z * p.out.y > 205.0
+	var found := false
+	for v in ([n] if n is VisualInstance3D else []) + n.find_children("*", "VisualInstance3D", true, false):
+		if v is Light3D:
+			continue
+		found = true
+		var box: AABB = (v as VisualInstance3D).global_transform * (v as VisualInstance3D).get_aabb()
+		var mid := box.get_center()
+		if box.end.y > 25.0 or mid.x * p.out.x + mid.z * p.out.y < 205.0:
+			return false
+	return found
 
 # ================================================================== helpers for the regions
 func at(a: float, b: float, lift := 0.0) -> Vector3:

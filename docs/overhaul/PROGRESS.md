@@ -46,6 +46,13 @@ own that the scripts find by name) and lantern.py. Ward (ward.gd, shield.gdshade
 text; its pictures come from tools/dev/portraits.gd and portraits.py. Pace (pace.gd) lowers the 3D resolution while the frame rate suffers. Enemies warn before they hit: Enemy._telegraph, FX.danger.
 tools/audio/level_sfx.py evens out the takes of each sound; run it after adding any. Check test logs for lines that start with ERROR as well as SCRIPT ERROR: the engine's own complaints are easy to miss.
 
+Tenth run, a second land for every world: scripts/frontier/. frontier.gd is the system and the helpers: LANDS says which script belongs to which world, and each script holds a PLAN (which way out, where the gate is, flat places,
+roads), in its own terms: a = metres further out, b = to the side. Frontier.blend and near_road sit at the end of every world's height_at and path_distance, so ground, cliffs, dressing, grass and map all follow by themselves. The ground is
+level to 0.87 of the way out and the cliffs hide the bank behind it; `bare(a, b)` keeps plants and rocks off a place. Skyland (skyland.gd) is the same for the two worlds without ground: their islands are in Skyport.MESAS and Garden.ISLES.
+Pieces to build with: Mover (lifts, ferries, whales), Train, WindStream, FloatField (Player.weight), Woolly, GolfHole and GolfBall, SunBeam, Siege, Knock, Wreckable, Bouncer, Timber (anything made of planks). Quests and datapads are in
+frontier_quests.gd. Models: tools/blender/outlands.py. Test: tools/dev/frontier_test.gd plays each land with real input; CC_WORLD names the scene. A Mover needs clear ground round its stops, or Jax ends up standing on the bank instead.
+Halcyon's railings were a quarter turn out from the day they were built; they now run along the rim.
+
 Still to do, best first:
 1. Somebody should play it: difficulty curve, contract par times, how the music and sounds actually sound, speed on a real Windows PC.
 2. Art: Halcyon's depot and reactor, Solenne's Sun Engine wall and mirrors, Verdance's observatory dome.

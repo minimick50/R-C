@@ -95,6 +95,7 @@ func _clouds() -> void:
 		Contracts.add_to(get_tree().current_scene)
 		Dressing.add_to(get_tree().current_scene)
 		Finish.thrift(get_tree().current_scene)
+		OneShadow.run(get_tree().current_scene)
 
 func _trim(n: WorldEnvironment) -> void:
 	if not is_instance_valid(n) or n.environment == null:

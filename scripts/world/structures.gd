@@ -139,6 +139,7 @@ static func town(parent: Node3D, c: Vector3) -> Dictionary:
 	# Walls with four gates
 	var wall := StaticBody3D.new()
 	root.add_child(wall)
+	wall.add_to_group("house")
 	var half := 31.0
 	for side in 4:
 		for seg in [[-half, -4.0], [4.0, half]]:

@@ -241,6 +241,7 @@ static func shed(parent: Node3D, pos: Vector3, yaw: float, size: Vector3, accent
 	Build.box(root, Vector3(size.x + 0.6, 0.4, size.z + 0.6), m_stone_dark(), Vector3(0, 0.2, 0))
 	Build.box(root, size, m_stone(), Vector3(0, size.y * 0.5 + 0.4, 0))
 	Build.box(root, Vector3(size.x + 0.2, 0.3, size.z + 0.2), m_brass(), Vector3(0, size.y * 0.55 + 0.4, 0))
+	root.add_to_group("house")
 	Cottage._roof(root, size, size.y + 0.4, Color(0.62, 0.26, 0.18), size.x >= size.z, "tiles")
 	for sx in [-1, 1]:
 		for sz in [-1, 1]:

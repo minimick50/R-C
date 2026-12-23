@@ -11,6 +11,7 @@ static func _quiet(m: MeshInstance3D) -> MeshInstance3D:
 
 ## size: the walls. base: how high the walls start. style: roof kind ("tiles", "slate", "thatch"), chimney and flowers on or off.
 static func dress(b: Node3D, size: Vector3, roof: Color, base := 0.3, style := {}) -> void:
+	b.add_to_group("house")
 	var seed_ := absi(hash(b.position)) % 1000
 	var wood: Material = Build.mat(Color(0.34, 0.22, 0.13), 0.85, 0.0, 0.0, "planks_dark")
 	var high := size.y + base
@@ -149,6 +150,7 @@ static func _smoke(b: Node3D, at: Vector3) -> void:
 ## Dresses a plain prefab box as a working station cabin: corner posts, ribbed panels, portholes, vents, pipes, and
 ## machinery on the roof. base is the height the walls start at. The front (+Z) is left clear for its door and sign.
 static func module(b: Node3D, size: Vector3, base: float, accent: Color, warm := Color(1.0, 0.82, 0.55), roof := true) -> void:
+	b.add_to_group("house")
 	b.set_meta("detailed", true)
 	var seed_ := absi(hash(size + b.global_position.round())) % 997
 	var steel := Build.mat(Color(0.34, 0.36, 0.4), 0.45, 0.75)
@@ -206,6 +208,7 @@ static func board(p: Node3D, text: String, at: Vector3, back: Color, kind: Strin
 	l.pixel_size *= minf(1.0, (w - 0.4) / maxf(text.length() * 0.32, 0.1))
 
 static func adobe(b: Node3D, size: Vector3, accent: Color) -> void:
+	b.add_to_group("house")
 	var clay := Build.mat(Color(0.88, 0.72, 0.53), 0.9, 0.0, 0.0, "plaster")
 	var wood := Build.mat(Color(0.4, 0.26, 0.15), 0.85, 0.0, 0.0, "planks_dark")
 	var jar := Build.mat(Color(0.75, 0.42, 0.26), 0.7)

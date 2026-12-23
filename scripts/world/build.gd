@@ -181,6 +181,7 @@ static func bevel_box(size: Vector3, bevel := -1.0) -> Mesh:
 	arr[Mesh.ARRAY_TEX_UV2] = uv2
 	arr[Mesh.ARRAY_INDEX] = _bx_index
 	var m := ArrayMesh.new()
+	m.set_meta("box", true)
 	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
 	_meshes[key] = m
 	return m

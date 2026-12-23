@@ -136,13 +136,7 @@ static func parcel(parent: Node3D, pos: Vector3, size: Vector3, yaw := 0.0, tint
 	b.position = pos
 	b.rotation.y = deg_to_rad(yaw)
 	var mid := Vector3(0, size.y * 0.5, 0)
-	Build.box(b, size, Build.mat(tint, 0.9, 0.0, 0.0, "canvas"), mid)
-	var w := clampf(minf(size.x, size.z) * 0.08, 0.08, 0.3)
-	Build.box(b, Vector3(w, size.y + 0.03, size.z + 0.03), m_string(), mid)
-	Build.box(b, Vector3(size.x + 0.03, size.y + 0.03, w), m_string(), mid)
-	var s := clampf(size.y * 0.3, 0.2, 0.8)
-	Build.box(b, Vector3(s, s * 1.2, 0.03), Build.mat(Color(0.98, 0.96, 0.9), 0.8), Vector3(size.x * 0.3, size.y * 0.72, size.z * 0.5 + 0.02))
-	Build.box(b, Vector3(s * 0.7, s * 0.85, 0.03), Build.mat(Color(0.85, 0.2, 0.18) if int(absf(pos.x) * 3.0) % 2 == 0 else Color(0.16, 0.35, 0.65), 0.8), Vector3(size.x * 0.3, size.y * 0.72, size.z * 0.5 + 0.03))
+	Models.place(b, "post/parcel", mid, 0.0, size, {"canvas_card": tint, "paint_red": Color(0.85, 0.2, 0.18) if int(absf(pos.x) * 3.0) % 2 == 0 else Color(0.16, 0.35, 0.65)})
 	Build.collider_box(b, size, mid)
 	return b
 
@@ -197,6 +191,7 @@ static func yard(parent: Node3D, c: Vector3, half: float, high: float, title: St
 		var tb := StaticBody3D.new()
 		t.add_child(tb)
 		Build.collider_box(tb, Vector3(6.6, 17.0, 6.6), Vector3(0, 8.5, 0))
+		Yards.dress(parent, c, half, high, title, tint)
 	var lid := StaticBody3D.new()
 	parent.add_child(lid)
 	lid.position = c + Vector3(0, high + 0.4, 0)

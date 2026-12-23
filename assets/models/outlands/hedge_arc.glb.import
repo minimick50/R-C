@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://cq0chje6ojct4"
-path="res://.godot/imported/dome_petal.glb-f32cfe3bce5ec3abed0bfd93f711eb8e.scn"
+uid="uid://v8addeo0hqrj"
+path="res://.godot/imported/hedge_arc.glb-1f146be40439024b3e07fceb67179853.scn"
 
 [deps]
 
-source_file="res://assets/models/props/dome_petal.glb"
-dest_files=["res://.godot/imported/dome_petal.glb-f32cfe3bce5ec3abed0bfd93f711eb8e.scn"]
+source_file="res://assets/models/outlands/hedge_arc.glb"
+dest_files=["res://.godot/imported/hedge_arc.glb-1f146be40439024b3e07fceb67179853.scn"]
 
 [params]
 
@@ -23,7 +23,7 @@ nodes/use_name_suffixes=true
 nodes/use_node_type_suffixes=true
 meshes/ensure_tangents=true
 meshes/generate_lods=true
-meshes/create_shadow_meshes=false
+meshes/create_shadow_meshes=true
 meshes/light_baking=1
 meshes/lightmap_texel_size=0.2
 meshes/force_disable_compression=false

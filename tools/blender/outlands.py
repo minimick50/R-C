@@ -2060,3 +2060,195 @@ if want("souk"):
             out += [cap(Q, (x, 3.3, z), (x, 3.95, z), 0.02), np.maximum(np.hypot(Q[:, 0] - x, Q[:, 2] - z) - np.interp(Q[:, 1], [3.24, 3.5], [0.22, 0.03]), np.maximum(3.24 - Q[:, 1], Q[:, 1] - 3.5)), np.maximum(np.hypot(Q[:, 0] - x, Q[:, 2] - z) - 0.13, np.abs(Q[:, 1] - 2.77) - 0.05)]
         return least(*out)
     go("souk", [["body", (0, 0, 0), [piece("planks_wood", wood, 1500, 0.045, 0.17), piece("cloth_red", cloth_(0), 2400, 0.045, 0.16), piece("canvas_sail", cloth_(1), 2400, 0.045, 0.16), piece("glow_warm", lamps, 300, 0.045, 0.15), piece("brass_gold", metal, 500, 0.03, 0.10)]]], ((0, 2.4, 0), 17.0, -40), 1.2)
+
+# ------------------------------------------------------------------ Seren: the garden
+if want("hedge_arc"):
+    # a clipped hedge along 40 degrees of a circle of radius 10 (its middle at the origin, the circle's centre at z = -10), 1.0 high, in flower
+    span((-4.2, -0.2, -1.6), (4.2, 1.5, 1.0))
+
+    def rz(Q):
+        r = np.hypot(Q[:, 0], Q[:, 2] + 10.0) - 10.0
+        a = np.arctan2(Q[:, 0], Q[:, 2] + 10.0)
+        return r, a
+
+    def leaf(Q):
+        r, a = rz(Q)
+        y = Q[:, 1]
+        d = np.hypot(np.maximum(np.abs(r) - 0.3, 0), np.maximum(np.abs(y - 0.45) - 0.4, 0)) - 0.14
+        d = np.maximum(d, (np.abs(a) - 0.349) * 10.0)
+        end = np.minimum(np.linalg.norm(Q - V(math.sin(0.349) * 10, 0.85, math.cos(0.349) * 10 - 10), axis=1), np.linalg.norm(Q - V(-math.sin(0.349) * 10, 0.85, math.cos(0.349) * 10 - 10), axis=1)) - 0.55
+        return smin(d, end, 0.15) + 0.05 * noise(Q, 0.35) + 0.03 * noise(Q, 0.16)
+
+    def bloom(k):
+        def f(Q):
+            rng = np.random.default_rng(20 + k)
+            out = []
+            for i in range(26):
+                a = rng.uniform(-0.34, 0.34)
+                u = rng.uniform(-0.42, 0.42)
+                y = 1.0 if abs(u) < 0.3 else rng.uniform(0.4, 0.95)
+                rr = 10 + (u if abs(u) < 0.3 else math.copysign(0.45, u))
+                out.append(ell(Q, (math.sin(a) * rr, y, math.cos(a) * rr - 10), (0.1, 0.075, 0.1)))
+            return least(*out)
+        return f
+    paint(leaf_hedge=((0.16, 0.42, 0.26), 0.9, 0), leaf_pink=((1.0, 0.62, 0.74), 0.7, 0), leaf_white=((1.0, 0.98, 0.92), 0.7, 0))
+    go("hedge_arc", [["body", (0, 0, 0), [piece("leaf_hedge", leaf, 1500, 0.06, 0.21), piece("leaf_pink", bloom(0), 900, 0.035, 0.1), piece("leaf_white", bloom(1), 900, 0.035, 0.1)]]], ((0, 0.5, 0), 9.5, -28), 1.0)
+
+if want("pergola"):
+    # an arch to walk under: 3.4 wide, 3.6 high, 1.5 deep (Z), white wood with roses all over it
+    span((-2.4, -0.2, -1.2), (2.4, 4.4, 1.2))
+
+    def white(Q):
+        m = np.stack([np.abs(Q[:, 0]), Q[:, 1], np.abs(Q[:, 2])], axis=1)
+        post = cap(m, (1.75, 0, 0.6), (1.75, 2.6, 0.6), 0.08)
+        hoop_ = np.maximum(np.maximum(np.abs(np.hypot(Q[:, 0], (Q[:, 1] - 2.6) * 1.35) - 1.75) - 0.08, 2.6 - Q[:, 1]), np.abs(m[:, 2] - 0.6) - 0.08)
+        rungs = [cap(m, (1.75, h, -0.6), (1.75, h, 0.6), 0.04) for h in (0.5, 1.2, 1.9, 2.55)]
+        for a in (0.35, 0.8, 1.25):
+            rungs.append(cap(m, (math.cos(a) * 1.75, 2.6 + math.sin(a) * 1.75 / 1.35, -0.75), (math.cos(a) * 1.75, 2.6 + math.sin(a) * 1.75 / 1.35, 0.75), 0.05))
+        rungs.append(cap(m, (0, 3.9, -0.75), (0, 3.9, 0.75), 0.05))
+        foot = box(m, (1.75, 0.1, 0.6), (0.16, 0.14, 0.16), 0.03)
+        return least(post, hoop_, foot, *rungs)
+
+    def vine(Q):
+        rng = np.random.default_rng(31)
+        out = []
+        for i in range(46):
+            t = rng.uniform(0, 1)
+            s = rng.choice([-1, 1])
+            if t < 0.5:
+                c = V(s * 1.75, t * 5.2, rng.uniform(-0.65, 0.65))
+            else:
+                a = (t - 0.5) * math.pi
+                c = V(s * math.cos(a) * 1.8, 2.6 + math.sin(a) * 1.8 / 1.35, rng.uniform(-0.7, 0.7))
+            out.append(ell(Q, tuple(c), (rng.uniform(0.18, 0.34), rng.uniform(0.18, 0.34), rng.uniform(0.18, 0.3))))
+        return least(*out) + 0.06 * noise(Q, 0.22)
+
+    def rose(k):
+        def f(Q):
+            rng = np.random.default_rng(50 + k)
+            out = []
+            for i in range(34):
+                t = rng.uniform(0.02, 1)
+                s = rng.choice([-1, 1])
+                z = rng.choice([-1, 1]) * rng.uniform(0.35, 0.85)
+                if t < 0.5:
+                    c = V(s * (1.75 + rng.choice([-1, 1]) * 0.2), t * 5.2, z)
+                else:
+                    a = (t - 0.5) * math.pi
+                    rr = 1.8 + rng.choice([-0.2, 0.24])
+                    c = V(s * math.cos(a) * rr, 2.6 + math.sin(a) * rr / 1.35, z)
+                out.append(ball(Q, tuple(c), rng.uniform(0.08, 0.13)))
+            return least(*out)
+        return f
+    paint(leaf_hedge=((0.16, 0.42, 0.26), 0.9, 0), leaf_pink=((1.0, 0.62, 0.74), 0.7, 0), leaf_white=((1.0, 0.98, 0.92), 0.7, 0), enamel_white=((0.96, 0.95, 0.92), 0.35, 0))
+    go("pergola", [["body", (0, 0, 0), [piece("enamel_white", white, 1500, 0.045, 0.16), piece("leaf_hedge", vine, 2800, 0.055, 0.15), piece("leaf_pink", rose(0), 900, 0.04, 0.1), piece("leaf_white", rose(1), 700, 0.04, 0.1)]]], ((0, 2.0, 0), 11.0, -28), 1.0)
+
+if want("topiary"):
+    # a bird clipped out of a bush, in a white stone pot: 3.3 high, facing +Z
+    span((-1.3, -0.1, -1.6), (1.3, 3.6, 1.5))
+
+    def bird(Q):
+        m = np.stack([np.abs(Q[:, 0]), Q[:, 1], Q[:, 2]], axis=1)
+        b = ell(Q, (0, 1.75, 0), (0.52, 0.55, 0.75))
+        neck = chain(Q, [(0, 1.95, 0.45), (0, 2.45, 0.62), (0, 2.8, 0.55)], [0.3, 0.2, 0.2], 0.1)
+        head = ell(Q, (0, 2.92, 0.62), (0.22, 0.21, 0.27))
+        beak = cap(Q, (0, 2.9, 0.82), (0, 2.82, 1.14), 0.08, 0.02)
+        tail = least(*[chain(Q, [(0, 1.8, -0.55), (u * 0.5, 2.3, -1.0), (u, 2.95, -1.12)], [0.2, 0.16, 0.13], 0.08) for u in (-0.55, -0.2, 0.2, 0.55)])
+        wing = ell(m, (0.48, 1.85, -0.1), (0.16, 0.36, 0.62))
+        stem = cap(Q, (0, 0.8, 0), (0, 1.4, 0), 0.14)
+        return smin(smin(smin(smin(b, neck, 0.15), head, 0.1), smin(tail, wing, 0.05), 0.12), least(beak, stem), 0.05) + 0.045 * noise(Q, 0.24)
+
+    def pot(Q):
+        r, y = polar(Q)[0], Q[:, 1]
+        o = ext_(r - np.interp(y, [0, 0.1, 0.16, 0.7, 0.8, 0.9], [0.5, 0.48, 0.36, 0.56, 0.66, 0.66]), y, 0, 0.9)
+        return np.maximum(o, -ext_(r - 0.54, y, 0.74, 2.0))
+
+    def ext_(u, v, lo, hi):
+        return np.maximum(u, np.maximum(lo - v, v - hi))
+    paint(leaf_hedge=((0.16, 0.42, 0.26), 0.9, 0), enamel_white=((0.96, 0.95, 0.92), 0.35, 0))
+    go("topiary", [["body", (0, 0, 0), [piece("leaf_hedge", bird, 1900, 0.05, 0.16), piece("enamel_white", pot, 500, 0.05, 0.17), piece("brass_gold", lambda Q: least(np.maximum(np.abs(polar(Q)[0] - 0.66) - 0.04, np.abs(Q[:, 1] - 0.86) - 0.05), np.maximum(np.abs(polar(Q)[0] - 0.47) - 0.04, np.abs(Q[:, 1] - 0.4) - 0.03)), 300, 0.03, 0.1)]]], ((0, 1.7, 0), 8.2, -28), 1.0)
+
+if want("maker_statue"):
+    # one of the Makers as the Keepers remember them: tall, long-armed, a crown of leaves, a seed of light held out.  6.2 high, facing +Z
+    span((-1.9, -0.2, -1.6), (1.9, 6.8, 2.2))
+
+    def fig(Q):
+        m = np.stack([np.abs(Q[:, 0]), Q[:, 1], Q[:, 2]], axis=1)
+        y = Q[:, 1]
+        r = np.hypot(Q[:, 0], Q[:, 2] * 1.25)
+        a = np.arctan2(Q[:, 0], Q[:, 2])
+        robe = np.maximum(r - np.interp(y, [1.0, 1.3, 2.6, 3.8, 4.5, 4.9], [1.05, 0.98, 0.62, 0.44, 0.5, 0.2]) * (1 + 0.07 * np.sin(a * 11) * np.interp(y, [1.0, 3.6], [1.0, 0.1])), np.maximum(1.0 - y, y - 4.9)) * 0.85
+        neck = cap(Q, (0, 4.8, 0), (0, 5.2, 0.05), 0.13)
+        head = ell(Q, (0, 5.5, 0.08), (0.27, 0.42, 0.31))
+        arm = chain(m, [(0.42, 4.55, 0), (0.78, 3.75, 0.35), (0.3, 3.55, 1.05)], [0.17, 0.13, 0.09], 0.08)
+        hand = ell(m, (0.2, 3.52, 1.15), (0.14, 0.07, 0.18))
+        eyes = ell(m, (0.11, 5.52, 0.36), (0.07, 0.03, 0.06))
+        return np.maximum(smin(smin(smin(robe, neck, 0.12), head, 0.06), smin(arm, hand, 0.05), 0.08), -eyes)
+
+    def base(Q):
+        t = fold(Q, 8)
+        y = Q[:, 1]
+        return np.maximum(t[:, 2] - np.interp(y, [0, 0.3, 0.35, 0.85, 0.9, 1.05], [1.5, 1.5, 1.25, 1.2, 1.35, 1.35]), np.maximum(-0.2 - y, y - 1.05))
+
+    def crown(Q):
+        t = fold(Q - V(0, 0, 0.05), 9)
+        lf = blade(t, (0, 5.72, 0.26), (0, 6.35, 0.5), 0.2, 0.05) if False else np.maximum(cap(t, (0, 5.7, 0.27), (0, 6.3, 0.5), 0.13, 0.02), -9)
+        band = np.maximum(np.abs(np.hypot(Q[:, 0], (Q[:, 2] - 0.05)) - 0.29) - 0.04, np.abs(Q[:, 1] - 5.72) - 0.05)
+        hem = np.maximum(np.abs(np.hypot(Q[:, 0], Q[:, 2] * 1.25) - 1.04) - 0.06, np.abs(Q[:, 1] - 1.12) - 0.06)
+        belt = np.maximum(np.abs(np.hypot(Q[:, 0], Q[:, 2] * 1.25) - 0.52) - 0.05, np.abs(Q[:, 1] - 3.2) - 0.06)
+        return least(lf, band, hem, belt)
+    paint(glyph_white=((0.9, 0.89, 0.86), 0.6, 0))
+    go("maker_statue", [["body", (0, 0, 0), [piece("glyph_white", fig, 3000, 0.05, 0.17), piece("glyph_white", base, 300, 0.08, 0.3), piece("brass_gold", crown, 900, 0.035, 0.11), piece("glow_cool", lambda Q: ell(Q, (0, 3.75, 1.16), (0.15, 0.2, 0.15)), 90, 0.035, 0.11)]]], ((0, 3.2, 0), 14.5, -28), 1.1)
+
+if want("keeper_dome"):
+    # a Keeper's house, a seed pod of white shell on a stone ring: radius 1.0 at the foot, 1.05 high, its round door to +Z.  Scaled by the game
+    span((-1.35, -0.1, -1.35), (1.35, 1.5, 1.45))
+    N = 9
+
+    def shellr(Q):
+        r, a = polar(Q)
+        y = Q[:, 1]
+        k = np.abs(np.sin(a * N / 2.0)) ** 0.7
+        return r - np.interp(y, [0.0, 0.12, 0.35, 0.6, 0.8, 0.93, 1.0], [0.97, 1.0, 0.96, 0.78, 0.52, 0.24, 0.05]) * (0.955 + 0.045 * k)
+
+    def doorcut(Q, g=0.0):
+        return np.maximum(np.where(Q[:, 1] > 0.24, np.hypot(Q[:, 0], Q[:, 1] - 0.24), np.abs(Q[:, 0])) - 0.21 - g, 0.45 - Q[:, 2])
+
+    def shell(Q):
+        d = np.maximum(shellr(Q), np.maximum(-Q[:, 1], Q[:, 1] - 1.0)) * 0.8
+        porch = np.maximum(np.maximum(np.where(Q[:, 1] > 0.24, np.hypot(Q[:, 0], Q[:, 1] - 0.24), np.abs(Q[:, 0])) - 0.29, np.abs(Q[:, 2] - 0.8) - 0.3), -Q[:, 1])
+        d = smin(d, porch, 0.06)
+        w = least(*[np.linalg.norm((Q - V(math.sin(a) * 0.96, 0.4, math.cos(a) * 0.96)) , axis=1) - 0.13 for a in (1.25, -1.25, 2.4, -2.4)])
+        return np.maximum(np.maximum(d, -doorcut(Q)), -w)
+
+    def gold(Q):
+        r, a = polar(Q)
+        y = Q[:, 1]
+        k = np.round(a / (math.tau / N)) * (math.tau / N)
+        seam = np.maximum(np.maximum(np.abs(r * np.sin(a - k)) - 0.012, np.abs(shellr(Q)) - 0.022), np.maximum(0.05 - y, y - 0.95))
+        seam = np.maximum(seam, -doorcut(Q, 0.12))
+        frame = np.maximum(np.maximum(np.abs(np.where(y > 0.24, np.hypot(Q[:, 0], y - 0.24), np.abs(Q[:, 0])) - 0.235) - 0.026, np.abs(Q[:, 2] - 1.09) - 0.035), -y)
+        ring = np.maximum(np.abs(r - 1.0) - 0.03, np.abs(y - 0.03) - 0.035)
+        ring = np.maximum(ring, -doorcut(Q, 0.02))
+        wr = []
+        for b in (1.25, -1.25, 2.4, -2.4):
+            P = Q - V(math.sin(b) * 0.95, 0.4, math.cos(b) * 0.95)
+            n_ = V(math.sin(b) * 0.95, 0.3, math.cos(b) * 0.95)
+            n_ = n_ / np.linalg.norm(n_)
+            s = P @ n_
+            q = np.linalg.norm(P - np.outer(s, n_), axis=1)
+            wr.append(np.maximum(np.abs(q - 0.13) - 0.02, np.abs(s) - 0.045))
+        tip = least(ball(Q, (0, 1.07, 0), 0.055), cap(Q, (0, 0.95, 0), (0, 1.22, 0), 0.02, 0.006), np.maximum(np.abs(r - 0.2) - 0.02, np.abs(y - 0.955) - 0.025))
+        return least(seam, frame, ring, tip, *wr)
+
+    def glow(Q):
+        wins = least(*[ell(Q, (math.sin(a) * 0.86, 0.38, math.cos(a) * 0.86), (0.12, 0.12, 0.12)) for a in (1.25, -1.25, 2.4, -2.4)])
+        fan = np.maximum(np.maximum(np.hypot(Q[:, 0], Q[:, 1] - 0.24) - 0.21, np.abs(Q[:, 2] - 0.9) - 0.015), 0.27 - Q[:, 1])
+        return least(wins, fan)
+
+    def door(Q):
+        d = np.maximum(np.maximum(np.where(Q[:, 1] > 0.24, np.hypot(Q[:, 0], Q[:, 1] - 0.24), np.abs(Q[:, 0])) - 0.21, np.abs(Q[:, 2] - 0.9) - 0.025), np.maximum(-Q[:, 1], Q[:, 1] - 0.26))
+        d = np.maximum(d, -np.maximum(np.abs(Q[:, 0]) - 0.006, 0.9 - Q[:, 2]))
+        return d
+    paint(enamel_shell=((0.93, 0.92, 0.95), 0.3, 0.05))
+    go("keeper_dome", [["body", (0, 0, 0), [piece("enamel_shell", shell, 3600, 0.022, 0.07), piece("brass_gold", gold, 3000, 0.012, 0.036), piece("glow_cool", glow, 300, 0.02, 0.06), piece("planks_wood", door, 200, 0.02, 0.06)]]], ((0, 0.5, 0), 3.7, -26), 0.9)

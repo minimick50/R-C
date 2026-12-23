@@ -180,26 +180,6 @@ for k in range(8):
 p += [rg("brass_band", (0, 0.72, 0), (0, 1, 0), r * 1.02, 0.12, 64, 8), rg("brass_band", (0, 0.6 + r * 0.8, 0), (0, 1, 0), r * 0.38, 0.09, 40, 8), tb("brass_band", [(0, 0.6 + r * 0.82, 0), (0, 0.6 + r * 0.95, 0), (0, 0.6 + r * 1.02, 0), (0, 0.6 + r * 1.2, 0)], [0.5, 0.36, 0.16, 0.02], 20), el("bone_shell", (0, 0.6 + r * 1.0, 0), (0.26, 0.26, 0.26), 16, 10)]
 thing("dome_coral", p, ((0, 2.2, 0), 14, -25), 1.0, 18)
 
-p = [([Vector((q.x, q.y, max(q.z, -0.2) + 0.6)) for q in v], f, "enamel_shell")]
-for k in range(10):         # petals folded up round the shell
-    a = k * math.tau / 10 + math.tau / 20
-    L_ = []
-    for i in range(9):
-        t = i / 8
-        e = t * 0.95
-        w = 0.98 * math.sin(math.pi * min(1, 0.22 + t * 0.78)) ** 0.7 * (1 - t * 0.15)
-        rr = r * (1.05 + 0.1 * t * t)
-        c = Vector((math.sin(a) * rr * math.cos(e), 0.5 + r * 0.88 * math.sin(e), math.cos(a) * rr * math.cos(e)))
-        sd = Vector((math.cos(a), 0, -math.sin(a)))
-        L_ += [G(*(c + sd * w)), G(*(c + Vector((math.sin(a), 0, math.cos(a))) * 0.09)), G(*(c - sd * w))]
-    n = len(L_)
-    fc = [(i * 3 + j, i * 3 + j + 1, i * 3 + j + 4, i * 3 + j + 3) for i in range(8) for j in range(2)]
-    cen = Vector((0, 0, 1.0))
-    p.append((L_ + [q + (cen - q).normalized() * 0.07 for q in L_], fc + [tuple(i + n for i in reversed(q)) for q in fc], "enamel_shell"))
-    p.append(tb("brass_band", [tuple(Vector((L_[i * 3 + 1].x, L_[i * 3 + 1].z, -L_[i * 3 + 1].y))) for i in range(9)], [0.05] * 9, 7))
-p += [rg("brass_band", (0, 0.75, 0), (0, 1, 0), r * 1.06, 0.12, 64, 8), rg("brass_band", (0, 0.6 + r * 0.84, 0), (0, 1, 0), r * 0.33, 0.1, 40, 8)]
-thing("dome_petal", p, ((0, 2.2, 0), 14, -25), 1.0, 18)
-
 # ------------------------------------------------------------ pickups, small and simple because there can be a lot of them
 paint(enamel_white=((0.96, 0.97, 0.95), 0.3, 0), glow_heal=((0.35, 1.0, 0.45), 0.2, 0, 2.2), brass_coin=((1.0, 0.78, 0.2), 0.25, 0.9), glow_bolt=((0.5, 1.0, 0.4), 0.2, 0, 2.5), glow_screen=((0.4, 0.9, 1.0), 0.2, 0, 1.8), leather_strap=((0.45, 0.28, 0.16), 0.6, 0))
 p = [bx("enamel_white", (0, 0, 0), (0.46, 0.34, 0.22), 0.35, n=6), bx("dark_trim", (0, 0.02, 0), (0.475, 0.03, 0.235), 0.3), bx("steel_edge", (-0.12, 0.02, 0.115), (0.05, 0.07, 0.03), 0.4, n=3), bx("steel_edge", (0.12, 0.02, 0.115), (0.05, 0.07, 0.03), 0.4, n=3), tb("dark_trim", [(-0.1, 0.17, 0), (-0.08, 0.235, 0), (0.08, 0.235, 0), (0.1, 0.17, 0)], [0.018] * 4, 7)]

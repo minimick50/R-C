@@ -101,6 +101,7 @@ func _ready() -> void:
 	_build_yard()
 	_build_heart()
 	_build_routes()
+	SerenGarden.dress(self)
 	_build_seeds()
 	Closeup.seren(self)
 	Closeup.seren_rails(self)
@@ -227,7 +228,7 @@ func _build_terrain() -> void:
 	var mat := ShaderMaterial.new()
 	mat.shader = preload("res://shaders/ground.gdshader")
 	Surf.ground(mat, "seren")
-	GroundCover.add_to(self, "seren", Garden.path_distance)
+	GroundCover.add_to(self, "seren", SerenGarden.bare)
 	var noise_tex := NoiseTexture2D.new()
 	noise_tex.width = 256
 	noise_tex.height = 256
@@ -256,16 +257,21 @@ func _build_terrain() -> void:
 func _build_scenery() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 9090
-	# The cloud sea: an opaque floor and two drifting translucent layers above it
-	var floor_mat := Build.plain(Color(0.95, 0.96, 1.0), 1.0)
-	floor_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	var sea := Build.box(self, Vector3(1600, 0.2, 1600), floor_mat, Vector3(0, Garden.CLOUD_Y - 3.0, 0))
+	# The cloud sea
+	var sea := MeshInstance3D.new()
+	var pm := PlaneMesh.new()
+	pm.size = Vector2(3200, 3200)
+	sea.mesh = pm
+	var sm := ShaderMaterial.new()
+	sm.shader = preload("res://shaders/clouds.gdshader")
+	sm.set_shader_parameter("top_color", Color(1.0, 0.98, 0.97))
+	sm.set_shader_parameter("low_color", Color(0.6, 0.7, 0.9))
+	sea.material_override = sm
+	sea.position = Vector3(0, Garden.CLOUD_Y - 1.0, 0)
 	sea.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	for k in 2:
-		var cm := Build.plain(Color(1.0, 1.0, 1.0, 0.45 - k * 0.15), 1.0)
-		cm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		var layer := Build.box(self, Vector3(1600, 0.1, 1600), cm, Vector3(0, Garden.CLOUD_Y - 1.5 + k * 1.8, 0))
-		layer.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(sea)
+	var puff := Build.mat(Color(0.9, 0.92, 1.0), 1.0, 0.0, 0.12, "plain")
+	var cumulus := SerenGarden.cumulus()
 	# Cloud banks: soft white heaps rolling on the sea
 	for i in 90:
 		var a := rng.randf() * TAU
@@ -273,9 +279,8 @@ func _build_scenery() -> void:
 		var cp := Vector3(cos(a) * r, Garden.CLOUD_Y + rng.randf_range(-1.0, 1.5), sin(a) * r)
 		if Garden.isle_at(Vector2(cp.x, cp.z)) != "":
 			continue
-		var cm2 := Build.plain(Color(1.0, 1.0, 1.0), 1.0)
-		cm2.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		var heap := Build.sphere(self, rng.randf_range(6.0, 18.0), cm2, cp, Vector3(1.6, 0.45, 1.2), 10)
+		var heap := Build.mesh(self, cumulus, puff, cp - Vector3(0, 1.5, 0), Vector3(0, cp.x * 7.0, 0))
+		heap.scale = Vector3.ONE * rng.randf_range(6.0, 18.0)
 		heap.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		_clouds.append(heap)
 	# Far islands on the horizon, and two pale moons
@@ -363,7 +368,7 @@ func _build_scenery() -> void:
 
 func _clear_ground(x: float, z: float, id: String) -> bool:
 	var p := Vector2(x, z)
-	if Garden.path_distance(p) < 3.5 or Garden.in_flat(p, 2.0):
+	if Garden.path_distance(p) < 3.5 or Garden.in_flat(p, 2.0) or SerenGarden.kept(p):
 		return false
 	if p.distance_to(Garden.isle_centre(id)) > Garden.isle_radius(id) - 4.0:
 		return false

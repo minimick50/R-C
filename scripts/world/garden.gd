@@ -45,6 +45,7 @@ const ARK := Vector2(58, 2)
 const FLATS := [
 	[Vector2(-130, 130), 14.0, 12.0, 6.0],
 	[Vector2(-48, 118), 14.0, 14.0, 8.0],
+	[Vector2(-53, 140.5), 5.6, 14.0, 3.0],
 	[Vector2(52, 18), 24.0, 10.0, 8.0],
 	[Vector2(-50, -122), 31.0, 14.0, 3.0],
 	[Vector2(150, -50), 9.0, 12.0, 4.0],
@@ -209,11 +210,8 @@ static func dome(parent: Node3D, pos: Vector3, yaw: float, r: float, sign_text :
 	var body := StaticBody3D.new()
 	root.add_child(body)
 	Build.cyl(root, r * 1.12, 0.6, m_stone(), Vector3(0, 0.3, 0), Vector3.ZERO, r * 1.05, 16)
-	Models.place(root, "props/dome_petal", Vector3(0, 0.6 - 0.6 * r / 4.0, 0), 0.0, r / 4.0)
-	Build.sphere(root, r * 0.22, Build.glow(tint, 2.2), Vector3(0, 0.6 + r * 0.86, 0), Vector3(1, 0.6, 1), 10)
-	var door := Build.box(root, Vector3(1.4, 2.2, 0.3), Build.glow(tint, 1.4), Vector3(0, 1.7, r * 0.93))
-	door.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	Build.torus(root, 0.9, 1.05, m_gold(), Vector3(0, 2.0, r * 0.95), Vector3(90, 0, 0))
+	Models.place(root, "outlands/keeper_dome", Vector3(0, 0.55, 0), 0.0, r, {"glow_cool": tint, "glow_cool:energy": 1.6, "planks_wood": Color(0.72, 0.52, 0.34)})
+	Build.light(root, Vector3(0, r * 0.4, r * 1.35), tint.lerp(Color(1.0, 0.85, 0.6), 0.5), 1.2, 6.0)
 	Build.collider_cyl(body, r * 0.92, r * 1.3, Vector3(0, r * 0.65, 0))
 	if sign_text != "":
 		Build.label(root, sign_text, Vector3(0, r * 1.6 + 1.2, 0), tint.lerp(Color.WHITE, 0.4), 68)

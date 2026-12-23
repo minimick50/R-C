@@ -14,6 +14,7 @@ static var _sites := {}
 var world := ""
 var plan := {}
 var doors: Array = []            # {"at": where to stand, "who", "clue", "now", "after"}
+var stairs: Array = []           # [foot, landing, top] of every outside stair, in the world
 var seat := Vector3.ZERO         # the middle, on the ground
 var _said := 0.0
 

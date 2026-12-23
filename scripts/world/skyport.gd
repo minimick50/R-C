@@ -25,6 +25,7 @@ const MESAS := {
 	"nets": [Vector2(-66, -132), 13.0, 26.0],
 	"lookout": [Vector2(34, -136), 14.0, 30.0],
 	"court": [Vector2(-74, 22), 14.0, 23.0],
+	"terrace": [Vector2(72, 73.3), 26.0, 23.4],
 }
 
 # [from (x, z), to (x, z), width, from height, to height]
@@ -35,6 +36,7 @@ const BRIDGES := [
 	[Vector2(-33.6, 49.8), Vector2(-61.6, 66.3), 5.0, 22.0, 20.0],
 	[Vector2(-6.7, -8.4), Vector2(-15.2, -57.0), 6.0, 22.0, 18.0],
 	[Vector2(-38.0, 19.0), Vector2(-61.4, 21.0), 5.0, 22.0, 23.0],
+	[Vector2(32.6, 49.6), Vector2(51.0, 60.7), 6.0, 22.0, 23.4],
 ]
 
 # [pad position (x, z), landing target (x, z)]

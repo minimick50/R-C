@@ -241,7 +241,7 @@ func _build_world() -> void:
 	for b in Skyport.BRIDGES:
 		Skyport.bridge(self, b)
 	# Railings, with openings for bridges and outgoing jump pads
-	for id in ["pad", "prom", "archive", "depot", "court"]:
+	for id in ["pad", "prom", "archive", "depot", "court", "terrace"]:
 		var gaps := Skyport.bridge_angles(id)
 		for jp in Skyport.JUMP_PADS:
 			if Skyport.mesa_of(jp[0].x, jp[0].y) == id and Skyport.mesa_of(jp[1].x, jp[1].y) != id:

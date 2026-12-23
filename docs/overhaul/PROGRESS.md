@@ -108,6 +108,16 @@ beyond 26 m. chores.gd: everything that works behind the scenes shares one allow
 to a loop with await, which leaves things hanging if the level is closed early. The engine allows about 4,096 meshes with instance shader values by default; project.godot raises it.
 Tools: tools/dev/same_test.gd takes a frozen view before and after the welding. Shadow maps are half of all drawing.
 
+Bigger towns (23 December, late).
+quarter.gd lays out a second neighbourhood for every town from a plan in quarter_plans.gd: level ground through Frontier.blend, streets through Frontier.near_road (both are asked by every ground
+world already), homes, doors to knock at and somebody behind each. homes.gd builds them: `town` is a new tall townhouse (floors, roof, shop); "adobe", "module", "cabin" and "shed" are the worlds' own
+builders, and with "up" they get a terrace, an outside stair and a neighbour, whose line in the plan comes straight after and is of the kind "above". quarter_sets.gd is everything standing about.
+Halcyon's is a mesa in Skyport.MESAS with its own bridge. post_round.gd is the parcel round. Townsfolk.TOWNS people live in the old town, Townsfolk.MORE in the new, and the footholds cover both and the
+road between. The world builders place themselves in their parent's space for yaw and lamps but in the world's for position: pass a plain angle and to_global(at).
+Do not keep a house or the quarter itself in a script variable: Weld leaves alone whatever a script holds.
+Tests: tools/dev/round_test.gd walks a round and then to every door, stairs included.
+Closing: Models.finish() waits for shadow shapes still being worked out. Without it the game never closed if it was shut in its first seconds.
+
 Still to do, best first:
 1. Somebody should play it: difficulty curve, contract par times, how the music and sounds actually sound, speed on a real Windows PC.
 2. More halls for the Undermail.

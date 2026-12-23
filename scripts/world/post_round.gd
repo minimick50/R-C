@@ -4,7 +4,7 @@ extends Pastime
 ## for and how to find them. Knock at the wrong door and it costs you. There is one round in every town's new quarter.
 
 const MANY := 6
-const LIMIT := 80.0
+const LIMIT := 100.0
 const WRONG := 6.0
 
 var left := 0.0

@@ -99,6 +99,25 @@ Clouds drift over and their shadows cross the ground. Snow settles on roofs, roc
 
 People live in the towns now. They walk the lanes, stop to talk to each other, step out of Jax's way and say what is on their minds, which changes once the trouble there is over and again when the town's lost letter arrives. One of them is a child who will follow you about. Trucks, a mail coach and wagons drawn by woollies use the roads between; they stop for you, and you can ride on the roof.
 
+Every town but Seren's has a second neighbourhood, a short walk from the square (it is on the map). Knock at any door: somebody lives behind it, and up most of the outside stairs as well.
+
+| World | Quarter | In the middle of it |
+|---|---|---|
+| Verdance | Honey Row | A tree hung with straw beehives |
+| Halcyon | Lantern Terrace | A new island, and a turning brass armillary over a fountain |
+| Tessaly | Warmside | A hot spring, with two people who never get out |
+| Solenne | Dyers' Court | Six vats of dye under lines of drying cloth |
+| Embrys | Kiln Row | A glass kiln and racks of coloured bottles |
+| Oriel | Parasol Row | A lido |
+| Kaldra | Rivet Row | A clock that is mostly gears |
+| Meridian | Winter Camp | A long fire, and a story forty winters old |
+| Haven | Bakers' Row | A bandstand |
+| Vesper | The Lee | A mast with kites on it |
+| Farthing | Penny Terrace | The largest pillar box in the world |
+| Jubilee | Backstage | A practice ring and a trapeze |
+
+**The post round.** Each of these has a satchel waiting by a pillar box. There are six parcels in it, and each says who it is for and how to find them instead of an address ("the one with a straw hat on; the house, I mean"). Knock at the right doors before the clock runs out; a wrong door costs six seconds. Your best time is on the Pastimes page, and there is a stamp for walking every round.
+
 Every landing place has a notice board that lists what is still to be done on that world, and a port hand who will tell you what to try next.
 
 ## Pastimes

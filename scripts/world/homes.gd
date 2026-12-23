@@ -14,6 +14,7 @@ static func build(q: Quarter, kind: String, at: Vector3, face: float, size: Vect
 		"wagon": return wagon(q, at, face, o)
 		"caravan": return caravan(q, at, face, o)
 		"hut": return hut(q, at, face, size, o)
+		"tower": return tower(q, at, face, size, o)
 	push_error("No such house: " + kind)
 	return [null, at]
 
@@ -176,10 +177,11 @@ static func _upstairs(q: Quarter, kind: String, at: Vector3, face: float, size: 
 	_make(q, kind, at + Basis(Vector3.UP, deg_to_rad(face)) * home, face + 90.0 * s, small, (o.get("above", o.get("door", Color.GRAY)) as Color), "", false)
 	q.set_meta("above", at + Basis(Vector3.UP, deg_to_rad(face)) * (home + Vector3(s * (small.z * 0.5 + 1.25), 0, 0)))
 	# The stair: up along the wall from the street, and in at the back of the terrace
-	var long := y / tan(deg_to_rad(37.0))
+	var landing := -d * 0.5 + 0.95
+	var z0 := d * 0.5 + 1.0
+	var long := z0 - landing - 0.65
 	var n := int(ceil(y / 0.27))
 	var sx := s * (w * 0.5 + 0.7)
-	var z0 := d * 0.5 + 0.3
 	for k in n:
 		var u := (k + 0.5) / n
 		Build.box(b, Vector3(1.3, 0.1, long / n + 0.08), deck, Vector3(sx, y * (k + 1.0) / n - 0.05, z0 - u * long))
@@ -187,17 +189,15 @@ static func _upstairs(q: Quarter, kind: String, at: Vector3, face: float, size: 
 		var beam := Build.box(b, Vector3(0.1, 0.3, sqrt(long * long + y * y)), rail, Vector3(sx + e, y * 0.5 - 0.12, z0 - long * 0.5), Vector3(rad_to_deg(atan2(y, long)), 0, 0))
 		beam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 	Build.collider_box(b, Vector3(1.4, 0.3, sqrt(long * long + y * y) + 0.3), Vector3(sx, y * 0.5 - 0.15, z0 - long * 0.5), Vector3(rad_to_deg(atan2(y, long)), 0, 0))
-	var landing := z0 - long - 0.65
 	Build.solid_box(b, Vector3(1.5, 0.3, 1.4), deck, Vector3(sx, y - 0.15, landing))
 	for e in [-0.6, 0.6]:
 		Build.box(b, Vector3(0.14, y, 0.14), rail, Vector3(sx + s * 0.55, y * 0.5 - 0.15, landing + e))
+	q.stairs.append([b.to_global(Vector3(sx, 0.2, z0 + 1.2)), b.to_global(Vector3(sx, y + 0.2, landing)), b.to_global(Vector3(s * (w * 0.5 - 0.9), y + 0.2, landing))])
 	_rail(b, Vector3(sx + s * 0.68, 0, z0 - 0.1), Vector3(sx + s * 0.68, y, z0 - long), rail)
 	_rail(b, Vector3(sx + s * 0.68, y, z0 - long), Vector3(sx + s * 0.68, y, landing - 0.65), rail)
 	_rail(b, Vector3(sx + s * 0.68, y, landing - 0.65), Vector3(s * w * 0.5, y, landing - 0.65), rail)
 	_rail(b, Vector3(s * (w * 0.5 - 0.08), y, landing + 0.75), Vector3(s * (w * 0.5 - 0.08), y, d * 0.5 - 0.08), rail)
 	_rail(b, Vector3(s * (w * 0.5 - 0.08), y, d * 0.5 - 0.08), Vector3(home.x + s * small.z * 0.5, y, d * 0.5 - 0.08), rail)
-	if landing - 0.65 > -d * 0.5 + 0.2:
-		_rail(b, Vector3(s * (w * 0.5 - 0.08), y, landing - 0.65), Vector3(s * (w * 0.5 - 0.08), y, -d * 0.5 + 0.08), rail)
 	_rail(b, Vector3(s * (w * 0.5 - 0.08), y, -d * 0.5 + 0.08), Vector3(home.x + s * small.z * 0.5, y, -d * 0.5 + 0.08), rail)
 	var pot := Models.place(b, "dress/planter", Vector3(s * (w * 0.5 - 0.9), y, d * 0.5 - 0.7), 0.0, 0.7)
 	pot.name = "Pot"
@@ -354,3 +354,10 @@ static func hut(q: Quarter, at: Vector3, face: float, size: Vector3, o: Dictiona
 		Cottage.board(b, o["shop"], Vector3(0, size.y + 0.62, front + 0.7), Color(0.12, 0.16, 0.24), "metal", Color(1.0, 0.85, 0.55), size.x)
 	Build.light(b, Vector3(0, 2.6, front + 1.3), Color(1.0, 0.8, 0.5), 1.2, 7.0)
 	return [b, _step(at, face, 0, front + 1.6)]
+
+# ------------------------------------------------------------------ Port Halcyon
+## Tall, white and gilded, each with its own name over the door.
+static func tower(q: Quarter, at: Vector3, face: float, size: Vector3, o: Dictionary) -> Array:
+	var b := Skyport.building(q, at, deg_to_rad(face), size, o.get("wall", Color(0.94, 0.92, 0.88)), o.get("door", Color(0.6, 0.35, 0.65)), o.get("shop", "HOUSE"))
+	b.add_to_group("house")
+	return [b, _step(at, face, 0, size.z * 0.5 + 1.5)]

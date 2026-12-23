@@ -202,18 +202,12 @@ static func tent(parent: Node3D, pos: Vector3, yaw: float, r: float, cloth: Colo
 	root.rotation.y = yaw
 	var body := StaticBody3D.new()
 	root.add_child(body)
-	Build.cyl(root, r * 1.05, 0.3, m_wood(), Vector3(0, 0.15, 0), Vector3.ZERO, -1.0, 10)
-	var cone := Build.cyl(root, r, r * 1.4, m_canvas(cloth), Vector3(0, r * 0.7 + 0.9, 0), Vector3.ZERO, 0.15, 10)
-	cone.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
-	Build.cyl(root, r * 1.02, 0.4, m_canvas(cloth.darkened(0.3)), Vector3(0, 0.9, 0), Vector3.ZERO, r * 1.02, 10)
-	Build.cyl(root, 0.06, 1.4, m_wood(), Vector3(0, r * 1.4 + 0.9, 0))
-	Build.box(root, Vector3(0.05, 0.5, 0.8), m_canvas(cloth.lightened(0.3)), Vector3(0, r * 1.4 + 1.3, 0.4))
-	Build.box(root, Vector3(1.2, 1.8, 0.1), m_dark(), Vector3(0, 1.2, r * 0.9), Vector3(-26, 0, 0))
-	Build.collider_cyl(body, r * 0.9, r * 1.2, Vector3(0, r * 0.6, 0))
-	Build.sphere(root, 0.22, m_lamp(), Vector3(0.9, 2.0, r * 0.95), Vector3.ONE, 8)
-	Build.light(root, Vector3(0.9, 2.0, r + 0.6), Color(1.0, 0.75, 0.45), 1.0, 7.0)
+	Models.place(root, "outlands/wayfarer_tent", Vector3.ZERO, 0.0, r / 3.9, {"canvas_sail": cloth.lerp(Color(0.92, 0.86, 0.74), 0.25), "cloth_red": cloth.darkened(0.45), "planks_wood": Color(0.42, 0.29, 0.19)})
+	Build.cyl(root, r * 0.96, 0.08, Build.mat(cloth.darkened(0.25), 0.95, 0.0, 0.0, "quilt"), Vector3(0, 0.06, 0), Vector3.ZERO, -1.0, 24)
+	Build.collider_cyl(body, r * 0.95, r * 1.4, Vector3(0, r * 0.7, 0))
+	Build.light(root, Vector3(0, 2.0, r + 0.9), Color(1.0, 0.75, 0.45), 1.0, 7.0)
 	if sign_text != "":
-		Build.label(root, sign_text, Vector3(0, r * 1.4 + 2.4, 0), cloth.lightened(0.4), 72)
+		Build.label(root, sign_text, Vector3(0, r * 1.8 + 1.4, 0), cloth.lightened(0.4), 72)
 	return root.global_position + Basis(Vector3.UP, yaw) * Vector3(0, 0, r + 1.6)
 
 ## A Wayfarer paper lantern on a crooked pole.

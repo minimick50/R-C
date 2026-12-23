@@ -1679,3 +1679,86 @@ if want("town_mast"):
         t = fold(Q, 8)
         return np.maximum(t[:, 2] - np.interp(Q[:, 1], [0, 0.45, 0.5], [2.35, 2.3, 2.1]), np.maximum(-0.3 - Q[:, 1], Q[:, 1] - 0.5))
     go("town_mast", [["body", (0, 0, 0), [piece("planks_wood", timber_, 6200, 0.05, 0.19), piece("thatch_straw", roof, 500, 0.08, 0.3), piece("steel_part", metal, 2600, 0.035, 0.13), piece("glow_warm", lamps, 240, 0.04, 0.13), piece("glyph_stone", foot, 400, 0.09, 0.34)]]], ((0, 7.2, 0), 25.0, -32), 1.3)
+
+# ------------------------------------------------------------------ Meridian: the Wayfarers
+if want("wayfarer_tent"):
+    # a round tent 8 across and 6.6 high: patched cloth on bent poles, a smoke hole, its flap open towards +Z
+    span((-4.7, -0.3, -4.7), (4.7, 7.6, 5.6))
+
+    def Rt(y):
+        return np.interp(y, [0, 1.7, 1.9, 3.4, 4.9, 5.5], [3.85, 3.75, 3.95, 2.5, 0.95, 0.62])
+
+    def cloth(Q):
+        r, a = polar(Q)
+        y = Q[:, 1]
+        sag = 0.16 * np.abs(np.sin(a * 6)) * np.interp(y, [0, 1.8, 3.6, 5.4], [0.3, 0.6, 1.0, 0.1])
+        d = np.abs(r - Rt(y) + sag) - 0.08
+        d = np.maximum(d, np.maximum(-0.2 - y, y - 5.45)) * 0.7
+        flap = np.maximum(np.maximum(np.abs(Q[:, 0]) - np.interp(y, [0, 2.7], [1.0, 0.25]), y - 2.7), 1.5 - Q[:, 2])
+        d = np.maximum(d, -flap)
+        fold_ = np.maximum(np.maximum(np.abs(np.abs(Q[:, 0]) - np.interp(y, [0, 2.7], [1.5, 0.35])) - np.interp(y, [0, 2.7], [0.5, 0.12]), np.maximum(-0.1 - y, y - 2.8)), np.abs(Q[:, 2] - 3.95 + 0.25 * np.abs(Q[:, 0])) - 0.09)
+        return np.minimum(d, fold_)
+
+    def trim(Q):
+        r, a = polar(Q)
+        y = Q[:, 1]
+        eave = np.maximum(np.abs(r - 3.98) - 0.09, np.abs(y - 1.72 - 0.16 * np.abs((a * 24 / math.tau) % 1.0 - 0.5) * 2) - 0.2)
+        eave = np.maximum(eave, np.where(Q[:, 2] > 0, 0.9 - np.abs(Q[:, 0]), -9))
+        band = np.maximum(np.abs(r - Rt(y) - 0.03) - 0.09, np.abs(y - 3.2) - 0.14)
+        k = np.round(a / (math.tau / 12)) * (math.tau / 12)
+        P = np.stack([r * np.sin(a - k), y, r * np.cos(a - k)], axis=1)
+        dia = np.maximum(np.abs(P[:, 0]) * 1.2 + np.abs(y - 2.55) - 0.34, np.abs(r - Rt(y) - 0.02) - 0.12)
+        return least(eave, band, dia)
+
+    def wood(Q):
+        t = fold(Q, 12, math.pi / 12)
+        poles = chain(t, [(0, -0.2, 3.95), (0, 1.8, 3.95), (0, 3.4, 2.55), (0, 5.4, 0.72), (0, 7.0, -0.45)], [0.09, 0.09, 0.08, 0.07, 0.05], 0.05)
+        ring = np.maximum(np.abs(polar(Q)[0] - 0.72) - 0.1, np.abs(Q[:, 1] - 5.42) - 0.1)
+        door = np.minimum(cap(sym(Q), (1.15, -0.1, 4.05), (0.2, 3.2, 3.5), 0.09), cap(Q, (0, 3.0, 3.6), (0, 2.3, 4.9), 0.05))
+        return least(poles, ring, door)
+    go("wayfarer_tent", [["body", (0, 0, 0), [piece("canvas_sail", cloth, 3400, 0.075, 0.28), piece("cloth_red", trim, 2600, 0.05, 0.18), piece("planks_wood", wood, 2600, 0.05, 0.18), piece("glow_warm", lambda Q: ell(Q, (0, 2.05, 4.9), (0.16, 0.22, 0.16)), 80, 0.04, 0.12)]]], ((0, 3.0, 0), 19.0, -28), 1.2)
+
+if want("bow_wagon"):
+    # a bow-top living wagon 5 long: canvas over hoops, painted ends, steps at the front (+Z)
+    span((-1.9, -0.1, -3.4), (1.9, 4.3, 4.4))
+
+    def top(Q):
+        P = Q[:, 1] - 2.1
+        r = np.where(P > 0, np.hypot(Q[:, 0] / 1.42, P / 1.75), np.maximum(np.abs(Q[:, 0]) / 1.42, 0))
+        d = np.maximum((r - 1.03) * 1.4, np.maximum(np.abs(Q[:, 2]) - 2.55, 1.9 - Q[:, 1]))
+        ribs = 0.035 * np.abs(np.sin(Q[:, 2] * 3.7))
+        return d + ribs
+
+    def body(Q):
+        P = Q[:, 1] - 2.1
+        inside = np.where(P > 0, np.hypot(Q[:, 0] / 1.36, P / 1.69) - 1.0, np.abs(Q[:, 0]) - 1.36)
+        ends = np.maximum(np.maximum(inside - 0.06, np.abs(np.abs(Q[:, 2]) - 2.52) - 0.09), 1.3 - Q[:, 1])
+        doorway = np.maximum(np.maximum(np.abs(Q[:, 0]) - 0.5, Q[:, 1] - 3.0), -Q[:, 2])
+        ends = np.maximum(ends, -np.maximum(doorway, 2.32 - Q[:, 2]))
+        w = np.interp(Q[:, 1], [1.05, 2.1], [1.05, 1.36])
+        tub = np.maximum(np.maximum(np.abs(Q[:, 0]) - w, np.abs(Q[:, 2]) - 2.5), np.maximum(1.05 - Q[:, 1], Q[:, 1] - 2.12))
+        tub = np.maximum(tub, -np.maximum(np.maximum(np.abs(Q[:, 0]) - w + 0.1, np.abs(Q[:, 2]) - 2.36), 1.2 - Q[:, 1]))
+        return np.minimum(ends, groove(tub, np.abs((Q[:, 1] / 0.27) % 1.0 - 0.5) * 0.27, 0.02, 0.04))
+
+    def gold(Q):
+        m = np.stack([np.abs(Q[:, 0]), Q[:, 1], np.abs(Q[:, 2])], axis=1)
+        rail = np.maximum(np.abs(m[:, 0] - 1.42) - 0.06, np.maximum(np.abs(Q[:, 1] - 2.1) - 0.07, m[:, 2] - 2.6))
+        P = Q[:, 1] - 2.1
+        r = np.hypot(Q[:, 0] / 1.42, P / 1.75)
+        bow = np.maximum(np.maximum(np.abs(r - 1.0) * 1.4 - 0.1, np.abs(m[:, 2] - 2.6) - 0.08), -P)
+        scroll = np.maximum(np.minimum(np.abs(np.hypot(m[:, 0] - 0.95, Q[:, 1] - 2.55) - 0.2) - 0.045, np.hypot(m[:, 0] - 0.95, Q[:, 1] - 2.55) - 0.08), np.abs(m[:, 2] - 2.62) - 0.05)
+        door = np.maximum(np.abs(np.maximum(np.abs(Q[:, 0]) - 0.53, Q[:, 1] - 3.03)) - 0.06, np.maximum(np.abs(Q[:, 2] - 2.62) - 0.07, 1.3 - Q[:, 1]))
+        return least(rail, bow, scroll, door)
+
+    def wheels(Q):
+        out = []
+        for z, R in ((1.5, 0.62), (-1.45, 0.82)):
+            x = np.abs(np.abs(Q[:, 0]) - 1.28)
+            y, w = Q[:, 1] - R, Q[:, 2] - z
+            r, a = np.hypot(y, w), np.arctan2(y, w)
+            k = np.round(a / (math.tau / 10)) * (math.tau / 10)
+            out += [np.maximum(np.abs(r - R + 0.05) - 0.06, x - 0.08), np.maximum(np.maximum(np.abs(r * np.sin(a - k)) - 0.04, r - R), x - 0.04), np.maximum(r - 0.13, x - 0.14), cap(Q, (-1.28, R, z), (1.28, R, z), 0.07)]
+        frame = np.minimum(box(Q, (0, 0.95, 0), (0.75, 0.09, 2.4), 0.03), cap(sym(Q), (0.45, 0.9, 2.3), (0.35, 0.55, 4.2), 0.06))
+        steps = least(*[box(Q, (0, 0.95 - k * 0.32, 2.75 + k * 0.3), (0.46, 0.04, 0.16), 0.01) for k in range(3)])
+        return least(frame, steps, *out)
+    go("bow_wagon", [["body", (0, 0, 0), [piece("canvas_sail", top, 1500, 0.045, 0.16), piece("paint_red", body, 1600, 0.04, 0.14), piece("brass_gold", gold, 2600, 0.03, 0.11), piece("planks_wood", wheels, 4200, 0.03, 0.11), piece("glow_warm", lambda Q: least(ell(Q, (0.78, 2.9, 2.75), (0.12, 0.17, 0.12)), np.maximum(np.maximum(np.abs(Q[:, 0]) - 0.28, np.abs(Q[:, 1] - 2.75) - 0.24), np.abs(Q[:, 2] + 2.58) - 0.06)), 160, 0.035, 0.11)]]], ((0, 1.9, 0.4), 11.5, -38), 1.1)

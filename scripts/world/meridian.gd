@@ -366,9 +366,7 @@ func _build_camp() -> void:
 		var a := k * TAU / 10.0
 		Build.box(ring, Vector3(0.7, 0.45, 0.5), Twilight.m_stone(), Vector3(cos(a) * 1.8, 0.22, sin(a) * 1.8), Vector3(0, -rad_to_deg(a), 0))
 	Build.collider_cyl(ring, 2.1, 0.5, Vector3(0, 0.25, 0))
-	var flame := Build.sphere(ring, 0.8, Build.glow(Color(1.0, 0.55, 0.2), 4.0), Vector3(0, 0.7, 0), Vector3(1, 1.5, 1), 10)
-	flame.name = "Flame"
-	flame.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	Wayfarers.fire(ring)
 	_campfire_light = Build.light(ring, Vector3(0, 1.6, 0), Color(1.0, 0.6, 0.3), 2.4, 18.0)
 	var pole := Twilight.m_wood()
 	Build.cyl(self, 0.14, 8.0, pole, c + Vector3(3.2, 4.0, -3.2))
@@ -386,31 +384,8 @@ func _build_camp() -> void:
 		if Twilight.path_distance(Twilight.CAMP + lp2) < 5.0:
 			continue
 		Twilight.lantern_post(self, _cp(lp2.x, lp2.y))
-	# Handcarts and bundles: everything the Wayfarers own travels with them
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 8484
-	for k in 6:
-		var a4 := rng.randf() * TAU
-		var sp := Vector2(sin(a4), cos(a4)) * rng.randf_range(8.0, 26.0)
-		if Twilight.path_distance(Twilight.CAMP + sp) < 4.0:
-			continue
-		_cart(_cp(sp.x, sp.y), rng.randf() * TAU, rng)
+	Wayfarers.dress(self)
 	_marker("camp_gate", Twilight.point(Twilight.CAMP_GATE.x, Twilight.CAMP_GATE.y, 1.0))
-
-func _cart(pos: Vector3, yaw: float, rng: RandomNumberGenerator) -> void:
-	var root := StaticBody3D.new()
-	add_child(root)
-	root.global_position = pos
-	root.rotation.y = yaw
-	var wood := Twilight.m_wood()
-	Build.box(root, Vector3(1.6, 0.6, 2.4), wood, Vector3(0, 0.9, 0))
-	for side in [-1, 1]:
-		Build.cyl(root, 0.55, 0.12, wood, Vector3(0.86 * side, 0.55, 0), Vector3(0, 0, 90), -1.0, 10)
-	Build.box(root, Vector3(0.08, 0.08, 1.6), wood, Vector3(0, 0.8, 1.9))
-	for k in 3:
-		var cloth: Color = [Color(0.7, 0.35, 0.3), Color(0.35, 0.5, 0.55), Color(0.75, 0.62, 0.35)][rng.randi() % 3]
-		Build.sphere(root, 0.4, Twilight.m_canvas(cloth), Vector3(rng.randf_range(-0.4, 0.4), 1.45, -0.7 + k * 0.7), Vector3(1, 0.7, 1), 8)
-	Build.collider_box(root, Vector3(1.6, 1.4, 2.4), Vector3(0, 0.8, 0))
 
 func _build_waystones() -> void:
 	for i in 3:

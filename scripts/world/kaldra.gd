@@ -327,6 +327,8 @@ func _build_scenery() -> void:
 			continue
 		var s := rng.randf_range(0.6, 2.4)
 		var p := Foundry.point(x, z, -s * 0.3)
+		if Vector2(p.x, p.z).distance_to(BigMagnet.SPOT) < 16.0:
+			continue
 		rocks.append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(s * 1.3, s * 0.9, s)), p))
 		if s > 1.3:
 			var cs := CollisionShape3D.new()
@@ -513,6 +515,7 @@ func _build_cogs() -> void:
 			return Game.at_stage("spare_parts", 0) and not Game.flags.has("cog_%d" % idx))
 	_marker("cog", cogs[0].global_position + Vector3.UP * 2.0)
 	_marker("scrapfields", Foundry.point(Foundry.SCRAPFIELDS.x, Foundry.SCRAPFIELDS.y, 1.0))
+	BigMagnet.add_to(self)
 
 func _yd(dx: float, dz: float, lift := 0.0) -> Vector3:
 	return Foundry.point(Foundry.YARD.x + dx, Foundry.YARD.y + dz, lift)

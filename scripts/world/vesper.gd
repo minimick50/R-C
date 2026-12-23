@@ -80,6 +80,7 @@ func _ready() -> void:
 	_build_corsair()
 	_build_gallows()
 	_build_eye()
+	StormJars.add_to(self)
 	_build_sondes()
 	_build_npcs()
 	_build_enemies()
@@ -275,7 +276,7 @@ func _ok_for_plant(x: float, z: float, margin: float) -> bool:
 			return false
 		if d < m[1] and m[1] < 20.0 and margin > 0.0:
 			return false
-	if p.distance_to(Stormfront.STATION) < 14.0 or p.distance_to(Stormfront.LANDING) < 12.0 or p.distance_to(Stormfront.DOCK) < 26.0:
+	if p.distance_to(StormJars.SPOT) < 21.0 or p.distance_to(Stormfront.STATION) < 14.0 or p.distance_to(Stormfront.LANDING) < 12.0 or p.distance_to(Stormfront.DOCK) < 26.0:
 		return false
 	return true
 
@@ -328,7 +329,7 @@ func _build_foliage() -> void:
 				if absf(x) > 184 or absf(z) > 184 or Stormfront.path_distance(Vector2(x, z)) < 1.6:
 					continue
 				var gp := Vector2(x, z)
-				if gp.distance_to(Stormfront.EYE) < Stormfront.ARENA_R + 2.0 or gp.distance_to(Stormfront.STATION) < 10.0 or gp.distance_to(Stormfront.LANDING) < 10.0:
+				if gp.distance_to(Stormfront.EYE) < Stormfront.ARENA_R + 2.0 or gp.distance_to(StormJars.SPOT) < 16.5 or gp.distance_to(Stormfront.STATION) < 10.0 or gp.distance_to(Stormfront.LANDING) < 10.0:
 					continue
 				var h := Stormfront.height_at(x, z)
 				var nrm := (Stormfront.height_at(x + 1.0, z) - h)

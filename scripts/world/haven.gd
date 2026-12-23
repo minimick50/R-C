@@ -67,6 +67,7 @@ func _ready() -> void:
 	_build_landing()
 	_build_haven()
 	_build_river()
+	Skimming.add_to(self)
 	_build_towers()
 	_build_gate()
 	_build_yard()

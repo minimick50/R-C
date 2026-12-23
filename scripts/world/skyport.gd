@@ -357,10 +357,8 @@ static func promenade(parent: Node3D, rng: RandomNumberGenerator) -> Dictionary:
 		Build.sphere(arm, pl[1], Build.mat(pl[2], 0.5, 0.1, 0.4), Vector3(pl[0], 0, 0))
 	out["orrery"] = orrery
 	Build.light(parent, c + Vector3(0, 6.5, 0), Color(1.0, 0.75, 0.4), 3.0, 18.0)
-	# Inlaid paving rings
-	for rr in [12.0, 24.0]:
-		var inlay := Build.torus(parent, rr - 0.15, rr + 0.15, Build.glow(Color(1.0, 0.7, 0.4), 1.2), c + Vector3(0, 0.02, 0))
-		inlay.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	# The lanes and the worlds they go to, laid out in the paving with the orrery at the middle
+	StarFloor.make(parent, c, 24.4, Build.mat(Color(0.84, 0.72, 0.62), 0.7, 0.0, 0.0, "stone"), Build.mat(Color(0.13, 0.2, 0.36), 0.45, 0.1, 0.0, "stone"), Build.mat(Color(0.95, 0.7, 0.34), 0.4, 0.3, 0.1), Color(0.6, 0.95, 1.0), 12)
 	# Lamps
 	for i in 12:
 		var a := i * TAU / 12.0 + 0.13
@@ -369,7 +367,46 @@ static func promenade(parent: Node3D, rng: RandomNumberGenerator) -> Dictionary:
 	for i in 8:
 		var a := i * TAU / 8.0 + 0.39
 		planter(parent, c + Vector3(sin(a) * 9.0, 0, cos(a) * 9.0), rng)
+	_market(parent, c)
 	return out
+
+## What fills a square in a trading city: pavement tables, a stall or two, somebody's cart, and a telescope that takes coins.
+static func _market(parent: Node3D, c: Vector3) -> void:
+	var spot := func(deg: float, r: float) -> Vector3: return c + Vector3(sin(deg_to_rad(deg)), 0, cos(deg_to_rad(deg))) * r
+	for g in [["props/prop_stall", 21.0, 16.2, 201.0, 1.0, Vector3(3.6, 2.5, 1.7)], ["props/prop_stall", 150.0, 15.6, 330.0, 1.0, Vector3(3.6, 2.5, 1.7)], ["props/prop_stall", -36.0, 16.4, 144.0, 1.0, Vector3(3.6, 2.5, 1.7)],
+		["dress/cart", 29.0, 18.8, 300.0, 1.0, Vector3(1.6, 1.2, 2.6)], ["fair/balloons", 50.0, 20.6, 0.0, 1.0, Vector3(0.7, 1.6, 0.7)], ["dress/parcel_heap", 68.0, 21.8, 20.0, 0.7, Vector3(2.2, 1.3, 2.2)], ["parcel_stack", 73.5, 24.2, 80.0, 0.66, Vector3(1.8, 1.8, 1.2)],
+		["dress/telescope", 206.0, 21.6, 20.0, 1.1, Vector3(0.8, 1.4, 0.8)], ["dress/telescope", 172.0, 21.4, 0.0, 1.1, Vector3(0.8, 1.4, 0.8)], ["dress/pots", 156.0, 18.2, 0.0, 0.9, Vector3(1.4, 1.0, 1.4)], ["dress/planter", -47.0, 18.6, 50.0, 1.0, Vector3(1.6, 1.0, 1.0)],
+		["dress/vending", 104.0, 22.8, 284.0, 1.0, Vector3(1.2, 2.0, 1.0)], ["dress/terminal", -112.0, 21.4, 68.0, 1.0, Vector3(0.9, 1.6, 0.8)], ["props/prop_bench", 92.0, 13.2, 92.0, 1.0, Vector3(1.9, 0.9, 0.8)], ["props/prop_bench", -92.0, 13.2, -92.0, 1.0, Vector3(1.9, 0.9, 0.8)], ["props/prop_bench", 8.0, 21.6, 188.0, 1.0, Vector3(1.9, 0.9, 0.8)]]:
+		Structures.stand(parent, g[0], spot.call(g[1], g[2]), g[5], g[4], {}, g[3])
+	var cream := Build.mat(Color(0.95, 0.9, 0.8), 0.5)
+	var i := 0
+	for g in [[-80.0, 18.4], [-71.0, 21.0], [-104.0, 17.6], [186.0, 15.4], [167.0, 13.8], [60.0, 14.6], [112.0, 17.2]]:
+		var at: Vector3 = spot.call(g[0], g[1])
+		var b := StaticBody3D.new()
+		parent.add_child(b)
+		b.position = at
+		Build.collider_cyl(b, 0.6, 1.0, Vector3(0, 0.5, 0))
+		Build.cyl(b, 0.62, 0.07, cream, Vector3(0, 0.82, 0), Vector3.ZERO, -1.0, 24)
+		Build.torus(b, 0.58, 0.66, m_gold(), Vector3(0, 0.82, 0))
+		Build.cyl(b, 0.05, 2.7, m_gold(), Vector3(0, 1.35, 0), Vector3.ZERO, -1.0, 10)
+		Build.cyl(b, 0.34, 0.08, m_gold(), Vector3(0, 0.04, 0), Vector3.ZERO, 0.26, 20)
+		var hue: Color = [Color(0.86, 0.32, 0.3), Color(0.2, 0.5, 0.62), Color(0.92, 0.66, 0.26)][i % 3]
+		for k in 8:
+			# The parasol, in alternate gores
+			var gore := Build.prism(b, Vector3(1.3, 0.62, 0.05), Build.mat(hue if k % 2 == 0 else Color(0.95, 0.91, 0.83), 0.85, 0.0, 0.0, "cloth"), Vector3.ZERO)
+			var a := k * TAU / 8.0
+			gore.basis = Basis(Vector3(cos(a), 0, -sin(a)) * 1.0, Vector3(-sin(a) * 1.0, 0.42, -cos(a) * 1.0) * 2.35, Vector3(sin(a), 0.0, cos(a)))
+			gore.position = Vector3(sin(a) * 0.74, 2.42, cos(a) * 0.74)
+		Build.sphere(b, 0.08, m_gold(), Vector3(0, 2.8, 0), Vector3.ONE, 10)
+		for k in 3:
+			var a := k * TAU / 3.0 + i
+			var st := Vector3(sin(a), 0, cos(a)) * 1.12
+			Build.cyl(b, 0.26, 0.09, Build.mat(hue, 0.7, 0.0, 0.0, "leather"), st + Vector3(0, 0.52, 0), Vector3.ZERO, 0.24, 18)
+			Build.cyl(b, 0.04, 0.5, m_gold(), st + Vector3(0, 0.25, 0), Vector3.ZERO, -1.0, 8)
+			Build.cyl(b, 0.2, 0.05, m_gold(), st + Vector3(0, 0.03, 0), Vector3.ZERO, 0.16, 14)
+		for k in 2:
+			Build.cyl(b, 0.07, 0.12, cream, Vector3(0.28 * (1 - 2 * k), 0.92, 0.14), Vector3.ZERO, 0.09, 12)
+		i += 1
 
 ## The Archive: a round hall with a glass dome, a sealed door, and three star projectors inside.
 static func archive(parent: Node3D, door_angle: float) -> Dictionary:

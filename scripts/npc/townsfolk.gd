@@ -12,6 +12,7 @@ const REACH := 32.0
 ## [middle of town, how many people, the quest that ends the story here, colours they wear]
 const TOWNS := {
 	"verdance": [Vector2(0, 0), 5, "liftoff", [Color(0.36, 0.5, 0.3), Color(0.62, 0.42, 0.24), Color(0.3, 0.42, 0.5)]],
+	"halcyon": [Vector2(0, 30), 6, "the_archive", [Color(0.34, 0.6, 0.78), Color(0.86, 0.54, 0.26), Color(0.62, 0.36, 0.56)]],
 	"tessaly": [Vector2(-30, 58), 4, "cold_heart", [Color(0.75, 0.32, 0.22), Color(0.25, 0.42, 0.6), Color(0.85, 0.62, 0.25)]],
 	"solenne": [Vector2(-45, 72), 5, "hostile_director", [Color(0.2, 0.55, 0.58), Color(0.86, 0.56, 0.24), Color(0.72, 0.3, 0.3)]],
 	"embrys": [Vector2(-58, 98), 4, "heart_of_forge", [Color(0.55, 0.3, 0.2), Color(0.8, 0.46, 0.16), Color(0.34, 0.36, 0.42)]],
@@ -31,6 +32,11 @@ const TALK := {
 		"after": ["Quiet, isn't it? I keep waking up to check.", "They left a digger behind. The kids have named it Susan.", "I can hear frogs again. I'd forgotten I don't like frogs."],
 		"letter": ["The Marshal kicked the gate on the left. It OPENED.", "Fen waved at the lamp last night. Waved!"],
 		"kid": ["Is he a bat or a robot?", "I can jump nearly as high as you.", "Do the spinny thing!"]},
+	"halcyon": {
+		"now": ["Mind the edge. There's rather a lot of it.", "Docking fee's gone up. While you were docking.", "I came for a day. That was the spring before last.", "The security's all in yellow now. It suits nobody.", "Don't look down. Look at the hats! Lovely hats."],
+		"after": ["The Archive's OPEN. I went in and read a book about bread.", "Yellow's gone out of fashion overnight. Funny, that.", "I leaned on a railing today. Just to celebrate."],
+		"letter": ["Read the sign over Mags's till. Go on. Very quietly.", "NO REFUNDS. I've had it put on a mug."],
+		"kid": ["I dropped a grape off the edge. It's STILL FALLING.", "Can your ship do a loop? Mum says no. Can it?", "I'm going to live in the clouds. I mean, lower clouds."]},
 	"tessaly": {
 		"now": ["Can't stop. If I stop I freeze.", "Hat. HAT. Where is your hat?", "The boiler's making the noise again.", "Soup's at noon. It's always the same soup.", "Something's been knocking under the ice."],
 		"after": ["Warm toes. Both of them. Both FEET, I mean.", "The knocking stopped. I sort of miss it.", "It's nearly above freezing. I might take off a scarf."],
@@ -160,6 +166,8 @@ func _survey() -> void:
 			if Vector2(c).length() * CELL > REACH:
 				continue
 			var h := Terrain.height_at(p.x, p.y)
+			if minf(minf(Terrain.height_at(p.x + 1.6, p.y), Terrain.height_at(p.x - 1.6, p.y)), minf(Terrain.height_at(p.x, p.y + 1.6), Terrain.height_at(p.x, p.y - 1.6))) < h - 3.0:
+				continue
 			var ray := PhysicsRayQueryParameters3D.create(Vector3(p.x, h + 1.5, p.y), Vector3(p.x, h - 1.0, p.y))
 			var hit := space.intersect_ray(ray)
 			if hit.is_empty() or hit.normal.y < 0.8 or hit.position.y - h > 0.5:

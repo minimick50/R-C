@@ -29,7 +29,6 @@ uniform float brightness = 1.0;
 uniform float glint = 0.0;                                // snow and sand sparkle
 uniform vec4 crack_glow : source_color = vec4(0.0, 0.0, 0.0, 1.0);
 uniform float crack_energy = 0.0;
-uniform float crack_level = 0.25;
 uniform float snowy = 0.0;                               // clean white, blue in the hollows, carved by the wind
 
 global uniform float biome_wet;
@@ -168,8 +167,16 @@ void fragment() {
 
 	vec3 e = vec3(0.0);
 	if (crack_energy > 0.0) {
-		float heat = smoothstep(crack_level, crack_level * 0.25, height - (macro - 0.5) * 0.25) * smoothstep(0.42, 0.66, mid * 0.6 + macro * 0.4) * (1.0 - cliff);
-		e += crack_glow.rgb * heat * crack_energy * (0.8 + 0.2 * sin(TIME * 1.3 + macro * 20.0));
+		// Cracks in the crust: black at the lips, red in the depth and nearly white where it is widest
+		float thin = smoothstep(0.45, 0.66, mid * 0.5 + macro * 0.5) * (1.0 - cliff);
+		if (thin > 0.0) {
+			vec2 at = q + vec2(height - 0.5, shade - 0.5) * 0.9 + vec2(mid, macro) * 5.0;
+			float seam = min(abs(w_noise(at * 0.34) - 0.5) * 2.0, abs(w_noise(at * 0.71 + 9.0) - 0.5) * 2.6 + 0.05);
+			float wide = mix(0.015, 0.10, thin * thin) + dist * 0.0012;
+			float heat = smoothstep(wide, wide * 0.1, seam) * thin;
+			c *= 1.0 - 0.7 * thin * smoothstep(wide + 0.26, wide, seam);
+			e += mix(crack_glow.rgb * 0.7, vec3(1.0, 0.62, 0.2), heat * heat * heat) * heat * crack_energy * (0.8 + 0.2 * sin(TIME * 1.3 + macro * 20.0));
+		}
 	}
 	if (glint > 0.0 && dist < 45.0) {
 		vec2 gp = q * 26.0;

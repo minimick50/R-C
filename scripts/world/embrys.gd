@@ -500,8 +500,7 @@ func _build_fields() -> void:
 		var root := Node3D.new()
 		add_child(root)
 		root.global_position = Ashlands.point(s2.x, s2.y)
-		var shard := Build.cyl(root, 0.35, 1.6, Build.glow(Color(0.5, 1.0, 1.0), 3.5), Vector3(0, 1.0, 0), Vector3(0, 0, 12), 0.0, 6)
-		shard.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		Carve.crystal(root, 0.34, 1.7, Surf.crystal(Color(0.4, 0.95, 1.0), 1.6), Vector3(0, 1.0, 0), Vector3(0, 0, 12))
 		Build.light(root, Vector3(0, 1.4, 0), Color(0.4, 0.95, 1.0), 1.2, 6.0)
 		shards.append(root)
 		var idx := i

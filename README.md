@@ -92,6 +92,9 @@ Every world has a second land. On the eleven ground worlds a pass runs through t
 | Farthing | The Night Mail Line | A train to ride, with mailbags to catch from its roof |
 | Jubilee | The Crazy Green | Six holes of golf, played with the wrench |
 
+## Weather and open country
+Clouds drift over and their shadows cross the ground. Snow settles on roofs, rocks and ledges in Tessaly, sand in Solenne and ash in Embrys, and there are puddles to splash through where it has rained. Between the towns stand rock spires and arches, basalt columns, ice shards, cacti and burnt or bare trees, different on each world. Port Halcyon floats on proper islands, with rock, roots and engines underneath.
+
 ## Towns
 
 People live in the towns now. They walk the lanes, stop to talk to each other, step out of Jax's way and say what is on their minds, which changes once the trouble there is over and again when the town's lost letter arrives. One of them is a child who will follow you about. Trucks, a mail coach and wagons drawn by woollies use the roads between; they stop for you, and you can ride on the roof.

@@ -179,9 +179,6 @@ static func m_dark() -> Material:
 static func m_krell() -> Material:
 	return Build.mat(Color(0.95, 0.72, 0.15), 0.45, 0.4)
 
-static func m_glass() -> Material:
-	return Build.glow(Color(0.35, 0.9, 1.0, 0.85), 2.2)
-
 static func m_lava() -> Material:
 	var m := ShaderMaterial.new()
 	m.shader = preload("res://shaders/lava.gdshader")
@@ -234,8 +231,8 @@ static func lamp(parent: Node3D, pos: Vector3, color: Color) -> void:
 static func crystal_cluster(parent: Node3D, pos: Vector3, s: float, rng: RandomNumberGenerator) -> void:
 	for k in 5:
 		var h := rng.randf_range(1.0, 2.6) * s
-		var c := Build.cyl(parent, 0.28 * s, h, m_glass(), pos + Vector3(rng.randf_range(-0.6, 0.6) * s, h * 0.45, rng.randf_range(-0.6, 0.6) * s), Vector3(rng.randf_range(-25, 25), rng.randf() * 90.0, rng.randf_range(-25, 25)), 0.0, 6)
-		c.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var at := pos + Vector3(rng.randf_range(-0.6, 0.6) * s, h * 0.45, rng.randf_range(-0.6, 0.6) * s)
+		Carve.crystal(parent, 0.26 * s, h, Surf.crystal(Color(0.35, 0.9, 1.0)), at, Vector3(rng.randf_range(-25, 25), rng.randf() * 90.0, rng.randf_range(-25, 25)))
 
 ## A Veil-builder forge pillar: dark stone with a channel of molten light running up it.
 static func forge_pillar(parent: Node3D, p: Vector3, h: float, broken := false) -> void:

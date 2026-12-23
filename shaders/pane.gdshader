@@ -17,6 +17,10 @@ void vertex() {
 	at = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	out_n = normalize(MODEL_NORMAL_MATRIX * NORMAL);
 	mid = MODEL_MATRIX[3].xyz;
+	if (CUSTOM0.w > 0.5) {     // several windows in one piece: each corner knows the middle of its own, and which way it faces
+		mid = (MODEL_MATRIX * vec4(CUSTOM0.xyz, 1.0)).xyz;
+		out_n = normalize(MODEL_NORMAL_MATRIX * CUSTOM1.xyz);
+	}
 }
 
 float roll(vec3 p, float k) {

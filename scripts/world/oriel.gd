@@ -679,8 +679,7 @@ func _build_cradle() -> void:
 	rng.seed = 7171
 	for k in 9:
 		var h := rng.randf_range(4.0, 8.0)
-		var shard := Build.cyl(glass_wall, rng.randf_range(0.6, 1.0), h, Tidelands.m_glass(), Vector3(-4.4 + k * 1.1, h * 0.45, rng.randf_range(-0.4, 0.4)), Vector3(rng.randf_range(-10, 10), rng.randf() * 60.0, rng.randf_range(-12, 12)), 0.1, 6)
-		shard.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		Carve.crystal(glass_wall, rng.randf_range(0.6, 1.0), h, Surf.crystal(Color(0.35, 0.9, 1.0)), Vector3(-4.4 + k * 1.1, h * 0.45, rng.randf_range(-0.4, 0.4)), Vector3(rng.randf_range(-10, 10), rng.randf() * 60.0, rng.randf_range(-12, 12)))
 	Build.collider_box(glass_wall, Vector3(10.4, 8.0, 1.6), Vector3(0, 4.0, 0))
 	Build.label(self, "THE CRADLE", gp + Vector3(0, 11.0, 0), Color(1.0, 0.9, 0.75), 64)
 	_marker("cradle_gate", gp + Vector3(0, 1.0, 4.0))

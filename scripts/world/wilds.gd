@@ -18,7 +18,10 @@ const COUNTRY := {
 }
 const SHAPES := 3
 
+const NEAR_HOUSES := 13.0       # nothing wild grows in the streets
+
 var world := ""
+var _houses: Array[Vector2] = []
 
 static func add_to(scene: Node) -> void:
 	if scene == null or not COUNTRY.has(Game.location) or not scene.has_node("Dressing") or scene.has_node("Wilds"):
@@ -34,14 +37,14 @@ static func stuff(of: String, world_: String) -> Material:
 			var k: Array = Cliffs.ROCK[world_]
 			return Cliffs.rock(world_, k[1], k[0])
 		"basalt": return Surf.make("basalt", Color(0.2, 0.16, 0.17), 0.7, 0.0, {"model": true, "dress": 0.7, "wear": 0.7, "tile": 0.35})
-		"glass": return Surf.make("ice", Color(0.05, 0.04, 0.06), 0.12, 0.35, {"model": true, "wear": 0.5, "rim": 0.6, "wear_tint": Color(0.5, 0.26, 0.2)})
+		"glass": return Surf.make("ice", Color(0.17, 0.1, 0.15), 0.2, 0.0, {"model": true, "wear": 1.0, "rim": 1.0, "wear_tint": Color(0.86, 0.46, 0.32), "glow": Color(0.5, 0.1, 0.05), "glow_energy": 0.12})
 		"ice": return Surf.make("ice", Color(0.42, 0.66, 0.9), 0.14, 0.1, {"model": true, "dress": 0.45, "wear": 0.6, "rim": 0.7, "wear_tint": Color(0.85, 0.95, 1.0), "glow": Color(0.12, 0.3, 0.5), "glow_energy": 0.35})
 		"dusk": return Surf.make("ice", Color(0.5, 0.34, 0.72), 0.16, 0.1, {"model": true, "wear": 0.6, "rim": 0.7, "wear_tint": Color(0.95, 0.8, 1.0), "glow": Color(0.4, 0.22, 0.62), "glow_energy": 0.5})
 		"burnt": return Surf.make("bark", Color(0.07, 0.055, 0.055), 0.85, 0.0, {"model": true, "dress": 0.5, "tint2": Color(0.3, 0.1, 0.05, 0.7)})
 		"dry": return Surf.make("bark", Color(0.5, 0.36, 0.26), 0.9, 0.0, {"model": true, "tint2": Color(0.4, 0.22, 0.15, 0.6)})
 		"pale": return Surf.make("bark", Color(0.62, 0.55, 0.62), 0.85, 0.0, {"model": true, "tint2": Color(0.36, 0.28, 0.42, 0.6)})
 		"glazed": return Surf.make("bark", Color(0.2, 0.17, 0.18), 0.5, 0.0, {"model": true, "tint2": Color(0.22, 0.3, 0.16, 0.8)})
-		"cactus": return Surf.make("skin", Color(0.3, 0.5, 0.25), 0.7, 0.0, {"model": true, "tint2": Color(0.96, 0.36, 0.46, 1.0), "rim": 0.5})
+		"cactus": return Surf.make("skin", Color(0.4, 0.52, 0.32), 0.85, 0.0, {"model": true, "tint2": Color(0.96, 0.36, 0.46, 1.0), "rim": 0.35})
 		"snow": return Surf.make("snow", Color(0.9, 0.94, 1.0), 0.85, 0.0, {"model": true, "tile": 0.25, "vary": 0.25})
 		"ash": return Surf.make("sand", Color(0.36, 0.3, 0.3), 0.95, 0.0, {"model": true, "tile": 0.25, "vary": 0.4})
 	return Surf.make("rock", Color.GRAY)
@@ -57,6 +60,9 @@ func _ready() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash("wilds" + world)
 	var plan := Frontier.plan(world)
+	for h in get_tree().get_nodes_in_group("house"):
+		if h is Node3D:
+			_houses.append(Vector2(h.global_position.x, h.global_position.z))
 	var body := StaticBody3D.new()
 	add_child(body)
 	for g in COUNTRY[world]:
@@ -112,7 +118,7 @@ func _room(d: Dressing, p: Vector2, r: float, kind: String, plan) -> Vector3:
 	var h := Terrain.height_at(p.x, p.y)
 	if h < -40.0 or Terrain.water_level > -50.0 and h < Terrain.water_level + 0.7:
 		return Vector3.INF
-	if _spoken_for(p, r):
+	if _spoken_for(p, r) or kind != "drift" and _houses.any(func(h): return h.distance_to(p) < r + NEAR_HOUSES):
 		return Vector3.INF
 	var off: float = d._path.call(p)
 	if off < r + (4.5 if kind != "drift" else 1.5) or (plan and Frontier.in_pass(p.x, p.y, 20.0)):

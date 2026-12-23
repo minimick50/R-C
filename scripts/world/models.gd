@@ -24,11 +24,14 @@ static func has(id: String) -> bool:
 	return ResourceLoader.exists(DIR + id + ".glb")
 
 ## Makes one copy of a model. opts are passed on to every material (see Surf.make), plus shadow (bool).
+const CRYSTALS := ["dress/crystals"]
 const PANES := ["town/window_desert", "town/window_forge", "post/sash", "post/hatch", "post/bay", "post/rotunda"]
 
 static func make(id: String, palette := {}, opts := {}) -> Node3D:
 	if id in PANES:
 		opts = opts.merged({"pane": true})
+	if id in CRYSTALS:
+		opts = opts.merged({"crystal": true})
 	if not _scenes.has(id):
 		_scenes[id] = load(DIR + id + ".glb")
 	var ps: PackedScene = _scenes[id]
@@ -94,6 +97,58 @@ static func skin(parent: Node, id: String, part_name: String, palette := {}, pos
 	parent.add_child(m)
 	dress(m, palette)
 	return m
+
+static var _rooms := {}
+
+## For a model whose windows are all one piece of one material: a room behind each of them. `apart` is less than the gap between two
+## windows and more than the width of one.
+static func rooms(root: Node3D, part: String, color: Color, apart: float) -> void:
+	for mi in Surf.meshes(root):
+		var m := mi as MeshInstance3D
+		for i in m.mesh.get_surface_count() if m.mesh is ArrayMesh else 0:
+			var src := m.mesh.surface_get_material(i)
+			if src == null or src.resource_name != part:
+				continue
+			var key := "%d|%d" % [m.mesh.get_instance_id(), i]
+			if not _rooms.has(key):
+				_rooms[key] = _each_window(m.mesh.surface_get_arrays(i), apart)
+			var glass := MeshInstance3D.new()
+			glass.mesh = _rooms[key]
+			glass.material_override = Surf.pane(color)
+			glass.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			m.add_child(glass)
+
+static func _each_window(a: Array, apart: float) -> ArrayMesh:
+	var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+	var n: PackedVector3Array = a[Mesh.ARRAY_NORMAL]
+	var found := []              # [a corner of it, sum of corners, how many]
+	var of := PackedInt32Array()
+	for p in v:
+		var k := found.find_custom(func(f): return (f[0] as Vector3).distance_to(p) < apart)
+		if k < 0:
+			k = found.size()
+			found.append([p, Vector3.ZERO, 0])
+		found[k][1] += p
+		found[k][2] += 1
+		of.append(k)
+	var home := PackedFloat32Array()
+	var face := PackedFloat32Array()
+	for i in v.size():
+		var mid: Vector3 = found[of[i]][1] / float(found[of[i]][2])
+		var out := Vector3(mid.x, mid.length() * 0.18, mid.z).normalized()
+		home.append_array([mid.x, mid.y, mid.z, 1.0])
+		face.append_array([out.x, out.y, out.z])
+		v[i] += n[i] * 0.012
+	var arr := []
+	arr.resize(Mesh.ARRAY_MAX)
+	arr[Mesh.ARRAY_VERTEX] = v
+	arr[Mesh.ARRAY_NORMAL] = n
+	arr[Mesh.ARRAY_INDEX] = a[Mesh.ARRAY_INDEX]
+	arr[Mesh.ARRAY_CUSTOM0] = home
+	arr[Mesh.ARRAY_CUSTOM1] = face
+	var out_mesh := ArrayMesh.new()
+	out_mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr, [], {}, (Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT) | (Mesh.ARRAY_CUSTOM_RGB_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM1_SHIFT))
+	return out_mesh
 
 static func dress(root: Node, palette := {}, opts := {}) -> void:
 	for mi in Surf.meshes(root):
@@ -181,6 +236,8 @@ static func material_for(src: BaseMaterial3D, palette: Dictionary, opts: Diction
 	var c: Color = palette.get(name, palette.get(kind, src.albedo_color))
 	match kind:
 		"glow":
+			if opts.get("crystal", false):
+				return Surf.crystal(c)
 			var e: float = src.emission_energy_multiplier if src.emission_enabled else 2.5
 			return Surf.glow(c, palette.get(name + ":energy", e)) if not opts.get("pane", false) else Surf.pane(c)
 		"glass", "holo":

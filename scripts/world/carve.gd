@@ -165,6 +165,27 @@ static func _shards(st: SurfaceTool, rng: RandomNumberGenerator) -> void:
 		_tube(st, [foot, foot + way * tall * 0.62, foot + way * tall * 0.86, foot + way * tall], [fat * 0.8, fat, fat * 0.62, 0.012], 5, func(_p: Vector3, _o: Vector3, u: float) -> Color:
 			return Color(lerpf(0.45, 1.0, smoothstep(0.0, 0.5, u)), lerpf(0.15, 0.9, u), 0.0), Callable(), false, false)
 
+## One six-sided crystal standing on a node, a metre tall and two across the middle until it is scaled: thickest two thirds of the
+## way up, then a point that is a little off centre.
+static func crystal(parent: Node3D, wide: float, tall: float, mat: Material, pos: Vector3, turn: Vector3) -> MeshInstance3D:
+	if not _made.has("prism"):
+		var st := SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		var tone := func(_p: Vector3, _o: Vector3, _u: float) -> Color: return Color(1, 0, 0)
+		_tube(st, [Vector3(0, -0.5, 0), Vector3(0, 0.0, 0), Vector3(0, 0.22, 0), Vector3(0.12, 0.5, 0.05)], [0.62, 0.92, 1.0, 0.02], 6, tone, Callable(), false, false)
+		st.generate_normals()
+		st.index()
+		_made["prism"] = st.commit()
+	var m := MeshInstance3D.new()
+	m.mesh = _made["prism"]
+	m.material_override = mat
+	m.position = pos
+	m.rotation_degrees = turn
+	m.scale = Vector3(wide, tall, wide)
+	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	parent.add_child(m)
+	return m
+
 # ------------------------------------------------------------------ plants
 static func _limb(st: SurfaceTool, rng: RandomNumberGenerator, from: Vector3, way: Vector3, long: float, fat: float, deep: int) -> void:
 	var at := [from]
@@ -196,8 +217,10 @@ static func _tree(st: SurfaceTool, rng: RandomNumberGenerator) -> void:
 		_tube(st, [Vector3(0, 0.45, 0) + o * 0.12, o * 0.5 + Vector3(0, 0.12, 0), o * 0.95 - Vector3(0, 0.18, 0)], [0.17, 0.12, 0.05], 5, func(_p: Vector3, _q: Vector3, _u: float) -> Color: return Color(0.6, 0.25, 1.0))
 
 static func _stem(st: SurfaceTool, at: Array, wide: Array, ribs: int) -> void:
-	_tube(st, at, wide, ribs * 2, func(_p: Vector3, _o: Vector3, _u: float) -> Color: return Color(1, 0.2, 0),
-		func(_p: Vector3, a: float, _u: float) -> float: return 1.0 + 0.10 * cos(a * ribs))
+	_tube(st, at, wide, ribs * 2, func(_p: Vector3, o: Vector3, _u: float) -> Color:
+			var crown := 0.5 + 0.5 * cos(atan2(o.z, o.x) * ribs)
+			return Color(lerpf(0.3, 1.0, crown), crown * 0.6, 0),
+		func(_p: Vector3, a: float, _u: float) -> float: return 1.0 + 0.15 * cos(a * ribs))
 
 static func _cactus(st: SurfaceTool, rng: RandomNumberGenerator) -> void:
 	var tall := rng.randf_range(3.0, 4.6)

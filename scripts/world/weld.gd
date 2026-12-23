@@ -154,7 +154,7 @@ func _still(m: MeshInstance3D, scene: Node) -> bool:
 	if s.shader == Surf.SHADER:
 		if not Surf.shared(s) or int(s.get_shader_parameter("mode")) != 0:
 			return false
-	elif not (s.shader == Surf.GLOW and Surf.shared(s) or s.shader == Foliage.foliage_shader):
+	elif not (s.shader in [Surf.GLOW, Surf.CRYSTAL] and Surf.shared(s) or s.shader == Foliage.foliage_shader):
 		return false
 	if m.transparency > 0.0 or m.visibility_range_begin > 0.0 or not String(m.name).begins_with("@") or m.global_basis.determinant() <= 0.0:
 		return false

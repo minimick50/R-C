@@ -142,6 +142,7 @@ static func settle(m: Material, amount: float) -> Material:
 	return _settled[key]
 
 const PANE := preload("res://shaders/pane.gdshader")
+const CRYSTAL := preload("res://shaders/crystal.gdshader")
 
 ## A window with a lit room behind it.
 static func pane(color: Color, energy := 1.0) -> ShaderMaterial:
@@ -152,6 +153,18 @@ static func pane(color: Color, energy := 1.0) -> ShaderMaterial:
 		m.set_shader_parameter("tint", color)
 		m.set_shader_parameter("energy", energy)
 		_cache[key] = m
+	return _cache[key]
+
+## Starglass and anything like it.
+static func crystal(color: Color, energy := 1.0) -> ShaderMaterial:
+	var key := "crystal|%s|%.2f" % [color.to_html(false), energy]
+	if not _cache.has(key):
+		var m := ShaderMaterial.new()
+		m.shader = CRYSTAL
+		m.set_shader_parameter("tint", Color(color, 1.0))
+		m.set_shader_parameter("energy", energy)
+		_cache[key] = m
+		_shared[m] = true
 	return _cache[key]
 
 ## A shared lamp or energy material (opaque). For see-through glows use Build.glow with an alpha below 1.
@@ -219,7 +232,7 @@ const GROUNDS := {
 	"solenne": {"flat_tex": "sand", "path_tex": "sand_fine", "steep_tex": "cliff", "flat_tile": 0.22, "path_tile": 0.35, "steep_tint": Color(0.8, 0.52, 0.34), "steep_mix": 0.5,
 		"glint": 1.2, "vary": 0.65, "saturation": 1.25, "brightness": 0.62},
 	"embrys": {"flat_tex": "basalt", "path_tex": "dirt", "steep_tex": "basalt", "flat_tile": 0.14, "path_tile": 0.3, "steep_tint": Color(0.2, 0.14, 0.16), "steep_mix": 0.45,
-		"vary": 0.8, "flat_bump": 1.5, "saturation": 0.95, "brightness": 0.56, "crack_glow": Color(1.0, 0.3, 0.05), "crack_energy": 2.6, "crack_level": 0.24},
+		"vary": 0.8, "flat_bump": 1.5, "saturation": 0.95, "brightness": 0.56, "crack_glow": Color(1.0, 0.3, 0.05), "crack_energy": 1.9},
 	"oriel": {"flat_tex": "beach", "path_tex": "pebbles", "steep_tex": "cliff", "flat_tile": 0.3, "path_tile": 0.4, "steep_tint": Color(0.75, 0.74, 0.8), "steep_mix": 0.4,
 		"glint": 0.8, "vary": 0.6, "saturation": 1.7, "brightness": 0.52},
 	"kaldra": {"flat_tex": "red_ground", "path_tex": "dirt", "steep_tex": "sandstone", "flat_tile": 0.22, "path_tile": 0.3, "steep_tint": Color(0.72, 0.4, 0.26), "steep_mix": 0.45, "vary": 0.75, "saturation": 1.15, "brightness": 0.75},

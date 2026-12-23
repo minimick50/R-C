@@ -111,11 +111,12 @@ Every landing place has a notice board that lists what is still to be done on th
 - **Keep It Up** (Port Halcyon, the Court, west of the Promenade): a beach ball the size of a cow. Get under it. Jump into it for two. After a while there is another one.
 - **A Tall Order** (Farthing, the field below the Overdue yard): carry parcels over to Mrs Abernathy, stacked in your arms. They lean when you start, stop, swerve or jump, and there are two more of them every trip.
 - **The singing flowers** (Seren, over the stepping stones south of the terrace): they sing a tune, you walk it back to them, and they make it one note longer.
+- **Whack-a-Board** (Jubilee, on the lawn past the practice rail): the directors of the Krell Board, in papier mache, popping out of barrels. Wrench only. Do not hit Pip.
 - **Skimming stones** (Haven Falls, the little pier by the bridge): wind up, let go, and press again each time the stone touches the water. Bram has done eleven.
 - **Bottled lightning** (Vesper, the flats east of Stormwatch): run into the ring, set down a jar, and be somewhere else when it lands.
 
 ## Inside the Kestrel
-Step inside from any landing site: the prompt is to the left of the ramp as you face it. There is a bunk to rest and save in, a rail of jackets, a board of weapons, a kettle, a radio and a table to choose where to fly from. A shelf fills up with a snow globe for every world you finish, and a notice board with the letters you deliver.
+Step inside from any landing site: the prompt is to the left of the ramp as you face it. There is a bunk to rest and save in, a rail of jackets, a board of weapons, a kettle, a radio and a table to choose where to fly from. Pennants over the aisle, one for each pastime you have won. A shelf fills up with a snow globe for every world you finish, and a notice board with the letters you deliver.
 
 ## The Undermail
 Under every world there is a sorting station of the old Tube Post, shut for forty-one years and still running by itself. A blue kiosk with a winged letter on it marks the way down. Inside are three halls of machinery to get past (four on Jubilee), a clerk who never went home, and one letter that was never delivered. Take it to whoever it was meant for. A fall puts you back at the start of the hall you are in, and you can come up again whenever you like.

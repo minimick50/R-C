@@ -210,6 +210,7 @@ func _build() -> void:
 	_globes()
 	_letters()
 	_tank()
+	_pennants()
 	_table()
 	_radio()
 
@@ -379,6 +380,35 @@ func _tank() -> void:
 					best = k
 			lines = [["Pip", "%d kinds of fish, out of %d. The %s thinks it's in charge." % [n, all, best[1] if not String(best[1]).begins_with("The ") else String(best[1]).substr(4)]]]
 		w._talk(lines), 1.7)
+
+## A pennant for every world's pastime, strung over the aisle. They are plain canvas until he has won them.
+func _pennants() -> void:
+	var words := {"verdance": "LOGS", "halcyon": "BALL", "tessaly": "STONES", "solenne": "DIG", "embrys": "ORGAN", "oriel": "PEARLS", "kaldra": "MAGNET", "meridian": "STARS", "seren": "SONG", "haven": "SKIPS", "vesper": "STORM", "farthing": "TALL", "jubilee": "WHACK"}
+	var tints := [Color(0.86, 0.26, 0.28), Color(0.14, 0.52, 0.6), Color(0.95, 0.66, 0.2), Color(0.42, 0.32, 0.66), Color(0.3, 0.58, 0.36), Color(0.9, 0.46, 0.2)]
+	var cord := Build.mat(Color(0.9, 0.86, 0.74), 0.8)
+	var i := 0
+	for id in Game.WORLD_ORDER:
+		var row := 0 if i < 7 else 1
+		var n := 7 if row == 0 else 6
+		var u := (float(i - row * 7) + 0.5) / n
+		var at := Vector3(lerpf(3.3, -3.3, u), 3.62 - sin(u * PI) * 0.3, [4.4, 13.9][row])
+		var past := Landing.pastime(id)
+		var got: bool = not past.is_empty() and past[1] == 2
+		var flag := Build.pivot(room, at, Vector3(0, 180, 0))
+		var m := Build.prism(flag, Vector3(0.66, 0.74, 0.025), Build.mat(tints[i % 6] if got else Color(0.62, 0.58, 0.5), 0.9, 0.0, 0.0, "cloth"), Vector3(0, -0.37, 0), Vector3(180, 0, 0))
+		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		if got:
+			Build.box(flag, Vector3(0.68, 0.07, 0.035), Build.mat(Color(0.95, 0.76, 0.34), 0.35, 0.7), Vector3(0, -0.02, 0))
+			var word := Build.label(flag, words[id], Vector3(0, -0.19, 0.03), Color(1.0, 0.95, 0.8), 30, false)
+			word.pixel_size *= minf(1.0, 4.4 / float(String(words[id]).length()))
+		i += 1
+	for z in [4.4, 13.9]:
+		var last := Vector3(3.6, 3.66, z)
+		for k in 12:
+			var u := (k + 1) / 12.0
+			var q := Vector3(lerpf(3.6, -3.6, u), 3.66 - sin(u * PI) * 0.33, z)
+			Build.cyl(room, 0.012, last.distance_to(q) + 0.01, cord, (last + q) * 0.5, Vector3.ZERO, -1.0, 5).basis = Basis(Quaternion(Vector3.UP, (q - last).normalized()))
+			last = q
 
 func _letters() -> void:
 	var at := Vector3(3.66, 2.0, 12.2)

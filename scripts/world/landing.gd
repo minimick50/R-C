@@ -334,6 +334,7 @@ static func pastime(id: String) -> Array:
 		"halcyon": return ["Keep Juno's ball in the air", how.call("ball"), "There's a girl on the new Court with a whistle and a ball the size of a cow. Off the Promenade, west side. Mind your head. Actually, no, use it."]
 		"farthing": return ["Take Mrs Abernathy her parcels", how.call("tall"), "Dobbs wants a hand getting some parcels over the field to Mrs Abernathy. Only a few, he says. He always says that."]
 		"seren": return ["Sing with the flowers", how.call("song"), "The flowers past the terrace have been singing again. There are stones across. Go and join in, if you've an ear for it."]
+		"jubilee": return ["Whack the Board", how.call("whack"), "Barnaby Bo's on the lawn, past the practice rail, with seven barrels and a lot of glue. Take your wrench. Try not to hit the one with wings."]
 		"meridian": return ["Catch the falling stars", how.call("starfall"), "Old Ephraim's out with his telescope again. Bits of the sky keep landing near him. He'd like somebody to catch them."]
 		"haven": return ["Skim a stone further than Bram", how.call("skim"), "Mind Bram, down on the little pier. He'll tell you he's skimmed eleven. He tells everybody."]
 		"vesper": return ["Bottle some lightning", how.call("jars"), "Tilda Ampere's buying lightning. By the jar. East along the flats. It's the place that keeps getting struck."]

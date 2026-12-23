@@ -22,7 +22,7 @@ const CAMP := Vector2(-62, -142)
 const LAWN := Vector2(-128, -36)
 
 ## [centre, flat radius, height]
-const FLATS := [[LANDING, 16.0, 2.0], [GATE, 24.0, 2.0], [PRACTICE, 14.0, 2.0], [COMET, 20.0, 2.0], [GALLERY, 24.0, 3.0], [HELTER, 24.0, 2.0], [LAWN, 20.0, 4.0], [BIGTOP, 44.0, 1.0], [CAMP, 17.0, 5.0]]
+const FLATS := [[LANDING, 16.0, 2.0], [GATE, 24.0, 2.0], [PRACTICE, 14.0, 2.0], [Vector2(-62, 143), 10.0, 2.0], [COMET, 20.0, 2.0], [GALLERY, 24.0, 3.0], [HELTER, 24.0, 2.0], [LAWN, 20.0, 4.0], [BIGTOP, 44.0, 1.0], [CAMP, 17.0, 5.0]]
 
 const PATHS := [
 	[Vector2(-134, 134), Vector2(-112, 114), Vector2(-92, 98), Vector2(-52, 100), Vector2(-12, 122), Vector2(4, 126)],

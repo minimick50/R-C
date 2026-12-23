@@ -126,10 +126,12 @@ Models carry no second shape for shadows any more, except the cliffs (tools/dev/
 tools/dev/repack.py packs models with Brotli instead of zstd (needs the brotli package): an eighth smaller, and the ordinary engine reads it. All 325 together take 0.3 s longer to open.
 tools/dev/wrap.py wraps lines over 160 characters after a comma inside brackets, and proves that nothing else changed. Run it after writing long tables.
 Tried and not worth it: packing the sounds harder (0.2 MB), another order for the triangles (2%, and slower to draw).
+The Windows program itself can be opened here under Wine, without a window: `env -i HOME=/root PATH=/usr/bin:/bin WINEPREFIX=<empty folder> /usr/lib/wine/wine64 CosmicCourier.exe --headless --quit-after 300 res://scenes/haven.tscn`.
+Without `env -i` Wine falls over on this machine. Worth doing before every upload.
 Before taking out something that looks unused, look for its name in every script: the engine's own warning only knows about the script it is in (Humanoid.stepped is used by the player).
 
 Still to do, best first:
 1. Somebody should play it: difficulty curve, contract par times, how the music and sounds actually sound, speed on a real Windows PC.
 2. More halls for the Undermail.
-3. Zip size: GitHub refuses files over 104,857,600 bytes. The build of 23 December (night) is about 99 MB, leaving over 5 MB of room. A new pastime built in code costs some 13 KB, a big model up to 1 MB. After the export run tools/dev/squeeze_scripts.py on the exe: it packs the scripts harder, in place and losslessly.
+3. Zip size: GitHub refuses files over 104,857,600 bytes. The build of 23 December (night) is 98,713,027, leaving 6.1 MB of room. A new pastime built in code costs some 13 KB, a big model up to 1 MB. After the export run tools/dev/squeeze_scripts.py on the exe: it packs the scripts harder, in place and losslessly.
 4. Known and harmless in the tests: Haven's boss knocks a player who stands still about at random, and one time in five to the rim, where its shockwave does not reach (STOMP, JUMP and SWEEP lines missing together).

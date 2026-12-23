@@ -81,4 +81,5 @@ Plain scenery on the horizon is swapped for simple copies up to 420 m out (cliff
 Still to do, best first:
 1. Somebody should play it: difficulty curve, contract par times, how the music and sounds actually sound, speed on a real Windows PC.
 2. More halls for the Undermail, best times for its stations.
-3. Zip size: GitHub refuses files over 104,857,600 bytes so check dist/ before publishing. New art needs something else trimmed (jax.glb is the biggest model, at 4.4 MB imported).
+3. Zip size: GitHub refuses files over 104,857,600 bytes and the build of 23 December is 104,690,832, so there is about 0.17 MB left. New places built in code cost almost nothing; a new sculpted model needs something else trimmed, or the download split in two.
+4. Known and harmless in the tests: Haven's boss knocks a player who stands still about at random, and one time in five to the rim, where its shockwave does not reach (STOMP, JUMP and SWEEP lines missing together).

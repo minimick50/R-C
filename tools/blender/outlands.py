@@ -20,7 +20,7 @@ reset()
 paint(bark_old=((0.34, 0.25, 0.17), 0.95, 0), planks_wood=((0.42, 0.28, 0.16), 0.8, 0), thatch_straw=((0.62, 0.5, 0.26), 0.95, 0), glow_warm=((1.0, 0.78, 0.42), 0.3, 0, 1.8), iron_cast=((0.27, 0.28, 0.31), 0.5, 0.7), paint_krell=((0.95, 0.71, 0.15), 0.42, 0.2),
       steel_part=((0.7, 0.72, 0.76), 0.28, 0.9), rubber_dark=((0.07, 0.07, 0.08), 0.7, 0), glow_red=((1.0, 0.32, 0.2), 0.3, 0, 3.0), stone_block=((0.62, 0.56, 0.48), 0.85, 0), brass_gold=((0.84, 0.63, 0.3), 0.3, 0.9), glow_cool=((0.45, 0.88, 1.0), 0.3, 0, 1.8),
       plaster_cream=((0.93, 0.87, 0.74), 0.8, 0), paint_red=((0.78, 0.24, 0.18), 0.45, 0.1), paint_blue=((0.2, 0.42, 0.62), 0.45, 0.1), canvas_sail=((0.9, 0.85, 0.74), 0.9, 0), glass_green=((0.3, 0.75, 0.6), 0.1, 0.1), rock_basalt=((0.17, 0.14, 0.15), 0.95, 0),
-      glyph_stone=((0.62, 0.56, 0.48), 0.85, 0), copper_dome=((0.36, 0.58, 0.5), 0.55, 0.5), plates_steel=((0.42, 0.44, 0.48), 0.5, 0.5), ice_pale=((0.72, 0.86, 0.96), 0.2, 0), rust_pipe=((0.48, 0.27, 0.17), 0.75, 0.3), cloth_red=((0.62, 0.16, 0.16), 0.85, 0), glow_rune=((0.6, 0.45, 1.0), 0.3, 0, 1.4))
+      bricks_red=((0.5, 0.26, 0.2), 0.9, 0), glyph_stone=((0.62, 0.56, 0.48), 0.85, 0), copper_dome=((0.36, 0.58, 0.5), 0.55, 0.5), plates_steel=((0.42, 0.44, 0.48), 0.5, 0.5), ice_pale=((0.72, 0.86, 0.96), 0.2, 0), rust_pipe=((0.48, 0.27, 0.17), 0.75, 0.3), cloth_red=((0.62, 0.16, 0.16), 0.85, 0), glow_rune=((0.6, 0.45, 1.0), 0.3, 0, 1.4))
 
 
 def want(n):
@@ -1369,9 +1369,9 @@ if want("snowcat"):
         y, z = Q[:, 1] - 0.55, Q[:, 2]
         e = np.maximum(np.abs(z) - 2.2, 0)
         loop = np.hypot(e, y) - 0.52
-        t = np.maximum(np.abs(loop) - 0.09, x)
+        t = np.maximum(np.minimum(np.maximum(np.abs(loop) - 0.09, x), np.maximum(loop, x + 0.14)), x)
         lug = np.maximum(np.maximum(np.abs(loop - 0.1) - 0.07, x), np.abs((z / 0.4) % 1.0 - 0.5) * 0.4 - 0.09)
-        wheels = least(*[np.maximum(np.hypot(y + 0.02, z - c) - 0.36, x + 0.08) for c in (-2.1, -1.05, 0, 1.05, 2.1)])
+        wheels = least(*[np.maximum(np.hypot(y + 0.02, z - c) - 0.36, x + 0.02) for c in (-2.1, -1.05, 0, 1.05, 2.1)])
         return least(t, lug, wheels, box(Q, (0, 0.85, 0), (1.0, 0.14, 2.4), 0.04))
 
     def bits(Q):
@@ -1406,3 +1406,96 @@ if want("ice_cave"):
             out.append(cap(Q, (x, -0.8, z), (x * 1.06, h, z + 0.3), 0.62, 0.05))
         return least(*out)
     go("ice_cave", [["body", (0, 0, 0), [piece("ice_pale", ice, 4200, 0.17, 0.65)]], ["teeth", (0, 0, 0), [piece("ice_pale", icicles, 2200, 0.08, 0.3)]]], ((0, 3.4, 0), 30.0, -24), 1.6)
+
+# ------------------------------------------------------------------ Embrys: Cinder Rest
+if want("gauge_tower"):
+    # 14 high; a pressure gauge the size of a cart wheel on either face.  The needle (about its own middle, Z) is a part
+    span((-3.4, -0.3, -3.0), (3.4, 14.6, 3.0))
+
+    def iron(Q):
+        x, y, z = np.abs(Q[:, 0]), Q[:, 1], np.abs(Q[:, 2])
+        base = np.maximum(polar(fold(Q, 8))[0] * 0 + fold(Q, 8)[:, 2] - np.interp(y, [0, 0.6, 0.65, 1.2], [2.3, 2.2, 1.7, 1.6]), np.maximum(-0.3 - y, y - 1.2))
+        m = np.stack([x, y, z], axis=1)
+        legs = cap(m, (1.45, 1.0, 1.45), (0.85, 8.6, 0.85), 0.17, 0.14)
+        hoops = least(*[np.maximum(np.abs(np.maximum(x, z) - np.interp(h, [1, 8.6], [1.45, 0.85])) - 0.1, np.abs(y - h) - 0.1) for h in (3.0, 5.0, 7.0)])
+        cross = least(*[np.minimum(cap(m, (np.interp(h, [1, 8.6], [1.45, 0.85]) * 0.0, h, np.interp(h, [1, 8.6], [1.45, 0.85])), (np.interp(h + 2, [1, 8.6], [1.45, 0.85]), h + 2, np.interp(h + 2, [1, 8.6], [1.45, 0.85])), 0.07), cap(m, (np.interp(h, [1, 8.6], [1.45, 0.85]), h, 0.0), (np.interp(h + 2, [1, 8.6], [1.45, 0.85]), h + 2, np.interp(h + 2, [1, 8.6], [1.45, 0.85])), 0.07)) for h in (1.0, 3.0, 5.0)])
+        deck = np.maximum(polar(Q)[0] - 1.9, np.abs(y - 8.7) - 0.14)
+        drum = np.maximum(np.hypot(Q[:, 0], y - 11.2) - 2.25, z - 0.62)
+        return least(base, legs, hoops, cross, deck, drum)
+
+    def copper(Q):
+        y, z = Q[:, 1], np.abs(Q[:, 2])
+        r = np.hypot(Q[:, 0], y - 11.2)
+        rim = np.maximum(np.abs(r - 2.25) - 0.2, np.abs(z - 0.62) - 0.18)
+        bolts = least(*[ball(np.stack([Q[:, 0], y, z], axis=1), (math.sin(k * math.tau / 12) * 2.25, 11.2 + math.cos(k * math.tau / 12) * 2.25, 0.82), 0.12) for k in range(12)])
+        pipe = least(cap(Q, (0, 1.0, 0), (0, 9.4, 0), 0.42), *[np.maximum(polar(Q)[0] - 0.56, np.abs(y - h) - 0.14) for h in (2.4, 4.6, 6.8)])
+        side_ = chain(Q, [(1.9, 0.2, 0.4), (2.6, 2.6, 0.2), (2.7, 9.2, 0.0), (2.2, 10.4, 0.0)], [0.2, 0.2, 0.2, 0.18], 0.1)
+        valve = np.minimum(np.maximum(np.abs(np.hypot(Q[:, 1] - 3.6, Q[:, 2]) - 0.5) - 0.08, np.abs(Q[:, 0] - 3.05) - 0.08), cap(Q, (2.6, 3.6, 0), (3.1, 3.6, 0), 0.08))
+        stack_ = np.maximum(np.hypot(Q[:, 0], Q[:, 2]) - np.interp(y, [13.2, 13.9, 14.1, 14.4], [0.5, 0.42, 0.62, 0.5]), np.maximum(13.2 - y, y - 14.4))
+        return least(rim, bolts, pipe, side_, valve, stack_)
+
+    def face(Q):
+        return np.maximum(np.hypot(Q[:, 0], Q[:, 1] - 11.2) - 2.05, np.abs(np.abs(Q[:, 2]) - 0.62) - 0.07)
+
+    def ticks(Q):
+        a, r = np.arctan2(Q[:, 0], Q[:, 1] - 11.2), np.hypot(Q[:, 0], Q[:, 1] - 11.2)
+        k = np.round(a / (math.tau / 20)) * (math.tau / 20)
+        long = np.where(np.round(a / (math.tau / 20)) % 5 == 0, 0.34, 0.18)
+        return np.maximum(np.maximum(np.maximum(np.abs(r * np.sin(a - k)) - 0.055, np.abs(r - 1.68) - long), np.abs(np.abs(Q[:, 2]) - 0.7) - 0.05), np.abs(a) - 2.4)
+
+    def needle(Q):
+        out = []
+        for s in (1, -1):
+            P = Q - V(0, 11.2, 0.8 * s)
+            out.append(np.maximum(np.maximum(np.abs(P[:, 0]) - np.interp(P[:, 1], [-0.5, 0, 1.6], [0.16, 0.13, 0.015]), np.maximum(-0.5 - P[:, 1], P[:, 1] - 1.6)), np.abs(P[:, 2]) - 0.05))
+            out.append(np.maximum(np.hypot(P[:, 0], P[:, 1]) - 0.24, np.abs(P[:, 2]) - 0.09))
+        return least(*out)
+    go("gauge_tower", [["body", (0, 0, 0), [piece("iron_cast", iron, 5200, 0.07, 0.25), piece("rust_pipe", copper, 3200, 0.06, 0.22), piece("plaster_cream", face, 300, 0.12, 0.4), piece("rubber_dark", ticks, 1300, 0.035, 0.12)]],
+                       ["needle", (0, 11.2, 0), [piece("glow_red", needle, 700, 0.035, 0.12)]]], ((0, 7.2, 0), 27.0, -30), 1.4)
+
+if want("ore_cart"):
+    span((-1.0, -0.1, -1.5), (1.0, 2.1, 1.5))
+
+    def tub(Q):
+        x, y, z = np.abs(Q[:, 0]), Q[:, 1], np.abs(Q[:, 2])
+        w, l = np.interp(y, [0.55, 1.55], [0.5, 0.86]), np.interp(y, [0.55, 1.55], [0.95, 1.3])
+        d = np.maximum(np.maximum(x - w, z - l), np.maximum(0.55 - y, y - 1.55))
+        d = np.maximum(d, -np.maximum(np.maximum(x - w + 0.1, z - l + 0.1), 0.7 - y))
+        lip = np.maximum(np.abs(np.maximum(x - 0.86, z - 1.3)) - 0.08, np.abs(y - 1.55) - 0.07)
+        ribs = np.maximum(np.maximum(np.abs(np.maximum(x - w, z - l) - 0.02) - 0.05, np.minimum(np.abs(z - 0.5) - 0.07, 9)), np.maximum(0.55 - y, y - 1.5))
+        return least(d, lip, ribs)
+
+    def iron(Q):
+        m = np.stack([np.abs(Q[:, 0]), Q[:, 1], np.abs(Q[:, 2])], axis=1)
+        wheel = np.maximum(np.hypot(Q[:, 1] - 0.3, m[:, 2] - 0.65) - 0.3, np.abs(m[:, 0] - 0.62) - 0.08)
+        return least(wheel, cap(m, (0, 0.3, 0.65), (0.7, 0.3, 0.65), 0.07), box(Q, (0, 0.45, 0), (0.42, 0.09, 1.2), 0.03), cap(m, (0, 0.45, 1.2), (0, 0.45, 1.45), 0.08))
+
+    def ore(Q):
+        rng = np.random.default_rng(4)
+        return least(*[box(Q, (rng.uniform(-0.5, 0.5), rng.uniform(1.35, 1.75) , rng.uniform(-0.85, 0.85)), tuple(rng.uniform(0.16, 0.3, 3)), 0.04, None) + 0.03 * noise(Q, 3) for _ in range(16)])
+    go("ore_cart", [["body", (0, 0, 0), [piece("rust_pipe", tub, 1200, 0.035, 0.12), piece("iron_cast", iron, 800, 0.035, 0.12), piece("rock_basalt", ore, 700, 0.045, 0.15), piece("glow_warm", lambda Q: least(ball(Q, (0.2, 1.62, 0.3), 0.2), ball(Q, (-0.35, 1.55, -0.45), 0.18), ball(Q, (0.3, 1.5, -0.8), 0.16)), 160, 0.04, 0.12)]]], ((0, 0.9, 0), 5.2, -38))
+
+if want("smelter"):
+    # the town's own furnace: 7 across, 12 high, its mouth towards +Z, a crucible slung beside it
+    span((-4.6, -0.4, -4.2), (5.4, 13.0, 5.2))
+
+    def brick(Q):
+        r = polar(Q)[0]
+        y = Q[:, 1]
+        d = np.maximum(r - np.interp(y, [-0.3, 0, 0.7, 0.75, 4.2, 6.6, 7.0, 11.6], [3.5, 3.4, 3.3, 2.95, 2.75, 1.3, 1.05, 0.9]), np.maximum(-0.3 - y, y - 11.6))
+        mouth = np.maximum(np.maximum(np.abs(Q[:, 0]) - 1.0, np.where(y > 1.7, np.hypot(Q[:, 0], y - 1.7) - 1.0, -9)), np.maximum(0.45 - y, 1.2 - Q[:, 2]))
+        hood = np.maximum(np.maximum(np.abs(np.where(y > 1.7, np.hypot(Q[:, 0], y - 1.7), np.abs(Q[:, 0])) - 1.3) - 0.3, np.maximum(-0.2 - y, y - 3.3)), np.abs(Q[:, 2] - 2.7) - 0.6)
+        return np.maximum(np.minimum(d, hood), -mouth) + 0.04 * noise(Q, 1.2)
+
+    def iron(Q):
+        r = polar(Q)[0]
+        y = Q[:, 1]
+        bands = least(*[np.maximum(np.abs(r - w) - 0.09, np.abs(y - h) - 0.16) for h, w in ((3.4, 2.86), (4.6, 2.55), (7.2, 1.1), (9.4, 1.03), (11.5, 1.02))])
+        bands = np.maximum(bands, -np.maximum(np.maximum(np.abs(Q[:, 0]) - 1.6, y - 3.4), -Q[:, 2]))
+        bow = least(cap(Q, (3.6, 0, 2.6), (3.6, 4.2, 2.6), 0.14), cap(Q, (3.6, 4.2, 2.6), (3.6, 4.2, 4.4), 0.12), cap(Q, (3.6, 4.2, 4.2), (3.6, 2.9, 4.2), 0.05))
+        pr = np.hypot(Q[:, 0] - 3.6, Q[:, 2] - 4.2)
+        pot = np.maximum(np.abs(pr - np.interp(y, [1.5, 1.9, 2.8], [0.45, 0.72, 0.78])) - 0.08, np.abs(y - 2.15) - 0.65)
+        pot = np.minimum(pot, np.maximum(pr - 0.7, np.abs(y - 1.6) - 0.1))
+        chute = chain(Q, [(-2.6, 7.4, -2.2), (-1.6, 6.4, -1.3), (-1.0, 5.6, -0.8)], [0.5, 0.45, 0.4], 0.1)
+        return least(bands, bow, pot, chute)
+    go("smelter", [["body", (0, 0, 0), [piece("bricks_red", brick, 2400, 0.09, 0.34), piece("iron_cast", iron, 2400, 0.06, 0.22), piece("glow_warm", lambda Q: least(np.maximum(np.maximum(np.abs(Q[:, 0]) - 0.95, np.abs(Q[:, 1] - 1.4) - 1.2), np.abs(Q[:, 2] - 1.5) - 0.2), np.maximum(np.hypot(Q[:, 0] - 3.6, Q[:, 2] - 4.2) - 0.7, np.abs(Q[:, 1] - 2.55) - 0.08)), 260, 0.07, 0.24)]]], ((0.3, 5.4, 0), 25.0, -30), 1.3)

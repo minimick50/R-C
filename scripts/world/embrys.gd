@@ -183,7 +183,7 @@ func _build_terrain() -> void:
 	var mat := ShaderMaterial.new()
 	mat.shader = preload("res://shaders/ground.gdshader")
 	Surf.ground(mat, "embrys")
-	GroundCover.add_to(self, "embrys", Ashlands.path_distance)
+	GroundCover.add_to(self, "embrys", CinderRest.bare)
 	var noise_tex := NoiseTexture2D.new()
 	noise_tex.width = 256
 	noise_tex.height = 256
@@ -428,25 +428,15 @@ func _build_outpost() -> void:
 	var tower := StaticBody3D.new()
 	add_child(tower)
 	tower.global_position = g
-	Build.cyl(tower, 2.2, 0.8, Ashlands.m_basalt_light(), Vector3(0, 0.4, 0), Vector3.ZERO, -1.0, 16)
-	for i in 4:
-		var a := i * TAU / 4.0 + PI * 0.25
-		Build.box(tower, Vector3(0.25, 9.0, 0.25), Ashlands.m_steel(), Vector3(cos(a) * 1.2, 5.0, sin(a) * 1.2))
-	Build.cyl(tower, 1.4, 0.3, Ashlands.m_dark(), Vector3(0, 9.5, 0))
-	Build.torus(tower, 1.5, 1.7, Ashlands.m_rust(), Vector3(0, 11.0, 0), Vector3(90, 0, 0))
-	_gauge = Build.sphere(tower, 1.3, Build.glow(Color(1.0, 0.35, 0.1), 2.0), Vector3(0, 11.0, 0), Vector3(1, 1, 0.4), 16)
+	var clock := Models.place(tower, "outlands/gauge_tower", Vector3.ZERO, 0.0, 1.0, {"iron_cast": Color(0.34, 0.31, 0.32), "rust_pipe": Color(0.56, 0.34, 0.22)})
+	_gauge = clock.find_child("needle", true, false) as MeshInstance3D
 	_gauge_light = Build.light(tower, Vector3(0, 11.0, 1.5), Color(1.0, 0.4, 0.15), 1.5, 14.0)
 	Build.collider_cyl(tower, 1.6, 10.0, Vector3(0, 5.0, 0))
-	Build.label(tower, "CINDER REST", Vector3(0, 13.4, 0), Color(1.0, 0.8, 0.5), 64)
-	Build.label(tower, "HEARTFIRE PRESSURE", Vector3(0, 9.0, 1.6), Color(1.0, 0.6, 0.35), 28)
+	Build.label(tower, "CINDER REST", Vector3(0, 15.4, 0), Color(1.0, 0.8, 0.5), 64)
+	Build.label(tower, "HEARTFIRE PRESSURE", Vector3(0, 8.2, 2.2), Color(1.0, 0.6, 0.35), 28)
 	_marker("outpost_square", g + Vector3.UP)
-	# Ore carts on a short rail spur and lamps round the edge
-	for k in 3:
-		var cp := _op(-6.0 + k * 3.2, 9.0)
-		var cart := Build.solid_box(self, Vector3(2.0, 1.1, 1.4), Ashlands.m_rust(), cp + Vector3(0, 0.9, 0))
-		Build.box(cart, Vector3(1.6, 0.4, 1.1), Ashlands.m_glass(), Vector3(0, 0.6, 0))
-	Build.box(self, Vector3(12.0, 0.1, 0.2), Ashlands.m_steel(), _op(-3.0, 8.5, 0.1))
-	Build.box(self, Vector3(12.0, 0.1, 0.2), Ashlands.m_steel(), _op(-3.0, 9.5, 0.1))
+	CinderRest.dress(self)
+	# Lamps round the edge
 	for i in 14:
 		var a2 := i * TAU / 14.0
 		var lp := Vector2(sin(a2), cos(a2)) * 28.0
@@ -956,7 +946,8 @@ func _restore_state() -> void:
 	player.equip(w)
 
 func _set_gauge(healthy: bool) -> void:
-	_gauge.material_override = Build.glow(Color(0.4, 1.0, 0.6), 2.5) if healthy else Build.glow(Color(1.0, 0.35, 0.1), 2.0)
+	_gauge.material_override = Build.glow(Color(0.2, 0.75, 0.4), 1.2) if healthy else Build.glow(Color(1.0, 0.2, 0.08), 2.0)
+	create_tween().tween_property(_gauge, "rotation:z", 0.0 if healthy else deg_to_rad(-118.0), 2.5).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
 	_gauge_light.light_color = Color(0.4, 1.0, 0.6) if healthy else Color(1.0, 0.4, 0.15)
 
 func _set_checkpoint(pos: Vector3, yaw: float) -> void:

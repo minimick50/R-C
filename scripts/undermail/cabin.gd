@@ -209,6 +209,7 @@ func _build() -> void:
 	_kitchen()
 	_globes()
 	_letters()
+	_tank()
 	_table()
 	_radio()
 
@@ -359,6 +360,25 @@ func _globes() -> void:
 			w.dialogue.start([["Pip", "Thirteen globes. All of them empty."], ["Jax", "I like to leave room."]])
 			return
 		w.dialogue.start([["Jax", GLOBES[have.pick_random()][1]]] + ([["Pip", "That is all thirteen. There is no more shelf."], ["Jax", "Then we'll put up another shelf."]] if have.size() == GLOBES.size() else [])), 2.1)
+
+func _tank() -> void:
+	FishTank.make(room, Vector3(-3.3, 0, 15.95), 90.0)
+	_solid(Vector3(0.95, 2.0, 2.4), Vector3(-3.4, 1.0, 15.95))
+	Interactable.create(room, Vector3(-2.4, 1.2, 15.95), "Watch the fish", func():
+		var n := Fish.count()
+		var all := Fish.all().size()
+		var lines := []
+		if n == 0:
+			lines = [["Pip", "I made a tank! I put a flag in it, so nobody would think we'd forgotten the fish."], ["Pip", "There's a place to cast a line on every world, you know. Little wooden stage, book on a post. You can't miss it."]]
+		elif n >= all:
+			lines = [["Pip", "Every fish there is! Look at them. They've got a queue for the anchor."]]
+		else:
+			var best: Array = []
+			for k in Fish.all():
+				if Fish.caught(k[0]) and (best.is_empty() or Fish.best(k[0]) > Fish.best(best[0])):
+					best = k
+			lines = [["Pip", "%d kinds of fish, out of %d. The %s thinks it's in charge." % [n, all, best[1] if not String(best[1]).begins_with("The ") else String(best[1]).substr(4)]]]
+		w._talk(lines), 1.7)
 
 func _letters() -> void:
 	var at := Vector3(3.66, 2.0, 12.2)

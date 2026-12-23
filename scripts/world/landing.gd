@@ -343,6 +343,8 @@ static func todo(id: String) -> Array:
 		out.append(["pastime", "Light the Cinder Organ", 2 if Game.flags.has("organ_lit") else 0])
 	if id == "tessaly":
 		out.append(["pastime", "Beat Gudrun at stones", 2 if Stones.wins() > 0 else (1 if Game.flags.has("stones_lost") else 0)])
+	var f := Fish.count(id)
+	out.append(["fish", "Fish, %d of %d kinds" % [f, Fish.KINDS[id].size()], 2 if f >= Fish.KINDS[id].size() else (1 if f > 0 else 0)])
 	var gold := 0
 	var all := Contracts.jobs_for(id)
 	for j in all:
@@ -362,6 +364,7 @@ func _next_thing() -> String:
 			"letter": return "They say there's a letter still down in the old sorting station. After all this time!"
 			"pastime": return {"embrys": "Have you climbed the Cinder Organ? Out in the fields. Every step's a note. Nobody's ever lit it.", "oriel": "Have you met the clams? Down at the Pearl shallows. Bring a towel.", "tessaly": "Gudrun's out on the lake looking for somebody to beat at stones. Eleven winters, she's won. Eleven!"}[world]
 			"caches": return "Couriers used to leave little boxes about for each other. %s, last I counted." % String(t[1]).get_slice(", ", 1).capitalize()
+			"fish": return "If you want some peace, there's good fishing near the town. %s, so far." % String(t[1]).get_slice(", ", 1).capitalize()
 			"contracts": return "If you want to show off, there's always the contracts. %s so far." % String(t[1]).get_slice(", ", 1).capitalize()
 	return "There's nothing left to do! I checked twice. You could just... sit on the bench. It's a good bench."
 
@@ -412,7 +415,7 @@ func _read() -> void:
 	for k in ["story", "town", "away"]:
 		if says.has(k):
 			lines.append("%s: %s." % [names[k], ", ".join(says[k])])
-	lines.append("ALSO: %s." % ". ".join(says["letter"] + says["caches"] + says.get("pastime", []) + says["contracts"]))
+	lines.append("ALSO: %s." % ". ".join(says["letter"] + says["caches"] + says.get("pastime", []) + says["fish"] + says["contracts"]))
 	if todo(world).all(func(t): return t[2] == 2):
 		lines = ["Every notice on the board has a tick on it. Across the bottom, in pencil, somebody has written: THANK YOU, COURIER."]
 	w._talk(lines.map(func(s): return ["Notice board", s]))

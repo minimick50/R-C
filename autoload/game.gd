@@ -89,6 +89,7 @@ func _clouds() -> void:
 		Undermail.add_to(get_tree().current_scene)
 		Cabin.add_to(get_tree().current_scene)
 		Landing.add_to(get_tree().current_scene)
+		Angling.add_to(get_tree().current_scene)
 		Traffic.add_to(get_tree().current_scene)
 		Townsfolk.add_to(get_tree().current_scene)
 		CloudDome.add_to(get_tree().current_scene)

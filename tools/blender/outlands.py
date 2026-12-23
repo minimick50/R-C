@@ -20,7 +20,7 @@ reset()
 paint(bark_old=((0.34, 0.25, 0.17), 0.95, 0), planks_wood=((0.42, 0.28, 0.16), 0.8, 0), thatch_straw=((0.62, 0.5, 0.26), 0.95, 0), glow_warm=((1.0, 0.78, 0.42), 0.3, 0, 1.8), iron_cast=((0.27, 0.28, 0.31), 0.5, 0.7), paint_krell=((0.95, 0.71, 0.15), 0.42, 0.2),
       steel_part=((0.7, 0.72, 0.76), 0.28, 0.9), rubber_dark=((0.07, 0.07, 0.08), 0.7, 0), glow_red=((1.0, 0.32, 0.2), 0.3, 0, 3.0), stone_block=((0.62, 0.56, 0.48), 0.85, 0), brass_gold=((0.84, 0.63, 0.3), 0.3, 0.9), glow_cool=((0.45, 0.88, 1.0), 0.3, 0, 1.8),
       plaster_cream=((0.93, 0.87, 0.74), 0.8, 0), paint_red=((0.78, 0.24, 0.18), 0.45, 0.1), paint_blue=((0.2, 0.42, 0.62), 0.45, 0.1), canvas_sail=((0.9, 0.85, 0.74), 0.9, 0), glass_green=((0.3, 0.75, 0.6), 0.1, 0.1), rock_basalt=((0.17, 0.14, 0.15), 0.95, 0),
-      bricks_red=((0.5, 0.26, 0.2), 0.9, 0), glyph_stone=((0.62, 0.56, 0.48), 0.85, 0), copper_dome=((0.36, 0.58, 0.5), 0.55, 0.5), plates_steel=((0.42, 0.44, 0.48), 0.5, 0.5), ice_pale=((0.72, 0.86, 0.96), 0.2, 0), rust_pipe=((0.48, 0.27, 0.17), 0.75, 0.3), cloth_red=((0.62, 0.16, 0.16), 0.85, 0), glow_rune=((0.6, 0.45, 1.0), 0.3, 0, 1.4))
+      bricks_red=((0.5, 0.26, 0.2), 0.9, 0), coral_pink=((0.95, 0.52, 0.48), 0.75, 0), glyph_stone=((0.62, 0.56, 0.48), 0.85, 0), copper_dome=((0.36, 0.58, 0.5), 0.55, 0.5), plates_steel=((0.42, 0.44, 0.48), 0.5, 0.5), ice_pale=((0.72, 0.86, 0.96), 0.2, 0), rust_pipe=((0.48, 0.27, 0.17), 0.75, 0.3), cloth_red=((0.62, 0.16, 0.16), 0.85, 0), glow_rune=((0.6, 0.45, 1.0), 0.3, 0, 1.4))
 
 
 def want(n):
@@ -1499,3 +1499,41 @@ if want("smelter"):
         chute = chain(Q, [(-2.6, 7.4, -2.2), (-1.6, 6.4, -1.3), (-1.0, 5.6, -0.8)], [0.5, 0.45, 0.4], 0.1)
         return least(bands, bow, pot, chute)
     go("smelter", [["body", (0, 0, 0), [piece("bricks_red", brick, 2400, 0.09, 0.34), piece("iron_cast", iron, 2400, 0.06, 0.22), piece("glow_warm", lambda Q: least(np.maximum(np.maximum(np.abs(Q[:, 0]) - 0.95, np.abs(Q[:, 1] - 1.4) - 1.2), np.abs(Q[:, 2] - 1.5) - 0.2), np.maximum(np.hypot(Q[:, 0] - 3.6, Q[:, 2] - 4.2) - 0.7, np.abs(Q[:, 1] - 2.55) - 0.08)), 260, 0.07, 0.24)]]], ((0.3, 5.4, 0), 25.0, -30), 1.3)
+
+# ------------------------------------------------------------------ Oriel: Lumen Reach
+if want("pearl_fountain"):
+    # a coral tree that holds up a pearl, in a pool like an open shell: 10 across, 10 high.  The pearl is a part
+    span((-5.6, -0.4, -5.6), (5.6, 10.4, 5.6))
+
+    def bowl(Q):
+        r, a = polar(Q)
+        y = Q[:, 1]
+        lob = 4.75 + 0.34 * np.abs(np.sin(a * 8))
+        d = np.maximum(r - lob + (0.95 - y) * 0.35, np.maximum(-0.4 - y, y - 0.95 - 0.1 * np.abs(np.sin(a * 8))))
+        d = smax(d, -np.maximum(r - 4.05, 0.5 - y), 0.08)
+        return d + 0.05 * np.sin(a * 64) * (r > 4.1)
+
+    def gold(Q):
+        r, a = polar(Q)
+        ring = np.maximum(np.abs(r - 4.2) - 0.09, np.abs(Q[:, 1] - 0.98) - 0.07)
+        hold = np.maximum(np.abs(np.hypot(Q[:, 0], Q[:, 2]) - 1.12) - 0.1, np.abs(Q[:, 1] - 7.3) - 0.13)
+        beads = least(*[ball(Q, (math.sin(k * math.tau / 5 + 0.2) * 1.2, 7.3, math.cos(k * math.tau / 5 + 0.2) * 1.2), 0.2) for k in range(5)])
+        return least(ring, hold, beads)
+
+    def coral(Q):
+        out = []
+        for k in range(5):
+            a = k * math.tau / 5 + 0.2
+            p = lambda r, y, t: (math.sin(a + t) * r, y, math.cos(a + t) * r)
+            out.append(chain(Q, [p(0.9, 0.3, 0), p(0.75, 2.4, 0.5), p(1.0, 4.4, 1.0), p(1.75, 6.0, 1.35), p(1.35, 7.6, 1.7), p(1.0, 8.4, 1.9)], [0.62, 0.46, 0.38, 0.3, 0.2, 0.1], 0.3))
+            out.append(chain(Q, [p(1.0, 4.2, 1.0), p(2.2, 5.2, 0.8), p(3.0, 6.7, 0.95)], [0.27, 0.2, 0.07], 0.15))
+            out.append(chain(Q, [p(2.2, 5.2, 0.8), p(2.9, 5.5, 0.45), p(3.5, 6.3, 0.3)], [0.18, 0.13, 0.05], 0.1))
+            out.append(chain(Q, [p(0.8, 2.2, 0.5), p(1.9, 2.9, 0.1), p(2.5, 4.1, -0.05)], [0.25, 0.18, 0.06], 0.12))
+        d = out[0]
+        for o in out[1:]:
+            d = smin(d, o, 0.16)
+        return d + 0.04 * noise(Q, 2.6)
+
+    def pearl(Q):
+        return ball(Q, (0, 8.0, 0), 1.42)
+    go("pearl_fountain", [["body", (0, 0, 0), [piece("plaster_cream", bowl, 2600, 0.08, 0.3), piece("coral_pink", coral, 4600, 0.07, 0.26), piece("brass_gold", gold, 1500, 0.045, 0.16)]], ["pearl", (0, 8.0, 0), [piece("glow_cool", pearl, 500, 0.12, 0.4)]]], ((0, 4.8, 0), 22.0, -30), 1.3)

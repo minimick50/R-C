@@ -224,7 +224,7 @@ func _build_terrain() -> void:
 	var mat := ShaderMaterial.new()
 	mat.shader = preload("res://shaders/ground.gdshader")
 	Surf.ground(mat, "oriel")
-	GroundCover.add_to(self, "oriel", Tidelands.path_distance)
+	GroundCover.add_to(self, "oriel", LumenReach.bare)
 	var noise_tex := NoiseTexture2D.new()
 	noise_tex.width = 256
 	noise_tex.height = 256
@@ -483,16 +483,16 @@ func _build_hamlet() -> void:
 	var pool := StaticBody3D.new()
 	add_child(pool)
 	pool.global_position = g
-	Build.cyl(pool, 4.6, 0.7, Tidelands.m_shell(), Vector3(0, 0.35, 0), Vector3.ZERO, -1.0, 24)
-	Build.torus(pool, 4.3, 4.7, Tidelands.m_gold(), Vector3(0, 0.72, 0))
-	Build.cyl(pool, 4.1, 0.1, Build.mat(Color(0.3, 0.75, 0.8, 0.8), 0.05, 0.2), Vector3(0, 0.62, 0), Vector3.ZERO, -1.0, 24)
-	Build.cyl(pool, 0.7, 6.0, Tidelands.m_coral(), Vector3(0, 3.5, 0), Vector3.ZERO, 0.4, 8)
-	_pool_light = Build.sphere(pool, 1.1, Build.mat(Color(0.5, 0.48, 0.55), 0.3, 0.2), Vector3(0, 7.2, 0), Vector3.ONE, 16)
+	var tree := Models.place(pool, "outlands/pearl_fountain", Vector3.ZERO, 0.0, 0.94, {"plaster_cream": Color(0.96, 0.91, 0.88), "coral_pink": Color(0.95, 0.52, 0.5)})
+	_pool_light = tree.find_child("pearl", true, false) as MeshInstance3D
+	_pool_light.material_override = Build.mat(Color(0.5, 0.48, 0.55), 0.3, 0.2)
+	Build.cyl(pool, 3.95, 0.1, Build.mat(Color(0.3, 0.75, 0.8, 0.8), 0.05, 0.2), Vector3(0, 0.62, 0), Vector3.ZERO, -1.0, 32)
 	_pool_omni = Build.light(pool, Vector3(0, 7.2, 0), Color(1.0, 0.85, 0.95), 0.0, 22.0)
 	Build.collider_cyl(pool, 4.6, 1.0, Vector3(0, 0.5, 0))
-	Build.collider_cyl(pool, 0.7, 7.0, Vector3(0, 3.5, 0))
-	Build.label(pool, "LUMEN REACH", Vector3(0, 9.4, 0), Color(1.0, 0.92, 0.85), 64)
+	Build.collider_cyl(pool, 1.0, 7.0, Vector3(0, 3.5, 0))
+	Build.label(pool, "LUMEN REACH", Vector3(0, 10.6, 0), Color(1.0, 0.92, 0.85), 64)
 	_marker("hamlet_square", g + Vector3.UP)
+	LumenReach.dress(self)
 	for i in 14:
 		var a2 := i * TAU / 14.0
 		var lp := Vector2(sin(a2), cos(a2)) * 29.0
@@ -590,19 +590,20 @@ func _build_docks() -> void:
 		var fp := end + dir.rotated(PI * 0.5) * 9.0
 		Tidelands.frigate(self, Vector3(fp.x, -1.6, fp.y), -atan2(dir.y, dir.x) + PI * 0.5, 0.75)
 	# A control tower and starglass tanks
-	var tower := Build.solid_box(self, Vector3(8, 14, 8), steel, _dk(-10, -14, 7.0))
-	Build.box(tower, Vector3(8.2, 1.0, 8.2), krell, Vector3(0, 4.0, 0))
-	Build.box(tower, Vector3(9.0, 3.0, 9.0), Build.glow(Color(0.5, 0.85, 1.0, 0.8), 1.2), Vector3(0, 8.5, 0))
-	Build.label(self, "KRELL CONSOLIDATED  -  FORWARD DOCK ORIEL", _dk(-10, -8, 18.0), Color(1.0, 0.8, 0.3), 56)
+	Structures.stand(self, "krell/tower", _dk(-10, -14, -0.2), Vector3(7.6, 16.0, 7.6), 0.9, {}, 20.0)
+	Build.label(self, "KRELL CONSOLIDATED  -  FORWARD DOCK ORIEL", _dk(-10, -8, 20.6), Color(1.0, 0.8, 0.3), 56)
 	for k in 3:
-		var tp := _dk(-18.0 + k * 9.0, 8.0)
-		var tank := StaticBody3D.new()
-		add_child(tank)
-		tank.global_position = tp
-		Build.cyl(tank, 2.6, 5.5, steel, Vector3(0, 2.75, 0), Vector3.ZERO, -1.0, 16)
-		Build.cyl(tank, 2.65, 1.2, Tidelands.m_glass(), Vector3(0, 3.2, 0), Vector3.ZERO, -1.0, 16)
-		Build.sphere(tank, 2.6, steel, Vector3(0, 5.5, 0), Vector3(1, 0.4, 1), 14)
-		Build.collider_cyl(tank, 2.6, 6.5, Vector3(0, 3.25, 0))
+		Structures.stand(self, "krell/tank", _dk(-18.0 + k * 9.0, 8.0, -0.1), Vector3(5.4, 6.4, 5.4), 0.82, {"glow_cool": Color(0.6, 0.95, 1.0)}, 90.0 * k)
+	# Two cranes over the piers, a chimney, and freight waiting for a frigate
+	for q in [[12.0, -11.0, -20.0], [12.0, 9.0, 14.0]]:
+		var crane := Structures.stand(self, "krell/gantry", _dk(q[0], q[1], -0.2), Vector3(3.8, 13.0, 3.8), 1.0, {}, 90.0 + q[2])
+		Models.place(crane.find_child("load", true, false) as Node3D, "props/prop_container", Vector3(0, -7.9, 0), 90.0, 1.0, {"paint_body": Color(0.35, 0.6, 0.7)})
+	Structures.stand(self, "krell/stack", _dk(-19.0, -12.0, -0.2), Vector3(3.2, 14.0, 3.2), 0.68)
+	for q in [[4.0, -15.6, 82.0, 0.0, 0], [4.2, -15.4, 78.0, 2.2, 1], [-1.6, -17.0, 60.0, 0.0, 2], [9.8, 15.8, 100.0, 0.0, 1]]:
+		Structures.stand(self, "props/prop_container", _dk(q[0], q[1], q[3]), Vector3(2.4, 2.2, 5.0), 1.0, {"paint_body": [Color(0.95, 0.72, 0.15), Color(0.35, 0.6, 0.7), Color(0.7, 0.35, 0.3)][q[4]]}, q[2])
+	for q in [[-20.0, -2.0, 90.0], [-20.0, -8.6, 90.0], [-9.0, 17.6, 0.0]]:
+		if Tidelands.path_distance(Vector2(Tidelands.DOCKS.x + q[0], Tidelands.DOCKS.y + q[1])) > 4.0:
+			Structures.stand(self, "krell/yard_wall", _dk(q[0], q[1], -0.1), Vector3(6.2, 4.4, 1.6), 0.92, {}, q[2])
 	for side in [-1, 1]:
 		Glacier.floodlight(self, _dk(-4.0 + side * 6.0, 18.0), PI)
 	var rng := RandomNumberGenerator.new()
@@ -644,13 +645,11 @@ func _build_battery() -> void:
 	for k in 3:
 		var a := -0.8 + k * 0.8
 		var gp := b + Vector3(sin(a) * 9.0, 0, -cos(a) * 9.0)
-		var gun := Build.solid_box(self, Vector3(3.6, 2.0, 3.6), Tidelands.m_steel(), gp + Vector3(0, 1.0, 0))
-		Build.box(gun, Vector3(3.7, 0.4, 3.7), Tidelands.m_krell(), Vector3(0, 0.8, 0))
-		var barrel := Build.cyl(self, 0.4, 6.0, Tidelands.m_dark(), gp + Vector3(0, 3.0, 0), Vector3(-60, rad_to_deg(a), 0), -1.0, 10)
-		barrel.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
-	for w in [[Vector3(-9, 0, 4), Vector3(1.2, 3.0, 10)], [Vector3(9, 0, 4), Vector3(1.2, 3.0, 10)]]:
-		var wp: Vector3 = w[0]
-		Build.solid_box(self, w[1], Tidelands.m_steel(), b + wp + Vector3(0, 1.5, 0))
+		Structures.stand(self, "krell/flak", gp - Vector3(0, 0.1, 0), Vector3(3.4, 3.4, 3.4), 1.12, {}, 180.0 - rad_to_deg(a))
+	for q in [[-9.0, 1.2, 90.0], [-9.0, 7.6, 90.0], [9.0, 1.2, 90.0], [9.0, 7.6, 90.0]]:
+		Structures.stand(self, "krell/yard_wall", b + Vector3(q[0], -0.2, q[1]), Vector3(6.2, 4.4, 1.6), 0.92, {}, q[2])
+	Structures.stand(self, "krell/tank", Tidelands.point(Tidelands.BATTERY.x + 13.0, Tidelands.BATTERY.y - 5.0, -0.1), Vector3(3.6, 4.4, 3.6), 0.55)
+	Models.place(self, "dress/generator", Tidelands.point(Tidelands.BATTERY.x - 5.6, Tidelands.BATTERY.y + 9.6), 30.0, 1.2)
 	Build.label(self, "EAST BATTERY", b + Vector3(0, 8.0, 0), Color(1.0, 0.8, 0.3), 56)
 	_marker("battery", b + Vector3.UP)
 

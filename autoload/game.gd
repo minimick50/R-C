@@ -87,6 +87,7 @@ func _clouds() -> void:
 		Frontier.add_to(get_tree().current_scene)
 		Skyland.add_sky(get_tree().current_scene)
 		Undermail.add_to(get_tree().current_scene)
+		Cabin.add_to(get_tree().current_scene)
 		CloudDome.add_to(get_tree().current_scene)
 		Grade.apply(get_tree().current_scene)
 		Detailer.run(get_tree().current_scene)

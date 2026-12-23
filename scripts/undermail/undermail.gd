@@ -29,9 +29,6 @@ const LOOKS := {
 	"jubilee": {"dado": Color(0.42, 0.12, 0.34), "wall": Color(0.98, 0.88, 0.8), "floor": Color(0.66, 0.52, 0.6), "light": Color(1.0, 0.8, 0.6), "pit": "works", "pit_tint": Color(0.14, 0.06, 0.14), "pit_light": Color(1.0, 0.45, 0.8), "day": Color(1.0, 0.75, 0.85), "machine": Color(0.95, 0.65, 0.2)},
 }
 
-static var outside := Vector3.INF      # where Jax went in, while he is down there: saves put him back here
-static var surface := Callable()       # and how high the ground is up there
-
 var w: Node3D
 var world := ""
 var about: Dictionary
@@ -39,10 +36,7 @@ var kiosk: Node3D
 var vault: Station
 var _gate: Node3D
 var _busy := false
-var _cool := 0.0
-var _kept: Array = []
-var _env: Environment
-var _check := [Vector3.ZERO, 0.0]
+var _in := Indoors.new()
 var _told := false
 var _calm := 0.0                 # how long nothing has been going on, with every letter delivered and the last one unread
 var _tracked := ""
@@ -57,12 +51,8 @@ static func add_to(scene: Node) -> void:
 	u.about = Post.STATIONS[u.world]
 	scene.add_child(u)
 
-## Where to write down that Jax is, for a save.
-static func spot(p: Player) -> Vector3:
-	return p.global_position if outside == Vector3.INF else outside
-
 func _ready() -> void:
-	outside = Vector3.INF
+	Indoors.forget()
 	var k: Array = KIOSKS[world]
 	var y: float = k[3] if k.size() > 3 else Terrain.height_at(k[0], k[1])
 	var b := StaticBody3D.new()
@@ -120,7 +110,6 @@ func enter() -> void:
 	_gate.create_tween().tween_property(_gate, "position:y", 3.4, 0.7).set_trans(Tween.TRANS_CUBIC)
 	await get_tree().create_timer(0.35).timeout
 	await w.hud.fade_to(1.0, 0.5).finished
-	outside = kiosk.to_global(Vector3(0, 0.6, 4.6))
 	vault = Station.new()
 	vault.name = "Station"
 	w.add_child(vault)
@@ -130,7 +119,8 @@ func enter() -> void:
 	var tier := maxi(0, Game.WORLD_ORDER.find(world))
 	var s := 1 if tier % 2 == 0 else -1
 	vault.build(look, tier / 12.0, about["halls"], [s, -s, s, -s, s], about["foes"], hash("undermail" + world))
-	_world(false)
+	_in.go_in(w, [vault, self], kiosk.to_global(Vector3(0, 0.6, 4.6)), vault.height, _air())
+	kiosk.visible = false
 	vault.player = w.player
 	vault.clerk.set_meta("name", about["clerk"])
 	Interactable.create(vault.rooms[0]["node"], Vector3(0, 1.2, 1.6), "Go back up to the surface", leave, 2.4)
@@ -145,7 +135,7 @@ func enter() -> void:
 	w.markers["um_office"] = goal
 	Game.markers["um_office"] = goal
 	w.player.recover_from_fall(vault.rooms[0]["spot"], vault.rooms[0]["yaw"])
-	_restart_at(vault.rooms[0])
+	_in.restart_at(vault.rooms[0]["spot"], vault.rooms[0]["yaw"])
 	Sfx.set_music("undermail")
 	Sfx.loop("undermail", "amb_machine_room", true, -14.0)
 	await get_tree().create_timer(0.35).timeout
@@ -169,7 +159,7 @@ func leave() -> void:
 	w.player.controls_enabled = false
 	Sfx.play("gust", 0.0, 1.2)
 	await w.hud.fade_to(1.0, 0.45).finished
-	w.player.recover_from_fall(outside, kiosk.global_rotation.y)
+	w.player.recover_from_fall(Indoors.outside, kiosk.global_rotation.y)
 	_up()
 	await get_tree().create_timer(0.3).timeout
 	w.hud.fade_to(0.0, 0.6)
@@ -177,7 +167,6 @@ func leave() -> void:
 
 ## Everything above as it was.
 func _up() -> void:
-	outside = Vector3.INF
 	vault.queue_free()
 	vault = null
 	if Game.quest_stage("um_" + world) != 1 and _tracked != "" and Game.is_quest_active(_tracked):
@@ -185,55 +174,20 @@ func _up() -> void:
 		Game.quest_updated.emit(_tracked)
 	w.markers.erase("um_office")
 	Game.markers.erase("um_office")
-	_world(true)
-	w.player.postmark_locked = false
-	w.set("checkpoint", _check[0])
-	w.set("checkpoint_yaw", _check[1])
-	w.set("_launching", false)
+	_in.come_out()
+	kiosk.visible = true
 	Sfx.loop("undermail", "amb_machine_room", false)
-	Sfx.set_music(_tune)
 	for n in w.get_children():
 		if n is Pickup and (n as Node3D).global_position.y > DEPTH * 0.5:
 			n.queue_free()
 
 var _tune := "explore"
 
-## Stops the world above, or starts it again.
-func _world(on: bool) -> void:
-	if not on:
-		_tune = Sfx.tune()
-		_check = [w.get("checkpoint"), w.get("checkpoint_yaw")]
-		_kept.clear()
-		for n in w.get_children():
-			if n is Node3D and not (n in [w.player, w.get("pip"), vault, self]):
-				_kept.append([n, (n as Node3D).visible, n.process_mode])
-				(n as Node3D).visible = false
-				n.process_mode = Node.PROCESS_MODE_DISABLED
-		kiosk.visible = false
-		surface = Terrain.height_override
-		Terrain.height_override = vault.height
-	else:
-		for k in _kept:
-			if is_instance_valid(k[0]):
-				(k[0] as Node3D).visible = k[1]
-				k[0].process_mode = k[2]
-		_kept.clear()
-		kiosk.visible = true
-		Terrain.height_override = surface
-	w.set_process(on)
-	w.set_physics_process(on)
-	for e in get_tree().get_nodes_in_group("_env"):
-		if on:
-			e.environment = _env
-		else:
-			_env = e.environment
-			e.environment = _air()
-
 func _exit_tree() -> void:
 	if vault:
 		Terrain.height_override = Callable()
 		Sfx.loop("undermail", "amb_machine_room", false)
-	outside = Vector3.INF
+	Indoors.forget()
 
 ## The light and air of the place.
 func _air() -> Environment:
@@ -271,10 +225,6 @@ func _air() -> Environment:
 	return e
 
 # ------------------------------------------------------------------ down there
-func _restart_at(r: Dictionary) -> void:
-	w.set("checkpoint", r["spot"])
-	w.set("checkpoint_yaw", r["yaw"])
-
 func _process(delta: float) -> void:
 	if vault == null:
 		if not Game.flags.has("undermail_all") and Post.delivered() >= Post.STATIONS.size():
@@ -290,15 +240,11 @@ func _process(delta: float) -> void:
 		return
 	if _busy:
 		return
-	if w.dialogue.active or w.menus.is_open():
-		_cool = 0.25
-	else:
-		_cool -= delta
 	var p: Player = w.player
-	p.controls_enabled = _cool <= 0.0
-	p.postmark_locked = true
+	_in.tick(delta, _busy)
 	if not p.dead:
-		_restart_at(vault.back_to())
+		var r := vault.back_to()
+		_in.restart_at(r["spot"], r["yaw"])
 		if p.global_position.y < DEPTH * 0.5:
 			# He has stamped himself somewhere above and recalled to it
 			_up()

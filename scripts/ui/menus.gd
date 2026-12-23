@@ -222,12 +222,12 @@ func _build_pause() -> void:
 	_button("Settings", func(): open("settings"), left)
 	_button("Save Game", func():
 		if player:
-			Game.player_position = Undermail.spot(player)
+			Game.player_position = Indoors.spot(player)
 			Game.has_position = true
 		Game.notify.emit("Game saved." if Game.save_game() else "Save failed.", Color(0.6, 1.0, 0.7)), left)
 	_button("Save and Quit to Title", func():
 		if player:
-			Game.player_position = Undermail.spot(player)
+			Game.player_position = Indoors.spot(player)
 			Game.has_position = true
 		Game.save_game()
 		quit_to_menu.emit(), left)
@@ -802,8 +802,8 @@ func _survey() -> void:
 	var mid: Vector2 = _map_info()["mid"]
 	# Down in the Undermail the ground is a floor: the chart is still of the world above
 	var floor_ := Terrain.height_override
-	if Undermail.outside != Vector3.INF:
-		Terrain.height_override = Undermail.surface
+	if Indoors.outside != Vector3.INF:
+		Terrain.height_override = Indoors.surface
 	var n := 200
 	var tint := Image.create(n, n, false, Image.FORMAT_RGB8)
 	var relief := Image.create(n, n, false, Image.FORMAT_RF)
@@ -863,13 +863,13 @@ func _draw_map() -> void:
 		c.draw_rect(best, ink, false, 1.2)
 		c.draw_string(font, best.position + Vector2(7, 16), pl[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 15, ink)
 	var target := Game.tracked_marker_node()
-	if target and Undermail.outside == Vector3.INF:
+	if target and Indoors.outside == Vector3.INF:
 		var tp: Vector2 = to_map.call(target.global_position)
 		for r in [[14.0, ink], [11.0, Color(1.0, 0.55, 0.12)], [4.5, Color(1.0, 0.92, 0.7)]]:
 			var k: float = r[0]
 			c.draw_colored_polygon(PackedVector2Array([tp + Vector2(0, -k), tp + Vector2(k, 0), tp + Vector2(0, k), tp + Vector2(-k, 0)]), r[1])
 	if player:
-		var pp: Vector2 = to_map.call(Undermail.spot(player))
+		var pp: Vector2 = to_map.call(Indoors.spot(player))
 		var fwd := Vector2(-sin(player.yaw), -cos(player.yaw))
 		var right := Vector2(-fwd.y, fwd.x)
 		for r in [[1.35, ink], [1.0, Color(0.25, 0.85, 1.0)]]:

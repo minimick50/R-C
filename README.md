@@ -92,6 +92,9 @@ Every world has a second land. On the eleven ground worlds a pass runs through t
 | Farthing | The Night Mail Line | A train to ride, with mailbags to catch from its roof |
 | Jubilee | The Crazy Green | Six holes of golf, played with the wrench |
 
+## Inside the Kestrel
+Step inside from any landing site: the prompt is to the left of the ramp as you face it. There is a bunk to rest and save in, a rail of jackets, a board of weapons, a kettle, a radio and a table to choose where to fly from. A shelf fills up with a snow globe for every world you finish, and a notice board with the letters you deliver.
+
 ## The Undermail
 Under every world there is a sorting station of the old Tube Post, shut for forty-one years and still running by itself. A blue kiosk with a winged letter on it marks the way down. Inside are three halls of machinery to get past (four on Jubilee), a clerk who never went home, and one letter that was never delivered. Take it to whoever it was meant for. A fall puts you back at the start of the hall you are in, and you can come up again whenever you like.
 

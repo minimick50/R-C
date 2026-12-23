@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://bdbjoai5u8l5i"
-path="res://.godot/imported/hut_krell.glb-d1c293d549a829882521dcb7ba430017.scn"
+uid="uid://cop4onwekwr4q"
+path="res://.godot/imported/toll_gate.glb-d65572f687afac0cd8c9d38f131788b7.scn"
 
 [deps]
 
-source_file="res://assets/models/town/hut_krell.glb"
-dest_files=["res://.godot/imported/hut_krell.glb-d1c293d549a829882521dcb7ba430017.scn"]
+source_file="res://assets/models/krell/toll_gate.glb"
+dest_files=["res://.godot/imported/toll_gate.glb-d65572f687afac0cd8c9d38f131788b7.scn"]
 
 [params]
 

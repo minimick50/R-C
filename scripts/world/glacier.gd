@@ -228,26 +228,14 @@ static func drill(parent: Node3D, pos: Vector3) -> Node3D:
 	root.global_position = pos
 	var body := StaticBody3D.new()
 	root.add_child(body)
-	Build.cyl(root, 4.5, 0.6, m_dark(), Vector3(0, 0.3, 0), Vector3.ZERO, -1.0, 24)
-	Build.cyl(root, 3.2, 0.7, Build.mat(Color(0.05, 0.06, 0.08)), Vector3(0, 0.36, 0), Vector3.ZERO, -1.0, 24)
-	for i in 4:
-		var a := i * TAU / 4.0 + PI * 0.25
-		var leg := Vector3(cos(a), 0, sin(a)) * 4.2
-		Build.box(root, Vector3(0.4, 16.0, 0.4), m_krell(), leg * 0.55 + Vector3(0, 8.0, 0), Vector3(-sin(a) * 12.0, 0, cos(a) * 12.0))
-		Build.collider_box(body, Vector3(0.6, 16.0, 0.6), leg * 0.55 + Vector3(0, 8.0, 0), Vector3(-sin(a) * 12.0, 0, cos(a) * 12.0))
-	for k in 4:
-		Build.torus(root, 2.6 - k * 0.35, 2.85 - k * 0.35, m_krell(), Vector3(0, 3.5 + k * 3.5, 0))
-	Build.box(root, Vector3(3.0, 1.6, 3.0), m_metal(), Vector3(0, 16.2, 0))
-	Build.sphere(root, 0.35, Build.glow(Color(1.0, 0.3, 0.2), 4.0), Vector3(0, 17.3, 0), Vector3.ONE, 8)
-	var bit := Node3D.new()
-	bit.position = Vector3(0, 6.0, 0)
-	root.add_child(bit)
-	Build.cyl(bit, 0.5, 10.0, m_metal(), Vector3(0, 3.0, 0))
-	for k in 6:
-		Build.box(bit, Vector3(1.6 - k * 0.2, 0.25, 0.25), m_dark(), Vector3(0, -1.5 + k * 0.9, 0), Vector3(0, k * 40.0, 20))
-	Build.cyl(bit, 0.9, 2.0, m_metal(), Vector3(0, -2.5, 0), Vector3.ZERO, 0.0, 12)
+	var m := Models.place(root, "krell/drill_rig")
+	Build.collider_box(body, Vector3(10.6, 1.0, 10.6), Vector3(0, 0.45, 0))
+	Build.collider_box(body, Vector3(6.4, 7.0, 6.4), Vector3(0, 4.4, 0))
+	Build.collider_box(body, Vector3(3.6, 10.0, 3.6), Vector3(0, 12.0, 0))
+	Build.collider_box(body, Vector3(1.8, 3.0, 5.8), Vector3(4.5, 2.2, 0.3))
 	Build.light(root, Vector3(0, 12.0, 0), Color(1.0, 0.7, 0.4), 2.5, 22.0)
-	return bit
+	Build.light(root, Vector3(0, 3.0, 5.0), Color(1.0, 0.6, 0.3), 2.0, 12.0)
+	return Models.part(m, "bit")
 
 ## A Krell prefab hut.
 static func hut(parent: Node3D, pos: Vector3, yaw: float) -> void:
@@ -257,9 +245,10 @@ static func hut(parent: Node3D, pos: Vector3, yaw: float) -> void:
 	root.rotation.y = yaw
 	var body := StaticBody3D.new()
 	root.add_child(body)
-	Models.place(root, "town/hut_krell")
-	Build.collider_box(body, Vector3(6.0, 3.0, 4.0), Vector3(0, 1.5, 0))
-	Build.box(root, Vector3(5.5, 0.22, 3.6), m_snow(), Vector3(0, 3.42, 0))
+	Models.place(root, "krell/hut", Vector3.ZERO, 0.0, Vector3(0.8, 0.76, 0.76))
+	Build.collider_box(body, Vector3(6.4, 3.4, 4.6), Vector3(0, 1.7, 0))
+	Build.box(root, Vector3(5.2, 0.22, 3.6), m_snow(), Vector3(0, 3.36, 0))
+	Build.light(root, Vector3(0, 2.6, 3.2), Color(0.6, 0.9, 1.0), 1.2, 6.0)
 
 static func floodlight(parent: Node3D, pos: Vector3, yaw: float) -> void:
 	var root := Node3D.new()
@@ -305,11 +294,14 @@ static func vault_door(parent: Node3D, pos: Vector3) -> void:
 	root.global_position = pos
 	var body := StaticBody3D.new()
 	root.add_child(body)
+	var m := Models.place(root, "outlands/vault_gate", Vector3.ZERO, 0.0, 1.0, {"glyph_stone": Color(0.55, 0.62, 0.72), "copper_dome": Color(0.36, 0.62, 0.72), "glow_cool": Color(0.5, 0.82, 1.0), "glow_cool:energy": 2.4})
+	Turning.on(Models.part(m, "ring_a"), Vector3.BACK, 0.16)
+	Turning.on(Models.part(m, "ring_b"), Vector3.BACK, -0.24)
 	for side in [-1, 1]:
-		Build.box(root, Vector3(2.0, 9.0, 3.0), m_stone(), Vector3(4.2 * side, 4.5, 0))
-		Build.collider_box(body, Vector3(2.0, 9.0, 3.0), Vector3(4.2 * side, 4.5, 0))
-	Build.box(root, Vector3(10.4, 2.0, 3.2), m_stone(), Vector3(0, 9.6, 0))
-	Build.torus(root, 3.0, 3.4, m_gold(), Vector3(0, 4.6, 1.2), Vector3(90, 0, 0))
-	var portal := Build.cyl(root, 3.0, 0.1, Build.glow(Color(0.5, 0.75, 1.0, 0.55), 1.4), Vector3(0, 4.6, 1.0), Vector3(90, 0, 0), -1.0, 32)
+		Build.collider_box(body, Vector3(3.6, 12.0, 3.4), Vector3(5.6 * side, 6.0, 0.4))
+		var fire := Build.light(root, Vector3(7.4 * side, 12.6, 1.4), Color(0.5, 0.85, 1.0), 2.2, 13.0)
+		fire.shadow_enabled = false
+	Build.collider_box(body, Vector3(8.0, 4.0, 3.0), Vector3(0, 12.0, 0))
+	var portal := Build.cyl(root, 3.7, 0.1, Build.glow(Color(0.5, 0.75, 1.0, 0.55), 1.4), Vector3(0, 5.4, 0.3), Vector3(90, 0, 0), -1.0, 40)
 	portal.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	Build.light(root, Vector3(0, 4.0, 3.0), Color(0.5, 0.8, 1.0), 2.0, 14.0)

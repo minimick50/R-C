@@ -158,35 +158,6 @@ if want("roof_forge"):
         return np.min(np.stack([t, legs, rings, vent, ball(Q, (-1.05, 1.18, 0.45), 0.10)]), axis=0)
     go("roof_forge", [piece("rust_pipe", stacks, 2600, 0.05, 0.16), piece("metal_iron", iron, 3600, 0.042, 0.14), piece("glow_red", lambda Q: ball(Q, (1.2, 3.2, -1.08), 0.07), 100, 0.03, 0.08)], ((0, 1.4, 0), 9.0, -28), 0.6)
 
-if want("hut_krell"):
-    span((-3.8, -0.2, -2.9), (3.8, 5.6, 3.2))
-
-    def walls(Q):
-        d = box(Q, (0, 1.55, 0), (2.95, 1.55, 1.95), 0.16)
-        for x in (-1.0, 0.45, 1.9, -2.3):
-            d = groove(d, Q[:, 0] - x, 0.03, 0.05)
-        d = groove(groove(d, Q[:, 1] - 2.35, 0.03, 0.05), Q[:, 2], 0.03, 0.05)
-        d = smax(d, -box(Q, (-1.5, 1.15, 2.1), (0.66, 1.12, 0.30), 0.10), 0.04)
-        return smax(d, -box(Q, (1.25, 1.95, 2.1), (0.92, 0.40, 0.22), 0.10), 0.04)
-
-    def yellow(Q):
-        m = sym(Q)
-        roof = smax(box(Q, (0, 3.22, 0), (3.20, 0.22, 2.22), 0.12), -box(Q, (0, 3.45, 0), (2.7, 0.2, 1.75), 0.1), 0.04)
-        posts = np.min(np.stack([box(m, (2.92, 1.55, z), (0.17, 1.58, 0.17), 0.07) for z in (1.92, -1.92)]), axis=0)
-        fr = smax(box(Q, (-1.5, 1.20, 1.98), (0.84, 1.26, 0.13), 0.09), -box(Q, (-1.5, 1.12, 2.0), (0.66, 1.12, 0.5), 0.09), 0.02)
-        return np.min(np.stack([roof, posts, fr]), axis=0)
-
-    def iron(Q):
-        door = groove(groove(box(Q, (-1.5, 1.12, 1.86), (0.68, 1.12, 0.06), 0.03), Q[:, 0] + 1.5, 0.02, 0.05), np.abs(Q[:, 1] - 1.12) - 0.55, 0.02, 0.03)
-        fr = smax(box(Q, (1.25, 1.95, 1.98), (1.06, 0.54, 0.12), 0.08), -box(Q, (1.25, 1.95, 2.0), (0.90, 0.38, 0.5), 0.08), 0.02)
-        bars = np.min(np.stack([cap(Q, (1.25 + x, 1.55, 2.03), (1.25 + x, 2.35, 2.03), 0.035) for x in (-0.45, 0.0, 0.45)]), axis=0)
-        unit = groove(np.minimum(box(Q, (1.6, 3.85, -0.6), (0.75, 0.42, 0.65), 0.10), disc(Q, (1.6, 4.28, -0.6), Y, 0.42, 0.10, 0.04)), Q[:, 1] - 3.75, 0.03, 0.05)
-        mast = np.minimum(cap(Q, (-2.2, 3.3, -1.2), (-2.2, 5.2, -1.2), 0.055, 0.03), np.min(np.stack([cap(Q, (-2.2 - 0.34 * k, 4.4 + 0.25 * k, -1.2), (-2.2 + 0.34 * k, 4.4 + 0.25 * k, -1.2), 0.022) for k in (1, 2)]), axis=0))
-        side = np.min(np.stack([box(Q, (3.02, 1.45, -0.7), (0.14, 0.62, 0.52), 0.06), chain(Q, [(3.08, 2.0, -0.4), (3.14, 2.6, -0.2), (3.05, 3.05, 0.2)], [0.06] * 3, 0.03), cap(Q, (-3.05, 0.3, 0.9), (-3.05, 2.7, 0.9), 0.11), cap(Q, (-3.05, 0.3, 0.55), (-3.05, 2.7, 0.55), 0.08)]), axis=0)
-        rv = studs([(2.92, y, 2.10) for y in (0.4, 1.2, 2.0, 2.75)], 0.05)(Q)
-        return np.min(np.stack([door, fr, bars, unit, mast, side, rv]), axis=0)
-    go("hut_krell", [piece("plates_steel", walls, 3200, 0.06, 0.2), piece("paint_krell", yellow, 3000, 0.05, 0.18), piece("metal_iron", iron, 5200, 0.038, 0.14), piece("glow_warm", lambda Q: np.minimum(box(Q, (1.25, 1.95, 1.86), (0.90, 0.38, 0.03), 0.02), box(Q, (-1.5, 2.56, 2.12), (0.45, 0.05, 0.05), 0.03)), 200, 0.045, 0.14), piece("glow_red", lambda Q: ball(Q, (-2.2, 5.28, -1.2), 0.085), 100, 0.035, 0.1)], ((0, 2.0, 0), 13.0, -28), 0.6)
-
 if want("door_krell"):
     # a blast door for Krell bunkers: 2.6 wide, 3 high, in two leaves with a chevron across them
     span((-2.0, -0.2, -0.5), (2.0, 3.9, 1.0))

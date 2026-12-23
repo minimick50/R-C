@@ -202,7 +202,7 @@ func _rim() -> void:
 	plant("rock_bare", 50, 0.8, 2.6, {"clear": 4.0, "zone": 3.0, "tint": Color(0.42, 0.34, 0.36)})
 
 func _people() -> void:
-	var hut := prop("town/hut_krell", at(-80, 46), turn(140.0), 0.9, Vector3(5.4, 3.0, 3.6), {"paint_krell": Color(0.35, 0.55, 0.6)})
+	var hut := prop("krell/hut", at(-80, 46), turn(140.0), 0.68, Vector3(5.4, 3.0, 3.6), {"paint_krell": Color(0.35, 0.55, 0.6)})
 	hut.name = "SableHut"
 	prop("dress/pots", at(-74, 44), 0.0, 1.1)
 	prop("props/prop_bench", at(-70, 42), turn(90.0))

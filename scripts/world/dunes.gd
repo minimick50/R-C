@@ -306,7 +306,7 @@ static func krell_hut(parent: Node3D, pos: Vector3, yaw: float) -> void:
 	root.rotation.y = yaw
 	var body := StaticBody3D.new()
 	root.add_child(body)
-	Models.place(root, "town/hut_krell")
+	Models.place(root, "krell/hut", Vector3.ZERO, 0.0, Vector3(0.76, 0.72, 0.7))
 	Build.collider_box(body, Vector3(6.0, 3.0, 4.0), Vector3(0, 1.5, 0))
 
 static func crate(parent: Node3D, pos: Vector3, yaw: float, krell := true) -> void:

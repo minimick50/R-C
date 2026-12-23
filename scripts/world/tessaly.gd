@@ -531,6 +531,16 @@ func _build_dig() -> void:
 		if abs(p.x) < 6.0 and p.z < 6.0:
 			continue
 		Glacier.crate(self, Glacier.point(dc.x + p.x, dc.z + p.z), rng.randf() * 90.0)
+	# The rest of the plant, and the ice it has cut its way through
+	for g in [["krell/yard_wall", -24.6, 9.0, 82.0, 0.8, Vector3(5.4, 3.8, 1.4)], ["krell/yard_wall", -25.4, 2.6, 92.0, 0.8, Vector3(5.4, 3.8, 1.4)], ["krell/yard_wall", 24.8, 8.0, -80.0, 0.8, Vector3(5.4, 3.8, 1.4)], ["krell/yard_wall", 25.6, 1.6, -92.0, 0.8, Vector3(5.4, 3.8, 1.4)],
+		["krell/tank", -18.4, -13.6, 20.0, 0.58, Vector3(3.8, 4.8, 3.8)], ["krell/tank", -23.4, -10.0, 70.0, 0.58, Vector3(3.8, 4.8, 3.8)], ["krell/gantry", 17.6, -13.0, 200.0, 0.92, Vector3(3.6, 12.0, 3.6)], ["krell/stack", 22.4, -17.0, 0.0, 0.62, Vector3(2.4, 8.0, 2.4)],
+		["outlands/ice_block", 11.4, 6.2, 20.0, 1.0, Vector3(2.2, 1.9, 2.2)], ["outlands/ice_block", 13.8, 7.0, 50.0, 0.85, Vector3(1.9, 1.6, 1.9)], ["outlands/ice_block", -8.4, 17.6, 10.0, 0.9, Vector3(2.0, 1.7, 2.0)], ["dress/pipe_stack", -10.4, -8.6, 80.0, 1.2, Vector3(3.0, 1.7, 4.0)], ["dress/generator", 9.6, -8.0, 250.0, 1.3, Vector3(2.2, 1.5, 1.3)], ["props/prop_container", 20.4, -5.6, 100.0, 1.0, Vector3(2.4, 2.2, 5.0)]]:
+		var at := Glacier.point(dc.x + float(g[1]), dc.z + float(g[2]), -0.08)
+		if Glacier.path_distance(Vector2(at.x, at.z)) < 2.4:
+			continue
+		var it := Structures.stand(self, g[0], at, g[5], g[4], {}, g[3])
+		if g[0] == "krell/gantry":
+			Models.place(it.find_child("load", true, false) as Node3D, "outlands/ice_block", Vector3(0, -6.8, 0), 0.0, 1.1)
 	# Krell banner poles at the trail entrance
 	for side in [-1, 1]:
 		var bp := Glacier.point(dc.x + 6.0 * side, dc.z + 24.0)

@@ -156,7 +156,7 @@ func _isles() -> void:
 	treasure(at(-14, -80), "credits", 120, "fr_shoals_north")
 	datapad("pad_fr_shoals", at(-24, -72))
 	# The Krell salvage camp on the east isle
-	prop("town/hut_krell", at(90, 56), turn(220.0), 0.9, Vector3(5.4, 3.0, 3.6))
+	prop("krell/hut", at(90, 56), turn(220.0), 0.68, Vector3(5.4, 3.0, 3.6))
 	prop("krell/tank", at(78, 62), 0.0, 0.6, Vector3(3.6, 4.6, 3.6))
 	prop("dress/generator", at(92, 46), 60.0, 1.1, Vector3(1.9, 1.2, 1.1))
 	for k in [[82, 44, 10.0], [84, 42, 50.0], [80, 45, 80.0]]:

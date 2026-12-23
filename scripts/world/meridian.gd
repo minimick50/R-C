@@ -451,11 +451,36 @@ func _build_tollhouse() -> void:
 	Twilight.prefab(self, _th(12, -12), deg_to_rad(-8.0), Vector3(7, 4, 6), "")
 	Foundry.pad(self, _th(4, -16), 5.0)
 	Foundry.dropship(self, _th(4, -16, 0.3), deg_to_rad(15.0), 0.9)
-	# The toll boom across the road, and the tariff board
+	# The gate across the road. It has walls either side of it, and then it has the whole of the rest of the desert
+	var gate := StaticBody3D.new()
+	add_child(gate)
+	gate.global_position = _th(2, 13.5, -0.05)
+	var arch := Models.place(gate, "krell/toll_gate")
+	Models.part(arch, "boom").add_child(Boom.new())
 	for side in [-1, 1]:
-		Build.solid_box(self, Vector3(0.8, 2.6, 0.8), Twilight.m_steel(), _th(-4.0 * side + 2.0, 10, 1.3))
-	Build.box(self, Vector3(9.0, 0.4, 0.4), Twilight.m_krell(), _th(2, 10, 2.2))
-	Build.label(self, "ROAD USE: 40 CR PER TRAVELLER  -  BY ORDER OF THE BOARD", _th(2, 10, 4.0), Color(1.0, 0.8, 0.3), 44)
+		Build.collider_box(gate, Vector3(3.2, 6.8, 3.6), Vector3(5.4 * side, 3.4, 0))
+	Build.collider_box(gate, Vector3(13.2, 1.6, 2.4), Vector3(0, 7.4, 0))
+	var words := Build.label(gate, "ROAD USE   40 CR   PER TRAVELLER", Vector3(0, 7.4, 1.18), Color(1.0, 0.8, 0.3), 88, false)
+	words.pixel_size *= 0.8
+	for side in [-1, 1]:
+		Build.light(gate, Vector3(4.6 * side, 7.8, 3.0), Color(1.0, 0.8, 0.5), 2.2, 13.0)
+	for g in [["krell/yard_wall", -9.6, 13.5, 0.0, 0.86, Vector3(5.8, 4.0, 1.5)], ["krell/yard_wall", -15.4, 12.6, 14.0, 0.86, Vector3(5.8, 4.0, 1.5)], ["krell/yard_wall", 13.6, 13.5, 0.0, 0.86, Vector3(5.8, 4.0, 1.5)], ["krell/yard_wall", 19.4, 12.4, -16.0, 0.86, Vector3(5.8, 4.0, 1.5)],
+		["krell/tower", -21.0, -14.0, 40.0, 0.72, Vector3(4.6, 11.0, 4.6)], ["krell/flak", 17.0, -3.0, 20.0, 0.95, Vector3(2.9, 3.0, 2.9)], ["krell/tank", 21.0, -13.0, 60.0, 0.55, Vector3(3.6, 4.4, 3.6)], ["krell/tank", 21.6, -18.2, 100.0, 0.55, Vector3(3.6, 4.4, 3.6)],
+		["props/prop_container", -4.6, -14.6, 80.0, 1.0, Vector3(2.4, 2.2, 5.0)], ["dress/generator", -7.4, -1.2, 100.0, 1.2, Vector3(2.0, 1.4, 1.2)], ["dress/barrier", -2.6, 17.6, 10.0, 1.0, Vector3(2.0, 1.0, 0.8)], ["dress/barrier", 6.8, 17.8, -12.0, 1.0, Vector3(2.0, 1.0, 0.8)]]:
+		var at := _th(g[1], g[2], -0.06)
+		if g[0] != "dress/barrier" and Twilight.path_distance(Vector2(at.x, at.z)) < 2.4:
+			continue
+		Structures.stand(self, g[0], at, g[5], g[4], {}, g[3])
+	# People who would not pay, and what was taken off them
+	for g in [["outlands/bow_wagon", 11.8, 20.6, 210.0, 1.0, Vector3(3.0, 3.6, 5.2)], ["dress/cart", -7.4, 20.4, 160.0, 1.2, Vector3(1.9, 1.4, 3.0)], ["dress/cart", 7.6, 24.2, 190.0, 1.2, Vector3(1.9, 1.4, 3.0)], ["dress/parcel_heap", -10.6, 8.6, 30.0, 0.8, Vector3(2.6, 1.6, 2.6)], ["parcel_stack", -12.8, 7.2, 70.0, 0.7, Vector3(1.9, 1.9, 1.3)], ["props/prop_campfire", -10.8, 23.0, 0.0, 1.0, Vector3.ZERO]]:
+		var at := _th(g[1], g[2], 0.0)
+		if Twilight.path_distance(Vector2(at.x, at.z)) < 2.4:
+			continue
+		if g[5] == Vector3.ZERO:
+			Models.place(self, g[0], at, g[3], g[4])
+			Build.light(self, at + Vector3.UP * 1.2, Color(1.0, 0.6, 0.3), 1.8, 9.0)
+		else:
+			Structures.stand(self, g[0], at, g[5], g[4], {"paint_red": Color(0.3, 0.4, 0.5)} if g[0] == "outlands/bow_wagon" else {}, g[3])
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 8686
 	for i in 8:

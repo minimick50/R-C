@@ -2252,3 +2252,60 @@ if want("keeper_dome"):
         return d
     paint(enamel_shell=((0.93, 0.92, 0.95), 0.3, 0.05))
     go("keeper_dome", [["body", (0, 0, 0), [piece("enamel_shell", shell, 3600, 0.022, 0.07), piece("brass_gold", gold, 3000, 0.012, 0.036), piece("glow_cool", glow, 300, 0.02, 0.06), piece("planks_wood", door, 200, 0.02, 0.06)]]], ((0, 0.5, 0), 3.7, -26), 0.9)
+
+# ------------------------------------------------------------------ Tessaly: the Vault
+if want("vault_gate"):
+    # the Builders' door in the ice: a stone face 17 wide and 14.6 high, a round way 7.6 across with its middle at 5.4, two rings of
+    # brass round it (parts, about Z at y = 5.4) and a pillar with a flame-bowl either side.  Faces +Z; the way itself is at z = 0.6
+    span((-9.4, -1.4, -2.4), (9.4, 15.6, 3.6))
+    C = 5.4
+
+    def rr(Q):
+        return np.hypot(Q[:, 0], Q[:, 1] - C)
+
+    def face(Q):
+        x, y, z = np.abs(Q[:, 0]), Q[:, 1], Q[:, 2]
+        slab = np.maximum(np.maximum(x - np.interp(y, [0, 6, 11.5, 14.2], [7.4, 7.2, 5.6, 2.2]), z - np.interp(y, [0, 13], [0.9, 0.3])), np.maximum(-1.2 - y, np.maximum(y - 14.2, -2.0 - z)))
+        st = np.abs(((y + 0.6) / 1.5) % 1.0 - 0.5) * 1.5
+        slab = groove(slab, st, 0.07, 0.12)
+        slab = np.maximum(slab, -np.maximum(rr(Q) - 4.9, 0.25 - z))
+        slab = np.maximum(slab, -np.maximum(rr(Q) - 3.7, -1.4 - z))
+        col = np.maximum(np.maximum(np.abs(x - 7.4) - np.interp(y, [0, 0.9, 1.0, 9.4, 9.8, 10.6], [1.25, 1.25, 0.95, 0.8, 1.15, 1.2]), np.abs(z - 0.9) - np.interp(y, [0, 0.9, 1.0, 9.4, 9.8, 10.6], [1.25, 1.25, 0.95, 0.8, 1.15, 1.2])), np.maximum(-1.2 - y, y - 10.6))
+        col = groove(col, np.abs(((y) / 2.1) % 1.0 - 0.5) * 2.1, 0.05, 0.09)
+        lint = np.maximum(np.maximum(x - np.interp(y, [11.3, 12.4], [6.4, 5.8]), z - 1.3), np.maximum(11.3 - y, np.maximum(y - 12.4, -1 - z)))
+        return least(slab, col, lint) + 0.05 * noise(Q, 0.7)
+
+    def gold(Q):
+        x, y, z = np.abs(Q[:, 0]), Q[:, 1], Q[:, 2]
+        lip = np.maximum(np.abs(rr(Q) - 3.72) - 0.16, np.abs(z - 0.35) - 0.2)
+        rim = np.maximum(np.abs(rr(Q) - 5.0) - 0.14, np.abs(z - 0.78) - 0.2)
+        bands = least(*[np.maximum(np.maximum(np.abs(x - 7.4) - 1.0, np.abs(z - 0.9) - 1.0), np.abs(y - h) - 0.12) for h in (1.2, 9.2)])
+        bowl = np.maximum(np.hypot(x - 7.4, z - 0.9) - np.interp(y, [10.6, 10.9, 11.6, 11.9], [0.4, 0.45, 1.15, 1.2]), np.maximum(10.6 - y, y - 11.9))
+        bowl = np.maximum(bowl, -np.maximum(np.hypot(x - 7.4, z - 0.9) - 1.0, 11.55 - y))
+        eye = np.maximum(np.abs(np.hypot(Q[:, 0], (y - 12.9) * 1.5) - 0.95) - 0.1, np.abs(z - 0.42) - 0.16)
+        return least(lip, rim, bands, bowl, eye)
+
+    def rune(Q):
+        x, y, z = np.abs(Q[:, 0]), Q[:, 1], Q[:, 2]
+        out = [np.maximum(np.hypot(Q[:, 0], (y - 12.9) * 1.5) - 0.5, np.abs(z - 0.42) - 0.12)]
+        for i, h in enumerate((2.6, 4.7, 6.8, 8.6)):
+            u, v = x - 7.4, y - h
+            g = [np.abs(np.hypot(u, v) - 0.36) - 0.07, np.minimum(np.maximum(np.abs(u) - 0.07, np.abs(v) - 0.42), np.maximum(np.abs(v) - 0.07, np.abs(u) - 0.42)), np.abs(np.abs(u) + np.abs(v) - 0.42) - 0.07, np.minimum(np.maximum(np.abs(np.abs(u) - 0.25) - 0.06, np.abs(v) - 0.42), np.maximum(np.abs(v) - 0.06, np.abs(u) - 0.28))][i]
+            out.append(np.maximum(g, np.abs(z - 1.86 + np.interp(y, [1.0, 9.4], [0.0, 0.15])) - 0.1))
+        out.append(np.maximum(np.hypot(x - 7.4, z - 0.9) - 0.98, np.abs(y - 11.62) - 0.1))
+        return least(*out)
+
+    def ring_(r0, n, w):
+        def f(Q):
+            r, a = rr(Q), np.arctan2(Q[:, 0], Q[:, 1] - C)
+            st = math.tau / n
+            k = np.round(a / st) * st
+            u, v = r * np.sin(a - k), r * np.cos(a - k)
+            band = np.maximum(np.abs(r - r0) - w, np.abs(Q[:, 2] - 0.62) - 0.12)
+            tooth = np.maximum(np.maximum(np.abs(u) - 0.2, np.abs(v - r0) - w - 0.16), np.abs(Q[:, 2] - 0.62) - 0.2)
+            cut = np.maximum(np.abs(np.abs(u) - r0 * st * 0.25) - 0.05, np.abs(v - r0) - w * 0.5)
+            return np.minimum(np.maximum(band, -cut), tooth)
+        return f
+    go("vault_gate", [["body", (0, 0, 0), [piece("glyph_stone", face, 5200, 0.10, 0.3), piece("brass_gold", gold, 3200, 0.07, 0.2), piece("glow_cool", rune, 1700, 0.05, 0.13)]],
+                      ["ring_a", (0, C, 0.62), [piece("brass_gold", ring_(4.55, 14, 0.24), 2200, 0.05, 0.14)]],
+                      ["ring_b", (0, C, 0.62), [piece("copper_dome", ring_(4.02, 9, 0.17), 1500, 0.045, 0.13)]]], ((0, 6.8, 0), 32.0, -24), 1.6)

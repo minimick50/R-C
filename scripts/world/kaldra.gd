@@ -234,7 +234,7 @@ func _build_terrain() -> void:
 	var mat := ShaderMaterial.new()
 	mat.shader = preload("res://shaders/ground.gdshader")
 	Surf.ground(mat, "kaldra")
-	GroundCover.add_to(self, "kaldra", Foundry.path_distance)
+	GroundCover.add_to(self, "kaldra", Anvilhome.bare)
 	var noise_tex := NoiseTexture2D.new()
 	noise_tex.width = 256
 	noise_tex.height = 256
@@ -404,28 +404,16 @@ func _build_town() -> void:
 		["home1", 16.0, 16.0, Vector3(5, 3.5, 5), Color(0.4, 0.6, 0.55), ""],
 		["home2", -2.0, 22.0, Vector3(5, 3.5, 5), Color(0.8, 0.45, 0.35), ""],
 		["home3", 24.0, 3.0, Vector3(5, 3.5, 5), Color(0.6, 0.55, 0.35), ""],
+		["home4", 8.0, 27.0, Vector3(5.6, 3.6, 5), Color(0.45, 0.5, 0.7), ""],
+		["home5", -11.6, 26.6, Vector3(5.6, 3.6, 5), Color(0.85, 0.6, 0.3), ""],
+		["home6", 28.0, -16.6, Vector3(5, 3.5, 5), Color(0.55, 0.65, 0.4), ""],
 	]
 	for h in homes:
 		var dx: float = h[1]
 		var dz: float = h[2]
 		doors[h[0]] = Foundry.shed(self, _tw(dx, dz), atan2(-dx, -dz), h[3], h[4], h[5])
-	# The town square: a great Builder gear set upright as a monument, with a lantern in its hub
 	var g := _tw(0, 0)
-	var mon := StaticBody3D.new()
-	add_child(mon)
-	mon.global_position = g
-	Build.cyl(mon, 3.4, 0.6, Foundry.m_stone_dark(), Vector3(0, 0.3, 0), Vector3.ZERO, -1.0, 12)
-	var gear := Build.pivot(mon, Vector3(0, 4.4, 0))
-	gear.name = "Gear"
-	Build.torus(gear, 2.6, 3.4, Foundry.m_brass(), Vector3.ZERO, Vector3(90, 0, 0))
-	for k in 10:
-		var a := k * TAU / 10.0
-		Build.box(gear, Vector3(0.9, 0.9, 0.5), Foundry.m_brass(), Vector3(cos(a) * 3.6, sin(a) * 3.6, 0), Vector3(0, 0, rad_to_deg(a)))
-	Build.sphere(gear, 0.8, Build.glow(Color(1.0, 0.7, 0.35), 3.0), Vector3.ZERO, Vector3.ONE, 12)
-	Build.collider_cyl(mon, 3.4, 1.0, Vector3(0, 0.5, 0))
-	Build.collider_box(mon, Vector3(7.4, 7.4, 0.8), Vector3(0, 4.4, 0))
-	Build.light(mon, Vector3(0, 4.4, 1.5), Color(1.0, 0.7, 0.35), 2.0, 16.0)
-	Build.label(mon, "ANVILHOME", Vector3(0, 9.2, 0), Color(1.0, 0.85, 0.6), 64)
+	Anvilhome.dress(self)
 	_marker("town_square", g + Vector3.UP)
 	for i in 14:
 		var a2 := i * TAU / 14.0

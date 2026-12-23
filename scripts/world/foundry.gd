@@ -338,10 +338,8 @@ static func ring_arc(parent: Node3D, centre: Vector3, r: float, yaw: float) -> v
 		var a := lerpf(0.55, PI - 0.55, float(i) / (segs - 1))
 		var p := Vector3(cos(a) * r, sin(a) * r, 0)
 		var seg_len := r * (PI - 1.1) / (segs - 1) * 1.08
-		var blk := Build.box(root, Vector3(seg_len, 3.2, 6.0), m_stone(), p, Vector3(0, 0, rad_to_deg(a) + 90.0))
-		blk.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
-		Build.box(root, Vector3(seg_len, 0.5, 6.3), m_brass(), p + Vector3(cos(a), sin(a), 0) * 1.7, Vector3(0, 0, rad_to_deg(a) + 90.0))
-		if i % 3 == 1:
-			Build.box(root, Vector3(seg_len * 0.5, 0.3, 0.3), m_grav(), p + Vector3(cos(a), sin(a), 0) * -1.65 + Vector3(0, 0, 3.1), Vector3(0, 0, rad_to_deg(a) + 90.0))
+		var blk := Models.place(root, "outlands/ring_block", p, 0.0, 1.0, {"glyph_stone": Color(0.5, 0.42, 0.38), "glow_cool": Color(0.72, 0.55, 1.0)})
+		blk.rotation_degrees = Vector3(0, 0, rad_to_deg(a) - 90.0)
+		blk.scale = Vector3(seg_len / 4.62, 1.0, 1.0)
 		if p.y < 6.0 + r * 0.55:
 			Build.collider_box(body, Vector3(seg_len, 3.2, 6.0), p, Vector3(0, 0, rad_to_deg(a) + 90.0))

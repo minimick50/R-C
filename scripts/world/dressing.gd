@@ -135,7 +135,7 @@ func _ready() -> void:
 	if not is_inside_tree():
 		return
 	_space = get_world_3d().direct_space_state
-	_path = {"verdance": Mossgate.bare, "tessaly": FrostStation.bare, "solenne": Dunes.path_distance, "embrys": CinderRest.bare, "oriel": LumenReach.bare, "kaldra": Foundry.path_distance, "meridian": Twilight.path_distance, "seren": Garden.path_distance, "haven": HavenTown.bare, "vesper": Stormwatch.bare, "farthing": Postlands.bare_distance, "jubilee": Fairground.bare_distance}.get(world, Callable())
+	_path = {"verdance": Mossgate.bare, "tessaly": FrostStation.bare, "solenne": Dunes.path_distance, "embrys": CinderRest.bare, "oriel": LumenReach.bare, "kaldra": Anvilhome.bare, "meridian": Twilight.path_distance, "seren": Garden.path_distance, "haven": HavenTown.bare, "vesper": Stormwatch.bare, "farthing": Postlands.bare_distance, "jubilee": Fairground.bare_distance}.get(world, Callable())
 	_player = get_tree().get_first_node_in_group("player")
 	_find_keep_clear()
 	if w.has("deck"):

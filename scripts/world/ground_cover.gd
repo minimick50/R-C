@@ -58,12 +58,18 @@ func _ready() -> void:
 		for z in n:
 			patches.append(mid + Vector2(-half + x * PATCH, -half + z * PATCH))
 	patches.sort_custom(func(a, b): return a.distance_squared_to(Vector2(centre.x, centre.z)) < b.distance_squared_to(Vector2(centre.x, centre.z)))
-	var done := 0
+	Chores.begin()
 	for p in patches:
 		for e in MIX[world]:
 			var spots := []
 			var tints := []
 			for i in int(ceil(e[1] * thin)):
+				if i % 4 == 0 and Chores.due():
+					await get_tree().process_frame
+					if not is_inside_tree():
+						return
+					space = get_world_3d().direct_space_state
+					Chores.begin()
 				var x: float = p.x + rng.randf() * PATCH
 				var z: float = p.y + rng.randf() * PATCH
 				if path_distance.is_valid() and float(path_distance.call(Vector2(x, z))) < 1.9 or StarFloor.covers(Vector2(x, z)):
@@ -81,9 +87,3 @@ func _ready() -> void:
 				tints.append((e[5][rng.randi() % e[5].size()] as Color) * rng.randf_range(0.9, 1.1))
 			if not spots.is_empty():
 				Foliage.scatter(self, Foliage.plant(e[0]), spots, mats[e[0]], tints, false, 62.0 if e[0] != "coral" else 90.0)
-		done += 1
-		if done % 4 == 0:
-			await get_tree().process_frame
-			if not is_inside_tree():
-				return
-			space = get_world_3d().direct_space_state

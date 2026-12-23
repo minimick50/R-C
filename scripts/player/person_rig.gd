@@ -75,7 +75,7 @@ func _dress(style: Dictionary) -> void:
 				# Inside the head's own shadow, and a couple of dots at the far end of a street
 				m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 				m.set_meta("no_shade", true)
-				m.visibility_range_end = 75.0
+				m.visibility_range_end = 40.0
 		else:
 			m.get_parent().remove_child(m)
 			m.free()
@@ -123,6 +123,7 @@ func _dress(style: Dictionary) -> void:
 		if mi.visible and not mi.has_meta("no_shade"):
 			parts.append(mi)
 	_shadow = OneShadow.of_figure(parts, {"stout": shapes["stout"], "slim": shapes["slim"]})
+	OneShadow.far_figure(parts)
 
 func _recolour(part: String, mat: Material) -> void:
 	var m := root.find_child(part, true, false) as MeshInstance3D

@@ -83,6 +83,7 @@ func _on_node_added(n: Node) -> void:
 		_trim.call_deferred(n)
 
 func _clouds() -> void:
+	Chores.arrive()
 	Grade.weather("", false)
 	if get_tree().current_scene:
 		Frontier.add_to(get_tree().current_scene)

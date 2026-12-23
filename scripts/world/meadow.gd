@@ -172,9 +172,18 @@ func _map(half: float) -> void:
 	var done := 0
 	var q := PhysicsRayQueryParameters3D.new()
 	q.collision_mask = 1
+	var space := get_world_3d().direct_space_state
+	Chores.begin()
 	for t in tiles:
-		var space := get_world_3d().direct_space_state
 		for x in tile:
+			if Chores.due():
+				if done < 12 or done % 8 == 0:
+					_tex.update(_grow)
+				await get_tree().process_frame
+				if not is_inside_tree():
+					return
+				space = get_world_3d().direct_space_state
+				Chores.begin()
 			for z in tile:
 				var ix: int = t.x * tile + x
 				var iz: int = t.y * tile + z
@@ -192,10 +201,6 @@ func _map(half: float) -> void:
 					continue
 				_grow.set_pixel(ix, iz, Color(clampf((pd - 1.0) / 1.6, 0.0, 1.0) * clampf((hit.normal.y - 0.74) / 0.1, 0.0, 1.0), 0, 0))
 		done += 1
-		if done % 2 == 0:
-			if done % 8 == 0 or done < 12:
-				_tex.update(_grow)
-			await get_tree().process_frame
-			if not is_inside_tree():
-				return
+		if done % 8 == 0 or done < 12:
+			_tex.update(_grow)
 	_tex.update(_grow)

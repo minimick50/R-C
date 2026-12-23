@@ -19,9 +19,12 @@ static var _card: QuadMesh
 static func grow(scene: Node) -> void:
 	if scene == null or not ("player" in scene) or scene.has_meta("leafy"):
 		return
-	scene.set_meta("leafy", true)
 	var beds := {}
+	var tree := scene.get_tree()
+	Chores.begin()
 	for n in scene.find_children("*", "MeshInstance3D", true, false):
+		if not is_instance_valid(n):
+			continue
 		var mi := n as MeshInstance3D
 		if mi.mesh == null or mi.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY:
 			continue
@@ -38,6 +41,14 @@ static func grow(scene: Node) -> void:
 			if tint.g < maxf(tint.r, tint.b) * 0.8:
 				continue
 			_dress(beds, mi.global_transform, _points(mi.mesh, i, file, g), tint, float(g[2]))
+			if Chores.due():
+				await tree.process_frame
+				if not is_instance_valid(scene) or not scene.is_inside_tree():
+					return
+				Chores.begin()
+				if not is_instance_valid(mi):
+					break
+	scene.set_meta("leafy", true)
 	if beds.is_empty():
 		return
 	if _card == null:

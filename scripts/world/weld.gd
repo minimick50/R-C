@@ -12,7 +12,6 @@ const CELL := 30.0
 const RINGS := [60.0, 100.0]     # small pieces stop being drawn at these distances, as they did when they were loose
 const BIG := 45.0                # already a large piece: better left to be hidden on its own
 const WATCH := 75                # frames
-const BUDGET := 3500             # microseconds of any one frame
 
 static var _mats := {}
 static var wait := false          # tools/dev/same_test.gd looks at a level before and after
@@ -21,6 +20,7 @@ var pieces := 0                  # how many there were, and how many there are n
 var welds := 0
 var finished := false
 var _held := {}
+static var _fields := {}         # script -> the names of the variables in it that could hold something
 
 static func run(scene: Node) -> void:
 	if scene == null or not (scene is Node3D) or not ("player" in scene) or scene.has_node("Weld"):
@@ -28,6 +28,13 @@ static func run(scene: Node) -> void:
 	var w := Weld.new()
 	w.name = "Weld"
 	scene.add_child(w)
+
+## Waits for the next frame once this one's share is used up. False if the level has gone in the meantime.
+func _rest() -> bool:
+	if Chores.due():
+		await get_tree().process_frame
+		Chores.begin()
+	return is_inside_tree()
 
 func _ready() -> void:
 	var scene := get_parent()
@@ -38,12 +45,21 @@ func _ready() -> void:
 		var d := scene.get_node_or_null("Dressing") as Dressing
 		if k > 40 and (d == null or d.finished) and scene.has_meta("leafy"):
 			break
-	_hold(get_tree().root)
+	Chores.begin()
+	for n in [get_tree().root] + get_tree().root.find_children("*", "", true, false):
+		if is_instance_valid(n) and n.get_script() != null:
+			_look_in(n)
+			if not await _rest():
+				return
 	var seen := {}
 	for n in scene.find_children("*", "MeshInstance3D", true, false):
+		if not is_instance_valid(n) or not n.is_inside_tree():
+			continue
 		var m := n as MeshInstance3D
 		if _still(m, scene):
 			seen[m] = [m.global_transform, m.material_override, m.mesh, m.cast_shadow, m.visibility_range_end]
+		if not await _rest():
+			return
 	_held.clear()
 	for k in WATCH:
 		await get_tree().process_frame
@@ -66,13 +82,15 @@ func _ready() -> void:
 		if not piles.has(key):
 			piles[key] = []
 		piles[key].append(m)
-	var t0 := Time.get_ticks_usec()
+	Chores.begin()
 	for key in piles:
 		var pile: Array = piles[key].filter(func(m): return is_instance_valid(m) and m.is_inside_tree())
 		if pile.size() < (3 if key[5] else 2):
 			continue
 		var mid := (Vector3(key[4]) + Vector3.ONE * 0.5) * CELL
-		var one: GeometryInstance3D = _flock(pile, mid) if key[5] else _join(pile, mid)
+		var one: GeometryInstance3D = _flock(pile, mid) if key[5] else await _join(pile, mid)
+		if one == null:
+			return
 		one.material_override = key[0] if key[5] or (key[0] as ShaderMaterial).shader != Surf.SHADER else _baked(key[0])
 		one.cast_shadow = key[1]
 		one.layers = key[3]
@@ -83,25 +101,24 @@ func _ready() -> void:
 		pieces += pile.size()
 		welds += 1
 		for m in pile:
-			m.queue_free()
-		if Time.get_ticks_usec() - t0 > BUDGET:
-			await get_tree().process_frame
-			if not is_inside_tree():
+			if is_instance_valid(m):
+				m.queue_free()
+			if not await _rest():
 				return
-			t0 = Time.get_ticks_usec()
 	finished = true
 
 # ------------------------------------------------------------------ what may be touched
-## Everything any script has in a variable, however deep in lists it is.
-func _hold(root: Node) -> void:
-	for n in [root] + root.find_children("*", "", true, false):
-		if n.get_script() != null:
-			_look_in(n)
-
+## Everything a script has in its variables, however deep in lists it is.
 func _look_in(o: Object) -> void:
-	for p in o.get_property_list():
-		if p["usage"] & PROPERTY_USAGE_SCRIPT_VARIABLE and p["type"] in [TYPE_OBJECT, TYPE_ARRAY, TYPE_DICTIONARY, TYPE_NIL]:
-			_note(o.get(p["name"]), 0)
+	var k: Script = o.get_script()
+	if not _fields.has(k):
+		var names := []
+		for p in o.get_property_list():
+			if p["usage"] & PROPERTY_USAGE_SCRIPT_VARIABLE and p["type"] in [TYPE_OBJECT, TYPE_ARRAY, TYPE_DICTIONARY, TYPE_NIL]:
+				names.append(p["name"])
+		_fields[k] = names
+	for n in _fields[k]:
+		_note(o.get(n), 0)
 
 func _note(v: Variant, deep: int) -> void:
 	if deep > 5:
@@ -169,7 +186,7 @@ static func _baked(m: ShaderMaterial) -> ShaderMaterial:
 		_mats[m] = d
 	return _mats[m]
 
-static func _join(pile: Array, mid: Vector3) -> MeshInstance3D:
+func _join(pile: Array, mid: Vector3) -> MeshInstance3D:
 	var v := PackedVector3Array()
 	var nrm := PackedVector3Array()
 	var uv := PackedVector2Array()
@@ -178,6 +195,10 @@ static func _join(pile: Array, mid: Vector3) -> MeshInstance3D:
 	var way := PackedVector3Array()
 	var ids := PackedInt32Array()
 	for m in pile:
+		if not await _rest():
+			return null
+		if not is_instance_valid(m):
+			continue
 		var a: Array = (m as MeshInstance3D).mesh.surface_get_arrays(0)
 		var pv: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
 		var pn: PackedVector3Array = a[Mesh.ARRAY_NORMAL]

@@ -121,6 +121,10 @@ static func make(kind: String, color: Color, rough := -1.0, metal := -1.0, opts 
 	_shared[m] = true
 	return m
 
+## Whether a material is one of those that everybody shares, rather than one that somebody has made to change.
+static func shared(m: Material) -> bool:
+	return _shared.has(m)
+
 static var _settled := {}
 
 ## The same material with more or less of the world's snow, sand or moss lying on it. Only for materials that everybody shares:
@@ -134,6 +138,7 @@ static func settle(m: Material, amount: float) -> Material:
 		var d := s.duplicate() as ShaderMaterial
 		d.set_shader_parameter("dressing", amount)
 		_settled[key] = d
+		_shared[d] = true
 	return _settled[key]
 
 const PANE := preload("res://shaders/pane.gdshader")
@@ -159,6 +164,7 @@ static func glow(color: Color, energy := 2.5) -> ShaderMaterial:
 	m.set_shader_parameter("tint", color)
 	m.set_shader_parameter("energy", energy)
 	_cache[key] = m
+	_shared[m] = true
 	return m
 
 ## Picks a kind from the old colour, roughness and metal numbers when nobody named one.

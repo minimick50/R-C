@@ -105,6 +105,7 @@ func _clouds() -> void:
 		Wilds.add_to(get_tree().current_scene)
 		Finish.thrift(get_tree().current_scene)
 		OneShadow.run(get_tree().current_scene)
+		Weld.run(get_tree().current_scene)
 
 ## The dressing goes in a little after the level is up, and the leaves go on last of all.
 func _leaves(scene: Node) -> void:

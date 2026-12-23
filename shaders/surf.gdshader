@@ -6,6 +6,8 @@ render_mode cull_back, diffuse_burley, specular_schlick_ggx;
 //   mode 0  shapes made in code (Build): object-space metres. UV and UV2 hold the distance to each face's border.
 //   mode 1  Blender models: the rest position is stored in UV and UV2, so the pattern stays put on moving skin. Where it is
 //           not (UV2.y = 0, see tools/dev/slim.py) the model is rigid and the point itself will do.
+//   mode 2  many of the first kind welded into one (scripts/world/weld.gd): where each corner was on its own piece is in CUSTOM0,
+//           and which way it faced in CUSTOM1.
 //           Vertex colour: R = baked ambient occlusion, G = convex edges (wear), B = second-colour mask.
 
 uniform vec4 tint : source_color = vec4(1.0);
@@ -52,11 +54,14 @@ void vertex() {
 		vec3 s = vec3(length(MODEL_MATRIX[0].xyz), length(MODEL_MATRIX[1].xyz), length(MODEL_MATRIX[2].xyz));
 		v_pos = VERTEX * s;
 		v_face = vec4(UV, UV2);
+	} else if (mode == 2) {
+		v_pos = CUSTOM0.xyz;
+		v_face = vec4(UV, UV2);
 	} else {
 		v_pos = UV2.y > 0.5 ? vec3(UV.x, 1.0 - UV.y, UV2.x) : VERTEX;
 		v_face = vec4(0.0);
 	}
-	v_onrm = NORMAL;
+	v_onrm = mode == 2 ? CUSTOM1.xyz : NORMAL;
 }
 
 void fragment() {

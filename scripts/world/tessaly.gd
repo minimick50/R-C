@@ -172,7 +172,7 @@ func _build_terrain() -> void:
 	var mat := ShaderMaterial.new()
 	mat.shader = preload("res://shaders/ground.gdshader")
 	Surf.ground(mat, "tessaly")
-	GroundCover.add_to(self, "tessaly", Glacier.path_distance)
+	GroundCover.add_to(self, "tessaly", FrostStation.bare)
 	var noise_tex := NoiseTexture2D.new()
 	noise_tex.width = 256
 	noise_tex.height = 256
@@ -334,15 +334,9 @@ func _build_scenery() -> void:
 				continue
 		else:
 			p2 = Glacier.DEN + Vector2(cos(a), sin(a)) * rng.randf_range(10.0, 18.0)
-		var s2 := rng.randf_range(1.0, 3.2)
-		var p3 := Glacier.point(p2.x, p2.y, s2 * 1.2)
-		spires.append(Transform3D(Basis((Vector3(rng.randf() - 0.5, 0, rng.randf() - 0.5) + Vector3(0.01, 0, 0)).normalized(), rng.randf_range(0.0, 0.3)).scaled(Vector3(s2 * 0.5, s2 * 3.0, s2 * 0.5)), p3))
-	var spire_mesh := CylinderMesh.new()
-	spire_mesh.top_radius = 0.0
-	spire_mesh.bottom_radius = 1.0
-	spire_mesh.height = 1.0
-	spire_mesh.radial_segments = 5
-	Glacier.multimesh(self, spire_mesh, spires, Build.glow(Color(0.55, 0.82, 1.0, 0.85), 0.6))
+		var s2 := rng.randf_range(0.8, 1.9)
+		spires.append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(s2, s2 * rng.randf_range(0.9, 1.5), s2)), Glacier.point(p2.x, p2.y, -0.2)))
+	Models.many(self, "dress/ice_spikes", spires)
 
 func _clear_ground(x: float, z: float, zone_margin: float, path_margin: float) -> bool:
 	var p := Vector2(x, z)
@@ -418,8 +412,6 @@ func _build_station() -> void:
 		var p := _station_point(m[1], m[2])
 		doors[m[0]] = Glacier.module(self, p, _yaw_to_station(m[1], m[2]), m[3], m[4], m[5])
 	vault["doors"] = doors
-	Glacier.dome(self, _station_point(26, -20), 4.5, Color(0.8, 0.84, 0.9))
-	Glacier.dome(self, _station_point(-27, 22), 3.5, Color(0.85, 0.75, 0.6))
 	# Comms mast in the middle of the ring
 	var mast := StaticBody3D.new()
 	add_child(mast)
@@ -464,6 +456,8 @@ func _build_station() -> void:
 		if _too_close_to_doors(cp, doors):
 			continue
 		Glacier.crate(self, cp, rng.randf() * 90.0, false)
+	FrostStation.dress(self)
+	FrostStation.lake(self, Glacier.LAKE)
 
 func _too_close_to_doors(p: Vector3, doors: Dictionary) -> bool:
 	for k in doors:
@@ -499,12 +493,24 @@ func _build_valley() -> void:
 	_marker("beacon", beacons[0].global_position + Vector3.UP * 3.0)
 	# The ice caves where Old Frostjaw dens
 	var dc := Glacier.point(Glacier.DEN.x, Glacier.DEN.y)
-	for i in 5:
-		var a := -0.6 + i * 0.3
-		var arch_p := dc + Vector3(sin(a) * 15.0, 0, -cos(a) * 15.0)
-		var rock := Build.sphere(self, 4.0, Glacier.m_ice(), arch_p + Vector3(0, 2.0, 0), Vector3(1.0, 1.6, 0.8), 8)
-		rock.rotation.y = a
-	Build.sphere(self, 3.0, Build.mat(Color(0.05, 0.08, 0.14)), dc + Vector3(0, 1.2, -16.5), Vector3(1.4, 1.0, 0.4), 10)
+	var mouth := dc + Vector3(0, 0, -17.0)
+	mouth.y = Glacier.height_at(mouth.x, mouth.z) - 0.3
+	var cave := StaticBody3D.new()
+	add_child(cave)
+	cave.global_position = mouth
+	var ice := Models.place(cave, "outlands/ice_cave", Vector3.ZERO, 0.0, 1.35, {"ice_pale": Color(0.62, 0.82, 0.98)})
+	for m in ice.find_children("*", "MeshInstance3D", true, false):
+		if m.name == "teeth":
+			continue
+		var cs := CollisionShape3D.new()
+		cs.shape = (m as MeshInstance3D).mesh.create_trimesh_shape()
+		cs.scale = Vector3.ONE * 1.35
+		cave.add_child(cs)
+	Build.light(self, mouth + Vector3(0, 3.0, -1.0), Color(0.45, 0.8, 1.0), 3.0, 13.0)
+	Models.place(self, "dress/crystals", mouth + Vector3(-2.6, 0.2, -3.0), 40.0, 1.2, {"glow_cool": Color(0.5, 0.85, 1.0)})
+	Models.place(self, "dress/skeleton", Glacier.point(dc.x + 6.0, dc.z - 8.0), 130.0, 0.9)
+	for k in 3:
+		Pickup.place(self, mouth + Vector3(-1.4 + k * 1.4, 0.8, -2.6 - (k % 2) * 0.8), "credits", 30, "den_hoard_%d" % k)
 	_marker("frostjaw", dc + Vector3(0, 1.0, 0))
 	_marker("den", dc)
 

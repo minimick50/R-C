@@ -1319,3 +1319,90 @@ if want("verdance_one"):
         return np.maximum(np.maximum(np.abs(r - Rh(Q[:, 2]) - 0.08) - 0.2, top), np.maximum(-13.5 - Q[:, 2], Q[:, 2] - 11.8)) * 0.6
     paint(moss_green=((0.33, 0.5, 0.22), 0.95, 0))
     go("verdance_one", [["body", (0, 0, 0), [piece("plates_steel", hull, 4200, 0.17, 0.65), piece("paint_red", paint_, 2600, 0.12, 0.45), piece("iron_cast", engines, 3800, 0.11, 0.4), piece("glow_warm", windows, 1200, 0.09, 0.32), piece("moss_green", moss, 2400, 0.15, 0.55)]]], ((0, 1.5, -0.5), 56.0, -52), 2.4)
+
+# ------------------------------------------------------------------ Tessaly: Frostline Station and the caves
+if want("greenhouse"):
+    # a dome of glass on an iron frame, 9.4 across and 5.6 high, its porch towards +Z; the glass and the plants inside are put in by the game
+    span((-5.0, -0.5, -5.0), (5.0, 6.4, 6.8))
+
+    def ico():
+        g = (1 + 5 ** 0.5) / 2
+        v = [(-1, g, 0), (1, g, 0), (-1, -g, 0), (1, -g, 0), (0, -1, g), (0, 1, g), (0, -1, -g), (0, 1, -g), (g, 0, -1), (g, 0, 1), (-g, 0, -1), (-g, 0, 1)]
+        v = [np.array(p) / np.linalg.norm(p) for p in v]
+        f = [(0, 11, 5), (0, 5, 1), (0, 1, 7), (0, 7, 10), (0, 10, 11), (1, 5, 9), (5, 11, 4), (11, 10, 2), (10, 7, 6), (7, 1, 8), (3, 9, 4), (3, 4, 2), (3, 2, 6), (3, 6, 8), (3, 8, 9), (4, 9, 5), (2, 4, 11), (6, 2, 10), (8, 6, 7), (9, 8, 1)]
+        e = set()
+        for t in f:
+            m = []
+            for i in range(3):
+                p = v[t[i]] + v[t[(i + 1) % 3]]
+                m.append(p / np.linalg.norm(p))
+            for i in range(3):
+                for q in ((v[t[i]], m[i]), (m[i], v[t[(i + 1) % 3]]), (m[i], m[(i + 1) % 3])):
+                    k = tuple(sorted((tuple(np.round(q[0], 4)), tuple(np.round(q[1], 4)))))
+                    e.add(k)
+        return e
+    EDGES = [(np.array(a) * 4.6 + V(0, 0.9, 0), np.array(b) * 4.6 + V(0, 0.9, 0)) for a, b in ico() if max(a[1], b[1]) > -0.12]
+
+    def frame(Q):
+        d = least(*[cap(Q, tuple(a), tuple(b), 0.075) for a, b in EDGES])
+        r = np.hypot(Q[:, 0], Q[:, 2])
+        base = np.maximum(np.abs(r - 4.62) - 0.24, np.abs(Q[:, 1] - 0.45) - 0.6)
+        inporch = np.maximum(np.maximum(np.abs(Q[:, 0]) - 1.15, Q[:, 1] - 2.7), 3.2 - Q[:, 2])
+        d = np.maximum(np.minimum(d, base), -inporch)
+        porch = np.maximum(np.maximum(np.abs(np.maximum(np.abs(Q[:, 0]) - 1.25, Q[:, 1] - 2.7)) - 0.12, np.abs(Q[:, 2] - 5.1) - 1.05), -0.4 - Q[:, 1])
+        return np.minimum(d, porch)
+
+    go("greenhouse", [["body", (0, 0, 0), [piece("iron_cast", frame, 9000, 0.055, 0.2)]]], ((0, 2.5, 0.4), 20.0, -32), 1.2)
+
+if want("snowcat"):
+    # a tracked snow lorry 5.6 long, cab at +Z
+    span((-1.9, -0.1, -3.2), (1.9, 3.4, 3.2))
+
+    def bodyc(Q):
+        cab = np.maximum(box(Q, (0, 1.95, 1.35), (1.2, 0.95, 1.0), 0.18), -least(box(Q, (0, 2.25, 2.3), (0.98, 0.42, 0.3), 0.06), box(Q, (0, 2.25, 1.35), (1.5, 0.4, 0.62), 0.06)))
+        nose = box(Q, (0, 1.25, 2.55), (1.05, 0.36, 0.45), 0.12)
+        bed = np.maximum(box(Q, (0, 1.45, -1.35), (1.25, 0.5, 1.45), 0.06), -box(Q, (0, 1.9, -1.35), (1.1, 0.7, 1.3), 0.04))
+        return least(cab, nose, bed)
+
+    def tracks(Q):
+        x = np.abs(np.abs(Q[:, 0]) - 1.35) - 0.36
+        y, z = Q[:, 1] - 0.55, Q[:, 2]
+        e = np.maximum(np.abs(z) - 2.2, 0)
+        loop = np.hypot(e, y) - 0.52
+        t = np.maximum(np.abs(loop) - 0.09, x)
+        lug = np.maximum(np.maximum(np.abs(loop - 0.1) - 0.07, x), np.abs((z / 0.4) % 1.0 - 0.5) * 0.4 - 0.09)
+        wheels = least(*[np.maximum(np.hypot(y + 0.02, z - c) - 0.36, x + 0.08) for c in (-2.1, -1.05, 0, 1.05, 2.1)])
+        return least(t, lug, wheels, box(Q, (0, 0.85, 0), (1.0, 0.14, 2.4), 0.04))
+
+    def bits(Q):
+        plough = np.maximum(np.maximum(np.abs(np.hypot(Q[:, 1] - 1.0, Q[:, 2] - 3.7) - 0.95) - 0.06, np.abs(Q[:, 0]) - 1.6), np.maximum(Q[:, 2] - 3.05, np.abs(Q[:, 1] - 0.65) - 0.6))
+        rack = least(cap(sym(Q), (0.95, 3.02, 0.6), (0.95, 3.02, 2.1), 0.05), cap(Q, (-0.95, 3.02, 0.6), (0.95, 3.02, 0.6), 0.05), cap(Q, (-0.95, 3.02, 2.1), (0.95, 3.02, 2.1), 0.05))
+        pipe = cap(Q, (1.05, 1.6, 0.25), (1.05, 3.1, 0.2), 0.09)
+        load = least(*[np.maximum(np.hypot(Q[:, 0] - x, Q[:, 2] - z) - 0.34, np.abs(Q[:, 1] - 1.75) - 0.5) for x, z in ((-0.6, -0.7), (0.25, -0.75), (-0.3, -1.6), (0.65, -1.7))])
+        return least(plough, rack, pipe, load)
+    go("snowcat", [["body", (0, 0, 0), [piece("paint_red", bodyc, 1500, 0.05, 0.17), piece("iron_cast", tracks, 8000, 0.03, 0.1), piece("steel_part", bits, 1500, 0.045, 0.15), piece("glow_warm", lambda Q: ball(sym(Q), (0.72, 1.3, 2.98), 0.15), 90, 0.04, 0.12), piece("glow_cool", lambda Q: least(box(Q, (0, 2.25, 2.12), (0.98, 0.42, 0.05)), box(Q, (0, 2.25, 1.35), (1.12, 0.4, 0.62))), 160, 0.06, 0.18)]]], ((0, 1.4, 0), 10.5, -36))
+
+if want("ice_cave"):
+    # the mouth of a cave under the glacier: 18 wide, 9 high, 13 deep, open towards +Z and closed behind
+    span((-9.6, -1.2, -8.4), (9.6, 9.8, 6.6))
+    rng = np.random.default_rng(21)
+    TEETH = [(rng.uniform(-3.4, 3.4), rng.uniform(1.0, 5.0), rng.uniform(0.9, 2.3)) for _ in range(20)]
+
+    def ice(Q):
+        d = ell(Q, (0, 0.6, -1.6), (9.0, 8.2, 6.4))
+        d = smin(d, ell(Q, (-6.2, 0.2, 1.6), (3.0, 5.4, 3.4)), 1.0)
+        d = smin(d, ell(Q, (6.0, 0.2, 1.2), (3.2, 6.4, 3.6)), 1.0)
+        d = d + 0.7 * noise(Q, 0.35) + 0.22 * np.abs(np.sin(Q[:, 0] * 1.7 + Q[:, 2] * 0.8))
+        hole = np.maximum(np.hypot(Q[:, 0] / 4.3, (Q[:, 1] - 0.2) / 5.1) - 1.0 + 0.10 * noise(Q, 0.6), -4.6 - Q[:, 2]) * 3.6
+        d = np.maximum(smax(d, -hole, 0.35), -1.2 - Q[:, 1])
+        return d * 0.75
+
+    def icicles(Q):
+        out = []
+        for x, z, l in TEETH:
+            y = 0.2 + 5.1 * math.sqrt(max(0.05, 1 - (x / 4.3) ** 2)) + 0.3
+            out.append(cap(Q, (x, y, z), (x, y - l, z), 0.26, 0.02))
+        for x, z, h in ((-5.2, 5.0, 2.8), (-6.6, 4.4, 1.8), (5.4, 5.0, 2.3), (6.8, 4.0, 3.2), (-4.2, 5.6, 1.3), (4.4, 5.8, 1.2)):
+            out.append(cap(Q, (x, -0.8, z), (x * 1.06, h, z + 0.3), 0.62, 0.05))
+        return least(*out)
+    go("ice_cave", [["body", (0, 0, 0), [piece("ice_pale", ice, 4200, 0.17, 0.65)]], ["teeth", (0, 0, 0), [piece("ice_pale", icicles, 2200, 0.08, 0.3)]]], ((0, 3.4, 0), 30.0, -24), 1.6)

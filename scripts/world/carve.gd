@@ -23,7 +23,10 @@ static func get_mesh(kind: String, k: int) -> ArrayMesh:
 			"drift": _drift(st, rng)
 		st.generate_normals()
 		st.index()
-		_made[key] = st.commit()
+		var whole := ImporterMesh.new()
+		whole.add_surface(Mesh.PRIMITIVE_TRIANGLES, st.commit_to_arrays())
+		whole.generate_lods(60.0, 25.0, [])
+		_made[key] = whole.get_mesh()
 	return _made[key]
 
 static func _noise(rng: RandomNumberGenerator, scale: float) -> FastNoiseLite:

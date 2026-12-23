@@ -54,11 +54,12 @@ static func of(root: Node3D) -> void:
 	root.add_child(out)
 
 static var _made := {}
+static var _both_sides: StandardMaterial3D
 static var _thinned := {}
 
 ## The same for a jointed figure: one unseen skin made of all the given pieces, shared by everybody who wears the same ones.
 ## `lean` says how far each named blend shape is pushed: over half, and it is baked in.
-static func of_figure(parts: Array[MeshInstance3D], lean: Dictionary) -> MeshInstance3D:
+static func of_figure(parts: Array[MeshInstance3D], lean: Dictionary, fine := 0.12) -> MeshInstance3D:
 	if parts.size() < 3:
 		return null
 	var key := ""
@@ -67,10 +68,14 @@ static func of_figure(parts: Array[MeshInstance3D], lean: Dictionary) -> MeshIns
 	for n in lean:
 		key += "%s " % n if lean[n] > 0.5 else ""
 	if not _made.has(key):
-		_made[key] = _join(parts, lean)
+		_made[key] = _join(parts, lean, fine)
 	var out := MeshInstance3D.new()
 	out.name = "OneShadow"
 	out.mesh = _made[key]
+	if _both_sides == null:
+		_both_sides = StandardMaterial3D.new()
+		_both_sides.cull_mode = BaseMaterial3D.CULL_DISABLED
+	out.material_override = _both_sides
 	out.skin = parts[0].skin
 	parts[0].get_parent().add_child(out)
 	out.skeleton = out.get_path_to(parts[0].get_node(parts[0].skeleton))
@@ -79,7 +84,7 @@ static func of_figure(parts: Array[MeshInstance3D], lean: Dictionary) -> MeshIns
 		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return out
 
-static func _join(parts: Array[MeshInstance3D], lean: Dictionary) -> ArrayMesh:
+static func _join(parts: Array[MeshInstance3D], lean: Dictionary, fine: float) -> ArrayMesh:
 	var verts := PackedVector3Array()
 	var normals := PackedVector3Array()
 	var bones := PackedInt32Array()
@@ -101,7 +106,7 @@ static func _join(parts: Array[MeshInstance3D], lean: Dictionary) -> ArrayMesh:
 			normals.append_array(arr[Mesh.ARRAY_NORMAL])
 			bones.append_array(PackedInt32Array(arr[Mesh.ARRAY_BONES]))
 			weights.append_array(PackedFloat32Array(arr[Mesh.ARRAY_WEIGHTS]))
-			for q in _thin(src, i, arr[Mesh.ARRAY_INDEX]):
+			for q in _thin(src, i, arr[Mesh.ARRAY_INDEX], fine):
 				index.append(base + q)
 	var all := []
 	all.resize(Mesh.ARRAY_MAX)
@@ -216,9 +221,9 @@ static func _one_piece(parts: Array) -> void:
 		m.visibility_range_end = AWAY + 0.6
 
 ## A shadow does not need every fold and finger. The simplest version of a surface, made when it was imported, that still has
-## about an eighth of its triangles.
-static func _thin(src: ArrayMesh, i: int, whole: PackedInt32Array) -> PackedInt32Array:
-	var key := "%d %d" % [src.get_instance_id(), i]
+## about an eighth of its triangles, or more of them (fine) for whoever is always close by.
+static func _thin(src: ArrayMesh, i: int, whole: PackedInt32Array, fine := 0.12) -> PackedInt32Array:
+	var key := "%d %d %.2f" % [src.get_instance_id(), i, fine]
 	if _thinned.has(key):
 		return _thinned[key]
 	var best := whole
@@ -230,7 +235,7 @@ static func _thin(src: ArrayMesh, i: int, whole: PackedInt32Array) -> PackedInt3
 		var raw: PackedByteArray = l
 		var wide := src.surface_get_array_len(i) > 65536
 		var n := raw.size() / (4 if wide else 2)
-		if n < best.size() and n >= whole.size() * 0.12:
+		if n < best.size() and n >= whole.size() * fine:
 			best = PackedInt32Array()
 			best.resize(n)
 			for k in n:

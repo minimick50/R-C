@@ -106,12 +106,17 @@ static func rocks(parent: Node3D, transforms: Array, tint: Color) -> void:
 
 # ------------------------------------------------------------------ scatter
 ## Many copies of one mesh. Large sets are split into areas so that only the ones in view are drawn.
-static func scatter(parent: Node3D, m: Mesh, transforms: Array, material: Material, colors: Array = [], shadows := true, visibility_end := 0.0) -> MultiMeshInstance3D:
+static func scatter(parent: Node3D, m: Mesh, transforms: Array, material: Material, colors: Array = [], shadows := true, visibility_end := 0.0, apart := false) -> MultiMeshInstance3D:
 	var cell := 45.0
 	var areas := {}
+	var span := Rect2(Vector2(transforms[0].origin.x, transforms[0].origin.z), Vector2.ZERO) if not transforms.is_empty() else Rect2()
+	for t in transforms:
+		span = span.expand(Vector2(t.origin.x, t.origin.z))
+	# How far off a batch is gets measured from its middle, so one that has a range must not be wide
+	var wide := maxf(span.size.x, span.size.y) > cell * 1.6 and (transforms.size() > 40 or visibility_end > 0.0 or apart)
 	for i in transforms.size():
 		var o: Vector3 = transforms[i].origin
-		var k := Vector2i(int(floor(o.x / cell)), int(floor(o.z / cell))) if transforms.size() > 40 and visibility_end <= 0.0 else Vector2i.ZERO
+		var k := Vector2i(int(floor(o.x / cell)), int(floor(o.z / cell))) if wide else Vector2i.ZERO
 		if not areas.has(k):
 			areas[k] = []
 		areas[k].append(i)

@@ -107,12 +107,12 @@ static func dress(root: Node, palette := {}, opts := {}) -> void:
 		if not opts.get("shadow", true):
 			m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		elif m.mesh.get_surface_count() >= 3 and m.skin == null and m.mesh is ArrayMesh and (m.mesh as ArrayMesh).get_blend_shape_count() == 0 and not m.has_meta("shade"):
-			_give_shade(m)
+			give_shade(m)
 
 ## A model in many colours is drawn once per colour, and once more per colour for every layer of shadow. The shadow needs no
 ## colours, so it gets a shape of its own that is all one piece. Working out the simpler far-off versions of that shape is slow,
 ## so it is done in the background; until it is ready the model casts its own shadow.
-static func _give_shade(m: MeshInstance3D) -> void:
+static func give_shade(m: MeshInstance3D) -> void:
 	m.set_meta("shade", true)
 	var src := m.mesh as ArrayMesh
 	if _shades.has(src):

@@ -81,6 +81,11 @@ func build(style: Dictionary, h: Humanoid) -> void:
 	_show("Jax_gauntlet", style.get("gauntlet", false))
 	_show("Jax_lashes", style.get("lashes", false))
 	_show("Jax_crest_long", style.get("crest", "swept") == "long")
+	var parts: Array[MeshInstance3D] = []
+	for mi in root.find_children("*", "MeshInstance3D", true, false):
+		if mi.visible and mi.skin != null and mi.mesh != null:
+			parts.append(mi)
+	OneShadow.of_figure(parts, {}, 0.2)
 	_hang_points(h, PALM, style)
 	_update_pose(0.0, h)
 

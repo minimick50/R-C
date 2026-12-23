@@ -9,6 +9,7 @@ extends Node3D
 ## part of somebody or something that moves, and nothing that is seen to change while it is watched for a moment first.
 
 const CELL := 30.0
+const PLAIN := 200               # triangles below which a piece is simple enough already
 const RINGS := [60.0, 100.0]     # small pieces stop being drawn at these distances, as they did when they were loose
 const BIG := 45.0                # already a large piece: better left to be hidden on its own
 const WATCH := 75                # frames
@@ -20,6 +21,7 @@ var pieces := 0                  # how many there were, and how many there are n
 var welds := 0
 var finished := false
 var _held := {}
+var _thinning: Array = []        # [task, piece, who is to wear it]
 static var _fields := {}         # script -> the names of the variables in it that could hold something
 
 static func run(scene: Node) -> void:
@@ -237,10 +239,40 @@ func _join(pile: Array, mid: Vector3) -> MeshInstance3D:
 	arr[Mesh.ARRAY_CUSTOM1] = way.to_byte_array().to_float32_array()
 	arr[Mesh.ARRAY_INDEX] = ids
 	var out := ArrayMesh.new()
-	out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr, [], {}, (Mesh.ARRAY_CUSTOM_RGB_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT) | (Mesh.ARRAY_CUSTOM_RGB_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM1_SHIFT))
+	var flags := (Mesh.ARRAY_CUSTOM_RGB_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT) | (Mesh.ARRAY_CUSTOM_RGB_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM1_SHIFT)
+	out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr, [], {}, flags)
 	var one := MeshInstance3D.new()
 	one.mesh = out
+	if ids.size() > PLAIN * 3 and DisplayServer.get_name() != "headless":
+		_thin(one, arr, flags)
 	return one
+
+## The models came with simpler versions of themselves for far away, and joining them loses those. The joined piece gets its own,
+## worked out on another core, and nobody waits for it.
+func _thin(one: MeshInstance3D, arr: Array, flags: int) -> void:
+	var piece := ImporterMesh.new()
+	piece.add_surface(Mesh.PRIMITIVE_TRIANGLES, arr, [], {}, null, "", flags)
+	var task := WorkerThreadPool.add_task(piece.generate_lods.bind(60.0, 25.0, []))
+	_thinning.append([task, piece, one])
+	set_process(true)
+
+func _process(_delta: float) -> void:
+	if _thinning.is_empty():
+		set_process(false)
+		return
+	for i in range(_thinning.size() - 1, -1, -1):
+		var job: Array = _thinning[i]
+		if WorkerThreadPool.is_task_completed(job[0]):
+			WorkerThreadPool.wait_for_task_completion(job[0])
+			_thinning.remove_at(i)
+			if is_instance_valid(job[2]):
+				job[2].mesh = job[1].get_mesh()
+			return
+
+func _exit_tree() -> void:
+	for job in _thinning:
+		WorkerThreadPool.wait_for_task_completion(job[0])
+	_thinning.clear()
 
 static func _flock(pile: Array, mid: Vector3) -> MultiMeshInstance3D:
 	var mm := MultiMesh.new()

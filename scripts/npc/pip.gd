@@ -72,6 +72,8 @@ func _ready() -> void:
 			var src := m.mesh.surface_get_material(i)
 			if src and mats.has(src.resource_name):
 				m.set_surface_override_material(i, mats[src.resource_name])
+	for n in ["head", "torso"]:
+		Models.give_shade(_part[n])
 	_head = _part["head"]
 	_torso = _part["torso"]
 	_eye = _part["eye"]

@@ -92,6 +92,20 @@ out: call it wherever a pastime is won without going through Pastime.prize.
 Express rounds (scripts/undermail/express.gd): Undermail.express() puts up a fresh station and times it. Flags um_time_<world> and um_rank_<world>. The times painted on the
 machine are the sum of Express.HALL, one figure for each kind of hall, taken from what tools/dev/express_test.gd needs for it (it walks, a person can sprint).
 
+Weather, wild country and speed (23 December, night).
+Weather: Grade.WEATHER says what settles on things in each world, how wet it is and how dark the clouds' shadows are; Grade.weather() sets the shader globals biome_top, biome_wet
+and cloud_shade, and Indoors switches them off. The snow, sand and puddles had been in the shaders all along but nothing ever turned them on, and a clean-up had since taken out the
+function that could. shaders/weather.gdshaderinc holds the cloud shadows. Finish.settle() decides how much lies on each thing: a lot on roofs and ruins, patches on what is walked on,
+none on whoever can shake it off. Surf.settle() only touches shared materials.
+Shapes: carve.gd makes hoodoos, arches, basalt, shards, bare trees, cacti and drifts in code; wilds.gd puts them in open country after everything else (COUNTRY says what and how many).
+sky_isle.gd is what is under Port Halcyon. leafy.gd puts leaves on clipped hedges, arches, planters and ruins, sampled from the green surface of each model. pane.gdshader is a window with
+an imagined room behind it (Surf.pane, Models.PANES).
+Speed: weld.gd joins still pieces of one material in one 30 m cell into one mesh about two seconds after a level is up. It leaves alone anything that a script holds in a variable, that has
+a name, a group or a child, or that changes while it is watched. If you need a piece to change later, keep it in a variable or give it a name. OneShadow.far_figure: people are one piece
+beyond 26 m. chores.gd: everything that works behind the scenes shares one allowance of time per frame (Chores.begin / Chores.due); use it for anything new, and prefer a step in _process
+to a loop with await, which leaves things hanging if the level is closed early. The engine allows about 4,096 meshes with instance shader values by default; project.godot raises it.
+Tools: tools/dev/same_test.gd takes a frozen view before and after the welding. Shadow maps are half of all drawing.
+
 Still to do, best first:
 1. Somebody should play it: difficulty curve, contract par times, how the music and sounds actually sound, speed on a real Windows PC.
 2. More halls for the Undermail.

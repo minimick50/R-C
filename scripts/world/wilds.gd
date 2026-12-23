@@ -88,7 +88,7 @@ func _ready() -> void:
 		for k in SHAPES:
 			if not spots[k].is_empty():
 				var far := {"drift": 85.0, "shards": 130.0, "cactus": 130.0, "bare_tree": 170.0}.get(g[0], 0.0) as float
-				Foliage.scatter(self, Carve.get_mesh(g[0], k), spots[k], stuff(g[5], world), [], g[0] != "drift", far)
+				Foliage.scatter(self, Carve.get_mesh(g[0], k), spots[k], stuff(g[5], world), [], g[0] != "drift", far, true)
 
 ## Ground that a pastime needs open, though there may be nothing to see on it.
 func _spoken_for(p: Vector2, r: float) -> bool:

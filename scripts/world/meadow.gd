@@ -28,6 +28,8 @@ var land_of: MeshInstance3D      # the ground it grows on: the level's own unles
 var mid := Vector2.ZERO
 var _rings: Array[MultiMeshInstance3D] = []
 var _half := 200.0
+var _side := 0                   # the ground is a square of this many corners each way
+var _heights := PackedFloat32Array()
 var _grow: Image
 var _tex: ImageTexture
 var _tiles: Array = []
@@ -71,6 +73,7 @@ static func _make_tuft(blades: int, rows: int, spread: float, wide: float) -> Ar
 	return st.commit()
 
 func _ready() -> void:
+	process_priority = -5
 	var land := land_of if land_of else _find_land()
 	if land == null:
 		queue_free()
@@ -95,6 +98,8 @@ func _ready() -> void:
 		cb[i * 3] = int(clampf(cols[i].r, 0, 1) * 255.0)
 		cb[i * 3 + 1] = int(clampf(cols[i].g, 0, 1) * 255.0)
 		cb[i * 3 + 2] = int(clampf(cols[i].b, 0, 1) * 255.0)
+	_side = n
+	_heights = hs
 	var half := (verts[n - 1].x - verts[0].x) * 0.5
 	mid = Vector2(verts[0].x + half, verts[0].z + half)
 	_half = half
@@ -161,6 +166,8 @@ func _find_land() -> MeshInstance3D:
 
 ## Where grass may grow: open ground, not too steep, off the paths, out of the water, and not under anything built.
 const TILE := 16
+const BLOCK := 4
+const ROUND_JAX := 28            # tiles that go before everybody else's chores: about sixty metres round him
 
 func _map() -> void:
 	if _wait > 0:
@@ -187,27 +194,48 @@ func _map() -> void:
 		while _row < TILE:
 			if Chores.due():
 				return
-			for z in TILE:
-				_dot(space, q, t.x * TILE + _row, t.y * TILE + z, half, px)
-			_row += 1
+			for z in range(0, TILE, BLOCK):
+				_block(space, q, t.x * TILE + _row, t.y * TILE + z, half, px)
+			_row += BLOCK
 		_row = 0
 		_tile += 1
+		if _tile == ROUND_JAX:
+			process_priority = 5
 		if _tile % 8 == 0 or _tile < 12:
 			_tex.update(_grow)
 	_tex.update(_grow)
 	_row = -1
+	_heights = PackedFloat32Array()
 
-func _dot(space: PhysicsDirectSpaceState3D, q: PhysicsRayQueryParameters3D, ix: int, iz: int, half: float, px: float) -> void:
+## Sixteen dots. Most blocks are nowhere near a path or a floor, and one look from the middle settles that for all of them.
+func _block(space: PhysicsDirectSpaceState3D, q: PhysicsRayQueryParameters3D, ix: int, iz: int, half: float, px: float) -> void:
+	var c := Vector2(mid.x - half + (ix + BLOCK * 0.5) * px, mid.y - half + (iz + BLOCK * 0.5) * px)
+	var reach := px * BLOCK * 0.71
+	var open := not StarFloor.covers(c, reach) and (not path_distance.is_valid() or float(path_distance.call(c)) > 2.6 + reach)
+	for x in BLOCK:
+		for z in BLOCK:
+			_dot(space, q, ix + x, iz + z, half, px, open)
+
+## The height of the finished ground.
+func _ground(x: float, z: float) -> float:
+	var fx := clampf((x - mid.x + _half) / (_half * 2.0) * (_side - 1), 0.0, _side - 1.001)
+	var fz := clampf((z - mid.y + _half) / (_half * 2.0) * (_side - 1), 0.0, _side - 1.001)
+	var i := int(fz) * _side + int(fx)
+	fx -= int(fx)
+	fz -= int(fz)
+	return lerpf(lerpf(_heights[i], _heights[i + 1], fx), lerpf(_heights[i + _side], _heights[i + _side + 1], fx), fz)
+
+func _dot(space: PhysicsDirectSpaceState3D, q: PhysicsRayQueryParameters3D, ix: int, iz: int, half: float, px: float, open: bool) -> void:
 	var wx := mid.x - half + (ix + 0.5) * px
 	var wz := mid.y - half + (iz + 0.5) * px
-	var pd: float = path_distance.call(Vector2(wx, wz)) if path_distance.is_valid() else 9.0
-	if pd < 1.2 or StarFloor.covers(Vector2(wx, wz)):
+	var pd: float = path_distance.call(Vector2(wx, wz)) if not open and path_distance.is_valid() else 9.0
+	if pd < 1.2 or not open and StarFloor.covers(Vector2(wx, wz)):
 		return
 	q.from = Vector3(wx, 140.0, wz)
 	q.to = Vector3(wx, -40.0, wz)
 	var hit := space.intersect_ray(q)
 	if hit.is_empty() or hit.normal.y < 0.74 or (Terrain.water_level > -50.0 and hit.position.y < Terrain.water_level + 0.12):
 		return
-	if absf(hit.position.y - Terrain.height_at(wx, wz)) > 0.45:
+	if absf(hit.position.y - _ground(wx, wz)) > 0.45:
 		return
 	_grow.set_pixel(ix, iz, Color(clampf((pd - 1.0) / 1.6, 0.0, 1.0) * clampf((hit.normal.y - 0.74) / 0.1, 0.0, 1.0), 0, 0))

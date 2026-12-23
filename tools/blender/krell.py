@@ -17,7 +17,7 @@ from sculpt import V, ball, blade, box, cap, chain, disc, ell, hoop, noise, smax
 
 OUT, PREV, ONLY = sys.argv[1], (sys.argv[2] if len(sys.argv) > 2 else ""), sys.argv[3:]
 reset()
-paint(paint_red=((0.78, 0.16, 0.12), 0.45, 0.1), plates_steel=((0.36, 0.36, 0.39), 0.5, 0.5), metal_iron=((0.27, 0.28, 0.31), 0.45, 0.8), paint_krell=((0.95, 0.71, 0.15), 0.42, 0.2), rubber_dark=((0.07, 0.07, 0.08), 0.7, 0), rust_pipe=((0.45, 0.24, 0.15), 0.8, 0.2),
+paint(paint_red=((0.78, 0.16, 0.12), 0.45, 0.1), corrugated_steel=((0.4, 0.41, 0.45), 0.5, 0.4), plates_steel=((0.36, 0.36, 0.39), 0.5, 0.5), metal_iron=((0.27, 0.28, 0.31), 0.45, 0.8), paint_krell=((0.95, 0.71, 0.15), 0.42, 0.2), rubber_dark=((0.07, 0.07, 0.08), 0.7, 0), rust_pipe=((0.45, 0.24, 0.15), 0.8, 0.2),
       glow_warm=((1.0, 0.6, 0.26), 0.3, 0, 2.2), glow_cool=((0.45, 0.88, 1.0), 0.3, 0, 1.8), glow_red=((1.0, 0.3, 0.2), 0.3, 0, 3.0))
 
 
@@ -545,8 +545,6 @@ if want("hut"):
         d = np.maximum(np.maximum(x - 3.8, z - 2.8), np.maximum(-0.1 - y, y - 4.3))
         d = np.maximum(d, (x + y - 7.6) * 0.72)
         d = np.maximum(d, (z + y - 6.75) * 0.72)
-        rib = 0.09 * (np.abs(((Q[:, 0]) / 0.5) % 1.0 - 0.5) < 0.24) * (z > 2.6) + 0.09 * (np.abs(((Q[:, 2]) / 0.5) % 1.0 - 0.5) < 0.24) * (x > 3.6)
-        d = d + rib * (y > 1.0) * (y < 3.7)
         d = np.maximum(d, -box(Q, (0, 1.35, 2.9), (0.95, 1.4, 0.4), 0.05))
         for u in (-2.45, 2.45):
             d = np.maximum(d, -box(Q, (u, 2.55, 2.85), (0.82, 0.42, 0.3), 0.08))
@@ -561,9 +559,8 @@ if want("hut"):
         eave = np.maximum(np.minimum(np.maximum(np.abs(x - 3.32) - 0.1, z - 2.5), np.maximum(np.abs(z - 2.42) - 0.1, x - 3.3)), np.abs(y - 4.32) - 0.12)
         frame = np.maximum(np.abs(rect2(Q[:, 0], y - 1.3, 1.12, 1.5)) - 0.14, np.abs(Q[:, 2] - 2.92) - 0.16)
         frame = np.maximum(frame, -0.1 - y)
-        haz = np.maximum(skin(np.maximum(np.maximum(x - 3.84, z - 2.84), np.abs(y - 0.62) - 0.24), 0.02, 0.05), stripes(Q[:, 0] + Q[:, 2] + y, 0.75))
-        haz = np.maximum(haz, np.abs(y - 0.62) - 0.24)
-        return least(post, slope, eave, frame, haz)
+        haz = np.maximum(np.maximum(np.maximum(x - 3.93, z - 2.93), np.abs(y - 0.62) - 0.24), stripes(Q[:, 0] + Q[:, 2] + y, 0.95))
+        return (least(post, slope, eave), frame, haz)
 
     def dark(Q):
         x, y, z = np.abs(Q[:, 0]), Q[:, 1], np.abs(Q[:, 2])
@@ -584,7 +581,7 @@ if want("hut"):
     def glow(Q):
         a = least(*[box(Q, (u, 2.55, 2.66), (0.8, 0.4, 0.05), 0.02) for u in (-2.45, 2.45)], *[box(Q, (s * 3.64, 2.55, 0), (0.05, 0.4, 1.46), 0.02) for s in (-1, 1)])
         return least(a, box(Q, (0, 3.12, 3.0), (0.5, 0.07, 0.1), 0.03))
-    go("hut", [piece("plates_steel", shell, 2600, 0.055, 0.2), piece("paint_krell", yellow, 1900, 0.05, 0.18), piece("metal_iron", dark, 2000, 0.045, 0.16), piece("glow_cool", glow, 200, 0.05, 0.18), piece("glow_red", lambda Q: ball(Q, (2.7, 6.15, -1.8), 0.09), 40, 0.03, 0.1)], ((0, 2.5, 0), 17.0, -32), 1.2)
+    go("hut", [piece("corrugated_steel", shell, 1400, 0.055, 0.2), piece("paint_krell", lambda Q: yellow(Q)[0], 700, 0.055, 0.2), piece("paint_krell", lambda Q: yellow(Q)[1], 160, 0.05, 0.18), piece("paint_krell", lambda Q: yellow(Q)[2], 760, 0.05, 0.18), piece("metal_iron", dark, 2000, 0.045, 0.16), piece("glow_cool", glow, 200, 0.05, 0.18), piece("glow_red", lambda Q: ball(Q, (2.7, 6.15, -1.8), 0.09), 40, 0.03, 0.1)], ((0, 2.5, 0), 17.0, -32), 1.2)
 
 if want("toll_gate"):
     # a gate across a road that was free yesterday: a way through 7.6 wide along Z, 9 high, a booth in its left leg.  The boom is a part, hinged at x = -3.9

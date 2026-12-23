@@ -95,6 +95,35 @@ static func keep(id: String, score: float, lower_wins := false) -> bool:
 	Game.save_game()
 	return true
 
+## How many worlds' pastimes he has won, out of all of them.
+static func wins() -> int:
+	var n := 0
+	for id in Game.WORLD_ORDER:
+		var p := Landing.pastime(id)
+		if not p.is_empty() and p[1] == 2:
+			n += 1
+	return n
+
+## Whenever another is won: stamps, and the jacket for the lot.
+static func settle() -> void:
+	if wins() >= Game.WORLD_ORDER.size() and not Game.flags.has("pastimes_all"):
+		Game.flags["pastimes_all"] = true
+		Game.notify.emit("Every pastime won! New jacket: Champion Gold  -  wear it from the Stamps page of the menu", UI.GOLD)
+	Album.check()
+
+## The best he has done at a world's pastime, in words.
+static func record(world: String) -> String:
+	var said := {"verdance": ["logs", "%d metres"], "halcyon": ["ball", "%d points"], "meridian": ["starfall", "%d points"], "seren": ["song", "%d notes"], "haven": ["skim", "%d skips"], "vesper": ["jars", "%d jars"], "farthing": ["tall", "%d parcels"], "jubilee": ["whack", "%d points"], "kaldra": ["magnet", "%d seconds"]}
+	if said.has(world):
+		var b := best(said[world][0])
+		return "" if b == 0.0 else String(said[world][1]) % int(ceil(b))
+	match world:
+		"tessaly": return "" if Stones.wins() == 0 else "%d game%s won" % [Stones.wins(), "" if Stones.wins() == 1 else "s"]
+		"embrys": return "Lit" if Game.flags.has("organ_lit") else ""
+		"solenne": return "" if DuneDig.found() == 0 else "%d found" % DuneDig.found()
+		"oriel": return "" if Shallows.got() == 0 else "%d pearls" % Shallows.got()
+	return ""
+
 static func won(id: String) -> bool:
 	return Game.flags.has("won_" + id)
 
@@ -108,5 +137,6 @@ static func prize(id: String, first: int, again: int, xp := 140) -> bool:
 	Game.add_credits(first)
 	Game.add_xp(xp)
 	Sfx.sting("mission")
+	settle()
 	Game.save_game()
 	return true

@@ -217,6 +217,7 @@ func _light() -> void:
 	if Game.flags.has("organ_lit"):
 		return
 	Game.flags["organ_lit"] = true
+	Pastime.settle()
 	_tune = 0
 	_beat = 0.5
 	_lamp.light_energy = 5.0

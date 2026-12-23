@@ -15,7 +15,7 @@ var _content: VBoxContainer
 var _map_canvas: Control
 var shop_title := "DEZ'S TRADING POST"
 
-const TABS := [["pause", "PAUSED", "package"], ["journal", "JOURNAL", "book-open"], ["map", "MAP", "map-trifold"], ["training", "TRAINING", "lightning"], ["rogues", "ROGUES", "robot"], ["stamps", "STAMPS", "stamp"], ["settings", "SETTINGS", "gear-six"]]
+const TABS := [["pause", "PAUSED", "package"], ["journal", "JOURNAL", "book-open"], ["map", "MAP", "map-trifold"], ["training", "TRAINING", "lightning"], ["rogues", "ROGUES", "robot"], ["pastimes", "PASTIMES", "trophy"], ["stamps", "STAMPS", "stamp"], ["settings", "SETTINGS", "gear-six"]]
 
 const SHOP := [
 	{"id": "blaster", "name": "Blaster: Focused Coils", "desc": "+30% blaster damage per rank", "cost": [40, 90, 160], "max": 3},
@@ -119,7 +119,7 @@ func _rebuild() -> void:
 	dim.color = Color(0.02, 0.05, 0.1, 0.8)
 	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root.add_child(dim)
-	var wide: bool = current in ["journal", "map", "shop", "stamps", "contracts", "training", "rogues"]
+	var wide: bool = current in ["journal", "map", "shop", "stamps", "contracts", "training", "rogues", "pastimes"]
 	var panel := PanelContainer.new()
 	var sb := UI.box(Color(UI.NAVY, 0.97), 20, Vector2(38, 28))
 	sb.border_color = UI.ORANGE
@@ -146,6 +146,7 @@ func _rebuild() -> void:
 		"training": _build_training()
 		"contracts": _build_contracts()
 		"rogues": _build_rogues()
+		"pastimes": _build_pastimes()
 
 ## Folder tabs along the top, so every page is one click away, or one press of a shoulder button.
 func _tabs(w: float, h: float, drop: float) -> void:
@@ -162,8 +163,8 @@ func _tabs(w: float, h: float, drop: float) -> void:
 		b.expand_icon = true
 		b.custom_minimum_size = Vector2(minf(132.0, (w - 40.0 - 8.0 * (TABS.size() - 1)) / TABS.size()), 50)
 		b.focus_mode = Control.FOCUS_NONE
-		b.add_theme_font_size_override("font_size", 17 if w > 900.0 else 15)
-		b.add_theme_constant_override("icon_max_width", 22 if w > 900.0 else 17)
+		b.add_theme_font_size_override("font_size", 17 if w > 900.0 else 13)
+		b.add_theme_constant_override("icon_max_width", 22 if w > 900.0 else 15)
 		var st := UI.box(UI.ORANGE if on else Color(0.12, 0.18, 0.27), 12, Vector2(14 if w > 900.0 else 8, 6))
 		st.corner_radius_bottom_left = 0
 		st.corner_radius_bottom_right = 0
@@ -288,30 +289,30 @@ func _build_stamps() -> void:
 	_title("STAMP ALBUM   %d / %d" % [Album.count(), Album.STAMPS.size()])
 	var hint := UI.label("Point at a stamp to see how it is earned.", 18, UI.MUTED)
 	var grid := GridContainer.new()
-	grid.columns = 9
-	grid.add_theme_constant_override("h_separation", 10)
+	grid.columns = 10
+	grid.add_theme_constant_override("h_separation", 3)
 	grid.add_theme_constant_override("v_separation", 7)
 	_content.add_child(grid)
 	for id in Album.STAMPS:
 		var s := Album.Stamp.new()
 		s.id = id
-		s.custom_minimum_size = Vector2(113, 118)
+		s.custom_minimum_size = Vector2(107, 118)
 		s.mouse_entered.connect(func(): hint.text = "%s: %s%s" % [Album.STAMPS[id][0], Album.STAMPS[id][1], "  (earned)" if Album.has(id) else ""])
 		grid.add_child(s)
 	_content.add_child(hint)
 	_text("JACKETS   -   courier rating %d, from contracts" % Contracts.rating(), 20, UI.GOLD)
 	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 10)
+	row.add_theme_constant_override("separation", 9)
 	_content.add_child(row)
 	for i in Contracts.JACKETS.size():
 		var j: Array = Contracts.JACKETS[i]
 		var open_: bool = Contracts.owns(j)
 		var b := Button.new()
-		b.custom_minimum_size = Vector2(134, 50)
-		b.text = j[0] if open_ else ("Rating %d" % j[1] if int(j[1]) < 1000 else "13 lost letters")
+		b.custom_minimum_size = Vector2(114, 50)
+		b.text = j[0] if open_ else ("Rating %d" % j[1] if int(j[1]) < 1000 else ("13 lost letters" if int(j[1]) == 1000 else "13 pastimes"))
 		b.disabled = not open_
-		b.add_theme_font_size_override("font_size", 17)
-		var st := UI.box(j[2] if open_ else Color(0.12, 0.16, 0.23), 12, Vector2(8, 6))
+		b.add_theme_font_size_override("font_size", 15)
+		var st := UI.box(j[2] if open_ else Color(0.12, 0.16, 0.23), 12, Vector2(5, 6))
 		if i == Contracts.jacket():
 			st.set_border_width_all(4)
 			st.border_color = UI.CREAM
@@ -326,6 +327,47 @@ func _build_stamps() -> void:
 			Sfx.play("ui", -2.0, 1.2)
 			_rebuild())
 		row.add_child(b)
+
+# ------------------------------------------------------------------ pastimes
+func _build_pastimes() -> void:
+	_title("PASTIMES   %d / %d" % [Pastime.wins(), Game.WORLD_ORDER.size()])
+	var hint := UI.label("One on every world, and a jacket for winning them all. Point at one to see where it is.", 18, UI.MUTED)
+	var grid := GridContainer.new()
+	grid.columns = 5
+	grid.add_theme_constant_override("h_separation", 12)
+	grid.add_theme_constant_override("v_separation", 12)
+	_content.add_child(grid)
+	for i in Game.WORLD_ORDER.size():
+		var id: String = Game.WORLD_ORDER[i]
+		var past := Landing.pastime(id)
+		var been: bool = i == 0 or Game.location == id or past[1] > 0 or Game.is_quest_done(Contracts.FINALE[Game.WORLD_ORDER[i - 1]])
+		var tint: Color = Album.STAMPS[id][3]
+		var got: bool = past[1] == 2
+		var card := PanelContainer.new()
+		card.custom_minimum_size = Vector2(211, 184)
+		var st := UI.box(tint.darkened(0.42) if got else Color(0.1, 0.15, 0.23), 14, Vector2(16, 12))
+		st.border_width_top = 6
+		st.border_color = UI.GOLD if got else (tint if been else Color(0.2, 0.26, 0.34))
+		card.add_theme_stylebox_override("panel", st)
+		grid.add_child(card)
+		var vb := VBoxContainer.new()
+		vb.add_theme_constant_override("separation", 5)
+		card.add_child(vb)
+		vb.add_child(UI.label(Album.STAMPS[id][0], 22, UI.CREAM if been else UI.MUTED, UI.title_font))
+		if not been:
+			_text("Somewhere you have not been yet", 16, UI.MUTED, vb).custom_minimum_size = Vector2(176, 0)
+			continue
+		var what := _text(String(past[0]).get_slice(",", 0), 16, Color(0.86, 0.9, 0.94), vb)
+		what.custom_minimum_size = Vector2(176, 44)
+		var best := Pastime.record(id)
+		_text("Best: %s" % best if best != "" else "Not tried yet", 17, UI.GOLD if got else (UI.CREAM if best != "" else UI.MUTED), vb).custom_minimum_size = Vector2(176, 0)
+		var room := Control.new()
+		room.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		vb.add_child(room)
+		_text("Fish: %d of %d kinds" % [Fish.count(id), Fish.KINDS[id].size()], 15, UI.CYAN if Fish.count(id) >= Fish.KINDS[id].size() else UI.MUTED, vb).custom_minimum_size = Vector2(176, 0)
+		card.mouse_filter = Control.MOUSE_FILTER_STOP
+		card.mouse_entered.connect(func(): hint.text = past[2])
+	_content.add_child(hint)
 
 # ------------------------------------------------------------------ training
 func _build_training() -> void:

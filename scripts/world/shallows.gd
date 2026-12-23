@@ -132,6 +132,7 @@ func _clams() -> void:
 
 func _on_pearl(_who: GiantClam, i: int) -> void:
 	Game.flags["clam_%d" % i] = true
+	Pastime.settle()
 	Game.add_credits(40)
 	var n := got()
 	Game.notify.emit("Sunrise pearl  (%d / %d)" % [n, CLAMS.size()], Color(1.0, 0.86, 0.84))

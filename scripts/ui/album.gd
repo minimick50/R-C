@@ -13,6 +13,7 @@ const STAMPS := {
 	"scrap": ["Scrap Merchant", "Defeat 300 robots", "robot", Color(0.6, 0.48, 0.32)], "favours": ["Good Neighbour", "Finish every side job", "star", Color(0.3, 0.66, 0.42)], "reader": ["Well Read", "Find 30 records", "book-open", Color(0.44, 0.4, 0.74)],
 	"beacon": ["Lost Property", "Open 12 lost courier caches", "package", Color(0.8, 0.36, 0.26)], "beacons": ["Nothing Left Behind", "Open every lost courier cache", "map-trifold", Color(0.3, 0.6, 0.66)],
 	"tube": ["Going Underground", "Bring a letter up out of the Undermail", "package", Color(0.16, 0.34, 0.58)], "letters": ["Not One Lost", "Deliver all thirteen lost letters", "heart", Color(0.84, 0.62, 0.24)],
+	"sport": ["Good Sport", "Win three pastimes", "trophy", Color(0.3, 0.6, 0.5)], "champion": ["Champion", "Win the pastime on every world", "crown", Color(0.9, 0.62, 0.16)],
 	"wings": ["Ace Courier", "Shoot down 100 ships in the Kestrel", "airplane-tilt", Color(0.36, 0.5, 0.8)],
 	"photo": ["Wish You Were Here", "Take a picture in photo mode", "star", Color(0.95, 0.62, 0.42)],
 	"gallery": ["Most Wanted", "Fill the rogues' gallery", "robot", Color(0.62, 0.3, 0.34)],
@@ -59,6 +60,8 @@ static func _earned(id: String) -> bool:
 			return n >= 30
 		"beacon": return Dressing.cache_count() >= 12
 		"beacons": return Dressing.cache_count() >= Dressing.WORLDS.size() * Dressing.CACHES
+		"sport": return Pastime.wins() >= 3
+		"champion": return Pastime.wins() >= Game.WORLD_ORDER.size()
 		"tube": return Post.collected() >= 1
 		"letters": return Post.delivered() >= Post.STATIONS.size()
 		"wings": return int(Game.flags.get("ships_downed", 0)) >= 100
@@ -122,6 +125,6 @@ class Stamp extends Control:
 		var ic := 46.0
 		draw_texture_rect(UI.icon(s[2]), Rect2(inner.position + Vector2(inner.size.x * 0.5 - ic * 0.5, inner.size.y * 0.42 - ic * 0.5), Vector2(ic, ic)), false, UI.CREAM if got else Color(0.32, 0.38, 0.48))
 		var big := 15
-		while big > 11 and UI.bold_font.get_string_size(s[0], HORIZONTAL_ALIGNMENT_LEFT, -1, big).x > inner.size.x - 4.0:
+		while big > 9 and UI.bold_font.get_string_size(s[0], HORIZONTAL_ALIGNMENT_LEFT, -1, big).x > inner.size.x - 2.0:
 			big -= 1
 		draw_string(UI.bold_font, Vector2(inner.position.x, inner.end.y - 8), s[0], HORIZONTAL_ALIGNMENT_CENTER, inner.size.x, big, UI.CREAM if got else Color(0.5, 0.56, 0.65))

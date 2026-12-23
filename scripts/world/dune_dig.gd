@@ -333,6 +333,7 @@ func _up(i: int) -> void:
 		Game.add_credits(350)
 		Game.add_xp(160)
 		Sfx.sting("mission")
+		settle()
 		Game.notify.emit("All eight finds!  +350 credits", UI.GOLD)
 		lines.append(["Pip", "That's everything down there. Except the giant. Let's leave him the giant."])
 	else:

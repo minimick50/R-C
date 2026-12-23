@@ -100,6 +100,8 @@ Every landing place has a notice board that lists what is still to be done on th
 
 ## Pastimes
 
+One for every world, and fishing on all of them. The PASTIMES page of the menu keeps your best at each. Win all thirteen for a jacket.
+
 - **Fishing** (every world): look for a small wooden stage with a rod and a book on a post. Cast, strike when the float goes under, hold to reel, and ease off when it pulls. There are three kinds of fish on each world, one of them rare, and one of each you catch goes to live in the tank aboard the Kestrel.
 - **The giant clams** (Oriel, the Pearl shallows): ten clams that yawn, shiver and snap shut, each with a pearl in it. Be quick. A shut one is as good as a trampoline.
 - **Stones** (Tessaly, the Glass Lake): run at your stone to send it off, let go before the red line, then get ahead of it and sweep. Four each against Gudrun, who has not lost in eleven winters. She will not play while there are rimebacks on the ice.

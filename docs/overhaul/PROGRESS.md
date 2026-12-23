@@ -86,8 +86,11 @@ of it: the notice board, the port hands and the pennants in the Kestrel (Cabin._
 logs, ball, tall, song, whack _test.gd) that plays it with key presses. Two lessons: Jax cannot walk up a step of more than a few centimetres, so give stairs and stepping
 stones one sloping collider; and a test must press a key straight after "await process_frame" or is_action_just_pressed never sees it.
 
+The menu has a PASTIMES page (menus.gd _build_pastimes), two stamps ("sport", "champion") and a jacket ("Champion Gold", flag pastimes_all). Pastime.settle() hands them
+out: call it wherever a pastime is won without going through Pastime.prize.
+
 Still to do, best first:
 1. Somebody should play it: difficulty curve, contract par times, how the music and sounds actually sound, speed on a real Windows PC.
 2. More halls for the Undermail, best times for its stations.
-3. Zip size: GitHub refuses files over 104,857,600 bytes and the build of 23 December is 104,690,832, so there is about 0.17 MB left. New places built in code cost almost nothing; a new sculpted model needs something else trimmed, or the download split in two.
+3. Zip size: GitHub refuses files over 104,857,600 bytes. After the export run tools/dev/squeeze_scripts.py on the exe: it packs the scripts harder, in place and losslessly, and gives back about 0.49 MB. Tried and not worth it: packing the models harder (nothing left), and OptiVorbis on the sounds (0.19 MB, but a quarter of them no longer decode to exactly the same samples).
 4. Known and harmless in the tests: Haven's boss knocks a player who stands still about at random, and one time in five to the rim, where its shockwave does not reach (STOMP, JUMP and SWEEP lines missing together).

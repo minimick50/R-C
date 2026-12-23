@@ -345,6 +345,7 @@ func _finish() -> void:
 	if points > 0:
 		var first := wins() == 0
 		Game.flags["stones_won"] = wins() + 1
+		Pastime.settle()
 		Game.flags["stones_best"] = maxi(int(Game.flags.get("stones_best", 0)), points)
 		Game.add_credits(350 if first else 80)
 		if first:

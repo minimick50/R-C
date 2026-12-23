@@ -556,7 +556,7 @@ func _entry_angle() -> float:
 
 func _build_field() -> void:
 	var c := _fc()
-	StarFloor.arena(self, c, Homeland.ARENA_R, Build.mat(Color(0.47, 0.47, 0.44), 0.9, 0.0, 0.0, "stone"), Build.mat(Color(0.3, 0.32, 0.3), 0.85, 0.0, 0.0, "stone"), Build.mat(Color(0.82, 0.78, 0.68), 0.75, 0.0, 0.0, "paint"), Color(0.55, 0.9, 1.0), {"motif": "launch", "bands": 3.4, "salt": 4})
+	StarFloor.arena(self, c, Homeland.ARENA_R, Build.mat(Color(0.66, 0.63, 0.55), 0.85, 0.0, 0.0, "slabs"), Build.mat(Color(0.2, 0.26, 0.27), 0.7, 0.05, 0.0, "slabs"), Build.mat(Color(0.93, 0.56, 0.2), 0.6, 0.0, 0.0, "paint"), Color(0.55, 0.9, 1.0), {"motif": "launch", "inner": 3.2, "bands": 2.7, "salt": 4})
 	# The colony ship Verdance One, landed here two hundred years ago and never moved again
 	var hulk := Node3D.new()
 	add_child(hulk)

@@ -136,6 +136,19 @@ static func settle(m: Material, amount: float) -> Material:
 		_settled[key] = d
 	return _settled[key]
 
+const PANE := preload("res://shaders/pane.gdshader")
+
+## A window with a lit room behind it.
+static func pane(color: Color, energy := 1.0) -> ShaderMaterial:
+	var key := "pane|%s|%.2f" % [color.to_html(), energy]
+	if not _cache.has(key):
+		var m := ShaderMaterial.new()
+		m.shader = PANE
+		m.set_shader_parameter("tint", color)
+		m.set_shader_parameter("energy", energy)
+		_cache[key] = m
+	return _cache[key]
+
 ## A shared lamp or energy material (opaque). For see-through glows use Build.glow with an alpha below 1.
 static func glow(color: Color, energy := 2.5) -> ShaderMaterial:
 	var key := "glow|%s|%.2f" % [color.to_html(), energy]

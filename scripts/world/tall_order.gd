@@ -95,7 +95,7 @@ func _counter() -> void:
 	Build.box(b, Vector3(4.2, 0.14, 0.8), wood, Vector3(0, 1.15, size.z * 0.5 + 0.35))
 	Build.box(b, Vector3(4.0, 1.1, 0.5), wood, Vector3(0, 0.6, size.z * 0.5 + 0.25))
 	Build.collider_box(b, Vector3(4.2, 1.2, 0.8), Vector3(0, 0.6, size.z * 0.5 + 0.35))
-	Build.box(b, Vector3(3.4, 1.0, 0.06), Build.glow(Color(1.0, 0.82, 0.5), 1.0), Vector3(0, 1.9, size.z * 0.5 + 0.01))
+	Build.box(b, Vector3(3.4, 1.0, 0.06), Surf.pane(Color(1.0, 0.82, 0.5), 1.0), Vector3(0, 1.9, size.z * 0.5 + 0.01))
 	Cottage.board(b, "TALL ORDERS", Vector3(0, 2.95, size.z * 0.5 + 0.24), Color(0.12, 0.3, 0.44), "metal", Color(1.0, 0.9, 0.66), 5.2)
 	Structures.stand(self, "dress/mail_heap", _at(A.x - 3.4, A.y + 4.6), Vector3(1.8, 1.0, 1.8), 1.0) if ResourceLoader.exists("res://assets/models/dress/mail_heap.glb") else null
 	var rng := RandomNumberGenerator.new()

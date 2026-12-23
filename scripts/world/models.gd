@@ -24,7 +24,11 @@ static func has(id: String) -> bool:
 	return ResourceLoader.exists(DIR + id + ".glb")
 
 ## Makes one copy of a model. opts are passed on to every material (see Surf.make), plus shadow (bool).
+const PANES := ["town/window_desert", "town/window_forge", "post/sash", "post/hatch", "post/bay", "post/rotunda"]
+
 static func make(id: String, palette := {}, opts := {}) -> Node3D:
+	if id in PANES:
+		opts = opts.merged({"pane": true})
 	if not _scenes.has(id):
 		_scenes[id] = load(DIR + id + ".glb")
 	var ps: PackedScene = _scenes[id]
@@ -178,14 +182,14 @@ static func material_for(src: BaseMaterial3D, palette: Dictionary, opts: Diction
 	match kind:
 		"glow":
 			var e: float = src.emission_energy_multiplier if src.emission_enabled else 2.5
-			return Surf.glow(c, palette.get(name + ":energy", e))
+			return Surf.glow(c, palette.get(name + ":energy", e)) if not opts.get("pane", false) else Surf.pane(c)
 		"glass", "holo":
 			return see_through(kind, c if c.a < 0.99 else Color(c, 0.42 if kind == "glass" else 0.5))
 		"lens":
 			return Surf.make("enamel", c, 0.06, 0.1, {"model": true, "wear": 0.0, "bump": 0.0, "vary": 0.0, "spec": 0.9})
 	var o := {"model": true}
 	for k in opts:
-		if k != "shadow":
+		if k != "shadow" and k != "pane":
 			o[k] = opts[k]
 	if palette.has(name + "2") or palette.has(kind + "2"):
 		o["tint2"] = palette.get(name + "2", palette.get(kind + "2", c))

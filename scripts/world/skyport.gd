@@ -136,18 +136,7 @@ static func mesa(parent: Node3D, id: String, deck: Material, trim_glow: Color) -
 	Build.cyl(parent, r + 0.35, 0.5, m_deck_dark(), Vector3(c.x, h - 1.15, c.y), Vector3.ZERO, -1.0, sides)
 	var trim := Build.torus(parent, r + 0.25, r + 0.45, Build.glow(trim_glow, 2.0), Vector3(c.x, h - 1.0, c.y))
 	trim.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	# Rocky underside, tapering to a point
-	var depth := 12.0 + r * 0.9
-	var rock := Build.cyl(parent, r * 0.32, depth, m_rock(), Vector3(c.x, h - 1.4 - depth * 0.5, c.y), Vector3.ZERO, r * 0.98, 12)
-	rock.rotation.y = r
-	Build.cyl(parent, r * 0.04, depth * 0.55, m_rock_dark(), Vector3(c.x, h - 1.4 - depth - depth * 0.27, c.y), Vector3.ZERO, r * 0.33, 10)
-	var rng := RandomNumberGenerator.new()
-	rng.seed = int(c.x * 13.0 + c.y * 7.0)
-	for i in int(3 + r * 0.25):
-		var a := rng.randf() * TAU
-		var rr := r * rng.randf_range(0.5, 0.8)
-		Build.sphere(parent, r * rng.randf_range(0.15, 0.3), m_rock_dark() if i % 2 == 0 else m_rock(),
-			Vector3(c.x + sin(a) * rr, h - depth * rng.randf_range(0.35, 0.75), c.y + cos(a) * rr), Vector3(1, 1.6, 1), 8)
+	SkyIsle.under(parent, Vector3(c.x, h - 1.3, c.y), r, int(c.x * 13.0 + c.y * 7.0), trim_glow)
 	var body := StaticBody3D.new()
 	body.position = Vector3(c.x, h - 1.0, c.y)
 	parent.add_child(body)
@@ -169,7 +158,7 @@ static func bridge(parent: Node3D, b: Array) -> void:
 	body.rotation = Vector3(-pitch, atan2(flat.x, flat.y), 0)
 	parent.add_child(body)
 	Build.box(body, Vector3(w, 0.5, span + 1.0), m_deck(), Vector3(0, -0.25, 0))
-	Build.box(body, Vector3(w * 0.5, 0.9, span), m_steel(), Vector3(0, -0.9, 0))
+	SkyIsle.bridge(body, w, span, int(a.x * 7.0 + e.y * 3.0))
 	Build.collider_box(body, Vector3(w, 0.5, span + 1.0), Vector3(0, -0.25, 0))
 	var glow := Build.glow(Color(1.0, 0.75, 0.4), 2.0)
 	for side in [-1, 1]:
@@ -274,12 +263,12 @@ static func building(parent: Node3D, pos: Vector3, facing: float, size: Vector3,
 	Build.box(body, Vector3(2.3, 3.0, 0.2), m_gold(), Vector3(0, 1.5, front + 0.02))
 	for side in [-1, 1]:
 		Build.box(body, Vector3(0.94, 2.7, 0.12), Build.mat(accent.darkened(0.35), 0.45, 0.1, 0.0, "planks"), Vector3(0.49 * side, 1.4, front + 0.12))
-		Build.box(body, Vector3(0.56, 1.0, 0.08), Build.glow(Color(1.0, 0.82, 0.56), 1.0), Vector3(0.49 * side, 1.95, front + 0.17))
+		Build.box(body, Vector3(0.56, 1.0, 0.08), Surf.pane(Color(1.0, 0.82, 0.56), 1.0), Vector3(0.49 * side, 1.95, front + 0.17))
 		Build.box(body, Vector3(0.06, 0.4, 0.1), m_gold(), Vector3(0.13 * side, 1.2, front + 0.22))
 		var wx: float = size.x * 0.3 * side
 		var ww := size.x * 0.24
 		Build.box(body, Vector3(ww + 0.3, 1.9, 0.14), m_white(), Vector3(wx, 1.95, front + 0.02))
-		Build.box(body, Vector3(ww, 1.6, 0.1), Build.glow(Color(1.0, 0.86, 0.62), 0.75), Vector3(wx, 1.95, front + 0.07))
+		Build.box(body, Vector3(ww, 1.6, 0.1), Surf.pane(Color(1.0, 0.86, 0.62), 0.75), Vector3(wx, 1.95, front + 0.07))
 		for k in [-1, 1]:
 			Build.box(body, Vector3(0.07, 1.6, 0.1), m_gold(), Vector3(wx + ww * k / 6.0, 1.95, front + 0.1))
 		Build.box(body, Vector3(ww, 0.07, 0.1), m_gold(), Vector3(wx, 2.35, front + 0.1))
@@ -316,9 +305,7 @@ static func market_stall(parent: Node3D, pos: Vector3, facing: float, cloth: Col
 # ------------------------------------------------------------------ landmarks
 static func landing_pad(parent: Node3D) -> void:
 	var c := centre("pad")
-	Build.cyl(parent, 11.0, 0.06, Build.mat(Color(0.25, 0.27, 0.3), 0.7), c + Vector3(0, 0.03, 0), Vector3.ZERO, -1.0, 40)
-	var ring := Build.torus(parent, 10.2, 10.6, Build.glow(Color(1.0, 0.6, 0.2), 2.5), c + Vector3(0, 0.07, 0))
-	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	StarFloor.arena(parent, c + Vector3(0, 0.005, 0), 13.2, Build.mat(Color(0.86, 0.78, 0.7), 0.7, 0.0, 0.0, "slabs"), Build.mat(Color(0.2, 0.24, 0.36), 0.5, 0.1, 0.0, "slabs"), Build.mat(Color(0.98, 0.62, 0.24), 0.45, 0.1), Color(1.0, 0.72, 0.4), {"motif": "launch", "inner": 3.4, "bands": 2.6, "salt": 77})
 	for i in 8:
 		var a := i * TAU / 8.0
 		Build.sphere(parent, 0.25, Build.glow(Color(0.4, 0.9, 1.0), 3.0), c + Vector3(sin(a) * 13.5, 0.25, cos(a) * 13.5), Vector3.ONE, 8)

@@ -142,7 +142,7 @@ void fragment() {
 	float top = 0.0;
 	if (biome_top.a * dressing > 0.01 && wn.y > 0.2) {
 		// It lies thick on roofs and in patches where people walk
-		float lie = w_noise(at.xz * 0.45) * 0.6 + w_noise(at.xz * 1.7 + 9.0) * 0.4;
+		float lie = w_noise(at.xz * 0.6) * 0.42 + w_noise(at.xz * 1.9 + 9.0) * 0.34 + w_noise(at.xz * 6.0 + 3.0) * 0.24;
 		float much = biome_top.a * dressing;
 		top = smoothstep(0.32, 0.66, wn.y + (shade - 0.5) * 0.5) * smoothstep(1.0 - much - 0.16, 1.0 - much + 0.16, lie * 0.8 + shade * 0.2);
 	}

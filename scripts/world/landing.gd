@@ -239,7 +239,7 @@ func _door(b: Node3D, size: Vector3, accent: Color) -> void:
 	Build.box(b, Vector3(1.0, 1.95, 0.2), Build.mat(accent, 0.5, 0.1, 0.0, "paint"), Vector3(0.9, 1.22, z + 0.03))
 	Build.sphere(b, 0.06, Postlands.m_brass(), Vector3(0.52, 1.2, z + 0.16), Vector3.ONE, 10)
 	Build.box(b, Vector3(1.7, 1.15, 0.16), Build.mat(accent.darkened(0.45), 0.5, 0.2, 0.0, "paint"), Vector3(-1.0, 1.65, z + 0.02))
-	Build.box(b, Vector3(1.46, 0.92, 0.2), Build.glow(Color(1.0, 0.84, 0.55), 0.9), Vector3(-1.0, 1.65, z + 0.02)).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	Build.box(b, Vector3(1.46, 0.92, 0.2), Surf.pane(Color(1.0, 0.84, 0.55), 0.9), Vector3(-1.0, 1.65, z + 0.02)).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	Build.box(b, Vector3(0.06, 0.92, 0.24), Build.mat(accent.darkened(0.45), 0.5, 0.2), Vector3(-1.0, 1.65, z + 0.02))
 	Build.box(b, Vector3(1.9, 0.08, 0.5), Build.mat(accent, 0.6, 0.0, 0.0, "paint"), Vector3(-1.0, 1.02, z + 0.2))
 

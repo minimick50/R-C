@@ -169,7 +169,14 @@ func _build_sky_scenery() -> void:
 		var r := rng.randf_range(300.0, 620.0)
 		var base := Vector3(sin(a) * r, rng.randf_range(10.0, 60.0), cos(a) * r)
 		var rad := rng.randf_range(20.0, 55.0)
-		Build.cyl(self, rad * 0.25, rad * 1.6, Skyport.m_rock(), base - Vector3(0, rad * 0.8, 0), Vector3.ZERO, rad, 10)
+		var isle := MeshInstance3D.new()
+		isle.mesh = SkyIsle._root(i % 3)
+		isle.material_override = SkyIsle.m_rock()
+		isle.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(isle)
+		isle.position = base
+		isle.rotation.y = a * 3.0
+		isle.scale = Vector3(rad, rad * 1.5, rad)
 		for k in int(rng.randf_range(3, 8)):
 			var off := Vector3(rng.randf_range(-rad, rad) * 0.6, 0, rng.randf_range(-rad, rad) * 0.6)
 			var hh := rng.randf_range(8.0, 40.0)

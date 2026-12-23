@@ -98,12 +98,12 @@ static func _roof(b: Node3D, size: Vector3, high: float, roof: Color, along_x: b
 	for e in [-1.0, 1.0]:
 		var gx: float = e * ((size.x if along_x else size.z) * 0.5 + 0.02)
 		Build.box(r, Vector3(0.12, rise * 0.8, 0.2), wood, Vector3(gx, rise * 0.4, 0))
-		_quiet(Build.cyl(r, 0.34, 0.1, Build.glow(Color(1.0, 0.8, 0.5), 0.9), Vector3(gx + e * 0.05, rise * 0.36, 0), Vector3(0, 0, 90), -1.0, 20))
+		_quiet(Build.cyl(r, 0.34, 0.1, Surf.pane(Color(1.0, 0.8, 0.5), 0.9), Vector3(gx + e * 0.05, rise * 0.36, 0), Vector3(0, 0, 90), -1.0, 20))
 		_quiet(Build.torus(r, 0.32, 0.42, wood, Vector3(gx + e * 0.08, rise * 0.36, 0), Vector3(0, 0, 90)))
 
 static func _window(p: Node3D, at: Vector3, w: float, wood: Material, tint: Color, flowers: bool, k: int) -> void:
 	var h := w * 1.05
-	_quiet(Build.box(p, Vector3(w, h, 0.08), Build.glow(Color(1.0, 0.82, 0.54), 1.1), at + Vector3(0, 0, 0.0)))
+	_quiet(Build.box(p, Vector3(w, h, 0.08), Surf.pane(Color(1.0, 0.82, 0.54), 1.1), at + Vector3(0, 0, 0.0)))
 	for sx in [-1, 1]:
 		_quiet(Build.box(p, Vector3(0.1, h + 0.16, 0.16), wood, at + Vector3(sx * w * 0.5, 0, 0.03)))
 		_quiet(Build.box(p, Vector3(w * 0.42, h + 0.06, 0.07), Build.mat(tint.lerp(Color(0.2, 0.35, 0.4), 0.3), 0.6, 0.0, 0.0, "planks"), at + Vector3(sx * (w * 0.5 + w * 0.26), 0, 0.03), Vector3(0, sx * 9.0, 0)))

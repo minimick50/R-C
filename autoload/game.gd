@@ -99,11 +99,20 @@ func _clouds() -> void:
 		Cliffs.add_to(get_tree().current_scene)
 		Finish.run(get_tree().current_scene)
 		Finish.settle(get_tree().current_scene)
+		_leaves.call_deferred(get_tree().current_scene)
 		Contracts.add_to(get_tree().current_scene)
 		Dressing.add_to(get_tree().current_scene)
 		Wilds.add_to(get_tree().current_scene)
 		Finish.thrift(get_tree().current_scene)
 		OneShadow.run(get_tree().current_scene)
+
+## The dressing goes in a little after the level is up, and the leaves go on last of all.
+func _leaves(scene: Node) -> void:
+	var d := scene.get_node_or_null("Dressing") as Dressing
+	while is_instance_valid(d) and not d.finished and is_instance_valid(scene) and scene.is_inside_tree():
+		await get_tree().process_frame
+	if is_instance_valid(scene) and scene.is_inside_tree():
+		Leafy.grow(scene)
 
 func _trim(n: WorldEnvironment) -> void:
 	if not is_instance_valid(n) or n.environment == null:

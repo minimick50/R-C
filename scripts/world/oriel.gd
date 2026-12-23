@@ -658,9 +658,7 @@ func _cp(lift := 0.0) -> Vector3:
 
 func _build_cradle() -> void:
 	var c := _cp()
-	Build.torus(self, Tidelands.ARENA_R - 0.6, Tidelands.ARENA_R, Tidelands.m_gold(), c + Vector3(0, 0.05, 0))
-	for k in 3:
-		Build.torus(self, 5.0 + k * 6.0, 5.3 + k * 6.0, Build.glow(Color(0.95, 0.6, 0.8), 0.25), c + Vector3(0, 0.04, 0))
+	StarFloor.arena(self, c, Tidelands.ARENA_R, Build.mat(Color(0.88, 0.87, 0.85), 0.6, 0.0, 0.0, "stone"), Build.mat(Color(0.2, 0.42, 0.5), 0.5, 0.1, 0.0, "stone"), Build.mat(Color(0.86, 0.68, 0.38), 0.4, 0.4, 0.04), Color(0.4, 0.95, 0.9), {"motif": "petals", "salt": 8})
 	# Krell initiator pylons round the edge, feeding the colossus
 	for i in 4:
 		var a := PI * 0.25 + i * TAU / 4.0

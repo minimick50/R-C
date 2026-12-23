@@ -181,7 +181,7 @@ func _map(half: float) -> void:
 				var wx := mid.x - half + (ix + 0.5) * px
 				var wz := mid.y - half + (iz + 0.5) * px
 				var pd: float = path_distance.call(Vector2(wx, wz)) if path_distance.is_valid() else 9.0
-				if pd < 1.2:
+				if pd < 1.2 or StarFloor.covers(Vector2(wx, wz)):
 					continue
 				q.from = Vector3(wx, 140.0, wz)
 				q.to = Vector3(wx, -40.0, wz)

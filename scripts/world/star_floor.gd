@@ -2,17 +2,93 @@ class_name StarFloor
 ## A round floor of cut stone with the sky let into it: rings of slabs, brass between them, and constellations of small lamps.
 ## Two or three meshes in all, however big it is. It has no collider: the ground under it does that.
 
-const TOP := 0.045
+const TOP := 0.032
+
+static var _laid := []           # [the floor, its middle, its radius]: nothing grows through one
+static var _rise := Callable()   # the lie of the land under the one being made, for those that follow it
+
+static func covers(p: Vector2) -> bool:
+	for f in _laid:
+		if is_instance_valid(f[0]) and p.distance_to(f[1]) < f[2]:
+			return true
+	return false
+
+static func keep_clear(of: Node, at: Vector2, radius: float) -> void:
+	_laid = _laid.filter(func(f): return is_instance_valid(f[0]))
+	_laid.append([of, at, radius])
+
+static func _lay(parent: Node3D, c: Vector3, radius: float, parts: Array) -> MeshInstance3D:
+	var mesh := ArrayMesh.new()
+	for g in parts:
+		var st: SurfaceTool = g[0]
+		st.index()
+		st.commit(mesh)
+		mesh.surface_set_material(mesh.get_surface_count() - 1, g[1])
+	var m := MeshInstance3D.new()
+	m.name = "StarFloor"
+	m.mesh = mesh
+	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	parent.add_child(m)
+	m.global_position = c
+	keep_clear(m, Vector2(c.x, c.z), radius + 0.4)
+	return m
+
+static func _tools(n: int) -> Array:
+	return range(n).map(func(_i):
+		var st := SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		return st)
+
+## A landing pad: slabs in rings, a dark band of arrows pointing in, a bright rim and a lamp every few steps round it. It lies
+## along the ground, so it does not mind a slope.
+static func pad(parent: Node3D, c: Vector3, radius: float, light: Material, dark: Material, bright: Material, lamp: Color) -> MeshInstance3D:
+	_rise = func(x: float, z: float) -> float: return Terrain.height_at(c.x + x, c.z + z) - c.y
+	var t := _tools(4)
+	var pale: SurfaceTool = t[0]
+	var deep: SurfaceTool = t[1]
+	var trim: SurfaceTool = t[2]
+	var lamps: SurfaceTool = t[3]
+	var rng := RandomNumberGenerator.new()
+	rng.seed = int(c.x * 7.0 + c.z)
+	var edges := [0.0, 1.9, 3.8, 5.7, radius - 3.0, radius - 0.5]
+	for i in edges.size() - 1:
+		for r0 in range(int(edges[i] * 10.0), int(edges[i + 1] * 10.0), 19):
+			_ring(deep, r0 * 0.1, minf(r0 * 0.1 + 1.9, edges[i + 1]), 0.0, TAU, 0.012)
+	for i in range(1, 4):
+		var a: float = edges[i]
+		var b: float = edges[i + 1]
+		var n := 8 * (i + 1)
+		var rows := int(ceil((b - a) / 2.0))
+		for row in rows:
+			var u := lerpf(a, b, float(row) / rows)
+			var v := lerpf(a, b, float(row + 1) / rows)
+			for k in n:
+				var from := (k + (0.5 if (i + row) % 2 == 1 else 0.0)) * TAU / n
+				_ring(pale, u + 0.04, v - 0.04, from + 0.045 / a, from + TAU / n - 0.045 / a, TOP + rng.randf_range(-0.012, 0.0))
+	_ring(pale, 0.0, 1.86, 0.0, TAU, TOP)
+	for g in [[1.86, 2.08], [5.6, 5.82], [radius - 3.1, radius - 2.86], [radius - 0.5, radius]]:
+		_ring(trim, g[0], g[1], 0.0, TAU, TOP + 0.012)
+	var arrows := int(radius * 2.4)
+	for k in arrows:
+		var a := k * TAU / arrows
+		var f := Vector3(sin(a), 0, cos(a))
+		var s := Vector3(f.z, 0, -f.x)
+		_quad(trim, f * (radius - 2.3), f * (radius - 1.75), f * (radius - 1.05) + s * 0.55, f * (radius - 1.6) + s * 0.55, TOP + 0.01)
+		_quad(trim, f * (radius - 2.3), f * (radius - 1.75), f * (radius - 1.05) - s * 0.55, f * (radius - 1.6) - s * 0.55, TOP + 0.01)
+	for k in 24:
+		var a := (k + 0.5) * TAU / 24.0
+		_spark(lamps, Vector3(sin(a), 0, cos(a)) * (radius - 0.25), 0.17, TOP + 0.022)
+	_rise = Callable()
+	return _lay(parent, c, radius, [[pale, light], [deep, dark], [trim, bright], [lamps, Build.glow(lamp, 2.4)]])
 
 static func make(parent: Node3D, c: Vector3, radius: float, light: Material, dark: Material, brass: Material, star: Color, salt := 7) -> MeshInstance3D:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = salt
-	var pale := SurfaceTool.new()
-	var deep := SurfaceTool.new()
-	var gold := SurfaceTool.new()
-	var lamps := SurfaceTool.new()
-	for st in [pale, deep, gold, lamps]:
-		(st as SurfaceTool).begin(Mesh.PRIMITIVE_TRIANGLES)
+	var t := _tools(4)
+	var pale: SurfaceTool = t[0]
+	var deep: SurfaceTool = t[1]
+	var gold: SurfaceTool = t[2]
+	var lamps: SurfaceTool = t[3]
 	_ring(deep, 0.0, radius, 0.0, TAU, 0.012)
 	# Slabs, more of them the further out it goes
 	var bands := [2.6]
@@ -31,8 +107,8 @@ static func make(parent: Node3D, c: Vector3, radius: float, light: Material, dar
 			_ring(deep if chart else pale, a + 0.05, b - 0.05, from + gap, from + TAU / n - gap, TOP + rng.randf_range(-0.012, 0.0))
 		if chart:
 			for k in int(TAU * (a + b) * 0.5 * (b - a) * 0.32):
-				var t := rng.randf() * TAU
-				_spark(lamps, Vector3(sin(t), 0, cos(t)) * rng.randf_range(a + 0.3, b - 0.3), rng.randf_range(0.04, 0.17), TOP + 0.03)
+				var round_ := rng.randf() * TAU
+				_spark(lamps, Vector3(sin(round_), 0, cos(round_)) * rng.randf_range(a + 0.3, b - 0.3), rng.randf_range(0.04, 0.17), TOP + 0.022)
 		if chart or (i > 0 and (i - 1) % 4 == 2):
 			_ring(gold, a - 0.13, a + 0.13, 0.0, TAU, TOP + 0.012)
 	_ring(gold, radius - 0.5, radius, 0.0, TAU, TOP + 0.02)
@@ -58,7 +134,7 @@ static func make(parent: Node3D, c: Vector3, radius: float, light: Material, dar
 		for k in rng.randi_range(4, 6):
 			if here.length() > radius - 1.6 or here.length() < 8.0:
 				here = here.normalized() * clampf(here.length(), 8.2, radius - 1.8)
-			_spark(lamps, here, rng.randf_range(0.26, 0.5), TOP + 0.03)
+			_spark(lamps, here, rng.randf_range(0.26, 0.5), TOP + 0.022)
 			if k > 0:
 				var d := (here - last).normalized()
 				var s := d.cross(Vector3.UP) * 0.075
@@ -66,19 +142,102 @@ static func make(parent: Node3D, c: Vector3, radius: float, light: Material, dar
 			last = here
 			turn += rng.randf_range(-1.1, 1.1)
 			here += Vector3(sin(turn), 0, cos(turn)) * rng.randf_range(1.8, 3.4)
-	var mesh := ArrayMesh.new()
-	for g in [[pale, light], [deep, dark], [gold, brass], [lamps, Build.glow(star, 1.8)]]:
-		var st: SurfaceTool = g[0]
-		st.index()
-		st.commit(mesh)
-		mesh.surface_set_material(mesh.get_surface_count() - 1, g[1])
-	var m := MeshInstance3D.new()
-	m.name = "StarFloor"
-	m.mesh = mesh
-	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	parent.add_child(m)
-	m.global_position = c
-	return m
+	return _lay(parent, c, radius, [[pale, light], [deep, dark], [gold, brass], [lamps, Build.glow(star, 1.8)]])
+
+## Any other round floor, for a place where something happens. `how` may hold: "inner", a hole in the middle; "bands", how deep
+## each ring of slabs is; "motif", what is let into it ("gear", "petals", "bolts", "launch"); and "salt".
+static func arena(parent: Node3D, c: Vector3, radius: float, light: Material, dark: Material, bright: Material, lamp: Color, how := {}) -> MeshInstance3D:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = int(how.get("salt", 5))
+	var t := _tools(4)
+	var pale: SurfaceTool = t[0]
+	var deep: SurfaceTool = t[1]
+	var trim: SurfaceTool = t[2]
+	var lamps: SurfaceTool = t[3]
+	var inner: float = how.get("inner", 0.0)
+	var deepness: float = how.get("bands", 2.6)
+	_ring(deep, inner, radius, 0.0, TAU, 0.01)
+	var rows := int(round((radius - 0.6 - inner) / deepness))
+	for i in rows:
+		var a := lerpf(inner, radius - 0.6, float(i) / rows)
+		var b := lerpf(inner, radius - 0.6, float(i + 1) / rows)
+		if a < 0.1:
+			_ring(pale, 0.0, b - 0.05, 0.0, TAU, TOP)
+			continue
+		var n := maxi(8, int(round(TAU * (a + b) * 0.5 / 3.0 / 4.0)) * 4)
+		for k in n:
+			# A slab is missing here and there, or cracked across
+			if rng.randf() < 0.035:
+				continue
+			var from := (k + (0.5 if i % 2 == 1 else 0.0)) * TAU / n
+			var gap := 0.045 / a
+			var y := TOP - rng.randf_range(0.0, 0.011)
+			if rng.randf() < 0.12:
+				var cut := from + TAU / n * rng.randf_range(0.35, 0.65)
+				_ring(pale, a + 0.05, b - 0.05, from + gap, cut - gap * 0.7, y)
+				_ring(pale, a + 0.05, b - 0.05, cut + gap * 0.7, from + TAU / n - gap, y - 0.004)
+			else:
+				_ring(pale, a + 0.05, b - 0.05, from + gap, from + TAU / n - gap, y)
+	_ring(trim, radius - 0.5, radius, 0.0, TAU, TOP + 0.016)
+	if inner > 0.0:
+		_ring(trim, inner, inner + 0.35, 0.0, TAU, TOP + 0.016)
+	for k in 24:
+		var a := (k + 0.5) * TAU / 24.0
+		_spark(lamps, Vector3(sin(a), 0, cos(a)) * (radius - 0.25), 0.2, TOP + 0.022)
+	match how.get("motif", ""):
+		"gear":
+			for g in [[radius * 0.66, 30, 1.2], [radius * 0.27, 14, 0.9]]:
+				var at: float = g[0]
+				_ring(trim, at - 0.32, at, 0.0, TAU, TOP + 0.01)
+				for k in g[1]:
+					var a: float = k * TAU / g[1]
+					var half: float = TAU / g[1] * 0.25
+					_ring(trim, at, at + g[2], a - half, a + half, TOP + 0.01)
+			for k in 6:
+				var a := k * TAU / 6.0
+				_ring(trim, radius * 0.27 + 0.9, radius * 0.66 - 0.3, a - 0.018, a + 0.018, TOP + 0.008)
+		"petals":
+			for g in [[radius * 0.82, radius * 0.4, 12, 1.0], [radius * 0.44, radius * 0.12, 12, 0.5]]:
+				for k in g[2]:
+					var a: float = (k + (0.5 if g[1] < 6.0 else 0.0)) * TAU / g[2]
+					var last_in := Vector3.ZERO
+					var last_out := Vector3.ZERO
+					for side in [-1.0, 1.0]:
+						for m in 9:
+							var u := m / 8.0
+							var far: float = lerpf(g[1], g[0], u)
+							var wide: float = sin(u * PI) * TAU / g[2] * 0.46 * side
+							var p := Vector3(sin(a + wide), 0, cos(a + wide)) * far
+							var q := Vector3(sin(a + wide * 0.86), 0, cos(a + wide * 0.86)) * lerpf(far, (g[0] + g[1]) * 0.5, 0.05)
+							if m > 0:
+								_quad(trim, last_out, p, q, last_in, TOP + 0.01)
+							last_out = p
+							last_in = q
+					_spark(lamps, Vector3(sin(a), 0, cos(a)) * (g[0] + 0.7), 0.26, TOP + 0.022)
+		"bolts":
+			for k in 8:
+				var a := (k + 0.5) * TAU / 8.0
+				var from := inner + 1.6
+				var last := Vector3(sin(a), 0, cos(a)) * from
+				for m in range(1, 8):
+					var far := lerpf(from, radius - 1.4, m / 7.0)
+					var turn := a + (0.09 if m % 2 else -0.09) * rng.randf_range(0.6, 1.2) * (1.0 if m < 7 else 0.0)
+					var p := Vector3(sin(turn), 0, cos(turn)) * far
+					var s := (p - last).normalized().cross(Vector3.UP) * lerpf(0.26, 0.1, m / 7.0)
+					_quad(trim, last - s * 1.2, last + s * 1.2, p + s, p - s, TOP + 0.01)
+					last = p
+				_spark(lamps, last, 0.34, TOP + 0.022)
+		"launch":
+			for g in [[radius * 0.3, 0.5], [radius * 0.62, 0.35]]:
+				_ring(trim, g[0], g[0] + g[1], 0.0, TAU, TOP + 0.01)
+			for k in 4:
+				var a := k * TAU / 4.0 + PI * 0.25
+				_ring(trim, radius * 0.3, radius * 0.62, a - 0.03, a + 0.03, TOP + 0.009)
+			for k in 48:
+				var a := k * TAU / 48.0
+				if k % 2 == 0:
+					_ring(trim, radius - 2.0, radius - 0.9, a, a + TAU / 48.0, TOP + 0.009)
+	return _lay(parent, c, radius, [[pale, light], [deep, dark], [trim, bright], [lamps, Build.glow(lamp, 1.8)]])
 
 static func _tri(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, y: float) -> void:
 	var up := Vector3.UP * y
@@ -89,7 +248,7 @@ static func _tri(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, y: float) 
 	for p in [a, b, c]:
 		st.set_normal(Vector3.UP)
 		st.set_uv(Vector2(p.x, p.z))
-		st.add_vertex(p + up)
+		st.add_vertex(p + up + (Vector3.UP * float(_rise.call(p.x, p.z)) if _rise.is_valid() else Vector3.ZERO))
 
 static func _quad(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3, y: float) -> void:
 	_tri(st, a, b, c, y)

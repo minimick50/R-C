@@ -66,7 +66,7 @@ func _ready() -> void:
 			for i in int(ceil(e[1] * thin)):
 				var x: float = p.x + rng.randf() * PATCH
 				var z: float = p.y + rng.randf() * PATCH
-				if path_distance.is_valid() and float(path_distance.call(Vector2(x, z))) < 1.9:
+				if path_distance.is_valid() and float(path_distance.call(Vector2(x, z))) < 1.9 or StarFloor.covers(Vector2(x, z)):
 					continue
 				var h := Terrain.height_at(x, z)
 				if h < Terrain.water_level + 0.25 and Terrain.water_level > -50.0 or h < -40.0:

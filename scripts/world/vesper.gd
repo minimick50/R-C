@@ -529,6 +529,7 @@ func _fe(lift := 0.0) -> Vector3:
 func _build_eye() -> void:
 	var c := _fe()
 	stormwell_glows = Stormfront.stormwell(self, c)
+	StarFloor.arena(self, c, Stormfront.ARENA_R, Build.mat(Color(0.5, 0.52, 0.58), 0.75, 0.0, 0.0, "stone"), Build.mat(Color(0.12, 0.15, 0.22), 0.5, 0.1, 0.0, "stone"), Build.mat(Color(0.72, 0.76, 0.84), 0.35, 0.5, 0.04), Color(0.55, 0.9, 1.0), {"inner": 7.4, "motif": "bolts", "salt": 30})
 	var ea := Stormfront.eye_entry_angle()
 	for k in 4:
 		var a := ea + PI * 0.25 + k * PI * 0.5

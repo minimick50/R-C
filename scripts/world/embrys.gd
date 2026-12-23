@@ -631,6 +631,7 @@ func _build_caldera() -> void:
 	var c := _cp()
 	Build.torus(self, Ashlands.ARENA_R - 0.6, Ashlands.ARENA_R, Build.glow(Color(1.0, 0.5, 0.2), 1.6), c + Vector3(0, 0.08, 0))
 	Build.torus(self, Ashlands.LAKE_R, Ashlands.LAKE_R + 0.5, Ashlands.m_basalt_light(), c + Vector3(0, -0.2, 0))
+	StarFloor.arena(self, c, Ashlands.ARENA_R - 0.6, Build.mat(Color(0.4, 0.35, 0.37), 0.8, 0.0, 0.0, "stone"), Build.mat(Color(0.09, 0.08, 0.1), 0.6, 0.1, 0.0, "stone"), Build.mat(Color(0.62, 0.55, 0.5), 0.5, 0.4), Color(0.45, 0.9, 1.0), {"inner": Ashlands.LAKE_R + 0.8, "bands": 2.2, "salt": 13})
 	# Krell pumps sunk into the lake, with chains to the rim
 	for i in 3:
 		var a := PI * 0.5 + i * TAU / 3.0 + 0.6

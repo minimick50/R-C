@@ -114,7 +114,7 @@ static func add_to(scene: Node) -> void:
 
 func _ready() -> void:
 	here = self
-	for k in 3:
+	for k in 9:
 		await get_tree().physics_frame
 	await _survey()
 	if not is_inside_tree() or _open.size() < 40:

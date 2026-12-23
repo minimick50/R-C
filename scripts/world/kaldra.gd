@@ -575,9 +575,7 @@ func _fp(lift := 0.0) -> Vector3:
 
 func _build_forge() -> void:
 	var c := _fp()
-	Build.torus(self, Foundry.ARENA_R - 0.6, Foundry.ARENA_R, Foundry.m_brass(), c + Vector3(0, 0.05, 0))
-	for k in 3:
-		Build.torus(self, 6.0 + k * 6.5, 6.3 + k * 6.5, Build.mat(Color(0.5, 0.36, 0.22), 0.5, 0.6), c + Vector3(0, 0.04, 0))
+	StarFloor.arena(self, c, Foundry.ARENA_R, Build.mat(Color(0.42, 0.36, 0.35), 0.8, 0.0, 0.0, "stone"), Build.mat(Color(0.12, 0.09, 0.09), 0.8, 0.0, 0.0, "stone"), Build.mat(Color(0.78, 0.6, 0.34), 0.45, 0.4, 0.03), Color(0.55, 0.85, 1.0), {"motif": "gear", "salt": 21})
 	# The slag pit the Titan stands in
 	var pit := c + Vector3(0, 0, -(Foundry.ARENA_R - 6.0))
 	var slag := Build.cyl(self, 7.5, 0.2, Foundry.m_slag(), pit + Vector3(0, 0.08, 0), Vector3.ZERO, -1.0, 28)

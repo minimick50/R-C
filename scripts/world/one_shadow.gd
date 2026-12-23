@@ -91,7 +91,7 @@ static func _join(parts: Array[MeshInstance3D], lean: Dictionary) -> ArrayMesh:
 			var arr := src.surface_get_arrays(i)
 			for n in lean:
 				var k := m.find_blend_shape_by_name(n)
-				if lean[n] < 0.5 or k < 0 or src.blend_shape_mode != Mesh.BLEND_SHAPE_MODE_NORMALIZED:
+				if lean[n] < 0.5 or k < 0 or src.blend_shape_mode != Mesh.BLEND_SHAPE_MODE_NORMALIZED or RenderingServer.mesh_get_blend_shape_count(src.get_rid()) == 0:
 					continue
 				var bent := src.surface_get_blend_shape_arrays(i)
 				if k < bent.size():

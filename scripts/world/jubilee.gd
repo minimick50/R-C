@@ -440,13 +440,19 @@ func _build_comet() -> void:
 	# The station
 	var at := _vp(c)
 	var deck := Build.solid_box(self, Vector3(16, 1.0, 8), Build.mat(Color(0.5, 0.32, 0.2), 0.7, 0.0, 0.0, "planks"), at + Vector3(0, 0.1, 0))
-	Build.box(deck, Vector3(16.3, 0.25, 8.3), Fairground.m_red(), Vector3(0, 0.45, 0)).scale = Vector3(1, 0.6, 1)
+	deck.name = "CometDeck"
+	var hall := StaticBody3D.new()
+	add_child(hall)
+	hall.position = at
+	Models.place(hall, "outlands/comet_station")
 	for x in [-7.0, 7.0]:
 		for z in [-3.2, 3.2]:
-			Build.cyl(self, 0.2, 5.0, Fairground.m_white(), at + Vector3(x, 3.0, z))
-	Build.box(self, Vector3(17, 0.3, 9), Fairground.m_red(), at + Vector3(0, 5.6, 0))
-	Fairground.sign_board(self, at + Vector3(0, 7.0, -3.6), 180.0, "THE COMET", 11.0, Color(1.0, 0.8, 0.4))
-	Fairground.sign_board(self, at + Vector3(0, 7.0, 3.6), 0.0, "THE COMET", 11.0, Color(1.0, 0.8, 0.4))
+			Build.collider_cyl(hall, 0.3, 5.0, Vector3(x, 3.0, z))
+	Build.collider_cyl(hall, 0.95, 2.6, Vector3(5.4, 1.9, 2.9))
+	for x in [-4.6, 0.0, 4.6]:
+		Build.light(hall, Vector3(x, 4.4, 0), Color(1.0, 0.82, 0.55), 1.7, 8.0)
+	Fairground.sign_board(self, at + Vector3(-3.4, 7.1, -4.5), 180.0, "THE COMET", 8.0, Color(1.0, 0.8, 0.4))
+	Fairground.sign_board(self, at + Vector3(-3.4, 7.1, 4.5), 0.0, "THE COMET", 8.0, Color(1.0, 0.8, 0.4))
 	for k in 3:
 		var car := Models.place(self, "fair/coaster_car", Vector3.ZERO, 0.0, 1.0, {"paint_body": Fairground.TINTS[k]})
 		_cars.append([car, comet_rail.length * (0.05 + k * 0.33)])

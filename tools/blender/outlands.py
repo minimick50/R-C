@@ -2309,3 +2309,81 @@ if want("vault_gate"):
     go("vault_gate", [["body", (0, 0, 0), [piece("glyph_stone", face, 5200, 0.10, 0.3), piece("brass_gold", gold, 3200, 0.07, 0.2), piece("glow_cool", rune, 1700, 0.05, 0.13)]],
                       ["ring_a", (0, C, 0.62), [piece("brass_gold", ring_(4.55, 14, 0.24), 2200, 0.05, 0.14)]],
                       ["ring_b", (0, C, 0.62), [piece("copper_dome", ring_(4.02, 9, 0.17), 1500, 0.045, 0.13)]]], ((0, 6.8, 0), 32.0, -24), 1.6)
+
+# ------------------------------------------------------------------ Jubilee: the Comet's station
+if want("comet_station"):
+    # a coaster station, 17.6 along X and 9.4 deep: striped posts, a roof with its edges turned up, bulbs all round, a comet on top,
+    # a driver's box at one end.  The deck's top is at y = 0.6 and the track goes through the middle along X
+    span((-9.4, -0.3, -5.2), (9.4, 10.4, 5.2))
+
+    def roofy(Q):
+        return 5.35 + 0.95 * (np.abs(Q[:, 2]) / 4.7) ** 2.2 + 0.35 * (np.abs(Q[:, 0]) / 8.8) ** 3
+
+    def roofb(Q, g=0.0):
+        return np.maximum(np.abs(Q[:, 0]) - 8.8 - g, np.abs(Q[:, 2]) - 4.7 - g)
+
+    def red(Q):
+        y = Q[:, 1]
+        roof = np.maximum(np.abs(y - roofy(Q) - 0.1) * 0.85 - 0.13, roofb(Q))
+        skirt = np.maximum(np.maximum(np.abs(np.maximum(np.abs(Q[:, 0]) - 8.0, np.abs(Q[:, 2]) - 4.0)) - 0.08, np.abs(y - 0.28) - 0.4), -9)
+        skirt = np.maximum(skirt, np.sin(Q[:, 0] * 4.2 + Q[:, 2] * 4.2) * 0.2)
+        t = cap(Q * [1, 1, 1], (-0.6, 8.2, 0), (-0.6, 8.2, 0), 0.0)
+        posts = []
+        for x in (-7.0, 7.0):
+            for z in (-3.2, 3.2):
+                r = np.hypot(Q[:, 0] - x, Q[:, 2] - z)
+                a = np.arctan2(Q[:, 0] - x, Q[:, 2] - z)
+                posts.append(np.maximum(np.maximum(r - 0.25, np.abs(y - 3.1) - 2.5), np.sin(a * 2 + y * 4.0) * 0.15))
+        return least(roof, skirt, *posts)
+
+    def cream(Q):
+        y = Q[:, 1]
+        under = np.maximum(np.abs(y - roofy(Q) + 0.1) * 0.85 - 0.07, roofb(Q, -0.12))
+        skirt = np.maximum(np.maximum(np.abs(np.maximum(np.abs(Q[:, 0]) - 8.0, np.abs(Q[:, 2]) - 4.0)) - 0.075, np.abs(y - 0.28) - 0.4), -np.sin(Q[:, 0] * 4.2 + Q[:, 2] * 4.2) * 0.2)
+        posts = [np.maximum(np.hypot(Q[:, 0] - x, Q[:, 2] - z) - 0.23, np.abs(y - 3.1) - 2.5) for x in (-7.0, 7.0) for z in (-3.2, 3.2)]
+        booth = np.maximum(np.hypot(Q[:, 0] - 5.4, Q[:, 2] - 2.9) - 0.85, np.maximum(0.55 - y, y - 1.75))
+        roofk = np.maximum(np.hypot(Q[:, 0] - 5.4, Q[:, 2] - 2.9) - np.interp(y, [2.95, 3.05, 3.7], [1.1, 1.05, 0.1]), np.maximum(2.95 - y, y - 3.7))
+        return least(under, skirt, booth, roofk, *posts)
+
+    def gold(Q):
+        y = Q[:, 1]
+        edge = np.maximum(np.abs(roofb(Q)) - 0.1, np.abs(y - roofy(Q)) - 0.24)
+        caps_ = [np.maximum(np.hypot(Q[:, 0] - x, Q[:, 2] - z) - np.interp(y, [5.0, 5.35], [0.28, 0.6]), np.maximum(5.0 - y, y - roofy(Q))) for x in (-7.0, 7.0) for z in (-3.2, 3.2)]
+        feet = [np.maximum(np.hypot(Q[:, 0] - x, Q[:, 2] - z) - 0.38, np.abs(y - 0.72) - 0.14) for x in (-7.0, 7.0) for z in (-3.2, 3.2)]
+        rails = least(*[np.maximum(np.minimum(np.hypot(y - h, Q[:, 2] - s * 3.75) - 0.05, 9), np.abs(np.abs(Q[:, 0]) - 4.0) - 2.4) for h in (1.15, 1.6) for s in (-1,)], *[cap(Q, (x, 0.6, -3.75), (x, 1.65, -3.75), 0.05) for x in (-6.4, -4.8, -3.2, -1.6, 1.6, 3.2, 4.8, 6.4)])
+        P = Q - V(2.2, 7.7, 0)
+        a = np.arctan2(P[:, 1], P[:, 0])
+        r = np.hypot(P[:, 0], P[:, 1])
+        k = np.abs(((a / (math.tau / 5) + 0.25) % 1.0) - 0.5) * 2
+        star = np.maximum(r - (0.72 + 0.72 * (1 - k)), np.abs(P[:, 2]) - 0.34 + 0.12 * r) * 0.7
+        pole = cap(Q, (2.2, 5.4, 0), (2.2, 7.0, 0), 0.14)
+        lever = least(cap(Q, (4.3, 0.6, 3.2), (4.15, 1.5, 3.0), 0.05), ball(Q, (4.13, 1.58, 2.97), 0.12))
+        boothr = np.maximum(np.abs(np.hypot(Q[:, 0] - 5.4, Q[:, 2] - 2.9) - 0.86) - 0.05, np.minimum(np.abs(y - 1.75) - 0.06, np.abs(y - 2.92) - 0.06))
+        boothp = least(*[cap(Q, (5.4 + math.sin(b) * 0.8, 1.7, 2.9 + math.cos(b) * 0.8), (5.4 + math.sin(b) * 0.8, 2.95, 2.9 + math.cos(b) * 0.8), 0.045) for b in np.linspace(0, math.tau, 7)[:-1]])
+        return least(edge, rails, star, pole, lever, boothr, boothp, *caps_, *feet)
+
+    def tail(c):
+        def f(Q):
+            out = []
+            for i in range(3):
+                h = 7.95 - i * 0.42
+                pts = [(1.6, h, 0), (-0.6, h + 0.25, 0), (-3.2, h + 0.1 - i * 0.12, 0), (-5.4 + i * 0.8, h - 0.5 - i * 0.15, 0)]
+                if i % 2 == c:
+                    d = chain(Q * [1, 1, 0.55], pts, [0.24, 0.2, 0.13, 0.03], 0.1)
+                    out.append(d)
+            return least(*out)
+        return f
+
+    def bulbs(Q):
+        y = Q[:, 1]
+        out = np.full(len(Q), 9.0)
+        for z in (-4.82, 4.82):
+            k = np.clip(np.round(Q[:, 0] / 0.7), -12, 12) * 0.7
+            yy = 5.35 + 0.95 * (4.7 / 4.7) ** 2.2 + 0.35 * (np.abs(k) / 8.8) ** 3
+            out = np.minimum(out, np.sqrt((Q[:, 0] - k) ** 2 + (y - yy) ** 2 + (Q[:, 2] - z) ** 2) - 0.12)
+        for x in (-8.92, 8.92):
+            k = np.clip(np.round(Q[:, 2] / 0.7), -6, 6) * 0.7
+            yy = 5.7 + 0.95 * (np.abs(k) / 4.7) ** 2.2
+            out = np.minimum(out, np.sqrt((Q[:, 2] - k) ** 2 + (y - yy) ** 2 + (Q[:, 0] - x) ** 2) - 0.12)
+        return least(out, ball(Q, (5.4, 2.45, 2.9), 0.2))
+    go("comet_station", [["body", (0, 0, 0), [piece("paint_red", red, 3600, 0.08, 0.24), piece("plaster_cream", cream, 2600, 0.07, 0.22), piece("brass_gold", gold, 4200, 0.06, 0.18), piece("paint_blue", tail(0), 500, 0.06, 0.2), piece("coral_pink", tail(1), 300, 0.06, 0.2), piece("glow_warm", bulbs, 1300, 0.055, 0.15)]]], ((0, 4.4, 0), 25.0, -24), 1.5)

@@ -338,6 +338,15 @@ static func camp(parent: Node3D, c: Vector3) -> Dictionary:
 	Build.collider_box(case, Vector3(1.1, 0.4, 0.6), Vector3(0, 0.2, 0))
 	out["case"] = case.position + Vector3(0, 0.5, 0)
 	out["case_node"] = case
+	# What an archaeologist takes into a jungle: a trench with the best bits still in it, string round it, and tea
+	for g in [["dress/ruin_head", -8.6, -5.4, 40.0, 0.62, Vector3(1.6, 1.6, 1.6)], ["dress/ruin_column", 7.6, -5.6, 20.0, 0.7, Vector3(1.0, 2.2, 1.0)], ["dress/telescope", 6.8, 4.6, 200.0, 1.0, Vector3.ZERO], ["dress/pots", -6.6, 5.6, 30.0, 0.9, Vector3.ZERO], ["dress/cart", 7.6, 0.4, 70.0, 1.0, Vector3(1.6, 1.2, 2.6)], ["dress/flag_line", -0.6, -6.6, 90.0, 1.0, Vector3.ZERO], ["dress/log_pile", -7.4, 2.2, 70.0, 0.8, Vector3(1.8, 1.0, 1.2)]]:
+		if g[5] == Vector3.ZERO:
+			Models.place(root, g[0], Vector3(g[1], 0, g[2]), g[3], g[4])
+		else:
+			Structures.stand(root, g[0], Vector3(g[1], -0.05, g[2]), g[5], g[4], {}, g[3])
+	Build.box(root, Vector3(4.6, 0.1, 3.0), Build.mat(Color(0.36, 0.25, 0.17), 0.95, 0.0, 0.0, "dirt"), Vector3(-8.4, 0.02, -5.2), Vector3(0, 12, 0))
+	for e in [[-10.8, -4.2], [-10.3, -7.0], [-5.9, -6.2], [-6.5, -3.4]]:
+		Build.cyl(root, 0.04, 0.9, m_wood(), Vector3(e[0], 0.45, e[1]), Vector3.ZERO, -1.0, 6)
 	# Lantern and supply crates
 	Build.light(root, Vector3(0, 2.2, 0), Color(1.0, 0.75, 0.45), 1.6, 9.0)
 	Build.sphere(root, 0.15, Build.glow(Color(1.0, 0.75, 0.45), 3.0), Vector3(0, 2.2, 0))

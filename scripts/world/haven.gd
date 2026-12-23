@@ -499,13 +499,17 @@ func _build_yard() -> void:
 			Build.cyl(self, 0.1, 2.0, Homeland.m_steel(), base + Vector3(cos(a) * 4.5, 1.0, sin(a) * 4.5))
 		match i:
 			0:
-				Build.solid_box(self, Vector3(3.0, 2.0, 4.6), Build.mat(Color(0.3, 0.55, 0.25), 0.6), base + Vector3(0, 1.4, -1.6))
+				Structures.stand(self, "dress/hover_truck", base + Vector3(0, 0, -1.6), Vector3(3.2, 2.6, 4.6), 1.65, {"paint_body": Color(0.3, 0.55, 0.25)}, 15.0)
+				Models.place(self, "dress/hay_bale", base + Vector3(2.6, 0, -3.2), 30.0, 0.9)
 				Build.label(self, "ITEM: HARVESTER (HAVEN CO-OP)", base + Vector3(0, 4.2, -1.6), Color(1.0, 0.85, 0.5), 36)
 			1:
-				Build.solid_box(self, Vector3(2.2, 1.0, 5.0), Build.mat(Color(0.25, 0.4, 0.6), 0.6), base + Vector3(0, 0.8, -1.6))
+				Structures.stand(self, "dress/rowboat", base + Vector3(0, 0.35, -1.6), Vector3(2.2, 1.2, 5.0), 1.5, {}, 0.0)
+				for t in [-1.3, 1.3]:
+					Build.box(self, Vector3(2.6, 0.4, 0.3), Structures.m_wood_dark(), base + Vector3(0, 0.2, -1.6 + t))
 				Build.label(self, "ITEM: RIVER BOAT 'MAYBE'", base + Vector3(0, 3.0, -1.6), Color(1.0, 0.85, 0.5), 36)
 			2:
-				Build.solid_box(self, Vector3(2.4, 2.4, 2.4), Structures.m_metal(), base + Vector3(0, 1.2, -1.6))
+				Structures.stand(self, "dress/generator", base + Vector3(0, 0, -1.6), Vector3(3.2, 2.4, 2.2), 2.0, {}, 0.0)
+				Models.place(self, "dress/cable_reel", base + Vector3(2.8, 0, -2.6), 40.0, 1.0)
 				Build.label(self, "ITEM: GENERATOR (MOSSGATE)", base + Vector3(0, 3.8, -1.6), Color(1.0, 0.85, 0.5), 36)
 		var g := ShieldGenerator.new()
 		g.label_text = "SEIZURE LOCK"
@@ -529,6 +533,15 @@ func _build_yard() -> void:
 		Tidelands.crate(self, _hp(cp.x, cp.y), rng.randf() * 90.0)
 	for side in [-1, 1]:
 		Glacier.floodlight(self, _yd(side * 20.0, 18.0), PI)
+	# Everything else they have carried off from the valley, tagged and stacked, and a fence to say so
+	for g in [["krell/yard_wall", -26.0, -4.0, 84.0, 0.8, Vector3(5.4, 3.8, 1.4)], ["krell/yard_wall", -26.4, 2.6, 92.0, 0.8, Vector3(5.4, 3.8, 1.4)], ["krell/yard_wall", 27.0, -8.0, -86.0, 0.8, Vector3(5.4, 3.8, 1.4)], ["krell/yard_wall", 27.4, -14.6, -92.0, 0.8, Vector3(5.4, 3.8, 1.4)], ["krell/tower", 25.0, 2.6, 250.0, 0.62, Vector3(4.0, 9.6, 4.0)],
+		["props/prop_container", -2.6, 24.4, 80.0, 1.0, Vector3(2.4, 2.2, 5.0)], ["props/prop_container", 2.4, 27.6, 100.0, 1.0, Vector3(2.4, 2.2, 5.0)], ["dress/cart", 11.8, 21.0, 60.0, 1.15, Vector3(1.8, 1.3, 3.0)], ["dress/parcel_heap", 8.4, 17.4, 0.0, 0.8, Vector3(2.6, 1.6, 2.6)], ["parcel_stack", -8.4, -20.6, 20.0, 0.7, Vector3(1.9, 1.9, 1.3)], ["props/prop_bench", 5.6, 20.4, 200.0, 1.0, Vector3(1.9, 0.9, 0.8)], ["post_box", 6.4, 14.6, 160.0, 1.0, Vector3(0.9, 1.8, 0.9)], ["dress/well", 13.6, 17.8, 0.0, 0.9, Vector3(1.7, 1.9, 1.7)]]:
+		var at := Homeland.YARD + Vector2(g[1], g[2])
+		var taken := at.distance_to(Homeland.YARD + Vector2(4, -6)) < 11.0 or Homeland.path_distance(at) < 2.6
+		for lc in Homeland.LOCKS:
+			taken = taken or at.distance_to(lc) < 6.4
+		if not taken:
+			Structures.stand(self, g[0], _hp(at.x, at.y) - Vector3(0, 0.06, 0), g[5], g[4], {}, g[3])
 	_marker("seizure_lock", locks[0].global_position + Vector3.UP * 4.0)
 	_marker("repo_yard", _yd(4, -6, 2.0))
 	_marker("yard", _yd(0, 0, 1.0))

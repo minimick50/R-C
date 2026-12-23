@@ -339,6 +339,8 @@ static func todo(id: String) -> Array:
 	if id == "oriel":
 		var c := Shallows.got()
 		out.append(["pastime", "Giant clams, %d of %d pearls" % [c, Shallows.CLAMS.size()], 2 if c >= Shallows.CLAMS.size() else (1 if c > 0 else 0)])
+	if id == "embrys":
+		out.append(["pastime", "Light the Cinder Organ", 2 if Game.flags.has("organ_lit") else 0])
 	if id == "tessaly":
 		out.append(["pastime", "Beat Gudrun at stones", 2 if Stones.wins() > 0 else (1 if Game.flags.has("stones_lost") else 0)])
 	var gold := 0
@@ -358,7 +360,7 @@ func _next_thing() -> String:
 			"town": return "Somebody in town was asking for a courier. '%s', it said on the slip." % t[1] if t[2] == 0 else "How's '%s' coming along?" % t[1]
 			"away": return "There's work through the pass, if you've not been. '%s', they call it." % t[1] if t[2] == 0 else "How's '%s' coming along?" % t[1]
 			"letter": return "They say there's a letter still down in the old sorting station. After all this time!"
-			"pastime": return {"oriel": "Have you met the clams? Down at the Pearl shallows. Bring a towel.", "tessaly": "Gudrun's out on the lake looking for somebody to beat at stones. Eleven winters, she's won. Eleven!"}[world]
+			"pastime": return {"embrys": "Have you climbed the Cinder Organ? Out in the fields. Every step's a note. Nobody's ever lit it.", "oriel": "Have you met the clams? Down at the Pearl shallows. Bring a towel.", "tessaly": "Gudrun's out on the lake looking for somebody to beat at stones. Eleven winters, she's won. Eleven!"}[world]
 			"caches": return "Couriers used to leave little boxes about for each other. %s, last I counted." % String(t[1]).get_slice(", ", 1).capitalize()
 			"contracts": return "If you want to show off, there's always the contracts. %s so far." % String(t[1]).get_slice(", ", 1).capitalize()
 	return "There's nothing left to do! I checked twice. You could just... sit on the bench. It's a good bench."

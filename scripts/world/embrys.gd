@@ -509,6 +509,7 @@ func _build_fields() -> void:
 			return Game.at_stage("glass_act", 0) and not Game.flags.has("shard_%d" % idx))
 	_marker("shard", shards[0].global_position + Vector3.UP * 2.5)
 	_marker("fields", Ashlands.point(Ashlands.FIELDS.x, Ashlands.FIELDS.y, 1.0))
+	CinderOrgan.add_to(self)
 	# Smashed ore carts along the fields trail
 	for p2 in [Vector2(70, 102), Vector2(86, 104), Vector2(100, 112)]:
 		Build.solid_box(self, Vector3(2.0, 1.0, 1.4), Ashlands.m_rust(), Ashlands.point(p2.x, p2.y, 0.4), Vector3(rng.randf_range(-30, 30), rng.randf() * 90.0, rng.randf_range(40, 100)))

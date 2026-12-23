@@ -382,7 +382,6 @@ static func ruins(parent: Node3D, c: Vector3) -> Dictionary:
 	root.name = "Observatory"
 	root.position = c
 	parent.add_child(root)
-	var stone := m_stone()
 	var stone_d := m_stone_dark()
 	var rune := Build.glow(Color(0.4, 0.9, 1.0), 1.5)
 	var body := StaticBody3D.new()
@@ -435,19 +434,20 @@ static func ruins(parent: Node3D, c: Vector3) -> Dictionary:
 	var dome := StaticBody3D.new()
 	dome.position = Vector3(-wall_r - 7.0, 0, 0)
 	root.add_child(dome)
-	Build.cyl(dome, 9.0, 3.0, stone_d, Vector3(0, 1.2, 0), Vector3.ZERO, 8.5, 24)
-	var shell := Build.sphere(dome, 8.0, stone, Vector3(0, 2.6, 0), Vector3(1, 0.85, 1), 28)
-	shell.name = "Shell"
-	Build.torus(dome, 7.6, 8.1, rune, Vector3(0, 3.0, 0))
-	var slit := Build.box(dome, Vector3(1.2, 7.0, 0.4), Build.glow(Color(0.5, 0.9, 1.0), 2.5), Vector3(0, 7.0, 0), Vector3(0, 0, 0))
-	slit.rotation_degrees = Vector3(0, 0, 0)
-	Build.cyl(dome, 1.2, 4.0, Structures.m_metal(), Vector3(2.0, 10.0, 0), Vector3(0, 0, -50))
-	Build.collider_cyl(dome, 8.6, 10.0, Vector3(0, 5.0, 0))
+	Models.place(dome, "outlands/observatory", Vector3(0, -0.2, 0), 90.0, 1.0, {"glyph_stone": RUIN.lightened(0.06), "glow_cool": Color(0.4, 0.9, 1.0)})
+	Build.collider_cyl(dome, 8.8, 12.0, Vector3(0, 6.0, 0))
+	for e in [-1.0, 1.0]:
+		Build.collider_box(dome, Vector3(3.6, 6.0, 1.5), Vector3(8.7, 3.0, 2.5 * e))
+	Build.light(dome, Vector3(0.5, 8.0, 0), Color(0.45, 0.9, 1.0), 2.2, 13.0)
+	# Ivy and young trees have been at it for a few thousand years
+	for v in [["bush", -7.6, 4.6, 5.0, 1.0], ["fern", -6.2, 6.0, 6.6, 1.5], ["bush", 2.5, 4.4, -9.2, 0.9], ["fern", 6.8, 5.4, -4.2, 1.2], ["bush", -9.8, -0.2, -3.4, 1.6], ["bush", -5.4, -0.2, 9.6, 1.4], ["fern", 3.2, -0.2, 10.2, 1.8], ["fern", -9.2, -0.2, 6.2, 1.9]]:
+		Foliage.single(dome, v[0], Vector3(v[1], v[2], v[3]), v[4], float(v[1]) * 2.0)
+	for b in [[-9.6, 0.1, -8.4, 1.1, 30.0], [-11.4, -0.1, -5.6, 0.8, 80.0], [-7.4, 0.0, -11.2, 0.9, 140.0]]:
+		Models.place(dome, "ruins/block", Vector3(b[0], b[1], b[2]), b[4], b[3], {"glyph_stone": RUIN})
 	# Door facing the courtyard (+X)
-	var door := Build.box(dome, Vector3(0.4, 4.0, 3.0), Build.glow(Color(1.0, 0.55, 0.2), 1.5), Vector3(8.4, 2.3, 0))
+	var door := Build.box(dome, Vector3(0.3, 4.4, 3.3), Build.glow(Color(1.0, 0.55, 0.2), 1.5), Vector3(8.9, 2.2, 0))
 	door.name = "Door"
-	Build.box(dome, Vector3(0.6, 0.6, 4.0), stone_d, Vector3(8.5, 4.5, 0))
-	out["dome_door"] = dome.position + Vector3(8.8, 1.0, 0)
+	out["dome_door"] = dome.position + Vector3(10.6, 1.0, 0)
 	out["dome_door_mesh"] = door
 	# Broken pillars inside and around
 	var rng := RandomNumberGenerator.new()

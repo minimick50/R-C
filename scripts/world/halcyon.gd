@@ -591,9 +591,35 @@ func _process(delta: float) -> void:
 			ring.position.y = 0.4 + fmod(tsec * 1.2 + k * 0.5, 1.5)
 	if depot.has("lift_ring"):
 		depot["lift_ring"].visible = Game.quest_stage("hostile_takeover") >= 2 or Game.is_quest_done("hostile_takeover")
+	_run_plant(delta, tsec)
 	_update_safety(delta)
 	_update_jump_pads(delta)
 	_update_arena(delta)
+
+var _arc_t := 1.0
+var _core_calm := false
+
+## The Krell plant at work: the crane's load swings, the dropship rides at its moorings, the rings turn round the core and it
+## throws sparks at the claws. Once the port has it back it burns blue, and quietly.
+func _run_plant(delta: float, t: float) -> void:
+	var far := player.global_position.distance_to(reactor["core_top"])
+	if far > 170.0:
+		return
+	(depot["crane_load"] as Node3D).rotation = Vector3(sin(t * 0.7) * 0.05, 0, cos(t * 0.55) * 0.06)
+	(depot["dropship"] as Node3D).position.y = Skyport.MESAS["depot"][2] + 1.6 + sin(t * 0.8) * 0.3
+	var calm := Game.is_quest_done("hostile_takeover")
+	for i in 2:
+		(reactor["rings"][i] as Node3D).rotate_y(delta * (1.3 if i == 0 else -1.8) * (0.35 if calm else 1.0))
+	var plasma := reactor["plasma"] as MeshInstance3D
+	plasma.rotation.y -= delta * 2.2
+	plasma.scale = Vector3(1.0 + sin(t * 7.0) * 0.05, 1.0, 1.0 + cos(t * 8.3) * 0.05)
+	if calm and not _core_calm:
+		_core_calm = true
+		plasma.material_override = Build.glow(Color(0.45, 0.85, 1.0), 2.4)
+	_arc_t -= delta
+	if _arc_t < 0.0 and far < 70.0 and not calm:
+		_arc_t = randf_range(0.5, 1.6)
+		FX.beam(reactor["core_top"], (reactor["claw_tips"] as Array).pick_random(), Color(1.0, 0.62, 0.3), 0.16, 0.14)
 
 func _update_safety(delta: float) -> void:
 	if _recovering or player.dead:

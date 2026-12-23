@@ -223,7 +223,7 @@ func _build_terrain() -> void:
 	var mat := ShaderMaterial.new()
 	mat.shader = preload("res://shaders/ground.gdshader")
 	Surf.ground(mat, "haven")
-	GroundCover.add_to(self, "haven", Homeland.path_distance)
+	GroundCover.add_to(self, "haven", HavenTown.bare)
 	var noise_tex := NoiseTexture2D.new()
 	noise_tex.width = 256
 	noise_tex.height = 256
@@ -431,6 +431,7 @@ func _build_haven() -> void:
 		var a2 := k * TAU / 3.0 + 1.0
 		var bp := _hv(cos(a2) * 5.0, sin(a2) * 5.0)
 		Props.bench(self, bp, rad_to_deg(PI * 0.5 - a2))
+	HavenTown.dress(self)
 
 func _face_centre(p: Vector2) -> float:
 	var d := Homeland.HAVEN - p
@@ -549,13 +550,9 @@ func _build_field() -> void:
 	hulk.rotation.y = deg_to_rad(40.0)
 	var hb := StaticBody3D.new()
 	hulk.add_child(hb)
-	var hull := Build.cyl(hulk, 5.0, 30.0, Build.mat(Color(0.7, 0.68, 0.62), 0.6, 0.4), Vector3(0, 2.0, 0), Vector3(90, 0, 0), 4.0, 14)
-	hull.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
-	Build.sphere(hulk, 5.0, Build.mat(Color(0.7, 0.68, 0.62), 0.6, 0.4), Vector3(0, 2.0, 15.0), Vector3(1, 1, 0.6), 14)
-	for k in 3:
-		Build.cyl(hulk, 1.6, 2.0, Structures.m_dark(), Vector3(-2.4 + k * 2.4, 2.0, -16.0), Vector3(90, 0, 0), -1.0, 10)
+	Models.place(hulk, "outlands/verdance_one", Vector3.ZERO, 0.0, 1.0, {"plates_steel": Color(0.74, 0.72, 0.66), "paint_red": Color(0.9, 0.45, 0.2)})
 	Build.collider_box(hb, Vector3(9.0, 9.0, 32.0), Vector3(0, 2.0, 0))
-	Build.label(hulk, "VERDANCE ONE", Vector3(0, 8.4, 0), Color(0.9, 0.95, 1.0), 80)
+	Build.label(hulk, "VERDANCE ONE", Vector3(0, 13.6, 0), Color(0.9, 0.95, 1.0), 80)
 	# The founders' stone, inside the field by the entrance
 	var stone_at := c + Vector3(sin(_entry_angle()) * (Homeland.ARENA_R - 6.0), 0, cos(_entry_angle()) * (Homeland.ARENA_R - 6.0)) + Vector3(8.0, 0, 0)
 	stone_at.y = Homeland.height_at(stone_at.x, stone_at.z)
@@ -563,6 +560,7 @@ func _build_field() -> void:
 	Build.label(self, "HERE WE LANDED. HERE WE STAYED.", stone_at + Vector3(0, 3.2, 0), Color(1.0, 0.9, 0.7), 36)
 	# The gap is sealed with hardlight while the Receiver fights
 	var entry := _entry_angle()
+	HavenTown.field(self, c, entry)
 	var r := Homeland.ARENA_R + 3.0
 	arena_seal = StaticBody3D.new()
 	add_child(arena_seal)

@@ -260,7 +260,7 @@ func _face(spots: Dictionary, rng: RandomNumberGenerator, x: float, z: float, g:
 	_put(spots, piece, Transform3D(Basis(Vector3.UP, turn).scaled(Vector3(clampf(sc, 0.45, 0.9), tall, clampf(sc, 0.4, 0.8))), Vector3(x, low - 0.8, z)))
 
 ## Anything big, plain and far away becomes a mountain or a mesa of the same size. Rooms kept out there (Tessaly's Vault) are
-## left alone: there is always a marker, a person or an enemy in them.
+## left alone: there is always a marker, a person or an enemy in them, and they lie further off than any scenery does.
 func _horizon(shape: String, kind: String, tint: Color) -> void:
 	var found := []
 	var todo: Array = get_parent().get_children()
@@ -273,7 +273,7 @@ func _horizon(shape: String, kind: String, tint: Color) -> void:
 			var box := mi.global_transform * mi.get_aabb()
 			var mid := box.get_center()
 			var way := maxf(absf(mid.x), absf(mid.z))
-			if (way > 206.0 or Vector2(mid.x, mid.z).length() > 240.0) and way < 900.0 and box.size.y > 10.0 and maxf(box.size.x, box.size.z) > 8.0 and box.size.x < 260.0 and box.size.z < 260.0 and box.position.y < 130.0 and not _near(mid, 90.0):
+			if (way > 206.0 or Vector2(mid.x, mid.z).length() > 240.0) and way < 900.0 and box.size.y > 10.0 and maxf(box.size.x, box.size.z) > 8.0 and box.size.x < 260.0 and box.size.z < 260.0 and box.position.y < 130.0 and (not _near(mid, 90.0) or (n.get_parent() == get_parent() and way < 420.0)):
 				# Stacked pieces are one hill
 				var joined := false
 				for f in found:

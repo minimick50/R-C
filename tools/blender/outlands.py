@@ -20,7 +20,7 @@ reset()
 paint(bark_old=((0.34, 0.25, 0.17), 0.95, 0), planks_wood=((0.42, 0.28, 0.16), 0.8, 0), thatch_straw=((0.62, 0.5, 0.26), 0.95, 0), glow_warm=((1.0, 0.78, 0.42), 0.3, 0, 1.8), iron_cast=((0.27, 0.28, 0.31), 0.5, 0.7), paint_krell=((0.95, 0.71, 0.15), 0.42, 0.2),
       steel_part=((0.7, 0.72, 0.76), 0.28, 0.9), rubber_dark=((0.07, 0.07, 0.08), 0.7, 0), glow_red=((1.0, 0.32, 0.2), 0.3, 0, 3.0), stone_block=((0.62, 0.56, 0.48), 0.85, 0), brass_gold=((0.84, 0.63, 0.3), 0.3, 0.9), glow_cool=((0.45, 0.88, 1.0), 0.3, 0, 1.8),
       plaster_cream=((0.93, 0.87, 0.74), 0.8, 0), paint_red=((0.78, 0.24, 0.18), 0.45, 0.1), paint_blue=((0.2, 0.42, 0.62), 0.45, 0.1), canvas_sail=((0.9, 0.85, 0.74), 0.9, 0), glass_green=((0.3, 0.75, 0.6), 0.1, 0.1), rock_basalt=((0.17, 0.14, 0.15), 0.95, 0),
-      plates_steel=((0.42, 0.44, 0.48), 0.5, 0.5), ice_pale=((0.72, 0.86, 0.96), 0.2, 0), rust_pipe=((0.48, 0.27, 0.17), 0.75, 0.3), cloth_red=((0.62, 0.16, 0.16), 0.85, 0), glow_rune=((0.6, 0.45, 1.0), 0.3, 0, 1.4))
+      glyph_stone=((0.62, 0.56, 0.48), 0.85, 0), copper_dome=((0.36, 0.58, 0.5), 0.55, 0.5), plates_steel=((0.42, 0.44, 0.48), 0.5, 0.5), ice_pale=((0.72, 0.86, 0.96), 0.2, 0), rust_pipe=((0.48, 0.27, 0.17), 0.75, 0.3), cloth_red=((0.62, 0.16, 0.16), 0.85, 0), glow_rune=((0.6, 0.45, 1.0), 0.3, 0, 1.4))
 
 
 def want(n):
@@ -1048,3 +1048,274 @@ if want("chime"):
         w = np.interp(y, [1.0, 1.7, 3.6, 5.6], [0.12, 0.62, 0.74, 0.04])
         return np.maximum(t[:, 2] - w, np.maximum(1.0 - y, y - 5.7)) * 0.8
     go("chime", [["body", (0, 0, 0), [piece("plaster_cream", calyx, 2000, 0.05, 0.17), piece("brass_gold", gold, 700, 0.04, 0.13)]], ["gem", (0, 1.0, 0), [piece("glow_cool", gem, 420, 0.07, 0.22)]]], ((0, 2.7, 0), 10.5, -30))
+
+# ------------------------------------------------------------------ Solenne: the Sun Engine
+if want("sun_engine"):
+    # a golden sun in a crescent, 25 across, about its own middle.  The sun and its three rings are parts
+    span((-13.5, -12.6, -3.4), (13.5, 12.5, 3.4))
+
+    def horn(Q):
+        r1 = np.hypot(Q[:, 0], Q[:, 1] - 0.6)
+        r2 = np.hypot(Q[:, 0], Q[:, 1] - 3.0)
+        d = smax(np.maximum(r1 - 11.9, 10.35 - r2), np.abs(Q[:, 2]) - 1.05, 0.25)
+        a = np.arctan2(Q[:, 0], -(Q[:, 1] - 0.6))
+        d = groove(d, np.abs((a * 26 / math.tau) % 1.0 - 0.5) * 2.8, 0.09, 0.14)
+        foot = np.maximum(np.maximum(np.abs(Q[:, 0]) - np.interp(Q[:, 1], [-12.4, -11.2, -9.6], [3.4, 2.7, 1.5]), np.abs(Q[:, 2]) - np.interp(Q[:, 1], [-12.4, -11.2, -9.6], [2.0, 1.7, 1.2])), np.maximum(-12.4 - Q[:, 1], Q[:, 1] + 9.4))
+        return np.minimum(d, foot)
+
+    def trim(Q):
+        r1 = np.hypot(Q[:, 0], Q[:, 1] - 0.6)
+        r2 = np.hypot(Q[:, 0], Q[:, 1] - 3.0)
+        edge = np.maximum(np.maximum(np.abs(r1 - 11.9) - 0.16, 10.2 - r2), np.abs(np.abs(Q[:, 2]) - 0.92) - 0.2)
+        edge2 = np.maximum(np.maximum(np.abs(r2 - 10.35) - 0.14, r1 - 11.9), np.abs(np.abs(Q[:, 2]) - 0.92) - 0.18)
+        pins = np.maximum(np.hypot(Q[:, 1], Q[:, 2]) - 0.5, np.abs(np.abs(Q[:, 0]) - 9.9) - 1.0)
+        knob = ball(sym(Q), (11.1, 0.0, 0.0), 0.95)
+        tip = ball(sym(Q), (10.05, 6.95, 0.0), 0.5)
+        return least(edge, edge2, pins, knob, tip)
+
+    def sun(Q):
+        r = np.linalg.norm(Q, axis=1)
+        a = np.arctan2(Q[:, 0], Q[:, 2])
+        d = r - 3.1
+        d = groove(d, np.abs((a * 12 / math.tau) % 1.0 - 0.5) * np.hypot(Q[:, 0], Q[:, 2]) * math.tau / 12, 0.08, 0.13)
+        return groove(d, np.abs(np.abs(Q[:, 1]) - 1.1), 0.08, 0.13)
+
+    def rays(Q):
+        r = np.hypot(Q[:, 0], Q[:, 1])
+        a = np.arctan2(Q[:, 0], Q[:, 1])
+        ring = smax(np.abs(r - 4.5) - 0.34, np.abs(Q[:, 2]) - 0.26, 0.05)
+        k = np.round(a / (math.tau / 16)) * (math.tau / 16)
+        u, v = r * np.sin(a - k), r * np.cos(a - k)
+        long = np.where(np.round(a / (math.tau / 16)) % 2 == 0, 6.1, 5.5)
+        w = np.clip((long - v) / (long - 4.6), 0, 1) * 0.42
+        spike = np.maximum(np.abs(u + 0.16 * np.sin((v - 4.6) * 3.4)) - w, np.maximum(np.maximum(4.6 - v, v - long), np.abs(Q[:, 2]) - 0.14))
+        return np.minimum(ring, spike)
+
+    def band(Q):
+        r = np.hypot(Q[:, 0], Q[:, 2])
+        a = np.arctan2(Q[:, 0], Q[:, 2])
+        ring = smax(np.abs(r - 7.0) - 0.22, np.abs(Q[:, 1]) - 0.62, 0.05)
+        k = np.round(a / (math.tau / 12)) * (math.tau / 12)
+        P = np.stack([r * np.sin(a - k), Q[:, 1], r * np.cos(a - k)], axis=1)
+        return least(ring, ball(P, (0, 0, 7.2), 0.36), np.maximum(np.abs(np.abs(Q[:, 1]) - 0.62) - 0.1, np.abs(r - 7.0) - 0.32))
+
+    def hoopr(Q):
+        r = np.hypot(Q[:, 1], Q[:, 2])
+        a = np.arctan2(Q[:, 1], Q[:, 2])
+        ring = smax(np.abs(r - 8.6) - 0.3, np.abs(Q[:, 0]) - 0.5, 0.06)
+        k = np.abs((a * 24 / math.tau) % 1.0 - 0.5) * math.tau / 24 * r
+        ring = smax(ring, -np.maximum(np.maximum(k - 0.55, np.abs(np.abs(Q[:, 0]) - 0.5) - 0.14), np.abs(r - 8.6) - 0.16), 0.03)
+        return ring
+
+    def hoopg(Q):
+        r = np.hypot(Q[:, 1], Q[:, 2])
+        a = np.arctan2(Q[:, 1], Q[:, 2])
+        k = np.abs((a * 24 / math.tau) % 1.0 - 0.5) * math.tau / 24 * r
+        return np.maximum(np.maximum(k - 0.5, np.abs(np.abs(Q[:, 0]) - 0.4) - 0.05), np.abs(r - 8.6) - 0.12)
+    span((-13.5, -12.6, -9.4), (13.5, 12.5, 9.4))
+    go("sun_engine", [["body", (0, 0, 0), [piece("glyph_stone", horn, 3200, 0.16, 0.6), piece("brass_gold", trim, 3000, 0.11, 0.4)]],
+                      ["core", (0, 0, 0), [piece("brass_gold", sun, 1800, 0.12, 0.44)]],
+                      ["ring_a", (0, 0, 0), [piece("brass_gold", rays, 3000, 0.08, 0.3)]],
+                      ["ring_b", (0, 0, 0), [piece("brass_gold", band, 2600, 0.10, 0.36)]],
+                      ["ring_c", (0, 0, 0), [piece("brass_gold", hoopr, 2800, 0.11, 0.4), piece("glow_warm", hoopg, 1400, 0.08, 0.3)]]], ((0, 0, 0), 43.0, -22), 2.0)
+
+if want("sun_pyramid"):
+    # the stepped hill it stands on: 22 wide, 15.4 deep, 8 high, with a stair up the front (+Z)
+    span((-12.0, -0.6, -10.4), (12.0, 9.8, 8.2))
+
+    def steps_(Q):
+        P = Q - V(0, 0, -2.0)
+        out = []
+        for k in range(4):
+            w = (22.0 - k * 4.5) * 0.5
+            t = np.maximum(np.maximum(np.abs(P[:, 0]) - w + (Q[:, 1] - k * 2.0) * 0.1, np.abs(P[:, 2]) - w * 0.7 + (Q[:, 1] - k * 2.0) * 0.1), np.maximum(k * 2.0 - 0.6 - Q[:, 1], Q[:, 1] - k * 2.0 - 1.85))
+            out.append(groove(t, np.where(np.abs(P[:, 2]) > w * 0.7 - 0.5, np.abs((Q[:, 0] / 1.9 + 0.5 * k) % 1.0 - 0.5) * 1.9, np.abs((Q[:, 2] / 1.9 + 0.5 * k) % 1.0 - 0.5) * 1.9), 0.05, 0.1))
+        return least(*out)
+
+    def stair(Q):
+        k = np.clip(np.floor(6.7 - Q[:, 2]), 0, 7)
+        d = np.maximum(np.maximum(np.abs(Q[:, 0]) - 2.0, Q[:, 1] - (k + 1.0)), np.maximum(-0.6 - Q[:, 1], np.maximum(Q[:, 2] - 6.7, -1.4 - Q[:, 2])))
+        cheek = np.maximum(np.maximum(np.abs(np.abs(Q[:, 0]) - 2.5) - 0.5, Q[:, 1] - np.clip(8.6 - (Q[:, 2] + 0.8), 0.8, 8.7)), np.maximum(-0.6 - Q[:, 1], np.maximum(Q[:, 2] - 7.4, -1.4 - Q[:, 2])))
+        return np.minimum(d * 0.8, cheek * 0.7)
+
+    def gold(Q):
+        P = Q - V(0, 0, -2.0)
+        out = []
+        for k in range(4):
+            w = (22.0 - k * 4.5) * 0.5
+            b = np.maximum(np.abs(P[:, 0]) - w, np.abs(P[:, 2]) - w * 0.7)
+            out.append(np.maximum(np.abs(b + 0.12) - 0.2, np.abs(Q[:, 1] - k * 2.0 - 1.9) - 0.14))
+        orb = ball(sym(Q), (2.5, 1.35, 6.9), 0.55)
+        return least(orb, np.maximum(least(*out), 2.05 - np.abs(Q[:, 0]) - (Q[:, 2] < -1.4) * 9))
+
+    def suns(Q):
+        # a rayed disc cut on either side of the stair, on the lowest step
+        m = sym(Q) - V(7.0, 0.95, 5.62)
+        r = np.hypot(m[:, 0], m[:, 1])
+        a = np.arctan2(m[:, 0], m[:, 1])
+        disc_ = np.maximum(r - 0.42, np.abs(m[:, 2]) - 0.2)
+        ray = np.maximum(np.maximum(np.abs(np.sin(a * 6)) * r * 0.16 - 0.055, np.abs(r - 0.68) - 0.17), np.abs(m[:, 2]) - 0.16)
+        return np.minimum(disc_, ray)
+    go("sun_pyramid", [["body", (0, 0, 0), [piece("glyph_stone", steps_, 2600, 0.13, 0.5), piece("stone_block", stair, 5200, 0.065, 0.24), piece("brass_gold", lambda Q: np.minimum(gold(Q), suns(Q)), 6500, 0.055, 0.2)]]], ((0, 3.6, -1.5), 38.0, -28), 1.6)
+
+if want("sun_wall"):
+    # a bay of the arena wall, 6.9 wide, 7.4 high: pilasters, a cornice, and a golden sun in a niche.  Front +Z
+    span((-3.6, -0.5, -1.0), (3.6, 7.7, 1.3))
+
+    def stone(Q):
+        x, y, z = np.abs(Q[:, 0]), Q[:, 1], Q[:, 2]
+        wall = box(Q, (0, 3.2, -0.05), (3.42, 3.7, 0.55), 0.04)
+        niche = np.maximum(np.maximum(x - 1.75, np.where(y > 3.9, np.hypot(x, y - 3.9) - 1.75, -9)), np.maximum(0.95 - y, 0.18 - z))
+        wall = smax(wall, -niche, 0.04)
+        wall = groove(wall, np.where(x > 1.9, np.abs((y / 1.1) % 1.0 - 0.5) * 1.1, 9), 0.04, 0.07)
+        pil = np.maximum(np.maximum(np.abs(x - 2.95) - np.interp(y, [0, 0.5, 0.55, 6.0, 6.05, 6.6], [0.6, 0.55, 0.42, 0.36, 0.5, 0.58]), np.abs(z - 0.45) - 0.32), np.maximum(-0.4 - y, y - 6.6))
+        corn = np.maximum(np.maximum(x - 3.45, z - np.interp(y, [6.5, 6.8, 7.05], [0.7, 0.95, 1.1])), np.maximum(np.maximum(6.5 - y, y - 7.1), -0.7 - z))
+        sill = box(Q, (0, 0.75, 0.55), (2.1, 0.22, 0.22), 0.04)
+        return least(wall, pil, corn, sill)
+
+    def gold(Q):
+        x, y, z = Q[:, 0], Q[:, 1], Q[:, 2]
+        r, a = np.hypot(x, y - 3.7), np.arctan2(x, y - 3.7)
+        disc_ = np.maximum(r - 0.62, np.abs(z - 0.28) - 0.17)
+        ringd = np.maximum(np.abs(r - 0.82) - 0.09, np.abs(z - 0.28) - 0.14)
+        k = np.round(a / (math.tau / 16)) * (math.tau / 16)
+        u, v = r * np.sin(a - k), r * np.cos(a - k)
+        long = np.where(np.round(a / (math.tau / 16)) % 2 == 0, 1.6, 1.32)
+        ray = np.maximum(np.abs(u) - 0.17 * np.clip((long - v) / 0.7, 0, 1), np.maximum(np.maximum(0.86 - v, v - long), np.abs(z - 0.25) - 0.11))
+        arch = np.maximum(np.abs(np.where(y > 3.9, np.hypot(x, y - 3.9), np.abs(x)) - 1.8) - 0.09, np.maximum(np.abs(z - 0.5) - 0.09, 0.95 - y))
+        top = np.maximum(np.maximum(np.abs(x) - 3.48, np.abs(y - 7.2) - 0.11), np.abs(z - 0.2) - 0.98)
+        return least(disc_, ringd, ray, arch, top)
+    go("sun_wall", [["body", (0, 0, 0), [piece("glyph_stone", stone, 1900, 0.075, 0.28), piece("brass_gold", gold, 2200, 0.05, 0.18)]]], ((0, 3.6, 0), 15.0, -28), 1.2)
+
+# ------------------------------------------------------------------ Verdance: the Sunken Observatory
+if want("observatory"):
+    # 18 across, 15 high, its door towards +Z.  The great telescope looks out through the slit; the dome has a hole in its back
+    span((-10.2, -1.4, -10.2), (10.2, 16.0, 11.4))
+
+    def P12(Q, n, off=0.0):
+        a = np.arctan2(Q[:, 0], Q[:, 2]) - off
+        k = np.round(a / (math.tau / n)) * (math.tau / n)
+        r = np.hypot(Q[:, 0], Q[:, 2])
+        return np.stack([r * np.sin(a - k), Q[:, 1], r * np.cos(a - k)], axis=1)
+
+    def drum(Q):
+        r, a = polar(Q)
+        y = Q[:, 1]
+        d = np.maximum(r - np.interp(y, [-1.2, 0, 0.6, 0.65, 4.0, 4.05, 4.7], [9.4, 9.2, 9.0, 8.5, 8.4, 8.8, 9.0]), np.maximum(-1.2 - y, y - 4.7))
+        d = np.maximum(d, -np.maximum(r - 7.6, 0.3 - y))
+        d = groove(d, np.where(y > 0.7, np.abs((y / 0.85) % 1.0 - 0.5) * 0.85, 9), 0.05, 0.08)
+        t = P12(Q, 12, math.pi / 12)
+        pil = np.maximum(np.maximum(np.abs(t[:, 0]) - 0.55, np.abs(t[:, 2] - 8.6) - 0.45), np.maximum(-1.0 - y, y - 4.4))
+        porch = np.maximum(np.maximum(np.abs(Q[:, 0]) - np.interp(y, [0, 5.4], [3.3, 2.9]), np.abs(Q[:, 2] - 8.6) - 1.7), np.maximum(-1.2 - y, y - 5.6))
+        lintel = np.maximum(np.maximum(np.abs(Q[:, 0]) - np.interp(y, [5.5, 6.1, 7.6], [3.6, 3.5, 0.2]), np.abs(Q[:, 2] - 8.7) - 1.9), np.maximum(5.5 - y, y - 7.6))
+        door = np.maximum(np.maximum(np.abs(Q[:, 0]) - 1.7, np.where(y > 2.9, np.hypot(Q[:, 0], y - 2.9) - 1.7, -9)), np.maximum(-0.4 - y, 8.2 - Q[:, 2]))
+        d = least(d, pil, porch, lintel)
+        d = np.maximum(d, -door)
+        return d + 0.05 * noise(Q, 0.8)
+
+    def dome(Q):
+        P = Q - V(0, 4.5, 0)
+        r = np.linalg.norm(P, axis=1)
+        d = np.abs(r - 8.0) - 0.2
+        a = np.arctan2(P[:, 0], P[:, 2])
+        rib = np.maximum(np.abs(r - 8.18) - 0.2, np.abs(np.sin(a * 8)) * np.hypot(P[:, 0], P[:, 2]) / 8.0 - 0.17)
+        d = np.maximum(np.minimum(d, rib), -P[:, 1])
+        slit = np.maximum(np.abs(P[:, 0]) - 1.7, np.maximum(-1.2 - P[:, 2], 1.0 - P[:, 1]))
+        hole = least(ell(P, (-5.2, 5.6, -4.2), (2.9, 2.6, 2.7)), ell(P, (-7.2, 3.0, -2.6), (1.8, 2.0, 2.3)), ell(P, (-2.6, 7.4, -4.6), (1.7, 1.6, 1.6))) + 0.45 * noise(Q, 0.55)
+        return np.maximum(np.maximum(d, -slit), -hole) * 0.8
+
+    def gold(Q):
+        P = Q - V(0, 4.5, 0)
+        r = np.linalg.norm(P, axis=1)
+        frame = np.maximum(np.maximum(np.abs(np.abs(P[:, 0]) - 1.75) - 0.16, np.abs(r - 8.25) - 0.26), np.maximum(-1.3 - P[:, 2], -P[:, 1]))
+        belt = np.maximum(np.abs(np.hypot(P[:, 0], P[:, 2]) - 8.35) - 0.2, np.abs(P[:, 1] - 0.25) - 0.22)
+        belt = np.maximum(belt, 1.7 - np.where(P[:, 2] > 0, np.abs(P[:, 0]), 9))
+        eye = np.minimum(hoop(Q, (0, 6.45, 10.6), Z, 0.55, 0.11), ball(Q, (0, 6.45, 10.55), 0.24))
+        arch = np.maximum(np.abs(np.where(Q[:, 1] > 2.9, np.hypot(Q[:, 0], Q[:, 1] - 2.9), np.abs(Q[:, 0])) - 1.85) - 0.12, np.maximum(np.abs(Q[:, 2] - 10.3) - 0.12, -0.2 - Q[:, 1]))
+        return least(frame, belt, eye, arch)
+
+    A, B = V(0, 5.0, -2.6), V(0, 15.0, 6.6)
+    U = (B - A) / np.linalg.norm(B - A)
+
+    def along(Q):
+        P = Q - A
+        s = P @ U
+        return s, np.linalg.norm(P - np.outer(s, U), axis=1)
+
+    def scope(Q):
+        s, r = along(Q)
+        L = float(np.linalg.norm(B - A))
+        tube = np.maximum(r - np.interp(s, [0, 0.6, 0.65, 5.0, 5.05, 9.6, 9.65, L], [0.55, 0.6, 0.85, 0.85, 1.05, 1.05, 1.3, 1.36]), np.maximum(-s, s - L))
+        tube = np.maximum(tube, -np.maximum(r - 1.12, L - 0.5 - s))
+        bands = least(*[np.maximum(np.abs(r - w) - 0.12, np.abs(s - h) - 0.18) for h, w in ((1.5, 0.92), (4.4, 0.92), (7.2, 1.12), (9.0, 1.12))])
+        finder = np.minimum(cap(Q, tuple(A + U * 2.0 + V(1.25, 0, 0)), tuple(A + U * 6.4 + V(1.25, 0, 0)), 0.2, 0.26), cap(Q, tuple(A + U * 4.4 + V(1.25, 0, 0)), tuple(A + U * 4.4), 0.1))
+        return least(tube, bands, finder)
+
+    def mount(Q):
+        m = sym(Q)
+        return least(cap(m, (1.9, 0.4, -0.4), (1.35, 7.3, -0.4), 0.36, 0.26), cap(Q, (-1.5, 7.3, -0.4), (1.5, 7.3, -0.4), 0.3), np.maximum(np.hypot(Q[:, 0], Q[:, 2] + 0.4) - 2.8, np.abs(Q[:, 1] - 0.45) - 0.22))
+
+    def lens(Q):
+        s, r = along(Q)
+        L = float(np.linalg.norm(B - A))
+        return np.maximum(r - 1.14, np.abs(s - (L - 0.45)) - 0.08)
+
+    def rune(Q):
+        t = P12(Q, 12)
+        return np.maximum(np.maximum(np.abs(np.hypot(t[:, 0], t[:, 1] - 2.4) - 0.5) - 0.1, np.abs(t[:, 2] - 8.5) - 0.1), 3.4 - np.where(Q[:, 2] > 0, np.abs(Q[:, 0]), 9))
+    go("observatory", [["body", (0, 0, 0), [piece("glyph_stone", drum, 4200, 0.13, 0.5), piece("copper_dome", dome, 5200, 0.12, 0.45), piece("brass_gold", gold, 2600, 0.085, 0.32), piece("glow_cool", rune, 1100, 0.07, 0.26)]],
+                       ["scope", (0, 7.3, -0.4), [piece("brass_gold", scope, 3000, 0.075, 0.28), piece("iron_cast", mount, 900, 0.1, 0.36), piece("glass_green", lens, 200, 0.08, 0.26)]]], ((0, 6.2, 0), 36.0, -32), 1.6)
+
+# ------------------------------------------------------------------ Haven: the ship that brought everybody
+if want("verdance_one"):
+    # 34 long, nose towards +Z, half settled into the hill it landed on; two hundred years of moss on its back
+    span((-9.0, -5.5, -19.0), (9.0, 11.5, 18.5))
+
+    def Rh(z):
+        return np.interp(z, [-15, -12, -4, 6, 11, 14.5, 17.2], [3.9, 4.6, 5.0, 4.8, 3.9, 2.2, 0.15])
+
+    def hull(Q):
+        r = np.hypot(Q[:, 0], (Q[:, 1] - 2.0) * 1.06)
+        d = np.maximum(r - Rh(Q[:, 2]), np.maximum(-15 - Q[:, 2], Q[:, 2] - 17.3)) * 0.85
+        d = groove(d, np.abs((Q[:, 2] / 3.4) % 1.0 - 0.5) * 3.4, 0.06, 0.1)
+        a = np.arctan2(Q[:, 0], Q[:, 1] - 2.0)
+        d = groove(d, np.abs((a * 10 / math.tau) % 1.0 - 0.5) * r * math.tau / 10, 0.05, 0.08)
+        lock = np.maximum(np.maximum(np.abs(Q[:, 2] - 1.5) - 1.5, np.abs(Q[:, 1] - 0.6) - 1.9), 3.9 - np.abs(Q[:, 0]))
+        torn = ell(Q, (3.6, 5.6, -6.5), (1.7, 1.6, 2.4)) + 0.4 * noise(Q, 0.6)
+        return np.maximum(np.maximum(d, -lock), -np.maximum(torn, -(r - 4.2)))
+
+    def paint_(Q):
+        r = np.hypot(Q[:, 0], (Q[:, 1] - 2.0) * 1.06)
+        skin_ = np.abs(r - Rh(Q[:, 2]) - 0.05) - 0.07
+        band = np.maximum(skin_, np.minimum(np.abs(Q[:, 2] - 8.6) - 0.7, np.abs(Q[:, 2] - 10.4) - 0.3))
+        m = sym(Q)
+        fin, _ = blade(Q, [(0, 5.8, -8.5), (0, 8.6, -12.0), (0, 11.0, -15.4)], [2.9, 1.9, 0.8], [0.3, 0.24, 0.14], (1, 0, 0))
+        wing, _ = blade(m, [(3.9, 1.0, -7.5), (6.4, 0.2, -10.6), (8.6, -0.6, -13.8)], [2.8, 1.9, 0.7], [0.32, 0.26, 0.15], (0, 1, 0))
+        frame = np.maximum(np.abs(np.maximum(np.abs(Q[:, 2] - 1.5) - 1.55, np.abs(Q[:, 1] - 0.6) - 1.95)) - 0.14, np.abs(np.abs(Q[:, 0]) - 4.9) - 0.25)
+        return least(band, fin, wing, frame)
+
+    def engines(Q):
+        out = []
+        for x, y in ((-2.3, 0.7), (2.3, 0.7), (0.0, 4.5)):
+            r = np.hypot(Q[:, 0] - x, Q[:, 1] - y)
+            z = Q[:, 2]
+            bell = np.maximum(np.abs(r - np.interp(z, [-18.4, -16.4, -14.6], [2.0, 1.35, 1.1])) - 0.14, np.maximum(-18.4 - z, z + 14.6))
+            out += [bell, np.maximum(np.abs(r - 1.55) - 0.12, np.abs(z + 17.0) - 0.16), np.maximum(r - 0.6, np.abs(z + 15.6) - 0.9)]
+        legs = [chain(sym(Q), [(3.2, -0.6, z), (5.2, -2.4, z * 1.05), (5.4, -4.6, z * 1.05)], [0.42, 0.36, 0.32], 0.12) for z in (9.0, -9.0)]
+        dish = np.minimum(cap(Q, (0, 6.6, 3.8), (0, 8.4, 3.8), 0.14), np.maximum(np.abs(np.linalg.norm(Q - V(0, 10.2, 4.4), axis=1) - 1.7) - 0.09, np.linalg.norm(Q - V(0, 8.8, 3.9), axis=1) - 1.35))
+        return least(dish, *out, *legs)
+
+    def windows(Q):
+        m = sym(Q)
+        out = [np.maximum(np.maximum(np.abs(m[:, 2] - z) - 0.36, np.abs(m[:, 1] - 3.3) - 0.3), np.abs(np.hypot(m[:, 0], (m[:, 1] - 2) * 1.06) - Rh(m[:, 2]) - 0.02) - 0.08) for z in (-9, -7.4, -5.8, -4.2, -2.6, 4.2, 5.8)]
+        bridge = np.maximum(np.maximum(np.abs(np.hypot(Q[:, 0], (Q[:, 1] - 2) * 1.06) - Rh(Q[:, 2]) - 0.03) - 0.1, np.abs(Q[:, 2] - 12.7) - 0.75), 3.1 - Q[:, 1])
+        bridge = np.maximum(bridge, 0.12 - np.abs((Q[:, 0] / 1.1) % 1.0 - 0.5) * 1.1)
+        return least(bridge, *out)
+
+    def moss(Q):
+        r = np.hypot(Q[:, 0], (Q[:, 1] - 2.0) * 1.06)
+        n = noise(Q, 0.35) + 0.5 * noise(Q, 0.9)
+        top = 5.4 - Q[:, 1] + n * 2.6
+        return np.maximum(np.maximum(np.abs(r - Rh(Q[:, 2]) - 0.08) - 0.2, top), np.maximum(-13.5 - Q[:, 2], Q[:, 2] - 11.8)) * 0.6
+    paint(moss_green=((0.33, 0.5, 0.22), 0.95, 0))
+    go("verdance_one", [["body", (0, 0, 0), [piece("plates_steel", hull, 4200, 0.17, 0.65), piece("paint_red", paint_, 2600, 0.12, 0.45), piece("iron_cast", engines, 3800, 0.11, 0.4), piece("glow_warm", windows, 1200, 0.09, 0.32), piece("moss_green", moss, 2400, 0.15, 0.55)]]], ((0, 1.5, -0.5), 56.0, -52), 2.4)

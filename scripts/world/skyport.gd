@@ -483,37 +483,57 @@ static func depot(parent: Node3D, bridge_angle: float) -> Dictionary:
 	out["barrier_mesh"] = wall
 	out["barrier_col"] = wall_col
 	out["gate_point"] = bp + Vector3(0, 0.5, 0) - Vector3(sin(bridge_angle), 0, cos(bridge_angle)) * 4.0
-	# Warehouses on the far side
-	building(parent, c + Vector3(16, 0, -16), -PI * 0.75, Vector3(12, 7, 9), Color(0.55, 0.56, 0.6), Color(0.95, 0.72, 0.15), "KRELL DEPOT 4")
-	building(parent, c + Vector3(-17, 0, -6), PI * 0.6, Vector3(9, 5.5, 7), Color(0.55, 0.56, 0.6), Color(0.95, 0.72, 0.15), "ASSET STORAGE")
-	# Containers as cover
+	# Krell plant: a refinery hall, tanks, a chimney, the control tower and a dock crane
+	var krell := func(id: String, at: Vector3, yaw: float, size: float, block: Vector3) -> StaticBody3D:
+		var b := StaticBody3D.new()
+		b.position = c + at
+		b.rotation_degrees.y = yaw
+		parent.add_child(b)
+		Models.place(b, id, Vector3.ZERO, 0.0, size)
+		if block != Vector3.ZERO:
+			Build.collider_box(b, block, Vector3(0, block.y * 0.5, 0))
+		return b
+	var hall: StaticBody3D = krell.call("krell/hall", Vector3(17, 0, -16), -135.0, 0.62, Vector3(14.4, 8.0, 8.2))
+	Build.label(hall, "KRELL DEPOT 4", Vector3(0, 6.4, 5.0), Color(1.0, 0.78, 0.3), 72, false)
+	krell.call("krell/tank", Vector3(-21.5, 0, -2.5), 60.0, 0.78, Vector3(5.0, 6.0, 5.0))
+	krell.call("krell/tank", Vector3(-16.5, 0, -8.0), 20.0, 0.6, Vector3(3.9, 4.8, 3.9))
+	krell.call("krell/tower", Vector3(25.0, 0, 0.5), -90.0, 0.62, Vector3(5.2, 11.0, 5.2))
+	krell.call("krell/stack", Vector3(9.5, 0, -25.0), 0.0, 0.62, Vector3(3.0, 13.0, 3.0))
+	var crane: StaticBody3D = krell.call("krell/gantry", Vector3(-12, 0, 14), 180.0, 1.0, Vector3(3.8, 13.0, 3.8))
+	var load := crane.find_child("load", true, false) as Node3D
+	Models.place(load, "props/prop_container", Vector3(0, -7.9, 0), 90.0, 1.0, {"paint_body": Color(0.3, 0.45, 0.6)})
+	out["crane_load"] = load
+	# Containers as cover, some of them two high
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 31
 	var spots := [Vector3(-6, 0, 10), Vector3(6, 0, 4), Vector3(-10, 0, -2), Vector3(2, 0, -8), Vector3(12, 0, 12), Vector3(-2, 0, 18), Vector3(16, 0, 0)]
 	for i in spots.size():
 		var col: Color = [Color(0.95, 0.72, 0.15), Color(0.3, 0.45, 0.6), Color(0.7, 0.3, 0.2)][i % 3]
 		crate(parent, c + spots[i], rng.randf_range(0, 180), Vector3(2.4, 2.2 if i % 2 else 1.4, 4.0), col)
-	# Crane
-	Build.cyl(parent, 0.4, 14.0, m_krell(), c + Vector3(-12, 7, 14))
-	Build.box(parent, Vector3(0.6, 0.6, 14.0), m_krell(), c + Vector3(-12, 13.8, 8), Vector3(0, 0, 0))
-	Build.cyl(parent, 0.03, 6.0, m_dark(), c + Vector3(-12, 10.8, 2))
-	Build.box(parent, Vector3(1.6, 1.2, 1.6), m_steel(), c + Vector3(-12, 7.4, 2))
+	for k in [[Vector3(-5, 0, -25.0), 82.0, 0], [Vector3(-5, 2.2, -25.0), 78.0, 1], [Vector3(-10.5, 0, -23.0), 60.0, 2], [Vector3(3, 0, 25.6), 95.0, 1], [Vector3(3.2, 2.2, 25.6), 92.0, 2], [Vector3(8.6, 0, 24.0), 110.0, 0]]:
+		crate(parent, c + k[0], k[1], Vector3(2.4, 2.2, 5.0), [Color(0.95, 0.72, 0.15), Color(0.3, 0.45, 0.6), Color(0.7, 0.3, 0.2)][k[2]])
+	for k in [["dress/hover_truck", Vector3(-17, 0, 10.5), 120.0, 1.15, Vector3(2.3, 1.8, 3.0)], ["dress/cable_reel", Vector3(-19.5, 0, 5.0), 40.0, 1.1, Vector3(1.4, 1.4, 1.4)], ["dress/pipe_stack", Vector3(14.5, 0, 20.0), 35.0, 1.1, Vector3(2.8, 1.5, 3.8)], ["dress/generator", Vector3(23.0, 0, -7.5), -60.0, 1.2, Vector3(2.0, 1.4, 1.2)],
+		["dress/terminal", Vector3(-19.0, 0, 13.6), 130.0, 1.1, Vector3(0.8, 1.4, 0.8)], ["props/prop_barrel", Vector3(9.0, 0, -10.5), 0.0, 1.0, Vector3(0.9, 1.2, 0.9)], ["props/prop_barrel", Vector3(10.1, 0, -9.9), 50.0, 1.0, Vector3(0.9, 1.2, 0.9)]]:
+		krell.call(k[0], k[1], k[2], k[3], k[4])
+	# A dropship hangs at its moorings off the east side
+	out["dropship"] = Models.place(parent, "krell/dropship", c + Vector3(38, 1.6, 16), -65.0, 0.95)
+	Build.box(parent, Vector3(1.6, 0.14, 7.0), m_steel(), c + Vector3(30.6, 0.0, 13.0), Vector3(0, 66, 0))
 	# Floodlights
 	for a in [0.5, 2.4, 4.1, 5.5]:
 		var lp := c + Vector3(sin(a) * 24.0, 0, cos(a) * 24.0)
-		Build.cyl(parent, 0.15, 6.0, m_steel(), lp + Vector3(0, 3.0, 0))
-		Build.box(parent, Vector3(1.2, 0.5, 0.5), Build.glow(Color(1.0, 0.9, 0.7), 2.5), lp + Vector3(0, 6.1, 0))
+		Models.place(parent, "props/prop_floodlight", lp, rad_to_deg(a) + 180.0, 1.2)
 		Build.light(parent, lp + Vector3(0, 5.8, 0), Color(1.0, 0.85, 0.6), 2.0, 14.0)
+	# Bay lines painted on the deck
+	for k in 5:
+		Build.box(parent, Vector3(0.16, 0.03, 6.0), m_krell(), c + Vector3(-14.0 + k * 3.4, 0.02, 21.5 - absf(k - 2.0) * 0.6), Vector3(0, 8, 0))
 	# Generator spots and the lift
 	out["generators"] = [c + Vector3(-14, 0, 4), c + Vector3(4, 0, -18), c + Vector3(20, 0, 8)]
 	var lift_pos := c + Vector3(0, 0, -26)
 	Build.cyl(parent, 2.4, 0.3, m_steel(), lift_pos + Vector3(0, 0.15, 0), Vector3.ZERO, -1.0, 24)
 	var lift_ring := Build.torus(parent, 2.2, 2.5, Build.glow(Color(1.0, 0.6, 0.2), 2.5), lift_pos + Vector3(0, 0.32, 0))
 	lift_ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	for side in [-1, 1]:
-		Build.box(parent, Vector3(0.4, 5.0, 0.4), m_krell(), lift_pos + Vector3(2.8 * side, 2.5, 0))
-	Build.box(parent, Vector3(6.0, 0.5, 0.5), m_krell(), lift_pos + Vector3(0, 5.0, 0))
-	Build.label(parent, "REACTOR LIFT", lift_pos + Vector3(0, 5.8, 0), Color(1.0, 0.75, 0.3), 46)
+	Models.place(parent, "krell/lift_frame", lift_pos, 0.0, 1.0)
+	Build.label(parent, "REACTOR LIFT", lift_pos + Vector3(0, 8.0, 0), Color(1.0, 0.75, 0.3), 46)
 	out["lift"] = lift_pos
 	out["lift_ring"] = lift_ring
 	# Krell logo banners
@@ -525,25 +545,56 @@ static func reactor(parent: Node3D) -> Dictionary:
 	var c := centre("reactor")
 	var out := {}
 	# Hazard ring and grating
-	Build.cyl(parent, 17.0, 0.05, Build.mat(Color(0.25, 0.26, 0.3), 0.6, 0.5), c + Vector3(0, 0.03, 0), Vector3.ZERO, -1.0, 40)
+	Build.cyl(parent, 17.6, 0.05, Build.mat(Color(0.34, 0.35, 0.4), 0.45, 0.6, 0.0, "plates"), c + Vector3(0, 0.03, 0), Vector3.ZERO, -1.0, 40)
 	for i in 24:
 		var a := i * TAU / 24.0
 		Build.box(parent, Vector3(2.0, 0.06, 0.7), m_krell() if i % 2 == 0 else m_dark(), c + Vector3(sin(a) * 18.5, 0.04, cos(a) * 18.5), Vector3(0, rad_to_deg(a) + 90.0, 0))
 	# Reactor core on the south edge
-	var core_p := c + Vector3(0, 0, -16.5)
+	var core_p := c + Vector3(0, 0, -16.2)
 	var core := StaticBody3D.new()
 	core.position = core_p
 	parent.add_child(core)
-	Build.cyl(core, 2.4, 2.0, m_steel(), Vector3(0, 1.0, 0))
-	Build.cyl(core, 1.6, 8.0, Build.mat(Color(0.2, 0.22, 0.26), 0.4, 0.8), Vector3(0, 6.0, 0))
-	for k in 4:
-		Build.torus(core, 1.7, 2.0, Build.glow(Color(1.0, 0.5, 0.15), 3.0), Vector3(0, 3.0 + k * 1.8, 0))
-	Build.sphere(core, 1.2, Build.glow(Color(1.0, 0.6, 0.2), 5.0), Vector3(0, 10.5, 0))
-	Build.collider_cyl(core, 2.4, 12.0, Vector3(0, 6.0, 0))
-	Build.light(core, Vector3(0, 9.0, 3.0), Color(1.0, 0.55, 0.2), 4.0, 26.0)
-	# Pipes
-	for side in [-1, 1]:
-		Build.cyl(parent, 0.5, 16.0, m_steel(), c + Vector3(10.0 * side, 0.6, -6.0), Vector3(90, 30 * side, 0))
+	var heart := Models.place(core, "krell/reactor_core", Vector3.ZERO, 0.0, 1.0, {"glow_warm": Color(1.0, 0.45, 0.12), "glow_warm:energy": 3.4})
+	Build.collider_cyl(core, 3.0, 13.0, Vector3(0, 6.5, 0))
+	Build.light(core, Vector3(0, 7.0, 4.0), Color(1.0, 0.55, 0.2), 4.5, 28.0)
+	Build.light(core, Vector3(0, 11.0, -3.0), Color(1.0, 0.55, 0.2), 2.0, 16.0)
+	out["rings"] = [heart.find_child("ring_a", true, false), heart.find_child("ring_b", true, false)]
+	out["plasma"] = heart.find_child("plasma", true, false)
+	out["core_top"] = core_p + Vector3(0, 11.6, 0)
+	# Four great claws hold the deck from outside, and lines of light run to them across the floor
+	var tips := []
+	var line := Build.glow(Color(1.0, 0.52, 0.18), 2.0)
+	for a_deg in [58.0, 112.0, 248.0, 302.0]:
+		var a := deg_to_rad(a_deg)
+		var out_ := Vector3(sin(a), 0, cos(a))
+		Models.place(parent, "krell/claw", c + out_ * 22.4, a_deg + 180.0, 1.0, {"glow_warm": Color(1.0, 0.5, 0.16), "glow_warm:energy": 2.6})
+		tips.append(c + out_ * 16.4 + Vector3.UP * 19.0)
+		var from := core_p + Vector3(0, 0.1, 0)
+		var to := c + out_ * 18.6 + Vector3(0, 0.1, 0)
+		var d := to - from
+		var near := from + d.normalized() * 3.4
+		for e in [-0.16, 0.16]:
+			var strip := Build.box(parent, Vector3(0.07, 0.03, near.distance_to(to)), line, (near + to) * 0.5 + d.normalized().cross(Vector3.UP) * float(e), Vector3(0, rad_to_deg(atan2(d.x, d.z)), 0))
+			strip.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	out["claw_tips"] = tips
+	# Coolant tanks either side of the core, and the pipes that feed it
+	for side in [-1.0, 1.0]:
+		var tb := StaticBody3D.new()
+		tb.position = c + Vector3(9.2 * side, 0, -14.6)
+		parent.add_child(tb)
+		Models.place(tb, "krell/tank", Vector3.ZERO, 90.0 * side, 0.52)
+		Build.collider_box(tb, Vector3(3.3, 4.2, 3.3), Vector3(0, 2.1, 0))
+		var run := [c + Vector3(7.6 * side, 0.8, -15.2), c + Vector3(5.2 * side, 0.8, -15.9), c + Vector3(2.9 * side, 1.1, -16.2)]
+		for k in 2:
+			var p0: Vector3 = run[k]
+			var p1: Vector3 = run[k + 1]
+			var pipe := Build.cyl(parent, 0.34, p0.distance_to(p1) + 0.2, m_steel(), (p0 + p1) * 0.5)
+			pipe.global_transform.basis = Basis(Quaternion(Vector3.UP, (p1 - p0).normalized()))
+			var flange := Build.cyl(parent, 0.5, 0.2, m_krell(), p1)
+			flange.global_transform.basis = pipe.global_transform.basis
+		Models.place(parent, "dress/terminal", c + Vector3(5.2 * side, 0, 16.4), 180.0 - 20.0 * side, 1.1)
+		Models.place(parent, "dress/cable_reel", c + Vector3(14.6 * side, 0, 9.4), -60.0 * side, 1.1)
+	Models.place(parent, "krell/lift_frame", c + Vector3(0, 0, 16.0), 180.0, 1.0)
 	var lift_pos := c + Vector3(0, 0, 16.0)
 	Build.cyl(parent, 2.4, 0.3, m_steel(), lift_pos + Vector3(0, 0.15, 0), Vector3.ZERO, -1.0, 24)
 	var ring := Build.torus(parent, 2.2, 2.5, Build.glow(Color(1.0, 0.6, 0.2), 2.5), lift_pos + Vector3(0, 0.32, 0))

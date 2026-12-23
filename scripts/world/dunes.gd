@@ -262,41 +262,42 @@ static func mirror(parent: Node3D, pos: Vector3) -> Array:
 		Build.box(root, Vector3(w, 1.0, w), m_sandstone(), Vector3(0, 0.5 + k * 1.0, 0))
 		Build.collider_box(body, Vector3(w, 1.0, w), Vector3(0, 0.5 + k * 1.0, 0))
 		Build.box(root, Vector3(w + 0.05, 0.12, w + 0.05), m_gold(), Vector3(0, 1.0 + k * 1.0, 0))
-	Build.cyl(root, 0.5, 2.6, m_gold(), Vector3(0, 4.3, 0))
-	var pivot := Build.pivot(root, Vector3(0, 5.6, 0))
-	Build.torus(pivot, 1.7, 1.95, m_gold(), Vector3.ZERO, Vector3(90, 0, 0))
-	var disc := Build.cyl(pivot, 1.7, 0.1, Build.mat(Color(0.85, 0.92, 1.0), 0.02, 1.0), Vector3.ZERO, Vector3(90, 0, 0), -1.0, 28)
-	disc.name = "Disc"
-	for side in [-1, 1]:
-		Build.box(root, Vector3(0.25, 2.2, 0.4), m_gold(), Vector3(2.0 * side, 5.2, 0))
+	var stand := Models.place(root, "outlands/sun_mirror", Vector3(0, 3.0, 0), 0.0, 1.6, {"stone_block": Color(0.78, 0.64, 0.46)})
+	var pivot := Build.pivot(root, Vector3(0, 5.8, 0))
+	(stand.find_child("mirror", true, false) as Node3D).reparent(pivot)
 	return [root, pivot]
 
-## The Sun Engine: a stepped pyramid crowned by a floating golden ring and a sun-core.
+## The Sun Engine: a golden sun and its rings, held in a crescent on top of a stepped pyramid.
 static func engine(parent: Node3D, pos: Vector3) -> Dictionary:
 	var root := Node3D.new()
 	parent.add_child(root)
 	root.global_position = pos
 	var body := StaticBody3D.new()
 	root.add_child(body)
+	var sand := Color(0.97, 0.92, 0.82)
+	Models.place(root, "outlands/sun_pyramid", Vector3.ZERO, 0.0, 1.0, {"glyph_stone": sand, "stone_block": sand.lightened(0.08)})
 	for k in 4:
 		var w := 22.0 - k * 4.5
-		Build.box(root, Vector3(w, 2.0, w * 0.7), m_sandstone(), Vector3(0, 1.0 + k * 2.0, -2.0))
 		Build.collider_box(body, Vector3(w, 2.0, w * 0.7), Vector3(0, 1.0 + k * 2.0, -2.0))
-		Build.box(root, Vector3(w + 0.05, 0.15, w * 0.7 + 0.05), m_gold(), Vector3(0, 2.0 + k * 2.0, -2.0))
-	# Stair up the front
 	for k in 8:
-		Build.box(root, Vector3(4.0, 1.0, 1.0), m_sandstone(), Vector3(0, 0.5 + k * 1.0, 6.2 - k * 1.0))
 		Build.collider_box(body, Vector3(4.0, 1.0, 1.0), Vector3(0, 0.5 + k * 1.0, 6.2 - k * 1.0))
-	var ring := Build.pivot(root, Vector3(0, 16.0, -2.0))
-	Build.torus(ring, 5.0, 5.6, m_gold(), Vector3.ZERO, Vector3(90, 0, 0))
-	Build.torus(ring, 3.6, 3.9, m_gold(), Vector3.ZERO, Vector3(0, 0, 0))
-	var core := Build.sphere(root, 2.2, Build.mat(Color(0.55, 0.45, 0.3), 0.3, 0.6), Vector3(0, 16.0, -2.0), Vector3.ONE, 20)
-	var beam := Build.cyl(root, 1.2, 200.0, Build.glow(Color(1.0, 0.85, 0.45, 0.45), 2.5), Vector3(0, 116.0, -2.0), Vector3.ZERO, -1.0, 16)
+	var c := Vector3(0, 20.2, -2.0)
+	var sun := Models.place(root, "outlands/sun_engine", c, 0.0, 1.0, {"glyph_stone": sand, "glow_warm": Color(1.0, 0.72, 0.3)})
+	var rings := []
+	for k in [["ring_a", 0.76], ["ring_b", 0.77], ["ring_c", 0.8]]:
+		var r := sun.find_child(k[0], true, false) as Node3D
+		r.scale = Vector3.ONE * float(k[1])
+		rings.append(r)
+	Build.collider_box(body, Vector3(6.4, 3.0, 2.6), Vector3(0, 9.4, -2.0))
+	var beam := Build.cyl(root, 1.2, 200.0, Build.glow(Color(1.0, 0.85, 0.45, 0.45), 2.5), c + Vector3(0, 102.0, 0), Vector3.ZERO, -1.0, 16)
 	beam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	beam.visible = false
-	var light := Build.light(root, Vector3(0, 14.0, 2.0), Color(1.0, 0.8, 0.45), 0.6, 30.0)
-	Build.label(root, "THE SUN ENGINE", Vector3(0, 11.0, 6.0), Color(1.0, 0.85, 0.5), 60)
-	return {"root": root, "ring": ring, "core": core, "beam": beam, "light": light, "top": pos + Vector3(0, 8.2, -2.0)}
+	var light := Build.light(root, c + Vector3(0, -1.0, 5.0), Color(1.0, 0.8, 0.45), 0.6, 34.0)
+	for side in [-1.0, 1.0]:
+		Models.place(root, "ruins/brazier", Vector3(6.4 * side, 0, 7.6), 0.0, 1.0, {"glyph_stone": sand})
+		Build.light(root, Vector3(6.4 * side, 5.0, 7.6), Color(1.0, 0.62, 0.28), 1.8, 12.0)
+	Build.label(root, "THE SUN ENGINE", Vector3(0, 10.4, 7.0), Color(1.0, 0.85, 0.5), 60)
+	return {"root": root, "rings": rings, "core": sun.find_child("core", true, false), "beam": beam, "light": light, "top": pos + Vector3(0, 8.2, 0.4)}
 
 static func krell_hut(parent: Node3D, pos: Vector3, yaw: float) -> void:
 	var root := Node3D.new()

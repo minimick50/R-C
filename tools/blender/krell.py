@@ -388,3 +388,150 @@ if want("hall"):
         roof = np.maximum(np.maximum(np.abs(z - 2.70) - 0.075, np.abs(Q[:, 1] - 11.35) - 1.15), np.maximum(np.abs(Q[:, 0]) - 10.2, np.abs(Q[:, 2]) - 5.72))
         return least(w, box(Q, (-4.0, 2.2, 4.45), (2.85, 2.35, 0.12), 0.05), roof)
     go("hall", [piece("plates_steel", steel, 5200, 0.12, 0.42), piece("metal_iron", iron, 12000, 0.09, 0.3), piece("paint_krell", yellow, 1600, 0.09, 0.3), piece("rubber_dark", black, 900, 0.07, 0.25), piece("glow_warm", warm, 1600, 0.085, 0.3)], ((0, 6.0, 0), 42.0, -32), 3.0)
+
+# ------------------------------------------------------------------ Halcyon: the depot and the reactor deck
+if want("gantry"):
+    # a dock crane 16 high whose arm runs 14 out along +Z; what hangs from it is a part of its own
+    span((-2.4, -0.3, -6.4), (2.4, 18.2, 15.0))
+
+    def frame(Q):
+        x, y, z = np.abs(Q[:, 0]), Q[:, 1], Q[:, 2]
+        m = np.stack([x, y, np.abs(z)], axis=1)
+        foot = box(Q, (0, 0.35, 0), (2.0, 0.4, 2.0), 0.1)
+        legs = cap(m, (1.35, 0.6, 1.35), (0.72, 12.6, 0.72), 0.17, 0.14)
+        k = np.floor(y / 2.0)
+        t = (y / 2.0) % 1.0
+        w = np.interp(y, [0.6, 12.6], [1.35, 0.72])
+        lace = np.maximum(np.maximum(np.minimum(np.abs(np.abs(m[:, 0] - (2 * t - 1) * w * np.where(k % 2 == 0, 1, -1)) * 0.8) - 0.07, 9), np.abs(m[:, 2] - w) - 0.07), np.maximum(0.8 - y, y - 12.5))
+        lace2 = np.maximum(np.maximum(np.abs(np.abs(m[:, 2] - (2 * t - 1) * w * np.where(k % 2 == 0, 1, -1)) * 0.8) - 0.07, np.abs(m[:, 0] - w) - 0.07), np.maximum(0.8 - y, y - 12.5))
+        ring = np.maximum(np.maximum(np.maximum(x, np.abs(z)) - w - 0.1, -(np.maximum(x, np.abs(z)) - w + 0.1)), np.abs((y / 2.0) % 1.0 - 0.5) * -2.0 + 0.93)
+        ring = np.maximum(ring, np.maximum(0.8 - y, y - 12.6))
+        top = np.maximum(np.hypot(Q[:, 0], z) - 1.15, np.abs(y - 12.85) - 0.28)
+        return least(foot, legs, lace, lace2, ring, top)
+
+    def arm(Q):
+        x, y, z = np.abs(Q[:, 0]), Q[:, 1], Q[:, 2]
+        end = np.maximum(-5.4 - z, z - 14.2)
+        chords = np.maximum(np.minimum(np.hypot(x - 0.62, y - 13.4) - 0.13, np.hypot(x, y - 14.6) - 0.13), end)
+        t = np.abs((z / 1.6) % 1.0 - 0.5) * 2.0
+        web = np.maximum(np.hypot((x - np.interp(t, [0, 1], [0.0, 0.62])) * 0.9, (y - np.interp(t, [0, 1], [14.6, 13.4])) * 0.6) - 0.08, end)
+        king = cap(np.stack([x, y, z], axis=1), (0.5, 13.3, -0.2), (0.05, 17.4, 0.0), 0.13, 0.1)
+        ties = np.minimum(cap(Q, (0, 17.3, 0), (0, 14.7, 12.6), 0.05), cap(Q, (0, 17.3, 0), (0, 14.7, -4.8), 0.05))
+        cab = np.maximum(box(Q, (1.35, 12.6, 1.5), (0.65, 0.85, 0.9), 0.12), -box(Q, (1.35, 12.8, 2.3), (0.5, 0.42, 0.4), 0.05))
+        return least(chords, web, king, ties, cab)
+
+    def dark(Q):
+        weight = box(Q, (0, 13.0, -4.8), (0.95, 0.95, 0.8), 0.08)
+        trolley = box(Q, (0, 13.1, 11.6), (0.85, 0.2, 0.7), 0.06)
+        return least(weight, trolley, ladder(Q, 0.0, 1.62, 0.6, 12.4))
+
+    def load(Q):
+        ropes = least(*[cap(sym(Q), (0.35, 13.0, z), (0.3, 8.6, z), 0.035) for z in (11.3, 11.9)])
+        return np.minimum(ropes, np.minimum(box(Q, (0, 8.4, 11.6), (0.5, 0.3, 0.5), 0.08), hoop(Q, (0, 7.75, 11.6), Z, 0.32, 0.09)))
+    t = Thing("gantry")
+    t.part("body", (0, 0, 0), [piece("paint_krell", arm, 5200, 0.07, 0.25), piece("metal_iron", frame, 6500, 0.075, 0.27), piece("rubber_dark", dark, 900, 0.06, 0.2), piece("glow_red", lambda Q: ball(Q, (0, 17.6, 0), 0.2), 60, 0.05, 0.15), piece("glow_warm", lambda Q: box(Q, (1.35, 12.8, 2.12), (0.5, 0.42, 0.05)), 40, 0.05, 0.15)])
+    g = G(0, 13.0, 11.6)
+    t.part("load", (0, 13.0, 11.6), [([p - g for p in v], f, m) for v, f, m in [piece("metal_iron", load, 900, 0.05, 0.16)]])
+    t.save(OUT, PREV, samples=20, distance=1.6, view=((0, 9, 3.5), 34.0, -55))
+
+if want("reactor_core"):
+    # 13 high and 6 across.  The burning column, and the two rings that turn round it, are parts
+    span((-4.4, -0.3, -4.4), (4.4, 14.6, 4.4))
+
+    def P6(Q, n=6, off=0.0):
+        a = np.arctan2(Q[:, 0], Q[:, 2]) - off
+        k = np.round(a / (math.tau / n)) * (math.tau / n)
+        r = np.hypot(Q[:, 0], Q[:, 2])
+        return np.stack([r * np.sin(a - k), Q[:, 1], r * np.cos(a - k)], axis=1)
+
+    def shell(Q):
+        y = Q[:, 1]
+        r = np.hypot(Q[:, 0], Q[:, 2])
+        base = np.maximum(r - np.interp(y, [0, 0.5, 0.55, 1.6, 2.1, 2.6], [3.3, 3.2, 2.8, 2.55, 2.0, 1.75]), np.maximum(-0.3 - y, y - 2.6))
+        base = groove(base, np.abs((np.arctan2(Q[:, 0], Q[:, 2]) * 18 / math.tau) % 1.0 - 0.5) * 0.9, 0.05, 0.08)
+        crown = np.maximum(r - np.interp(y, [10.6, 11.2, 12.0, 13.0], [1.75, 2.1, 1.7, 0.7]), np.maximum(10.6 - y, y - 13.0))
+        crown = np.maximum(crown, -np.maximum(r - 0.9, y - 11.4))
+        return np.minimum(base, crown)
+
+    def claws(Q):
+        t = P6(Q, 4, math.pi / 4)
+        c, _ = blade(t, [(0, 1.2, 2.5), (0, 4.0, 3.1), (0, 7.2, 3.0), (0, 10.2, 2.1), (0, 11.4, 1.5)], [0.5, 0.42, 0.36, 0.34, 0.3], [0.32, 0.27, 0.24, 0.24, 0.26], (0, 0, 1))
+        pipe = chain(P6(Q, 4), [(0, 0.8, 3.0), (0, 2.6, 2.3), (0, 2.9, 1.7)], [0.22, 0.2, 0.2], 0.08)
+        return least(c, pipe)
+
+    def trim(Q):
+        r = np.hypot(Q[:, 0], Q[:, 2])
+        y = Q[:, 1]
+        bands = least(np.maximum(np.abs(r - 2.72) - 0.13, np.abs(y - 1.25) - 0.16), np.maximum(np.abs(r - 2.02) - 0.13, np.abs(y - 11.25) - 0.18))
+        s = np.maximum(np.maximum(np.abs(r - 3.24) - 0.07, np.abs(y - 0.26) - 0.2), stripes(np.arctan2(Q[:, 0], Q[:, 2]) * 3.2 + y * 0.8, 1.0))
+        bolts = ball(P6(Q, 12), (0, 2.25, 1.95), 0.13)
+        return least(bands, s, bolts, cap(Q, (0, 12.9, 0), (0, 14.4, 0), 0.1, 0.03))
+
+    def plasma(Q):
+        y = Q[:, 1]
+        a = np.arctan2(Q[:, 0], Q[:, 2])
+        r = np.hypot(Q[:, 0], Q[:, 2])
+        return np.maximum(r - 0.85 - 0.16 * np.sin(y * 1.9 + a * 2) - 0.06 * np.sin(y * 5 - a * 3), np.maximum(2.4 - y, y - 11.0))
+
+    def turning(h, R, n):
+        def f(Q):
+            r = np.hypot(Q[:, 0], Q[:, 2])
+            t = P6(Q, n)
+            ring = np.maximum(np.abs(r - R) - 0.13, np.abs(Q[:, 1] - h) - 0.2)
+            return np.minimum(ring, box(t, (0, h, R), (0.36, 0.34, 0.24), 0.05))
+        return f
+    t = Thing("reactor_core")
+    t.part("body", (0, 0, 0), [piece("plates_steel", shell, 2600, 0.085, 0.3), piece("metal_iron", claws, 2600, 0.075, 0.26), piece("paint_krell", trim, 2200, 0.055, 0.19)])
+    t.part("plasma", (0, 0, 0), [piece("glow_warm", plasma, 900, 0.1, 0.34)])
+    for n, h, R, c in (("ring_a", 5.0, 2.05, 6), ("ring_b", 8.2, 1.95, 5)):
+        g = G(0, h, 0)
+        t.part(n, (0, h, 0), [([p - g for p in v], f, m) for v, f, m in [piece("paint_krell", turning(h, R, c), 1300, 0.05, 0.17)]])
+    t.save(OUT, PREV, samples=20, distance=1.5, view=((0, 6.8, 0), 29.0, -30))
+
+if want("claw"):
+    # one of the great fingers that hold the reactor deck: stands outside its rim and leans in towards +Z, 19 high
+    span((-1.9, -10.5, -3.4), (1.9, 19.6, 6.6))
+
+    def bone(Q):
+        d, _ = blade(Q, [(0, -10.0, 3.0), (0, -5.0, -0.6), (0, 0.5, -2.0), (0, 7.0, -1.4), (0, 13.0, 1.4), (0, 17.0, 4.2), (0, 19.2, 6.2)], [0.5, 1.2, 1.5, 1.25, 0.95, 0.62, 0.1], [0.4, 0.85, 1.0, 0.85, 0.62, 0.4, 0.06], (0, 0, 1))
+        d = groove(d, np.abs((Q[:, 1] / 2.4) % 1.0 - 0.5) * 2.4, 0.07, 0.12)
+        return d
+
+    def slit(Q):
+        d, _ = blade(Q, [(0, 1.5, -1.05), (0, 7.0, -0.52), (0, 13.0, 2.0), (0, 16.6, 4.4)], [0.22, 0.24, 0.17, 0.05], [0.12, 0.12, 0.1, 0.05], (0, 0, 1))
+        return d
+
+    def collar(Q):
+        c = np.maximum(np.maximum(np.abs(Q[:, 0]) - 1.75, np.abs(Q[:, 2] + 1.9) - 1.25), np.abs(Q[:, 1] - 0.0) - 0.55)
+        arm_ = np.maximum(np.maximum(np.abs(Q[:, 0]) - 0.8, np.abs(Q[:, 1] + 0.7) - 0.3), np.maximum(-1.5 - Q[:, 2], Q[:, 2] - 3.4))
+        band = np.maximum(np.maximum(np.abs(Q[:, 0]) - 1.35, np.abs(Q[:, 2] + 0.2 - (Q[:, 1] - 9.6) * 0.42) - 1.0), np.abs(Q[:, 1] - 9.6) - 0.3)
+        return least(c, arm_, band)
+    go("claw", [piece("plates_steel", bone, 2600, 0.11, 0.4), piece("glow_warm", slit, 500, 0.07, 0.24), piece("paint_krell", collar, 900, 0.08, 0.28)], ((0, 5.0, 1.6), 44.0, -60), 2.0)
+
+if want("lift_frame"):
+    # the lift between depot and reactor: a round car in a cage 5.6 high, open towards +Z
+    span((-3.6, -0.3, -3.6), (3.6, 7.4, 3.6))
+
+    def cage(Q):
+        x, y, z = Q[:, 0], Q[:, 1], Q[:, 2]
+        r = np.hypot(x, z)
+        a = np.arctan2(x, -z)
+        posts = least(*[cap(Q, (math.sin(k) * 2.95, 0, -math.cos(k) * 2.95), (math.sin(k) * 2.95, 5.4, -math.cos(k) * 2.95), 0.15) for k in (-2.0, -1.2, -0.4, 0.4, 1.2, 2.0)])
+        hoops = np.maximum(np.maximum(np.abs(r - 2.95) - 0.1, least(*[np.abs(y - h) - 0.09 for h in (1.1, 3.2)])), np.abs(a) - 2.0)
+        top = np.maximum(np.abs(r - 2.75) - 0.42, np.abs(y - 5.5) - 0.2)
+        beam = least(box(Q, (0, 5.9, 0), (3.0, 0.2, 0.28), 0.05), box(Q, (0, 5.9, 0), (0.28, 0.2, 3.0), 0.05))
+        return least(posts, hoops, top, beam)
+
+    def yellow(Q):
+        r = np.hypot(Q[:, 0], Q[:, 2])
+        floor_ = np.maximum(np.maximum(np.abs(r - 2.62) - 0.3, np.abs(Q[:, 1] - 0.2) - 0.14), stripes(np.arctan2(Q[:, 0], Q[:, 2]) * 2.6, 0.9))
+        wheel = np.minimum(np.maximum(np.abs(np.hypot(Q[:, 1] - 6.55, Q[:, 2]) - 0.6) - 0.12, np.abs(Q[:, 0]) - 0.16), box(Q, (0, 6.55, 0), (0.12, 0.09, 0.6)))
+        return np.minimum(floor_, wheel)
+
+    def dark(Q):
+        r = np.hypot(Q[:, 0], Q[:, 2])
+        plate = np.maximum(r - 2.4, np.abs(Q[:, 1] - 0.14) - 0.14)
+        ropes = cap(sym(Q), (0.35, 0.2, 0), (0.35, 6.4, 0), 0.04)
+        panel = box(Q, (2.15, 1.15, 2.05), (0.24, 0.5, 0.16), 0.05)
+        return least(plate, ropes, panel)
+    go("lift_frame", [piece("plates_steel", cage, 9000, 0.042, 0.15), piece("paint_krell", yellow, 1300, 0.05, 0.17), piece("rubber_dark", dark, 700, 0.06, 0.2), piece("glow_cool", lambda Q: box(Q, (2.15, 1.35, 2.2), (0.16, 0.14, 0.03)), 40, 0.03, 0.1)], ((0, 3.1, 0), 15.0, -25))

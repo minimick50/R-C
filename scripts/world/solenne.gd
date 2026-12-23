@@ -654,9 +654,8 @@ func _build_ruins() -> void:
 
 func _build_plaza() -> void:
 	var pc := _rp(Dunes.PLAZA.x, Dunes.PLAZA.y)
-	var stone := Dunes.m_sandstone()
 	var gold := Dunes.m_gold()
-	Build.cyl(self, 19.5, 0.12, Build.mat(Color(0.9, 0.82, 0.68), 0.6), pc + Vector3(0, 0.04, 0), Vector3.ZERO, -1.0, 56)
+	Build.cyl(self, 19.5, 0.12, Build.mat(Color(0.86, 0.76, 0.6), 0.6, 0.0, 0.0, "slabs"), pc + Vector3(0, 0.04, 0), Vector3.ZERO, -1.0, 56)
 	Build.torus(self, 18.6, 19.2, gold, pc + Vector3(0, 0.11, 0))
 	Build.torus(self, 4.4, 5.0, gold, pc + Vector3(0, 0.11, 0))
 	for i in 12:
@@ -668,14 +667,21 @@ func _build_plaza() -> void:
 		if abs(wrapf(a2, -PI, PI)) < 0.2 or abs(wrapf(a2 - PI, -PI, PI)) < 0.2:
 			continue
 		var dir := Vector3(sin(a2), 0, cos(a2))
-		Build.solid_box(self, Vector3(6.8, 7.0, 1.4), stone, pc + dir * 21.0 + Vector3(0, 3.5, 0), Vector3(0, rad_to_deg(a2), 0))
-		Build.box(self, Vector3(6.9, 0.3, 1.5), gold, pc + dir * 21.0 + Vector3(0, 7.0, 0), Vector3(0, rad_to_deg(a2), 0))
+		var bay := StaticBody3D.new()
+		add_child(bay)
+		bay.global_position = pc + dir * 21.0
+		bay.rotation.y = a2 + PI
+		Models.place(bay, "outlands/sun_wall", Vector3.ZERO, 0.0, 1.0, {"glyph_stone": Color(0.8, 0.66, 0.47)})
+		Build.collider_box(bay, Vector3(6.8, 7.2, 1.4), Vector3(0, 3.6, 0))
 		if i % 2 == 1:
 			Build.light(self, pc + dir * 18.0 + Vector3(0, 6.0, 0), Color(1.0, 0.8, 0.5), 1.0, 12.0)
 	for side in [-1, 1]:
 		for gz in [21.0, -21.0]:
-			var post := Build.solid_box(self, Vector3(1.6, 9.0, 1.6), stone, pc + Vector3(3.6 * side, 4.5, gz))
-			Build.box(post, Vector3(1.7, 0.4, 1.7), gold, Vector3(0, 4.5, 0))
+			var post := StaticBody3D.new()
+			add_child(post)
+			post.global_position = pc + Vector3(4.3 * side, 0, gz)
+			Models.place(post, "ruins/gate_tower", Vector3.ZERO, 0.0, 0.8, {"glyph_stone": Color(0.8, 0.66, 0.47)})
+			Build.collider_box(post, Vector3(2.8, 10.0, 2.8), Vector3(0, 5.0, 0))
 	for k in ["south", "north"]:
 		var z2 := 21.0 if k == "south" else -21.0
 		var b := Build.solid_box(self, Vector3(5.6, 7.0, 0.6), Build.glow(Color(1.0, 0.7, 0.3, 0.55), 1.3), pc + Vector3(0, 3.5, z2))
@@ -695,7 +701,7 @@ func _set_barrier(k: String, closed: bool) -> void:
 
 func _set_engine(on: bool) -> void:
 	engine["beam"].visible = on
-	engine["core"].material_override = Build.glow(Color(1.0, 0.8, 0.4), 4.0) if on else null
+	engine["core"].material_override = Build.glow(Color(1.0, 0.66, 0.2), 3.2) if on else null
 	engine["light"].light_energy = 4.0 if on else 0.6
 
 # ================================================================== people
@@ -973,7 +979,13 @@ func _process(delta: float) -> void:
 			pumps[i].get_node("Rotor").rotation.z += delta * 4.0
 		else:
 			pumps[i].get_node("Rotor").rotation.z += delta * 0.3 * sin(Time.get_ticks_msec() * 0.001 + i)
-	engine["ring"].rotation.y += delta * (1.2 if Game.flags.has("engine_on") else 0.15)
+	var spin := delta * (1.0 if Game.flags.has("engine_on") else 0.12)
+	(engine["rings"][0] as Node3D).rotate_object_local(Vector3.BACK, spin * 1.3)
+	(engine["rings"][0] as Node3D).rotate_y(spin * 0.5)
+	(engine["rings"][1] as Node3D).rotate_x(spin * 0.7)
+	(engine["rings"][1] as Node3D).rotate_object_local(Vector3.UP, spin * 0.9)
+	(engine["rings"][2] as Node3D).rotate_y(spin * -0.8)
+	(engine["rings"][2] as Node3D).rotate_z(spin * 0.35)
 	_gas_giant.rotation.y += delta * 0.003
 	if _racing:
 		_update_race(delta)

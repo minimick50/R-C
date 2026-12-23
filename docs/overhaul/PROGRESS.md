@@ -95,5 +95,5 @@ machine are the sum of Express.HALL, one figure for each kind of hall, taken fro
 Still to do, best first:
 1. Somebody should play it: difficulty curve, contract par times, how the music and sounds actually sound, speed on a real Windows PC.
 2. More halls for the Undermail.
-3. Zip size: GitHub refuses files over 104,857,600 bytes. After the export run tools/dev/squeeze_scripts.py on the exe: it packs the scripts harder, in place and losslessly, and gives back about 0.49 MB. Tried and not worth it: packing the models harder (nothing left), and OptiVorbis on the sounds (0.19 MB, but a quarter of them no longer decode to exactly the same samples).
+3. Zip size: GitHub refuses files over 104,857,600 bytes. The build of 23 December (evening) is 104,359,716, so there is about 0.5 MB left; a new pastime built in code costs some 13 KB. After the export run tools/dev/squeeze_scripts.py on the exe: it packs the scripts harder, in place and losslessly, and gives back about 0.49 MB. Tried and not worth it: packing the models harder (nothing left), and OptiVorbis on the sounds (0.19 MB, but a quarter of them no longer decode to exactly the same samples).
 4. Known and harmless in the tests: Haven's boss knocks a player who stands still about at random, and one time in five to the rim, where its shockwave does not reach (STOMP, JUMP and SWEEP lines missing together).

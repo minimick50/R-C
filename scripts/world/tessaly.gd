@@ -458,6 +458,7 @@ func _build_station() -> void:
 		Glacier.crate(self, cp, rng.randf() * 90.0, false)
 	FrostStation.dress(self)
 	FrostStation.lake(self, Glacier.LAKE)
+	Stones.add_to(self)
 
 func _too_close_to_doors(p: Vector3, doors: Dictionary) -> bool:
 	for k in doors:

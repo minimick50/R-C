@@ -163,6 +163,8 @@ func _find_keep_clear() -> void:
 		_keep.append([_player.global_position, 7.0])
 
 func _clear_of_people(p: Vector3, r: float) -> bool:
+	if StarFloor.covers(Vector2(p.x, p.z), r):
+		return false
 	for k in _keep:
 		var q: Vector3 = k[0]
 		if Vector2(p.x - q.x, p.z - q.z).length() < r + float(k[1]) and absf(p.y - q.y) < 14.0:

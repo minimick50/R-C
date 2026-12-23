@@ -7,9 +7,9 @@ const TOP := 0.032
 static var _laid := []           # [the floor, its middle, its radius]: nothing grows through one
 static var _rise := Callable()   # the lie of the land under the one being made, for those that follow it
 
-static func covers(p: Vector2) -> bool:
+static func covers(p: Vector2, more := 0.0) -> bool:
 	for f in _laid:
-		if is_instance_valid(f[0]) and p.distance_to(f[1]) < f[2]:
+		if is_instance_valid(f[0]) and p.distance_to(f[1]) < f[2] + more:
 			return true
 	return false
 

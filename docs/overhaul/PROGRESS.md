@@ -61,6 +61,8 @@ delivering; KIOSKS says where, LOOKS what each is like. While Jax is down there 
 save puts him. vault.gd builds the shell, doors and dressing of a hall; station.gd has the thirteen kinds of hall, each a function that lays one out along +Z. To add a kind: write `_hall_name(side)`, call `_begin`, `_slab` and so on, call
 `finish(r)` when the way should open (or leave `locked` false), and add `_name` to tools/dev/undermail_test.gd, which plays all of it with real input. Stations stand at a height of 700. Models: tools/blender/undermail.py.
 Seren was replanted (seren_garden.gd): `_band` lays a bed of flowers in a ring, `_pave` a stone path that follows the ground, `kept` is where scattered trees may not go. Its cloud sea is the same shader as Halcyon's.
+Krell and the Board: every prefab is now the one sculpted hut (krell/hut, stretched to size by Twilight.prefab, Glacier.hut and Dunes.krell_hut). Tessaly's dig has a drilling rig and a proper Vault door, Meridian a toll gate (Boom lifts the arm),
+Jubilee a station for the Comet, and Haven's yard the real things its labels name.
 Being inside: scripts/undermail/indoors.gd does the hiding, stopping and putting back for the stations and for the Kestrel (cabin.gd, one room built when Jax steps in; test tools/dev/cabin_test.gd, models tools/blender/cabin.py).
 Houses cast one combined shadow each (one_shadow.gd: put a node in the "house" group). Sounds were repacked without loss by OptiVorbis (tools/dev/ovrun; each checked to decode to the very same samples), 0.88 MB saved: do the same for any new one.
 Surface textures use the strongest lossless squeeze (project setting basis_universal/zstd_supercompression_level), 0.46 MB saved.
@@ -68,5 +70,5 @@ Plain scenery on the horizon is swapped for simple copies up to 420 m out (cliff
 
 Still to do, best first:
 1. Somebody should play it: difficulty curve, contract par times, how the music and sounds actually sound, speed on a real Windows PC.
-2. More halls for the Undermail, best times for its stations, and the people of each town with something new to say once their letter has come.
+2. The plainest things left: inside Farthing's yards (Perishable is two big blocks), the ground of Meridian's Lantern arena, Oriel's old village domes up close. More halls for the Undermail, best times for its stations, and the people of each town with something new to say once their letter has come.
 3. Zip size: GitHub refuses files over 104,857,600 bytes so check dist/ before publishing. New art needs something else trimmed (jax.glb is the biggest model, at 4.4 MB imported).

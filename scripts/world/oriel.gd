@@ -1,25 +1,12 @@
-extends Node3D
+extends EpisodeWorld
 ## Oriel: the bright tidal world at the end of the deep lane. Episode 6's hub and missions:
 ## the Keepers' island village of Lumen Reach, three light beacons that bring back the hard-light
 ## causeway over the Sounding, Vance's fuel conduits and dock garrison on the north shore, and the
 ## Cradle, a sleeping Veil-builder colossus, where Vance waits in the Ascendant war-frame.
 ## Two side jobs: dawn pearls for Marisol, and Korr's bounty on Commodore Hesk.
 
-const QuestData := preload("res://scripts/quests.gd")
-
-var player: Player
-var pip: Pip
-var hud: HUD
-var dialogue: DialogueUI
-var menus: GameMenus
-var sun: DirectionalLight3D
-
-var ship_root: Node3D
 var korr_ship: Node3D
-var npcs := {}
-var markers := {}
 var doors := {}
-var triggers: Array = []      # [centre, radius, callable]
 var beacons: Array[ChargeNode] = []
 var conduits: Array[ShieldGenerator] = []
 var pearls: Array[Node3D] = []
@@ -27,17 +14,11 @@ var causeway: StaticBody3D
 var glass_wall: GlassWall
 var colossus: Dictionary
 var vance: Ascendant
-var checkpoint := Vector3.ZERO
-var checkpoint_yaw := 0.0
 
 var _pool_light: MeshInstance3D
 var _pool_omni: OmniLight3D
 var _motes: CPUParticles3D
 var _moon: Node3D
-var _marker_t := 0.0
-var _save_t := 0.0
-var _ui_cooldown := 0.0
-var _launching := false
 var _respawning := false
 var _fight := false
 var _awake := false
@@ -85,6 +66,7 @@ class GlassWall extends StaticBody3D:
 			shattered.emit()
 
 func _ready() -> void:
+	checkpoint_key = "checkpoint_o"
 	Game.in_menu = false
 	Game.location = "oriel"
 	Game.markers = markers
@@ -121,9 +103,6 @@ func _ready() -> void:
 		_intro()
 	else:
 		hud.show_area("ORIEL")
-
-func _exit_tree() -> void:
-	Terrain.reset_world()
 
 # ================================================================== environment
 func _build_environment() -> void:
@@ -343,7 +322,8 @@ func _build_scenery() -> void:
 		var hgt := rng.randf_range(30.0, 90.0)
 		var rad := rng.randf_range(14.0, 34.0)
 		var base := Vector3(sin(a) * r, -4.0, cos(a) * r)
-		var m := Build.cyl(self, rad, hgt, Build.mat([Color(0.95, 0.9, 0.85), Color(0.92, 0.68, 0.72), Color(0.6, 0.85, 0.8)][i % 3], 0.7), base + Vector3(0, hgt * 0.5, 0), Vector3.ZERO, rad * 0.55, 9)
+		var m := Build.cyl(self, rad, hgt, Build.mat([Color(0.95, 0.9, 0.85), Color(0.92, 0.68, 0.72), Color(0.6, 0.85, 0.8)][i % 3], 0.7),
+			base + Vector3(0, hgt * 0.5, 0), Vector3.ZERO, rad * 0.55, 9)
 		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		var cap := Build.sphere(self, rad * 0.7, Build.mat(Color(0.4, 0.75, 0.5), 0.8), base + Vector3(0, hgt, 0), Vector3(1, 0.4, 1), 10)
 		cap.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -417,7 +397,7 @@ func _build_scenery() -> void:
 		var p2 := Tidelands.DOCKS + Vector2(rng.randf_range(-40, 40), rng.randf_range(-40, 30))
 		if not _clear_ground(p2.x, p2.y, 2.0, 3.0):
 			continue
-		Tidelands.crystal_cluster(self, Tidelands.point(p2.x, p2.y, -0.2), rng.randf_range(0.7, 1.4), rng)
+		Carve.crystals(self, Tidelands.point(p2.x, p2.y, -0.2), rng.randf_range(0.7, 1.4), rng)
 
 func _clear_ground(x: float, z: float, zone_margin: float, path_margin: float) -> bool:
 	var p := Vector2(x, z)
@@ -435,13 +415,6 @@ func _clear_ground(x: float, z: float, zone_margin: float, path_margin: float) -
 		return false
 	var h := Tidelands.height_at(x, z)
 	return h > -0.7 and h < 14.0
-
-func _marker(id: String, pos: Vector3) -> Node3D:
-	var m := Node3D.new()
-	add_child(m)
-	m.global_position = pos
-	markers[id] = m
-	return m
 
 # ================================================================== places
 func _build_landing() -> void:
@@ -483,7 +456,8 @@ func _build_hamlet() -> void:
 	var pool := StaticBody3D.new()
 	add_child(pool)
 	pool.global_position = g
-	var tree := Models.place(pool, "outlands/pearl_fountain", Vector3.ZERO, 0.0, 0.94, {"plaster_cream": Color(0.96, 0.91, 0.88), "coral_pink": Color(0.95, 0.52, 0.5)})
+	var tree := Models.place(pool, "outlands/pearl_fountain", Vector3.ZERO, 0.0, 0.94,
+		{"plaster_cream": Color(0.96, 0.91, 0.88), "coral_pink": Color(0.95, 0.52, 0.5)})
 	_pool_light = tree.find_child("pearl", true, false) as MeshInstance3D
 	_pool_light.material_override = Build.mat(Color(0.5, 0.48, 0.55), 0.3, 0.2)
 	Build.cyl(pool, 3.95, 0.1, Build.mat(Color(0.3, 0.75, 0.8, 0.8), 0.05, 0.2), Vector3(0, 0.62, 0), Vector3.ZERO, -1.0, 32)
@@ -576,7 +550,6 @@ func _dk(dx: float, dz: float, lift := 0.0) -> Vector3:
 
 func _build_docks() -> void:
 	var steel := Tidelands.m_steel()
-	var krell := Tidelands.m_krell()
 	# Piers out into the lagoon, with frigates moored alongside
 	for k in 3:
 		var a := -0.5 + k * 0.5
@@ -598,10 +571,12 @@ func _build_docks() -> void:
 	# Two cranes over the piers, a chimney, and freight waiting for a frigate
 	for q in [[12.0, -11.0, -20.0], [12.0, 9.0, 14.0]]:
 		var crane := Structures.stand(self, "krell/gantry", _dk(q[0], q[1], -0.2), Vector3(3.8, 13.0, 3.8), 1.0, {}, 90.0 + q[2])
-		Models.place(crane.find_child("load", true, false) as Node3D, "props/prop_container", Vector3(0, -7.9, 0), 90.0, 1.0, {"paint_body": Color(0.35, 0.6, 0.7)})
+		Models.place(crane.find_child("load", true, false) as Node3D, "props/prop_container", Vector3(0, -7.9, 0), 90.0, 1.0,
+			{"paint_body": Color(0.35, 0.6, 0.7)})
 	Structures.stand(self, "krell/stack", _dk(-19.0, -12.0, -0.2), Vector3(3.2, 14.0, 3.2), 0.68)
 	for q in [[4.0, -15.6, 82.0, 0.0, 0], [4.2, -15.4, 78.0, 2.2, 1], [-1.6, -17.0, 60.0, 0.0, 2], [9.8, 15.8, 100.0, 0.0, 1]]:
-		Structures.stand(self, "props/prop_container", _dk(q[0], q[1], q[3]), Vector3(2.4, 2.2, 5.0), 1.0, {"paint_body": [Color(0.95, 0.72, 0.15), Color(0.35, 0.6, 0.7), Color(0.7, 0.35, 0.3)][q[4]]}, q[2])
+		Structures.stand(self, "props/prop_container", _dk(q[0], q[1], q[3]), Vector3(2.4, 2.2, 5.0), 1.0,
+			{"paint_body": [Color(0.95, 0.72, 0.15), Color(0.35, 0.6, 0.7), Color(0.7, 0.35, 0.3)][q[4]]}, q[2])
 	for q in [[-20.0, -2.0, 90.0], [-20.0, -8.6, 90.0], [-9.0, 17.6, 0.0]]:
 		if Tidelands.path_distance(Vector2(Tidelands.DOCKS.x + q[0], Tidelands.DOCKS.y + q[1])) > 4.0:
 			Structures.stand(self, "krell/yard_wall", _dk(q[0], q[1], -0.1), Vector3(6.2, 4.4, 1.6), 0.92, {}, q[2])
@@ -659,7 +634,9 @@ func _cp(lift := 0.0) -> Vector3:
 
 func _build_cradle() -> void:
 	var c := _cp()
-	StarFloor.arena(self, c, Tidelands.ARENA_R, Build.mat(Color(0.88, 0.87, 0.85), 0.6, 0.0, 0.0, "stone"), Build.mat(Color(0.2, 0.42, 0.5), 0.5, 0.1, 0.0, "stone"), Build.mat(Color(0.86, 0.68, 0.38), 0.4, 0.4, 0.04), Color(0.4, 0.95, 0.9), {"motif": "petals", "salt": 8})
+	StarFloor.arena(self, c, Tidelands.ARENA_R, Build.mat(Color(0.88, 0.87, 0.85), 0.6, 0.0, 0.0, "stone"),
+		Build.mat(Color(0.2, 0.42, 0.5), 0.5, 0.1, 0.0, "stone"), Build.mat(Color(0.86, 0.68, 0.38), 0.4, 0.4, 0.04), Color(0.4, 0.95, 0.9),
+		{"motif": "petals", "salt": 8})
 	# Krell initiator pylons round the edge, feeding the colossus
 	for i in 4:
 		var a := PI * 0.25 + i * TAU / 4.0
@@ -679,7 +656,9 @@ func _build_cradle() -> void:
 	rng.seed = 7171
 	for k in 9:
 		var h := rng.randf_range(4.0, 8.0)
-		Carve.crystal(glass_wall, rng.randf_range(0.6, 1.0), h, Surf.crystal(Color(0.35, 0.9, 1.0)), Vector3(-4.4 + k * 1.1, h * 0.45, rng.randf_range(-0.4, 0.4)), Vector3(rng.randf_range(-10, 10), rng.randf() * 60.0, rng.randf_range(-12, 12)))
+		Carve.crystal(glass_wall, rng.randf_range(0.6, 1.0), h, Surf.crystal(Color(0.35, 0.9, 1.0)),
+			Vector3(-4.4 + k * 1.1, h * 0.45, rng.randf_range(-0.4, 0.4)), Vector3(rng.randf_range(-10, 10), rng.randf() * 60.0,
+			rng.randf_range(-12, 12)))
 	Build.collider_box(glass_wall, Vector3(10.4, 8.0, 1.6), Vector3(0, 4.0, 0))
 	Build.label(self, "THE CRADLE", gp + Vector3(0, 11.0, 0), Color(1.0, 0.9, 0.75), 64)
 	_marker("cradle_gate", gp + Vector3(0, 1.0, 4.0))
@@ -698,20 +677,14 @@ func _set_colossus(awake: bool) -> void:
 	head.rotation_degrees.x = 2.0 if awake else 14.0
 
 # ================================================================== people
-func _style(skin: Color, hair: Color, hair_style: String, top: Color, top2: Color, pants: Color, extra := {}) -> Dictionary:
-	var d := {"skin": skin, "hair": hair, "hair_style": hair_style, "top": top, "top2": top2, "pants": pants}
-	d.merge(extra, true)
-	return d
-
 func _keeper_style(visor: Color, sash: Color, s := 1.05) -> Dictionary:
 	return _style(Color(0.8, 0.82, 0.86), Color(0.8, 0.82, 0.86), "bald", Color(0.95, 0.95, 0.92), sash, Color(0.85, 0.86, 0.88),
-		{"hat": "helmet", "helmet_color": Color(0.96, 0.94, 0.9), "visor": visor, "glow": true, "gloves": Color(0.75, 0.78, 0.82), "boots": Color(0.88, 0.7, 0.32), "scale": s})
-
-func _korr_style() -> Dictionary:
-	return _style(Color(0.72, 0.55, 0.45), Color(0.6, 0.6, 0.62), "short", Color(0.16, 0.17, 0.2), Color(0.08, 0.08, 0.1), Color(0.14, 0.15, 0.18), {"pauldrons": true, "plate": Color(0.95, 0.72, 0.15), "stubble": true, "scale": 1.2})
+		{"hat": "helmet", "helmet_color": Color(0.96, 0.94, 0.9), "visor": visor, "glow": true, "gloves": Color(0.75, 0.78, 0.82),
+		"boots": Color(0.88, 0.7, 0.32), "scale": s})
 
 func _vance_style() -> Dictionary:
-	return _style(Color(0.86, 0.74, 0.66), Color(0.42, 0.42, 0.44), "short", Color(0.18, 0.19, 0.24), Color(0.92, 0.92, 0.95), Color(0.16, 0.17, 0.21), {"boots": Color(0.08, 0.08, 0.1), "gloves": Color(0.08, 0.08, 0.1)})
+	return _style(Color(0.86, 0.74, 0.66), Color(0.42, 0.42, 0.44), "short", Color(0.18, 0.19, 0.24), Color(0.92, 0.92, 0.95),
+		Color(0.16, 0.17, 0.21), {"boots": Color(0.08, 0.08, 0.1), "gloves": Color(0.08, 0.08, 0.1)})
 
 func _door_npc(key: String, side := 2.2) -> Array:
 	var door: Vector3 = doors[key]
@@ -726,14 +699,18 @@ func _door_npc(key: String, side := 2.2) -> Array:
 func _build_npcs() -> void:
 	var at: Array
 	at = _door_npc("aster", 3.0)
-	npcs["aster"] = NPC.create(self, "aster", "Keeper Aster", "Eldest of the Keepers", at[0], at[1], _keeper_style(Color(0.75, 0.6, 1.0), Color(0.88, 0.7, 0.32), 1.15), _talk_aster)
+	npcs["aster"] = NPC.create(self, "aster", "Keeper Aster", "Eldest of the Keepers", at[0], at[1],
+		_keeper_style(Color(0.75, 0.6, 1.0), Color(0.88, 0.7, 0.32), 1.15), _talk_aster)
 	at = _door_npc("quill", 2.4)
-	npcs["quill"] = NPC.create(self, "quill", "Keeper Quill", "Lens-smith", at[0], at[1], _keeper_style(Color(0.4, 0.95, 0.9), Color(0.93, 0.62, 0.68), 1.0), _talk_quill)
+	npcs["quill"] = NPC.create(self, "quill", "Keeper Quill", "Lens-smith", at[0], at[1],
+		_keeper_style(Color(0.4, 0.95, 0.9), Color(0.93, 0.62, 0.68), 1.0), _talk_quill)
 	at = _door_npc("marisol", 2.4)
 	npcs["marisol"] = NPC.create(self, "marisol", "Marisol", "Pearl diver", at[0], at[1],
-		_style(Color(0.55, 0.38, 0.28), Color(0.08, 0.06, 0.05), "long", Color(0.2, 0.55, 0.6), Color(0.95, 0.85, 0.6), Color(0.18, 0.4, 0.45), {"hat": "goggles", "boots": Color(0.2, 0.5, 0.55)}), _talk_marisol)
+		_style(Color(0.55, 0.38, 0.28), Color(0.08, 0.06, 0.05), "long", Color(0.2, 0.55, 0.6), Color(0.95, 0.85, 0.6),
+		Color(0.18, 0.4, 0.45), {"hat": "goggles", "boots": Color(0.2, 0.5, 0.55)}), _talk_marisol)
 	npcs["ilsa"] = NPC.create(self, "ilsa", "Dr. Ilsa Varn", "Archaeologist", ship_root.global_position + Vector3(4, 0, -6), 180.0,
-		_style(Color(0.88, 0.7, 0.58), Color(0.55, 0.35, 0.18), "long", Color(0.75, 0.6, 0.4), Color(0.45, 0.35, 0.25), Color(0.3, 0.28, 0.25), {"hat": "goggles"}), _talk_ilsa)
+		_style(Color(0.88, 0.7, 0.58), Color(0.55, 0.35, 0.18), "long", Color(0.75, 0.6, 0.4), Color(0.45, 0.35, 0.25),
+		Color(0.3, 0.28, 0.25), {"hat": "goggles"}), _talk_ilsa)
 	npcs["korr"] = NPC.create(self, "korr", "Silas Korr", "Ex-Krell", korr_ship.global_position + Vector3(-6, 0, 4), 200.0, _korr_style(), _talk_korr)
 	_move_npc("korr", Tidelands.point(Tidelands.LANDING.x + 10.0, Tidelands.LANDING.y - 2.0), 200.0)
 	for id in ["aster", "quill", "marisol", "ilsa", "korr"]:
@@ -753,9 +730,12 @@ func _build_npcs() -> void:
 		return ""
 	var folk := [
 		["Keeper Lune", true, Color(0.55, 0.85, 1.0), -8.0, 12.0, "We were made to tend the beacons until the travellers came back. It has been a long shift."],
-		["Keeper Sorrel", true, Color(1.0, 0.75, 0.5), 8.0, -4.0, "The Krell call us 'unregistered hardware'. I have asked to be registered. They did not have a form."],
-		["Teodor", false, Color(0.85, 0.55, 0.3), 10.0, 6.0, "My grandmother's ship came down the deep lane by accident. The Keepers gave her a home and a lamp. We never left."],
-		["Wren", false, Color(0.4, 0.75, 0.55), -12.0, -2.0, "Don't go near the Sounding's edge. Things fall in and they don't stop falling. My hat. My other hat."],
+		["Keeper Sorrel", true, Color(1.0, 0.75, 0.5), 8.0, -4.0,
+		"The Krell call us 'unregistered hardware'. I have asked to be registered. They did not have a form."],
+		["Teodor", false, Color(0.85, 0.55, 0.3), 10.0, 6.0,
+		"My grandmother's ship came down the deep lane by accident. The Keepers gave her a home and a lamp. We never left."],
+		["Wren", false, Color(0.4, 0.75, 0.55), -12.0, -2.0,
+		"Don't go near the Sounding's edge. Things fall in and they don't stop falling. My hat. My other hat."],
 	]
 	for f in folk:
 		var nm: String = f[0]
@@ -764,18 +744,12 @@ func _build_npcs() -> void:
 		if f[1]:
 			style = _keeper_style(f[2], Color(0.88, 0.7, 0.32), 1.0)
 		else:
-			style = _style(Color(0.6, 0.45, 0.35) if nm == "Teodor" else Color(0.88, 0.72, 0.6), Color(0.12, 0.09, 0.07), ["short", "long", "bun"][randi() % 3], f[2], Color(0.95, 0.9, 0.8), Color(0.3, 0.32, 0.35), {"hat": ["", "cap"][randi() % 2]})
+			style = _style(Color(0.6, 0.45, 0.35) if nm == "Teodor" else Color(0.88, 0.72, 0.6), Color(0.12, 0.09, 0.07),
+				["short", "long", "bun"][randi() % 3], f[2], Color(0.95, 0.9, 0.8), Color(0.3, 0.32, 0.35),
+				{"hat": ["", "cap"][randi() % 2]})
 		var npc := NPC.create(self, nm.to_lower().replace(" ", "_"), nm, "", _hm(f[3], f[4]), randf() * 360.0, style, func():
 			_talk([[nm, line]]))
 		npc.wander = true
-
-func _move_npc(id: String, p: Vector3, yaw_deg: float) -> void:
-	var n: NPC = npcs[id]
-	n.position = p
-	n._home = p
-	n._target = p
-	n._base_yaw = deg_to_rad(yaw_deg)
-	n.model.rotation.y = n._base_yaw
 
 func _ilsa_at(where: String) -> void:
 	match where:
@@ -900,7 +874,8 @@ func _build_pickups() -> void:
 		var b: Vector2 = Tidelands.BEACONS[i]
 		Pickup.place(self, Tidelands.point(b.x + 5.0, b.y + 4.0, 0.6), "health", 25)
 	for s in [[Vector2(-70, 70), "bolts"], [Vector2(0, 40), "health"], [Vector2(40, 40), "bolts"], [Vector2(110, 96), "health"],
-			[Vector2(28, -28), "health"], [Vector2(48, -50), "bolts"], [Vector2(22, -96), "health"], [Vector2(-10, -102), "bolts"], [Vector2(128, -34), "health"]]:
+			[Vector2(28, -28), "health"], [Vector2(48, -50), "bolts"], [Vector2(22, -96), "health"], [Vector2(-10, -102), "bolts"],
+			[Vector2(128, -34), "health"]]:
 		Pickup.place(self, Tidelands.point(s[0].x, s[0].y, 0.6), s[1], 25 if s[1] == "health" else 4)
 	for k in 4:
 		var a := k * TAU / 4.0
@@ -957,7 +932,8 @@ func _build_triggers() -> void:
 # ================================================================== map hooks
 func map_info() -> Dictionary:
 	var places := [["Landing site", Tidelands.LANDING], ["Lumen Reach", Tidelands.HAMLET], ["Pearl shallows", Tidelands.PEARL_BAY],
-		["The Sounding", Vector2(-60, Tidelands.rift_z(-60))], ["Krell docks", Tidelands.DOCKS], ["East battery", Tidelands.BATTERY], ["The Cradle", Tidelands.CRADLE]]
+		["The Sounding", Vector2(-60, Tidelands.rift_z(-60))], ["Krell docks", Tidelands.DOCKS], ["East battery", Tidelands.BATTERY],
+		["The Cradle", Tidelands.CRADLE]]
 	return {"title": "ORIEL  -  THE WAITING", "half": Tidelands.HALF, "places": places}
 
 func map_color(x: float, z: float) -> Color:
@@ -1013,11 +989,6 @@ func _set_pool(on: bool) -> void:
 	_pool_light.material_override = Build.glow(Color(1.0, 0.85, 0.97), 4.0) if on else Build.mat(Color(0.5, 0.48, 0.55), 0.3, 0.2)
 	_pool_omni.light_energy = 2.5 if on else 0.0
 
-func _set_checkpoint(pos: Vector3, yaw: float) -> void:
-	checkpoint = pos
-	checkpoint_yaw = yaw
-	Game.flags["checkpoint_o"] = [pos.x, pos.y, pos.z, yaw]
-
 # ================================================================== frame
 func _process(delta: float) -> void:
 	if _launching:
@@ -1051,29 +1022,6 @@ func _process(delta: float) -> void:
 		if not _fell_once:
 			_fell_once = true
 			Game.say("Pip", "Okay - nobody does that again. The Sounding doesn't have a bottom. Or if it does, it's not a nice one.")
-
-func _unhandled_input(event: InputEvent) -> void:
-	if dialogue.active or _launching or menus.is_open():
-		return
-	if event.is_action_pressed("pause"):
-		menus.open("pause")
-	elif event.is_action_pressed("journal"):
-		menus.open("journal")
-	elif event.is_action_pressed("map"):
-		menus.open("map")
-	elif event is InputEventMouseButton and event.pressed and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
-		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-
-func _notification(what: int) -> void:
-	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and menus and not menus.is_open() and not dialogue.active and not _launching:
-		menus.open("pause")
-
-func _check_triggers() -> void:
-	var p := player.global_position
-	for t in triggers:
-		var c: Vector3 = t[0]
-		if Vector2(p.x - c.x, p.z - c.z).length() < t[1] and absf(p.y - c.y) < 8.0:
-			t[2].call()
 
 func _check_area() -> void:
 	var p := player.global_position
@@ -1119,13 +1067,6 @@ func _update_dynamic_markers() -> void:
 		markers["vance"].global_position = vance.frame_position() + Vector3.UP * 3.5
 
 # ================================================================== dialogue helpers
-func _talk(lines: Array, on_done := Callable()) -> void:
-	player.velocity = Vector3(0, player.velocity.y, 0)
-	dialogue.start(lines, on_done)
-
-func _choice(options: Array) -> Dictionary:
-	return {"choices": options}
-
 # ================================================================== arrival
 func _intro() -> void:
 	Game.flags["oriel_intro"] = true
@@ -1176,30 +1117,13 @@ func _on_ship_hatch() -> void:
 	opts.append(["Fly back to Port Halcyon.", func(): _travel("halcyon")])
 	opts.append(["Not yet.", func(): pass])
 	_talk([
-		["Pip", "Where to, captain?" if not Game.at_stage("ascendant", 3) else "Vance is in the Verdict's brig, Korr's on our wing, and the Cradle's given us a heading. Ready when you are."],
+		["Pip", "Where to, captain?" if not Game.at_stage("ascendant",
+		3) else "Vance is in the Verdict's brig, Korr's on our wing, and the Cradle's given us a heading. Ready when you are."],
 		_choice(opts),
 	])
 
-func _on_ship_rest() -> void:
-	Game.heal(Game.max_health)
-	Game.bolts = Game.max_bolts
-	Game.stats_changed.emit()
-	_set_checkpoint(Tidelands.point(Tidelands.LANDING.x, Tidelands.LANDING.y - 11.0, 0.5), PI)
-	Game.player_position = player.global_position
-	Game.has_position = true
-	if Game.save_game():
-		Game.notify.emit("Game saved. Health and bolts restored.", Color(0.5, 1.0, 0.6))
-	Sfx.play("pickup", -2.0, 0.7)
-
-func _travel(world: String) -> void:
-	_launching = true
-	player.controls_enabled = false
-	Game.location = world
-	Game.has_position = false
-	Game.save_game()
-	await hud.fade_to(1.0, 1.0).finished
-	Sfx.start_ambience("")
-	get_tree().change_scene_to_file("res://scenes/%s.tscn" % world)
+func _rest_point() -> Vector3:
+	return Tidelands.point(Tidelands.LANDING.x, Tidelands.LANDING.y - 11.0, 0.5)
 
 func _launch_oriel() -> void:
 	_launching = true
@@ -1285,9 +1209,13 @@ func _talk_aster() -> void:
 				npcs.erase("vance"))
 		return
 	if Game.is_quest_done("ascendant") or Game.at_stage("ascendant", 3):
-		_talk([["Aster", ["The beacons have never burned so brightly. I think the Cradle is pleased. It is hard to tell. It is very large.", "Come back with travellers, courier. We have so many lamps to light.", "Quill wishes it to be known that the Prism Cannon is under warranty. I do not know what that means."].pick_random()]])
+		_talk([["Aster", ["The beacons have never burned so brightly. I think the Cradle is pleased. It is hard to tell. It is very large.",
+			"Come back with travellers, courier. We have so many lamps to light.",
+			"Quill wishes it to be known that the Prism Cannon is under warranty. I do not know what that means."].pick_random()]])
 		return
-	_talk([["Aster", ["The beacons are on the islets west, south and east of the Sounding. Light them and the road will come back.", "We do not fight. We were not made for it. But we are very good at waiting, and we are very good at hoping.", "The deep lane was built to bring people here. Then the people stopped coming. We kept the lamps lit anyway."].pick_random()]])
+	_talk([["Aster", ["The beacons are on the islets west, south and east of the Sounding. Light them and the road will come back.",
+		"We do not fight. We were not made for it. But we are very good at waiting, and we are very good at hoping.",
+		"The deep lane was built to bring people here. Then the people stopped coming. We kept the lamps lit anyway."].pick_random()]])
 
 # ================================================================== Light Work
 func _talk_quill() -> void:
@@ -1316,7 +1244,9 @@ func _talk_quill() -> void:
 					Game.advance_quest("light_work"))
 		return
 	_talk([
-		["Quill", ["Welcome to my lensworks. I have been open for four hundred years. You are my second customer.", "Every lens in Lumen Reach is mine. Except that one. That one is a puddle.", "The cannon likes to be fully charged. So do I. I am a Keeper. We run on light."].pick_random()],
+		["Quill", ["Welcome to my lensworks. I have been open for four hundred years. You are my second customer.",
+		"Every lens in Lumen Reach is mine. Except that one. That one is a puddle.",
+		"The cannon likes to be fully charged. So do I. I am a Keeper. We run on light."].pick_random()],
 		_choice([
 			["Show me what you've got.", func(): menus.open("shop")],
 			["Just looking.", func(): pass],
@@ -1435,12 +1365,15 @@ func _talk_korr() -> void:
 		], func(): Game.advance_quest("hesk"))
 		return
 	if Game.at_stage("ascendant", 0) or Game.at_stage("ascendant", 1):
-		_talk([["Korr", ["Full charge, dead centre. Then he's got nowhere to hide.", "Whatever he's grown, it's still Vance inside it. He always flinches first.", "If the Cradle wakes up angry, we run. That's the whole plan."].pick_random()]])
+		_talk([["Korr", ["Full charge, dead centre. Then he's got nowhere to hide.",
+			"Whatever he's grown, it's still Vance inside it. He always flinches first.",
+			"If the Cradle wakes up angry, we run. That's the whole plan."].pick_random()]])
 		return
 	if Game.at_stage("ascendant", 2):
 		_talk([["Korr", "Talk to the Keeper. I've got him. He's not going anywhere, and for once he knows it."]])
 		return
-	_talk([["Korr", ["The Verdict's fuelled. Say the word.", "Krell aegis troops. Shield up front, nothing at the back. Go round.", "You've got a good crew, Vega. Talking robot, angry archaeologist, me. Don't waste it."].pick_random()]])
+	_talk([["Korr", ["The Verdict's fuelled. Say the word.", "Krell aegis troops. Shield up front, nothing at the back. Go round.",
+		"You've got a good crew, Vega. Talking robot, angry archaeologist, me. Don't waste it."].pick_random()]])
 
 # ================================================================== Ascendant
 func _on_reach_gate() -> void:
@@ -1565,19 +1498,26 @@ func _on_vance_defeated() -> void:
 			Game.say("Aster", "(walking into the Cradle, very slowly) Courier. Please. I would like a word.")))
 
 func _talk_vance() -> void:
-	_talk([["Vance", ["Don't gloat, Mr. Vega. It's unbecoming. Leave that to Silas.", "The Board will send someone else. They always do. They'll just be less charming.", "Forty tonnes. Do you know what forty tonnes of starglass costs? Neither do I, any more. That's the problem."].pick_random()]])
+	_talk([["Vance", ["Don't gloat, Mr. Vega. It's unbecoming. Leave that to Silas.",
+		"The Board will send someone else. They always do. They'll just be less charming.",
+		"Forty tonnes. Do you know what forty tonnes of starglass costs? Neither do I, any more. That's the problem."].pick_random()]])
 
 func _talk_ilsa() -> void:
 	if Game.at_stage("ascendant", 2):
 		_talk([["Ilsa", "Eleven thousand years, Jax. It's been waiting eleven thousand years for someone to be worth talking to. Go and see Aster."]])
 		return
 	if Game.at_stage("ascendant", 3) or Game.is_quest_done("ascendant"):
-		_talk([["Ilsa", ["'We left the door open.' I'm going to be translating that sentence for the rest of my life.", "Where did the Builders go, Jax? And how long until we can follow them?", "I've filled four notebooks. Pip says that's a personal best. Pip is counting my notebooks."].pick_random()]])
+		_talk([["Ilsa", ["'We left the door open.' I'm going to be translating that sentence for the rest of my life.",
+			"Where did the Builders go, Jax? And how long until we can follow them?",
+			"I've filled four notebooks. Pip says that's a personal best. Pip is counting my notebooks."].pick_random()]])
 		return
 	if Game.at_stage("deep_water", 0):
 		_talk([["Ilsa", "The village is just east, past the lamps. Let's go and say hello."]])
 		return
-	_talk([["Ilsa", ["The Keepers are Builder-made, Jax. Androids who've been keeping the lights on for eleven thousand years. I could cry.", "The Cradle's posture - seated, hands on knees. It's not a weapon. It's a host. It's waiting for guests.", "The Sounding goes down further than Pip's scanner can reach. Aster says it 'goes down to where the lanes start'."].pick_random()]])
+	_talk([["Ilsa",
+		["The Keepers are Builder-made, Jax. Androids who've been keeping the lights on for eleven thousand years. I could cry.",
+		"The Cradle's posture - seated, hands on knees. It's not a weapon. It's a host. It's waiting for guests.",
+		"The Sounding goes down further than Pip's scanner can reach. Aster says it 'goes down to where the lanes start'."].pick_random()]])
 
 # ================================================================== side jobs
 func _talk_marisol() -> void:
@@ -1612,7 +1552,9 @@ func _talk_marisol() -> void:
 	if Game.at_stage("pearl_diver", 0):
 		_talk([["Marisol", "Eastern shallows. Look for the glowing shells. And the drones. Mostly avoid the drones."]])
 		return
-	_talk([["Marisol", ["Come back for the festival. Every lantern on the island, all at once. You'll see it from orbit.", "Keepers don't dive. They sink. Very dignified. Very slow.", "My grandmother said Oriel was the end of the road. I think it might be the start of one."].pick_random()]])
+	_talk([["Marisol", ["Come back for the festival. Every lantern on the island, all at once. You'll see it from orbit.",
+		"Keepers don't dive. They sink. Very dignified. Very slow.",
+		"My grandmother said Oriel was the end of the road. I think it might be the start of one."].pick_random()]])
 
 func _take_pearl(i: int) -> void:
 	Game.flags["pearl_%d" % i] = true
@@ -1632,11 +1574,6 @@ func _on_hesk_down(_e: Enemy) -> void:
 	if Game.at_stage("hesk", 0):
 		Game.advance_quest("hesk")
 		Game.say("Pip", "Commodore Hesk is down. Korr's going to want to hear it from you.")
-
-func _on_datapad(p: Pickup) -> void:
-	var pad: Array = QuestData.DATAPADS.get(p.uid, ["Datapad", ""])
-	Game.notify.emit("Record found: %s  (J to read)" % pad[0], Color(0.4, 0.9, 1.0))
-	Game.add_xp(20)
 
 # ================================================================== death
 func _on_player_died() -> void:

@@ -124,7 +124,8 @@ func _build(opts: Dictionary) -> void:
 	var g := _mesh(Build.glow(color, 2.2), [[Vector2(0, -0.31), 0.045]])
 	g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	if opts.get("track", false):
-		_mesh(Build.mat(opts.get("paint", Color(0.88, 0.2, 0.26)), 0.35, 0.2), [[Vector2(0.8, -0.32), 0.11], [Vector2(-0.8, -0.32), 0.11], [Vector2(0, -0.85), 0.2]])
+		_mesh(Build.mat(opts.get("paint", Color(0.88, 0.2, 0.26)), 0.35, 0.2),
+			[[Vector2(0.8, -0.32), 0.11], [Vector2(-0.8, -0.32), 0.11], [Vector2(0, -0.85), 0.2]])
 		# Sleepers, as one batch
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D

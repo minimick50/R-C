@@ -175,9 +175,6 @@ static func m_basalt() -> Material:
 static func m_brass() -> Material:
 	return Build.mat(Color(0.82, 0.6, 0.3), 0.3, 0.85)
 
-static func m_canvas(c: Color) -> Material:
-	return Build.mat(c, 0.9)
-
 static func m_wood() -> Material:
 	return Build.mat(Color(0.36, 0.24, 0.16), 0.9)
 
@@ -190,9 +187,6 @@ static func m_dark() -> Material:
 static func m_krell() -> Material:
 	return Build.mat(Color(0.95, 0.72, 0.15), 0.45, 0.4)
 
-static func m_lamp() -> Material:
-	return Build.glow(Color(1.0, 0.78, 0.42), 3.0)
-
 # ================================================================== builders
 ## A Wayfarer tent: a patched canvas cone on poles, with a prayer-banner on top. Returns the door point.
 static func tent(parent: Node3D, pos: Vector3, yaw: float, r: float, cloth: Color, sign_text := "") -> Vector3:
@@ -202,7 +196,9 @@ static func tent(parent: Node3D, pos: Vector3, yaw: float, r: float, cloth: Colo
 	root.rotation.y = yaw
 	var body := StaticBody3D.new()
 	root.add_child(body)
-	Models.place(root, "outlands/wayfarer_tent", Vector3.ZERO, 0.0, r / 3.9, {"canvas_sail": cloth.lerp(Color(0.92, 0.86, 0.74), 0.25), "cloth_red": cloth.darkened(0.45), "planks_wood": Color(0.42, 0.29, 0.19)})
+	Models.place(root, "outlands/wayfarer_tent", Vector3.ZERO, 0.0, r / 3.9,
+		{"canvas_sail": cloth.lerp(Color(0.92, 0.86, 0.74), 0.25), "cloth_red": cloth.darkened(0.45),
+		"planks_wood": Color(0.42, 0.29, 0.19)})
 	Build.cyl(root, r * 0.96, 0.08, Build.mat(cloth.darkened(0.25), 0.95, 0.0, 0.0, "quilt"), Vector3(0, 0.06, 0), Vector3.ZERO, -1.0, 24)
 	Build.collider_cyl(body, r * 0.95, r * 1.4, Vector3(0, r * 0.7, 0))
 	Build.light(root, Vector3(0, 2.0, r + 0.9), Color(1.0, 0.75, 0.45), 1.0, 7.0)
@@ -226,7 +222,9 @@ static func pylon(parent: Node3D, pos: Vector3) -> void:
 ## Twilight flora: a bundle of tall dark reeds tipped with glowing bulbs.
 static func glowreed(parent: Node3D, pos: Vector3, s: float, rng: RandomNumberGenerator, night: bool) -> void:
 	var stem := Build.mat(Color(0.2, 0.18, 0.24) if night else Color(0.34, 0.3, 0.16), 0.9)
-	var bulb_col: Color = [Color(0.6, 0.5, 1.0), Color(0.5, 0.9, 1.0), Color(1.0, 0.55, 0.8)][rng.randi() % 3] if night else [Color(1.0, 0.75, 0.35), Color(1.0, 0.55, 0.3), Color(0.95, 0.9, 0.5)][rng.randi() % 3]
+	var bulb_col: Color = [Color(0.6, 0.5, 1.0), Color(0.5, 0.9, 1.0),
+		Color(1.0, 0.55, 0.8)][rng.randi() % 3] if night else [Color(1.0, 0.75, 0.35), Color(1.0, 0.55, 0.3),
+		Color(0.95, 0.9, 0.5)][rng.randi() % 3]
 	var bulb := Build.glow(bulb_col, 2.2)
 	for k in rng.randi_range(3, 6):
 		var h := rng.randf_range(2.0, 4.5) * s
@@ -242,7 +240,9 @@ static func glowreed(parent: Node3D, pos: Vector3, s: float, rng: RandomNumberGe
 static func sunglass(parent: Node3D, pos: Vector3, s: float, rng: RandomNumberGenerator) -> void:
 	var m := Build.mat(Color(0.95, 0.8, 0.5, 0.6), 0.05, 0.3)
 	for k in rng.randi_range(1, 3):
-		var b := Build.box(parent, Vector3(rng.randf_range(0.4, 1.0), rng.randf_range(1.2, 3.0), rng.randf_range(0.2, 0.5)) * s, m, pos + Vector3(rng.randf_range(-0.8, 0.8), 0.6 * s, rng.randf_range(-0.8, 0.8)), Vector3(rng.randf_range(-25, 25), rng.randf() * 180.0, rng.randf_range(-25, 25)))
+		var b := Build.box(parent, Vector3(rng.randf_range(0.4, 1.0), rng.randf_range(1.2, 3.0), rng.randf_range(0.2, 0.5)) * s, m,
+			pos + Vector3(rng.randf_range(-0.8, 0.8), 0.6 * s, rng.randf_range(-0.8, 0.8)),
+			Vector3(rng.randf_range(-25, 25), rng.randf() * 180.0, rng.randf_range(-25, 25)))
 		b.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 ## A lost Wayfarer lantern (the Episode 8 collectible): a small brass lamp left glowing on a cairn.

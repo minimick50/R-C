@@ -34,7 +34,8 @@ func _ready() -> void:
 	body.add_to_group("disc_pass")
 	Models.place(self, "devices/chime", Vector3.ZERO, 0.0, 1.0, {"stone_block": Color(0.12, 0.105, 0.155)})
 	for side in 4:
-		var g := Build.box(self, Vector3(0.46, 2.2, 0.06), Build.mat(Color(0.3, 0.28, 0.36), 0.6), Vector3(0, 3.0, 0.655).rotated(Vector3.UP, side * PI * 0.5), Vector3(0, side * 90.0, 0))
+		var g := Build.box(self, Vector3(0.46, 2.2, 0.06), Build.mat(Color(0.3, 0.28, 0.36), 0.6),
+			Vector3(0, 3.0, 0.655).rotated(Vector3.UP, side * PI * 0.5), Vector3(0, side * 90.0, 0))
 		g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		_glyphs.append(g)
 	Build.collider_box(body, Vector3(1.4, 6.0, 1.4), Vector3(0, 3.0, 0))

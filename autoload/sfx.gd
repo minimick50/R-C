@@ -13,16 +13,21 @@ const ALIAS := {
 	"blaster": ["wpn_blaster", 0.0], "phaser": ["wpn_phaser_start", 0.0], "crossbow": ["wpn_crossbow", 0.0], "wrench": ["wpn_wrench_swing", 0.0],
 	"hit": ["imp_robot", 0.0], "clang": ["wpn_wrench_hit", 0.0], "explode": ["exp_medium", 2.0], "hurt": ["jax_hurt_thud", 0.0],
 	"jump": ["jax_jump_spring", -4.0], "boost": ["jax_double_jump", -2.0], "pickup": ["pick_item", 0.0], "coin": ["pick_coin", -2.0],
-	"ui": ["ui_click", -2.0], "knock": ["foot_stone", 7.0], "shield": ["imp_shield", 0.0], "crystal": ["crystal_ring", -2.0], "engine": ["mach_door_hydraulic", 0.0],
+	"ui": ["ui_click", -2.0], "knock": ["foot_stone", 7.0], "shield": ["imp_shield", 0.0], "crystal": ["crystal_ring", -2.0],
+	"engine": ["mach_door_hydraulic", 0.0],
 	"objective": ["pick_quest", -3.0], "quest": ["ui_open", 0.0], "complete": ["power_up", -2.0], "levelup": ["power_up", 0.0], "talk": ["ui_tick", -4.0],
 }
 
 ## Recorded sounds laid under the synthesised ambience of each world: kind -> [[clip, dB], ...]
 const BEDS := {
-	"jungle": [["amb_jungle_insects", -16.0], ["amb_birds", -13.0]], "haven": [["amb_birds", -12.0], ["amb_river", -26.0]], "city": [["amb_city", -14.0], ["amb_wind", -20.0], ["city_traffic", -24.0]],
+	"jungle": [["amb_jungle_insects", -16.0], ["amb_birds", -13.0]], "haven": [["amb_birds", -12.0], ["amb_river", -26.0]],
+	"city": [["amb_city", -14.0], ["amb_wind", -20.0], ["city_traffic", -24.0]],
 	"ice": [["amb_wind_cold", -10.0]], "desert": [["amb_wind", -14.0]], "forge": [["lava_loop", -16.0], ["amb_quake_rumble", -18.0]],
-	"tide": [["amb_wind", -20.0], ["amb_birds", -18.0]], "foundry": [["amb_machine_room", -16.0], ["amb_wind", -20.0]], "meridian": [["amb_night_insects", -16.0], ["amb_wind", -20.0]],
-	"seren": [["amb_birds", -15.0], ["amb_wind", -18.0]], "farthing": [["amb_birds", -16.0], ["amb_wind", -15.0]], "jubilee": [["amb_night_insects", -20.0], ["amb_crowd", -20.0]], "vesper": [["amb_rain", -10.0], ["amb_wind_cold", -12.0]], "vesper_clear": [["amb_wind", -18.0], ["amb_birds", -16.0]],
+	"tide": [["amb_wind", -20.0], ["amb_birds", -18.0]], "foundry": [["amb_machine_room", -16.0], ["amb_wind", -20.0]],
+	"meridian": [["amb_night_insects", -16.0], ["amb_wind", -20.0]],
+	"seren": [["amb_birds", -15.0], ["amb_wind", -18.0]], "farthing": [["amb_birds", -16.0], ["amb_wind", -15.0]],
+	"jubilee": [["amb_night_insects", -20.0], ["amb_crowd", -20.0]], "vesper": [["amb_rain", -10.0], ["amb_wind_cold", -12.0]],
+	"vesper_clear": [["amb_wind", -18.0], ["amb_birds", -16.0]],
 }
 
 var sounds := {}
@@ -438,7 +443,7 @@ func _seren_sample(t: float, _i: int) -> float:
 # ------------------------------------------------------------------ synthesis
 func _build() -> void:
 	sounds["amb_jungle"] = _loop(8.0, _jungle_sample)
-	sounds["amb_space"] = _loop(6.0, func(t, i): return sin(TAU * 55.0 * t) * 0.15 + sin(TAU * 82.5 * t) * 0.1 + (randf() * 2 - 1) * 0.02)
+	sounds["amb_space"] = _loop(6.0, func(t, _i): return sin(TAU * 55.0 * t) * 0.15 + sin(TAU * 82.5 * t) * 0.1 + (randf() * 2 - 1) * 0.02)
 
 var _noise_lp := 0.0
 func _jungle_sample(t: float, _i: int) -> float:

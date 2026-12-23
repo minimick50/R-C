@@ -119,7 +119,6 @@ static func bridge_angles(id: String) -> Array:
 static func m_deck() -> Material: return Build.mat(Color(0.56, 0.49, 0.44), 0.7, 0.0, 0.0, "masonry")
 static func m_deck_dark() -> Material: return Build.mat(Color(0.4, 0.37, 0.38), 0.7, 0.0, 0.0, "slabs")
 static func m_rock() -> Material: return Build.mat(Color(0.52, 0.36, 0.31), 0.95, 0.0, 0.0, "cliff")
-static func m_rock_dark() -> Material: return Build.mat(Color(0.34, 0.27, 0.33), 0.95, 0.0, 0.0, "rock_dark")
 static func m_white() -> Material: return Build.mat(Color(0.94, 0.93, 0.9), 0.45, 0.1)
 static func m_gold() -> Material: return Build.mat(Color(0.9, 0.7, 0.3), 0.3, 0.85)
 static func m_glass() -> Material: return Build.mat(Color(0.35, 0.65, 0.9, 0.55), 0.05, 0.3)
@@ -246,7 +245,8 @@ static func building(parent: Node3D, pos: Vector3, facing: float, size: Vector3,
 	Build.box(body, size, wm, Vector3(0, size.y * 0.5, 0))
 	Build.collider_box(body, size, Vector3(0, size.y * 0.5, 0))
 	Build.box(body, Vector3(size.x + 0.6, 0.4, size.z + 0.6), m_gold(), Vector3(0, size.y + 0.2, 0))
-	Models.place(body, "post/rotunda", Vector3(0, size.y + 0.35, -size.z * 0.06), 0.0, minf(size.x, size.z) * 0.043, {"plaster_cream": Color(0.94, 0.93, 0.9), "tiles_roof": accent.lerp(Color(0.5, 0.55, 0.68), 0.35)})
+	Models.place(body, "post/rotunda", Vector3(0, size.y + 0.35, -size.z * 0.06), 0.0, minf(size.x, size.z) * 0.043,
+		{"plaster_cream": Color(0.94, 0.93, 0.9), "tiles_roof": accent.lerp(Color(0.5, 0.55, 0.68), 0.35)})
 	# Gilded pilasters and tall arched windows round the other three sides
 	var windows := []
 	for side in range(1, 4):
@@ -258,7 +258,8 @@ static func building(parent: Node3D, pos: Vector3, facing: float, size: Vector3,
 			Build.box(f, Vector3(0.4, size.y, 0.3), m_white(), Vector3(-wide * 0.5 + k * wide / bays, size.y * 0.5, deep * 0.5 + 0.05))
 			if k < bays:
 				var h := size.y * 0.5 / 2.05
-				windows.append(f.transform * Transform3D(Basis.from_scale(Vector3(minf(h, wide / bays * 0.44), h, 1.1)), Vector3(-wide * 0.5 + (k + 0.5) * wide / bays, size.y * 0.27, deep * 0.5)))
+				windows.append(f.transform * Transform3D(Basis.from_scale(Vector3(minf(h, wide / bays * 0.44), h, 1.1)),
+					Vector3(-wide * 0.5 + (k + 0.5) * wide / bays, size.y * 0.27, deep * 0.5)))
 	Build.box(body, Vector3(size.x + 0.36, 0.55, size.z + 0.36), m_deck_dark(), Vector3(0, 0.27, 0))
 	# Front: door, shop windows, upper windows, awning, sign
 	var front := size.z * 0.5
@@ -281,8 +282,10 @@ static func building(parent: Node3D, pos: Vector3, facing: float, size: Vector3,
 		var tall := minf(size.y - 6.1, 2.4)
 		var n := maxi(3, int(size.x / 2.6))
 		for k in n:
-			windows.append(Transform3D(Basis.from_scale(Vector3(minf(tall / 1.95, 1.05), tall / 2.05, 1.0)), Vector3((k - (n - 1) * 0.5) * (size.x - 1.6) / n, 5.5, front)))
-	Models.many(body, "post/sash", windows, {"plaster_cream": Color(0.94, 0.93, 0.9), "paint_blue": Color(0.82, 0.62, 0.26), "paint_red": accent, "glow_warm": Color(1.0, 0.86, 0.62)})
+			windows.append(Transform3D(Basis.from_scale(Vector3(minf(tall / 1.95, 1.05), tall / 2.05, 1.0)),
+				Vector3((k - (n - 1) * 0.5) * (size.x - 1.6) / n, 5.5, front)))
+	Models.many(body, "post/sash", windows, {"plaster_cream": Color(0.94, 0.93, 0.9), "paint_blue": Color(0.82, 0.62, 0.26),
+		"paint_red": accent, "glow_warm": Color(1.0, 0.86, 0.62)})
 	# A sloping striped awning with a hanging edge
 	var strips := int(size.x * 0.9 / 0.9)
 	for k in strips:
@@ -307,7 +310,9 @@ static func market_stall(parent: Node3D, pos: Vector3, facing: float, cloth: Col
 # ------------------------------------------------------------------ landmarks
 static func landing_pad(parent: Node3D) -> void:
 	var c := centre("pad")
-	StarFloor.arena(parent, c + Vector3(0, 0.005, 0), 13.2, Build.mat(Color(0.86, 0.78, 0.7), 0.7, 0.0, 0.0, "slabs"), Build.mat(Color(0.2, 0.24, 0.36), 0.5, 0.1, 0.0, "slabs"), Build.mat(Color(0.98, 0.62, 0.24), 0.45, 0.1), Color(1.0, 0.72, 0.4), {"motif": "launch", "inner": 3.4, "bands": 2.6, "salt": 77})
+	StarFloor.arena(parent, c + Vector3(0, 0.005, 0), 13.2, Build.mat(Color(0.86, 0.78, 0.7), 0.7, 0.0, 0.0, "slabs"),
+		Build.mat(Color(0.2, 0.24, 0.36), 0.5, 0.1, 0.0, "slabs"), Build.mat(Color(0.98, 0.62, 0.24), 0.45, 0.1), Color(1.0, 0.72, 0.4),
+		{"motif": "launch", "inner": 3.4, "bands": 2.6, "salt": 77})
 	for i in 8:
 		var a := i * TAU / 8.0
 		Build.sphere(parent, 0.25, Build.glow(Color(0.4, 0.9, 1.0), 3.0), c + Vector3(sin(a) * 13.5, 0.25, cos(a) * 13.5), Vector3.ONE, 8)
@@ -336,7 +341,8 @@ static func promenade(parent: Node3D, rng: RandomNumberGenerator) -> Dictionary:
 	parent.add_child(orrery)
 	Build.cyl(parent, 0.15, 4.2, m_gold(), c + Vector3(0, 2.9, 0))
 	Build.sphere(orrery, 0.9, Build.glow(Color(1.0, 0.75, 0.35), 3.0))
-	var planets := [[2.2, 0.3, Color(0.3, 0.75, 0.4)], [3.4, 0.45, Color(0.35, 0.6, 0.95)], [4.6, 0.38, Color(0.75, 0.85, 0.95)], [5.8, 0.6, Color(0.9, 0.55, 0.3)]]
+	var planets := [[2.2, 0.3, Color(0.3, 0.75, 0.4)], [3.4, 0.45, Color(0.35, 0.6, 0.95)], [4.6, 0.38, Color(0.75, 0.85, 0.95)],
+		[5.8, 0.6, Color(0.9, 0.55, 0.3)]]
 	for i in planets.size():
 		var pl: Array = planets[i]
 		var arm := Node3D.new()
@@ -349,7 +355,9 @@ static func promenade(parent: Node3D, rng: RandomNumberGenerator) -> Dictionary:
 	out["orrery"] = orrery
 	Build.light(parent, c + Vector3(0, 6.5, 0), Color(1.0, 0.75, 0.4), 3.0, 18.0)
 	# The lanes and the worlds they go to, laid out in the paving with the orrery at the middle
-	StarFloor.make(parent, c, 24.4, Build.mat(Color(0.84, 0.72, 0.62), 0.7, 0.0, 0.0, "stone"), Build.mat(Color(0.13, 0.2, 0.36), 0.45, 0.1, 0.0, "stone"), Build.mat(Color(0.95, 0.7, 0.34), 0.4, 0.3, 0.1), Color(0.6, 0.95, 1.0), 12)
+	StarFloor.make(parent, c, 24.4, Build.mat(Color(0.84, 0.72, 0.62), 0.7, 0.0, 0.0, "stone"),
+		Build.mat(Color(0.13, 0.2, 0.36), 0.45, 0.1, 0.0, "stone"), Build.mat(Color(0.95, 0.7, 0.34), 0.4, 0.3, 0.1), Color(0.6, 0.95, 1.0),
+		12)
 	# Lamps
 	for i in 12:
 		var a := i * TAU / 12.0 + 0.13
@@ -364,9 +372,15 @@ static func promenade(parent: Node3D, rng: RandomNumberGenerator) -> Dictionary:
 ## What fills a square in a trading city: pavement tables, a stall or two, somebody's cart, and a telescope that takes coins.
 static func _market(parent: Node3D, c: Vector3) -> void:
 	var spot := func(deg: float, r: float) -> Vector3: return c + Vector3(sin(deg_to_rad(deg)), 0, cos(deg_to_rad(deg))) * r
-	for g in [["props/prop_stall", 21.0, 16.2, 201.0, 1.0, Vector3(3.6, 2.5, 1.7)], ["props/prop_stall", 150.0, 15.6, 330.0, 1.0, Vector3(3.6, 2.5, 1.7)], ["props/prop_stall", -36.0, 16.4, 144.0, 1.0, Vector3(3.6, 2.5, 1.7)],
-		["dress/cart", 29.0, 18.8, 300.0, 1.0, Vector3(1.6, 1.2, 2.6)], ["fair/balloons", 50.0, 20.6, 0.0, 1.0, Vector3(0.7, 1.6, 0.7)], ["dress/parcel_heap", 68.0, 21.8, 20.0, 0.7, Vector3(2.2, 1.3, 2.2)], ["parcel_stack", 73.5, 24.2, 80.0, 0.66, Vector3(1.8, 1.8, 1.2)],
-		["dress/telescope", 206.0, 21.6, 20.0, 1.1, Vector3(0.8, 1.4, 0.8)], ["dress/telescope", 172.0, 21.4, 0.0, 1.1, Vector3(0.8, 1.4, 0.8)], ["dress/pots", 156.0, 18.2, 0.0, 0.9, Vector3(1.4, 1.0, 1.4)], ["dress/planter", -47.0, 18.6, 50.0, 1.0, Vector3(1.6, 1.0, 1.0)],
+	for g in [["props/prop_stall", 21.0, 16.2, 201.0, 1.0, Vector3(3.6, 2.5, 1.7)],
+		["props/prop_stall", 150.0, 15.6, 330.0, 1.0, Vector3(3.6, 2.5, 1.7)],
+		["props/prop_stall", -36.0, 16.4, 144.0, 1.0, Vector3(3.6, 2.5, 1.7)],
+		["dress/cart", 29.0, 18.8, 300.0, 1.0, Vector3(1.6, 1.2, 2.6)], ["fair/balloons", 50.0, 20.6, 0.0, 1.0, Vector3(0.7, 1.6, 0.7)],
+		["dress/parcel_heap", 68.0, 21.8, 20.0, 0.7, Vector3(2.2, 1.3, 2.2)],
+		["parcel_stack", 73.5, 24.2, 80.0, 0.66, Vector3(1.8, 1.8, 1.2)],
+		["dress/telescope", 206.0, 21.6, 20.0, 1.1, Vector3(0.8, 1.4, 0.8)],
+		["dress/telescope", 172.0, 21.4, 0.0, 1.1, Vector3(0.8, 1.4, 0.8)], ["dress/pots", 156.0, 18.2, 0.0, 0.9, Vector3(1.4, 1.0, 1.4)],
+		["dress/planter", -47.0, 18.6, 50.0, 1.0, Vector3(1.6, 1.0, 1.0)],
 		["dress/vending", 104.0, 22.8, 284.0, 1.0, Vector3(1.2, 2.0, 1.0)], ["dress/terminal", -112.0, 21.4, 68.0, 1.0, Vector3(0.9, 1.6, 0.8)], ["props/prop_bench", 92.0, 13.2, 92.0, 1.0, Vector3(1.9, 0.9, 0.8)], ["props/prop_bench", -92.0, 13.2, -92.0, 1.0, Vector3(1.9, 0.9, 0.8)], ["props/prop_bench", 8.0, 21.6, 188.0, 1.0, Vector3(1.9, 0.9, 0.8)]]:
 		Structures.stand(parent, g[0], spot.call(g[1], g[2]), g[5], g[4], {}, g[3])
 	var cream := Build.mat(Color(0.95, 0.9, 0.8), 0.5)
@@ -384,7 +398,8 @@ static func _market(parent: Node3D, c: Vector3) -> void:
 		var hue: Color = [Color(0.86, 0.32, 0.3), Color(0.2, 0.5, 0.62), Color(0.92, 0.66, 0.26)][i % 3]
 		for k in 8:
 			# The parasol, in alternate gores
-			var gore := Build.prism(b, Vector3(1.3, 0.62, 0.05), Build.mat(hue if k % 2 == 0 else Color(0.95, 0.91, 0.83), 0.85, 0.0, 0.0, "cloth"), Vector3.ZERO)
+			var gore := Build.prism(b, Vector3(1.3, 0.62, 0.05), Build.mat(hue if k % 2 == 0 else Color(0.95, 0.91, 0.83), 0.85, 0.0, 0.0,
+				"cloth"), Vector3.ZERO)
 			var a := k * TAU / 8.0
 			gore.basis = Basis(Vector3(cos(a), 0, -sin(a)) * 1.0, Vector3(-sin(a) * 1.0, 0.42, -cos(a) * 1.0) * 2.35, Vector3(sin(a), 0.0, cos(a)))
 			gore.position = Vector3(sin(a) * 0.74, 2.42, cos(a) * 0.74)
@@ -453,9 +468,11 @@ static func archive(parent: Node3D, door_angle: float) -> Dictionary:
 		var a := (i + 0.5) * TAU / 14.0
 		if abs(angle_difference(a, door_angle)) < 0.5:
 			continue
-		var stack := Build.solid_box(parent, Vector3(2.4, 4.5, 0.8), Build.mat(Color(0.3, 0.25, 0.22), 0.7), c + Vector3(sin(a) * 10.6, 2.25, cos(a) * 10.6), Vector3(0, rad_to_deg(a), 0))
+		var stack := Build.solid_box(parent, Vector3(2.4, 4.5, 0.8), Build.mat(Color(0.3, 0.25, 0.22), 0.7),
+			c + Vector3(sin(a) * 10.6, 2.25, cos(a) * 10.6), Vector3(0, rad_to_deg(a), 0))
 		for k in 4:
-			Build.box(stack, Vector3(2.2, 0.05, 0.84), Build.glow(Color(0.4, 0.8, 1.0) if k % 2 == 0 else Color(1.0, 0.75, 0.4), 1.5), Vector3(0, -1.6 + k * 1.05, 0))
+			Build.box(stack, Vector3(2.2, 0.05, 0.84), Build.glow(Color(0.4, 0.8, 1.0) if k % 2 == 0 else Color(1.0, 0.75, 0.4), 1.5),
+				Vector3(0, -1.6 + k * 1.05, 0))
 	var projectors := []
 	for i in 3:
 		var a := door_angle + PI + (i - 1) * 1.15
@@ -538,10 +555,16 @@ static func depot(parent: Node3D, bridge_angle: float) -> Dictionary:
 	for i in spots.size():
 		var col: Color = [Color(0.95, 0.72, 0.15), Color(0.3, 0.45, 0.6), Color(0.7, 0.3, 0.2)][i % 3]
 		crate(parent, c + spots[i], rng.randf_range(0, 180), Vector3(2.4, 2.2 if i % 2 else 1.4, 4.0), col)
-	for k in [[Vector3(-5, 0, -25.0), 82.0, 0], [Vector3(-5, 2.2, -25.0), 78.0, 1], [Vector3(-10.5, 0, -23.0), 60.0, 2], [Vector3(3, 0, 25.6), 95.0, 1], [Vector3(3.2, 2.2, 25.6), 92.0, 2], [Vector3(8.6, 0, 24.0), 110.0, 0]]:
+	for k in [[Vector3(-5, 0, -25.0), 82.0, 0], [Vector3(-5, 2.2, -25.0), 78.0, 1], [Vector3(-10.5, 0, -23.0), 60.0, 2],
+			[Vector3(3, 0, 25.6), 95.0, 1], [Vector3(3.2, 2.2, 25.6), 92.0, 2], [Vector3(8.6, 0, 24.0), 110.0, 0]]:
 		crate(parent, c + k[0], k[1], Vector3(2.4, 2.2, 5.0), [Color(0.95, 0.72, 0.15), Color(0.3, 0.45, 0.6), Color(0.7, 0.3, 0.2)][k[2]])
-	for k in [["dress/hover_truck", Vector3(-17, 0, 10.5), 120.0, 1.15, Vector3(2.3, 1.8, 3.0)], ["dress/cable_reel", Vector3(-19.5, 0, 5.0), 40.0, 1.1, Vector3(1.4, 1.4, 1.4)], ["dress/pipe_stack", Vector3(14.5, 0, 20.0), 35.0, 1.1, Vector3(2.8, 1.5, 3.8)], ["dress/generator", Vector3(23.0, 0, -7.5), -60.0, 1.2, Vector3(2.0, 1.4, 1.2)],
-		["dress/terminal", Vector3(-19.0, 0, 13.6), 130.0, 1.1, Vector3(0.8, 1.4, 0.8)], ["props/prop_barrel", Vector3(9.0, 0, -10.5), 0.0, 1.0, Vector3(0.9, 1.2, 0.9)], ["props/prop_barrel", Vector3(10.1, 0, -9.9), 50.0, 1.0, Vector3(0.9, 1.2, 0.9)]]:
+	for k in [["dress/hover_truck", Vector3(-17, 0, 10.5), 120.0, 1.15, Vector3(2.3, 1.8, 3.0)],
+		["dress/cable_reel", Vector3(-19.5, 0, 5.0), 40.0, 1.1, Vector3(1.4, 1.4, 1.4)],
+		["dress/pipe_stack", Vector3(14.5, 0, 20.0), 35.0, 1.1, Vector3(2.8, 1.5, 3.8)],
+		["dress/generator", Vector3(23.0, 0, -7.5), -60.0, 1.2, Vector3(2.0, 1.4, 1.2)],
+		["dress/terminal", Vector3(-19.0, 0, 13.6), 130.0, 1.1, Vector3(0.8, 1.4, 0.8)],
+		["props/prop_barrel", Vector3(9.0, 0, -10.5), 0.0, 1.0, Vector3(0.9, 1.2, 0.9)],
+		["props/prop_barrel", Vector3(10.1, 0, -9.9), 50.0, 1.0, Vector3(0.9, 1.2, 0.9)]]:
 		krell.call(k[0], k[1], k[2], k[3], k[4])
 	# A dropship hangs at its moorings off the east side
 	out["dropship"] = Models.place(parent, "krell/dropship", c + Vector3(38, 1.6, 16), -65.0, 0.95)
@@ -576,7 +599,8 @@ static func reactor(parent: Node3D) -> Dictionary:
 	Build.cyl(parent, 17.6, 0.05, Build.mat(Color(0.34, 0.35, 0.4), 0.45, 0.6, 0.0, "plates"), c + Vector3(0, 0.03, 0), Vector3.ZERO, -1.0, 40)
 	for i in 24:
 		var a := i * TAU / 24.0
-		Build.box(parent, Vector3(2.0, 0.06, 0.7), m_krell() if i % 2 == 0 else m_dark(), c + Vector3(sin(a) * 18.5, 0.04, cos(a) * 18.5), Vector3(0, rad_to_deg(a) + 90.0, 0))
+		Build.box(parent, Vector3(2.0, 0.06, 0.7), m_krell() if i % 2 == 0 else m_dark(), c + Vector3(sin(a) * 18.5, 0.04, cos(a) * 18.5),
+			Vector3(0, rad_to_deg(a) + 90.0, 0))
 	# Reactor core on the south edge
 	var core_p := c + Vector3(0, 0, -16.2)
 	var core := StaticBody3D.new()
@@ -602,7 +626,8 @@ static func reactor(parent: Node3D) -> Dictionary:
 		var d := to - from
 		var near := from + d.normalized() * 3.4
 		for e in [-0.16, 0.16]:
-			var strip := Build.box(parent, Vector3(0.07, 0.03, near.distance_to(to)), line, (near + to) * 0.5 + d.normalized().cross(Vector3.UP) * float(e), Vector3(0, rad_to_deg(atan2(d.x, d.z)), 0))
+			var strip := Build.box(parent, Vector3(0.07, 0.03, near.distance_to(to)), line,
+				(near + to) * 0.5 + d.normalized().cross(Vector3.UP) * float(e), Vector3(0, rad_to_deg(atan2(d.x, d.z)), 0))
 			strip.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	out["claw_tips"] = tips
 	# Coolant tanks either side of the core, and the pipes that feed it

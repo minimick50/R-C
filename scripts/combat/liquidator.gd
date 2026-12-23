@@ -38,7 +38,6 @@ var _hull: Node3D
 var _turrets: Array[Node3D] = []
 var _core: MeshInstance3D
 var _core_light: OmniLight3D
-var _bridge_glass: MeshInstance3D
 var _body: StaticBody3D
 var _core_target: Node3D
 var _plates: Array = []
@@ -98,7 +97,7 @@ func _build() -> void:
 	_rig.global_position = Vector3(h.x, floor_y + HOVER, h.z)
 	_hull = Build.pivot(_rig, Vector3.ZERO)
 	Models.skin(_hull, "boss_liquidator", "hull")
-	_bridge_glass = Build.box(_hull, Vector3(4.2, 1.0, 0.2), Build.mat(Color(0.95, 0.8, 0.4, 0.6), 0.05, 0.4), Vector3(0, 3.6, -0.4))
+	Build.box(_hull, Vector3(4.2, 1.0, 0.2), Build.mat(Color(0.95, 0.8, 0.4, 0.6), 0.05, 0.4), Vector3(0, 3.6, -0.4))
 	Executor._seat_crane(_hull, Vector3(0, 2.1, -0.62), 0.95)
 	Build.label(_hull, "KRELL BOARD  -  ASSET RECOVERY", Vector3(0, 5.4, -3.0), Color(1.0, 0.8, 0.3), 52)
 	for side in [-1, 1]:
@@ -233,7 +232,8 @@ func _expose() -> void:
 		_player.shake(0.5)
 	if _hint_t <= 2.0:
 		_hint_t = 10.0
-		Game.say("Pip", ["Reactor's open! It's sagging - hit the glowing bit underneath!", "All three plates gone! The reactor, Jax!", "It's coming down! Everything at the reactor!"].pick_random())
+		Game.say("Pip", ["Reactor's open! It's sagging - hit the glowing bit underneath!", "All three plates gone! The reactor, Jax!",
+			"It's coming down! Everything at the reactor!"].pick_random())
 
 func _close() -> void:
 	exposed = false
@@ -397,10 +397,12 @@ func _sweep() -> void:
 	_clear_beams()
 	_beam_hit = false
 	_beam_pivot.global_position = Vector3(_rig.global_position.x, floor_y + 0.55, _rig.global_position.z)
-	_beam_pivot.rotation.y = atan2(_player.global_position.x - _beam_pivot.global_position.x, _player.global_position.z - _beam_pivot.global_position.z) + PI * 0.6
+	_beam_pivot.rotation.y = atan2(_player.global_position.x - _beam_pivot.global_position.x,
+		_player.global_position.z - _beam_pivot.global_position.z) + PI * 0.6
 	var length := arena_radius * 2.2
 	for k in (2 if phase >= 3 else 1):
-		var b := Build.box(_beam_pivot, Vector3(0.35, 0.35, length), Build.glow(Color(1.0, 0.35, 0.25, 0.35), 1.2), Vector3(0, 0, length * 0.5).rotated(Vector3.UP, k * PI), Vector3(0, k * 180.0, 0))
+		var b := Build.box(_beam_pivot, Vector3(0.35, 0.35, length), Build.glow(Color(1.0, 0.35, 0.25, 0.35), 1.2),
+			Vector3(0, 0, length * 0.5).rotated(Vector3.UP, k * PI), Vector3(0, k * 180.0, 0))
 		b.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		_beams.append(b)
 	Sfx.play_at("alarm", barge_position(), 0.0, 1.3)
@@ -442,7 +444,7 @@ func _clear_beams() -> void:
 	_beams.clear()
 
 # ------------------------------------------------------------------ damage
-func take_damage(amount: float, from: Vector3, kind := "") -> void:
+func take_damage(amount: float, from: Vector3, _kind := "") -> void:
 	if _dead or not active:
 		return
 	var at := core_position()
@@ -486,7 +488,8 @@ func _fall() -> void:
 		# Crash clear of Jax: never on top of him
 		var away := Vector3(land.x - _player.global_position.x, 0, land.z - _player.global_position.z)
 		if away.length() < 14.0:
-			var dir := away.normalized() if away.length() > 0.5 else Vector3(arena_center.x - _player.global_position.x, 0, arena_center.z - _player.global_position.z).normalized()
+			var dir := away.normalized() if away.length() > 0.5 else Vector3(arena_center.x - _player.global_position.x, 0,
+				arena_center.z - _player.global_position.z).normalized()
 			if dir.length() < 0.5:
 				dir = Vector3(0, 0, -1)
 			land = _floor_point(Vector3(_player.global_position.x, 0, _player.global_position.z) + dir * 14.0)

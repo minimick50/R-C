@@ -49,13 +49,15 @@ static func town(q: Node3D, at: Vector3, face: float, size: Vector3, o: Dictiona
 	var seed_ := absi(hash(at)) % 997
 	var flowers: bool = o.get("flowers", true)
 	Build.box(b, Vector3(w + 0.4, 1.0, d + 0.4), Structures.m_stone_dark(), Vector3(0, -0.2, 0))
-	Build.box(b, Vector3(w, g, d), Build.mat(o.get("wall", Color(0.62, 0.44, 0.36)), 0.88, 0.0, 0.0, o.get("wall_kind", "bricks")), Vector3(0, 0.3 + g * 0.5, 0))
+	Build.box(b, Vector3(w, g, d), Build.mat(o.get("wall", Color(0.62, 0.44, 0.36)), 0.88, 0.0, 0.0, o.get("wall_kind", "bricks")),
+		Vector3(0, 0.3 + g * 0.5, 0))
 	var uw := w + 0.55
 	var ud := d + 0.9
 	var up := (floors - 1) * u
 	var low := 0.3 + g
 	var high := low + up
-	Build.box(b, Vector3(uw, up, ud), Build.mat(o.get("upper", Color(0.88, 0.82, 0.68)), 0.88, 0.0, 0.0, o.get("upper_kind", "plaster")), Vector3(0, low + up * 0.5, 0))
+	Build.box(b, Vector3(uw, up, ud), Build.mat(o.get("upper", Color(0.88, 0.82, 0.68)), 0.88, 0.0, 0.0, o.get("upper_kind", "plaster")),
+		Vector3(0, low + up * 0.5, 0))
 	Build.collider_box(b, Vector3(w + 0.4, high + 0.6, d + 0.4), Vector3(0, high * 0.5 - 0.3, 0))
 	# The floor above stands out over the street on the ends of its own beams
 	var n := int(w / 0.75)
@@ -82,10 +84,11 @@ static func town(q: Node3D, at: Vector3, face: float, size: Vector3, o: Dictiona
 					Cottage._window(f, Vector3(x, y + 0.12, z), minf(bw * 0.4, 0.95), wood, door, flowers and s == 0, seed_ + k + i * 3)
 				else:
 					var run := Vector2(bw - 0.2, u - 0.5)
-					_hush(Build.box(f, Vector3(0.15, run.length(), 0.1), wood, Vector3(x, y, z - 0.01), Vector3(0, 0, rad_to_deg(atan2(run.x, run.y)) * (1.0 if (k + i) % 2 == 0 else -1.0))))
+					_hush(Build.box(f, Vector3(0.15, run.length(), 0.1), wood, Vector3(x, y, z - 0.01),
+						Vector3(0, 0, rad_to_deg(atan2(run.x, run.y)) * (1.0 if (k + i) % 2 == 0 else -1.0))))
 	Build.box(b, Vector3(uw + 0.2, 0.24, ud + 0.2), wood, Vector3(0, high - 0.04, 0))
 	Cottage._roof(b, Vector3(uw, 0, ud), high, roof, false, kind, 0.52)
-	_front(b, w, d, g, low, wood, stone, door, side, roof, o)
+	_front(b, w, d, low, wood, stone, door, side, roof, o)
 	var cx := -side * uw * 0.26
 	Build.box(b, Vector3(0.9, 4.4, 0.9), Build.mat(Color(0.6, 0.42, 0.34), 0.9, 0.0, 0.0, "bricks"), Vector3(cx, high + 1.9, -ud * 0.24))
 	Build.box(b, Vector3(1.15, 0.24, 1.15), stone, Vector3(cx, high + 4.1, -ud * 0.24))
@@ -95,7 +98,7 @@ static func town(q: Node3D, at: Vector3, face: float, size: Vector3, o: Dictiona
 		Cottage._smoke(b, Vector3(cx - 0.2, high + 4.8, -ud * 0.24))
 	return [b, _step(at, face, side * w * 0.27, d * 0.5 + 1.35)]
 
-static func _front(b: Node3D, w: float, d: float, g: float, low: float, wood: Material, stone: Material, door: Color, side: float, roof: Color, o: Dictionary) -> void:
+static func _front(b: Node3D, w: float, d: float, low: float, wood: Material, stone: Material, door: Color, side: float, roof: Color, o: Dictionary) -> void:
 	var z := d * 0.5
 	var dx := side * w * 0.27
 	Build.box(b, Vector3(1.72, 2.62, 0.18), wood, Vector3(dx, 1.6, z + 0.03))
@@ -161,8 +164,12 @@ static func _make(q: Quarter, kind: String, at: Vector3, face: float, size: Vect
 static func _upstairs(q: Quarter, kind: String, at: Vector3, face: float, size: Vector3, o: Dictionary) -> void:
 	var s: float = o.get("side", 1.0)          # which side the terrace and the stair are on
 	var top: float = SILL[kind] + size.y
-	var deck: Material = {"adobe": Dunes.m_adobe_dark(), "module": Build.mat(Color(0.5, 0.36, 0.24), 0.85, 0.0, 0.0, "planks"), "cabin": Build.mat(Color(0.3, 0.3, 0.33), 0.6, 0.5, 0.0, "plates"), "shed": Build.mat(Color(0.46, 0.32, 0.22), 0.85, 0.0, 0.0, "planks")}[kind]
-	var rail: Material = {"adobe": Build.mat(Color(0.4, 0.26, 0.15), 0.85, 0.0, 0.0, "planks_dark"), "module": Build.mat(Color(0.34, 0.36, 0.4), 0.45, 0.75), "cabin": Build.mat(Color(0.34, 0.36, 0.4), 0.45, 0.75), "shed": Build.mat(Color(0.72, 0.5, 0.26), 0.4, 0.8)}[kind]
+	var deck: Material = {"adobe": Dunes.m_adobe_dark(), "module": Build.mat(Color(0.5, 0.36, 0.24), 0.85, 0.0, 0.0, "planks"),
+		"cabin": Build.mat(Color(0.3, 0.3, 0.33), 0.6, 0.5, 0.0, "plates"),
+		"shed": Build.mat(Color(0.46, 0.32, 0.22), 0.85, 0.0, 0.0, "planks")}[kind]
+	var rail: Material = {"adobe": Build.mat(Color(0.4, 0.26, 0.15), 0.85, 0.0, 0.0, "planks_dark"),
+		"module": Build.mat(Color(0.34, 0.36, 0.4), 0.45, 0.75), "cabin": Build.mat(Color(0.34, 0.36, 0.4), 0.45, 0.75),
+		"shed": Build.mat(Color(0.72, 0.5, 0.26), 0.4, 0.8)}[kind]
 	var b := StaticBody3D.new()
 	q.add_child(b)
 	b.position = at
@@ -186,13 +193,16 @@ static func _upstairs(q: Quarter, kind: String, at: Vector3, face: float, size: 
 		var u := (k + 0.5) / n
 		Build.box(b, Vector3(1.3, 0.1, long / n + 0.08), deck, Vector3(sx, y * (k + 1.0) / n - 0.05, z0 - u * long))
 	for e in [-0.68, 0.68]:
-		var beam := Build.box(b, Vector3(0.1, 0.3, sqrt(long * long + y * y)), rail, Vector3(sx + e, y * 0.5 - 0.12, z0 - long * 0.5), Vector3(rad_to_deg(atan2(y, long)), 0, 0))
+		var beam := Build.box(b, Vector3(0.1, 0.3, sqrt(long * long + y * y)), rail, Vector3(sx + e, y * 0.5 - 0.12, z0 - long * 0.5),
+			Vector3(rad_to_deg(atan2(y, long)), 0, 0))
 		beam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
-	Build.collider_box(b, Vector3(1.4, 0.3, sqrt(long * long + y * y) + 0.3), Vector3(sx, y * 0.5 - 0.15, z0 - long * 0.5), Vector3(rad_to_deg(atan2(y, long)), 0, 0))
+	Build.collider_box(b, Vector3(1.4, 0.3, sqrt(long * long + y * y) + 0.3), Vector3(sx, y * 0.5 - 0.15, z0 - long * 0.5),
+		Vector3(rad_to_deg(atan2(y, long)), 0, 0))
 	Build.solid_box(b, Vector3(1.5, 0.3, 1.4), deck, Vector3(sx, y - 0.15, landing))
 	for e in [-0.6, 0.6]:
 		Build.box(b, Vector3(0.14, y, 0.14), rail, Vector3(sx + s * 0.55, y * 0.5 - 0.15, landing + e))
-	q.stairs.append([b.to_global(Vector3(sx, 0.2, z0 + 1.2)), b.to_global(Vector3(sx, y + 0.2, landing)), b.to_global(Vector3(s * (w * 0.5 - 0.9), y + 0.2, landing))])
+	q.stairs.append([b.to_global(Vector3(sx, 0.2, z0 + 1.2)), b.to_global(Vector3(sx, y + 0.2, landing)),
+		b.to_global(Vector3(s * (w * 0.5 - 0.9), y + 0.2, landing))])
 	_rail(b, Vector3(sx + s * 0.68, 0, z0 - 0.1), Vector3(sx + s * 0.68, y, z0 - long), rail)
 	_rail(b, Vector3(sx + s * 0.68, y, z0 - long), Vector3(sx + s * 0.68, y, landing - 0.65), rail)
 	_rail(b, Vector3(sx + s * 0.68, y, landing - 0.65), Vector3(s * w * 0.5, y, landing - 0.65), rail)
@@ -225,9 +235,11 @@ static func burrow(q: Quarter, at: Vector3, face: float, s: float, o: Dictionary
 	q.add_child(b)
 	b.position = at
 	b.rotation_degrees.y = face
-	Models.place(b, "outlands/burrow", Vector3.ZERO, 0.0, s, {"plaster_cream": o.get("wall", Color(0.9, 0.86, 0.76)), "planks_wood": o.get("door", Color(0.5, 0.34, 0.2)), "moss_green": Mossgate.MOSS})
+	Models.place(b, "outlands/burrow", Vector3.ZERO, 0.0, s, {"plaster_cream": o.get("wall", Color(0.9, 0.86, 0.76)),
+		"planks_wood": o.get("door", Color(0.5, 0.34, 0.2)), "moss_green": Mossgate.MOSS})
 	Build.collider_cyl(b, 3.15 * s, 3.2 * s, Vector3(0, 1.6 * s, 0))
-	Build.box(b, Vector3(1.5, 0.05, 1.0), Build.mat((o.get("door", Color(0.5, 0.34, 0.2)) as Color).darkened(0.35), 0.95, 0.0, 0.0, "canvas"), Vector3(0, 0.06, 4.1 * s))
+	Build.box(b, Vector3(1.5, 0.05, 1.0), Build.mat((o.get("door", Color(0.5, 0.34, 0.2)) as Color).darkened(0.35), 0.95, 0.0, 0.0,
+		"canvas"), Vector3(0, 0.06, 4.1 * s))
 	if o.has("shop"):
 		Cottage.board(b, o["shop"], Vector3(0, 3.5 * s, 3.3 * s), Color(0.3, 0.2, 0.12), "planks_dark", Color(1.0, 0.88, 0.6), 6.0)
 	return [b, _step(at, face, 0, 4.3 * s)]
@@ -288,7 +300,8 @@ static func caravan(q: Quarter, at: Vector3, face: float, o: Dictionary) -> Arra
 	# The roof: nine boards bent over
 	for k in 9:
 		var a := lerpf(-1.15, 1.15, k / 8.0)
-		Build.box(b, Vector3(0.52, 0.09, long + 0.9), trim if k % 2 == 0 else body, Vector3(sin(a) * 1.86, 2.48 + cos(a) * 1.55, 0), Vector3(0, 0, -rad_to_deg(a) * 0.82))
+		Build.box(b, Vector3(0.52, 0.09, long + 0.9), trim if k % 2 == 0 else body, Vector3(sin(a) * 1.86, 2.48 + cos(a) * 1.55, 0),
+			Vector3(0, 0, -rad_to_deg(a) * 0.82))
 	for z in [-1.0, 1.0]:
 		Build.cyl(b, 1.6, 0.12, body, Vector3(0, 3.12, z * (long * 0.5 - 0.02)), Vector3(90, 0, 0), -1.0, 28)
 		Build.torus(b, 1.5, 1.64, gold, Vector3(0, 3.12, z * (long * 0.5 + 0.03)), Vector3(90, 0, 0))
@@ -358,6 +371,7 @@ static func hut(q: Quarter, at: Vector3, face: float, size: Vector3, o: Dictiona
 # ------------------------------------------------------------------ Port Halcyon
 ## Tall, white and gilded, each with its own name over the door.
 static func tower(q: Quarter, at: Vector3, face: float, size: Vector3, o: Dictionary) -> Array:
-	var b := Skyport.building(q, at, deg_to_rad(face), size, o.get("wall", Color(0.94, 0.92, 0.88)), o.get("door", Color(0.6, 0.35, 0.65)), o.get("shop", "HOUSE"))
+	var b := Skyport.building(q, at, deg_to_rad(face), size, o.get("wall", Color(0.94, 0.92, 0.88)), o.get("door", Color(0.6, 0.35, 0.65)),
+		o.get("shop", "HOUSE"))
 	b.add_to_group("house")
 	return [b, _step(at, face, 0, size.z * 0.5 + 1.5)]

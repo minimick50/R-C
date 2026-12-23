@@ -265,7 +265,8 @@ static func bevel_cyl(r_bottom: float, r_top: float, height: float, sides: int) 
 static func box(parent: Node, size: Vector3, material: Material, pos := Vector3.ZERO, rot := Vector3.ZERO) -> MeshInstance3D:
 	return mesh(parent, bevel_box(size.abs()), material, pos, rot)
 
-static func cyl(parent: Node, radius: float, height: float, material: Material, pos := Vector3.ZERO, rot := Vector3.ZERO, top := -1.0, sides := 16) -> MeshInstance3D:
+static func cyl(parent: Node, radius: float, height: float, material: Material, pos := Vector3.ZERO, rot := Vector3.ZERO, top := -1.0,
+		sides := 16) -> MeshInstance3D:
 	if sides == 16:
 		sides = 10 if maxf(radius, top) < 0.04 else (18 if maxf(radius, top) < 0.4 else (28 if maxf(radius, top) < 2.0 else 40))
 	return mesh(parent, bevel_cyl(radius, radius if top < 0.0 else top, height, sides), material, pos, rot)

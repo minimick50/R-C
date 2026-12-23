@@ -82,9 +82,11 @@ static func _dress(mi: MeshInstance3D, size: Vector3, c: Color, steel: bool) -> 
 		return
 	var mesh := ArrayMesh.new()
 	var mats := {
-		"rib": Build.mat(c.lightened(0.12), 0.42, 0.75), "dark": Build.mat(Color(0.12, 0.13, 0.15), 0.6, 0.3), "panel": Surf.make("plates", c.lightened(0.05), 0.45, 0.6),
+		"rib": Build.mat(c.lightened(0.12), 0.42, 0.75), "dark": Build.mat(Color(0.12, 0.13, 0.15), 0.6, 0.3),
+		"panel": Surf.make("plates", c.lightened(0.05), 0.45, 0.6),
 		"warm": Surf.glow(Color(1.0, 0.74, 0.36), 1.8), "cool": Surf.glow(Color(0.45, 0.9, 1.0), 1.6), "red": Surf.glow(Color(1.0, 0.32, 0.25), 2.0),
-		"trim": Surf.make("masonry", c.lightened(0.1), 0.85, 0.0), "shade": Surf.make("masonry", c.darkened(0.18), 0.9, 0.0), "glyph": Surf.make("glyph", c.darkened(0.05), 0.7, 0.0),
+		"trim": Surf.make("masonry", c.lightened(0.1), 0.85, 0.0), "shade": Surf.make("masonry", c.darkened(0.18), 0.9, 0.0),
+		"glyph": Surf.make("glyph", c.darkened(0.05), 0.7, 0.0),
 	}
 	for k in kits:
 		(kits[k] as SurfaceTool).commit(mesh)

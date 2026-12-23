@@ -3307,7 +3307,7 @@ func haven_boss_test():
 	await shot("v29_reload")
 	# The Kestrel can take Jax to Mossgate
 	vtp(w.ship_root.global_position + Vector3(0, 0.3, -11), PI)
-	w._travel("jungle", "verdance")
+	w._travel("verdance")
 	await wait(5.0)
 	print("SCENE AFTER TRAVEL: ", get_tree().current_scene.name, " location ", Game.location)
 	await shot("v30_mossgate")
@@ -3783,7 +3783,7 @@ func vesper_boss_test():
 	print("RELOAD scene ", w.name, " stormbreak ", Game.flags.has("stormbreak"), " rain ", w.rain.emitting, " wrecked ", w.thunderhead._dead)
 	await shot("x12_reload")
 	vsp(w.ship_root.global_position + Vector3(0, 0.3, -11), PI)
-	w._travel("haven", "haven")
+	w._travel("haven")
 	await wait(5.0)
 	print("SCENE AFTER TRAVEL: ", get_tree().current_scene.name, " location ", Game.location)
 	print("VESPER BOSS TEST DONE")
@@ -3940,7 +3940,7 @@ func jubilee_test():
 	print("TICKET ", Game.at_stage("golden_ticket", 0), " hatch says ", w.dialogue.choice_box.get_child(0).text if w.dialogue._choosing else "-")
 	await skip()
 	if get_tree().current_scene == w and not w._launching:
-		w._travel("jubilee", "jubilee")
+		w._travel("jubilee")
 	await wait(4.0)
 	await fly_past()
 	w = get_tree().current_scene
@@ -4283,7 +4283,7 @@ func farthing_test():
 	await skip()
 	w._talk_rina(); await wait(0.2); await skip()
 	print("RINA sent him ", Game.at_stage("dead_letters", 1))
-	w._travel("farthing", "farthing")
+	w._travel("farthing")
 	await wait(9.0)
 	await fly_past()
 	w = get_tree().current_scene
@@ -4564,7 +4564,7 @@ func farthing_boss_test():
 	await wait(3.0)
 	w = get_tree().current_scene
 	print("RELOAD ", w.name, " retired ", w.sorter._dead, " gate ", w.gate_body.collision_layer, " stream ", w._stream_dir, " fight ", w._fight)
-	w._travel("haven", "haven")
+	w._travel("haven")
 	await wait(5.0)
 	print("TRAVEL ", get_tree().current_scene.name)
 	print("FARTHING BOSS TEST DONE")

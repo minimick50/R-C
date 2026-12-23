@@ -43,7 +43,8 @@ func _ready() -> void:
 	match kind:
 		"credits":
 			for i in clamp(amount / 4 + 1, 1, 4):
-				Models.place(_visual, "props/pick_coin", Vector3(randf_range(-0.12, 0.12), i * 0.05, randf_range(-0.12, 0.12)), randf() * 360.0, 1.15, {}, {"shadow": false, "glow": Color(1.0, 0.7, 0.2), "glow_energy": 0.35})
+				Models.place(_visual, "props/pick_coin", Vector3(randf_range(-0.12, 0.12), i * 0.05, randf_range(-0.12, 0.12)),
+					randf() * 360.0, 1.15, {}, {"shadow": false, "glow": Color(1.0, 0.7, 0.2), "glow_energy": 0.35})
 		"health":
 			Models.place(_visual, "props/pick_health", Vector3.ZERO, 0.0, 1.25, {}, {"shadow": false})
 			_halo(Color(0.35, 1.0, 0.45))
@@ -69,7 +70,8 @@ func _ready() -> void:
 			Build.box(_visual, Vector3(0.62, 0.62, 0.04), Build.mat(tint, 0.8), Vector3(0, 0.1, 0), Vector3(0, 0, 45))
 			Build.box(_visual, Vector3(0.05, 0.95, 0.06), Build.mat(Color(0.5, 0.36, 0.22), 0.8), Vector3(0, 0.1, 0))
 			for k in 3:
-				Build.box(_visual, Vector3(0.2, 0.09, 0.03), Build.mat(tint.lightened(0.4), 0.8), Vector3(sin(k * 1.6) * 0.1, -0.5 - k * 0.2, 0), Vector3(0, 0, 25.0 * (1 if k % 2 else -1)))
+				Build.box(_visual, Vector3(0.2, 0.09, 0.03), Build.mat(tint.lightened(0.4), 0.8),
+					Vector3(sin(k * 1.6) * 0.1, -0.5 - k * 0.2, 0), Vector3(0, 0, 25.0 * (1 if k % 2 else -1)))
 			_halo(tint)
 		"suitcase":
 			var hide: Color = [Color(0.5, 0.3, 0.18), Color(0.3, 0.38, 0.32), Color(0.45, 0.2, 0.2)][absi(hash(uid)) % 3]
@@ -85,7 +87,8 @@ func _ready() -> void:
 			_halo(Color(1.0, 0.85, 0.4))
 		"star":
 			for k in 5:
-				Build.box(_visual, Vector3(0.16, 0.42, 0.12), Build.glow(Color(1.0, 0.92, 0.55), 3.2), Vector3(sin(k * TAU / 5.0), cos(k * TAU / 5.0), 0) * 0.2, Vector3(0, 0, -72.0 * k))
+				Build.box(_visual, Vector3(0.16, 0.42, 0.12), Build.glow(Color(1.0, 0.92, 0.55), 3.2),
+					Vector3(sin(k * TAU / 5.0), cos(k * TAU / 5.0), 0) * 0.2, Vector3(0, 0, -72.0 * k))
 			Build.sphere(_visual, 0.2, Build.glow(Color(1.0, 0.95, 0.7), 3.6), Vector3.ZERO, Vector3(1, 1, 0.6), 8)
 			_halo(Color(1.0, 0.9, 0.55))
 			Build.light(_visual, Vector3.ZERO, Color(1.0, 0.9, 0.6), 1.8, 8.0)

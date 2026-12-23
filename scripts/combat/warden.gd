@@ -26,7 +26,6 @@ var _core: Node3D
 var _heart: MeshInstance3D
 var _rings: Array[Node3D] = []
 var _beam: MeshInstance3D
-var _t := 0.0
 var _anim := 0.0
 var _next_attack := 2.5
 var _attack_i := 0

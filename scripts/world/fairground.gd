@@ -22,7 +22,8 @@ const CAMP := Vector2(-62, -142)
 const LAWN := Vector2(-128, -36)
 
 ## [centre, flat radius, height]
-const FLATS := [[LANDING, 16.0, 2.0], [GATE, 24.0, 2.0], [PRACTICE, 14.0, 2.0], [Vector2(-62, 143), 10.0, 2.0], [COMET, 20.0, 2.0], [GALLERY, 24.0, 3.0], [HELTER, 24.0, 2.0], [LAWN, 20.0, 4.0], [BIGTOP, 44.0, 1.0], [CAMP, 17.0, 5.0]]
+const FLATS := [[LANDING, 16.0, 2.0], [GATE, 24.0, 2.0], [PRACTICE, 14.0, 2.0], [Vector2(-62, 143), 10.0, 2.0], [COMET, 20.0, 2.0],
+	[GALLERY, 24.0, 3.0], [HELTER, 24.0, 2.0], [LAWN, 20.0, 4.0], [BIGTOP, 44.0, 1.0], [CAMP, 17.0, 5.0]]
 
 const PATHS := [
 	[Vector2(-134, 134), Vector2(-112, 114), Vector2(-92, 98), Vector2(-52, 100), Vector2(-12, 122), Vector2(4, 126)],
@@ -174,7 +175,8 @@ static func string_lights(parent: Node3D, spots: Array) -> void:
 static func bouncer(parent: Node3D, pos: Vector3, color: Color) -> void:
 	Models.place(parent, "props/prop_jump_pad", pos, 0.0, 1.1, {"glow_pad": color, "paint_body": STRIPE_A})
 	for k in 3:
-		Build.prism(parent, Vector3(0.7, 0.4, 0.1), Build.glow(color, 2.0), pos + Vector3(0, 1.4 + k * 0.55, 0)).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		Build.prism(parent, Vector3(0.7, 0.4, 0.1), Build.glow(color, 2.0),
+			pos + Vector3(0, 1.4 + k * 0.55, 0)).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 ## The words over the entrance to a ride, picked out in bulbs.
 static func sign_board(parent: Node3D, pos: Vector3, yaw: float, text: String, width: float, tint: Color) -> void:

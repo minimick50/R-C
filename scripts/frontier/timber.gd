@@ -63,7 +63,8 @@ static func walk(parent: Node3D, pts: Array, width := 2.2, opts := {}) -> Static
 		var side := Vector3.UP.cross(d).normalized()
 		var up := d.cross(side).normalized()
 		var wob := sin(i * 12.9898) * 0.5
-		boards.append(Transform3D(Basis(side * (width * (1.0 + wob * 0.07)), up * 0.09, d * gap * 0.86).rotated(up, wob * 0.05), at - up * 0.05 + side * wob * 0.06))
+		boards.append(Transform3D(Basis(side * (width * (1.0 + wob * 0.07)), up * 0.09, d * gap * 0.86).rotated(up, wob * 0.05),
+			at - up * 0.05 + side * wob * 0.06))
 	var last := Vector3.ZERO
 	var m := maxi(1, int(length / 2.0))
 	var sides: Array = opts.get("sides", [true, true])
@@ -146,12 +147,14 @@ static func deck(parent: Node3D, c: Vector3, r0: float, r1: float, gaps: Array =
 			var a := (i + 0.5) * TAU / n
 			var d := Vector3(cos(a), 0, sin(a))
 			var side := Vector3(-d.z, 0, d.x)
-			boards.append(Transform3D(Basis(side * (TAU * (a0 + a1) * 0.5 / n * 1.12), Vector3.UP * 0.1, d * (a1 - a0 + 0.14)), c + d * (a0 + a1) * 0.5 - Vector3.UP * (0.055 + 0.012 * (i % 2))))
+			boards.append(Transform3D(Basis(side * (TAU * (a0 + a1) * 0.5 / n * 1.12), Vector3.UP * 0.1, d * (a1 - a0 + 0.14)),
+				c + d * (a0 + a1) * 0.5 - Vector3.UP * (0.055 + 0.012 * (i % 2))))
 	var m := 14
 	for i in m:
 		var a := (i + 0.5) * TAU / m
 		var d := Vector3(cos(a), 0, sin(a))
-		Build.collider_box(body, Vector3(TAU * r1 / m + 0.25, 0.3, r1 - r0 + 0.1), c + d * (r0 + r1) * 0.5 - Vector3.UP * 0.15, Vector3(0, 90.0 - rad_to_deg(a), 0))
+		Build.collider_box(body, Vector3(TAU * r1 / m + 0.25, 0.3, r1 - r0 + 0.1), c + d * (r0 + r1) * 0.5 - Vector3.UP * 0.15,
+			Vector3(0, 90.0 - rad_to_deg(a), 0))
 		if r0 > 0.5:
 			sticks.append(_between(c + d * (r0 * 0.96) - Vector3.UP * (r1 - r0) * 0.75, c + d * (r1 * 0.9) - Vector3.UP * 0.14, 0.26))
 	var posts := int(TAU * r1 / 2.1)

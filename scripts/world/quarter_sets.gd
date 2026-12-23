@@ -61,13 +61,21 @@ static func _haven(q: Quarter) -> void:
 	for p in [[-3.6, 25.2], [3.6, 14.8], [-3.6, 7.4], [3.6, 0.6], [-8.2, -17.4], [8.2, -17.4]]:
 		_lamp(q, p[0], p[1])
 	# Lamps to and fro over the street, from one upstairs window to the next
-	q.lamps([Vector3(-5.6, 5.6, 21.6), Vector3(5.6, 5.4, 17.4), Vector3(-5.6, 6.2, 13.4), Vector3(5.6, 5.4, 9.4), Vector3(-5.6, 5.0, 4.8), Vector3(5.6, 6.2, 1.8)])
+	q.lamps([Vector3(-5.6, 5.6, 21.6), Vector3(5.6, 5.4, 17.4), Vector3(-5.6, 6.2, 13.4), Vector3(5.6, 5.4, 9.4), Vector3(-5.6, 5.0, 4.8),
+		Vector3(5.6, 6.2, 1.8)])
 	q.lamps([Vector3(-13.2, 5.0, -7.0), Vector3(-4.0, 4.7, -8.6)])
 	q.lamps([Vector3(13.2, 5.0, -7.0), Vector3(4.0, 4.7, -8.6)])
-	for g in [["props/prop_barrel", -5.0, 21.6, 0.0, 0.8, Vector3(0.8, 1.0, 0.8)], ["props/prop_crate_wood", -5.1, 15.4, 14.0, 0.7, Vector3(1.0, 0.9, 1.0)], ["dress/planter", 5.0, 14.9, 90.0, 0.85, Vector3(0.8, 0.9, 1.9)],
-		["dress/planter", -5.0, 7.5, 90.0, 0.85, Vector3(0.8, 0.9, 1.9)], ["props/prop_bench", 5.0, 7.5, 270.0, 1.0, Vector3(1.9, 0.9, 0.6)], ["dress/cart", -4.6, 0.2, 20.0, 1.0, Vector3(1.6, 1.2, 2.6)],
-		["dress/anchor", -11.6, -4.4, 30.0, 0.9, Vector3(1.4, 1.6, 0.6)], ["dress/telescope", -6.6, -20.4, 160.0, 1.1, Vector3(0.9, 1.8, 0.9)], ["dress/rowboat", -20.6, -14.6, 60.0, 1.0, Vector3(1.7, 0.8, 3.6)],
-		["props/prop_bench", -7.6, -8.6, 100.0, 1.0, Vector3(1.9, 0.9, 0.6)], ["props/prop_bench", 7.6, -8.6, 260.0, 1.0, Vector3(1.9, 0.9, 0.6)], ["dress/pots", 6.2, 14.6, 90.0, 0.9, Vector3.ZERO], ["dress/pots", 12.4, -4.2, 200.0, 0.9, Vector3.ZERO]]:
+	for g in [["props/prop_barrel", -5.0, 21.6, 0.0, 0.8, Vector3(0.8, 1.0, 0.8)],
+		["props/prop_crate_wood", -5.1, 15.4, 14.0, 0.7, Vector3(1.0, 0.9, 1.0)],
+		["dress/planter", 5.0, 14.9, 90.0, 0.85, Vector3(0.8, 0.9, 1.9)],
+		["dress/planter", -5.0, 7.5, 90.0, 0.85, Vector3(0.8, 0.9, 1.9)],
+		["props/prop_bench", 5.0, 7.5, 270.0, 1.0, Vector3(1.9, 0.9, 0.6)], ["dress/cart", -4.6, 0.2, 20.0, 1.0, Vector3(1.6, 1.2, 2.6)],
+		["dress/anchor", -11.6, -4.4, 30.0, 0.9, Vector3(1.4, 1.6, 0.6)],
+		["dress/telescope", -6.6, -20.4, 160.0, 1.1, Vector3(0.9, 1.8, 0.9)],
+		["dress/rowboat", -20.6, -14.6, 60.0, 1.0, Vector3(1.7, 0.8, 3.6)],
+		["props/prop_bench", -7.6, -8.6, 100.0, 1.0, Vector3(1.9, 0.9, 0.6)],
+		["props/prop_bench", 7.6, -8.6, 260.0, 1.0, Vector3(1.9, 0.9, 0.6)], ["dress/pots", 6.2, 14.6, 90.0, 0.9, Vector3.ZERO],
+		["dress/pots", 12.4, -4.2, 200.0, 0.9, Vector3.ZERO]]:
 		q.put(g[0], g[1], g[2], g[3], g[4], g[5])
 	# Somebody's ball
 	for b in [[12.4, -12.0, Color(0.9, 0.3, 0.25), 0.34], [11.6, -13.4, Color(0.25, 0.6, 0.85), 0.2]]:
@@ -91,7 +99,8 @@ static func _garden(q: Quarter, x: float, z: float) -> void:
 	var what: String = ["bush", "flower"][absi(int(x + z)) % 2]
 	for i in 2:
 		for j in 5:
-			Foliage.single(q, what, Vector3(x + out * (0.1 + i * 1.0), 0.06, z - 2.0 + j), (0.32 if what == "bush" else 0.8) * (0.9 + 0.2 * ((i + j) % 2)), i * 2.0 + j)
+			Foliage.single(q, what, Vector3(x + out * (0.1 + i * 1.0), 0.06, z - 2.0 + j),
+				(0.32 if what == "bush" else 0.8) * (0.9 + 0.2 * ((i + j) % 2)), i * 2.0 + j)
 
 ## Eight posts, a hat of red and cream, and steps up. Somebody has left their drum.
 static func _bandstand(q: Quarter, at: Vector3) -> void:
@@ -117,7 +126,8 @@ static func _bandstand(q: Quarter, at: Vector3) -> void:
 		Build.box(b, Vector3(3.14, 0.3, 0.12), white, m + Vector3(0, 4.3, 0), Vector3(0, rad_to_deg(c), 0))
 		for j in 5:
 			var arch := absf(j - 2.0) / 2.0
-			Build.box(b, Vector3(0.6, 0.16 + 0.34 * arch * arch, 0.06), white, m + Basis(Vector3.UP, c) * Vector3((j - 2) * 0.6, 4.1 - 0.17 * arch * arch, 0), Vector3(0, rad_to_deg(c), 0))
+			Build.box(b, Vector3(0.6, 0.16 + 0.34 * arch * arch, 0.06), white,
+				m + Basis(Vector3.UP, c) * Vector3((j - 2) * 0.6, 4.1 - 0.17 * arch * arch, 0), Vector3(0, rad_to_deg(c), 0))
 		if k == 7:
 			continue
 		for y in [1.36, 1.92]:
@@ -132,7 +142,8 @@ static func _bandstand(q: Quarter, at: Vector3) -> void:
 			var u := j / 6.0
 			var r := lerpf(5.0, 0.5, u + 0.08)
 			var wide := 2.0 * r * tan(TAU / 16.0) + 0.1
-			Build.box(b, Vector3(wide, 0.1, 0.98), red if k % 2 == 0 else cream, Vector3(sin(c) * r * 0.92, 4.62 + u * 2.3 - sin(u * PI) * 0.26, cos(c) * r * 0.92), Vector3(28.0, rad_to_deg(c), 0))
+			Build.box(b, Vector3(wide, 0.1, 0.98), red if k % 2 == 0 else cream,
+				Vector3(sin(c) * r * 0.92, 4.62 + u * 2.3 - sin(u * PI) * 0.26, cos(c) * r * 0.92), Vector3(28.0, rad_to_deg(c), 0))
 	Build.cyl(b, 0.5, 0.5, white, Vector3(0, 6.95, 0), Vector3.ZERO, 0.4, 16)
 	Build.sphere(b, 0.5, red, Vector3(0, 7.3, 0), Vector3(1, 0.7, 1), 16)
 	Build.sphere(b, 0.18, brass, Vector3(0, 7.8, 0), Vector3.ONE, 12)
@@ -146,7 +157,8 @@ static func _bandstand(q: Quarter, at: Vector3) -> void:
 	Build.cyl(b, 0.62, 0.62, Build.mat(Color(0.74, 0.18, 0.16), 0.4, 0.1, 0.0, "paint"), Vector3(-1.5, 1.72, -1.5), Vector3(90, 30, 0), -1.0, 28)
 	for s in [-1.0, 1.0]:
 		var face := Basis.from_euler(Vector3(PI / 2, deg_to_rad(30), 0))
-		Build.cyl(b, 0.56, 0.02, Build.mat(Color(0.93, 0.9, 0.82), 0.8), Vector3(-1.5, 1.72, -1.5) + face * Vector3(0, 0.33 * s, 0), Vector3(90, 30, 0), -1.0, 28)
+		Build.cyl(b, 0.56, 0.02, Build.mat(Color(0.93, 0.9, 0.82), 0.8), Vector3(-1.5, 1.72, -1.5) + face * Vector3(0, 0.33 * s, 0),
+			Vector3(90, 30, 0), -1.0, 28)
 		Build.torus(b, 0.58, 0.68, brass, Vector3(-1.5, 1.72, -1.5) + face * Vector3(0, 0.3 * s, 0), Vector3(90, 30, 0))
 	for p in [[1.3, -1.8, 200.0], [2.2, -0.4, 250.0], [0.0, -2.4, 180.0], [-2.4, 0.3, 110.0]]:
 		var n := Build.pivot(b, Vector3(p[0], 1.06, p[1]), Vector3(0, p[2], 0))
@@ -219,10 +231,12 @@ static func _verdance(q: Quarter) -> void:
 			var r: float = [0.36, 0.4, 0.38, 0.32, 0.23, 0.11][j]
 			Build.torus(n, maxf(r - 0.13, 0.01), r, straw, Vector3(0, -0.4 + j * 0.16, 0))
 		Build.cyl(n, 0.3, 0.7, straw, Vector3(0, -0.06, 0), Vector3.ZERO, 0.16, 14)
-		Build.cyl(n, 0.09, 0.1, Build.mat(Color(0.12, 0.08, 0.05), 0.9), Vector3(0, -0.26, 0) + Vector3(at.x, 0, at.z).normalized() * 0.37, Vector3(90, rad_to_deg(atan2(at.x, at.z)), 0), -1.0, 10)
+		Build.cyl(n, 0.09, 0.1, Build.mat(Color(0.12, 0.08, 0.05), 0.9), Vector3(0, -0.26, 0) + Vector3(at.x, 0, at.z).normalized() * 0.37,
+			Vector3(90, rad_to_deg(atan2(at.x, at.z)), 0), -1.0, 10)
 		Swaying.on(n, 0.05, 0.9 + 0.1 * k)
 	# Painted hives between the houses, on legs, with little roofs
-	var tints := [Color(0.95, 0.8, 0.4), Color(0.6, 0.8, 0.86), Color(0.94, 0.66, 0.62), Color(0.72, 0.86, 0.6), Color(0.86, 0.76, 0.92), Color(0.96, 0.94, 0.86)]
+	var tints := [Color(0.95, 0.8, 0.4), Color(0.6, 0.8, 0.86), Color(0.94, 0.66, 0.62), Color(0.72, 0.86, 0.6), Color(0.86, 0.76, 0.92),
+		Color(0.96, 0.94, 0.86)]
 	var wood := Build.mat(Color(0.46, 0.32, 0.2), 0.85, 0.0, 0.0, "planks")
 	for k in 12:
 		var a: float = [62.0, 102.0, 142.0, 182.0, 222.0, 262.0, 302.0][k % 7] + (7.0 if k > 6 else -3.0)
@@ -246,8 +260,12 @@ static func _verdance(q: Quarter) -> void:
 		_lamp(q, p[0], p[1])
 	q.lamps([_polar(82.0, 13.8, 5.0), Vector3(1.6, 5.6, 0.6), _polar(322.0, 13.8, 5.0)])
 	q.lamps([_polar(162.0, 13.8, 5.4), Vector3(0.4, 5.8, -1.4), _polar(242.0, 13.8, 5.0)])
-	_lay(q, [["props/prop_stall", 11.0, 5.4, 262.0, 0.95, Vector3(3.6, 2.6, 1.8), {"canvas_main": Color(0.94, 0.72, 0.2)}], ["props/prop_barrel", 12.4, 7.8, 0.0, 0.8, Vector3(0.8, 1.0, 0.8)], ["props/prop_bench", -4.6, 5.2, 140.0, 1.0, Vector3(1.9, 0.9, 0.6)],
-		["props/prop_bench", 4.6, -5.0, 318.0, 1.0, Vector3(1.9, 0.9, 0.6)], ["dress/stump", -12.6, -12.4, 30.0, 0.8, Vector3(1.4, 1.0, 1.4)], ["dress/log_pile", -19.6, 1.6, 90.0, 0.9, Vector3(2.2, 1.4, 2.2)], ["dress/well", 6.6, 10.6, 200.0, 0.9, Vector3(2.0, 2.4, 1.8)],
+	_lay(q, [["props/prop_stall", 11.0, 5.4, 262.0, 0.95, Vector3(3.6, 2.6, 1.8), {"canvas_main": Color(0.94, 0.72, 0.2)}],
+		["props/prop_barrel", 12.4, 7.8, 0.0, 0.8, Vector3(0.8, 1.0, 0.8)],
+		["props/prop_bench", -4.6, 5.2, 140.0, 1.0, Vector3(1.9, 0.9, 0.6)],
+		["props/prop_bench", 4.6, -5.0, 318.0, 1.0, Vector3(1.9, 0.9, 0.6)],
+		["dress/stump", -12.6, -12.4, 30.0, 0.8, Vector3(1.4, 1.0, 1.4)], ["dress/log_pile", -19.6, 1.6, 90.0, 0.9, Vector3(2.2, 1.4, 2.2)],
+		["dress/well", 6.6, 10.6, 200.0, 0.9, Vector3(2.0, 2.4, 1.8)],
 		["dress/cart", -5.4, 15.8, 160.0, 1.0, Vector3(1.6, 1.2, 2.6)]])
 	q.washing(-14.4, 16.4, -10.0, 19.6, [Color(0.94, 0.93, 0.9), [Color(0.94, 0.93, 0.9), Color(0.36, 0.54, 0.34)], Color(0.86, 0.6, 0.3)])
 
@@ -298,7 +316,8 @@ static func _tessaly(q: Quarter) -> void:
 		Foliage.single(q, "rock_bare", _polar(a, 5.3, 0.1), big, k * 2.1, Color(0.86, 0.94, 1.05))
 		Build.collider_cyl(b, big * 0.8, 1.4, _polar(a, 5.3, 0.5))
 	for k in 16:
-		Build.box(q, Vector3(2.4, 0.1, 0.5), plank, _polar(k * 22.5 + 11.0, 7.4, 0.1), Vector3(0, k * 22.5 + 11.0, 0)).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		Build.box(q, Vector3(2.4, 0.1, 0.5), plank, _polar(k * 22.5 + 11.0, 7.4, 0.1),
+			Vector3(0, k * 22.5 + 11.0, 0)).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	for g in [Vector3(-2.2, 0.7, 1.4), Vector3(1.8, 0.7, -2.0), Vector3(2.6, 0.7, 1.8), Vector3(-1.4, 0.7, -2.6), Vector3(0.2, 0.7, 0.2)]:
 		Cottage._smoke(q, g)
 	Build.light(q, Vector3(0, 1.4, 0), Color(0.4, 0.9, 1.0), 2.2, 11.0)
@@ -306,16 +325,25 @@ static func _tessaly(q: Quarter) -> void:
 		Build.box(b, Vector3(1.8, 0.24, 0.42), plank, Vector3(0, 0.12 + k * 0.24, 6.3 - k * 0.4))
 	Build.collider_box(b, Vector3(1.8, 0.24, 1.6), Vector3(0, 0.3, 5.95), Vector3(27.0, 0, 0))
 	# Two who never get out
-	q.person("spring_1", "Old Sven", "In the spring since Tuesday", Vector3(-2.6, -0.36, -0.8), 40.0, {"skin": Color(0.9, 0.7, 0.6), "hair": Color(0.92, 0.92, 0.9), "hair_style": "short", "outfit": "vest", "top": Color(0.7, 0.24, 0.2), "beard": true},
+	q.person("spring_1", "Old Sven", "In the spring since Tuesday", Vector3(-2.6, -0.36, -0.8), 40.0,
+		{"skin": Color(0.9, 0.7, 0.6), "hair": Color(0.92, 0.92, 0.9), "hair_style": "short", "outfit": "vest",
+		"top": Color(0.7, 0.24, 0.2), "beard": true},
 		["Lovely in here. I've been in since Tuesday.", "What day is it? No. Don't tell me.", "You go ahead and save the station. I'll keep the water warm."])
-	q.person("spring_2", "Mrs Lund", "Also in the spring", Vector3(2.4, -0.36, -1.6), 320.0, {"skin": Color(0.86, 0.66, 0.56), "hair": Color(0.6, 0.4, 0.24), "hair_style": "bun", "outfit": "vest", "top": Color(0.24, 0.44, 0.62)},
-		["He snores. In WATER. It bubbles.", "The trick is never to stand up. The air's still out there.", "Pass me that towel. No, the dry one. There isn't a dry one."])
+	q.person("spring_2", "Mrs Lund", "Also in the spring", Vector3(2.4, -0.36, -1.6), 320.0,
+		{"skin": Color(0.86, 0.66, 0.56), "hair": Color(0.6, 0.4, 0.24), "hair_style": "bun", "outfit": "vest",
+		"top": Color(0.24, 0.44, 0.62)},
+		["He snores. In WATER. It bubbles.", "The trick is never to stand up. The air's still out there.",
+		"Pass me that towel. No, the dry one. There isn't a dry one."])
 	for p in [[2.6, 24.2], [-2.6, 13.4], [9.6, 4.4], [-9.6, 4.4], [6.4, -8.4], [-6.4, -8.4]]:
 		Glacier.lamp(q, Vector3(p[0], 0, p[1]), Color(1.0, 0.8, 0.5))
 	q.lamps([_polar(46.0, 13.4, 4.4), Vector3(0, 4.6, 8.6), _polar(314.0, 13.4, 4.4)])
 	q.lamps([_polar(136.0, 13.4, 4.4), Vector3(0, 4.4, -9.0), _polar(224.0, 13.4, 4.4)], Color(0.6, 0.9, 1.0))
-	_lay(q, [["props/prop_bench", 7.2, 7.4, 225.0, 1.0, Vector3(1.9, 0.9, 0.6)], ["props/prop_bench", -7.2, 7.4, 135.0, 1.0, Vector3(1.9, 0.9, 0.6)], ["dress/sled", -13.4, 6.0, 20.0, 1.1, Vector3(1.0, 1.0, 3.2)], ["dress/sled", 14.6, 5.4, 340.0, 1.1, Vector3(1.0, 1.0, 3.2)],
-		["dress/log_pile", 5.4, 14.6, 90.0, 0.9, Vector3(2.2, 1.4, 2.2)], ["dress/stump", 6.6, 17.2, 0.0, 0.7, Vector3(1.3, 0.9, 1.3)], ["props/prop_barrel", -4.6, 18.4, 0.0, 0.85, Vector3(0.8, 1.0, 0.8)], ["dress/generator", -6.6, -14.6, 20.0, 1.0, Vector3(2.6, 1.5, 1.5)]])
+	_lay(q, [["props/prop_bench", 7.2, 7.4, 225.0, 1.0, Vector3(1.9, 0.9, 0.6)],
+		["props/prop_bench", -7.2, 7.4, 135.0, 1.0, Vector3(1.9, 0.9, 0.6)], ["dress/sled", -13.4, 6.0, 20.0, 1.1, Vector3(1.0, 1.0, 3.2)],
+		["dress/sled", 14.6, 5.4, 340.0, 1.1, Vector3(1.0, 1.0, 3.2)],
+		["dress/log_pile", 5.4, 14.6, 90.0, 0.9, Vector3(2.2, 1.4, 2.2)], ["dress/stump", 6.6, 17.2, 0.0, 0.7, Vector3(1.3, 0.9, 1.3)],
+		["props/prop_barrel", -4.6, 18.4, 0.0, 0.85, Vector3(0.8, 1.0, 0.8)],
+		["dress/generator", -6.6, -14.6, 20.0, 1.0, Vector3(2.6, 1.5, 1.5)]])
 	for t in [[-6.2, 22.6, 0.8], [7.4, 24.6, 0.9], [23.0, 6.4, 1.0], [-22.8, -8.6, 0.9], [6.0, -22.6, 0.9], [-7.4, -22.4, 0.8]]:
 		_tree(q, "pine", t[0], t[1], t[2])
 	q.washing(-6.6, 11.6, -3.4, 10.2, [[Color(0.94, 0.94, 0.92), Color(0.7, 0.24, 0.22)], [Color(0.94, 0.94, 0.92), Color(0.2, 0.42, 0.6)]], 2.2)
@@ -332,7 +360,8 @@ static func _tessaly(q: Quarter) -> void:
 static func _solenne(q: Quarter) -> void:
 	var slab := Build.mat(Color(0.8, 0.68, 0.5), 0.9, 0.0, 0.0, "slabs")
 	q.pave(slab, Build.mat(Color(0.66, 0.5, 0.36), 0.9, 0.0, 0.0, "masonry"))
-	var dyes := [Color(0.72, 0.1, 0.12), Color(0.94, 0.62, 0.06), Color(0.1, 0.24, 0.66), Color(0.12, 0.46, 0.3), Color(0.46, 0.14, 0.52), Color(0.86, 0.3, 0.42)]
+	var dyes := [Color(0.72, 0.1, 0.12), Color(0.94, 0.62, 0.06), Color(0.1, 0.24, 0.66), Color(0.12, 0.46, 0.3), Color(0.46, 0.14, 0.52),
+		Color(0.86, 0.3, 0.42)]
 	var clay := Build.mat(Color(0.8, 0.6, 0.42), 0.9, 0.0, 0.0, "plaster")
 	var rim := Build.mat(Color(0.56, 0.38, 0.26), 0.8, 0.0, 0.0, "tiles")
 	var wood := Build.mat(Color(0.4, 0.26, 0.15), 0.85, 0.0, 0.0, "planks_dark")
@@ -347,7 +376,8 @@ static func _solenne(q: Quarter) -> void:
 	# Long lengths of it hung overhead, roof to roof and pole to pole
 	for k in 5:
 		var z := -7.6 + k * 3.1
-		q.washing(-9.4, z, 9.4, z + (0.8 if k % 2 == 0 else -0.8), [dyes[k], dyes[(k + 2) % 6], [dyes[(k + 4) % 6], Color(0.95, 0.88, 0.7)], dyes[(k + 1) % 6], dyes[(k + 3) % 6], [Color(0.95, 0.88, 0.7), dyes[k]], dyes[(k + 5) % 6], dyes[k]], 4.9)
+		q.washing(-9.4, z, 9.4, z + (0.8 if k % 2 == 0 else -0.8), [dyes[k], dyes[(k + 2) % 6], [dyes[(k + 4) % 6], Color(0.95, 0.88, 0.7)],
+			dyes[(k + 1) % 6], dyes[(k + 3) % 6], [Color(0.95, 0.88, 0.7), dyes[k]], dyes[(k + 5) % 6], dyes[k]], 4.9)
 		for x in [-9.4, 9.4]:
 			Build.collider_cyl(_solid(q, Vector3(x, 0, z + (0.0 if x < 0.0 else (0.8 if k % 2 == 0 else -0.8)))), 0.14, 5.0, Vector3(0, 2.5, 0))
 	# Baskets of colour, dry
@@ -364,9 +394,15 @@ static func _solenne(q: Quarter) -> void:
 		_tree(q, "palm", t[0], t[1], t[2])
 	for p in [[2.8, 24.6], [-2.8, 14.4], [12.2, 1.0], [-12.2, 1.0], [6.0, -11.6], [-5.6, -11.8]]:
 		Dunes.lamp(q, Vector3(p[0], 0, p[1]), Color(1.0, 0.78, 0.42))
-	_lay(q, [["dress/pots", -12.4, 9.8, 60.0, 1.0, Vector3.ZERO], ["dress/pots", 6.2, -14.2, 200.0, 1.0, Vector3.ZERO], ["dress/cart", 5.6, 14.8, 200.0, 1.0, Vector3(1.6, 1.2, 2.6)], ["props/prop_barrel", -5.6, 13.4, 0.0, 0.85, Vector3(0.8, 1.0, 0.8)]])
-	q.person("dyer", "Samira Vat", "Up to the elbows in it", Vector3(-1.9, 0.0, -1.8), 20.0, {"skin": Color(0.62, 0.42, 0.3), "hair": Color(0.14, 0.1, 0.08), "hair_style": "bun", "outfit": "vest", "top": Color(0.72, 0.16, 0.2), "top2": Color(0.94, 0.66, 0.16), "gloves": Color(0.2, 0.3, 0.7)},
-		["Don't fall in the red. We'd never see you again. We'd never see you at all, against that jacket.", "Six vats. Six colours. Two arms. You should see my bath.", "That sail on the ferry? Mine. That tent? Mine. That camel? ...That was an accident."])
+	_lay(q, [["dress/pots", -12.4, 9.8, 60.0, 1.0, Vector3.ZERO], ["dress/pots", 6.2, -14.2, 200.0, 1.0, Vector3.ZERO],
+		["dress/cart", 5.6, 14.8, 200.0, 1.0, Vector3(1.6, 1.2, 2.6)], ["props/prop_barrel", -5.6, 13.4, 0.0, 0.85,
+		Vector3(0.8, 1.0, 0.8)]])
+	q.person("dyer", "Samira Vat", "Up to the elbows in it", Vector3(-1.9, 0.0, -1.8), 20.0,
+		{"skin": Color(0.62, 0.42, 0.3), "hair": Color(0.14, 0.1, 0.08), "hair_style": "bun", "outfit": "vest",
+		"top": Color(0.72, 0.16, 0.2), "top2": Color(0.94, 0.66, 0.16), "gloves": Color(0.2, 0.3, 0.7)},
+		["Don't fall in the red. We'd never see you again. We'd never see you at all, against that jacket.",
+		"Six vats. Six colours. Two arms. You should see my bath.",
+		"That sail on the ferry? Mine. That tent? Mine. That camel? ...That was an accident."])
 
 # ------------------------------------------------------------------ Cinder Rest: Kiln Row
 static func _embrys(q: Quarter) -> void:
@@ -390,23 +426,35 @@ static func _embrys(q: Quarter) -> void:
 				var at := Vector3(-1.2 + i * 0.3, 0.43 + j * 0.66, 0.05 * ((i % 2) * 2 - 1))
 				if i == 4:
 					continue
-				Build.cyl(b, 0.1, tall, Build.glow(c, 1.1), at + Vector3(0, tall * 0.5, 0), Vector3.ZERO, 0.09, 10).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-				Build.cyl(b, 0.035, 0.16, Build.glow(c, 1.1), at + Vector3(0, tall + 0.07, 0), Vector3.ZERO, -1.0, 8).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				Build.cyl(b, 0.1, tall, Build.glow(c, 1.1), at + Vector3(0, tall * 0.5, 0), Vector3.ZERO, 0.09,
+					10).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				Build.cyl(b, 0.035, 0.16, Build.glow(c, 1.1), at + Vector3(0, tall + 0.07, 0), Vector3.ZERO, -1.0,
+					8).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	# Coloured glass lamps up and down the row, each a slightly different mistake
 	for k in 5:
 		var z := 20.6 - k * 5.0
 		q.lamps([Vector3(-6.0, 4.6, z), Vector3(6.0, 4.6, z - 2.6)], tints[k], 1.7)
 	for p in [[3.4, 25.0], [-3.4, 10.8], [3.4, 0.4], [-9.4, -14.6], [9.4, -14.6]]:
 		Ashlands.lamp(q, Vector3(p[0], 0, p[1]), Color(1.0, 0.62, 0.3))
-	_lay(q, [["outlands/ore_cart", -4.4, 0.0, 10.0, 0.7, Vector3(1.8, 1.6, 2.6)], ["props/prop_barrel", 5.2, 13.4, 0.0, 0.85, Vector3(0.8, 1.0, 0.8)], ["props/prop_barrel", 5.9, 12.6, 0.0, 0.85, Vector3(0.8, 1.0, 0.8)], ["dress/pipe_stack", -5.4, 11.0, 90.0, 0.8, Vector3(1.6, 1.0, 2.4)],
-		["props/prop_bench", -4.4, -5.4, 150.0, 1.0, Vector3(1.9, 0.9, 0.6)], ["props/prop_bench", 4.4, -5.4, 210.0, 1.0, Vector3(1.9, 0.9, 0.6)], ["props/prop_crate", -6.0, 22.8, 15.0, 0.6, Vector3(1.1, 1.0, 1.1)]])
+	_lay(q, [["outlands/ore_cart", -4.4, 0.0, 10.0, 0.7, Vector3(1.8, 1.6, 2.6)],
+		["props/prop_barrel", 5.2, 13.4, 0.0, 0.85, Vector3(0.8, 1.0, 0.8)],
+		["props/prop_barrel", 5.9, 12.6, 0.0, 0.85, Vector3(0.8, 1.0, 0.8)],
+		["dress/pipe_stack", -5.4, 11.0, 90.0, 0.8, Vector3(1.6, 1.0, 2.4)],
+		["props/prop_bench", -4.4, -5.4, 150.0, 1.0, Vector3(1.9, 0.9, 0.6)],
+		["props/prop_bench", 4.4, -5.4, 210.0, 1.0, Vector3(1.9, 0.9, 0.6)],
+		["props/prop_crate", -6.0, 22.8, 15.0, 0.6, Vector3(1.1, 1.0, 1.1)]])
 	# A heap of broken glass, for melting down again
 	for k in 14:
 		var c: Color = tints[k % 6]
-		Carve.crystal(q, 0.16 + 0.05 * (k % 3), 0.7 + 0.3 * (k % 2), Surf.crystal(c), Vector3(-9.6 + 0.5 * sin(k * 2.4), 0.12 + 0.03 * k, -18.0 + 0.5 * cos(k * 1.7)), Vector3(70.0 * sin(k * 3.1), k * 47.0, 70.0 * cos(k * 1.3)))
+		Carve.crystal(q, 0.16 + 0.05 * (k % 3), 0.7 + 0.3 * (k % 2), Surf.crystal(c),
+			Vector3(-9.6 + 0.5 * sin(k * 2.4), 0.12 + 0.03 * k, -18.0 + 0.5 * cos(k * 1.7)),
+			Vector3(70.0 * sin(k * 3.1), k * 47.0, 70.0 * cos(k * 1.3)))
 	q.washing(-13.4, -4.4, -9.6, -2.6, [Color(0.3, 0.3, 0.34), Color(0.4, 0.38, 0.4), [Color(0.5, 0.48, 0.5), Color(0.2, 0.5, 0.5)]], 2.6)
-	q.person("blower", "Vetch Hollow", "Master glassblower", Vector3(2.6, 0.0, -9.4), 20.0, {"skin": Color(0.4, 0.27, 0.2), "hair": Color(0.7, 0.7, 0.72), "hair_style": "short", "hat": "goggles", "outfit": "vest", "top": Color(0.5, 0.26, 0.16), "gloves": Color(0.3, 0.2, 0.14)},
-		["Breathe in, breathe out. Breathe in at the wrong moment and you'll never do it twice.", "Every lamp on this row was meant to be a vase.", "Sand goes in, light comes out. I've never got over it."])
+	q.person("blower", "Vetch Hollow", "Master glassblower", Vector3(2.6, 0.0, -9.4), 20.0,
+		{"skin": Color(0.4, 0.27, 0.2), "hair": Color(0.7, 0.7, 0.72), "hair_style": "short", "hat": "goggles", "outfit": "vest",
+		"top": Color(0.5, 0.26, 0.16), "gloves": Color(0.3, 0.2, 0.14)},
+		["Breathe in, breathe out. Breathe in at the wrong moment and you'll never do it twice.",
+		"Every lamp on this row was meant to be a vase.", "Sand goes in, light comes out. I've never got over it."])
 
 # ------------------------------------------------------------------ Lumen Reach: Parasol Row
 static func _oriel(q: Quarter) -> void:
@@ -416,7 +464,8 @@ static func _oriel(q: Quarter) -> void:
 	var b := _solid(q, Vector3(0, 0, -1.6))
 	var blue := Build.mat(Color(0.16, 0.6, 0.76), 0.3, 0.0, 0.0, "tiles")
 	Build.box(b, Vector3(13.4, 0.2, 6.6), blue, Vector3(0, 0.1, 0))
-	for g in [[Vector3(14.2, 0.95, 0.5), Vector3(0, 0.47, 3.45)], [Vector3(14.2, 0.95, 0.5), Vector3(0, 0.47, -3.45)], [Vector3(0.5, 0.95, 6.6), Vector3(6.85, 0.47, 0)], [Vector3(0.5, 0.95, 6.6), Vector3(-6.85, 0.47, 0)]]:
+	for g in [[Vector3(14.2, 0.95, 0.5), Vector3(0, 0.47, 3.45)], [Vector3(14.2, 0.95, 0.5), Vector3(0, 0.47, -3.45)],
+			[Vector3(0.5, 0.95, 6.6), Vector3(6.85, 0.47, 0)], [Vector3(0.5, 0.95, 6.6), Vector3(-6.85, 0.47, 0)]]:
 		Build.box(b, g[0], tile, g[1])
 		Build.collider_box(b, g[0], g[1])
 		Build.box(b, g[0] * Vector3(1.0, 0.12, 1.0) + Vector3(0.16, 0, 0.16), blue, g[1] + Vector3(0, 0.5, 0))
@@ -445,7 +494,8 @@ static func _oriel(q: Quarter) -> void:
 		_rod(b, Vector3(8.75 + 0.1 * k, 2.5 - k * 0.42, -0.44), Vector3(8.75 + 0.1 * k, 2.5 - k * 0.42, 0.44), 0.035, steel)
 	Build.collider_box(b, Vector3(0.3, 2.8, 1.2), Vector3(9.05, 1.15, 0), Vector3(0, 0, 38.0))
 	# Parasols, all the colours Sunniva could mix, and somewhere to lie under each
-	var tints := [Color(0.94, 0.4, 0.36), Color(0.98, 0.74, 0.26), Color(0.26, 0.66, 0.72), Color(0.96, 0.56, 0.68), Color(0.5, 0.74, 0.4), Color(0.98, 0.6, 0.24), Color(0.6, 0.5, 0.84)]
+	var tints := [Color(0.94, 0.4, 0.36), Color(0.98, 0.74, 0.26), Color(0.26, 0.66, 0.72), Color(0.96, 0.56, 0.68), Color(0.5, 0.74, 0.4),
+		Color(0.98, 0.6, 0.24), Color(0.6, 0.5, 0.84)]
 	var i := 0
 	for g in [[-8.8, 4.6], [-9.6, -5.4], [-4.4, -8.6], [1.0, -9.0], [6.2, -8.2], [10.2, 4.2], [4.6, 6.6]]:
 		_parasol(q, Vector3(g[0], 0, g[1]), tints[i])
@@ -460,17 +510,24 @@ static func _oriel(q: Quarter) -> void:
 	for p in [[2.8, 24.2], [-2.8, 14.2], [11.8, -3.6], [-11.8, -3.6], [0.0, -12.6]]:
 		Tidelands.lamp(q, Vector3(p[0], 0, p[1]))
 	q.lamps([_polar(40.0, 14.4, 4.4), Vector3(0.0, 4.2, 9.6), _polar(320.0, 14.4, 4.4)], Color(1.0, 0.76, 0.62))
-	_lay(q, [["dress/fish_traps", -11.8, -14.4, 200.0, 1.0, Vector3(1.8, 1.0, 1.1)], ["dress/rowboat", -14.6, -17.2, 40.0, 1.0, Vector3(1.7, 0.8, 3.6)], ["props/prop_stall", 3.8, -13.6, 0.0, 0.9, Vector3(3.4, 2.4, 1.7), {"canvas_main": Color(0.96, 0.6, 0.66)}]])
-	q.washing(14.0, 11.0, 10.6, 13.8, [[Color(0.96, 0.94, 0.9), Color(0.94, 0.4, 0.36)], [Color(0.96, 0.94, 0.9), Color(0.26, 0.6, 0.72)], Color(0.98, 0.8, 0.4)], 2.4)
-	q.person("bather", "Uncle Pim", "Third length since breakfast", Vector3(-3.2, -0.1, -2.6), 60.0, {"skin": Color(0.72, 0.52, 0.4), "hair": Color(0.3, 0.2, 0.14), "hair_style": "short", "tash": true, "outfit": "vest", "top": Color(0.2, 0.36, 0.6), "hat": "goggles"},
-		["It's not deep. It's CEREMONIAL.", "I dive at noon. People bring lunch. I've never actually jumped.", "Frogs swim free. It's on the sign. There isn't a sign."])
+	_lay(q, [["dress/fish_traps", -11.8, -14.4, 200.0, 1.0, Vector3(1.8, 1.0, 1.1)],
+		["dress/rowboat", -14.6, -17.2, 40.0, 1.0, Vector3(1.7, 0.8, 3.6)],
+		["props/prop_stall", 3.8, -13.6, 0.0, 0.9, Vector3(3.4, 2.4, 1.7), {"canvas_main": Color(0.96, 0.6, 0.66)}]])
+	q.washing(14.0, 11.0, 10.6, 13.8, [[Color(0.96, 0.94, 0.9), Color(0.94, 0.4, 0.36)], [Color(0.96, 0.94, 0.9), Color(0.26, 0.6, 0.72)],
+		Color(0.98, 0.8, 0.4)], 2.4)
+	q.person("bather", "Uncle Pim", "Third length since breakfast", Vector3(-3.2, -0.1, -2.6), 60.0,
+		{"skin": Color(0.72, 0.52, 0.4), "hair": Color(0.3, 0.2, 0.14), "hair_style": "short", "tash": true, "outfit": "vest",
+		"top": Color(0.2, 0.36, 0.6), "hat": "goggles"},
+		["It's not deep. It's CEREMONIAL.", "I dive at noon. People bring lunch. I've never actually jumped.",
+		"Frogs swim free. It's on the sign. There isn't a sign."])
 
 static func _parasol(q: Quarter, at: Vector3, c: Color) -> void:
 	_rod(q, at, at + Vector3(0.0, 2.7, 0.0), 0.05, Build.mat(Color(0.93, 0.9, 0.84), 0.5), 10, true)
 	Build.cyl(q, 0.36, 0.16, Build.mat(Color(0.8, 0.76, 0.7), 0.9, 0.0, 0.0, "stone"), at + Vector3(0, 0.08, 0), Vector3.ZERO, -1.0, 16)
 	for k in 8:
 		var a := k * 45.0
-		var m := Build.prism(q, Vector3(1.32, 1.62, 0.05), Build.mat(c if k % 2 == 0 else Color(0.97, 0.94, 0.88), 0.85, 0.0, 0.0, "canvas"), at + _polar(a, 0.77, 2.52), Vector3(-68.0, a, 0))
+		var m := Build.prism(q, Vector3(1.32, 1.62, 0.05), Build.mat(c if k % 2 == 0 else Color(0.97, 0.94, 0.88), 0.85, 0.0, 0.0,
+			"canvas"), at + _polar(a, 0.77, 2.52), Vector3(-68.0, a, 0))
 		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 	Build.sphere(q, 0.08, Build.mat(c, 0.4), at + Vector3(0, 2.86, 0), Vector3.ONE, 10)
 
@@ -553,8 +610,14 @@ static func _kaldra(q: Quarter) -> void:
 		Build.light(q, Vector3(0, 4.0, z), Color(1.0, 0.74, 0.42), 1.4, 9.0)
 	for p in [[-9.0, -14.8], [9.0, -14.8], [3.6, 25.6]]:
 		Foundry.lamp(q, Vector3(p[0], 0, p[1]))
-	_lay(q, [["dress/cable_reel", 5.8, 22.6, 20.0, 0.9, Vector3(1.6, 1.6, 1.2)], ["dress/pipe_stack", -5.6, 11.6, 90.0, 0.8, Vector3(1.6, 1.0, 2.4)], ["props/prop_barrel", 5.6, 10.6, 0.0, 0.85, Vector3(0.8, 1.0, 0.8)], ["props/prop_crate_wood", -5.8, -1.4, 20.0, 0.8, Vector3(1.1, 1.0, 1.1)],
-		["props/prop_bench", -5.4, -8.0, 120.0, 1.0, Vector3(1.9, 0.9, 0.6)], ["props/prop_bench", 5.4, -8.0, 240.0, 1.0, Vector3(1.9, 0.9, 0.6)], ["dress/generator", 5.8, 0.2, 270.0, 1.0, Vector3(1.5, 1.5, 2.6)], ["dress/ac_unit", -12.8, -15.6, 40.0, 1.0, Vector3(1.4, 1.4, 1.2)]])
+	_lay(q, [["dress/cable_reel", 5.8, 22.6, 20.0, 0.9, Vector3(1.6, 1.6, 1.2)],
+		["dress/pipe_stack", -5.6, 11.6, 90.0, 0.8, Vector3(1.6, 1.0, 2.4)],
+		["props/prop_barrel", 5.6, 10.6, 0.0, 0.85, Vector3(0.8, 1.0, 0.8)],
+		["props/prop_crate_wood", -5.8, -1.4, 20.0, 0.8, Vector3(1.1, 1.0, 1.1)],
+		["props/prop_bench", -5.4, -8.0, 120.0, 1.0, Vector3(1.9, 0.9, 0.6)],
+		["props/prop_bench", 5.4, -8.0, 240.0, 1.0, Vector3(1.9, 0.9, 0.6)],
+		["dress/generator", 5.8, 0.2, 270.0, 1.0, Vector3(1.5, 1.5, 2.6)],
+		["dress/ac_unit", -12.8, -15.6, 40.0, 1.0, Vector3(1.4, 1.4, 1.2)]])
 	# Old gears leant against things, too good to melt
 	for g in [[-13.0, -3.2, 1.0, 12, 24.0], [13.4, -3.6, 0.8, 10, -30.0], [-4.9, 16.0, 0.6, 8, 80.0]]:
 		var n := _gear(q, Vector3(g[0], float(g[2]) * 1.02, g[1]), g[2], g[3], copper, iron)
@@ -594,7 +657,8 @@ static func _meridian(q: Quarter) -> void:
 		Build.box(q, Vector3(2.5, 0.05, 1.6), Build.mat(c, 0.95, 0.0, 0.0, "quilt"), p, Vector3(0, a, 0))
 		if k % 2 == 0:
 			for e in [-0.6, 0.55]:
-				Build.sphere(q, 0.36, Build.mat(hues[(k + 2) % 5], 0.95, 0.0, 0.0, "quilt"), p + Basis(Vector3.UP, deg_to_rad(a)) * Vector3(e, 0.16, 0.3), Vector3(1.1, 0.5, 0.8), 12)
+				Build.sphere(q, 0.36, Build.mat(hues[(k + 2) % 5], 0.95, 0.0, 0.0, "quilt"),
+					p + Basis(Vector3.UP, deg_to_rad(a)) * Vector3(e, 0.16, 0.3), Vector3(1.1, 0.5, 0.8), 12)
 	# Star banners on tall poles round the ring
 	for k in 8:
 		var at := _polar(k * 45.0 + 60.0, 11.2)
@@ -619,11 +683,16 @@ static func _meridian(q: Quarter) -> void:
 	for g in [[-7.2, 19.6, 40.0, 0.95], [-9.8, 21.4, 110.0, 0.8], [21.6, -9.6, 300.0, 1.0]]:
 		q.put("outlands/woolly", g[0], g[1], g[2], g[3], Vector3(1.5, 1.8, 2.2))
 	q.put("dress/hay_bale", -5.4, 21.8, 20.0, 0.9, Vector3(1.2, 1.0, 1.2))
-	_lay(q, [["dress/pots", 5.6, 14.2, 40.0, 1.0, Vector3.ZERO], ["dress/log_pile", -13.6, -3.0, 70.0, 0.9, Vector3(2.2, 1.4, 2.2)], ["dress/telescope", 3.4, -10.2, 180.0, 1.1, Vector3(0.9, 1.8, 0.9)], ["props/prop_barrel", 12.6, 5.6, 0.0, 0.85, Vector3(0.8, 1.0, 0.8)],
+	_lay(q, [["dress/pots", 5.6, 14.2, 40.0, 1.0, Vector3.ZERO], ["dress/log_pile", -13.6, -3.0, 70.0, 0.9, Vector3(2.2, 1.4, 2.2)],
+		["dress/telescope", 3.4, -10.2, 180.0, 1.1, Vector3(0.9, 1.8, 0.9)],
+		["props/prop_barrel", 12.6, 5.6, 0.0, 0.85, Vector3(0.8, 1.0, 0.8)],
 		["props/prop_crate_wood", -11.4, 7.6, 20.0, 0.8, Vector3(1.1, 1.0, 1.1)], ["dress/shrine", 0.0, -20.6, 0.0, 0.9, Vector3(1.4, 2.0, 1.2)]])
 	q.washing(13.0, 11.6, 9.4, 15.8, [hues[1], hues[2], Color(0.9, 0.86, 0.76), hues[3]], 2.6)
-	q.person("teller", "Grandmother Lark", "Keeper of the long story", Vector3(0.0, 0.0, -5.0), 0.0, {"skin": Color(0.46, 0.31, 0.23), "hair": Color(0.9, 0.9, 0.92), "hair_style": "bun", "outfit": "coat", "top": Color(0.42, 0.26, 0.5), "top2": Color(0.86, 0.62, 0.3)},
-		["I've been telling one story for forty winters. We're up to the bit with the boat.", "Sit. There's a part for a frog coming up. I've been saving it.", "It doesn't have an ending. That's what 'winter' is for."])
+	q.person("teller", "Grandmother Lark", "Keeper of the long story", Vector3(0.0, 0.0, -5.0), 0.0,
+		{"skin": Color(0.46, 0.31, 0.23), "hair": Color(0.9, 0.9, 0.92), "hair_style": "bun", "outfit": "coat",
+		"top": Color(0.42, 0.26, 0.5), "top2": Color(0.86, 0.62, 0.3)},
+		["I've been telling one story for forty winters. We're up to the bit with the boat.",
+		"Sit. There's a part for a frog coming up. I've been saving it.", "It doesn't have an ending. That's what 'winter' is for."])
 
 # ------------------------------------------------------------------ Stormwatch: The Lee
 static func _vesper(q: Quarter) -> void:
@@ -648,8 +717,10 @@ static func _vesper(q: Quarter) -> void:
 	for k in 14:
 		_rod(b, Vector3(-0.32, 1.0 + k * 0.44, 0.26), Vector3(0.32, 1.0 + k * 0.44, 0.26), 0.03, wood)
 	Build.sphere(b, 0.24, copper, Vector3(0, 10.0, 0), Vector3.ONE, 14)
-	Kites.fly(b, Vector3(0, 9.4, 0), [[Color(0.9, 0.26, 0.22), Color(0.96, 0.9, 0.78), 0.3, 13.0], [Color(0.98, 0.74, 0.2), Color(0.86, 0.36, 0.16), 0.9, 17.0], [Color(0.2, 0.56, 0.72), Color(0.95, 0.92, 0.84), 1.5, 12.0],
-		[Color(0.6, 0.34, 0.66), Color(0.96, 0.7, 0.8), -0.35, 19.0], [Color(0.3, 0.66, 0.4), Color(0.96, 0.86, 0.4), -0.95, 14.0], [Color(0.95, 0.5, 0.2), Color(0.24, 0.3, 0.46), 2.1, 16.0]])
+	Kites.fly(b, Vector3(0, 9.4, 0), [[Color(0.9, 0.26, 0.22), Color(0.96, 0.9, 0.78), 0.3, 13.0],
+		[Color(0.98, 0.74, 0.2), Color(0.86, 0.36, 0.16), 0.9, 17.0], [Color(0.2, 0.56, 0.72), Color(0.95, 0.92, 0.84), 1.5, 12.0],
+		[Color(0.6, 0.34, 0.66), Color(0.96, 0.7, 0.8), -0.35, 19.0], [Color(0.3, 0.66, 0.4), Color(0.96, 0.86, 0.4), -0.95, 14.0],
+		[Color(0.95, 0.5, 0.2), Color(0.24, 0.3, 0.46), 2.1, 16.0]])
 	# Every eave tied to the mast by a string of lamps: if the storm takes one it will have to take the lot
 	for a in [42.0, 80.0, 120.0, 160.0, 200.0, 240.0, 280.0, 318.0]:
 		q.lamps([Vector3(0, 6.9, 0) + _polar(a, 0.9), _polar(a, 15.0, 3.7)], Color(1.0, 0.76, 0.42), 1.35)
@@ -673,8 +744,12 @@ static func _vesper(q: Quarter) -> void:
 			for i in 4 - j:
 				Build.sphere(n, 0.36, sack, Vector3((i - (3 - j) * 0.5) * 0.66, 0.2 + j * 0.32, 0), Vector3(1.0, 0.56, 0.7), 12)
 		Build.collider_box(n, Vector3(2.8, 1.0, 0.7), Vector3(0, 0.5, 0))
-	_lay(q, [["props/prop_barrel", 8.4, 12.2, 0.0, 0.95, Vector3(0.9, 1.1, 0.9)], ["props/prop_barrel", -13.6, 5.4, 0.0, 0.95, Vector3(0.9, 1.1, 0.9)], ["dress/antenna", -5.2, -20.4, 0.0, 0.9, Vector3(1.0, 3.0, 1.0)], ["dress/rowboat", 14.4, -4.6, 30.0, 1.0, Vector3(1.7, 0.8, 3.6)],
-		["props/prop_bench", 4.4, 8.0, 200.0, 1.0, Vector3(1.9, 0.9, 0.6)], ["dress/cable_reel", -4.8, 9.4, 30.0, 0.8, Vector3(1.4, 1.4, 1.0)], ["dress/generator", 14.6, 9.6, 60.0, 1.0, Vector3(2.6, 1.5, 1.5)]])
+	_lay(q, [["props/prop_barrel", 8.4, 12.2, 0.0, 0.95, Vector3(0.9, 1.1, 0.9)],
+		["props/prop_barrel", -13.6, 5.4, 0.0, 0.95, Vector3(0.9, 1.1, 0.9)],
+		["dress/antenna", -5.2, -20.4, 0.0, 0.9, Vector3(1.0, 3.0, 1.0)], ["dress/rowboat", 14.4, -4.6, 30.0, 1.0, Vector3(1.7, 0.8, 3.6)],
+		["props/prop_bench", 4.4, 8.0, 200.0, 1.0, Vector3(1.9, 0.9, 0.6)],
+		["dress/cable_reel", -4.8, 9.4, 30.0, 0.8, Vector3(1.4, 1.4, 1.0)],
+		["dress/generator", 14.6, 9.6, 60.0, 1.0, Vector3(2.6, 1.5, 1.5)]])
 	q.washing(-14.2, 9.2, -10.6, 13.4, [Color(0.94, 0.76, 0.24), Color(0.94, 0.76, 0.24), [Color(0.9, 0.9, 0.88), Color(0.3, 0.42, 0.56)]], 2.4)
 
 # ------------------------------------------------------------------ Farthing Halt: Penny Terrace
@@ -714,7 +789,6 @@ static func _farthing(q: Quarter) -> void:
 		_rod(b, at - Vector3(0.3, 0, 0), at + Vector3(0.3, 0, 0), 0.03, Build.mat(Color(0.7, 0.54, 0.36), 0.8, 0.0, 0.0, "planks"))
 	for p in [[3.4, 25.2], [-3.4, 16.0], [3.4, 9.2], [-3.4, 2.4], [-7.6, -17.0], [7.6, -17.0]]:
 		_lamp(q, p[0], p[1])
-	var clip := Build.mat(Color(0.16, 0.34, 0.18), 0.9)
 	for g in [[-5.0, 16.0], [5.0, 16.0], [-5.0, 9.2], [5.0, 9.2]]:
 		q.put("outlands/topiary", g[0], g[1], 90.0 if g[0] < 0 else 270.0, 0.62, Vector3(0.9, 1.9, 0.9))
 	q.put("outlands/hedge_arc", -7.2, -6.4, 118.0, 0.7, Vector3(5.4, 1.1, 1.0))
@@ -723,13 +797,19 @@ static func _farthing(q: Quarter) -> void:
 	for g in [[-5.4, 21.2], [5.4, 14.2], [-5.4, 7.4], [5.4, 4.0]]:
 		for i in 3:
 			Build.cyl(q, 0.07, 0.3, Build.mat(Color(0.96, 0.96, 0.94), 0.2), Vector3(g[0], 0.18, g[1] + i * 0.18), Vector3.ZERO, 0.05, 10)
-	_lay(q, [["dress/parcel_heap", -4.6, -3.4, 30.0, 0.7, Vector3(2.0, 1.2, 2.0)], ["dress/cart", 5.0, -1.6, 190.0, 1.0, Vector3(1.6, 1.2, 2.6)], ["props/prop_bench", -5.6, -10.2, 90.0, 1.0, Vector3(1.9, 0.9, 0.6)], ["props/prop_bench", 5.6, -10.2, 270.0, 1.0, Vector3(1.9, 0.9, 0.6)],
-		["dress/flag_line", 0.0, 21.0, 0.0, 1.2, Vector3.ZERO], ["dress/flag_line", 0.0, 12.6, 0.0, 1.2, Vector3.ZERO], ["dress/flag_line", 0.0, 4.0, 0.0, 1.2, Vector3.ZERO]])
+	_lay(q, [["dress/parcel_heap", -4.6, -3.4, 30.0, 0.7, Vector3(2.0, 1.2, 2.0)],
+		["dress/cart", 5.0, -1.6, 190.0, 1.0, Vector3(1.6, 1.2, 2.6)], ["props/prop_bench", -5.6, -10.2, 90.0, 1.0, Vector3(1.9, 0.9, 0.6)],
+		["props/prop_bench", 5.6, -10.2, 270.0, 1.0, Vector3(1.9, 0.9, 0.6)],
+		["dress/flag_line", 0.0, 21.0, 0.0, 1.2, Vector3.ZERO], ["dress/flag_line", 0.0, 12.6, 0.0, 1.2, Vector3.ZERO],
+		["dress/flag_line", 0.0, 4.0, 0.0, 1.2, Vector3.ZERO]])
 	for g in [[-15.0, 19.4], [-15.0, 12.6], [-15.0, 5.8], [15.0, 19.4], [15.0, 12.6], [15.0, 5.8]]:
 		_garden(q, g[0], g[1])
 	q.washing(-14.6, -17.6, -17.8, -14.2, [[Color(0.95, 0.94, 0.9), Color(0.7, 0.2, 0.2)], Color(0.3, 0.4, 0.56), Color(0.95, 0.94, 0.9)])
-	q.person("collector", "Officer Crimp", "Keeper of the box", Vector3(2.2, 0.0, -8.6), 20.0, {"skin": Color(0.84, 0.62, 0.5), "hair": Color(0.3, 0.18, 0.1), "hair_style": "short", "hat": "cap", "outfit": "jacket", "top": Color(0.16, 0.24, 0.42), "top2": Color(0.72, 0.16, 0.14), "tash": true},
-		["Ninety-one steps up, one letter down. That was Tuesday.", "It holds four million letters. We've had six. One was a sandwich.", "They wanted to paint it blue once. ONCE."])
+	q.person("collector", "Officer Crimp", "Keeper of the box", Vector3(2.2, 0.0, -8.6), 20.0,
+		{"skin": Color(0.84, 0.62, 0.5), "hair": Color(0.3, 0.18, 0.1), "hair_style": "short", "hat": "cap", "outfit": "jacket",
+		"top": Color(0.16, 0.24, 0.42), "top2": Color(0.72, 0.16, 0.14), "tash": true},
+		["Ninety-one steps up, one letter down. That was Tuesday.", "It holds four million letters. We've had six. One was a sandwich.",
+		"They wanted to paint it blue once. ONCE."])
 
 # ------------------------------------------------------------------ the Jubilee: Backstage
 static func _jubilee(q: Quarter) -> void:
@@ -772,21 +852,27 @@ static func _jubilee(q: Quarter) -> void:
 		_rod(b, Vector3(-4.0 + k, 1.7 - 0.3 * sin(k / 8.0 * PI), -2.2), Vector3(-4.0 + k, 1.7 - 0.3 * sin(k / 8.0 * PI), 2.2), 0.015, net, 4)
 	for k in 5:
 		for j in 8:
-			_rod(b, Vector3(-4.0 + j, 1.7 - 0.3 * sin(j / 8.0 * PI), -2.2 + k * 1.1), Vector3(-3.0 + j, 1.7 - 0.3 * sin((j + 1) / 8.0 * PI), -2.2 + k * 1.1), 0.015, net, 4)
+			_rod(b, Vector3(-4.0 + j, 1.7 - 0.3 * sin(j / 8.0 * PI), -2.2 + k * 1.1),
+				Vector3(-3.0 + j, 1.7 - 0.3 * sin((j + 1) / 8.0 * PI), -2.2 + k * 1.1), 0.015, net, 4)
 	for x in [-4.0, 4.0]:
 		for z in [-2.2, 2.2]:
 			_rod(b, Vector3(x, 0, z), Vector3(x, 1.75, z), 0.05, red, 8, true)
 	# Props waiting for their turn
 	for k in 5:
 		var c: Color = Fairground.TINTS[k % 5]
-		Build.sphere(q, 0.34 if k > 0 else 0.7, Build.mat(c, 0.4, 0.0, 0.0, "plastic"), Vector3(-3.4 + k * 0.9, 0.36 if k > 0 else 0.72, 4.6 + 0.4 * (k % 2)), Vector3.ONE, 20)
+		Build.sphere(q, 0.34 if k > 0 else 0.7, Build.mat(c, 0.4, 0.0, 0.0, "plastic"),
+			Vector3(-3.4 + k * 0.9, 0.36 if k > 0 else 0.72, 4.6 + 0.4 * (k % 2)), Vector3.ONE, 20)
 	var tub := Build.pivot(q, Vector3(3.2, 0.12, -4.2))
 	Build.cyl(tub, 0.9, 0.9, red, Vector3(0, 0.45, 0), Vector3.ZERO, 0.7, 24)
 	Build.torus(tub, 0.62, 0.78, gold, Vector3(0, 0.9, 0))
 	for k in 6:
 		Build.sphere(tub, 0.12, gold, _polar(k * 60.0, 0.82, 0.46), Vector3.ONE, 10)
-	for g in [["fair/popcorn", 9.4, 7.4, 230.0, 1.0, Vector3(1.4, 2.6, 1.2)], ["fair/balloons", -9.4, 7.4, 120.0, 1.0, Vector3(1.0, 2.6, 1.0)], ["fair/teacup", -20.4, 6.4, 20.0, 0.8, Vector3(2.8, 1.0, 2.8)], ["fair/ticket_booth", 7.4, 15.2, 250.0, 0.8, Vector3(2.8, 3.0, 2.3)],
-		["props/prop_crate_wood", -6.0, 15.0, 20.0, 0.9, Vector3(1.2, 1.1, 1.2)], ["props/prop_crate_wood", -7.2, 16.0, 50.0, 0.7, Vector3(1.0, 0.9, 1.0)], ["props/prop_bench", 0.0, -9.0, 0.0, 1.0, Vector3(1.9, 0.9, 0.6)]]:
+	for g in [["fair/popcorn", 9.4, 7.4, 230.0, 1.0, Vector3(1.4, 2.6, 1.2)],
+		["fair/balloons", -9.4, 7.4, 120.0, 1.0, Vector3(1.0, 2.6, 1.0)], ["fair/teacup", -20.4, 6.4, 20.0, 0.8, Vector3(2.8, 1.0, 2.8)],
+		["fair/ticket_booth", 7.4, 15.2, 250.0, 0.8, Vector3(2.8, 3.0, 2.3)],
+		["props/prop_crate_wood", -6.0, 15.0, 20.0, 0.9, Vector3(1.2, 1.1, 1.2)],
+		["props/prop_crate_wood", -7.2, 16.0, 50.0, 0.7, Vector3(1.0, 0.9, 1.0)],
+		["props/prop_bench", 0.0, -9.0, 0.0, 1.0, Vector3(1.9, 0.9, 0.6)]]:
 		q.put(g[0], g[1], g[2], g[3], g[4], g[5])
 	for a in [60.0, 100.0, 140.0, 180.0, 220.0, 260.0, 300.0]:
 		var p := _polar(a, 11.4)
@@ -796,10 +882,14 @@ static func _jubilee(q: Quarter) -> void:
 		spots.append([q.position + q.basis * _polar(k * 45.0 + 22.0, 12.4, 4.6), q.position + q.basis * _polar(k * 45.0 + 67.0, 12.4, 4.6)])
 	Fairground.string_lights(q.get_parent(), spots)
 	# Costume day
-	q.washing(-13.6, 12.6, -8.4, 17.4, [Color(0.86, 0.2, 0.3), [Color(0.96, 0.9, 0.7), Color(0.5, 0.3, 0.7)], Color(0.2, 0.6, 0.66), [Color(0.95, 0.72, 0.2), Color(0.86, 0.2, 0.26)], Color(0.94, 0.94, 0.92)], 2.8)
+	q.washing(-13.6, 12.6, -8.4, 17.4, [Color(0.86, 0.2, 0.3), [Color(0.96, 0.9, 0.7), Color(0.5, 0.3, 0.7)], Color(0.2, 0.6, 0.66),
+		[Color(0.95, 0.72, 0.2), Color(0.86, 0.2, 0.26)], Color(0.94, 0.94, 0.92)], 2.8)
 	q.washing(14.4, -12.6, 10.6, -17.4, [[Color(0.94, 0.94, 0.92), Color(0.86, 0.2, 0.26)], Color(0.96, 0.56, 0.7), Color(0.3, 0.3, 0.6)], 2.8)
-	q.person("ringmaster", "Mrs Hoopla", "Ringmaster, mornings", Vector3(-2.0, 0.14, -2.0), 20.0, {"skin": Color(0.5, 0.34, 0.26), "hair": Color(0.2, 0.1, 0.1), "hair_style": "curly", "outfit": "coat", "top": Color(0.74, 0.14, 0.2), "top2": Color(0.94, 0.74, 0.3)},
-		["And AGAIN! And this time, Kevin, through the MIDDLE of it!", "Out front it's magic. Back here it's Tuesday.", "You've good balance, for a frog. If the parcels ever dry up, come and see me."])
+	q.person("ringmaster", "Mrs Hoopla", "Ringmaster, mornings", Vector3(-2.0, 0.14, -2.0), 20.0,
+		{"skin": Color(0.5, 0.34, 0.26), "hair": Color(0.2, 0.1, 0.1), "hair_style": "curly", "outfit": "coat",
+		"top": Color(0.74, 0.14, 0.2), "top2": Color(0.94, 0.74, 0.3)},
+		["And AGAIN! And this time, Kevin, through the MIDDLE of it!", "Out front it's magic. Back here it's Tuesday.",
+		"You've good balance, for a frog. If the parcels ever dry up, come and see me."])
 
 # ------------------------------------------------------------------ Port Halcyon: Lantern Terrace
 static func _halcyon(q: Quarter) -> void:
@@ -818,12 +908,16 @@ static func _halcyon(q: Quarter) -> void:
 	Build.cyl(b, 0.14, 1.4, gold, Vector3(0, 2.6, 0), Vector3.ZERO, -1.0, 12)
 	var heart := Build.pivot(b, Vector3(0, 6.0, 0))
 	Build.sphere(heart, 0.62, Build.glow(Color(1.0, 0.8, 0.46), 3.0), Vector3.ZERO, Vector3.ONE, 20)
-	for g in [[2.9, 0.16, Vector3(0, 0, 0), Vector3(0.2, 1.0, 0.0), 0.16], [2.5, 0.13, Vector3(66, 0, 0), Vector3(1.0, 0.1, 0.0), 0.23], [2.12, 0.11, Vector3(0, 0, 62), Vector3(0.0, 0.3, 1.0), -0.31], [1.74, 0.1, Vector3(40, 0, 40), Vector3(1.0, 0.0, 0.6), 0.4], [1.36, 0.08, Vector3(-50, 0, 20), Vector3(0.4, 1.0, 0.2), -0.52]]:
+	for g in [[2.9, 0.16, Vector3(0, 0, 0), Vector3(0.2, 1.0, 0.0), 0.16], [2.5, 0.13, Vector3(66, 0, 0), Vector3(1.0, 0.1, 0.0), 0.23],
+			[2.12, 0.11, Vector3(0, 0, 62), Vector3(0.0, 0.3, 1.0), -0.31], [1.74, 0.1, Vector3(40, 0, 40), Vector3(1.0, 0.0, 0.6), 0.4],
+			[1.36, 0.08, Vector3(-50, 0, 20), Vector3(0.4, 1.0, 0.2), -0.52]]:
 		var ring := Build.pivot(heart, Vector3.ZERO, g[2])
 		Build.torus(ring, float(g[0]) - float(g[1]), g[0], gold)
 		for k in 12 if g[0] > 2.4 else 0:
 			Build.box(ring, Vector3(0.05, 0.3, 0.24), gold, _polar(k * 30.0, float(g[0]) - 0.04), Vector3(0, k * 30.0, 0))
-		var bead := Build.sphere(ring, float(g[1]) * 1.7, Build.mat([Color(0.3, 0.7, 0.4), Color(0.35, 0.6, 0.95), Color(0.9, 0.5, 0.36), Color(0.8, 0.8, 0.9), Color(0.92, 0.76, 0.4)][int(float(g[0]) * 2.0) % 5], 0.4, 0.2), Vector3(float(g[0]) - 0.06, 0, 0), Vector3.ONE, 16)
+		var bead := Build.sphere(ring, float(g[1]) * 1.7, Build.mat([Color(0.3, 0.7, 0.4), Color(0.35, 0.6, 0.95), Color(0.9, 0.5, 0.36),
+			Color(0.8, 0.8, 0.9), Color(0.92, 0.76, 0.4)][int(float(g[0]) * 2.0) % 5], 0.4, 0.2), Vector3(float(g[0]) - 0.06, 0, 0),
+			Vector3.ONE, 16)
 		bead.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		Turning.on(ring, (g[3] as Vector3).normalized(), g[4])
 	Build.light(b, Vector3(0, 6.0, 0), Color(1.0, 0.8, 0.5), 3.2, 20.0)
@@ -858,6 +952,12 @@ static func _halcyon(q: Quarter) -> void:
 		_tree(q, "blossom", p.x, p.z, 0.5)
 	for p in [[3.2, 22.6], [-3.2, 15.0], [10.6, 5.0], [-10.6, 5.0], [6.2, -10.4], [-6.2, -10.4]]:
 		Skyport.lamp(q, Vector3(p[0], 0, p[1]))
-	_lay(q, [["dress/telescope", -8.4, 21.6, 320.0, 1.1, Vector3(0.9, 1.8, 0.9)], ["props/prop_bench", 5.6, 11.4, 30.0, 1.0, Vector3(1.9, 0.9, 0.6)], ["props/prop_bench", -5.6, 11.4, 330.0, 1.0, Vector3(1.9, 0.9, 0.6)], ["dress/pots", 10.0, 16.6, 40.0, 0.9, Vector3.ZERO]])
-	q.person("lamplighter", "Bice", "Lights the lanterns. All of them", Vector3(4.4, 0.0, 6.4), 40.0, {"skin": Color(0.36, 0.25, 0.19), "hair": Color(0.12, 0.09, 0.07), "hair_style": "curly", "hat": "", "outfit": "vest", "top": Color(0.24, 0.3, 0.52), "top2": Color(0.95, 0.72, 0.3)},
-		["Four hundred and twelve lanterns. By the time I've lit the last one it's morning.", "The ring in the middle tells you where every world is. It's wrong about all of them. Beautifully wrong.", "Mind the edge. We put a rail up. Then we put up a sign about the rail."])
+	_lay(q, [["dress/telescope", -8.4, 21.6, 320.0, 1.1, Vector3(0.9, 1.8, 0.9)],
+		["props/prop_bench", 5.6, 11.4, 30.0, 1.0, Vector3(1.9, 0.9, 0.6)],
+		["props/prop_bench", -5.6, 11.4, 330.0, 1.0, Vector3(1.9, 0.9, 0.6)], ["dress/pots", 10.0, 16.6, 40.0, 0.9, Vector3.ZERO]])
+	q.person("lamplighter", "Bice", "Lights the lanterns. All of them", Vector3(4.4, 0.0, 6.4), 40.0,
+		{"skin": Color(0.36, 0.25, 0.19), "hair": Color(0.12, 0.09, 0.07), "hair_style": "curly", "hat": "", "outfit": "vest",
+		"top": Color(0.24, 0.3, 0.52), "top2": Color(0.95, 0.72, 0.3)},
+		["Four hundred and twelve lanterns. By the time I've lit the last one it's morning.",
+		"The ring in the middle tells you where every world is. It's wrong about all of them. Beautifully wrong.",
+		"Mind the edge. We put a rail up. Then we put up a sign about the rail."])

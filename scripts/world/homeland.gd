@@ -261,7 +261,8 @@ static func lantern_string(parent: Node3D, a: Vector3, b: Vector3, count: int) -
 	for k in 10:
 		var t0 := k / 10.0
 		var t1 := (k + 1) / 10.0
-		wire.append(Timber._between(a.lerp(b, t0) + Vector3.DOWN * (sin(PI * t0) * 0.9 - 0.24), a.lerp(b, t1) + Vector3.DOWN * (sin(PI * t1) * 0.9 - 0.24), 0.03))
+		wire.append(Timber._between(a.lerp(b, t0) + Vector3.DOWN * (sin(PI * t0) * 0.9 - 0.24),
+			a.lerp(b, t1) + Vector3.DOWN * (sin(PI * t1) * 0.9 - 0.24), 0.03))
 	Timber._shapes()
 	Timber._batch(parent, Timber._stick, wire, Build.mat(Color(0.12, 0.12, 0.13), 0.8), 60.0)
 	for k in count:
@@ -280,5 +281,6 @@ static func falls(parent: Node3D, top: Vector3, bottom_y: float, width: float) -
 	var sheet := Build.box(parent, Vector3(0.6, h, width), water, Vector3(top.x + 1.0, bottom_y + h * 0.5, top.z), Vector3(0, 0, -6))
 	sheet.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	for k in 3:
-		var foam := Build.sphere(parent, 3.0 + k, Build.mat(Color(0.95, 0.98, 1.0, 0.5), 0.3), Vector3(top.x + 4.0 + k * 2.0, bottom_y + 0.3, top.z + (k - 1) * 4.0), Vector3(1.4, 0.4, 1.2), 10)
+		var foam := Build.sphere(parent, 3.0 + k, Build.mat(Color(0.95, 0.98, 1.0, 0.5), 0.3),
+			Vector3(top.x + 4.0 + k * 2.0, bottom_y + 0.3, top.z + (k - 1) * 4.0), Vector3(1.4, 0.4, 1.2), 10)
 		foam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

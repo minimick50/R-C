@@ -59,10 +59,11 @@ static func dress(w: Node3D, c: Vector3, half: float, high: float, title: String
 	var line := Build.mat(tint.lerp(Color.WHITE, 0.35), 0.8, 0.0, 0.0, "paint")
 	for k in 6:
 		for s in [-1, 1]:
-			Build.box(n, Vector3(1.5, 0.04, 0.34), line, c + Vector3(-half + 7.0 + k * 1.3, 0.03, 0.46 * s), Vector3(0, 40.0 * s, 0)).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			Build.box(n, Vector3(1.5, 0.04, 0.34), line, c + Vector3(-half + 7.0 + k * 1.3, 0.03, 0.46 * s),
+				Vector3(0, 40.0 * s, 0)).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	match title:
-		"FRAGILE": _fragile(n, body, c, half)
-		"PERISHABLE": _perishable(n, body, c, half)
+		"FRAGILE": _fragile(n, body, c)
+		"PERISHABLE": _perishable(n, body, c)
 		"OVERDUE": _overdue(n, c, half, high)
 
 static func _board(n: Node3D, at: Transform3D, text: String, tint: Color) -> void:
@@ -74,7 +75,7 @@ static func _board(n: Node3D, at: Transform3D, text: String, tint: Color) -> voi
 	if text.length() > 11:
 		l.pixel_size *= 0.75
 
-static func _fragile(n: Node3D, body: StaticBody3D, c: Vector3, half: float) -> void:
+static func _fragile(n: Node3D, body: StaticBody3D, c: Vector3) -> void:
 	# Glass, packed in straw, by somebody who cared
 	var straw := Build.mat(Color(0.86, 0.72, 0.36), 0.95, 0.0, 0.0, "straw")
 	var hues := [Color(0.5, 0.85, 1.0, 0.55), Color(1.0, 0.6, 0.7, 0.55), Color(0.7, 1.0, 0.7, 0.55), Color(1.0, 0.86, 0.5, 0.55)]
@@ -101,7 +102,7 @@ static func _fragile(n: Node3D, body: StaticBody3D, c: Vector3, half: float) -> 
 		cs.rotation.y = deg_to_rad(g[2])
 		i += 1
 
-static func _perishable(n: Node3D, body: StaticBody3D, c: Vector3, half: float) -> void:
+static func _perishable(n: Node3D, body: StaticBody3D, c: Vector3) -> void:
 	# The two cold stores: a door frame, a wheel and a porthole to every door, pipes, plant on the roof and ice along the eaves
 	var steel := Build.mat(Color(0.7, 0.78, 0.82), 0.35, 0.7, 0.0, "steel")
 	var trim := Build.mat(Color(0.2, 0.46, 0.6), 0.45, 0.1, 0.0, "paint")
@@ -118,14 +119,16 @@ static func _perishable(n: Node3D, body: StaticBody3D, c: Vector3, half: float) 
 				Build.box(n, Vector3(0.32, 4.1, 0.5), trim, d + Vector3(x, 2.4, 0))
 			Build.box(n, Vector3(3.64, 0.32, 0.5), trim, d + Vector3(0, 4.35, 0))
 			Build.torus(n, 0.42, 0.56, Postlands.m_brass(), d + Vector3(0, 3.1, -sz * 0.12), Vector3(90, 0, 0))
-			Build.cyl(n, 0.42, 0.1, Build.glow(Color(0.6, 0.95, 1.0), 1.2), d + Vector3(0, 3.1, -sz * 0.08), Vector3(90, 0, 0), -1.0, 20).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			Build.cyl(n, 0.42, 0.1, Build.glow(Color(0.6, 0.95, 1.0), 1.2), d + Vector3(0, 3.1, -sz * 0.08), Vector3(90, 0, 0), -1.0,
+				20).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			Build.torus(n, 0.3, 0.38, Postlands.m_red(), d + Vector3(0.95, 1.7, -sz * 0.24), Vector3(90, 0, 0))
 			Build.cyl(n, 0.06, 0.3, steel, d + Vector3(0.95, 1.7, -sz * 0.14), Vector3(90, 0, 0), -1.0, 8)
 			if k < 3:
 				for x in [2.35, 2.7, 3.05]:
 					Build.cyl(n, 0.12, 5.6, steel, d + Vector3(x, 3.0, 0.02 * sz), Vector3.ZERO, -1.0, 10)
 		for k in 9:
-			spikes.append(Transform3D(Basis(Vector3.UP, k * 1.9) * Basis.from_scale(Vector3(0.3, -0.3 - 0.08 * (k % 3), 0.3)), c + Vector3(-5.2 + k * 2.65, 5.8, sz * 4.72)))
+			spikes.append(Transform3D(Basis(Vector3.UP, k * 1.9) * Basis.from_scale(Vector3(0.3, -0.3 - 0.08 * (k % 3), 0.3)),
+				c + Vector3(-5.2 + k * 2.65, 5.8, sz * 4.72)))
 		# The end anybody coming in sees first
 		var e := c + Vector3(-6.08, 0, sz * 11.0)
 		Build.box(n, Vector3(0.3, 4.4, 5.0), trim, e + Vector3(0, 2.5, 0))
@@ -141,7 +144,14 @@ static func _perishable(n: Node3D, body: StaticBody3D, c: Vector3, half: float) 
 		for x in [-8.0, 0.0, 8.0]:
 			Build.box(n, Vector3(0.3, 0.6, 0.7), trim, m + Vector3(x, 6.5, sz * -3.9))
 	Models.many(n, "dress/ice_spikes", spikes, {}, {"shadow": false})
-	for g in [["outlands/ice_block", -8.6, 14.4, 20.0, 1.0, Vector3(2.0, 1.7, 1.8)], ["outlands/ice_block", -8.8, 12.2, 80.0, 0.85, Vector3(1.7, 1.4, 1.6)], ["outlands/ice_block", -8.6, -14.8, 40.0, 1.05, Vector3(2.1, 1.8, 1.9)], ["props/prop_barrel", -15.4, -12.6, 0.0, 1.0, Vector3(0.9, 1.2, 0.9)], ["props/prop_barrel", -14.4, -13.8, 60.0, 1.0, Vector3(0.9, 1.2, 0.9)], ["props/prop_barrel", -15.6, -14.6, 20.0, 1.0, Vector3(0.9, 1.2, 0.9)], ["dress/sled", -15.0, 12.6, 70.0, 1.3, Vector3(1.6, 0.9, 2.4)], ["dress/fish_traps", -14.4, -7.4, 200.0, 1.1, Vector3(1.8, 1.3, 1.6)]]:
+	for g in [["outlands/ice_block", -8.6, 14.4, 20.0, 1.0, Vector3(2.0, 1.7, 1.8)],
+			["outlands/ice_block", -8.8, 12.2, 80.0, 0.85, Vector3(1.7, 1.4, 1.6)],
+			["outlands/ice_block", -8.6, -14.8, 40.0, 1.05, Vector3(2.1, 1.8, 1.9)],
+			["props/prop_barrel", -15.4, -12.6, 0.0, 1.0, Vector3(0.9, 1.2, 0.9)],
+			["props/prop_barrel", -14.4, -13.8, 60.0, 1.0, Vector3(0.9, 1.2, 0.9)],
+			["props/prop_barrel", -15.6, -14.6, 20.0, 1.0, Vector3(0.9, 1.2, 0.9)],
+			["dress/sled", -15.0, 12.6, 70.0, 1.3, Vector3(1.6, 0.9, 2.4)], ["dress/fish_traps", -14.4, -7.4, 200.0, 1.1,
+			Vector3(1.8, 1.3, 1.6)]]:
 		Structures.stand(n, g[0], c + Vector3(g[1], -0.04, g[2]), g[5], g[4], {}, g[3])
 
 static func _overdue(n: Node3D, c: Vector3, half: float, high: float) -> void:
@@ -159,5 +169,8 @@ static func _overdue(n: Node3D, c: Vector3, half: float, high: float) -> void:
 		for hand in [[0.52, 0.1, 70.0 * k + 20.0], [0.76, 0.07, 133.0 * k + 200.0]]:
 			var p := Build.pivot(b, Vector3(0, 0, 0.14), Vector3(0, 0, hand[2]))
 			Build.box(p, Vector3(hand[1], hand[0], 0.04), ink, Vector3(0, hand[0] * 0.45, 0))
-	for g in [["parcel_stack", -14.6, -14.4, 30.0, 0.9, Vector3(2.6, 2.8, 1.6)], ["parcel_stack", -14.8, 13.8, 120.0, 0.9, Vector3(2.6, 2.8, 1.6)], ["dress/parcel_heap", -14.6, 8.6, 60.0, 0.9, Vector3(2.8, 1.6, 2.8)], ["undermail/counter", 14.8, -13.0, 270.0, 0.8, Vector3(5.0, 1.0, 1.4)]]:
+	for g in [["parcel_stack", -14.6, -14.4, 30.0, 0.9, Vector3(2.6, 2.8, 1.6)],
+			["parcel_stack", -14.8, 13.8, 120.0, 0.9, Vector3(2.6, 2.8, 1.6)],
+			["dress/parcel_heap", -14.6, 8.6, 60.0, 0.9, Vector3(2.8, 1.6, 2.8)],
+			["undermail/counter", 14.8, -13.0, 270.0, 0.8, Vector3(5.0, 1.0, 1.4)]]:
 		Structures.stand(n, g[0], c + Vector3(g[1], 0, g[2]), g[5], g[4], {}, g[3])

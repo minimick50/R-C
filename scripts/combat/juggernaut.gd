@@ -262,7 +262,8 @@ func _missiles() -> void:
 				if is_instance_valid(marker):
 					marker.queue_free()
 				return
-			var p := Projectile.spawn(get_parent(), target + Vector3(randf_range(-3, 3), 22.0, randf_range(-3, 3)), Vector3.ZERO, 15.0, "seeker", "enemy", Color(1.0, 0.4, 0.2))
+			var p := Projectile.spawn(get_parent(), target + Vector3(randf_range(-3, 3), 22.0, randf_range(-3, 3)), Vector3.ZERO, 15.0,
+				"seeker", "enemy", Color(1.0, 0.4, 0.2))
 			p.velocity = (target - p.global_position).normalized() * 30.0
 			p._orient()
 			p.explode_radius = 2.6

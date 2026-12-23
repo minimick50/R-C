@@ -10,7 +10,9 @@ const WANT := 25
 const FALL := 2.9
 const HIGH := 34.0
 ## The picture they make, seen from the chart: a courier's winged letter. Points, and the lines between them.
-const DOTS := [Vector2(-3, 1.6), Vector2(3, 1.6), Vector2(3, -2.2), Vector2(-3, -2.2), Vector2(0, -0.4), Vector2(-6.4, 3.6), Vector2(-10.6, 4.6), Vector2(-7.6, 1.2), Vector2(-5.2, -0.6), Vector2(6.4, 3.6), Vector2(10.6, 4.6), Vector2(7.6, 1.2), Vector2(5.2, -0.6)]
+const DOTS := [Vector2(-3, 1.6), Vector2(3, 1.6), Vector2(3, -2.2), Vector2(-3, -2.2), Vector2(0, -0.4), Vector2(-6.4, 3.6),
+	Vector2(-10.6, 4.6), Vector2(-7.6, 1.2), Vector2(-5.2, -0.6), Vector2(6.4, 3.6), Vector2(10.6, 4.6), Vector2(7.6, 1.2),
+	Vector2(5.2, -0.6)]
 const LINES := [[0, 1], [1, 2], [2, 3], [3, 0], [0, 4], [4, 1], [0, 5], [5, 6], [6, 7], [7, 8], [1, 9], [9, 10], [10, 11], [11, 12]]
 
 var left := 0.0
@@ -42,7 +44,8 @@ func _ready() -> void:
 	Build.collider_cyl(base, R + 1.3, 3.0, Vector3(0, -1.5, 0))
 	Build.cyl(base, R + 2.6, 0.4, Build.mat(Color(0.4, 0.34, 0.44), 0.9, 0.0, 0.0, "stone"), Vector3(0, -0.52, 0), Vector3.ZERO, R + 2.3, 48)
 	Build.collider_cyl(base, R + 2.4, 0.4, Vector3(0, -0.52, 0))
-	StarFloor.make(self, _c + Vector3.UP * 0.02, R + 0.9, Build.mat(Color(0.52, 0.46, 0.6), 0.7, 0.0, 0.0, "stone"), Build.mat(Color(0.1, 0.09, 0.2), 0.45, 0.1, 0.0, "stone"), Build.mat(Color(0.9, 0.7, 0.4), 0.4, 0.3, 0.1), Color(1.0, 0.9, 0.7), 31)
+	StarFloor.make(self, _c + Vector3.UP * 0.02, R + 0.9, Build.mat(Color(0.52, 0.46, 0.6), 0.7, 0.0, 0.0, "stone"),
+		Build.mat(Color(0.1, 0.09, 0.2), 0.45, 0.1, 0.0, "stone"), Build.mat(Color(0.9, 0.7, 0.4), 0.4, 0.3, 0.1), Color(1.0, 0.9, 0.7), 31)
 	StarFloor.keep_clear(self, SPOT, R + 4.0)
 	_watchers()
 	_picture()
@@ -56,7 +59,8 @@ func _watchers() -> void:
 		var a := atan2(o.x, o.z) + (k + 0.5) * TAU / 6.0
 		var p := _c + Vector3(sin(a), 0, cos(a)) * (R + 3.4)
 		p.y = Twilight.height_at(p.x, p.z)
-		var b := Structures.stand(self, "ruins/road_post", p, Vector3(0.9, 2.6, 0.9), Vector3(1.0, 0.9, 1.0), {"glyph_stone": Color(0.52, 0.46, 0.54)}, rad_to_deg(a))
+		var b := Structures.stand(self, "ruins/road_post", p, Vector3(0.9, 2.6, 0.9), Vector3(1.0, 0.9, 1.0),
+			{"glyph_stone": Color(0.52, 0.46, 0.54)}, rad_to_deg(a))
 		Build.light(b, Vector3(0, 4.0, 0), Color(1.0, 0.84, 0.55), 1.1, 8.0)
 	var stand := _c + o * (R + 6.0)
 	stand.y = Twilight.height_at(stand.x, stand.z)
@@ -72,14 +76,17 @@ func _watchers() -> void:
 		var a := k * TAU / 3.0
 		var foot := Vector3(sin(a) * 1.3, 0, cos(a) * 1.3)
 		var top := Vector3(0, 2.6, 0)
-		Build.cyl(legs, 0.08, foot.distance_to(top), wood, (foot + top) * 0.5, Vector3.ZERO, 0.06, 8).basis = Basis(Quaternion(Vector3.UP, (top - foot).normalized()))
+		Build.cyl(legs, 0.08, foot.distance_to(top), wood, (foot + top) * 0.5, Vector3.ZERO, 0.06,
+			8).basis = Basis(Quaternion(Vector3.UP, (top - foot).normalized()))
 	var tube := Build.pivot(legs, Vector3(0, 2.8, 0), Vector3(-38, rad_to_deg(atan2(-o.x, -o.z)) + 180.0, 0))
 	Build.cyl(tube, 0.34, 2.6, Build.mat(Color(0.2, 0.18, 0.36), 0.4, 0.2, 0.0, "paint"), Vector3(0, 0, -0.5), Vector3(90, 0, 0), -1.0, 22)
 	Build.cyl(tube, 0.24, 1.2, brass, Vector3(0, 0, 1.2), Vector3(90, 0, 0), 0.2, 18)
 	for z in [-1.78, -0.9, 0.0, 0.74]:
 		Build.torus(tube, 0.32, 0.41, brass, Vector3(0, 0, z), Vector3(90, 0, 0))
 	Build.sphere(tube, 0.33, Build.mat(Color(0.6, 0.8, 1.0, 0.5), 0.03, 0.2), Vector3(0, 0, -1.8), Vector3(1, 1, 0.25), 18)
-	for g in [["outlands/wayfarer_tent", 8.6, 4.8, 200.0, 0.62, Vector3(4.4, 3.4, 4.4)], ["props/prop_bench", -3.4, 1.4, 180.0, 1.0, Vector3(1.9, 0.9, 0.8)], ["props/prop_campfire", 3.8, 5.2, 0.0, 0.8, Vector3.ZERO], ["dress/pots", -5.2, 2.6, 0.0, 0.8, Vector3(1.2, 0.8, 1.2)]]:
+	for g in [["outlands/wayfarer_tent", 8.6, 4.8, 200.0, 0.62, Vector3(4.4, 3.4, 4.4)],
+			["props/prop_bench", -3.4, 1.4, 180.0, 1.0, Vector3(1.9, 0.9, 0.8)], ["props/prop_campfire", 3.8, 5.2, 0.0, 0.8, Vector3.ZERO],
+			["dress/pots", -5.2, 2.6, 0.0, 0.8, Vector3(1.2, 0.8, 1.2)]]:
 		var p := stand + side * float(g[1]) + o * float(g[2])
 		p.y = Twilight.height_at(p.x, p.z)
 		if g[5] == Vector3.ZERO:
@@ -87,7 +94,10 @@ func _watchers() -> void:
 			Build.light(self, p + Vector3.UP, Color(1.0, 0.62, 0.32), 1.8, 8.0)
 		else:
 			Structures.stand(self, g[0], p, g[5], g[4], {}, rad_to_deg(atan2(o.x, o.z)) + float(g[3]))
-	NPC.create(self, "ephraim", "Ephraim", "Watches the sky", stand + Vector3(0, 0, 0), rad_to_deg(atan2(-o.x, -o.z)), {"skin": Color(0.82, 0.64, 0.52), "hair": Color(0.88, 0.88, 0.9), "hair_style": "long", "hat": "", "outfit": "coat", "top": Color(0.24, 0.2, 0.42), "top2": Color(0.9, 0.7, 0.4), "accent": Color(0.9, 0.7, 0.4), "pants": Color(0.28, 0.24, 0.32)}, _talk)
+	NPC.create(self, "ephraim", "Ephraim", "Watches the sky", stand + Vector3(0, 0, 0), rad_to_deg(atan2(-o.x, -o.z)),
+		{"skin": Color(0.82, 0.64, 0.52), "hair": Color(0.88, 0.88, 0.9), "hair_style": "long", "hat": "", "outfit": "coat",
+		"top": Color(0.24, 0.2, 0.42), "top2": Color(0.9, 0.7, 0.4), "accent": Color(0.9, 0.7, 0.4), "pants": Color(0.28, 0.24, 0.32)},
+		_talk)
 
 func _picture() -> void:
 	var away := Vector3(SPOT.x - Twilight.CAMP.x, 0, SPOT.y - Twilight.CAMP.y).normalized()
@@ -126,11 +136,16 @@ func _show(n: int) -> void:
 func _talk() -> void:
 	if busy:
 		return
-	var lines := [["Ephraim", ["They're falling thick tonight. It's always tonight, here.", "I'm too old to run. I just point.", "Did you see that one? No? Well. There'll be another."][randi() % 3]]]
+	var lines := [["Ephraim", ["They're falling thick tonight. It's always tonight, here.", "I'm too old to run. I just point.",
+		"Did you see that one? No? Well. There'll be another."][randi() % 3]]]
 	if best("starfall") == 0.0:
-		lines = [["Ephraim", "Forty years I've watched the night side of the sky. And bits of it FALL OFF."], ["Ephraim", "Somebody ought to catch them. There's a glow on the ground where each is coming down. Stand in it, and hold out your hands."], ["Ephraim", "And if you jump, you'll have it a moment sooner. They like that. They go back up brighter."]]
+		lines = [["Ephraim", "Forty years I've watched the night side of the sky. And bits of it FALL OFF."],
+			["Ephraim",
+			"Somebody ought to catch them. There's a glow on the ground where each is coming down. Stand in it, and hold out your hands."],
+			["Ephraim", "And if you jump, you'll have it a moment sooner. They like that. They go back up brighter."]]
 	elif won("starfall"):
-		lines = [["Ephraim", ["Look up! That's yours, that is. A letter, with wings on.", "I've written it in the book. 'The Courier.' Page one of the new ones."][randi() % 2]]]
+		lines = [["Ephraim", ["Look up! That's yours, that is. A letter, with wings on.",
+			"I've written it in the book. 'The Courier.' Page one of the new ones."][randi() % 2]]]
 	lines.append(w._choice([["I'll catch them.", start], ["Just looking.", func(): pass]]))
 	w._talk(lines)
 
@@ -208,7 +223,8 @@ func _drop_one() -> void:
 	var hot := Build.glow(tint, 4.5)
 	for k in 5:
 		var a := k * TAU / 5.0
-		Build.cyl(n, 0.17, 0.6, hot, Vector3(sin(a) * 0.3, cos(a) * 0.3, 0), Vector3(0, 0, -rad_to_deg(a)), 0.0, 5).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		Build.cyl(n, 0.17, 0.6, hot, Vector3(sin(a) * 0.3, cos(a) * 0.3, 0), Vector3(0, 0, -rad_to_deg(a)), 0.0,
+			5).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	Build.sphere(n, 0.27, hot, Vector3.ZERO, Vector3(1, 1, 0.7), 12).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	Build.light(n, Vector3.ZERO, tint, 2.6, 9.0)
 	var tail := Build.cyl(n, 0.2, 4.6, Build.glow(Color(tint, 0.4), 2.4), Vector3.ZERO, Vector3.ZERO, 0.0, 8)
@@ -265,4 +281,6 @@ func _finish() -> void:
 		Game.add_credits(pay)
 	stop("%d points of starlight.%s  +%d credits" % [points, "  Your best yet!" if record and points > 1 else "", pay])
 	if first:
-		w._talk([["Ephraim", "Look UP, courier. That wasn't there this morning. Or this evening. Whichever it is."], ["Pip", "It's a letter. With wings. Jax, somebody's put US in the SKY."], ["Ephraim", "Not somebody. You did. I only wrote it down."]])
+		w._talk([["Ephraim", "Look UP, courier. That wasn't there this morning. Or this evening. Whichever it is."],
+			["Pip", "It's a letter. With wings. Jax, somebody's put US in the SKY."],
+			["Ephraim", "Not somebody. You did. I only wrote it down."]])

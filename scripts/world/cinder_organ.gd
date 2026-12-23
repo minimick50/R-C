@@ -89,7 +89,8 @@ func _geyser(i: int, b: StaticBody3D, y: float) -> void:
 	Build.torus(b, 0.5, 0.86, Ashlands.m_dark(), Vector3(0, y + 0.06, 0))
 	var plume := Build.pivot(b, Vector3(0, y, 0))
 	for k in 3:
-		var m := Build.cyl(plume, 0.42 + k * 0.16, 5.6 - k * 1.2, Build.glow(Color(1.0, 0.75 + k * 0.08, 0.5 + k * 0.15, 0.3 - k * 0.07), 1.4), Vector3(0, 2.8 - k * 0.6, 0), Vector3.ZERO, 0.75 + k * 0.3, 14)
+		var m := Build.cyl(plume, 0.42 + k * 0.16, 5.6 - k * 1.2, Build.glow(Color(1.0, 0.75 + k * 0.08, 0.5 + k * 0.15, 0.3 - k * 0.07),
+			1.4), Vector3(0, 2.8 - k * 0.6, 0), Vector3.ZERO, 0.75 + k * 0.3, 14)
 		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var light := Build.light(b, Vector3(0, y + 1.6, 0), Color(1.0, 0.6, 0.3), 2.4, 9.0)
 	var up: Vector3 = steps[i]["at"]
@@ -124,18 +125,24 @@ func _build_crown() -> void:
 		var flame := Build.pivot(b, Vector3(0, high, 0))
 		for g in [[0.62, 1.7, Color(1.0, 0.5, 0.16, 0.6), 2.4], [0.36, 1.0, Color(1.0, 0.88, 0.55), 3.2]]:
 			var hot := Build.glow(g[2], g[3])
-			Build.sphere(flame, wide * g[0], hot, Vector3(0, wide * 0.5, 0), Vector3(1, 1.15, 1), 14).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			Build.cyl(flame, wide * g[0] * 0.93, g[1], hot, Vector3(0, wide * 0.72 + float(g[1]) * 0.5, 0), Vector3(3, 0, -4), 0.02, 14).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			Build.sphere(flame, wide * g[0], hot, Vector3(0, wide * 0.5, 0), Vector3(1, 1.15, 1),
+				14).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			Build.cyl(flame, wide * g[0] * 0.93, g[1], hot, Vector3(0, wide * 0.72 + float(g[1]) * 0.5, 0), Vector3(3, 0, -4), 0.02,
+				14).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		flame.visible = false
 		_flames.append(flame)
-	var bowl := Structures.stand(self, "ruins/brazier", Vector3(0, top_y - 0.05, 0), Vector3(1.1, 1.5, 1.1), 0.42, {"glyph_stone": Color(0.34, 0.3, 0.32)}, rad_to_deg(way))
+	var bowl := Structures.stand(self, "ruins/brazier", Vector3(0, top_y - 0.05, 0), Vector3(1.1, 1.5, 1.1), 0.42,
+		{"glyph_stone": Color(0.34, 0.3, 0.32)}, rad_to_deg(way))
 	_lamp = Build.light(bowl, Vector3(0, 2.6, 0), Color(1.0, 0.6, 0.28), 0.0, 26.0)
-	Interactable.create(self, Vector3(0, top_y + 1.0, 0), "Light the organ", _light, 3.2, func(): return not Game.flags.has("organ_lit") and _player != null and _player.global_position.y > global_position.y + top_y - 1.5)
+	Interactable.create(self, Vector3(0, top_y + 1.0, 0), "Light the organ", _light, 3.2,
+		func(): return not Game.flags.has("organ_lit") and _player != null and _player.global_position.y > global_position.y + top_y - 1.5)
 	# A stone at the foot of it, for anybody who wonders
 	var foot: Vector3 = (steps[0]["at"] as Vector3) * 1.3
 	Structures.stand(self, "ruins/road_post", Vector3(foot.x, -0.15, foot.z), Vector3(0.9, 1.9, 0.9), 0.62, {"glyph_stone": Color(0.4, 0.35, 0.37)}, 40.0)
 	Interactable.create(self, foot + Vector3.UP, "Read the stone", func():
-		w._talk([["Old stone", "THE MOUNTAIN HAD A VOICE BEFORE ANYBODY HAD EARS. WE ONLY CUT THE STOPS."], ["Old stone", "TREAD, AND IT ANSWERS. BRING IT FIRE, AND IT SINGS."], ["Pip", "Somebody built an ORGAN out of a VOLCANO, Jax. I have so much respect for these people."]]), 2.4)
+		w._talk([["Old stone", "THE MOUNTAIN HAD A VOICE BEFORE ANYBODY HAD EARS. WE ONLY CUT THE STOPS."],
+			["Old stone", "TREAD, AND IT ANSWERS. BRING IT FIRE, AND IT SINGS."],
+			["Pip", "Somebody built an ORGAN out of a VOLCANO, Jax. I have so much respect for these people."]]), 2.4)
 
 func _build_skirt() -> void:
 	# The ones that never got tall enough to be any use

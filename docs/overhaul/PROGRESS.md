@@ -119,8 +119,17 @@ Tests: tools/dev/round_test.gd walks a round and then to every door, stairs incl
 Closing: the game used to stay behind as a process when it was shut. The engine (4.5.1) deadlocks on the way out if its low-priority work queue is not empty, and its own shader compiling fills that queue.
 Game._exit_tree sends an empty job to the back of the queue and waits for it. Leave that last: anything handed to WorkerThreadPool afterwards brings the fault back.
 
+Trimming (23 December, night).
+episode_world.gd (EpisodeWorld) is what all thirteen world scripts now extend: who is here, menus and keys, resting at the ship, triggers, records, and `_travel(world)`. What differs is set at the top of a
+world's _ready (checkpoint_key, trigger_height, flown_first) or overridden (_busy, _rest_point). Put anything new that every world needs in there, not in thirteen places.
+Models carry no second shape for shadows any more, except the cliffs (tools/dev/noshade.py says why): the engine never read them. That is 16 MB less for the graphics card to hold.
+tools/dev/repack.py packs models with Brotli instead of zstd (needs the brotli package): an eighth smaller, and the ordinary engine reads it. All 325 together take 0.3 s longer to open.
+tools/dev/wrap.py wraps lines over 160 characters after a comma inside brackets, and proves that nothing else changed. Run it after writing long tables.
+Tried and not worth it: packing the sounds harder (0.2 MB), another order for the triangles (2%, and slower to draw).
+Before taking out something that looks unused, look for its name in every script: the engine's own warning only knows about the script it is in (Humanoid.stepped is used by the player).
+
 Still to do, best first:
 1. Somebody should play it: difficulty curve, contract par times, how the music and sounds actually sound, speed on a real Windows PC.
 2. More halls for the Undermail.
-3. Zip size: GitHub refuses files over 104,857,600 bytes. The build of 23 December (evening) is 104,359,716, so there is about 0.5 MB left; a new pastime built in code costs some 13 KB. After the export run tools/dev/squeeze_scripts.py on the exe: it packs the scripts harder, in place and losslessly, and gives back about 0.49 MB. Tried and not worth it: packing the models harder (nothing left), and OptiVorbis on the sounds (0.19 MB, but a quarter of them no longer decode to exactly the same samples).
+3. Zip size: GitHub refuses files over 104,857,600 bytes. The build of 23 December (night) is about 99 MB, leaving over 5 MB of room. A new pastime built in code costs some 13 KB, a big model up to 1 MB. After the export run tools/dev/squeeze_scripts.py on the exe: it packs the scripts harder, in place and losslessly.
 4. Known and harmless in the tests: Haven's boss knocks a player who stands still about at random, and one time in five to the rim, where its shockwave does not reach (STOMP, JUMP and SWEEP lines missing together).

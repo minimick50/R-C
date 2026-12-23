@@ -272,7 +272,8 @@ func _kneel() -> void:
 	_set_eyes(false)
 	if _hint_t <= 2.0:
 		_hint_t = 10.0
-		Game.say("Pip", ["It's down! The core - hit the core with everything!", "Clamps are out - it's kneeling! Chest-core, now!", "Seven seconds, Jax! Light that core up!"].pick_random())
+		Game.say("Pip", ["It's down! The core - hit the core with everything!", "Clamps are out - it's kneeling! Chest-core, now!",
+			"Seven seconds, Jax! Light that core up!"].pick_random())
 
 func _stand(new_clamps: bool) -> void:
 	exposed = false
@@ -284,7 +285,8 @@ func _stand(new_clamps: bool) -> void:
 	_set_state("idle")
 	if new_clamps:
 		_drive_clamps(PHASE_CLAMPS[phase - 1], true)
-		Game.say("Crane", ["(over the Krell band) Re-clamp it. Keep it on its feet.", "(over the Krell band) Fresh clamps. Bill the courier.", "(over the Krell band) Again. It obeys, or it's scrap."].pick_random())
+		Game.say("Crane", ["(over the Krell band) Re-clamp it. Keep it on its feet.",
+			"(over the Krell band) Fresh clamps. Bill the courier.", "(over the Krell band) Again. It obeys, or it's scrap."].pick_random())
 
 func _set_eyes(free: bool) -> void:
 	var col := Color(0.55, 0.85, 1.0) if free else Color(1.0, 0.25, 0.15)

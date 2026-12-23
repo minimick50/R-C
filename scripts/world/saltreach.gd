@@ -5,8 +5,12 @@ extends RefCounted
 ## Places are metres from the well.
 
 const LANES := [
-	[Vector2(3.6, 9.4), Vector2(8.6, 12.0), 3.4], [Vector2(8.6, 12.0), Vector2(11.8, 21.0), 3.4], [Vector2(-9.0, 0.7), Vector2(-17.8, 1.5), 3.4], [Vector2(-5.6, -7.6), Vector2(-9.5, -12.2), 2.6], [Vector2(9.4, -2.7), Vector2(15.3, -4.4), 2.2], [Vector2(-6.6, 7.4), Vector2(-12.3, 15.4), 2.0],
-	[Vector2(9.0, 4.4), Vector2(19.8, 11.5), 1.7], [Vector2(2.0, -9.4), Vector2(4.6, -20.8), 2.4], [Vector2(4.6, -20.8), Vector2(5.0, -31.0), 1.8], [Vector2(-9.5, -12.6), Vector2(-22.7, -11.7), 1.7], [Vector2(9.8, 1.0), Vector2(31.0, 0.2), 2.4],
+	[Vector2(3.6, 9.4), Vector2(8.6, 12.0), 3.4], [Vector2(8.6, 12.0), Vector2(11.8, 21.0), 3.4],
+	[Vector2(-9.0, 0.7), Vector2(-17.8, 1.5), 3.4], [Vector2(-5.6, -7.6), Vector2(-9.5, -12.2), 2.6],
+	[Vector2(9.4, -2.7), Vector2(15.3, -4.4), 2.2], [Vector2(-6.6, 7.4), Vector2(-12.3, 15.4), 2.0],
+	[Vector2(9.0, 4.4), Vector2(19.8, 11.5), 1.7], [Vector2(2.0, -9.4), Vector2(4.6, -20.8), 2.4],
+	[Vector2(4.6, -20.8), Vector2(5.0, -31.0), 1.8], [Vector2(-9.5, -12.6), Vector2(-22.7, -11.7), 1.7],
+	[Vector2(9.8, 1.0), Vector2(31.0, 0.2), 2.4],
 ]
 
 static func bare(p: Vector2) -> float:
@@ -72,7 +76,8 @@ static func _souk(w: Node3D, x: float, z: float, yaw: float, cloth: Color, s := 
 			Build.box(b, Vector3(1.0, 0.5, 2.0), Structures.m_wood(), at + Vector3(0, 0.25, 0))
 			for j in 4:
 				var c: Color = hues[(k + j) % 4]
-				Build.cyl(b, 0.17, 0.9, Build.mat(c, 0.95, 0.0, 0.0, "quilt"), at + Vector3(-0.24 + 0.16 * (j % 4), 0.66 + 0.02 * j, -0.6 + j * 0.4), Vector3(0, 0, 90), -1.0, 12)
+				Build.cyl(b, 0.17, 0.9, Build.mat(c, 0.95, 0.0, 0.0, "quilt"),
+					at + Vector3(-0.24 + 0.16 * (j % 4), 0.66 + 0.02 * j, -0.6 + j * 0.4), Vector3(0, 0, 90), -1.0, 12)
 
 static func dress(w: Node3D) -> void:
 	var stone := Build.mat(Color(0.86, 0.68, 0.47), 0.88, 0.0, 0.0, "cobble")
@@ -87,13 +92,23 @@ static func dress(w: Node3D) -> void:
 		var a := _at(l[0].x, l[0].y, 0.02)
 		var b := _at(l[1].x, l[1].y, 0.02)
 		var d := b - a
-		Build.box(w, Vector3(l[2], 0.16, d.length() + 0.3), stone, (a + b) * 0.5, Vector3(rad_to_deg(-atan2(d.y, Vector2(d.x, d.z).length())), rad_to_deg(atan2(d.x, d.z)), 0))
+		Build.box(w, Vector3(l[2], 0.16, d.length() + 0.3), stone, (a + b) * 0.5,
+			Vector3(rad_to_deg(-atan2(d.y, Vector2(d.x, d.z).length())), rad_to_deg(atan2(d.x, d.z)), 0))
 	well(w)
 	_souk(w, 10.2, 16.5, 19.6, Color(0.75, 0.25, 0.2))
 	_souk(w, -13.4, 1.1, 85.0, Color(0.2, 0.46, 0.62), 0.92)
-	for g in [["dress/cart", 17.6, -15.4, 30.0, 1.15, Vector3(1.8, 1.3, 3.0)], ["dress/cart", -21.0, 13.8, 250.0, 1.15, Vector3(1.8, 1.3, 3.0)], ["dress/pots", 14.6, -9.6, 200.0, 1.1, Vector3.ZERO], ["dress/pots", -19.6, -3.4, 40.0, 1.1, Vector3.ZERO], ["dress/pots", -8.4, 18.0, 300.0, 1.1, Vector3.ZERO],
-		["props/prop_barrel", 18.0, -10.8, 0.0, 0.95, Vector3(0.85, 1.1, 0.85)], ["props/prop_barrel", -18.6, 8.2, 0.0, 0.95, Vector3(0.85, 1.1, 0.85)], ["props/prop_crate_wood", 26.6, 7.8, 20.0, 0.9, Vector3(1.2, 1.1, 1.2)], ["props/prop_crate_wood", 1.8, -23.6, 60.0, 0.9, Vector3(1.2, 1.1, 1.2)], ["dress/hay_bale", -22.4, 24.0, 30.0, 1.0, Vector3(1.6, 1.1, 1.6)], ["dress/hay_bale", -23.8, 22.6, 80.0, 1.0, Vector3(1.6, 1.1, 1.6)],
-		["dress/telescope", 11.8, -13.0, 200.0, 1.1, Vector3.ZERO], ["dress/sat_dish", 28.0, -9.8, 220.0, 1.2, Vector3(1.6, 2.4, 1.6)], ["dress/flag_line", 14.4, 5.4, 60.0, 1.1, Vector3.ZERO], ["dress/flag_line", -3.0, 14.8, 100.0, 1.1, Vector3.ZERO], ["dress/flag_line", 0.0, -14.6, 80.0, 1.1, Vector3.ZERO]]:
+	for g in [["dress/cart", 17.6, -15.4, 30.0, 1.15, Vector3(1.8, 1.3, 3.0)],
+		["dress/cart", -21.0, 13.8, 250.0, 1.15, Vector3(1.8, 1.3, 3.0)], ["dress/pots", 14.6, -9.6, 200.0, 1.1, Vector3.ZERO],
+		["dress/pots", -19.6, -3.4, 40.0, 1.1, Vector3.ZERO], ["dress/pots", -8.4, 18.0, 300.0, 1.1, Vector3.ZERO],
+		["props/prop_barrel", 18.0, -10.8, 0.0, 0.95, Vector3(0.85, 1.1, 0.85)],
+		["props/prop_barrel", -18.6, 8.2, 0.0, 0.95, Vector3(0.85, 1.1, 0.85)],
+		["props/prop_crate_wood", 26.6, 7.8, 20.0, 0.9, Vector3(1.2, 1.1, 1.2)],
+		["props/prop_crate_wood", 1.8, -23.6, 60.0, 0.9, Vector3(1.2, 1.1, 1.2)],
+		["dress/hay_bale", -22.4, 24.0, 30.0, 1.0, Vector3(1.6, 1.1, 1.6)],
+		["dress/hay_bale", -23.8, 22.6, 80.0, 1.0, Vector3(1.6, 1.1, 1.6)],
+		["dress/telescope", 11.8, -13.0, 200.0, 1.1, Vector3.ZERO], ["dress/sat_dish", 28.0, -9.8, 220.0, 1.2, Vector3(1.6, 2.4, 1.6)],
+		["dress/flag_line", 14.4, 5.4, 60.0, 1.1, Vector3.ZERO], ["dress/flag_line", -3.0, 14.8, 100.0, 1.1, Vector3.ZERO],
+		["dress/flag_line", 0.0, -14.6, 80.0, 1.1, Vector3.ZERO]]:
 		_thing(w, g[0], g[1], g[2], g[3], g[4], g[5])
 	# Date gardens behind low walls
 	for g in [[-3.4, 24.4, 0.0], [25.4, 22.0, 30.0], [-28.0, 9.4, 90.0], [14.4, -22.6, 0.0]]:

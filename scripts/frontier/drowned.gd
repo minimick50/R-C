@@ -55,7 +55,8 @@ func build() -> void:
 	_foes()
 
 func _temple() -> void:
-	temple = solid("outlands/sun_temple", at(TEMPLE.x, TEMPLE.y) * Vector3(1, 0, 1) + Vector3.UP * 0.4, turn(180.0), 1.0, {"stone_block": Color(0.72, 0.55, 0.38)})
+	temple = solid("outlands/sun_temple", at(TEMPLE.x, TEMPLE.y) * Vector3(1, 0, 1) + Vector3.UP * 0.4, turn(180.0), 1.0,
+		{"stone_block": Color(0.72, 0.55, 0.38)})
 	# A smooth slope over the steps, for his feet
 	var ramp := CollisionShape3D.new()
 	var s := BoxShape3D.new()
@@ -102,7 +103,8 @@ func _temple() -> void:
 
 func _court() -> void:
 	var c := at(-3, -4)
-	Build.box(self, Vector3(81.0 if p.out.x != 0.0 else 69.0, 0.6, 69.0 if p.out.x != 0.0 else 81.0), Build.mat(Color(0.6, 0.46, 0.34), 0.9, 0.0, 0.0, "paving"), Vector3(c.x, FLOOR - 0.26, c.z))
+	Build.box(self, Vector3(81.0 if p.out.x != 0.0 else 69.0, 0.6, 69.0 if p.out.x != 0.0 else 81.0),
+		Build.mat(Color(0.6, 0.46, 0.34), 0.9, 0.0, 0.0, "paving"), Vector3(c.x, FLOOR - 0.26, c.z))
 	var src := at(SOURCE.x, SOURCE.y)
 	src.y = FLOOR
 	Structures.stand(self, "ruins/obelisk", src, Vector3(1.8, 6.0, 1.8), 1.0, {"stone_block": Color(0.72, 0.55, 0.38)})
@@ -148,10 +150,12 @@ func _ruins() -> void:
 	for h in [[-14, -50, 30.0, 1.5], [44, 44, 210.0, 1.8], [-52, 34, 120.0, 1.3], [82, -34, 260.0, 1.5]]:
 		prop("ruins/colossus_head", at(h[0], h[1], -1.4), turn(h[2]), h[3], Vector3(4.0, 5.0, 4.0) * h[3] * 0.8, tone_)
 	# What is left of streets
-	for k in [[-30, 46, 0.0], [-6, 50, 0.0], [20, 48, 90.0], [-36, -50, 90.0], [16, -56, 0.0], [40, -48, 90.0], [70, 34, 0.0], [66, -40, 90.0], [-60, -30, 45.0]]:
+	for k in [[-30, 46, 0.0], [-6, 50, 0.0], [20, 48, 90.0], [-36, -50, 90.0], [16, -56, 0.0], [40, -48, 90.0], [70, 34, 0.0],
+			[66, -40, 90.0], [-60, -30, 45.0]]:
 		prop(["ruins/court_wall", "ruins/court_wall_broken"][_rng.randi() % 2], at(k[0], k[1], -0.4), turn(k[2]), 1.0, Vector3(5.6, 3.4, 1.0), tone_)
 	for k in [[-46, 14], [-24, 40], [6, 42], [34, 38], [-26, -46], [6, -48], [32, -44], [80, 20], [84, -16], [50, 30]]:
-		prop(["ruins/column", "ruins/column_broken", "dress/ruin_column"][_rng.randi() % 3], at(k[0], k[1], -0.5), _rng.randf() * 360.0, _rng.randf_range(0.9, 1.3), Vector3(1.6, 4.0, 1.6), tone_)
+		prop(["ruins/column", "ruins/column_broken", "dress/ruin_column"][_rng.randi() % 3], at(k[0], k[1], -0.5), _rng.randf() * 360.0,
+			_rng.randf_range(0.9, 1.3), Vector3(1.6, 4.0, 1.6), tone_)
 	for k in [[-62, -10, 20.0], [-62, 8, -20.0]]:
 		prop("ruins/gate_tower", at(k[0], k[1], -0.3), turn(90.0 + k[2] * 0.2), 0.8, Vector3(2.4, 7.0, 2.4), tone_)
 	prop("dress/ruin_arch", at(-40, 0), turn(90.0), 1.9)
@@ -176,9 +180,14 @@ func _people() -> void:
 	prop("dress/cart", at(-84, -14), 60.0, 1.0, Vector3(1.8, 1.2, 2.6))
 	for k in [[-77, 1, 10.0], [-82, 0, 60.0]]:
 		prop("props/prop_crate_wood", at(k[0], k[1]), k[2], 0.8, Vector3(1.2, 1.0, 1.2))
-	var quist := person("quist", "Professor Quist", "Has written nine books about this", at(-74, -3), turn(200.0), w._style(Color(0.55, 0.38, 0.28), Color(0.85, 0.85, 0.88), "bun", Color(0.9, 0.86, 0.74), Color(0.5, 0.36, 0.24), Color(0.4, 0.32, 0.24), {"hat": "ranger"}), _talk_quist)
-	quist.marker_check = func(): return "!" if Game.quest_stage("drowned_city") <= 0 and not Game.is_quest_done("drowned_city") else ("?" if Game.at_stage("drowned_city", 4) else "")
-	var omar := person("omar", "Omar", "Digs, mostly", at(-79, 1), turn(150.0), w._style(Color(0.72, 0.54, 0.4), Color(0.1, 0.08, 0.06), "short", Color(0.36, 0.5, 0.62), Color(0.75, 0.62, 0.42), Color(0.5, 0.42, 0.3), {"hat": "goggles", "scale": 1.06}), _talk_omar)
+	var quist := person("quist", "Professor Quist", "Has written nine books about this", at(-74, -3), turn(200.0),
+		w._style(Color(0.55, 0.38, 0.28), Color(0.85, 0.85, 0.88), "bun", Color(0.9, 0.86, 0.74), Color(0.5, 0.36, 0.24),
+		Color(0.4, 0.32, 0.24), {"hat": "ranger"}), _talk_quist)
+	quist.marker_check = func(): return "!" if Game.quest_stage("drowned_city") <= 0 and not Game.is_quest_done("drowned_city") else ("?" if Game.at_stage("drowned_city",
+		4) else "")
+	var omar := person("omar", "Omar", "Digs, mostly", at(-79, 1), turn(150.0),
+		w._style(Color(0.72, 0.54, 0.4), Color(0.1, 0.08, 0.06), "short", Color(0.36, 0.5, 0.62), Color(0.75, 0.62, 0.42),
+		Color(0.5, 0.42, 0.3), {"hat": "goggles", "scale": 1.06}), _talk_omar)
 	omar.marker_check = func(): return "!" if not Game.quests.has("city_tablets") else ("?" if Game.at_stage("city_tablets", 1) else "")
 	var spots := [Vector2(-38, -32), Vector2(30, 24), Vector2(-52, 38), Vector2(44, 48), Vector2(18, -60), Vector2(76, -28)]
 	for i in spots.size():
@@ -192,7 +201,9 @@ func _people() -> void:
 	marker("city_tablet", at(spots[0].x, spots[0].y, 1.5))
 
 func _foes() -> void:
-	for q in [["scrapper", -20, 20], ["trooper", 10, -10], ["hornet", 24, 18], ["duneborer", -44, 62], ["duneborer", 30, 80], ["bruiser", 66, 60], ["trooper", -40, -62], ["scrapper", -34, -66], ["trooper", 34, -78], ["hornet", 60, -66], ["duneborer", -4, -84], ["scrapper", 14, 22]]:
+	for q in [["scrapper", -20, 20], ["trooper", 10, -10], ["hornet", 24, 18], ["duneborer", -44, 62], ["duneborer", 30, 80],
+			["bruiser", 66, 60], ["trooper", -40, -62], ["scrapper", -34, -66], ["trooper", 34, -78], ["hornet", 60, -66],
+			["duneborer", -4, -84], ["scrapper", 14, 22]]:
 		foe(q[0], at(q[1], q[2]))
 	for q in [[-12, 78, "health"], [-8, -76, "bolts"], [30, -30, "health"], [-36, 22, "bolts"]]:
 		Pickup.place(self, at(q[0], q[1], 0.7), q[2], 25 if q[2] == "health" else 6)
@@ -254,7 +265,9 @@ func _talk_quist() -> void:
 	if not Game.quests.has("drowned_city"):
 		Game.start_quest("drowned_city")
 	if Game.at_stage("drowned_city", 0):
-		say([["Professor Quist", ["Don't step in the water, you'll disturb the... oh, never mind, you've stepped in it. Everybody steps in it.", "Old Solenne! The first city on this world. That temple hasn't been opened in a thousand years, and I have been standing in front of it for two."]],
+		say([["Professor Quist",
+			["Don't step in the water, you'll disturb the... oh, never mind, you've stepped in it. Everybody steps in it.",
+			"Old Solenne! The first city on this world. That temple hasn't been opened in a thousand years, and I have been standing in front of it for two."]],
 			["Jax", "Have you tried knocking?"],
 			["Professor Quist", ["It isn't that sort of door. It opens for sunlight. The obelisk in the court throws a beam, and those four mirrors used to carry it to the great lens.", "Somebody has turned them. Hit one, and it moves an eighth. Gently! ...Fine. Not gently."]]], func():
 				if Game.at_stage("drowned_city", 0):
@@ -266,15 +279,21 @@ func _talk_quist() -> void:
 	elif Game.at_stage("drowned_city", 3):
 		say([["Professor Quist", "It's open. It's OPEN. I can't look. You go. Tell me everything. Touch nothing. Bring me the disc."]])
 	elif Game.at_stage("drowned_city", 4):
-		say([["Professor Quist", ["The Sun Disc. Do you know what this is? It's a dinner plate. The most important dinner plate in the history of the world.", "They built all of that... to keep a plate warm. Oh, this is going to be book ten."]]], func(): Game.advance_quest("drowned_city"))
+		say([["Professor Quist",
+			["The Sun Disc. Do you know what this is? It's a dinner plate. The most important dinner plate in the history of the world.",
+			"They built all of that... to keep a plate warm. Oh, this is going to be book ten."]]],
+			func(): Game.advance_quest("drowned_city"))
 	else:
 		say([["Professor Quist", "Chapter one: 'A courier hits things until history happens.' It's a working title."]])
 
 func _talk_omar() -> void:
 	if not Game.quests.has("city_tablets"):
-		say([["Omar", ["Quick question. If you had six priceless tablets in a box, and then you had a box...", "They're round the city somewhere. Birds, maybe. Big birds. Please don't tell the Professor."]]], func(): Game.start_quest("city_tablets"))
+		say([["Omar", ["Quick question. If you had six priceless tablets in a box, and then you had a box...",
+			"They're round the city somewhere. Birds, maybe. Big birds. Please don't tell the Professor."]]],
+			func(): Game.start_quest("city_tablets"))
 	elif Game.at_stage("city_tablets", 1):
-		say([["Omar", ["Four, five, six! You're a hero. A quiet hero. A hero who never mentions this.", "What do they say? No idea. I think that one's a shopping list."]]], func(): Game.advance_quest("city_tablets"))
+		say([["Omar", ["Four, five, six! You're a hero. A quiet hero. A hero who never mentions this.",
+			"What do they say? No idea. I think that one's a shopping list."]]], func(): Game.advance_quest("city_tablets"))
 	elif Game.at_stage("city_tablets", 0):
 		say([["Omar", "Act natural. Look like somebody who isn't looking for tablets."]])
 	else:
@@ -285,4 +304,5 @@ func point_markers() -> void:
 	_nearest("sun_mirror", 4.6)
 
 func places() -> Array:
-	return [["Quist's dig", p.world_at(-78, -6)], ["Mirror court", p.world_at(-6, -4)], ["Sun Temple", p.world_at(60, 0)], ["North road", p.world_at(-8, -78)], ["South road", p.world_at(-10, 80)], ["Way back", p.world_at(-112, -7)]]
+	return [["Quist's dig", p.world_at(-78, -6)], ["Mirror court", p.world_at(-6, -4)], ["Sun Temple", p.world_at(60, 0)],
+		["North road", p.world_at(-8, -78)], ["South road", p.world_at(-10, 80)], ["Way back", p.world_at(-112, -7)]]

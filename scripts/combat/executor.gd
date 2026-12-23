@@ -90,7 +90,8 @@ func _ready() -> void:
 static func _seat_crane(parent: Node3D, pos: Vector3, size: float) -> void:
 	var crane := Humanoid.new()
 	parent.add_child(crane)
-	crane.build({"skin": Color(0.78, 0.6, 0.5), "hair": Color(0.75, 0.75, 0.78), "hair_style": "bun", "top": Color(0.93, 0.93, 0.95), "top2": Color(0.82, 0.62, 0.3),
+	crane.build({"skin": Color(0.78, 0.6, 0.5), "hair": Color(0.75, 0.75, 0.78), "hair_style": "bun", "top": Color(0.93, 0.93, 0.95),
+		"top2": Color(0.82, 0.62, 0.3),
 		"pants": Color(0.9, 0.9, 0.92), "boots": Color(0.15, 0.15, 0.18), "outfit": "coat", "build": "slim", "scale": size})
 	crane.position = pos
 
@@ -207,7 +208,8 @@ func _drone_hit(d: Drone, kind: String) -> void:
 		_drop_shield()
 	elif _hint_t <= 2.0:
 		_hint_t = 6.0
-		Game.say("Pip", ["One drone's down - but the others are rebooting it! All three in one throw!", "Shorted! %d of 3 - get the rest before it comes back!" % shorted].pick_random())
+		Game.say("Pip", ["One drone's down - but the others are rebooting it! All three in one throw!",
+			"Shorted! %d of 3 - get the rest before it comes back!" % shorted].pick_random())
 
 func _drop_shield() -> void:
 	exposed = true
@@ -228,7 +230,8 @@ func _drop_shield() -> void:
 	Sfx.play_at("shield", walker_position(), 4.0, 0.5)
 	if _hint_t <= 2.0:
 		_hint_t = 10.0
-		Game.say("Pip", ["Shield's down! It's stalled - hit the cockpit!", "All three drones out! The cockpit, Jax, now!", "Seven seconds! Everything at the glass!"].pick_random())
+		Game.say("Pip", ["Shield's down! It's stalled - hit the cockpit!", "All three drones out! The cockpit, Jax, now!",
+			"Seven seconds! Everything at the glass!"].pick_random())
 
 func _raise_shield() -> void:
 	exposed = false
@@ -379,7 +382,8 @@ func _begin_ram() -> void:
 	var length := _ram_from.distance_to(_ram_to)
 	var mid := (_ram_from + _ram_to) * 0.5
 	_clear_ram()
-	_ram_marker = Build.box(get_parent(), Vector3(5.0, 0.05, length), Build.glow(Color(1.0, 0.3, 0.2, 0.45), 2.0), mid + Vector3.UP * 0.08, Vector3(0, rad_to_deg(atan2(dir.x, dir.z)), 0))
+	_ram_marker = Build.box(get_parent(), Vector3(5.0, 0.05, length), Build.glow(Color(1.0, 0.3, 0.2, 0.45), 2.0), mid + Vector3.UP * 0.08,
+		Vector3(0, rad_to_deg(atan2(dir.x, dir.z)), 0))
 	_ram_marker.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	Sfx.play_at("alarm", walker_position(), 0.0, 0.7)
 	if not Game.flags.has("executor_ram_hint"):
@@ -448,7 +452,8 @@ func take_damage(amount: float, from: Vector3, kind := "") -> void:
 		Sfx.play_at("shield", at, -10.0, 1.2)
 		if _hint_t <= 0.0:
 			_hint_t = 8.0
-			Game.say("Pip", "Hardlight shield! It's fed by those three drones - disc them all in one throw." if Game.weapons.has("disc") else "Hardlight shield!")
+			Game.say("Pip",
+				"Hardlight shield! It's fed by those three drones - disc them all in one throw." if Game.weapons.has("disc") else "Hardlight shield!")
 		return
 	hp = maxf(0.0, hp - amount)
 	FX.hit_flash(self)
@@ -480,7 +485,8 @@ func _fall() -> void:
 	for d in _drones:
 		(d as Node3D).remove_from_group("damageable")
 		var tw2 := (d as Node3D).create_tween()
-		tw2.tween_property(d, "global_position", (d as Node3D).global_position + Vector3(randf_range(-3, 3), -8.0, randf_range(-3, 3)), 0.8).set_ease(Tween.EASE_IN)
+		tw2.tween_property(d, "global_position", (d as Node3D).global_position + Vector3(randf_range(-3, 3), -8.0, randf_range(-3, 3)),
+			0.8).set_ease(Tween.EASE_IN)
 		tw2.tween_callback(func():
 			FX.explosion((d as Node3D).global_position, 1.4, Color(1.0, 0.75, 0.3))
 			(d as Node3D).visible = false)

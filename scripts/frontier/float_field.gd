@@ -63,7 +63,7 @@ func set_active(on: bool) -> void:
 	visible = on
 	_motes.emitting = on
 
-func _physics_process(delta: float) -> void:
+func _physics_process(_delta: float) -> void:
 	if not active:
 		return
 	if _player == null:

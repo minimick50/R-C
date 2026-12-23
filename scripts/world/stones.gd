@@ -79,7 +79,9 @@ func _lay_lane() -> void:
 	for x in [TEE, BACK]:
 		StarFloor._quad(blue, Vector3(x - 0.04, 0, -WIDE), Vector3(x + 0.04, 0, -WIDE), Vector3(x + 0.04, 0, WIDE), Vector3(x - 0.04, 0, WIDE), 0.016)
 	StarFloor._quad(blue, Vector3(START + 1.0, 0, -0.04), Vector3(TEE, 0, -0.04), Vector3(TEE, 0, 0.04), Vector3(START + 1.0, 0, 0.04), 0.014)
-	var m := StarFloor._lay(self, _at(0, 0), 1.0, [[ice, Build.mat(Color(0.86, 0.94, 1.0), 0.08, 0.15)], [blue, Build.mat(Color(0.2, 0.46, 0.82), 0.25)], [red, Build.mat(Color(0.86, 0.22, 0.24), 0.25)], [white, Build.mat(Color(0.97, 0.98, 1.0), 0.2)]])
+	var m := StarFloor._lay(self, _at(0, 0), 1.0, [[ice, Build.mat(Color(0.86, 0.94, 1.0), 0.08, 0.15)],
+		[blue, Build.mat(Color(0.2, 0.46, 0.82), 0.25)], [red, Build.mat(Color(0.86, 0.22, 0.24), 0.25)],
+		[white, Build.mat(Color(0.97, 0.98, 1.0), 0.2)]])
 	m.name = "Lane"
 	for x in range(int(a), int(b) + 1, 3):
 		StarFloor.keep_clear(m, Vector2(LANE.x + x, LANE.y), WIDE + 1.0)
@@ -101,7 +103,9 @@ func _furnish() -> void:
 	Homeland.lantern_string(self, _at(START - 1.0, 4.0, 3.3), _at(HOG + 9.0, 4.0, 3.3), 7)
 	Homeland.lantern_string(self, _at(HOG + 9.0, -4.0, 3.3), _at(TEE + 3.0, -4.4, 3.3), 6)
 	Homeland.lantern_string(self, _at(HOG + 9.0, 4.0, 3.3), _at(TEE + 3.0, 4.4, 3.3), 6)
-	for g in [["props/prop_bench", 3.0, -4.4, 0.0, Vector3(1.9, 0.9, 0.8)], ["props/prop_bench", 7.0, -4.4, 0.0, Vector3(1.9, 0.9, 0.8)], ["props/prop_barrel", START + 0.5, -4.6, 0.0, Vector3(0.9, 1.1, 0.9)], ["dress/sled", START - 3.4, -4.4, 70.0, Vector3(1.4, 0.8, 2.0)]]:
+	for g in [["props/prop_bench", 3.0, -4.4, 0.0, Vector3(1.9, 0.9, 0.8)], ["props/prop_bench", 7.0, -4.4, 0.0, Vector3(1.9, 0.9, 0.8)],
+			["props/prop_barrel", START + 0.5, -4.6, 0.0, Vector3(0.9, 1.1, 0.9)],
+			["dress/sled", START - 3.4, -4.4, 70.0, Vector3(1.4, 0.8, 2.0)]]:
 		Structures.stand(self, g[0], _at(g[1], g[2], -0.05), g[4], 1.0, {}, g[3])
 	# The spare stones on their rack, and the board that keeps the score
 	for k in 6:
@@ -119,7 +123,10 @@ func _furnish() -> void:
 	Cottage.board(b, "STONES", Vector3(0, 2.75, 0.06), Color(0.16, 0.3, 0.42), "metal", Color(1.0, 0.92, 0.75), 2.6)
 	_score = Build.label(b, "", Vector3(0, 1.72, 0.07), Color(0.92, 0.95, 0.92), 60, false)
 	_her_home = _at(START - 1.6, -3.4, -0.02)
-	_her = NPC.create(self, "gudrun", "Gudrun", "Stones champion, eleven winters", _her_home, 90.0, {"skin": Color(0.9, 0.74, 0.64), "hair": Color(0.8, 0.74, 0.62), "hair_style": "long", "hat": "goggles", "outfit": "coat", "top": Color(0.2, 0.4, 0.62), "top2": Color(0.94, 0.92, 0.86), "accent": Color(0.94, 0.92, 0.86), "pants": Color(0.24, 0.28, 0.36)}, _talk)
+	_her = NPC.create(self, "gudrun", "Gudrun", "Stones champion, eleven winters", _her_home, 90.0,
+		{"skin": Color(0.9, 0.74, 0.64), "hair": Color(0.8, 0.74, 0.62), "hair_style": "long", "hat": "goggles", "outfit": "coat",
+		"top": Color(0.2, 0.4, 0.62), "top2": Color(0.94, 0.92, 0.86), "accent": Color(0.94, 0.92, 0.86), "pants": Color(0.24, 0.28, 0.36)},
+		_talk)
 	_chalk()
 
 func _stone_body(parent: Node3D, his: bool) -> Node3D:
@@ -136,7 +143,8 @@ func _chalk() -> void:
 	if playing:
 		_score.text = "JAX  %s\nGUDRUN  %s" % ["o ".repeat(EACH - _count(true)), "o ".repeat(EACH - _count(false))]
 	else:
-		_score.text = "NEXT GAME: NOW\nJAX %d   GUDRUN %d" % [wins(), int(Game.flags.get("stones_lost", 0))] if wins() + int(Game.flags.get("stones_lost", 0)) > 0 else "NEXT GAME: NOW\nALL WELCOME"
+		_score.text = "NEXT GAME: NOW\nJAX %d   GUDRUN %d" % [wins(), int(Game.flags.get("stones_lost",
+			0))] if wins() + int(Game.flags.get("stones_lost", 0)) > 0 else "NEXT GAME: NOW\nALL WELCOME"
 
 func _count(his: bool) -> int:
 	return _stones.filter(func(s): return s.his == his).size()
@@ -155,9 +163,12 @@ func _talk() -> void:
 		return
 	var lines := []
 	if wins() + int(Game.flags.get("stones_lost", 0)) == 0:
-		lines = [["Gudrun", "You've got a courier's legs. Fancy a game of stones? Four each. Nearest the middle wins."], ["Gudrun", "RUN at your stone to send it off, but be clear of it by the red line. It'll fall short. They always fall short."], ["Gudrun", "So you get out in FRONT of it and you sweep. Stay ahead of it and it'll keep on sliding. Stop, and so does it."]]
+		lines = [["Gudrun", "You've got a courier's legs. Fancy a game of stones? Four each. Nearest the middle wins."],
+			["Gudrun", "RUN at your stone to send it off, but be clear of it by the red line. It'll fall short. They always fall short."],
+			["Gudrun", "So you get out in FRONT of it and you sweep. Stay ahead of it and it'll keep on sliding. Stop, and so does it."]]
 	else:
-		lines = [["Gudrun", ["Back for more? Good. My mantelpiece was looking bare.", "You're getting the hang of it. I don't like it.", "Same rules. Run, let go, sweep. Try not to fall over, it upsets the stones."][randi() % 3]]]
+		lines = [["Gudrun", ["Back for more? Good. My mantelpiece was looking bare.", "You're getting the hang of it. I don't like it.",
+			"Same rules. Run, let go, sweep. Try not to fall over, it upsets the stones."][randi() % 3]]]
 	lines.append(w._choice([["Let's play.", start], ["Another time.", func(): pass]]))
 	w._talk(lines)
 
@@ -195,7 +206,8 @@ func _next() -> void:
 	_chalk()
 	if his:
 		_state = "his"
-		Game.notify.emit("Your stone. Run at it, and let go by the red line!" if _turn == 2 else "Your stone  (%d of %d)" % [_count(true), EACH], Color(1.0, 0.8, 0.7))
+		Game.notify.emit("Your stone. Run at it, and let go by the red line!" if _turn == 2 else "Your stone  (%d of %d)" % [_count(true),
+			EACH], Color(1.0, 0.8, 0.7))
 	else:
 		_state = "hers"
 		s.hold = HERS
@@ -352,10 +364,15 @@ func _finish() -> void:
 			Game.add_xp(140)
 		Sfx.sting("mission")
 		Game.notify.emit("You win by %d!  +%d credits" % [points, 350 if first else 80], Color(1.0, 0.85, 0.4))
-		w._talk([["Gudrun", "ELEVEN winters. Eleven! ...Well played. Here, that's the pot. Don't tell the station." if first else ["Hmph. The ice was warm.", "Beginner's luck runs out, you know. Eventually. Surely.", "I'm going to go and look at that stone. I think it's got a dent in it."][randi() % 3]]] + ([["Pip", "We should put this on the ship. 'Champion of a Lake.' I'll do the lettering."]] if first else []))
+		w._talk([["Gudrun",
+			"ELEVEN winters. Eleven! ...Well played. Here, that's the pot. Don't tell the station." if first else ["Hmph. The ice was warm.",
+			"Beginner's luck runs out, you know. Eventually. Surely.",
+			"I'm going to go and look at that stone. I think it's got a dent in it."][randi() % 3]]] + ([["Pip",
+			"We should put this on the ship. 'Champion of a Lake.' I'll do the lettering."]] if first else []))
 	elif points < 0:
 		Game.flags["stones_lost"] = int(Game.flags.get("stones_lost", 0)) + 1
-		w._talk([["Gudrun", ["That's %d to me. Sweep SOONER. The moment you let go, get in front of it." % -points, "%d, I make that. You're stopping too early. Stay out ahead till it's home." % -points][randi() % 2]]])
+		w._talk([["Gudrun", ["That's %d to me. Sweep SOONER. The moment you let go, get in front of it." % -points,
+			"%d, I make that. You're stopping too early. Stay out ahead till it's home." % -points][randi() % 2]]])
 	else:
 		w._talk([["Gudrun", "Nobody in the rings! I've seen snowmen play better. Both of us, I mean."]])
 	_chalk()

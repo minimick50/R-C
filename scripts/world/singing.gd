@@ -32,7 +32,8 @@ static func add_to(scene: Node3D) -> void:
 func _ready() -> void:
 	var c := Garden.isle_centre(ISLE)
 	_c = Garden.point(c.x, c.y)
-	StarFloor.arena(self, _c + Vector3.UP * 0.05, 4.4, Garden.m_porcelain(), Build.mat(Color(0.2, 0.42, 0.46), 0.4, 0.1, 0.0, "slabs"), Build.mat(Color(0.95, 0.78, 0.42), 0.35, 0.7), Color(0.6, 1.0, 0.85), {"motif": "petals", "inner": 1.1, "bands": 1.6, "salt": 23})
+	StarFloor.arena(self, _c + Vector3.UP * 0.05, 4.4, Garden.m_porcelain(), Build.mat(Color(0.2, 0.42, 0.46), 0.4, 0.1, 0.0, "slabs"),
+		Build.mat(Color(0.95, 0.78, 0.42), 0.35, 0.7), Color(0.6, 1.0, 0.85), {"motif": "petals", "inner": 1.1, "bands": 1.6, "salt": 23})
 	var home := Garden.isle_centre("terrace")
 	var way := (home - c).normalized()
 	var first := atan2(way.x, way.y) + PI / 5.0
@@ -97,7 +98,8 @@ func _flower(k: int, a: float) -> void:
 		var u := (j + 1) / 14.0
 		var q := Vector3(0, sin(u * PI * 0.62) * 4.6, (1.0 - cos(u * PI * 0.62)) * 1.72)
 		var d := q - last
-		Build.cyl(root, lerpf(0.22, 0.11, u), d.length() + 0.05, green, (last + q) * 0.5, Vector3.ZERO, lerpf(0.21, 0.1, u), 10).basis = Basis(Quaternion(Vector3.UP, d.normalized()))
+		Build.cyl(root, lerpf(0.22, 0.11, u), d.length() + 0.05, green, (last + q) * 0.5, Vector3.ZERO, lerpf(0.21, 0.1, u),
+			10).basis = Basis(Quaternion(Vector3.UP, d.normalized()))
 		last = q
 	for j in 4:
 		var la := j * 1.7 + k
@@ -137,9 +139,15 @@ func _talk() -> void:
 	if busy:
 		return
 	var b := int(best("song"))
-	var lines := [["Lull", ["They have been humming your one all day.", "Shh. The purple one is about to say something. No. It has thought better of it.", "Yesterday they did a sad one. Today I think it is about soup."][randi() % 3]]]
+	var lines := [["Lull", ["They have been humming your one all day.",
+		"Shh. The purple one is about to say something. No. It has thought better of it.",
+		"Yesterday they did a sad one. Today I think it is about soup."][randi() % 3]]]
 	if b == 0:
-		lines = [["Lull", "The Makers planted these so that somebody would always be listening. It has been me, mostly, for nine hundred years."], ["Lull", "They sing a little tune. Go and stand under each in turn, and give it back to them. If you have it right, they make it longer."], ["Lull", "Seven notes is considered good manners. I once got to nineteen. Then I sneezed."]]
+		lines = [["Lull",
+			"The Makers planted these so that somebody would always be listening. It has been me, mostly, for nine hundred years."],
+			["Lull",
+			"They sing a little tune. Go and stand under each in turn, and give it back to them. If you have it right, they make it longer."],
+			["Lull", "Seven notes is considered good manners. I once got to nineteen. Then I sneezed."]]
 	lines.append(w._choice([["Let them sing.", start], ["Another time.", func(): pass]]))
 	w._talk(lines)
 
@@ -249,4 +257,5 @@ func _wrong(k: int) -> void:
 		Game.add_credits(pay)
 	stop("%s  %d notes.%s  +%d credits" % ["Not that one." if k >= 0 else "They've dozed off.", done, "  Your best yet!" if record and done > 1 else "", pay])
 	if first:
-		w._talk([["Lull", "Did you hear? At the end? That was not the tune. That was them saying thank you."], ["Pip", "I've recorded it. It's going to be my morning alarm. Yours too."]])
+		w._talk([["Lull", "Did you hear? At the end? That was not the tune. That was them saying thank you."],
+			["Pip", "I've recorded it. It's going to be my morning alarm. Yours too."]])

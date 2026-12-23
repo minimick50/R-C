@@ -126,7 +126,9 @@ func _course() -> void:
 		_boosts.append([c, f, h6.width * 0.4])
 		for j in 3:
 			for e in [-1.0, 1.0]:
-				Build.box(self, Vector3(1.5, 0.05, 0.3), Build.glow(Color(1.0, 0.85, 0.35), 2.2), c + f * (j - 1.0) * 1.1 + f.cross(Vector3.UP) * 0.5 * e + Vector3.UP * 0.03, Vector3(0, rad_to_deg(atan2(f.x, f.z)) + 40.0 * e, 0))
+				Build.box(self, Vector3(1.5, 0.05, 0.3), Build.glow(Color(1.0, 0.85, 0.35), 2.2),
+					c + f * (j - 1.0) * 1.1 + f.cross(Vector3.UP) * 0.5 * e + Vector3.UP * 0.03,
+					Vector3(0, rad_to_deg(atan2(f.x, f.z)) + 40.0 * e, 0))
 	_paddle = AnimatableBody3D.new()
 	_paddle.sync_to_physics = false
 	_paddle.collision_layer = 1 | 16
@@ -196,15 +198,21 @@ func _wilds() -> void:
 	plant("bush", 110, 0.9, 1.8, {"clear": 3.5})
 	plant("blossom", 46, 0.55, 0.85, {"solid": [0.6, 6.0], "clear": 5.0, "zone": 2.0})
 	for q in [[-56, -72, 1.6], [42, -40, 2.0], [100, -26, 1.8], [104, 44, 1.7], [20, 96, 1.8], [-60, 78, 1.8], [-8, -36, 1.4], [44, 34, 1.5]]:
-		prop(["fair/duck", "fair/bear", "fair/teacup"][_rng.randi() % 3], at(q[0], q[1], -0.2), _rng.randf() * 360.0, q[2] * 1.6, Vector3(3.0, 3.0, 3.0) * float(q[2]))
+		prop(["fair/duck", "fair/bear", "fair/teacup"][_rng.randi() % 3], at(q[0], q[1], -0.2), _rng.randf() * 360.0, q[2] * 1.6,
+			Vector3(3.0, 3.0, 3.0) * float(q[2]))
 	datapad("pad_fr_golf", at(-60, 20))
 	treasure(at(104, -4), "credits", 120, "fr_golf_far")
 	treasure(at(-14, -92), "credits", 90, "fr_golf_n")
 
 func _people() -> void:
-	var mull := person("mulligan", "Mulligan", "Greenkeeper", at(-73, 9), turn(185.0), w._style(Color(0.7, 0.5, 0.4), Color(0.9, 0.5, 0.25), "short", Color(0.85, 0.8, 0.45), Color(0.4, 0.6, 0.5), Color(0.6, 0.35, 0.35), {"hat": "cap", "beard": true}), _talk_mull)
-	mull.marker_check = func(): return "!" if Game.quest_stage("crazy_green") <= 0 and not Game.is_quest_done("crazy_green") else ("?" if Game.at_stage("crazy_green", 3) else "")
-	var dot := person("dot", "Dot", "Duck counter", at(-79, 0), turn(160.0), w._style(Color(0.5, 0.36, 0.28), Color(0.15, 0.1, 0.1), "bun", Color(1.0, 0.8, 0.3), Color(0.95, 0.5, 0.4), Color(0.3, 0.45, 0.6), {"scale": 0.76}), _talk_dot)
+	var mull := person("mulligan", "Mulligan", "Greenkeeper", at(-73, 9), turn(185.0),
+		w._style(Color(0.7, 0.5, 0.4), Color(0.9, 0.5, 0.25), "short", Color(0.85, 0.8, 0.45), Color(0.4, 0.6, 0.5), Color(0.6, 0.35, 0.35),
+		{"hat": "cap", "beard": true}), _talk_mull)
+	mull.marker_check = func(): return "!" if Game.quest_stage("crazy_green") <= 0 and not Game.is_quest_done("crazy_green") else ("?" if Game.at_stage("crazy_green",
+		3) else "")
+	var dot := person("dot", "Dot", "Duck counter", at(-79, 0), turn(160.0),
+		w._style(Color(0.5, 0.36, 0.28), Color(0.15, 0.1, 0.1), "bun", Color(1.0, 0.8, 0.3), Color(0.95, 0.5, 0.4), Color(0.3, 0.45, 0.6),
+		{"scale": 0.76}), _talk_dot)
 	dot.marker_check = func(): return "!" if not Game.quests.has("lost_ducks") else ("?" if Game.at_stage("lost_ducks", 1) else "")
 	var spots := [Vector2(-34, -70), Vector2(38, -92), Vector2(92, -66), Vector2(104, 10), Vector2(70, 84), Vector2(-46, 90), Vector2(12, 24), Vector2(-30, 24)]
 	for i in spots.size():
@@ -218,7 +226,9 @@ func _people() -> void:
 	marker("gold_duck", at(spots[0].x, spots[0].y, 1.4))
 
 func _foes() -> void:
-	for q in [["goose", -30, -30], ["goose", -24, -36], ["skittle", -6, -56], ["skittle", 0, -52], ["jack", 40, -72], ["goose", 48, -34], ["goose", 54, -30], ["jack", 86, -14], ["skittle", 96, -8], ["goose", 92, 44], ["jack", 72, 50], ["goose", 18, 58], ["skittle", 12, 64], ["skittle", 6, 60], ["goose", -60, 48], ["jack", -52, 40]]:
+	for q in [["goose", -30, -30], ["goose", -24, -36], ["skittle", -6, -56], ["skittle", 0, -52], ["jack", 40, -72], ["goose", 48, -34],
+			["goose", 54, -30], ["jack", 86, -14], ["skittle", 96, -8], ["goose", 92, 44], ["jack", 72, 50], ["goose", 18, 58],
+			["skittle", 12, 64], ["skittle", 6, 60], ["goose", -60, 48], ["jack", -52, 40]]:
 		foe(q[0], at(q[1], q[2]))
 	for q in [[-44, -34, "health"], [44, -84, "health"], [100, 26, "health"], [24, 86, "health"], [-24, -4, "bolts"]]:
 		Pickup.place(self, at(q[0], q[1], 0.7), q[2], 25 if q[2] == "health" else 6)
@@ -276,7 +286,8 @@ func _talk_mull() -> void:
 	if not Game.quests.has("crazy_green"):
 		Game.start_quest("crazy_green")
 	if Game.at_stage("crazy_green", 0):
-		say([["Mulligan", ["Welcome to the Crazy Green! Six holes! No waiting! Nobody's waiting because nobody's come!", "It's the goose. The Krell put a goose in charge, and nobody's allowed to finish. It says there's rules. There's only one rule: ball goes in hole."]],
+		say([["Mulligan", ["Welcome to the Crazy Green! Six holes! No waiting! Nobody's waiting because nobody's come!",
+			"It's the goose. The Krell put a goose in charge, and nobody's allowed to finish. It says there's rules. There's only one rule: ball goes in hole."]],
 			["Jax", "I haven't got a club."],
 			["Mulligan", ["What's that on your back? That's a club. Stand behind the ball, face where you want it, and WALLOP.", "For the little ones, give it a tap with a shot from your blaster. Drive with the wrench, putt with the gun. That's what my mum taught me."]]], func():
 				Game.advance_quest("crazy_green")
@@ -288,15 +299,21 @@ func _talk_mull() -> void:
 	elif Game.at_stage("crazy_green", 2):
 		say([["Mulligan", "It's by the big ball. It's got its neck out. Oh, I hate it when it's got its neck out."]])
 	elif Game.at_stage("crazy_green", 3):
-		say([["Mulligan", ["It's GONE? It flew off? It took its little hat?", "Then we're open! We're actually open! You're on the board, look: FIRST EVER ROUND. In gold paint. Mind, it's wet."]]], func(): Game.advance_quest("crazy_green"))
+		say([["Mulligan", ["It's GONE? It flew off? It took its little hat?",
+			"Then we're open! We're actually open! You're on the board, look: FIRST EVER ROUND. In gold paint. Mind, it's wet."]]],
+			func(): Game.advance_quest("crazy_green"))
 	else:
 		say([["Mulligan", "We had eleven people yesterday! One of them put a ball through the jester's EYE. Best day of my life."]])
 
 func _talk_dot() -> void:
 	if not Game.quests.has("lost_ducks"):
-		say([["Dot", ["I've got a hundred ducks. I had a hundred and eight. The gold ones have gone off exploring.", "They do that. They're gold, so they think they're special. They ARE special, but you can't tell them."]]], func(): Game.start_quest("lost_ducks"))
+		say([["Dot", ["I've got a hundred ducks. I had a hundred and eight. The gold ones have gone off exploring.",
+			"They do that. They're gold, so they think they're special. They ARE special, but you can't tell them."]]],
+			func(): Game.start_quest("lost_ducks"))
 	elif Game.at_stage("lost_ducks", 1):
-		say([["Dot", ["Eight! A hundred and one, a hundred and two... yes. A hundred and EIGHT. All ducks present.", "You can have this. It was going to be for a hundred-and-ninth duck, but I think I've got enough. For now."]]], func(): Game.advance_quest("lost_ducks"))
+		say([["Dot", ["Eight! A hundred and one, a hundred and two... yes. A hundred and EIGHT. All ducks present.",
+			"You can have this. It was going to be for a hundred-and-ninth duck, but I think I've got enough. For now."]]],
+			func(): Game.advance_quest("lost_ducks"))
 	elif Game.at_stage("lost_ducks", 0):
 		say([["Dot", "They like corners, and grass, and being looked at."]])
 	else:

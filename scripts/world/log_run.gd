@@ -78,7 +78,8 @@ func _log(x: float, lane: int, kind: int, rng: RandomNumberGenerator) -> void:
 		eyes.scale = Vector3(1, 0.05, 1)
 	else:
 		for s in [-1, 1]:
-			Build.cyl(skin, r * 0.88, 0.05, Build.mat(Color(0.86, 0.7, 0.46), 0.85, 0.0, 0.0, "planks"), Vector3(s * (long * 0.5 + 0.01), 0, 0), Vector3(0, 0, 90), -1.0, 14)
+			Build.cyl(skin, r * 0.88, 0.05, Build.mat(Color(0.86, 0.7, 0.46), 0.85, 0.0, 0.0, "planks"),
+				Vector3(s * (long * 0.5 + 0.01), 0, 0), Vector3(0, 0, 90), -1.0, 14)
 			Build.torus(skin, r * 0.34, r * 0.42, Build.mat(Color(0.62, 0.45, 0.28), 0.9), Vector3(s * (long * 0.5 + 0.03), 0, 0), Vector3(0, 0, 90))
 		Build.cyl(skin, 0.09, 0.5, bark, Vector3(rng.randf_range(-0.3, 0.3) * long, 0, r + 0.1), Vector3(70, 0, 0), 0.05, 8)
 		if rng.randf() < 0.6:
@@ -106,7 +107,8 @@ func _pier(x: float, first: bool) -> void:
 	# The jetty
 	Build.collider_box(body, Vector3(3.4, 0.24, 2.4), Vector3(0, y - 0.12, -5.5))
 	for k in 8:
-		Build.box(body, Vector3(0.41, 0.1, 2.4 + 0.1 * (k % 3)), wood, Vector3(-1.5 + k * 0.43, y - 0.05, -5.5 + 0.03 * (k % 2)), Vector3(0, (k % 3 - 1) * 0.9, 0))
+		Build.box(body, Vector3(0.41, 0.1, 2.4 + 0.1 * (k % 3)), wood, Vector3(-1.5 + k * 0.43, y - 0.05, -5.5 + 0.03 * (k % 2)),
+			Vector3(0, (k % 3 - 1) * 0.9, 0))
 	for sx in [-1.6, 1.6]:
 		for d in [4.4, 6.6]:
 			Build.cyl(body, 0.12, 3.8, dark, Vector3(sx, y - 1.4, -d), Vector3.ZERO, 0.1, 10)
@@ -124,7 +126,8 @@ func _pier(x: float, first: bool) -> void:
 	Build.box(body, Vector3(long, 0.08, 0.1), dark, Vector3(mid.x, mid.y + 1.05, -4.72), Vector3(0, 0, rad_to_deg(tilt) * away))
 	for k in 5:
 		var u := k / 4.0
-		Build.cyl(body, 0.07, 1.2 + (top - y) * u + 2.4, dark, Vector3(away * (1.7 + run * u), (y + 1.1 + (top - y) * u) - (1.2 + (top - y) * u + 2.4) * 0.5, -4.72), Vector3.ZERO, -1.0, 8)
+		Build.cyl(body, 0.07, 1.2 + (top - y) * u + 2.4, dark, Vector3(away * (1.7 + run * u),
+			(y + 1.1 + (top - y) * u) - (1.2 + (top - y) * u + 2.4) * 0.5, -4.72), Vector3.ZERO, -1.0, 8)
 	# The landing at the top
 	var lx := away * (1.7 + run + 1.4)
 	Build.collider_box(body, Vector3(2.7, 0.24, 5.6), Vector3(lx, top - 0.12, -7.4))
@@ -144,7 +147,10 @@ func _pier(x: float, first: bool) -> void:
 		Cottage.board(post, "THE LOG RUN", Vector3(0, 1.95, 0), Color(0.2, 0.34, 0.24), "planks", Color(1.0, 0.92, 0.72), 4.0)
 		var stand: Vector3 = body.global_transform * Vector3(lx + 2.5, 0, -10.4)
 		stand.y = Terrain.height_at(stand.x, stand.z)
-		NPC.create(self, "otis", "Otis", "Sends the timber down", stand, 200.0, {"skin": Color(0.5, 0.35, 0.26), "hair": Color(0.24, 0.16, 0.12), "hair_style": "short", "hat": "ranger", "outfit": "vest", "top": Color(0.72, 0.26, 0.2), "top2": Color(0.24, 0.3, 0.24), "accent": Color(0.24, 0.3, 0.24), "pants": Color(0.34, 0.3, 0.26), "build": "stout", "tash": true}, _talk)
+		NPC.create(self, "otis", "Otis", "Sends the timber down", stand, 200.0,
+			{"skin": Color(0.5, 0.35, 0.26), "hair": Color(0.24, 0.16, 0.12), "hair_style": "short", "hat": "ranger", "outfit": "vest",
+			"top": Color(0.72, 0.26, 0.2), "top2": Color(0.24, 0.3, 0.24), "accent": Color(0.24, 0.3, 0.24),
+			"pants": Color(0.34, 0.3, 0.26), "build": "stout", "tash": true}, _talk)
 	else:
 		# The bell at the far end
 		var frame := Build.pivot(body, Vector3(-1.3, y, -4.6))
@@ -158,9 +164,14 @@ func _talk() -> void:
 	if busy:
 		return
 	var b := int(best("logs"))
-	var lines := [["Otis", ["River's running nicely. Feet dry? Good. For now.", "I send them down, the mill picks them up. What happens in between is your own affair.", "Remember, if it blinks, don't stand on it."][randi() % 3]]]
+	var lines := [["Otis", ["River's running nicely. Feet dry? Good. For now.",
+		"I send them down, the mill picks them up. What happens in between is your own affair.",
+		"Remember, if it blinks, don't stand on it."][randi() % 3]]]
 	if b == 0:
-		lines = [["Otis", "See that timber? I used to ride it down to the lower jetty every morning. A hundred and ten metres, and never a wet sock."], ["Otis", "They go under if you stand about. Big ones give you a few seconds. Little ones, not so many."], ["Otis", "And some of them aren't logs. You'll know. They blink."]]
+		lines = [["Otis",
+			"See that timber? I used to ride it down to the lower jetty every morning. A hundred and ten metres, and never a wet sock."],
+			["Otis", "They go under if you stand about. Big ones give you a few seconds. Little ones, not so many."],
+			["Otis", "And some of them aren't logs. You'll know. They blink."]]
 	elif not won("logs"):
 		lines.append(["Otis", "%d metres, your best. The bell's at a hundred and ten." % b])
 	lines.append(w._choice([["Watch me.", start], ["I like my socks dry.", func(): pass]]))
@@ -276,6 +287,7 @@ func _finish(all: bool, ashore := false) -> void:
 	if not all and not ashore:
 		FX.ring(him().global_position * Vector3(1, 0, 1) + Vector3(0, _water + 0.05, 0), Color(0.8, 0.95, 1.0), 2.6, 0.5)
 		FX.sparks(him().global_position + Vector3.UP * 0.3, Color(0.85, 0.96, 1.0), 18, 5.0)
-	stop("%s  +%d credits" % ["All the way down, and dry!" if all else ("Back on dry land.  %d metres.%s" if ashore else "Splash!  %d metres.%s") % [int(far), "  Your best yet!" if record and far > 5.0 else ""], pay])
+	stop("%s  +%d credits" % ["All the way down, and dry!" if all else ("Back on dry land.  %d metres.%s" if ashore else "Splash!  %d metres.%s") % [int(far),
+		"  Your best yet!" if record and far > 5.0 else ""], pay])
 	if first:
 		Game.say("Pip", "A hundred and ten metres and not one wet sock! Mine don't count. I haven't got feet. Well. I have. They don't get socks.")

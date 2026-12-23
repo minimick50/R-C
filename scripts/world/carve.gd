@@ -97,7 +97,8 @@ static func _hoodoo(st: SurfaceTool, rng: RandomNumberGenerator) -> void:
 		wide.append(maxf(body if u < hat else 0.12, brim))
 	_tube(st, at, wide, 18, func(_p: Vector3, out: Vector3, u: float) -> Color:
 		var under := 1.0 - smoothstep(hat - 0.22, hat, u) * (1.0 - smoothstep(hat, hat + 0.05, u))
-		return Color(lerpf(0.45, 1.0, under) * lerpf(0.75, 1.0, smoothstep(0.0, 0.2, u)), 0.75 if absf(u - hat - 0.13) < 0.05 else 0.2 + 0.2 * absf(out.y), 0.0),
+		return Color(lerpf(0.45, 1.0, under) * lerpf(0.75, 1.0, smoothstep(0.0, 0.2, u)),
+			0.75 if absf(u - hat - 0.13) < 0.05 else 0.2 + 0.2 * absf(out.y), 0.0),
 		func(p: Vector3, _a: float, _u: float) -> float: return 1.0 + n.get_noise_3dv(p * 2.0) * 0.42)
 
 const SPAN := 7.5               # an arch's feet stand this far either side of its middle
@@ -117,7 +118,8 @@ static func _arch(st: SurfaceTool, rng: RandomNumberGenerator) -> void:
 		at.append(_bow(u) + Vector3(0, 0, n.get_noise_1d(u * 40.0) * 1.4))
 		wide.append(lerpf(1.25, 2.7, pow(absf(u - 0.5) * 2.0, 2.2)) * (1.0 + n.get_noise_1d(u * 70.0 + 50.0) * 0.3))
 	_tube(st, at, wide, 16, func(p: Vector3, out: Vector3, _u: float) -> Color:
-		return Color(lerpf(0.55, 1.0, clampf(out.y * 0.6 + 0.6, 0.0, 1.0)) * lerpf(0.7, 1.0, smoothstep(-0.5, 2.0, p.y)), clampf(0.25 + out.y * 0.35, 0.1, 0.7), 0.0),
+		return Color(lerpf(0.55, 1.0, clampf(out.y * 0.6 + 0.6, 0.0, 1.0)) * lerpf(0.7, 1.0, smoothstep(-0.5, 2.0, p.y)),
+			clampf(0.25 + out.y * 0.35, 0.1, 0.7), 0.0),
 		func(p: Vector3, _a: float, _u: float) -> float: return 1.0 + n.get_noise_3dv(p * 2.4) * 0.5, true, false)
 
 ## A stand of six-sided columns, tallest in the middle.
@@ -172,7 +174,8 @@ static func crystal(parent: Node3D, wide: float, tall: float, mat: Material, pos
 		var st := SurfaceTool.new()
 		st.begin(Mesh.PRIMITIVE_TRIANGLES)
 		var tone := func(_p: Vector3, _o: Vector3, _u: float) -> Color: return Color(1, 0, 0)
-		_tube(st, [Vector3(0, -0.5, 0), Vector3(0, 0.0, 0), Vector3(0, 0.22, 0), Vector3(0.12, 0.5, 0.05)], [0.62, 0.92, 1.0, 0.02], 6, tone, Callable(), false, false)
+		_tube(st, [Vector3(0, -0.5, 0), Vector3(0, 0.0, 0), Vector3(0, 0.22, 0), Vector3(0.12, 0.5, 0.05)], [0.62, 0.92, 1.0, 0.02], 6,
+			tone, Callable(), false, false)
 		st.generate_normals()
 		st.index()
 		_made["prism"] = st.commit()
@@ -185,6 +188,13 @@ static func crystal(parent: Node3D, wide: float, tall: float, mat: Material, pos
 	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	parent.add_child(m)
 	return m
+
+## Five of them, leaning out of one spot.
+static func crystals(parent: Node3D, pos: Vector3, s: float, rng: RandomNumberGenerator) -> void:
+	for k in 5:
+		var h := rng.randf_range(1.0, 2.6) * s
+		var at := pos + Vector3(rng.randf_range(-0.6, 0.6) * s, h * 0.45, rng.randf_range(-0.6, 0.6) * s)
+		crystal(parent, 0.26 * s, h, Surf.crystal(Color(0.35, 0.9, 1.0)), at, Vector3(rng.randf_range(-25, 25), rng.randf() * 90.0, rng.randf_range(-25, 25)))
 
 # ------------------------------------------------------------------ plants
 static func _limb(st: SurfaceTool, rng: RandomNumberGenerator, from: Vector3, way: Vector3, long: float, fat: float, deep: int) -> void:
@@ -210,11 +220,13 @@ static func _limb(st: SurfaceTool, rng: RandomNumberGenerator, from: Vector3, wa
 		_limb(st, rng, at[k], (d * 0.4 + out).normalized(), long * rng.randf_range(0.48, 0.66), float(wide[k]) * 0.72, deep + 1)
 
 static func _tree(st: SurfaceTool, rng: RandomNumberGenerator) -> void:
-	_limb(st, rng, Vector3(0, -0.4, 0), Vector3(rng.randf_range(-0.12, 0.12), 1, rng.randf_range(-0.12, 0.12)).normalized(), rng.randf_range(2.4, 3.2), rng.randf_range(0.26, 0.36), 0)
+	_limb(st, rng, Vector3(0, -0.4, 0), Vector3(rng.randf_range(-0.12, 0.12), 1, rng.randf_range(-0.12, 0.12)).normalized(),
+		rng.randf_range(2.4, 3.2), rng.randf_range(0.26, 0.36), 0)
 	for i in 4:
 		var a := i * TAU / 4.0 + rng.randf() * 0.7
 		var o := Vector3(sin(a), 0, cos(a))
-		_tube(st, [Vector3(0, 0.45, 0) + o * 0.12, o * 0.5 + Vector3(0, 0.12, 0), o * 0.95 - Vector3(0, 0.18, 0)], [0.17, 0.12, 0.05], 5, func(_p: Vector3, _q: Vector3, _u: float) -> Color: return Color(0.6, 0.25, 1.0))
+		_tube(st, [Vector3(0, 0.45, 0) + o * 0.12, o * 0.5 + Vector3(0, 0.12, 0), o * 0.95 - Vector3(0, 0.18, 0)], [0.17, 0.12, 0.05], 5,
+			func(_p: Vector3, _q: Vector3, _u: float) -> Color: return Color(0.6, 0.25, 1.0))
 
 static func _stem(st: SurfaceTool, at: Array, wide: Array, ribs: int) -> void:
 	_tube(st, at, wide, ribs * 2, func(_p: Vector3, o: Vector3, _u: float) -> Color:
@@ -226,14 +238,16 @@ static func _cactus(st: SurfaceTool, rng: RandomNumberGenerator) -> void:
 	var tall := rng.randf_range(3.0, 4.6)
 	var fat := rng.randf_range(0.36, 0.46)
 	var tips := []
-	var stems := [[Vector3(0, -0.3, 0), Vector3(0, tall * 0.35, 0), Vector3(0.03, tall * 0.7, 0.02), Vector3(0.03, tall * 0.93, 0.02), Vector3(0.03, tall, 0.02)]]
+	var stems := [[Vector3(0, -0.3, 0), Vector3(0, tall * 0.35, 0), Vector3(0.03, tall * 0.7, 0.02), Vector3(0.03, tall * 0.93, 0.02),
+		Vector3(0.03, tall, 0.02)]]
 	for i in rng.randi_range(1, 3):
 		var a := i * 2.5 + rng.randf()
 		var o := Vector3(sin(a), 0, cos(a))
 		var y := tall * rng.randf_range(0.3, 0.52)
 		var up := tall * rng.randf_range(0.26, 0.42)
 		var r := rng.randf_range(0.72, 0.95)
-		stems.append([Vector3(0, y, 0), o * r * 0.7 + Vector3(0, y + 0.06, 0), o * r + Vector3(0, y + 0.34, 0), o * r + Vector3(0, y + up * 0.8, 0), o * r + Vector3(0, y + up, 0)])
+		stems.append([Vector3(0, y, 0), o * r * 0.7 + Vector3(0, y + 0.06, 0), o * r + Vector3(0, y + 0.34, 0),
+			o * r + Vector3(0, y + up * 0.8, 0), o * r + Vector3(0, y + up, 0)])
 	for s in stems:
 		var f: float = fat if s == stems[0] else fat * 0.66
 		_stem(st, s, [f * 0.92, f, f, f * 0.8, f * 0.4], 9 if s == stems[0] else 7)

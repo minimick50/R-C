@@ -1,36 +1,18 @@
-extends Node3D
+extends EpisodeWorld
 ## Verdance: the jungle planet. Builds the world, places characters, and runs the opening missions.
 
-const QuestData := preload("res://scripts/quests.gd")
-
-var player: Player
-var pip: Pip
-var hud: HUD
-var dialogue: DialogueUI
-var menus: GameMenus
-var sun: DirectionalLight3D
-
-var ship_root: Node3D
 var town: Dictionary
 var camp: Dictionary
 var ruins: Dictionary
 var boss: Boss
 var rustjaw: Enemy
 var ilsa: NPC
-var npcs := {}
 var targets: Array[RangeTarget] = []
 var crystals: Array[CrystalTarget] = []
-var markers := {}
-var triggers: Array = []      # [center, radius, callable, id]
-var checkpoint := Vector3.ZERO
-var checkpoint_yaw := 0.0
-var _marker_t := 0.0
-var _save_t := 0.0
 var _boss_fight := false
-var _launching := false
-var _ui_cooldown := 0.0
 
 func _ready() -> void:
+	trigger_height = INF
 	Game.in_menu = false
 	Game.location = "verdance"
 	Terrain.reset_world()
@@ -370,7 +352,8 @@ func _build_places() -> void:
 	var cc := Terrain.CAMP
 	camp = Structures.camp(self, Vector3(cc.x, Terrain.height_at(cc.x, cc.y), cc.y))
 	_marker("camp", camp_world(Vector3.ZERO))
-	var clue_defs := [["recorder", "Play Ilsa's field recorder", _clue_recorder], ["map", "Examine the survey map", _clue_map], ["case", "Open the equipment case", _clue_case]]
+	var clue_defs := [["recorder", "Play Ilsa's field recorder", _clue_recorder], ["map", "Examine the survey map", _clue_map],
+		["case", "Open the equipment case", _clue_case]]
 	for cd in clue_defs:
 		var id: String = cd[0]
 		Interactable.create(self, camp_world(camp[id]), cd[1], cd[2], 2.6, func():
@@ -414,7 +397,8 @@ func _build_places() -> void:
 	for k in 6:
 		var off := Vector3(randf_range(-9, 9), 0, randf_range(-9, 9))
 		var g := _ground(gc.x + off.x, gc.z + off.z)
-		var crate := Build.solid_box(self, Vector3(1.6, 1.2, 1.6), Build.mat(Color(0.95, 0.72, 0.15), 0.5, 0.4), g + Vector3(0, 0.6, 0), Vector3(0, randf() * 90, 0))
+		var crate := Build.solid_box(self, Vector3(1.6, 1.2, 1.6), Build.mat(Color(0.95, 0.72, 0.15), 0.5, 0.4), g + Vector3(0, 0.6, 0),
+			Vector3(0, randf() * 90, 0))
 		Build.box(crate, Vector3(1.62, 0.2, 1.62), Structures.m_dark(), Vector3(0, 0.2, 0))
 	var sign_pos := _ground(gc.x + 10, gc.z + 2, 0)
 	var sign := Build.solid_box(self, Vector3(3.2, 1.3, 0.1), Build.mat(Color(0.95, 0.72, 0.15)), sign_pos + Vector3(0, 2.0, 0), Vector3(0, 90, 0))
@@ -433,15 +417,20 @@ func _style(skin: Color, hair: Color, hair_style: String, top: Color, top2: Colo
 func _build_npcs() -> void:
 	var tc := Vector3(0, 4.0, 0)
 	npcs["dez"] = NPC.create(self, "dez", "Dez", "Quartermaster", tc + Vector3(14.6, 0, -5), -90.0,
-		_style(Color(0.9, 0.72, 0.6), Color(0.75, 0.3, 0.2), "bun", Color(0.55, 0.35, 0.6), Color(0.3, 0.2, 0.35), Color(0.3, 0.3, 0.32), {"hat": "goggles"}), _talk_dez)
+		_style(Color(0.9, 0.72, 0.6), Color(0.75, 0.3, 0.2), "bun", Color(0.55, 0.35, 0.6), Color(0.3, 0.2, 0.35), Color(0.3, 0.3, 0.32),
+		{"hat": "goggles"}), _talk_dez)
 	npcs["oona"] = NPC.create(self, "oona", "Oona Reyes", "Marshal", tc + Vector3(-18, 0, -11.5), 0.0,
-		_style(Color(0.45, 0.3, 0.22), Color(0.08, 0.06, 0.05), "bun", Color(0.3, 0.42, 0.3), Color(0.18, 0.28, 0.2), Color(0.25, 0.25, 0.2), {"scale": 1.04}), _talk_oona)
+		_style(Color(0.45, 0.3, 0.22), Color(0.08, 0.06, 0.05), "bun", Color(0.3, 0.42, 0.3), Color(0.18, 0.28, 0.2),
+		Color(0.25, 0.25, 0.2), {"scale": 1.04}), _talk_oona)
 	npcs["kito"] = NPC.create(self, "kito", "Kito", "Ranger", _ground(-3, -46), 180.0,
-		_style(Color(0.65, 0.48, 0.35), Color(0.1, 0.08, 0.06), "short", Color(0.4, 0.45, 0.25), Color(0.3, 0.32, 0.18), Color(0.3, 0.27, 0.2), {"hat": "ranger"}), _talk_kito)
+		_style(Color(0.65, 0.48, 0.35), Color(0.1, 0.08, 0.06), "short", Color(0.4, 0.45, 0.25), Color(0.3, 0.32, 0.18),
+		Color(0.3, 0.27, 0.2), {"hat": "ranger"}), _talk_kito)
 	npcs["bo"] = NPC.create(self, "bo", "Bo", "Fruit seller", tc + Vector3(6, 0, 10.2), 180.0,
-		_style(Color(0.85, 0.65, 0.5), Color(0.45, 0.28, 0.15), "bald", Color(0.95, 0.8, 0.35), Color(0.9, 0.9, 0.85), Color(0.35, 0.3, 0.25), {"beard": true, "scale": 1.12}), _talk_bo)
+		_style(Color(0.85, 0.65, 0.5), Color(0.45, 0.28, 0.15), "bald", Color(0.95, 0.8, 0.35), Color(0.9, 0.9, 0.85),
+		Color(0.35, 0.3, 0.25), {"beard": true, "scale": 1.12}), _talk_bo)
 	ilsa = NPC.create(self, "ilsa", "Dr. Ilsa Varn", "Archaeologist", tc + Vector3(-14, 0, -8), 20.0,
-		_style(Color(0.88, 0.7, 0.58), Color(0.55, 0.35, 0.18), "long", Color(0.75, 0.6, 0.4), Color(0.45, 0.35, 0.25), Color(0.3, 0.28, 0.25), {"hat": "goggles"}), _talk_ilsa)
+		_style(Color(0.88, 0.7, 0.58), Color(0.55, 0.35, 0.18), "long", Color(0.75, 0.6, 0.4), Color(0.45, 0.35, 0.25),
+		Color(0.3, 0.28, 0.25), {"hat": "goggles"}), _talk_ilsa)
 	npcs["ilsa"] = ilsa
 	markers["npc_dez"] = npcs["dez"]
 	markers["npc_oona"] = npcs["oona"]
@@ -477,7 +466,8 @@ func _build_npcs() -> void:
 	}
 	for f in folk:
 		var nm: String = f[0]
-		var style := _style(f[1], Color(0.15, 0.1, 0.07), ["short", "long", "bun"][randi() % 3], f[2], f[2].darkened(0.3), Color(0.28, 0.27, 0.3), {"hat": f[3]})
+		var style := _style(f[1], Color(0.15, 0.1, 0.07), ["short", "long", "bun"][randi() % 3], f[2], f[2].darkened(0.3),
+			Color(0.28, 0.27, 0.3), {"hat": f[3]})
 		var npc := NPC.create(self, nm.to_lower(), nm, "", tc + f[4], randf() * 360.0, style, func():
 			_talk([[nm, folk_lines[nm]]]))
 		npc.wander = true
@@ -543,7 +533,8 @@ func _build_pickups() -> void:
 		if f:
 			f.collected.connect(_on_glowfruit)
 	# Supplies along the way
-	for s in [[Vector2(-2, 100), "health"], [Vector2(20, -64), "bolts"], [Vector2(48, -96), "health"], [Vector2(10, -118), "bolts"], [Vector2(-14, -108), "health"], [Vector2(-76, 8), "health"], [Vector2(-12, -138), "bolts"]]:
+	for s in [[Vector2(-2, 100), "health"], [Vector2(20, -64), "bolts"], [Vector2(48, -96), "health"], [Vector2(10, -118), "bolts"],
+			[Vector2(-14, -108), "health"], [Vector2(-76, 8), "health"], [Vector2(-12, -138), "bolts"]]:
 		Pickup.place(self, _ground(s[0].x, s[0].y, 0.6), s[1], 25 if s[1] == "health" else 4)
 
 func _build_player() -> void:
@@ -632,31 +623,6 @@ func _process(delta: float) -> void:
 		_ui_cooldown -= delta
 	player.controls_enabled = _ui_cooldown <= 0.0 and not _launching
 
-func _unhandled_input(event: InputEvent) -> void:
-	if dialogue.active or _launching:
-		return
-	if menus.is_open():
-		return
-	if event.is_action_pressed("pause"):
-		menus.open("pause")
-	elif event.is_action_pressed("journal"):
-		menus.open("journal")
-	elif event.is_action_pressed("map"):
-		menus.open("map")
-	elif event is InputEventMouseButton and event.pressed and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
-		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-
-func _notification(what: int) -> void:
-	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and menus and not menus.is_open() and not dialogue.active and not _launching:
-		menus.open("pause")
-
-func _check_triggers() -> void:
-	var p := player.global_position
-	for t in triggers:
-		var c: Vector3 = t[0]
-		if Vector2(p.x - c.x, p.z - c.z).length() < t[1]:
-			t[2].call()
-
 func _update_dynamic_markers() -> void:
 	for t in targets:
 		if not t.down:
@@ -682,18 +648,10 @@ func _update_dynamic_markers() -> void:
 	if best:
 		markers["grove"].global_position = best.global_position
 
-func _set_checkpoint(pos: Vector3, yaw: float) -> void:
-	checkpoint = pos
-	checkpoint_yaw = yaw
-	Game.flags["checkpoint"] = [pos.x, pos.y, pos.z, yaw]
-
 # ================================================================== dialogue helpers
 func _talk(lines: Array, on_done := Callable()) -> void:
 	player.velocity = Vector3.ZERO
 	dialogue.start(lines, on_done)
-
-func _choice(options: Array) -> Dictionary:
-	return {"choices": options}
 
 # ================================================================== intro
 func _intro() -> void:
@@ -712,7 +670,8 @@ func _intro() -> void:
 	], func():
 		Game.quest_updated.emit("touchdown")
 		Game.notify.emit("New mission: Touchdown", Color(0.4, 0.95, 1.0))
-		Game.notify.emit("WASD move  |  Mouse look  |  Space jump (twice to boost)  |  Shift sprint  |  Q dodge (hold to slide)  |  E interact", Color(0.85, 0.9, 0.95))
+		Game.notify.emit("WASD move  |  Mouse look  |  Space jump (twice to boost)  |  Shift sprint  |  Q dodge (hold to slide)  |  E interact",
+			Color(0.85, 0.9, 0.95))
 		Game.save_game())
 
 # ================================================================== mission events
@@ -733,58 +692,18 @@ func _on_ship_hatch() -> void:
 	elif Game.at_stage("liftoff", 1) or Game.is_quest_done("liftoff"):
 		var opts := [["Launch for Port Halcyon", _launch]]
 		if Game.quests.has("homecoming"):
-			opts.append(["Fly home to Haven Falls.", _travel_haven])
+			opts.append(["Fly home to Haven Falls.", _travel.bind("haven")])
 			if Game.quests.has("return_to_sender"):
-				opts.append(["Fly to Vesper.", _travel_vesper])
+				opts.append(["Fly to Vesper.", _travel.bind("vesper")])
 				if Game.quests.has("returns_desk") or Game.at_stage("dead_letters", 1):
-					opts.append(["Fly to Farthing.", _travel_farthing])
+					opts.append(["Fly to Farthing.", _travel.bind("farthing")])
 					if Game.quests.has("golden_ticket"):
-						opts.append(["Fly to Jubilee.", _travel_jubilee])
+						opts.append(["Fly to Jubilee.", _travel.bind("jubilee")])
 		opts.append(["Not yet - I want to look around a bit longer.", func(): pass])
 		_talk([
 			["Pip", "Fuel cell installed, nav computer loaded with Ilsa's coordinates. Ready when you are." if not Game.quests.has("homecoming") else "Haven's just over the hills. Or anywhere else - say the word."],
 			_choice(opts),
 		])
-
-func _travel_vesper() -> void:
-	_launching = true
-	player.controls_enabled = false
-	Game.location = "vesper"
-	Game.has_position = false
-	Game.save_game()
-	await hud.fade_to(1.0, 1.0).finished
-	Sfx.start_ambience("")
-	get_tree().change_scene_to_file("res://scenes/vesper.tscn")
-
-func _travel_farthing() -> void:
-	_launching = true
-	player.controls_enabled = false
-	Game.location = "farthing"
-	Game.has_position = false
-	Game.save_game()
-	await hud.fade_to(1.0, 1.0).finished
-	Sfx.start_ambience("")
-	get_tree().change_scene_to_file("res://scenes/farthing.tscn")
-
-func _travel_jubilee() -> void:
-	_launching = true
-	player.controls_enabled = false
-	Game.location = "jubilee"
-	Game.has_position = false
-	Game.save_game()
-	await hud.fade_to(1.0, 1.0).finished
-	Sfx.start_ambience("")
-	get_tree().change_scene_to_file("res://scenes/jubilee.tscn")
-
-func _travel_haven() -> void:
-	_launching = true
-	player.controls_enabled = false
-	Game.location = "haven"
-	Game.has_position = false
-	Game.save_game()
-	await hud.fade_to(1.0, 1.0).finished
-	Sfx.start_ambience("")
-	get_tree().change_scene_to_file("res://scenes/haven.tscn")
 
 func _on_ship_rest() -> void:
 	Game.heal(Game.max_health)
@@ -816,7 +735,9 @@ func _talk_dez() -> void:
 		], func(): Game.advance_quest("signed_for"))
 		return
 	_talk([
-		["Dez", ["Dez's Trading Post. Upgrades, bolts, medkits. Credits only.", "Krell parts sell well. Bring me some and I'll make you an offer.", "That jacket's seen better days. I can plate it for you."].pick_random()],
+		["Dez", ["Dez's Trading Post. Upgrades, bolts, medkits. Credits only.",
+		"Krell parts sell well. Bring me some and I'll make you an offer.",
+		"That jacket's seen better days. I can plate it for you."].pick_random()],
 		_choice([
 			["Show me what you've got.", func(): menus.open("shop")],
 			["Just passing through.", func(): pass],
@@ -860,7 +781,8 @@ func _talk_oona() -> void:
 			["Oona", "Rustjaw's scrap? Then the supply runners can use the west road again. Here's your bounty, and thank you."],
 		], func(): Game.advance_quest("bounty"))
 		return
-	_talk([["Oona", ["Stay sharp out there, courier.", "If you see Krell machines near town, take them down. That's not a request.", "The bounty board by the plaza always has work."].pick_random()]])
+	_talk([["Oona", ["Stay sharp out there, courier.", "If you see Krell machines near town, take them down. That's not a request.",
+		"The bounty board by the plaza always has work."].pick_random()]])
 
 func _oona_brief() -> Array:
 	return [
@@ -889,7 +811,8 @@ func _talk_kito() -> void:
 		else:
 			_talk([["Kito", "Three targets, courier. Aim a little high on the far ones."]])
 		return
-	_talk([["Kito", ["The jungle's quiet when Krell isn't stomping through it.", "Bring Ilsa home.", "Low on bolts? Dez sells them, and Krell bots drop them."].pick_random()]])
+	_talk([["Kito", ["The jungle's quiet when Krell isn't stomping through it.", "Bring Ilsa home.",
+		"Low on bolts? Dez sells them, and Krell bots drop them."].pick_random()]])
 	if Game.weapons.has("crossbow") and Game.bolts < Game.max_bolts:
 		Game.bolts = Game.max_bolts
 		Game.stats_changed.emit()

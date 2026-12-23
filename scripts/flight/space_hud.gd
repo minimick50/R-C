@@ -3,7 +3,9 @@ extends CanvasLayer
 ## The Kestrel's instruments: crosshair and lead marks, target brackets, arrows to what is off screen, a scanner, shields,
 ## hull, boost and missiles, plus the mission docket and the radio.
 
-const SPEAKERS := {"Jax": Color(1.0, 0.62, 0.3), "Pip": Color(0.45, 0.92, 1.0), "Korr": Color(0.98, 0.78, 0.3), "Ilsa": Color(0.7, 0.95, 0.6), "Rina": Color(1.0, 0.6, 0.75), "Doris": Color(1.0, 0.85, 0.6), "Sable": Color(1.0, 0.4, 0.4), "Hollis": Color(0.75, 0.88, 1.0)}
+const SPEAKERS := {"Jax": Color(1.0, 0.62, 0.3), "Pip": Color(0.45, 0.92, 1.0), "Korr": Color(0.98, 0.78, 0.3),
+	"Ilsa": Color(0.7, 0.95, 0.6), "Rina": Color(1.0, 0.6, 0.75), "Doris": Color(1.0, 0.85, 0.6), "Sable": Color(1.0, 0.4, 0.4),
+	"Hollis": Color(0.75, 0.88, 1.0)}
 
 var space: SpaceFlight
 var canvas: Control
@@ -162,7 +164,8 @@ func _draw_targets(s: Vector2) -> void:
 		var c := Color(red, 1.0 if f.awake else 0.45)
 		_bracket(p, r, c)
 		if d < 700.0:
-			_str(p + Vector2(-60, r + 17), "%s  %dm" % [f.title if f.title != "" else f.cfg["label"], int(d)], 13, Color(c, 0.9), HORIZONTAL_ALIGNMENT_CENTER, 120)
+			_str(p + Vector2(-60, r + 17), "%s  %dm" % [f.title if f.title != "" else f.cfg["label"], int(d)], 13, Color(c, 0.9),
+				HORIZONTAL_ALIGNMENT_CENTER, 120)
 		if f.hp < f.max_hp:
 			canvas.draw_rect(Rect2(p + Vector2(-22, -r - 9), Vector2(44, 4)), Color(0, 0, 0, 0.6))
 			canvas.draw_rect(Rect2(p + Vector2(-22, -r - 9), Vector2(44.0 * clampf(f.hp / f.max_hp, 0, 1), 4)), c)
@@ -182,7 +185,8 @@ func _draw_targets(s: Vector2) -> void:
 			var c := red if p.kind == "turret" else (Color(0.45, 0.9, 1.0) if p.kind == "node" else UI.GOLD)
 			_bracket(q, clampf(p.size * 800.0 / maxf(d, 1.0), 9.0, 80.0), Color(c, 0.9))
 			if p.kind != "turret":
-				_str(q + Vector2(-60, clampf(p.size * 800.0 / maxf(d, 1.0), 9.0, 80.0) + 16), "SHIELD NODE" if p.kind == "node" else "REACTOR", 13, c, HORIZONTAL_ALIGNMENT_CENTER, 120)
+				_str(q + Vector2(-60, clampf(p.size * 800.0 / maxf(d, 1.0), 9.0, 80.0) + 16),
+					"SHIELD NODE" if p.kind == "node" else "REACTOR", 13, c, HORIZONTAL_ALIGNMENT_CENTER, 120)
 			if p.hp < p.max_hp:
 				canvas.draw_rect(Rect2(q + Vector2(-22, -26), Vector2(44.0 * p.hp / p.max_hp, 4)), c)
 	# Missile locks
@@ -195,7 +199,8 @@ func _draw_targets(s: Vector2) -> void:
 	if space.lock_target is Array or is_instance_valid(space.lock_target):
 		var p := _on_screen(space._lock_pos(space.lock_target))
 		if p != Vector2.INF:
-			canvas.draw_arc(p, 46.0 - space.lock_t * 55.0, space.clock * 5.0, space.clock * 5.0 + TAU * space.lock_t / 0.42, 24, Color(0.5, 0.98, 1.0, 0.9), 3.0, true)
+			canvas.draw_arc(p, 46.0 - space.lock_t * 55.0, space.clock * 5.0, space.clock * 5.0 + TAU * space.lock_t / 0.42, 24,
+				Color(0.5, 0.98, 1.0, 0.9), 3.0, true)
 	# Where to go
 	if space.stage.get("do", "") in ["reach", "collect", "locks", "escort", "gate", "strike"]:
 		var g := space.goal.global_position
@@ -278,7 +283,8 @@ func _draw_docket(s: Vector2) -> void:
 	if space.data.has("patrol"):
 		var par: Array = space.data["par"]
 		var k := 0 if space.run_time <= par[0] else (1 if space.run_time <= par[1] else 2)
-		_str(Vector2(0, 58), "%s   %s until %s" % [Contracts._clock(space.run_time), Contracts.RANKS[3 - k], Contracts._clock(par[k])], 30, Contracts.RANK_COLORS[3 - k], HORIZONTAL_ALIGNMENT_CENTER, s.x)
+		_str(Vector2(0, 58), "%s   %s until %s" % [Contracts._clock(space.run_time), Contracts.RANKS[3 - k], Contracts._clock(par[k])], 30,
+			Contracts.RANK_COLORS[3 - k], HORIZONTAL_ALIGNMENT_CENTER, s.x)
 
 func _draw_boss(s: Vector2) -> void:
 	var name_ := ""

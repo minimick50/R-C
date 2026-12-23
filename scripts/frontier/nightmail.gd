@@ -16,7 +16,8 @@ const PLAN := {
 	],
 }
 ## The line, all of it at the height of the stations; the ground comes up to it, or drops away under it
-const LINE := [Vector2(-62, 0), Vector2(-60, -28), Vector2(-40, -58), Vector2(-4, -70), Vector2(34, -66), Vector2(60, -42), Vector2(70, -8), Vector2(68, 26), Vector2(48, 56), Vector2(14, 72), Vector2(-24, 66), Vector2(-52, 38)]
+const LINE := [Vector2(-62, 0), Vector2(-60, -28), Vector2(-40, -58), Vector2(-4, -70), Vector2(34, -66), Vector2(60, -42), Vector2(70, -8),
+	Vector2(68, 26), Vector2(48, 56), Vector2(14, 72), Vector2(-24, 66), Vector2(-52, 38)]
 const DECK := 5.4
 const SIGNALS := [4, 8, 10]      # by which points of the line they stand
 const BAGS := [0.10, 0.22, 0.47, 0.70, 0.88]
@@ -139,11 +140,14 @@ func _signals() -> void:
 		Build.box(arm, Vector3(0.22, 0.35, 0.09), Build.mat(Color(0.95, 0.92, 0.85), 0.5), Vector3(-1.5, 0, 0))
 		var lamp := Build.sphere(self, 0.26, Build.glow(Color(1.0, 0.25, 0.18), 3.5), foot + Vector3(0, 5.3, 0))
 		var light := Build.light(self, foot + Vector3.UP * 5.3 + out * 0.6, Color(1.0, 0.3, 0.2), 1.6, 9.0)
-		var box := Build.box(self, Vector3(0.9, 1.1, 0.7), Build.mat(Color(0.25, 0.35, 0.38), 0.4, 0.4), foot + out * 0.9 + Vector3.UP * 0.55, Vector3(0, rad_to_deg(arm.rotation.y), 0))
+		var box := Build.box(self, Vector3(0.9, 1.1, 0.7), Build.mat(Color(0.25, 0.35, 0.38), 0.4, 0.4),
+			foot + out * 0.9 + Vector3.UP * 0.55, Vector3(0, rad_to_deg(arm.rotation.y), 0))
 		box.name = "Frame%d" % i
-		var lever := Build.box(self, Vector3(0.12, 1.2, 0.12), Build.mat(Color(0.85, 0.2, 0.16), 0.4, 0.4), foot + out * 0.9 + Vector3.UP * 1.5, Vector3(0, 0, 32))
+		var lever := Build.box(self, Vector3(0.12, 1.2, 0.12), Build.mat(Color(0.85, 0.2, 0.16), 0.4, 0.4),
+			foot + out * 0.9 + Vector3.UP * 1.5, Vector3(0, 0, 32))
 		var idx := i
-		Knock.make(self, foot + out * 0.9 + Vector3.UP * 1.1, 1.1, func(): _green(idx), {"only": "wrench", "hint": "The signal's jammed. Give the lever a wallop with the wrench."})
+		Knock.make(self, foot + out * 0.9 + Vector3.UP * 1.1, 1.1, func(): _green(idx),
+			{"only": "wrench", "hint": "The signal's jammed. Give the lever a wallop with the wrench."})
 		signals.append([lamp, false, foot + Vector3.UP * 3.0, arm, light, lever])
 	marker("signal", signals[0][2] + Vector3.UP * 4.0)
 
@@ -159,7 +163,8 @@ func _bags() -> void:
 		var up := c.y + 6.9
 		Build.cyl(self, 0.16, up - g, iron, Vector3(foot.x, (up + g) * 0.5, foot.z), Vector3.ZERO, 0.12, 8)
 		Timber._shapes()
-		Timber._batch(self, Timber._stick, [Timber._between(Vector3(foot.x, up - 0.1, foot.z), Vector3(c.x, up - 0.1, c.z), 0.14), Timber._between(Vector3(foot.x, up - 1.4, foot.z), Vector3(foot.x, up - 0.1, foot.z) - out * 1.5, 0.09)], iron)
+		Timber._batch(self, Timber._stick, [Timber._between(Vector3(foot.x, up - 0.1, foot.z), Vector3(c.x, up - 0.1, c.z), 0.14),
+			Timber._between(Vector3(foot.x, up - 1.4, foot.z), Vector3(foot.x, up - 0.1, foot.z) - out * 1.5, 0.09)], iron)
 		var bag := Node3D.new()
 		add_child(bag)
 		bag.global_position = Vector3(c.x, up - 1.1, c.z)
@@ -200,9 +205,14 @@ func _wilds() -> void:
 	treasure(at(34, 80, 0.3), "credits", 120, "fr_mail_gorge2")
 
 func _people() -> void:
-	var penny := person("penny", "Penny Farthing", "Stationmaster", at(-74, 5), turn(180.0), w._style(Color(0.52, 0.36, 0.28), Color(0.2, 0.14, 0.12), "bun", Color(0.16, 0.24, 0.36), Color(0.85, 0.65, 0.3), Color(0.14, 0.16, 0.22), {"hat": "cap", "scale": 1.02}), _talk_penny)
-	penny.marker_check = func(): return "!" if Game.quest_stage("night_mail") <= 0 and not Game.is_quest_done("night_mail") else ("?" if Game.at_stage("night_mail", 4) else "")
-	var osk := person("oskar", "Oskar", "Has lost his luggage", at(-80, -8), turn(150.0), w._style(Color(0.82, 0.64, 0.54), Color(0.7, 0.4, 0.2), "bald", Color(0.55, 0.45, 0.25), Color(0.35, 0.25, 0.2), Color(0.35, 0.33, 0.3), {"beard": true, "scale": 0.95}), _talk_oskar)
+	var penny := person("penny", "Penny Farthing", "Stationmaster", at(-74, 5), turn(180.0),
+		w._style(Color(0.52, 0.36, 0.28), Color(0.2, 0.14, 0.12), "bun", Color(0.16, 0.24, 0.36), Color(0.85, 0.65, 0.3),
+		Color(0.14, 0.16, 0.22), {"hat": "cap", "scale": 1.02}), _talk_penny)
+	penny.marker_check = func(): return "!" if Game.quest_stage("night_mail") <= 0 and not Game.is_quest_done("night_mail") else ("?" if Game.at_stage("night_mail",
+		4) else "")
+	var osk := person("oskar", "Oskar", "Has lost his luggage", at(-80, -8), turn(150.0),
+		w._style(Color(0.82, 0.64, 0.54), Color(0.7, 0.4, 0.2), "bald", Color(0.55, 0.45, 0.25), Color(0.35, 0.25, 0.2),
+		Color(0.35, 0.33, 0.3), {"beard": true, "scale": 0.95}), _talk_oskar)
 	osk.marker_check = func(): return "!" if not Game.quests.has("left_luggage") else ("?" if Game.at_stage("left_luggage", 1) else "")
 	var spots := [Vector2(-52, -60), Vector2(-14, -84), Vector2(56, -76), Vector2(-56, 62), Vector2(4, 90), Vector2(-8, -20), Vector2(92, -4)]
 	for i in spots.size():
@@ -216,7 +226,9 @@ func _people() -> void:
 	marker("suitcase", at(spots[0].x, spots[0].y, 1.5))
 
 func _foes() -> void:
-	for q in [["boxer", -40, -72], ["paperwing", -32, -78], ["boxer", 34, -80], ["stamper", 50, -78], ["paperwing", 62, -66], ["boxer", -48, 70], ["paperwing", -36, 80], ["stamper", -14, 88], ["boxer", 10, 84], ["boxer", -16, -4], ["paperwing", 16, 6], ["stamper", 30, 4], ["boxer", 6, 28]]:
+	for q in [["boxer", -40, -72], ["paperwing", -32, -78], ["boxer", 34, -80], ["stamper", 50, -78], ["paperwing", 62, -66],
+			["boxer", -48, 70], ["paperwing", -36, 80], ["stamper", -14, 88], ["boxer", 10, 84], ["boxer", -16, -4], ["paperwing", 16, 6],
+			["stamper", 30, 4], ["boxer", 6, 28]]:
 		foe(q[0], at(q[1], q[2]))
 	for q in [[-20, -80, "health"], [-54, 58, "health"], [24, 0, "health"], [-40, 2, "bolts"], [90, 14, "health"]]:
 		Pickup.place(self, at(q[0], q[1], 0.7), q[2], 25 if q[2] == "health" else 6)
@@ -304,7 +316,8 @@ func _talk_penny() -> void:
 	if not Game.quests.has("night_mail"):
 		Game.start_quest("night_mail")
 	if Game.at_stage("night_mail", 0):
-		say([["Penny Farthing", ["The 11:52 to Far Sorting is running late. By four years.", "The signals jammed on red and the rule is, you don't pass a red. So she's stood here. With steam up. Every night. I keep her polished."]],
+		say([["Penny Farthing", ["The 11:52 to Far Sorting is running late. By four years.",
+			"The signals jammed on red and the rule is, you don't pass a red. So she's stood here. With steam up. Every night. I keep her polished."]],
 			["Jax", "Where are the signals?"],
 			["Penny Farthing", ["Three, round the line. Follow the track. Hit the lever and stand clear.", "Then there's the mail. In the old days a post-hand rode on the roof and caught the bags off the cranes as she went by. Never stopped. Never spilt a letter. I don't suppose you...? No. It'd be silly to ask."]]], func():
 				Game.advance_quest("night_mail")
@@ -320,15 +333,20 @@ func _talk_penny() -> void:
 	elif Game.at_stage("night_mail", 3):
 		say([["Penny Farthing", "Robbers at Far Sorting! In MY day we'd have had their hats off! Take the train, it's quicker."]])
 	elif Game.at_stage("night_mail", 4):
-		say([["Penny Farthing", ["Five bags. Four years late. Every one of them's somebody's birthday.", "You've a place on my roof whenever you want one, post-hand. I had this badge made. I had it made four years ago. I hoped."]]], func(): Game.advance_quest("night_mail"))
+		say([["Penny Farthing", ["Five bags. Four years late. Every one of them's somebody's birthday.",
+			"You've a place on my roof whenever you want one, post-hand. I had this badge made. I had it made four years ago. I hoped."]]],
+			func(): Game.advance_quest("night_mail"))
 	else:
 		say([["Penny Farthing", "The 11:52 left at 11:52. I cried a bit. Don't put that in the log."]])
 
 func _talk_oskar() -> void:
 	if not Game.quests.has("left_luggage"):
-		say([["Oskar", ["They said, 'Put your cases on the roof rack, sir.' There ISN'T a roof rack. There's just a roof.", "Seven cases. All along the line somewhere. One of them's got my sandwiches in it. From four years ago. Don't open that one."]]], func(): Game.start_quest("left_luggage"))
+		say([["Oskar", ["They said, 'Put your cases on the roof rack, sir.' There ISN'T a roof rack. There's just a roof.",
+			"Seven cases. All along the line somewhere. One of them's got my sandwiches in it. From four years ago. Don't open that one."]]],
+			func(): Game.start_quest("left_luggage"))
 	elif Game.at_stage("left_luggage", 1):
-		say([["Oskar", ["Seven! All seven! And that's... yes. That's the sandwich one. Hold it further away. Further.", "You're a credit to the Post. Take this, and go and wash your hands."]]], func(): Game.advance_quest("left_luggage"))
+		say([["Oskar", ["Seven! All seven! And that's... yes. That's the sandwich one. Hold it further away. Further.",
+			"You're a credit to the Post. Take this, and go and wash your hands."]]], func(): Game.advance_quest("left_luggage"))
 	elif Game.at_stage("left_luggage", 0):
 		say([["Oskar", "They fell off on the bends, mostly. You'll know them. They look tired."]])
 	else:
@@ -354,4 +372,5 @@ func point_markers() -> void:
 		w.markers["highwayman"] = robber
 
 func places() -> Array:
-	return [["Farthing Halt", p.world_at(-72, 0)], ["Far Sorting", p.world_at(84, 4)], ["The Dead Letter Ring", p.world_at(6, 14)], ["North bridge", p.world_at(18, -74)], ["South bridge", p.world_at(34, 66)], ["Way back", p.world_at(-112, 0)]]
+	return [["Farthing Halt", p.world_at(-72, 0)], ["Far Sorting", p.world_at(84, 4)], ["The Dead Letter Ring", p.world_at(6, 14)],
+		["North bridge", p.world_at(18, -74)], ["South bridge", p.world_at(34, 66)], ["Way back", p.world_at(-112, 0)]]

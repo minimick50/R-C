@@ -15,7 +15,6 @@ var got := 0
 var marks: Array = []            # {"at", "t", "disc", "ring", "jar"}
 var _next := 0.0
 var _rack: Array[Node3D] = []
-var _glass: Array[MeshInstance3D] = []
 var _tower: OmniLight3D
 var _coil: MeshInstance3D
 var _c := Vector3.ZERO
@@ -29,7 +28,9 @@ static func add_to(scene: Node3D) -> void:
 
 func _ready() -> void:
 	_c = Vector3(SPOT.x, Stormfront.height_at(SPOT.x, SPOT.y), SPOT.y)
-	StarFloor.arena(self, _c + Vector3.UP * 0.06, R + 1.0, Build.mat(Color(0.42, 0.42, 0.48), 0.8, 0.0, 0.0, "stone"), Build.mat(Color(0.1, 0.12, 0.18), 0.5, 0.1, 0.0, "stone"), Build.mat(Color(0.8, 0.52, 0.32), 0.35, 0.7), Color(0.6, 0.9, 1.0), {"motif": "bolts", "inner": 1.4, "bands": 2.7, "salt": 17})
+	StarFloor.arena(self, _c + Vector3.UP * 0.06, R + 1.0, Build.mat(Color(0.42, 0.42, 0.48), 0.8, 0.0, 0.0, "stone"),
+		Build.mat(Color(0.1, 0.12, 0.18), 0.5, 0.1, 0.0, "stone"), Build.mat(Color(0.8, 0.52, 0.32), 0.35, 0.7), Color(0.6, 0.9, 1.0),
+		{"motif": "bolts", "inner": 1.4, "bands": 2.7, "salt": 17})
 	var copper := Build.mat(Color(0.86, 0.5, 0.3), 0.3, 0.8)
 	var dark := Build.mat(Color(0.2, 0.21, 0.25), 0.6, 0.4)
 	# Rods round the edge, wired to one another
@@ -97,17 +98,22 @@ func _hut(copper: Material, dark: Material) -> void:
 		var j := _jar(rack)
 		j.position = Vector3(-1.36 + (k % 5) * 0.68, 0.5 + 0.9 * (k / 5), 0)
 		_rack.append(j)
-	NPC.create(self, "tilda", "Tilda Ampere", "Storms, retail and wholesale", rack.position + side * -2.9 - out * 0.3, yaw, {"skin": Color(0.36, 0.25, 0.2), "hair": Color(0.92, 0.92, 0.96), "hair_style": "bun", "hat": "goggles", "outfit": "coat", "top": Color(0.3, 0.36, 0.5), "top2": Color(0.86, 0.5, 0.3), "accent": Color(0.86, 0.5, 0.3), "pants": Color(0.22, 0.24, 0.3)}, _talk)
+	NPC.create(self, "tilda", "Tilda Ampere", "Storms, retail and wholesale", rack.position + side * -2.9 - out * 0.3, yaw,
+		{"skin": Color(0.36, 0.25, 0.2), "hair": Color(0.92, 0.92, 0.96), "hair_style": "bun", "hat": "goggles", "outfit": "coat",
+		"top": Color(0.3, 0.36, 0.5), "top2": Color(0.86, 0.5, 0.3), "accent": Color(0.86, 0.5, 0.3), "pants": Color(0.22, 0.24, 0.3)},
+		_talk)
 
 func _jar(parent: Node3D) -> Node3D:
 	var n := Build.pivot(parent)
-	Build.cyl(n, 0.24, 0.5, Build.mat(Color(0.75, 0.92, 1.0, 0.3), 0.05, 0.1), Vector3(0, 0.27, 0), Vector3.ZERO, 0.22, 18).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	Build.cyl(n, 0.24, 0.5, Build.mat(Color(0.75, 0.92, 1.0, 0.3), 0.05, 0.1), Vector3(0, 0.27, 0), Vector3.ZERO, 0.22,
+		18).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	Build.cyl(n, 0.2, 0.1, Build.mat(Color(0.86, 0.5, 0.3), 0.3, 0.8), Vector3(0, 0.57, 0), Vector3.ZERO, -1.0, 16)
 	Build.torus(n, 0.19, 0.26, Build.mat(Color(0.86, 0.5, 0.3), 0.3, 0.8), Vector3(0, 0.03, 0))
 	var bolt := Build.pivot(n, Vector3(0, 0.26, 0))
 	bolt.name = "Bolt"
 	for g in [[0.05, 0.1, 30.0], [-0.03, -0.02, -34.0], [0.04, -0.13, 28.0]]:
-		Build.box(bolt, Vector3(0.04, 0.17, 0.04), Build.glow(Color(0.85, 0.96, 1.0), 4.5), Vector3(g[0], g[1], 0), Vector3(0, 0, g[2])).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		Build.box(bolt, Vector3(0.04, 0.17, 0.04), Build.glow(Color(0.85, 0.96, 1.0), 4.5), Vector3(g[0], g[1], 0),
+			Vector3(0, 0, g[2])).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	bolt.visible = false
 	return n
 
@@ -122,9 +128,13 @@ func _talk() -> void:
 	if busy:
 		return
 	var b := int(best("jars"))
-	var lines := [["Tilda Ampere", ["Back again? Good. The lamps are getting dim.", "They're brightest when it's really foul out. Lovely evening for it.", "Same as before. In, down, OUT."][randi() % 3]]]
+	var lines := [["Tilda Ampere", ["Back again? Good. The lamps are getting dim.",
+		"They're brightest when it's really foul out. Lovely evening for it.", "Same as before. In, down, OUT."][randi() % 3]]]
 	if b == 0:
-		lines = [["Tilda Ampere", "Lightning! Falls out of the sky, free of charge, and everybody RUNS from it. No head for business."], ["Tilda Ampere", "You see a ring on the ground, you put a jar in it. Then you go somewhere else, quickly. Somewhere else is the important part."], ["Tilda Ampere", "Ten jars in a minute and I'll pay you properly."]]
+		lines = [["Tilda Ampere", "Lightning! Falls out of the sky, free of charge, and everybody RUNS from it. No head for business."],
+			["Tilda Ampere",
+			"You see a ring on the ground, you put a jar in it. Then you go somewhere else, quickly. Somewhere else is the important part."],
+			["Tilda Ampere", "Ten jars in a minute and I'll pay you properly."]]
 	elif b >= WANT and not won("jars"):
 		lines = [["Tilda Ampere", "Ready?"]]
 	lines.append(w._choice([["Give me the jars.", start], ["Not in this weather.", func(): pass]]))
@@ -217,7 +227,8 @@ func _strike(m: Dictionary) -> void:
 	(m["disc"] as Node).queue_free()
 	for k in 3:
 		var lean := Vector3(randf_range(-6, 6), 0, randf_range(-6, 6))
-		var bolt := Build.box(self, Vector3(0.3 - k * 0.09, 46.0, 0.3 - k * 0.09), Build.glow(Color(0.85, 0.94, 1.0), 8.0), at + Vector3.UP * 23.0 + Vector3(randf_range(-0.4, 0.4), 0, randf_range(-0.4, 0.4)) * k, lean)
+		var bolt := Build.box(self, Vector3(0.3 - k * 0.09, 46.0, 0.3 - k * 0.09), Build.glow(Color(0.85, 0.94, 1.0), 8.0),
+			at + Vector3.UP * 23.0 + Vector3(randf_range(-0.4, 0.4), 0, randf_range(-0.4, 0.4)) * k, lean)
 		bolt.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		var t := bolt.create_tween()
 		t.tween_property(bolt, "scale", Vector3(0.05, 1, 0.05), 0.22 + k * 0.06)
@@ -260,4 +271,5 @@ func _finish() -> void:
 		Game.add_credits(pay)
 	stop("%d jars of lightning.%s  +%d credits" % [got, "  Your best yet!" if record and got > 1 else "", pay])
 	if first:
-		w._talk([["Tilda Ampere", "TEN! In a minute! Look at them. LOOK at them. That's the whole of Stormwatch lit till spring, that is."], ["Pip", "One of them's looking at me, Jax. Lightning shouldn't LOOK at people."]])
+		w._talk([["Tilda Ampere", "TEN! In a minute! Look at them. LOOK at them. That's the whole of Stormwatch lit till spring, that is."],
+			["Pip", "One of them's looking at me, Jax. Lightning shouldn't LOOK at people."]])

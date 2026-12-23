@@ -76,7 +76,8 @@ static func settle(scene: Node) -> void:
 		var many := n as MultiMeshInstance3D
 		if many.multimesh == null or many.multimesh.instance_count == 0 or many.multimesh.mesh == null or many.material_override == null:
 			continue
-		many.material_override = Surf.settle(many.material_override, _lies(many.global_transform * many.multimesh.get_instance_transform(0) * many.multimesh.mesh.get_aabb()))
+		many.material_override = Surf.settle(many.material_override,
+			_lies(many.global_transform * many.multimesh.get_instance_transform(0) * many.multimesh.mesh.get_aabb()))
 
 static func _lies(box: AABB) -> float:
 	var c := box.get_center()

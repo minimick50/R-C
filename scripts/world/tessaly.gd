@@ -1,20 +1,7 @@
-extends Node3D
+extends EpisodeWorld
 ## Tessaly: a frozen valley under the aurora. Episode 3's hub and missions: Frostline Station's
 ## frozen heat valves, Krell's ice drill, the Veil-builder vault and its Warden, plus two side jobs.
 
-const QuestData := preload("res://scripts/quests.gd")
-
-var player: Player
-var pip: Pip
-var hud: HUD
-var dialogue: DialogueUI
-var menus: GameMenus
-var sun: DirectionalLight3D
-
-var ship_root: Node3D
-var npcs := {}
-var markers := {}
-var triggers: Array = []      # [centre, radius, callable]
 var valves: Array[ChargeNode] = []
 var wells: Array[ChargeNode] = []
 var beacons: Array = []
@@ -23,20 +10,15 @@ var frostjaw: Enemy
 var drill_bit: Node3D
 var vault := {}
 var gate := {}
-var checkpoint := Vector3.ZERO
-var checkpoint_yaw := 0.0
 
 var _snow: CPUParticles3D
 var _auroras: Array[MeshInstance3D] = []
-var _marker_t := 0.0
-var _save_t := 0.0
-var _ui_cooldown := 0.0
-var _launching := false
 var _warden_fight := false
 var _area := ""
 var _reinforcements: Array = []
 
 func _ready() -> void:
+	checkpoint_key = "checkpoint_t"
 	Game.in_menu = false
 	Game.location = "tessaly"
 	Game.markers = markers
@@ -69,9 +51,6 @@ func _ready() -> void:
 		_intro()
 	else:
 		hud.show_area("TESSALY")
-
-func _exit_tree() -> void:
-	Terrain.reset_world()
 
 # ================================================================== environment
 func _build_environment() -> void:
@@ -198,7 +177,8 @@ func _build_terrain() -> void:
 		var s := Vector3(400, 120, 2) if side < 2 else Vector3(2, 120, 400)
 		Build.collider_box(wall, s, p)
 	# Glossy lake ice over the flat lake bed
-	var lake := Build.cyl(self, 29.0, 0.05, Build.mat(Color(0.6, 0.8, 0.96, 0.55), 0.05, 0.3), Glacier.point(Glacier.LAKE.x, Glacier.LAKE.y, 0.04), Vector3.ZERO, -1.0, 48)
+	var lake := Build.cyl(self, 29.0, 0.05, Build.mat(Color(0.6, 0.8, 0.96, 0.55), 0.05, 0.3),
+		Glacier.point(Glacier.LAKE.x, Glacier.LAKE.y, 0.04), Vector3.ZERO, -1.0, 48)
 	lake.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 func _build_scenery() -> void:
@@ -335,7 +315,8 @@ func _build_scenery() -> void:
 		else:
 			p2 = Glacier.DEN + Vector2(cos(a), sin(a)) * rng.randf_range(10.0, 18.0)
 		var s2 := rng.randf_range(0.8, 1.9)
-		spires.append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(s2, s2 * rng.randf_range(0.9, 1.5), s2)), Glacier.point(p2.x, p2.y, -0.2)))
+		spires.append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(s2, s2 * rng.randf_range(0.9, 1.5), s2)),
+			Glacier.point(p2.x, p2.y, -0.2)))
 	Models.many(self, "dress/ice_spikes", spires)
 
 func _clear_ground(x: float, z: float, zone_margin: float, path_margin: float) -> bool:
@@ -367,13 +348,6 @@ void fragment() {
 }
 """
 	return s
-
-func _marker(id: String, pos: Vector3) -> Node3D:
-	var m := Node3D.new()
-	add_child(m)
-	m.global_position = pos
-	markers[id] = m
-	return m
 
 # ================================================================== places
 func _build_landing() -> void:
@@ -482,7 +456,8 @@ func _build_valley() -> void:
 		var dir := (Glacier.STATION - v2).normalized()
 		for k in range(1, 5):
 			var pp := v2 + dir * (3.0 + k * 3.0)
-			Build.cyl(self, 0.3, 3.0, Build.mat(Color(0.45, 0.32, 0.25), 0.5, 0.6), Glacier.point(pp.x, pp.y, 0.4), Vector3(90, rad_to_deg(atan2(dir.x, dir.y)), 0))
+			Build.cyl(self, 0.3, 3.0, Build.mat(Color(0.45, 0.32, 0.25), 0.5, 0.6), Glacier.point(pp.x, pp.y, 0.4),
+				Vector3(90, rad_to_deg(atan2(dir.x, dir.y)), 0))
 	_marker("valve", valves[0].global_position + Vector3.UP * 2.0)
 	for i in 4:
 		var b2: Vector2 = Glacier.BEACONS[i]
@@ -533,9 +508,19 @@ func _build_dig() -> void:
 			continue
 		Glacier.crate(self, Glacier.point(dc.x + p.x, dc.z + p.z), rng.randf() * 90.0)
 	# The rest of the plant, and the ice it has cut its way through
-	for g in [["krell/yard_wall", -24.6, 9.0, 82.0, 0.8, Vector3(5.4, 3.8, 1.4)], ["krell/yard_wall", -25.4, 2.6, 92.0, 0.8, Vector3(5.4, 3.8, 1.4)], ["krell/yard_wall", 24.8, 8.0, -80.0, 0.8, Vector3(5.4, 3.8, 1.4)], ["krell/yard_wall", 25.6, 1.6, -92.0, 0.8, Vector3(5.4, 3.8, 1.4)],
-		["krell/tank", -18.4, -13.6, 20.0, 0.58, Vector3(3.8, 4.8, 3.8)], ["krell/tank", -23.4, -10.0, 70.0, 0.58, Vector3(3.8, 4.8, 3.8)], ["krell/gantry", 17.6, -13.0, 200.0, 0.92, Vector3(3.6, 12.0, 3.6)], ["krell/stack", 22.4, -17.0, 0.0, 0.62, Vector3(2.4, 8.0, 2.4)],
-		["outlands/ice_block", 11.4, 6.2, 20.0, 1.0, Vector3(2.2, 1.9, 2.2)], ["outlands/ice_block", 13.8, 7.0, 50.0, 0.85, Vector3(1.9, 1.6, 1.9)], ["outlands/ice_block", -8.4, 17.6, 10.0, 0.9, Vector3(2.0, 1.7, 2.0)], ["dress/pipe_stack", -10.4, -8.6, 80.0, 1.2, Vector3(3.0, 1.7, 4.0)], ["dress/generator", 9.6, -8.0, 250.0, 1.3, Vector3(2.2, 1.5, 1.3)], ["props/prop_container", 20.4, -5.6, 100.0, 1.0, Vector3(2.4, 2.2, 5.0)]]:
+	for g in [["krell/yard_wall", -24.6, 9.0, 82.0, 0.8, Vector3(5.4, 3.8, 1.4)],
+		["krell/yard_wall", -25.4, 2.6, 92.0, 0.8, Vector3(5.4, 3.8, 1.4)],
+		["krell/yard_wall", 24.8, 8.0, -80.0, 0.8, Vector3(5.4, 3.8, 1.4)],
+		["krell/yard_wall", 25.6, 1.6, -92.0, 0.8, Vector3(5.4, 3.8, 1.4)],
+		["krell/tank", -18.4, -13.6, 20.0, 0.58, Vector3(3.8, 4.8, 3.8)], ["krell/tank", -23.4, -10.0, 70.0, 0.58, Vector3(3.8, 4.8, 3.8)],
+		["krell/gantry", 17.6, -13.0, 200.0, 0.92, Vector3(3.6, 12.0, 3.6)],
+		["krell/stack", 22.4, -17.0, 0.0, 0.62, Vector3(2.4, 8.0, 2.4)],
+		["outlands/ice_block", 11.4, 6.2, 20.0, 1.0, Vector3(2.2, 1.9, 2.2)],
+		["outlands/ice_block", 13.8, 7.0, 50.0, 0.85, Vector3(1.9, 1.6, 1.9)],
+		["outlands/ice_block", -8.4, 17.6, 10.0, 0.9, Vector3(2.0, 1.7, 2.0)],
+		["dress/pipe_stack", -10.4, -8.6, 80.0, 1.2, Vector3(3.0, 1.7, 4.0)],
+		["dress/generator", 9.6, -8.0, 250.0, 1.3, Vector3(2.2, 1.5, 1.3)],
+		["props/prop_container", 20.4, -5.6, 100.0, 1.0, Vector3(2.4, 2.2, 5.0)]]:
 		var at := Glacier.point(dc.x + float(g[1]), dc.z + float(g[2]), -0.08)
 		if Glacier.path_distance(Vector2(at.x, at.z)) < 2.4:
 			continue
@@ -633,7 +618,8 @@ func _build_vault() -> void:
 	ring.name = "GateRing"
 	Build.box(self, Vector3(16, 1.2, 4), stone, gp + Vector3(0, 0.6, 0))
 	for side in [-1, 1]:
-		Models.place(self, "ruins/gate_tower", gp + Vector3(8.6 * side, 0, 0), 0.0, 0.9, {"glyph_stone": rock, "rock_stone": rock.lightened(0.15), "glow_rune": Color(0.75, 0.55, 1.0)})
+		Models.place(self, "ruins/gate_tower", gp + Vector3(8.6 * side, 0, 0), 0.0, 0.9,
+			{"glyph_stone": rock, "rock_stone": rock.lightened(0.15), "glow_rune": Color(0.75, 0.55, 1.0)})
 		for k in 3:
 			panels.append(Transform3D(Basis(Vector3.UP, -PI * 0.5 * side) * Basis.from_scale(Vector3(2.4, 2.6, 1.0)), _vp(22.3 * side, -37.0 - k * 13.5)))
 			columns.append(Transform3D(Basis.from_scale(Vector3(1.35, 1.68, 1.35)), _vp(21.2 * side, -43.7 - k * 13.5)))
@@ -674,7 +660,8 @@ func _build_vault() -> void:
 	rng.seed = 12
 	for i in 40:
 		var sp := gp + Vector3(rng.randf_range(-20, 20), rng.randf_range(2, 14), rng.randf_range(-16, 26))
-		Build.sphere(self, rng.randf_range(0.05, 0.14), Build.glow([Color(0.8, 0.85, 1.0), Color(0.8, 0.6, 1.0), Color(0.5, 0.9, 1.0)][i % 3], 4.0), sp, Vector3.ONE, 6)
+		Build.sphere(self, rng.randf_range(0.05, 0.14), Build.glow([Color(0.8, 0.85, 1.0), Color(0.8, 0.6, 1.0),
+			Color(0.5, 0.9, 1.0)][i % 3], 4.0), sp, Vector3.ONE, 6)
 	for side in [-1, 1]:
 		for k in 3:
 			Build.light(self, _vp(14.0 * side, -36.0 - k * 12.0, 7.0), Color(0.65, 0.5, 1.0), 1.5, 14.0)
@@ -701,7 +688,8 @@ func _build_vault() -> void:
 		if z > 14.0:
 			x = side * rng.randf_range(9.0, 10.0)
 		var s := rng.randf_range(0.6, 1.6)
-		var spike := Build.cyl(self, s * 0.5, s * 3.0, Build.glow(Color(0.55, 0.85, 1.0, 0.8), 0.8), _vp(x, z, s * 1.5), Vector3(rng.randf_range(-15, 15), 0, -side * rng.randf_range(5, 25)), 0.0, 5)
+		var spike := Build.cyl(self, s * 0.5, s * 3.0, Build.glow(Color(0.55, 0.85, 1.0, 0.8), 0.8), _vp(x, z, s * 1.5),
+			Vector3(rng.randf_range(-15, 15), 0, -side * rng.randf_range(5, 25)), 0.0, 5)
 		spike.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 func _set_inner_door(open: bool) -> void:
@@ -720,11 +708,6 @@ func _set_gate(on: bool) -> void:
 	gate["light"].light_energy = 3.5 if on else 1.0
 
 # ================================================================== people
-func _style(skin: Color, hair: Color, hair_style: String, top: Color, top2: Color, pants: Color, extra := {}) -> Dictionary:
-	var d := {"skin": skin, "hair": hair, "hair_style": hair_style, "top": top, "top2": top2, "pants": pants}
-	d.merge(extra, true)
-	return d
-
 func _door_npc(key: String, side := 2.2) -> Array:
 	var door: Vector3 = vault["doors"][key]
 	var c := _station_point(0, 0)
@@ -739,24 +722,31 @@ func _build_npcs() -> void:
 	var at: Array
 	at = _door_npc("ops", 2.4)
 	npcs["brekke"] = NPC.create(self, "brekke", "Haldis Brekke", "Station Chief", at[0], at[1],
-		_style(Color(0.86, 0.68, 0.56), Color(0.85, 0.82, 0.75), "bun", Color(0.85, 0.35, 0.15), Color(0.2, 0.22, 0.28), Color(0.2, 0.22, 0.28), {"hat": "cap", "gloves": Color(0.2, 0.2, 0.22), "scale": 1.05}), _talk_brekke)
+		_style(Color(0.86, 0.68, 0.56), Color(0.85, 0.82, 0.75), "bun", Color(0.85, 0.35, 0.15), Color(0.2, 0.22, 0.28),
+		Color(0.2, 0.22, 0.28), {"hat": "cap", "gloves": Color(0.2, 0.2, 0.22), "scale": 1.05}), _talk_brekke)
 	at = _door_npc("gen", 2.4)
 	npcs["tove"] = NPC.create(self, "tove", "Tove Lindqvist", "Engineer", at[0], at[1],
-		_style(Color(0.92, 0.76, 0.66), Color(0.95, 0.75, 0.35), "short", Color(0.3, 0.35, 0.4), Color(0.9, 0.25, 0.2), Color(0.25, 0.25, 0.3), {"hat": "goggles", "gloves": Color(0.85, 0.5, 0.15)}), _talk_tove)
+		_style(Color(0.92, 0.76, 0.66), Color(0.95, 0.75, 0.35), "short", Color(0.3, 0.35, 0.4), Color(0.9, 0.25, 0.2),
+		Color(0.25, 0.25, 0.3), {"hat": "goggles", "gloves": Color(0.85, 0.5, 0.15)}), _talk_tove)
 	at = _door_npc("store", 2.2)
 	npcs["olek"] = NPC.create(self, "olek", "Olek", "Quartermaster", at[0], at[1],
-		_style(Color(0.7, 0.52, 0.42), Color(0.25, 0.18, 0.12), "short", Color(0.2, 0.55, 0.55), Color(0.85, 0.85, 0.8), Color(0.3, 0.28, 0.25), {"beard": true, "hat": "cap", "scale": 1.08}), _talk_olek)
+		_style(Color(0.7, 0.52, 0.42), Color(0.25, 0.18, 0.12), "short", Color(0.2, 0.55, 0.55), Color(0.85, 0.85, 0.8),
+		Color(0.3, 0.28, 0.25), {"beard": true, "hat": "cap", "scale": 1.08}), _talk_olek)
 	at = _door_npc("lab", 2.2)
 	npcs["saar"] = NPC.create(self, "saar", "Dr. Anwen Saar", "Meteorologist", at[0], at[1],
-		_style(Color(0.45, 0.32, 0.25), Color(0.12, 0.1, 0.1), "long", Color(0.92, 0.92, 0.95), Color(0.35, 0.5, 0.9), Color(0.25, 0.28, 0.4), {"hat": "goggles"}), _talk_saar)
+		_style(Color(0.45, 0.32, 0.25), Color(0.12, 0.1, 0.1), "long", Color(0.92, 0.92, 0.95), Color(0.35, 0.5, 0.9),
+		Color(0.25, 0.28, 0.4), {"hat": "goggles"}), _talk_saar)
 	at = _door_npc("lodge", 2.2)
 	npcs["kasimir"] = NPC.create(self, "kasimir", "Kasimir", "Hunter", at[0], at[1],
-		_style(Color(0.78, 0.6, 0.48), Color(0.4, 0.38, 0.36), "long", Color(0.45, 0.35, 0.25), Color(0.85, 0.82, 0.75), Color(0.3, 0.25, 0.2), {"beard": true, "hat": "cap", "scale": 1.1}), _talk_kasimir)
+		_style(Color(0.78, 0.6, 0.48), Color(0.4, 0.38, 0.36), "long", Color(0.45, 0.35, 0.25), Color(0.85, 0.82, 0.75),
+		Color(0.3, 0.25, 0.2), {"beard": true, "hat": "cap", "scale": 1.1}), _talk_kasimir)
 	at = _door_npc("ops", -2.4)
 	npcs["ilsa"] = NPC.create(self, "ilsa", "Dr. Ilsa Varn", "Archaeologist", at[0], at[1],
-		_style(Color(0.88, 0.7, 0.58), Color(0.55, 0.35, 0.18), "long", Color(0.75, 0.6, 0.4), Color(0.45, 0.35, 0.25), Color(0.3, 0.28, 0.25), {"hat": "goggles"}), _talk_ilsa)
+		_style(Color(0.88, 0.7, 0.58), Color(0.55, 0.35, 0.18), "long", Color(0.75, 0.6, 0.4), Color(0.45, 0.35, 0.25),
+		Color(0.3, 0.28, 0.25), {"hat": "goggles"}), _talk_ilsa)
 	npcs["korr"] = NPC.create(self, "korr", "Silas Korr", "Ex-Krell", _vp(7.0, -40.0), -120.0,
-		_style(Color(0.72, 0.55, 0.45), Color(0.6, 0.6, 0.62), "short", Color(0.16, 0.17, 0.2), Color(0.08, 0.08, 0.1), Color(0.14, 0.15, 0.18), {"pauldrons": true, "plate": Color(0.95, 0.72, 0.15), "stubble": true, "scale": 1.2}), _talk_korr)
+		_style(Color(0.72, 0.55, 0.45), Color(0.6, 0.6, 0.62), "short", Color(0.16, 0.17, 0.2), Color(0.08, 0.08, 0.1),
+		Color(0.14, 0.15, 0.18), {"pauldrons": true, "plate": Color(0.95, 0.72, 0.15), "stubble": true, "scale": 1.2}), _talk_korr)
 	for id in ["brekke", "tove", "olek", "saar", "kasimir", "ilsa", "korr"]:
 		markers["npc_" + id] = npcs[id]
 	npcs["brekke"].marker_check = func(): return "!" if Game.at_stage("cold_landing", 1) or Game.at_stage("white_out", 2) else ""
@@ -771,27 +761,25 @@ func _build_npcs() -> void:
 		if Game.at_stage("frostjaw", 1): return "?"
 		return ""
 	var folk := [
-		["Pavla", Color(0.9, 0.75, 0.62), Color(0.55, 0.2, 0.25), -6.0, 8.0, "Heat's off, so we're all sleeping in the generator hall. Tove snores like a seismic charge."],
-		["Ruben", Color(0.55, 0.4, 0.3), Color(0.25, 0.45, 0.7), 8.0, -8.0, "Krell came through here asking for 'local guides'. We guided them straight to the rimeback grazing grounds."],
-		["Signe", Color(0.85, 0.66, 0.55), Color(0.3, 0.55, 0.4), -10.0, -10.0, "That light in the sky? The aurora. Some nights it sings. Not out loud. You feel it in your teeth."],
-		["Hakon", Color(0.75, 0.58, 0.45), Color(0.7, 0.45, 0.2), 10.0, 6.0, "Don't walk on the lake in boots like those. Actually, don't walk on the lake. The rimebacks think it's theirs."],
-		["Maren", Color(0.62, 0.45, 0.38), Color(0.45, 0.3, 0.6), 2.0, 12.0, "My grandmother said the glacier hums at midwinter. Everyone laughed. Nobody's laughing now the Krell are digging there."],
+		["Pavla", Color(0.9, 0.75, 0.62), Color(0.55, 0.2, 0.25), -6.0, 8.0,
+		"Heat's off, so we're all sleeping in the generator hall. Tove snores like a seismic charge."],
+		["Ruben", Color(0.55, 0.4, 0.3), Color(0.25, 0.45, 0.7), 8.0, -8.0,
+		"Krell came through here asking for 'local guides'. We guided them straight to the rimeback grazing grounds."],
+		["Signe", Color(0.85, 0.66, 0.55), Color(0.3, 0.55, 0.4), -10.0, -10.0,
+		"That light in the sky? The aurora. Some nights it sings. Not out loud. You feel it in your teeth."],
+		["Hakon", Color(0.75, 0.58, 0.45), Color(0.7, 0.45, 0.2), 10.0, 6.0,
+		"Don't walk on the lake in boots like those. Actually, don't walk on the lake. The rimebacks think it's theirs."],
+		["Maren", Color(0.62, 0.45, 0.38), Color(0.45, 0.3, 0.6), 2.0, 12.0,
+		"My grandmother said the glacier hums at midwinter. Everyone laughed. Nobody's laughing now the Krell are digging there."],
 	]
 	for f in folk:
 		var nm: String = f[0]
 		var line: String = f[5]
-		var style := _style(f[1], Color(0.15, 0.1, 0.07), ["short", "long", "bun"][randi() % 3], f[2], f[2].darkened(0.3), Color(0.28, 0.27, 0.3), {"hat": ["cap", "", "goggles"][randi() % 3]})
+		var style := _style(f[1], Color(0.15, 0.1, 0.07), ["short", "long", "bun"][randi() % 3], f[2], f[2].darkened(0.3),
+			Color(0.28, 0.27, 0.3), {"hat": ["cap", "", "goggles"][randi() % 3]})
 		var npc := NPC.create(self, nm.to_lower(), nm, "", _station_point(f[3], f[4]), randf() * 360.0, style, func():
 			_talk([[nm, line]]))
 		npc.wander = true
-
-func _move_npc(id: String, p: Vector3, yaw_deg: float) -> void:
-	var n: NPC = npcs[id]
-	n.position = p
-	n._home = p
-	n._target = p
-	n._base_yaw = deg_to_rad(yaw_deg)
-	n.model.rotation.y = n._base_yaw
 
 # ================================================================== enemies and pickups
 func _build_enemies() -> void:
@@ -799,7 +787,8 @@ func _build_enemies() -> void:
 		["rimeback", Vector2(28, 112), false], ["rimeback", Vector2(36, 104), false],
 		["rimeback", Vector2(40, 18), false], ["rimeback", Vector2(58, 4), false], ["rimeback", Vector2(50, -10), false],
 		["rimeback", Vector2(90, 70), false], ["rimeback", Vector2(104, 82), false],
-		["trooper", Vector2(106, -26), false], ["trooper", Vector2(118, -38), false], ["trooper", Vector2(110, -40), false], ["scrapper", Vector2(120, -24), false],
+		["trooper", Vector2(106, -26), false], ["trooper", Vector2(118, -38), false], ["trooper", Vector2(110, -40), false],
+		["scrapper", Vector2(120, -24), false],
 		["rimeback", Vector2(-92, 6), false], ["rimeback", Vector2(-106, -8), false], ["hornet", Vector2(-98, 4), false],
 		["rimeback", Vector2(-70, 110), false], ["rimeback", Vector2(130, 30), true],
 	]
@@ -958,11 +947,6 @@ func _restore_state() -> void:
 		_move_npc("ilsa", _vp(3.5, 62.0), 180.0)
 	player.equip("arc" if Game.weapons.has("arc") else ("blaster" if Game.weapons.has("blaster") else ""))
 
-func _set_checkpoint(pos: Vector3, yaw: float) -> void:
-	checkpoint = pos
-	checkpoint_yaw = yaw
-	Game.flags["checkpoint_t"] = [pos.x, pos.y, pos.z, yaw]
-
 # ================================================================== frame
 func _process(delta: float) -> void:
 	if _launching:
@@ -1006,29 +990,6 @@ func _process(delta: float) -> void:
 	if player.global_position.y < -40.0 and not player.dead:
 		player.recover_from_fall(checkpoint, checkpoint_yaw)
 
-func _unhandled_input(event: InputEvent) -> void:
-	if dialogue.active or _launching or menus.is_open():
-		return
-	if event.is_action_pressed("pause"):
-		menus.open("pause")
-	elif event.is_action_pressed("journal"):
-		menus.open("journal")
-	elif event.is_action_pressed("map"):
-		menus.open("map")
-	elif event is InputEventMouseButton and event.pressed and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
-		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-
-func _notification(what: int) -> void:
-	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and menus and not menus.is_open() and not dialogue.active and not _launching:
-		menus.open("pause")
-
-func _check_triggers() -> void:
-	var p := player.global_position
-	for t in triggers:
-		var c: Vector3 = t[0]
-		if Vector2(p.x - c.x, p.z - c.z).length() < t[1] and abs(p.y - c.y) < 8.0:
-			t[2].call()
-
 func _check_area() -> void:
 	var p := player.global_position
 	var id := ""
@@ -1069,13 +1030,6 @@ func _update_dynamic_markers() -> void:
 			break
 
 # ================================================================== dialogue helpers
-func _talk(lines: Array, on_done := Callable()) -> void:
-	player.velocity = Vector3(0, player.velocity.y, 0)
-	dialogue.start(lines, on_done)
-
-func _choice(options: Array) -> Dictionary:
-	return {"choices": options}
-
 # ================================================================== arrival
 func _intro() -> void:
 	Game.flags["tessaly_intro"] = true
@@ -1105,154 +1059,36 @@ func _intro() -> void:
 func _on_ship_hatch() -> void:
 	var opts := []
 	if Game.quests.has("far_side"):
-		opts.append(["Fly to Solenne.", _travel_solenne])
+		opts.append(["Fly to Solenne.", _travel.bind("solenne")])
 	if Game.quests.has("lane_seven"):
-		opts.append(["Fly to Embrys.", _travel_embrys])
+		opts.append(["Fly to Embrys.", _travel.bind("embrys")])
 	if Game.quests.has("deep_water"):
-		opts.append(["Fly to Oriel.", _travel_oriel])
+		opts.append(["Fly to Oriel.", _travel.bind("oriel")])
 	if Game.quests.has("foundry_fall"):
-		opts.append(["Fly to Kaldra.", _travel_kaldra])
+		opts.append(["Fly to Kaldra.", _travel.bind("kaldra")])
 	if Game.quests.has("off_the_edge"):
-		opts.append(["Fly to Meridian.", _travel_meridian])
+		opts.append(["Fly to Meridian.", _travel.bind("meridian")])
 	if Game.quests.has("the_garden"):
-		opts.append(["Fly to Seren.", _travel_seren])
+		opts.append(["Fly to Seren.", _travel.bind("seren")])
 		if Game.quests.has("homecoming"):
-			opts.append(["Fly home to Haven Falls (Verdance).", _travel_haven])
+			opts.append(["Fly home to Haven Falls (Verdance).", _travel.bind("haven")])
 			if Game.quests.has("return_to_sender"):
-				opts.append(["Fly to Vesper.", _travel_vesper])
+				opts.append(["Fly to Vesper.", _travel.bind("vesper")])
 				if Game.quests.has("returns_desk") or Game.at_stage("dead_letters", 1):
-					opts.append(["Fly to Farthing.", _travel_farthing])
+					opts.append(["Fly to Farthing.", _travel.bind("farthing")])
 					if Game.quests.has("golden_ticket"):
-						opts.append(["Fly to Jubilee.", _travel_jubilee])
+						opts.append(["Fly to Jubilee.", _travel.bind("jubilee")])
 	elif Game.at_stage("cold_heart", 4) or Game.is_quest_done("cold_heart"):
 		opts.append(["Set course for the Veil.", _launch_veil])
-	opts.append(["Fly back to Port Halcyon.", _travel_halcyon])
+	opts.append(["Fly back to Port Halcyon.", _travel.bind("halcyon")])
 	opts.append(["Not yet.", func(): pass])
 	_talk([
 		["Pip", "Where to, captain?" if not Game.at_stage("cold_heart", 4) else "The gate's heading is loaded. Ilsa's strapped in. Korr's... staying here."],
 		_choice(opts),
 	])
 
-func _on_ship_rest() -> void:
-	Game.heal(Game.max_health)
-	Game.bolts = Game.max_bolts
-	Game.stats_changed.emit()
-	_set_checkpoint(Glacier.point(Glacier.LANDING.x, Glacier.LANDING.y - 11.0, 0.5), PI)
-	Game.player_position = player.global_position
-	Game.has_position = true
-	if Game.save_game():
-		Game.notify.emit("Game saved. Health and bolts restored.", Color(0.5, 1.0, 0.6))
-	Sfx.play("pickup", -2.0, 0.7)
-
-func _travel_halcyon() -> void:
-	_launching = true
-	player.controls_enabled = false
-	Game.location = "halcyon"
-	Game.has_position = false
-	Game.save_game()
-	await hud.fade_to(1.0, 1.0).finished
-	Sfx.start_ambience("")
-	get_tree().change_scene_to_file("res://scenes/halcyon.tscn")
-
-func _travel_solenne() -> void:
-	_launching = true
-	player.controls_enabled = false
-	Game.location = "solenne"
-	Game.has_position = false
-	Game.save_game()
-	await hud.fade_to(1.0, 1.0).finished
-	Sfx.start_ambience("")
-	get_tree().change_scene_to_file("res://scenes/solenne.tscn")
-
-func _travel_meridian() -> void:
-	_launching = true
-	player.controls_enabled = false
-	Game.location = "meridian"
-	Game.has_position = false
-	Game.save_game()
-	await hud.fade_to(1.0, 1.0).finished
-	Sfx.start_ambience("")
-	get_tree().change_scene_to_file("res://scenes/meridian.tscn")
-
-func _travel_vesper() -> void:
-	_launching = true
-	player.controls_enabled = false
-	Game.location = "vesper"
-	Game.has_position = false
-	Game.save_game()
-	await hud.fade_to(1.0, 1.0).finished
-	Sfx.start_ambience("")
-	get_tree().change_scene_to_file("res://scenes/vesper.tscn")
-
-func _travel_farthing() -> void:
-	_launching = true
-	player.controls_enabled = false
-	Game.location = "farthing"
-	Game.has_position = false
-	Game.save_game()
-	await hud.fade_to(1.0, 1.0).finished
-	Sfx.start_ambience("")
-	get_tree().change_scene_to_file("res://scenes/farthing.tscn")
-
-func _travel_jubilee() -> void:
-	_launching = true
-	player.controls_enabled = false
-	Game.location = "jubilee"
-	Game.has_position = false
-	Game.save_game()
-	await hud.fade_to(1.0, 1.0).finished
-	Sfx.start_ambience("")
-	get_tree().change_scene_to_file("res://scenes/jubilee.tscn")
-
-func _travel_haven() -> void:
-	_launching = true
-	player.controls_enabled = false
-	Game.location = "haven"
-	Game.has_position = false
-	Game.save_game()
-	await hud.fade_to(1.0, 1.0).finished
-	Sfx.start_ambience("")
-	get_tree().change_scene_to_file("res://scenes/haven.tscn")
-
-func _travel_seren() -> void:
-	_launching = true
-	player.controls_enabled = false
-	Game.location = "seren"
-	Game.has_position = false
-	Game.save_game()
-	await hud.fade_to(1.0, 1.0).finished
-	Sfx.start_ambience("")
-	get_tree().change_scene_to_file("res://scenes/seren.tscn")
-
-func _travel_kaldra() -> void:
-	_launching = true
-	player.controls_enabled = false
-	Game.location = "kaldra"
-	Game.has_position = false
-	Game.save_game()
-	await hud.fade_to(1.0, 1.0).finished
-	Sfx.start_ambience("")
-	get_tree().change_scene_to_file("res://scenes/kaldra.tscn")
-
-func _travel_oriel() -> void:
-	_launching = true
-	player.controls_enabled = false
-	Game.location = "oriel"
-	Game.has_position = false
-	Game.save_game()
-	await hud.fade_to(1.0, 1.0).finished
-	Sfx.start_ambience("")
-	get_tree().change_scene_to_file("res://scenes/oriel.tscn")
-
-func _travel_embrys() -> void:
-	_launching = true
-	player.controls_enabled = false
-	Game.location = "embrys"
-	Game.has_position = false
-	Game.save_game()
-	await hud.fade_to(1.0, 1.0).finished
-	Sfx.start_ambience("")
-	get_tree().change_scene_to_file("res://scenes/embrys.tscn")
+func _rest_point() -> Vector3:
+	return Glacier.point(Glacier.LANDING.x, Glacier.LANDING.y - 11.0, 0.5)
 
 func _launch_veil() -> void:
 	_launching = true
@@ -1326,7 +1162,9 @@ func _talk_brekke() -> void:
 	if Game.at_stage("white_out", 0) or Game.at_stage("white_out", 1):
 		_talk([["Brekke", "Valves first, courier. East ridge, the south-east flats past the lake, and the west rise. Tove's got the tool for it."]])
 		return
-	_talk([["Brekke", ["Frostline's been here forty years. Krell won't be the thing that ends it.", "If you see Kasimir, tell him to stop feeding the rimebacks. He'll say he doesn't. He does.", "The aurora's brighter since the drilling started. I don't like that one bit."].pick_random()]])
+	_talk([["Brekke", ["Frostline's been here forty years. Krell won't be the thing that ends it.",
+		"If you see Kasimir, tell him to stop feeding the rimebacks. He'll say he doesn't. He does.",
+		"The aurora's brighter since the drilling started. I don't like that one bit."].pick_random()]])
 
 # ================================================================== White Out
 func _talk_tove() -> void:
@@ -1349,7 +1187,9 @@ func _talk_tove() -> void:
 		_talk([["Tove", "Aim for the valve housing and squeeze. The coil does the rest. Mind the rimebacks - they hate the noise almost as much as I hate Krell."]])
 		return
 	_talk([
-		["Tove", ["The Arc Caster runs on the station's spare capacitors. If the lights flicker, that's you. Sorry. Not sorry.", "I'm working on a version that makes toast. For morale.", "Olek can soup up that coil if you bring him credits. He'll pretend he knows how. He doesn't. I do it for him."].pick_random()],
+		["Tove", ["The Arc Caster runs on the station's spare capacitors. If the lights flicker, that's you. Sorry. Not sorry.",
+		"I'm working on a version that makes toast. For morale.",
+		"Olek can soup up that coil if you bring him credits. He'll pretend he knows how. He doesn't. I do it for him."].pick_random()],
 	])
 
 func _on_valve_charged(i: int) -> void:
@@ -1388,7 +1228,8 @@ func _shut_down_drill() -> void:
 
 func _spawn_reinforcements() -> void:
 	var dc := Glacier.point(Glacier.DIG.x, Glacier.DIG.y)
-	var wave := [["trooper", Vector3(-8, 0, 6)], ["trooper", Vector3(8, 0, 6)], ["trooper", Vector3(0, 0, 12)], ["hornet", Vector3(-6, 5, -4)], ["hornet", Vector3(6, 5, -4)]]
+	var wave := [["trooper", Vector3(-8, 0, 6)], ["trooper", Vector3(8, 0, 6)], ["trooper", Vector3(0, 0, 12)],
+		["hornet", Vector3(-6, 5, -4)], ["hornet", Vector3(6, 5, -4)]]
 	_reinforcements.clear()
 	for w in wave:
 		var off: Vector3 = w[1]
@@ -1539,20 +1380,25 @@ func _talk_ilsa() -> void:
 		_talk([["Ilsa", "The heading's locked in. Whenever you're ready, captain."]])
 		return
 	if not Game.quests.has("cold_heart"):
-		_talk([["Ilsa", ["Brekke's tougher than she looks. And she looks very tough.", "Did you see the aurora? I could study it for a lifetime. Later. Vault first.", "Korr's drill is right where the chart says. I hate it when he's right."].pick_random()]])
+		_talk([["Ilsa", ["Brekke's tougher than she looks. And she looks very tough.",
+			"Did you see the aurora? I could study it for a lifetime. Later. Vault first.",
+			"Korr's drill is right where the chart says. I hate it when he's right."].pick_random()]])
 		return
 	_talk([["Ilsa", "Be careful, Jax."]])
 
 func _talk_korr() -> void:
 	if Game.at_stage("cold_heart", 4) or Game.is_quest_done("cold_heart"):
-		_talk([["Korr", ["Still here? Go. Vance won't wait for you.", "I'll find my own way off this rock. I always do.", "If you see Vance, hit him once for me. Hard."].pick_random()]])
+		_talk([["Korr", ["Still here? Go. Vance won't wait for you.", "I'll find my own way off this rock. I always do.",
+			"If you see Vance, hit him once for me. Hard."].pick_random()]])
 		return
 	_talk([["Korr", "Talk to the doctor. She's the one with the key."]])
 
 # ================================================================== side jobs
 func _talk_olek() -> void:
 	_talk([
-		["Olek", ["Olek's Cold Store. Everything's cold. That's not a slogan, it's a warning.", "Upgrades, supplies, frostbite cream. Two of those I can sell you.", "Tove does the clever bits. I do the prices. Everyone has a talent."].pick_random()],
+		["Olek", ["Olek's Cold Store. Everything's cold. That's not a slogan, it's a warning.",
+		"Upgrades, supplies, frostbite cream. Two of those I can sell you.",
+		"Tove does the clever bits. I do the prices. Everyone has a talent."].pick_random()],
 		_choice([
 			["Let's see the upgrades.", func(): menus.open("shop")],
 			["Just warming up.", func(): pass],
@@ -1585,7 +1431,9 @@ func _talk_saar() -> void:
 	if Game.at_stage("weather_eyes", 0):
 		_talk([["Saar", "The beacons light green once they're reset. Watch out for rimebacks near the ridges."]])
 		return
-	_talk([["Saar", ["The aurora's been pulsing in time with the glacier. Every eleven seconds. That's not normal. Nothing here is normal.", "Storm's coming in on Thursday. I know because of you.", "Ilsa says the vault has weather of its own. I'd give a lot to see that."].pick_random()]])
+	_talk([["Saar", ["The aurora's been pulsing in time with the glacier. Every eleven seconds. That's not normal. Nothing here is normal.",
+		"Storm's coming in on Thursday. I know because of you.",
+		"Ilsa says the vault has weather of its own. I'd give a lot to see that."].pick_random()]])
 
 func _reset_beacon(i: int) -> void:
 	Game.flags["beacon_%d" % i] = true
@@ -1624,7 +1472,8 @@ func _talk_kasimir() -> void:
 	if Game.at_stage("frostjaw", 0):
 		_talk([["Kasimir", "West of the dig, past the ice spires. He charges when he lowers his head. Don't be where his head is pointing."]])
 		return
-	_talk([["Kasimir", ["The rimebacks have calmed down since the drill stopped. You did that.", "Never run on the lake. The rimebacks can, you can't.", "Brekke thinks I feed them. I do. Don't tell her."].pick_random()]])
+	_talk([["Kasimir", ["The rimebacks have calmed down since the drill stopped. You did that.",
+		"Never run on the lake. The rimebacks can, you can't.", "Brekke thinks I feed them. I do. Don't tell her."].pick_random()]])
 
 func _on_reach_den() -> void:
 	if Game.flags.has("den_seen") or Game.flags.has("frostjaw_beaten"):
@@ -1640,11 +1489,6 @@ func _on_frostjaw_beaten(_e: Enemy) -> void:
 	if Game.at_stage("frostjaw", 0):
 		Game.advance_quest("frostjaw")
 	Game.say("Pip", "He's off! Into the snow and gone. Kasimir will be pleased.")
-
-func _on_datapad(p: Pickup) -> void:
-	var pad: Array = QuestData.DATAPADS.get(p.uid, ["Datapad", ""])
-	Game.notify.emit("Record found: %s  (J to read)" % pad[0], Color(0.4, 0.9, 1.0))
-	Game.add_xp(20)
 
 # ================================================================== death
 func _on_player_died() -> void:

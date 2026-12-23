@@ -28,7 +28,7 @@ static func shape(a: float, b: float, h: float) -> float:
 	h = maxf(h, 1.4)
 	return lerpf(h, ICE, 1.0 - smoothstep(0.9, 1.08, d))
 
-func tone(a: float, b: float, h: float, c: Color) -> Color:
+func tone(a: float, b: float, _h: float, c: Color) -> Color:
 	var d := Vector2((a - 12.0) / 48.0, b / 64.0).length()
 	return c.lerp(Color(0.5, 0.7, 0.86), (1.0 - smoothstep(0.86, 1.02, d)) * 0.8)
 
@@ -43,7 +43,8 @@ func build() -> void:
 
 func _pose() -> void:
 	var p0 := at(SHIP.x, SHIP.y)
-	ship.global_transform = Transform3D(Basis.from_euler(Vector3(deg_to_rad(0.0 if afloat else 2.2), 0, deg_to_rad(0.0 if afloat else -5.0))), Vector3(p0.x, ICE + (0.7 if afloat else -0.35), p0.z))
+	ship.global_transform = Transform3D(Basis.from_euler(Vector3(deg_to_rad(0.0 if afloat else 2.2), 0,
+		deg_to_rad(0.0 if afloat else -5.0))), Vector3(p0.x, ICE + (0.7 if afloat else -0.35), p0.z))
 	if gangway:
 		gangway.queue_free()
 	var low := ship.to_global(Vector3(15.0, 0, 3.0))
@@ -73,7 +74,8 @@ func _ship() -> void:
 	marker("boiler", boilers[0].global_position + Vector3.UP * 3.0)
 	for l in [Vector3(-3, 6.2, 14), Vector3(3, 6.2, -4), Vector3(0, 6.2, 5)]:
 		Build.light(ship, l, Color(1.0, 0.72, 0.4), 2.2, 14.0)
-	for c in [[Vector3(-4.6, 1.2, 12.0), 10.0], [Vector3(-5.2, 1.2, 9.6), 50.0], [Vector3(5.0, 1.2, 10.4), 20.0], [Vector3(-4.8, 7.5, 0.0), 0.0], [Vector3(5.2, 7.5, 4.0), 30.0]]:
+	for c in [[Vector3(-4.6, 1.2, 12.0), 10.0], [Vector3(-5.2, 1.2, 9.6), 50.0], [Vector3(5.0, 1.2, 10.4), 20.0],
+			[Vector3(-4.8, 7.5, 0.0), 0.0], [Vector3(5.2, 7.5, 4.0), 30.0]]:
 		var b := StaticBody3D.new()
 		ship.add_child(b)
 		b.position = c[0]
@@ -81,11 +83,13 @@ func _ship() -> void:
 		Models.place(b, "props/prop_crate_wood", Vector3.ZERO)
 		Build.collider_box(b, Vector3(1.4, 1.2, 1.4), Vector3(0, 0.6, 0))
 	marker("ship_horn", on_ship(-3.0, 14.2, -13.4))
-	Interactable.create(ship, Vector3(-3.0, 13.4, -13.6), "Sound the horn", _horn, 3.0, func(): return Game.at_stage("iron_whale", 2) or Game.is_quest_done("iron_whale"))
+	Interactable.create(ship, Vector3(-3.0, 13.4, -13.6), "Sound the horn", _horn, 3.0,
+		func(): return Game.at_stage("iron_whale", 2) or Game.is_quest_done("iron_whale"))
 	Build.cyl(ship, 0.05, 1.1, Structures.m_metal(), Vector3(-3.0, 13.2, -13.6))
 	Build.sphere(ship, 0.16, Build.glow(Color(1.0, 0.3, 0.2), 2.0), Vector3(-3.0, 13.85, -13.6))
 	# Down from the bridge in a hurry
-	GrindRail.make(self, [on_ship(6.6, 14.4, -14.0), on_ship(16.0, 11.0, -10.0), at(-30, 10, 5.0), at(-46, 14, 1.6)], {"free": true, "speed": 16.0, "color": Color(0.6, 0.9, 1.0), "bar": Color(0.4, 0.42, 0.46), "posts": false})
+	GrindRail.make(self, [on_ship(6.6, 14.4, -14.0), on_ship(16.0, 11.0, -10.0), at(-30, 10, 5.0), at(-46, 14, 1.6)],
+		{"free": true, "speed": 16.0, "color": Color(0.6, 0.9, 1.0), "bar": Color(0.4, 0.42, 0.46), "posts": false})
 	datapad("pad_fr_whale", on_ship(0.0, 7.6, -10.6))
 	treasure(on_ship(-2.0, 10.1, 29.0), "credits", 90, "fr_whale_bow")
 
@@ -104,12 +108,19 @@ func _camp() -> void:
 	for k in 5:
 		prop("dress/flag_line", at(-40 + k * 9, 12 - k * 2), turn(90.0), 1.0)
 	var coat := Color(0.9, 0.55, 0.15)
-	var halla := person("halla", "Halla Brandt", "Skipper, IB Iron Whale", at(-53, 12), turn(170.0), w._style(Color(0.86, 0.7, 0.6), Color(0.85, 0.85, 0.88), "bun", coat, Color(0.2, 0.25, 0.35), Color(0.2, 0.22, 0.28), {"hat": "cap", "scale": 1.05}), _talk_halla)
-	halla.marker_check = func(): return "!" if Game.quest_stage("iron_whale") <= 0 and not Game.is_quest_done("iron_whale") else ("?" if Game.at_stage("iron_whale", 4) else "")
-	var nils := person("nils", "Nils", "Bosun", at(-59, 16), turn(60.0), w._style(Color(0.8, 0.62, 0.52), Color(0.7, 0.4, 0.2), "bald", coat, Color(0.2, 0.25, 0.35), Color(0.2, 0.22, 0.28), {"beard": true, "scale": 1.14}), _talk_nils)
+	var halla := person("halla", "Halla Brandt", "Skipper, IB Iron Whale", at(-53, 12), turn(170.0),
+		w._style(Color(0.86, 0.7, 0.6), Color(0.85, 0.85, 0.88), "bun", coat, Color(0.2, 0.25, 0.35), Color(0.2, 0.22, 0.28),
+		{"hat": "cap", "scale": 1.05}), _talk_halla)
+	halla.marker_check = func(): return "!" if Game.quest_stage("iron_whale") <= 0 and not Game.is_quest_done("iron_whale") else ("?" if Game.at_stage("iron_whale",
+		4) else "")
+	var nils := person("nils", "Nils", "Bosun", at(-59, 16), turn(60.0),
+		w._style(Color(0.8, 0.62, 0.52), Color(0.7, 0.4, 0.2), "bald", coat, Color(0.2, 0.25, 0.35), Color(0.2, 0.22, 0.28),
+		{"beard": true, "scale": 1.14}), _talk_nils)
 	nils.marker_check = func(): return "!" if not Game.quests.has("frozen_post") else ("?" if Game.at_stage("frozen_post", 1) else "")
 	person("britta", "Britta", "Cook", at(-54, 18), turn(200.0), w._style(Color(0.9, 0.75, 0.64), Color(0.9, 0.75, 0.4), "long", Color(0.9, 0.9, 0.88), coat, Color(0.2, 0.22, 0.28), {}), func():
-		say([["Britta", ["Soup?", "It's the same soup. I mean it is LITERALLY the same soup. I just keep adding to it. It turned nineteen last week."]], ["Pip", "Jax. Do not eat the soup. It is older than me."]]))
+		say([["Britta",
+			["Soup?", "It's the same soup. I mean it is LITERALLY the same soup. I just keep adding to it. It turned nineteen last week."]],
+			["Pip", "Jax. Do not eat the soup. It is older than me."]]))
 
 func _lake() -> void:
 	var spots := [Vector2(-26, 30), Vector2(-18, -34), Vector2(6, 52), Vector2(12, -52), Vector2(44, 26), Vector2(46, -22)]
@@ -147,7 +158,9 @@ func _lake() -> void:
 func _wilds() -> void:
 	plant("pine", 150, 0.8, 1.5, {"solid": [0.35, 6.0], "clear": 5.0, "zone": 4.0})
 	plant("rock_bare", 60, 0.8, 2.8, {"clear": 4.0, "zone": 3.0, "tint": Color(0.72, 0.8, 0.95)})
-	for q in [["rimeback", -40, 58], ["scrapper", 0, 84], ["trooper", 14, 82], ["rimeback", 40, 74], ["rimeback", -50, -44], ["hornet", -30, -66], ["trooper", 14, -84], ["scrapper", 20, -80], ["bruiser", 58, -60], ["trooper", 66, -52], ["hornet", 0, -30], ["rimeback", 40, 10]]:
+	for q in [["rimeback", -40, 58], ["scrapper", 0, 84], ["trooper", 14, 82], ["rimeback", 40, 74], ["rimeback", -50, -44],
+			["hornet", -30, -66], ["trooper", 14, -84], ["scrapper", 20, -80], ["bruiser", 58, -60], ["trooper", 66, -52],
+			["hornet", 0, -30], ["rimeback", 40, 10]]:
 		foe(q[0], at(q[1], q[2]))
 	for q in [[-30, -74, "health"], [62, 44, "bolts"], [64, -60, "health"], [-10, 84, "bolts"]]:
 		Pickup.place(self, at(q[0], q[1], 0.7), q[2], 25 if q[2] == "health" else 6)
@@ -178,9 +191,12 @@ func _talk_halla() -> void:
 	if not Game.quests.has("iron_whale"):
 		Game.start_quest("iron_whale")
 	if Game.at_stage("iron_whale", 0):
-		say([["Halla Brandt", ["You heard the tapping? Nineteen years I've been tapping. I was starting to think I'd got the code wrong.", "Skipper Brandt, icebreaker Iron Whale. She was built to break ice. Then one night the ice broke her."]],
+		say([["Halla Brandt", ["You heard the tapping? Nineteen years I've been tapping. I was starting to think I'd got the code wrong.",
+			"Skipper Brandt, icebreaker Iron Whale. She was built to break ice. Then one night the ice broke her."]],
 			["Jax", "What do you need?"],
-			["Halla Brandt", ["Heat. Three boilers, frozen solid. One in the hold, one on deck, one up on the bridge wing. A good jolt would do it.", "Go in through the hole in her side. Mind the hole in her side."]]], func(): Game.advance_quest("iron_whale"))
+			["Halla Brandt",
+			["Heat. Three boilers, frozen solid. One in the hold, one on deck, one up on the bridge wing. A good jolt would do it.",
+			"Go in through the hole in her side. Mind the hole in her side."]]], func(): Game.advance_quest("iron_whale"))
 	elif Game.at_stage("iron_whale", 1):
 		say([["Halla Brandt", "Hold, deck, bridge wing. If you've got something that throws lightning, now's the time." if Game.weapons.has("arc") else "It wants a proper jolt. The station had a gadget that throws lightning, an Arc Caster. Try there first."]])
 	elif Game.at_stage("iron_whale", 2):
@@ -188,15 +204,20 @@ func _talk_halla() -> void:
 	elif Game.at_stage("iron_whale", 3):
 		say([["Halla Brandt", "Ah. Yes. We did wonder what lived over that hill."]])
 	elif Game.at_stage("iron_whale", 4):
-		say([["Halla Brandt", ["She's upright. Nineteen years with my coffee sliding off the table, and she's UPRIGHT.", "We'll never sail her. There isn't any sea. But a ship ought to have her lights on. Thank you, courier."]]], func(): Game.advance_quest("iron_whale"))
+		say([["Halla Brandt", ["She's upright. Nineteen years with my coffee sliding off the table, and she's UPRIGHT.",
+			"We'll never sail her. There isn't any sea. But a ship ought to have her lights on. Thank you, courier."]]],
+			func(): Game.advance_quest("iron_whale"))
 	else:
 		say([["Halla Brandt", "We've put a sign out. 'Iron Whale. Hot soup, warm beds.' Somebody might come. You did."]])
 
 func _talk_nils() -> void:
 	if not Game.quests.has("frozen_post"):
-		say([["Nils", ["Courier, eh? We were carrying the station's post when she stuck. Six parcels. They slid out over the lake and froze where they stopped.", "Every winter I tell myself I'll get them. Every winter is nineteen years long."]]], func(): Game.start_quest("frozen_post"))
+		say([["Nils",
+			["Courier, eh? We were carrying the station's post when she stuck. Six parcels. They slid out over the lake and froze where they stopped.",
+			"Every winter I tell myself I'll get them. Every winter is nineteen years long."]]], func(): Game.start_quest("frozen_post"))
 	elif Game.at_stage("frozen_post", 1):
-		say([["Nils", ["All six! And not a dent. Well. A small dent.", "This one says 'perishable'. We'll... we'll open that one outside."]]], func(): Game.advance_quest("frozen_post"))
+		say([["Nils", ["All six! And not a dent. Well. A small dent.",
+			"This one says 'perishable'. We'll... we'll open that one outside."]]], func(): Game.advance_quest("frozen_post"))
 	elif Game.at_stage("frozen_post", 0):
 		say([["Nils", "Six of them, out on the ice. You can see the cardboard if the sun's right. Hit them hard."]])
 	else:
@@ -272,4 +293,5 @@ func point_markers() -> void:
 	_nearest("ice_parcel")
 
 func places() -> Array:
-	return [["Skipper's camp", p.world_at(-56, 14)], ["The Iron Whale", p.world_at(16, 0)], ["Old bones", p.world_at(70, 46)], ["South shelf", p.world_at(60, -56)], ["Way back", p.world_at(-112, -4)]]
+	return [["Skipper's camp", p.world_at(-56, 14)], ["The Iron Whale", p.world_at(16, 0)], ["Old bones", p.world_at(70, 46)],
+		["South shelf", p.world_at(60, -56)], ["Way back", p.world_at(-112, -4)]]

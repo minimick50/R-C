@@ -8,13 +8,19 @@ const DIR := "dress/"
 
 ## Solid shapes: [width, height, depth] or [radius, height]. Models not listed can be walked through.
 const SOLID := {
-	"cart": [1.7, 1.3, 2.4], "log_pile": [2.4, 1.3, 2.3], "stump": [0.45, 0.65], "fallen_log": [4.6, 0.8, 0.8], "well": [1.1, 1.1], "rowboat": [1.4, 0.7, 3.8], "hay_bale": [1.3, 1.2, 1.2],
-	"signpost": [0.12, 2.6], "postbox": [0.5, 1.7, 0.6], "ruin_column": [0.6, 3.4], "ruin_wall": [5.0, 1.6, 0.7], "ruin_head": [2.9, 2.6, 2.4], "milestone": [0.7, 1.2, 0.5], "shrine": [1.4, 1.8, 1.2],
-	"wreck_pod": [3.4, 1.8, 5.2], "hover_truck": [1.7, 1.3, 2.6], "generator": [1.8, 1.1, 1.0], "cable_reel": [0.9, 1.2, 1.2], "pipe_stack": [2.5, 1.5, 3.8], "sat_dish": [0.5, 2.4], "antenna": [0.4, 5.0],
-	"barrier": [2.2, 0.85, 0.6], "vending": [1.1, 2.1, 0.8], "planter": [2.2, 0.7, 0.9], "ac_unit": [1.2, 1.05, 0.9], "terminal": [0.4, 1.2], "ice_spikes": [0.8, 2.2], "cairn": [0.6, 1.3], "sled": [0.9, 0.8, 2.4],
-	"skeleton": [0.6, 1.2, 5.6], "pots": [0.7, 0.8], "anchor": [2.2, 0.6, 1.0], "fish_traps": [1.7, 0.9, 0.7], "buoy": [0.65, 1.8], "telescope": [0.5, 1.5], "crystals": [0.8, 1.8], "vent": [0.85, 0.9], "parcel_heap": [1.1, 0.8],
+	"cart": [1.7, 1.3, 2.4], "log_pile": [2.4, 1.3, 2.3], "stump": [0.45, 0.65], "fallen_log": [4.6, 0.8, 0.8], "well": [1.1, 1.1],
+	"rowboat": [1.4, 0.7, 3.8], "hay_bale": [1.3, 1.2, 1.2],
+	"signpost": [0.12, 2.6], "postbox": [0.5, 1.7, 0.6], "ruin_column": [0.6, 3.4], "ruin_wall": [5.0, 1.6, 0.7],
+	"ruin_head": [2.9, 2.6, 2.4], "milestone": [0.7, 1.2, 0.5], "shrine": [1.4, 1.8, 1.2],
+	"wreck_pod": [3.4, 1.8, 5.2], "hover_truck": [1.7, 1.3, 2.6], "generator": [1.8, 1.1, 1.0], "cable_reel": [0.9, 1.2, 1.2],
+	"pipe_stack": [2.5, 1.5, 3.8], "sat_dish": [0.5, 2.4], "antenna": [0.4, 5.0],
+	"barrier": [2.2, 0.85, 0.6], "vending": [1.1, 2.1, 0.8], "planter": [2.2, 0.7, 0.9], "ac_unit": [1.2, 1.05, 0.9],
+	"terminal": [0.4, 1.2], "ice_spikes": [0.8, 2.2], "cairn": [0.6, 1.3], "sled": [0.9, 0.8, 2.4],
+	"skeleton": [0.6, 1.2, 5.6], "pots": [0.7, 0.8], "anchor": [2.2, 0.6, 1.0], "fish_traps": [1.7, 0.9, 0.7], "buoy": [0.65, 1.8],
+	"telescope": [0.5, 1.5], "crystals": [0.8, 1.8], "vent": [0.85, 0.9], "parcel_heap": [1.1, 0.8],
 	"fair/popcorn": [1.6, 2.4, 1.1], "fair/teacup": [1.7, 1.3], "fair/horse": [0.6, 1.0, 1.5], "fair/ticket_booth": [2.0, 2.6, 1.7],
-	"props/prop_crate": [1.4, 1.2, 1.4], "props/prop_crate_wood": [1.4, 1.2, 1.4], "props/prop_barrel": [0.45, 1.1], "props/prop_bench": [2.1, 0.5, 0.6], "props/prop_campfire": [0.8, 0.3], "props/prop_tent": [2.8, 1.6, 3.4],
+	"props/prop_crate": [1.4, 1.2, 1.4], "props/prop_crate_wood": [1.4, 1.2, 1.4], "props/prop_barrel": [0.45, 1.1],
+	"props/prop_bench": [2.1, 0.5, 0.6], "props/prop_campfire": [0.8, 0.3], "props/prop_tent": [2.8, 1.6, 3.4],
 	"props/prop_fence": [2.5, 1.1, 0.12], "props/prop_container": [2.4, 2.2, 5.0], "props/prop_floodlight": [0.4, 4.0],
 }
 
@@ -22,42 +28,53 @@ const SOLID := {
 const SCENES := {
 	"signpost": [1.2, ["signpost", 0, 0, 0, 1.0]],
 	"milestone": [0.9, ["milestone", 0, 0, 0, 1.0]],
-	"cart_stop": [3.0, ["cart", 0, 0, 25, 1.0], ["props/prop_crate_wood", 2.0, 0.6, 12, 0.7], ["props/prop_crate_wood", 1.7, -0.9, 48, 0.55], ["props/prop_barrel", -1.9, 0.8, 0, 0.9]],
+	"cart_stop": [3.0, ["cart", 0, 0, 25, 1.0], ["props/prop_crate_wood", 2.0, 0.6, 12, 0.7],
+	["props/prop_crate_wood", 1.7, -0.9, 48, 0.55], ["props/prop_barrel", -1.9, 0.8, 0, 0.9]],
 	"woodcutter": [3.4, ["log_pile", -1.2, -0.8, 80, 1.0], ["stump", 1.5, 0.6, 30, 1.0], ["stump", 2.4, -1.6, 160, 0.75], ["fallen_log", 0.2, 2.6, 8, 0.8]],
 	"fallen": [2.8, ["fallen_log", 0, 0, 20, 1.0], ["stump", 2.6, 1.0, 0, 0.8]],
 	"rest": [2.6, ["props/prop_bench", 0, -0.6, 180, 1.0], ["milestone", 1.9, -0.7, 0, 1.0], ["props/prop_fence", -2.4, -1.1, 0, 1.0]],
-	"camp": [3.6, ["props/prop_campfire", 0, 0.6, 0, 1.0], ["props/prop_tent", -0.6, -2.4, 6, 0.85], ["props/prop_crate_wood", 2.3, -1.0, 30, 0.6], ["cart", 2.9, 1.7, 120, 0.8], ["light", 0, 0.6, 0.8, Color(1.0, 0.55, 0.22), 1.6, 8.0]],
-	"farmyard": [3.6, ["hay_bale", -1.4, -0.6, 10, 1.0], ["hay_bale", 0.3, -1.4, 70, 1.0], ["hay_bale", -0.6, -0.9, 35, 0.92, 1.18], ["cart", 2.0, 1.0, 200, 0.95], ["props/prop_fence", -2.9, 1.4, 90, 1.0], ["props/prop_fence", -1.6, 2.7, 0, 1.0]],
+	"camp": [3.6, ["props/prop_campfire", 0, 0.6, 0, 1.0], ["props/prop_tent", -0.6, -2.4, 6, 0.85],
+	["props/prop_crate_wood", 2.3, -1.0, 30, 0.6], ["cart", 2.9, 1.7, 120, 0.8], ["light", 0, 0.6, 0.8, Color(1.0, 0.55, 0.22), 1.6, 8.0]],
+	"farmyard": [3.6, ["hay_bale", -1.4, -0.6, 10, 1.0], ["hay_bale", 0.3, -1.4, 70, 1.0], ["hay_bale", -0.6, -0.9, 35, 0.92, 1.18],
+	["cart", 2.0, 1.0, 200, 0.95], ["props/prop_fence", -2.9, 1.4, 90, 1.0], ["props/prop_fence", -1.6, 2.7, 0, 1.0]],
 	"well": [2.6, ["well", 0, 0, 20, 1.0], ["props/prop_barrel", 1.7, 0.7, 0, 0.85], ["props/prop_bench", -0.3, 2.1, 0, 1.0]],
 	"shrine": [2.0, ["shrine", 0, 0, 0, 1.0], ["props/prop_bench", 0, 2.4, 180, 0.9], ["light", 0, 0.7, 1.0, Color(1.0, 0.75, 0.4), 1.1, 6.0]],
 	"arch": [3.6, ["ruin_arch", 0, 0, 0, 1.0], ["ruin_column", 3.4, -1.6, 40, 0.8]],
-	"ruins": [5.4, ["ruin_wall", -2.0, -2.4, 0, 1.0], ["ruin_wall", 2.9, 0.4, 82, 0.85], ["ruin_column", -4.0, 1.0, 0, 1.0], ["ruin_column", 0.2, 3.0, 70, 0.72], ["milestone", 0.0, -0.6, 10, 0.9]],
+	"ruins": [5.4, ["ruin_wall", -2.0, -2.4, 0, 1.0], ["ruin_wall", 2.9, 0.4, 82, 0.85], ["ruin_column", -4.0, 1.0, 0, 1.0],
+	["ruin_column", 0.2, 3.0, 70, 0.72], ["milestone", 0.0, -0.6, 10, 0.9]],
 	"columns": [3.4, ["ruin_column", -1.7, 0, 0, 1.0], ["ruin_column", 1.9, 0.3, 90, 0.85], ["ruin_wall", 0.2, -2.4, 4, 0.7]],
 	"face": [3.0, ["ruin_head", 0, 0, 0, 1.25], ["ruin_column", 3.0, -1.0, 20, 0.6]],
-	"wreck": [4.6, ["wreck_pod", 0, 0, 30, 1.0], ["props/prop_crate", 3.4, 1.4, 20, 0.8], ["props/prop_crate", 2.7, 2.7, 65, 0.6], ["cable_reel", -3.2, 1.6, 40, 0.8], ["light", 0, 0, 1.6, Color(1.0, 0.42, 0.15), 1.0, 7.0]],
-	"depot": [4.0, ["hover_truck", -1.6, 0.4, 14, 1.15], ["props/prop_crate", 1.4, -0.8, 8, 1.0], ["props/prop_crate", 1.5, 0.9, 40, 0.8], ["props/prop_barrel", 2.8, -0.2, 0, 1.0], ["props/prop_barrel", 2.7, 1.0, 0, 1.0], ["cable_reel", 0.4, 2.4, 100, 0.9]],
+	"wreck": [4.6, ["wreck_pod", 0, 0, 30, 1.0], ["props/prop_crate", 3.4, 1.4, 20, 0.8], ["props/prop_crate", 2.7, 2.7, 65, 0.6],
+	["cable_reel", -3.2, 1.6, 40, 0.8], ["light", 0, 0, 1.6, Color(1.0, 0.42, 0.15), 1.0, 7.0]],
+	"depot": [4.0, ["hover_truck", -1.6, 0.4, 14, 1.15], ["props/prop_crate", 1.4, -0.8, 8, 1.0], ["props/prop_crate", 1.5, 0.9, 40, 0.8],
+	["props/prop_barrel", 2.8, -0.2, 0, 1.0], ["props/prop_barrel", 2.7, 1.0, 0, 1.0], ["cable_reel", 0.4, 2.4, 100, 0.9]],
 	"pipes": [3.4, ["pipe_stack", -0.6, 0, 12, 1.0], ["cable_reel", 2.4, 1.2, 20, 1.0], ["generator", 2.3, -1.4, 100, 0.9]],
-	"power": [2.8, ["generator", 0, 0, 0, 1.1], ["props/prop_floodlight", -1.9, -0.9, 30, 0.85], ["cable_reel", 1.9, 0.9, 60, 0.8], ["light", -1.6, -0.2, 3.4, Color(1.0, 0.88, 0.65), 1.4, 10.0]],
+	"power": [2.8, ["generator", 0, 0, 0, 1.1], ["props/prop_floodlight", -1.9, -0.9, 30, 0.85], ["cable_reel", 1.9, 0.9, 60, 0.8],
+	["light", -1.6, -0.2, 3.4, Color(1.0, 0.88, 0.65), 1.4, 10.0]],
 	"relay": [2.6, ["sat_dish", 0, 0, 0, 1.1], ["generator", 2.0, 0.7, 80, 0.75], ["antenna", -1.6, -1.0, 0, 0.8]],
 	"antenna": [1.6, ["antenna", 0, 0, 0, 1.0], ["props/prop_crate", 1.3, 0.4, 24, 0.55]],
-	"checkpoint": [3.4, ["barrier", -1.5, 0, 8, 1.0], ["barrier", 1.3, 0.4, -10, 1.0], ["props/prop_barrel", 0, -1.3, 0, 1.0], ["props/prop_crate", -1.9, -1.6, 20, 0.8]],
+	"checkpoint": [3.4, ["barrier", -1.5, 0, 8, 1.0], ["barrier", 1.3, 0.4, -10, 1.0], ["props/prop_barrel", 0, -1.3, 0, 1.0],
+	["props/prop_crate", -1.9, -1.6, 20, 0.8]],
 	"ice": [2.4, ["ice_spikes", 0, 0, 0, 1.1], ["ice_spikes", 1.9, 0.8, 130, 0.6]],
 	"ice_big": [3.6, ["ice_spikes", 0, 0, 0, 1.9], ["ice_spikes", 2.6, -1.0, 80, 1.1], ["ice_spikes", -2.2, 1.4, 200, 0.8]],
 	"cairn": [1.2, ["cairn", 0, 0, 0, 1.0]],
 	"sledge": [2.8, ["sled", 0, 0, 30, 1.0], ["cairn", 2.2, -0.8, 0, 0.8], ["props/prop_crate_wood", -1.8, 0.9, 20, 0.6]],
-	"ice_camp": [3.6, ["props/prop_tent", 0, -1.8, 0, 0.9], ["props/prop_campfire", 0.2, 1.4, 0, 0.9], ["sled", 2.7, 0.2, 170, 1.0], ["cairn", -2.6, 1.0, 0, 1.0], ["light", 0.2, 1.4, 0.8, Color(1.0, 0.55, 0.22), 1.8, 9.0]],
+	"ice_camp": [3.6, ["props/prop_tent", 0, -1.8, 0, 0.9], ["props/prop_campfire", 0.2, 1.4, 0, 0.9], ["sled", 2.7, 0.2, 170, 1.0],
+	["cairn", -2.6, 1.0, 0, 1.0], ["light", 0.2, 1.4, 0.8, Color(1.0, 0.55, 0.22), 1.8, 9.0]],
 	"bones": [4.2, ["skeleton", 0, 0, 25, 1.0]],
 	"bones_big": [6.8, ["skeleton", 0, 0, 25, 1.75]],
 	"pots": [1.6, ["pots", 0, 0, 0, 1.1], ["pots", 1.3, -0.6, 140, 0.8]],
 	"flags": [3.8, ["flag_line", 0, 0, 0, 1.0], ["shrine", 0.2, -1.8, 0, 0.9], ["pots", 2.0, -1.6, 0, 0.8]],
-	"caravan": [4.0, ["cart", -1.6, 0.4, 100, 1.1], ["cart", 1.7, -1.2, 60, 1.0], ["pots", 1.8, 1.6, 20, 1.0], ["props/prop_campfire", -0.2, 2.7, 0, 0.8], ["props/prop_crate_wood", -2.9, -1.5, 15, 0.8]],
+	"caravan": [4.0, ["cart", -1.6, 0.4, 100, 1.1], ["cart", 1.7, -1.2, 60, 1.0], ["pots", 1.8, 1.6, 20, 1.0],
+	["props/prop_campfire", -0.2, 2.7, 0, 0.8], ["props/prop_crate_wood", -2.9, -1.5, 15, 0.8]],
 	"vents": [3.0, ["vent", 0, 0, 0, 1.3], ["vent", 2.1, 0.9, 140, 0.75], ["light", 0, 0, 1.8, Color(1.0, 0.4, 0.12), 1.8, 9.0]],
 	"boat": [2.8, ["rowboat", 0, 0, 25, 1.0], ["fish_traps", 1.9, 0.9, 40, 0.9]],
 	"catch": [2.4, ["fish_traps", 0, 0, 0, 1.0], ["buoy", -1.5, 0.6, 0, 0.8], ["props/prop_barrel", 1.6, -0.9, 0, 0.9]],
 	"anchor": [2.6, ["anchor", 0, 0, 20, 1.2], ["buoy", -1.7, 1.0, 0, 0.9]],
 	"stargazer": [2.6, ["telescope", 0, 0, 30, 1.2], ["props/prop_bench", 1.2, 1.6, 200, 0.9], ["milestone", -1.8, 0.3, 0, 0.9]],
 	"crystals": [2.4, ["crystals", 0, 0, 0, 1.1], ["crystals", 1.7, 0.9, 120, 0.6], ["light", 0, 0.3, 1.4, Color(0.4, 0.85, 1.0), 1.4, 8.0]],
-	"crystals_big": [3.6, ["crystals", 0, 0, 0, 2.0], ["crystals", 2.6, 1.0, 70, 1.0], ["crystals", -2.2, -1.2, 190, 0.8], ["light", 0, 0.4, 2.2, Color(0.4, 0.85, 1.0), 2.0, 12.0]],
+	"crystals_big": [3.6, ["crystals", 0, 0, 0, 2.0], ["crystals", 2.6, 1.0, 70, 1.0], ["crystals", -2.2, -1.2, 190, 0.8],
+	["light", 0, 0.4, 2.2, Color(0.4, 0.85, 1.0), 2.0, 12.0]],
 	"parcels": [2.4, ["parcel_heap", 0, 0, 0, 1.2], ["postbox", 1.8, 0.6, -20, 1.0]],
 	"parcels_big": [4.2, ["parcel_heap", 0, 0, 0, 2.1], ["parcel_heap", 2.9, 1.0, 80, 1.1], ["cart", -2.9, 1.2, 150, 1.0], ["postbox", 1.6, 2.8, 10, 1.0]],
 	"postbox": [1.0, ["postbox", 0, 0, 0, 1.0]],
@@ -78,19 +95,44 @@ const SCENES := {
 
 ## Every world: what stands by its roads, what is out in the open (with how many), stone and rock colours.
 const WORLDS := {
-	"verdance": {"road": ["signpost", "cart_stop", "rest", "milestone", "woodcutter", "fallen", "shrine", "columns", "wreck", "checkpoint"], "wild": {"ruins": 3, "arch": 3, "fallen": 7, "camp": 2, "wreck": 2, "face": 2, "woodcutter": 3, "columns": 3}, "stone": Color(0.52, 0.55, 0.46), "rock": Color(0.44, 0.46, 0.42)},
-	"tessaly": {"road": ["cairn", "signpost", "sledge", "ice", "ice_camp", "power", "cairn", "wreck", "ice"], "wild": {"ice_big": 9, "ice": 8, "ice_camp": 2, "wreck": 2, "columns": 2, "relay": 2, "bones": 1}, "stone": Color(0.66, 0.74, 0.86), "rock": Color(0.5, 0.56, 0.66)},
-	"solenne": {"road": ["pots", "signpost", "caravan", "flags", "milestone", "bones", "columns", "pots", "wreck"], "wild": {"bones_big": 3, "bones": 3, "ruins": 4, "arch": 3, "face": 2, "caravan": 2, "columns": 3}, "stone": Color(0.82, 0.64, 0.46), "rock": Color(0.7, 0.46, 0.32)},
-	"embrys": {"road": ["pipes", "power", "vents", "depot", "checkpoint", "cargo", "signpost"], "wild": {"vents": 12, "wreck": 3, "pipes": 3, "bones": 2, "relay": 2}, "stone": Color(0.36, 0.3, 0.32), "rock": Color(0.26, 0.21, 0.22)},
-	"oriel": {"road": ["boat", "catch", "signpost", "rest", "anchor", "pots", "shrine", "catch"], "wild": {"boat": 6, "anchor": 4, "catch": 4, "columns": 4, "arch": 3, "face": 1, "wreck": 2}, "stone": Color(0.84, 0.8, 0.76), "rock": Color(0.62, 0.62, 0.62)},
-	"kaldra": {"road": ["depot", "pipes", "checkpoint", "face", "power", "milestone", "columns"], "wild": {"face": 5, "ruins": 5, "columns": 4, "arch": 4, "wreck": 2, "relay": 2}, "stone": Color(0.66, 0.44, 0.34), "rock": Color(0.5, 0.32, 0.25)},
-	"meridian": {"road": ["flags", "stargazer", "caravan", "crystals", "milestone", "camp", "shrine", "signpost"], "wild": {"crystals_big": 5, "crystals": 9, "stargazer": 3, "columns": 3, "arch": 2, "camp": 2, "bones": 1}, "stone": Color(0.52, 0.46, 0.58), "rock": Color(0.36, 0.31, 0.4)},
-	"seren": {"road": ["shrine", "columns", "crystals", "rest", "milestone", "planters"], "wild": {"arch": 5, "columns": 6, "face": 3, "ruins": 3, "crystals": 5}, "stone": Color(0.88, 0.86, 0.8), "rock": Color(0.6, 0.62, 0.58)},
-	"haven": {"road": ["farmyard", "signpost", "cart_stop", "postbox", "well", "rest", "woodcutter", "milestone", "checkpoint", "farmyard"], "wild": {"farmyard": 5, "fallen": 5, "woodcutter": 4, "arch": 2, "ruins": 2, "camp": 2, "wreck": 3, "boat": 2}, "stone": Color(0.6, 0.6, 0.54), "rock": Color(0.48, 0.49, 0.46)},
-	"vesper": {"road": ["checkpoint", "power", "relay", "cargo", "pipes", "antenna", "signpost", "wreck"], "wild": {"wreck": 5, "relay": 4, "antenna": 5, "pipes": 3, "columns": 3, "ruins": 2, "depot": 2}, "stone": Color(0.46, 0.46, 0.52), "rock": Color(0.36, 0.35, 0.39)},
-	"farthing": {"road": ["postbox", "parcels", "cart_stop", "signpost", "parcels_big", "rest", "farmyard", "postbox"], "wild": {"parcels_big": 9, "parcels": 7, "fallen": 5, "arch": 2, "cart_stop": 4, "columns": 2}, "stone": Color(0.76, 0.68, 0.56), "rock": Color(0.6, 0.53, 0.45)},
-	"jubilee": {"road": ["fair_cart", "rest", "fair_balloons", "signpost", "planters", "fair_teacup", "postbox", "fair_booth"], "wild": {"fair_teacup": 7, "fair_balloons": 7, "fair_horse": 8, "fair_cart": 5, "arch": 3, "columns": 4, "face": 2}, "stone": Color(0.7, 0.62, 0.72), "rock": Color(0.45, 0.42, 0.55)},
-	"halcyon": {"road": [], "deck": {"planters": 9, "planter": 8, "vending": 6, "kiosk": 5, "cargo": 8, "ac": 14, "dish": 6, "antenna": 5, "parked": 5, "power": 2}, "wild": {}, "stone": Color(0.78, 0.78, 0.8), "rock": Color(0.6, 0.6, 0.62)},
+	"verdance": {"road": ["signpost", "cart_stop", "rest", "milestone", "woodcutter", "fallen", "shrine", "columns", "wreck", "checkpoint"],
+	"wild": {"ruins": 3, "arch": 3, "fallen": 7, "camp": 2, "wreck": 2, "face": 2, "woodcutter": 3, "columns": 3},
+	"stone": Color(0.52, 0.55, 0.46), "rock": Color(0.44, 0.46, 0.42)},
+	"tessaly": {"road": ["cairn", "signpost", "sledge", "ice", "ice_camp", "power", "cairn", "wreck", "ice"],
+	"wild": {"ice_big": 9, "ice": 8, "ice_camp": 2, "wreck": 2, "columns": 2, "relay": 2, "bones": 1}, "stone": Color(0.66, 0.74, 0.86),
+	"rock": Color(0.5, 0.56, 0.66)},
+	"solenne": {"road": ["pots", "signpost", "caravan", "flags", "milestone", "bones", "columns", "pots", "wreck"],
+	"wild": {"bones_big": 3, "bones": 3, "ruins": 4, "arch": 3, "face": 2, "caravan": 2, "columns": 3}, "stone": Color(0.82, 0.64, 0.46),
+	"rock": Color(0.7, 0.46, 0.32)},
+	"embrys": {"road": ["pipes", "power", "vents", "depot", "checkpoint", "cargo", "signpost"],
+	"wild": {"vents": 12, "wreck": 3, "pipes": 3, "bones": 2, "relay": 2}, "stone": Color(0.36, 0.3, 0.32),
+	"rock": Color(0.26, 0.21, 0.22)},
+	"oriel": {"road": ["boat", "catch", "signpost", "rest", "anchor", "pots", "shrine", "catch"],
+	"wild": {"boat": 6, "anchor": 4, "catch": 4, "columns": 4, "arch": 3, "face": 1, "wreck": 2}, "stone": Color(0.84, 0.8, 0.76),
+	"rock": Color(0.62, 0.62, 0.62)},
+	"kaldra": {"road": ["depot", "pipes", "checkpoint", "face", "power", "milestone", "columns"],
+	"wild": {"face": 5, "ruins": 5, "columns": 4, "arch": 4, "wreck": 2, "relay": 2}, "stone": Color(0.66, 0.44, 0.34),
+	"rock": Color(0.5, 0.32, 0.25)},
+	"meridian": {"road": ["flags", "stargazer", "caravan", "crystals", "milestone", "camp", "shrine", "signpost"],
+	"wild": {"crystals_big": 5, "crystals": 9, "stargazer": 3, "columns": 3, "arch": 2, "camp": 2, "bones": 1},
+	"stone": Color(0.52, 0.46, 0.58), "rock": Color(0.36, 0.31, 0.4)},
+	"seren": {"road": ["shrine", "columns", "crystals", "rest", "milestone", "planters"],
+	"wild": {"arch": 5, "columns": 6, "face": 3, "ruins": 3, "crystals": 5}, "stone": Color(0.88, 0.86, 0.8),
+	"rock": Color(0.6, 0.62, 0.58)},
+	"haven": {"road": ["farmyard", "signpost", "cart_stop", "postbox", "well", "rest", "woodcutter", "milestone", "checkpoint", "farmyard"],
+	"wild": {"farmyard": 5, "fallen": 5, "woodcutter": 4, "arch": 2, "ruins": 2, "camp": 2, "wreck": 3, "boat": 2},
+	"stone": Color(0.6, 0.6, 0.54), "rock": Color(0.48, 0.49, 0.46)},
+	"vesper": {"road": ["checkpoint", "power", "relay", "cargo", "pipes", "antenna", "signpost", "wreck"],
+	"wild": {"wreck": 5, "relay": 4, "antenna": 5, "pipes": 3, "columns": 3, "ruins": 2, "depot": 2}, "stone": Color(0.46, 0.46, 0.52),
+	"rock": Color(0.36, 0.35, 0.39)},
+	"farthing": {"road": ["postbox", "parcels", "cart_stop", "signpost", "parcels_big", "rest", "farmyard", "postbox"],
+	"wild": {"parcels_big": 9, "parcels": 7, "fallen": 5, "arch": 2, "cart_stop": 4, "columns": 2}, "stone": Color(0.76, 0.68, 0.56),
+	"rock": Color(0.6, 0.53, 0.45)},
+	"jubilee": {"road": ["fair_cart", "rest", "fair_balloons", "signpost", "planters", "fair_teacup", "postbox", "fair_booth"],
+	"wild": {"fair_teacup": 7, "fair_balloons": 7, "fair_horse": 8, "fair_cart": 5, "arch": 3, "columns": 4, "face": 2},
+	"stone": Color(0.7, 0.62, 0.72), "rock": Color(0.45, 0.42, 0.55)},
+	"halcyon": {"road": [], "deck": {"planters": 9, "planter": 8, "vending": 6, "kiosk": 5, "cargo": 8, "ac": 14, "dish": 6, "antenna": 5,
+	"parked": 5, "power": 2}, "wild": {}, "stone": Color(0.78, 0.78, 0.8), "rock": Color(0.6, 0.6, 0.62)},
 }
 
 const CACHES := 4
@@ -125,7 +167,8 @@ func _ready() -> void:
 	var stone: Color = w["stone"]
 	_palette = {"masonry": stone, "stone": stone.lightened(0.12), "rock": w["rock"]}
 	if world in ["tessaly", "embrys", "kaldra", "vesper", "solenne"]:
-		_palette["plain_green"] = {"tessaly": Color(0.9, 0.95, 1.0), "embrys": Color(0.3, 0.2, 0.18), "kaldra": Color(0.7, 0.4, 0.22), "vesper": Color(0.3, 0.38, 0.36), "solenne": Color(0.8, 0.62, 0.4)}[world]
+		_palette["plain_green"] = {"tessaly": Color(0.9, 0.95, 1.0), "embrys": Color(0.3, 0.2, 0.18), "kaldra": Color(0.7, 0.4, 0.22),
+			"vesper": Color(0.3, 0.38, 0.36), "solenne": Color(0.8, 0.62, 0.4)}[world]
 	elif world == "meridian":
 		_palette["plain_green"] = Color(0.4, 0.34, 0.6)
 	elif world == "farthing":
@@ -135,7 +178,10 @@ func _ready() -> void:
 	if not is_inside_tree():
 		return
 	_space = get_world_3d().direct_space_state
-	_path = {"verdance": Mossgate.bare, "tessaly": FrostStation.bare, "solenne": Saltreach.bare, "embrys": CinderRest.bare, "oriel": LumenReach.bare, "kaldra": Anvilhome.bare, "meridian": Twilight.path_distance, "seren": SerenGarden.bare, "haven": HavenTown.bare, "vesper": Stormwatch.bare, "farthing": Postlands.bare_distance, "jubilee": Fairground.bare_distance}.get(world, Callable())
+	_path = {"verdance": Mossgate.bare, "tessaly": FrostStation.bare, "solenne": Saltreach.bare, "embrys": CinderRest.bare,
+		"oriel": LumenReach.bare, "kaldra": Anvilhome.bare, "meridian": Twilight.path_distance, "seren": SerenGarden.bare,
+		"haven": HavenTown.bare, "vesper": Stormwatch.bare, "farthing": Postlands.bare_distance,
+		"jubilee": Fairground.bare_distance}.get(world, Callable())
 	_player = get_tree().get_first_node_in_group("player")
 	_find_keep_clear()
 	if w.has("deck"):
@@ -372,13 +418,15 @@ func _piece(root: Node3D, id: String, at: Vector3, yaw: float, s: float) -> Node
 		Build.collider_box(body, Vector3(shape[0], shape[1], shape[2]) * s, Vector3(0, shape[1] * s * 0.5, 0))
 	var pal := _palette.duplicate()
 	if id in ["cart", "hover_truck", "generator", "rowboat", "props/prop_crate", "pipe_stack"]:
-		pal["paint_body"] = [Color(0.92, 0.7, 0.2), Color(0.82, 0.3, 0.2), Color(0.25, 0.5, 0.66), Color(0.38, 0.58, 0.36), Color(0.86, 0.84, 0.76)][_rng.randi() % 5]
+		pal["paint_body"] = [Color(0.92, 0.7, 0.2), Color(0.82, 0.3, 0.2), Color(0.25, 0.5, 0.66), Color(0.38, 0.58, 0.36),
+			Color(0.86, 0.84, 0.76)][_rng.randi() % 5]
 	if world == "embrys" and id == "bones":
 		pal["bone"] = Color(0.5, 0.42, 0.38)
 	if world == "meridian" and id == "crystals":
 		pal["glow_cool"] = [Color(0.5, 0.6, 1.0), Color(0.85, 0.5, 1.0), Color(0.35, 0.9, 1.0)][_rng.randi() % 3]
 	var m := Models.place(body, id if id.contains("/") else DIR + id, Vector3.ZERO, 0.0, s, pal)
-	var far := 150.0 if id in ["ruin_arch", "ruin_head", "ruin_column", "ruin_wall", "wreck_pod", "antenna", "sat_dish", "ice_spikes", "crystals", "skeleton", "parcel_heap", "props/prop_tent"] else 85.0
+	var far := 150.0 if id in ["ruin_arch", "ruin_head", "ruin_column", "ruin_wall", "wreck_pod", "antenna", "sat_dish", "ice_spikes",
+		"crystals", "skeleton", "parcel_heap", "props/prop_tent"] else 85.0
 	for g in Surf.meshes(m):
 		(g as GeometryInstance3D).visibility_range_end = far * (0.7 if Game.quality == 0 else 1.0)
 		(g as GeometryInstance3D).visibility_range_end_margin = 6.0
@@ -409,7 +457,8 @@ func _hide_caches() -> void:
 				if not top.is_empty() and top.normal.y > 0.98 and _clear_of_people(top.position, 1.0) and _near_marker(top.position):
 					y = top.position.y
 					for q in 4:
-						var g := _ray(Vector3(x + cos(q * PI * 0.5), y + 1.0, z + sin(q * PI * 0.5)), Vector3(x + cos(q * PI * 0.5), y - 0.4, z + sin(q * PI * 0.5)))
+						var g := _ray(Vector3(x + cos(q * PI * 0.5), y + 1.0, z + sin(q * PI * 0.5)),
+							Vector3(x + cos(q * PI * 0.5), y - 0.4, z + sin(q * PI * 0.5)))
 						if g.is_empty() or absf(g.position.y - y) > 0.06:
 							y = -999.0
 							break

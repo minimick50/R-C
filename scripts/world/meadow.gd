@@ -110,7 +110,8 @@ func _ready() -> void:
 	var k: Array = KINDS[world]
 	var q := Game.quality
 	var ground: ShaderMaterial = land.material_override
-	var rings := [[_tuft, [9.0, 14.0, 19.0][q], 0.0, [0.42, 0.33, 0.27][q], 1.0], [_far_tuft, [0.0, 34.0, 52.0][q], [9.0, 14.0, 19.0][q], [1.0, 0.72, 0.62][q], 1.15]]
+	var rings := [[_tuft, [9.0, 14.0, 19.0][q], 0.0, [0.42, 0.33, 0.27][q], 1.0],
+		[_far_tuft, [0.0, 34.0, 52.0][q], [9.0, 14.0, 19.0][q], [1.0, 0.72, 0.62][q], 1.15]]
 	for r in rings:
 		if r[1] <= 0.0:
 			continue
@@ -135,7 +136,9 @@ func _ready() -> void:
 		mi.custom_aabb = AABB(Vector3(mid.x - half, -100, mid.y - half), Vector3(half * 2, 300, half * 2))
 		var m := ShaderMaterial.new()
 		m.shader = preload("res://shaders/meadow.gdshader")
-		for e in [["height_map", height_tex], ["color_map", color_tex], ["grow_map", _tex], ["detail_noise", ground.get_shader_parameter("detail_noise")], ["half_size", half], ["middle", mid], ["grid", float(n)], ["reach", r[1]], ["inner", r[2]], ["cell", step],
+		for e in [["height_map", height_tex], ["color_map", color_tex], ["grow_map", _tex],
+			["detail_noise", ground.get_shader_parameter("detail_noise")], ["half_size", half], ["middle", mid], ["grid", float(n)],
+			["reach", r[1]], ["inner", r[2]], ["cell", step],
 				["tall", k[0] * float(r[4])], ["wide", k[1]], ["patchy", k[2]], ["tip", k[3]], ["tip_mix", k[4]]]:
 			m.set_shader_parameter(e[0], e[1])
 		for u in ["saturation", "brightness"]:

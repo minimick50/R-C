@@ -754,7 +754,8 @@ func _process(delta: float) -> void:
 		fast = 5.0
 	_fov_add = lerpf(_fov_add, fast, clampf(delta * (8.0 if fast > _fov_add else 3.0), 0.0, 1.0))
 	_fov_punch = lerpf(_fov_punch, 0.0, clampf(delta * 7.0, 0.0, 1.0))
-	camera.fov = lerpf(camera.fov, Game.fov + minf(_fov_add + _fov_punch, 11.0) - (14.0 if aiming else 0.0) - prism_charge * 5.0, clampf(delta * 12.0, 0.0, 1.0))
+	camera.fov = lerpf(camera.fov, Game.fov + minf(_fov_add + _fov_punch, 11.0) - (14.0 if aiming else 0.0) - prism_charge * 5.0,
+		clampf(delta * 12.0, 0.0, 1.0))
 	# Recoil is a spring, shake is smooth noise driven by trauma squared. Neither moves where shots go.
 	if _shake > 0.0:
 		add_trauma(_shake * 0.7)
@@ -813,7 +814,8 @@ func _boots(strength: float, time: float) -> void:
 	_boot_t = maxf(_boot_t, time)
 
 func _surface() -> String:
-	if global_position.y < Terrain.water_level + 0.2 and Terrain.water_level > -50.0 and Terrain.height_at(global_position.x, global_position.z) < Terrain.water_level:
+	if global_position.y < Terrain.water_level + 0.2 and Terrain.water_level > -50.0 and Terrain.height_at(global_position.x,
+			global_position.z) < Terrain.water_level:
 		return "foot_water"
 	if global_position.y > Terrain.height_at(global_position.x, global_position.z) + 0.3:
 		return "foot_metal"
@@ -865,7 +867,8 @@ func _animate_gun(delta: float) -> void:
 	model.arm_kick = clampf(_gun_rot * 0.6, 0.0, 16.0)
 	var w: Node3D = weapon_models.get(current_weapon)
 	if w:
-		var hot := 0.004 * clampf((heat - 60.0) / 40.0, 0.0, 1.0) if current_weapon == "blaster" else (0.006 * prism_charge if current_weapon == "prism" else 0.0)
+		var hot := 0.004 * clampf((heat - 60.0) / 40.0, 0.0,
+			1.0) if current_weapon == "blaster" else (0.006 * prism_charge if current_weapon == "prism" else 0.0)
 		w.rotation_degrees = Vector3(90.0 - _gun_rot, 0, 0)
 		w.position = (w.get_meta("rest") as Vector3) + Vector3(randf_range(-hot, hot), _gun_kick, randf_range(-hot, hot))
 
@@ -1039,7 +1042,8 @@ func _combat(delta: float, firing: bool) -> void:
 			Game.stats_changed.emit()
 			var dir2 := (target - from).normalized()
 			for k in ([0, -1, 1] if Mastery.evolved("crossbow") else [0]):
-				var p2 := Projectile.spawn(get_parent(), from, dir2.rotated(Vector3.UP, k * 0.07) * 80.0, Game.weapon_damage("crossbow", 48.0), "bolt", "player", Color(0.5, 1.0, 0.4))
+				var p2 := Projectile.spawn(get_parent(), from, dir2.rotated(Vector3.UP, k * 0.07) * 80.0,
+					Game.weapon_damage("crossbow", 48.0), "bolt", "player", Color(0.5, 1.0, 0.4))
 				p2.gravity = 3.0
 				p2.exclude = [get_rid()]
 				if Game.upgrades.get("crossbow", 0) >= 2:
@@ -1054,7 +1058,8 @@ func _combat(delta: float, firing: bool) -> void:
 			var up := right.cross(base).normalized()
 			for i in (14 if Mastery.evolved("scattergun") else 9):
 				var spread := right * randf_range(-1, 1) * 0.085 + up * randf_range(-1, 1) * 0.06
-				var p3 := Projectile.spawn(get_parent(), from, (base + spread).normalized() * 85.0, Game.weapon_damage("scattergun", 7.5), "pellet", "player", Color(1.0, 0.4, 0.6))
+				var p3 := Projectile.spawn(get_parent(), from, (base + spread).normalized() * 85.0, Game.weapon_damage("scattergun", 7.5),
+					"pellet", "player", Color(1.0, 0.4, 0.6))
 				p3.life = 0.48 if Mastery.trick("scattergun") else 0.32
 				p3.exclude = [get_rid()]
 			_fire_cd = 0.8 / (1.0 + 0.06 * Mastery.rank("hands"))
@@ -1180,7 +1185,8 @@ func _prism_beam_fx(from: Vector3, end: Vector3, charge: float, full: bool) -> v
 	inner.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	if full:
 		for k in 3:
-			var band := Build.cyl(root, r * 2.6, seg_len, Build.glow([Color(1, 0.4, 0.5), Color(0.4, 1, 0.6), Color(0.45, 0.6, 1)][k], 1.5), Vector3(cos(k * 2.1) * r, 0, sin(k * 2.1) * r), Vector3.ZERO, -1.0, 6)
+			var band := Build.cyl(root, r * 2.6, seg_len, Build.glow([Color(1, 0.4, 0.5), Color(0.4, 1, 0.6), Color(0.45, 0.6, 1)][k], 1.5),
+				Vector3(cos(k * 2.1) * r, 0, sin(k * 2.1) * r), Vector3.ZERO, -1.0, 6)
 			band.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			band.transparency = 0.5
 	var tw := root.create_tween()
@@ -1272,7 +1278,8 @@ func _seeker_fire(from: Vector3, target: Vector3) -> void:
 		Sfx.play("wpn_seeker", -5.0, 0.95 + i * 0.06)
 		_recoil("seeker", 0.6)
 		var launch := (dir + right * (-0.45 + i * 0.9 / (volley - 1)) + Vector3.UP * 0.35).normalized()
-		var p := Projectile.spawn(get_parent(), from + right * (-0.1 + i * 0.07), launch * 34.0, Game.weapon_damage("seeker", 16.0), "seeker", "player", Color(0.3, 1.0, 0.8))
+		var p := Projectile.spawn(get_parent(), from + right * (-0.1 + i * 0.07), launch * 34.0, Game.weapon_damage("seeker", 16.0),
+			"seeker", "player", Color(0.3, 1.0, 0.8))
 		p.exclude = [get_rid()]
 		p.explode_radius = 3.2 if Mastery.evolved("seeker") else 2.0
 		p.life = 2.6
@@ -1392,7 +1399,8 @@ func _phaser(delta: float, firing: bool) -> void:
 	var dir := (end - from).normalized()
 	_phaser_beam.look_at(_phaser_beam.global_position + dir, Vector3.UP if abs(dir.y) < 0.99 else Vector3.RIGHT)
 	_phaser_beam.rotate_object_local(Vector3.RIGHT, PI * 0.5)
-	_phaser_beam.scale = Vector3(0.6 + _phaser_ramp + sin(Time.get_ticks_msec() * 0.05) * 0.2, len, 0.6 + _phaser_ramp + sin(Time.get_ticks_msec() * 0.05) * 0.2)
+	_phaser_beam.scale = Vector3(0.6 + _phaser_ramp + sin(Time.get_ticks_msec() * 0.05) * 0.2, len,
+		0.6 + _phaser_ramp + sin(Time.get_ticks_msec() * 0.05) * 0.2)
 	_phaser_tick -= delta
 	if _phaser_tick <= 0.0:
 		_phaser_tick = 0.1
@@ -1891,7 +1899,8 @@ func _stamp() -> void:
 		Build.torus(r, k[0], k[1], Build.glow(c, 3.0)).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	for k in 12:
 		var a := k * TAU / 12.0
-		Build.box(r, Vector3(0.05, 0.03, 0.14), Build.glow(c, 3.0), Vector3(sin(a) * 1.06, 0, cos(a) * 1.06), Vector3(0, rad_to_deg(a), 0)).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		Build.box(r, Vector3(0.05, 0.03, 0.14), Build.glow(c, 3.0), Vector3(sin(a) * 1.06, 0, cos(a) * 1.06),
+			Vector3(0, rad_to_deg(a), 0)).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var beam := Build.cyl(postmark, 0.5, 5.0, Build.glow(Color(c, 0.1), 0.8), Vector3(0, 2.5, 0), Vector3.ZERO, 0.75, 20)
 	beam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	Build.light(postmark, Vector3(0, 0.6, 0), c, 1.2, 5.0)

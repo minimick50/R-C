@@ -150,7 +150,8 @@ func pave(mat: Material, kerb: Material) -> void:
 		var a: Vector2 = g[0]
 		var b: Vector2 = g[1]
 		var d := b - a
-		var m := Build.box(self, Vector3(float(g[2]), 0.12, d.length()), mat, Vector3((a.x + b.x) * 0.5, 0.0, (a.y + b.y) * 0.5), Vector3(0, rad_to_deg(atan2(d.x, d.y)), 0))
+		var m := Build.box(self, Vector3(float(g[2]), 0.12, d.length()), mat, Vector3((a.x + b.x) * 0.5, 0.0, (a.y + b.y) * 0.5),
+			Vector3(0, rad_to_deg(atan2(d.x, d.y)), 0))
 		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	for g in plan["rounds"]:
 		var c: Vector2 = g[0]

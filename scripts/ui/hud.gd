@@ -238,7 +238,8 @@ func fade_to(alpha: float, time := 0.6) -> Tween:
 	return t
 
 func damage_number(pos: Vector3, amount: float, crit: bool) -> void:
-	_numbers.append([pos + Vector3(randf_range(-0.3, 0.3), 0, randf_range(-0.3, 0.3)), str(int(round(amount))) + ("!" if crit else ""), Color(1.0, 0.85, 0.3) if crit else Color(1, 1, 1), 0.0])
+	_numbers.append([pos + Vector3(randf_range(-0.3, 0.3), 0, randf_range(-0.3, 0.3)), str(int(round(amount))) + ("!" if crit else ""),
+		Color(1.0, 0.85, 0.3) if crit else Color(1, 1, 1), 0.0])
 	_hitmarker = 0.15
 	if amount <= 0.0:
 		_numbers.pop_back()
@@ -368,7 +369,8 @@ func _draw_postmark() -> void:
 	var sp := _spot(cam, pos)
 	var col := Color(1.0, 0.55, 0.4)
 	_icon("stamp", Rect2(sp - Vector2(15, 15), Vector2(30, 30)), col)
-	canvas.draw_arc(sp, 23.0, -PI * 0.5, -PI * 0.5 + TAU * clampf(player.postmark_t / player.postmark_time(), 0.0, 1.0), 32, col if player.postmark_t > 8.0 else UI.RED, 3.0)
+	canvas.draw_arc(sp, 23.0, -PI * 0.5, -PI * 0.5 + TAU * clampf(player.postmark_t / player.postmark_time(), 0.0, 1.0), 32,
+		col if player.postmark_t > 8.0 else UI.RED, 3.0)
 	_text(sp + Vector2(-60, 44), UI.key("postmark") + "  RECALL", 14, col, HORIZONTAL_ALIGNMENT_CENTER, 120)
 
 func _draw_tether_target() -> void:
@@ -456,7 +458,8 @@ func _draw_stats() -> void:
 	var hcol := UI.GREEN if hf > 0.3 else UI.RED
 	_icon("heart", Rect2(x + 94, y + 13, 24, 24), hcol)
 	_bar(Rect2(x + 124, y + 15, 270, 20), hf, hcol, Color(0, 0, 0, 0.55), _ghost)
-	canvas.draw_string_outline(font, Vector2(x + 124, y + 32), "%d / %d" % [ceil(Game.health), Game.max_health], HORIZONTAL_ALIGNMENT_CENTER, 270, 16, 5, Color(0, 0, 0, 0.7))
+	canvas.draw_string_outline(font, Vector2(x + 124, y + 32), "%d / %d" % [ceil(Game.health), Game.max_health],
+		HORIZONTAL_ALIGNMENT_CENTER, 270, 16, 5, Color(0, 0, 0, 0.7))
 	canvas.draw_string(font, Vector2(x + 124, y + 32), "%d / %d" % [ceil(Game.health), Game.max_health], HORIZONTAL_ALIGNMENT_CENTER, 270, 16, Color.WHITE)
 	# Credits
 	var s := 1.0 + _credit_pop * 0.18
@@ -464,7 +467,9 @@ func _draw_stats() -> void:
 	canvas.draw_string(UI.title_font, Vector2(x + 128, y + 74), str(int(round(_shown_credits))), HORIZONTAL_ALIGNMENT_LEFT, -1, int(24 * s), UI.GOLD)
 	# Gadgets
 	var gx := x + 372.0
-	for g in [["postmark", "stamp", player.postmark != null, Color(1.0, 0.5, 0.35)], ["glider", "parachute", player.gliding, Color(0.5, 0.9, 1.0)], ["uplink", "broadcast", player.uplink_target != null, Color(1.0, 0.62, 0.25)], ["tether", "link", player.tether_target != null, Color(0.5, 1.0, 0.85)]]:
+	for g in [["postmark", "stamp", player.postmark != null, Color(1.0, 0.5, 0.35)],
+			["glider", "parachute", player.gliding, Color(0.5, 0.9, 1.0)], ["uplink", "broadcast", player.uplink_target != null,
+			Color(1.0, 0.62, 0.25)], ["tether", "link", player.tether_target != null, Color(0.5, 1.0, 0.85)]]:
 		if Game.flags.has(g[0]):
 			_icon(g[1], Rect2(gx, y + 53, 24, 24), g[3] if g[2] else Color(g[3], 0.35))
 			gx -= 34.0
@@ -475,14 +480,16 @@ const SLOTS := ["blaster", "crossbow", "phaser", "scattergun", "arc", "seeker", 
 func _gauge(w: String) -> Array:
 	var col: Color = Gear.INFO[w]["color"]
 	match w:
-		"blaster": return [player.heat / 100.0, UI.RED if player.overheated else col.lerp(UI.RED, player.heat / 130.0), "OVERHEATED" if player.overheated else "HEAT"]
+		"blaster": return [player.heat / 100.0, UI.RED if player.overheated else col.lerp(UI.RED, player.heat / 130.0),
+			"OVERHEATED" if player.overheated else "HEAT"]
 		"crossbow": return [float(Game.bolts) / maxf(Game.max_bolts, 1.0), col if Game.bolts > 0 else UI.RED, "%d BOLTS" % Game.bolts]
 		"phaser": return [player.phaser_energy / 100.0, col, "ENERGY"]
 		"scattergun": return [1.0 - clampf(player._fire_cd / 0.8, 0.0, 1.0), col, "SHELLS"]
 		"arc": return [1.0 - clampf(player._fire_cd / 0.6, 0.0, 1.0), col, "CHAINS"]
 		"seeker": return [1.0 - clampf(player._fire_cd / 1.1, 0.0, 1.0), col, "LOCKS ON"]
 		"frost": return [1.0, col, "FREEZES SOLID"]
-		"prism": return [player.prism_charge, Color.WHITE if player.prism_charge >= 0.98 else col, "RELEASE!" if player.prism_charge >= 0.98 else "HOLD TO CHARGE"]
+		"prism": return [player.prism_charge, Color.WHITE if player.prism_charge >= 0.98 else col,
+			"RELEASE!" if player.prism_charge >= 0.98 else "HOLD TO CHARGE"]
 		"grav": return [player.grav_ready_fraction(), col, "READY" if player.grav_ready() else "WELL ACTIVE"]
 		"disc": return [1.0 if player.disc_ready() else 0.0, col, "IN HAND" if player.disc_ready() else "IN FLIGHT"]
 	return [1.0, col, ""]
@@ -499,7 +506,8 @@ func _draw_weapon(size: Vector2) -> void:
 	var pop := 1.0 + _weapon_t * 0.25
 	var iw := Vector2(134, 70) * pop
 	_icon("gun_" + w, Rect2(r.position + Vector2(79, 49) - iw * 0.5, iw))
-	canvas.draw_string(UI.title_font, r.position + Vector2(162, 34), Mastery.weapon_name(w).to_upper(), HORIZONTAL_ALIGNMENT_LEFT, 212, 19, col.lerp(Color.WHITE, 0.25))
+	canvas.draw_string(UI.title_font, r.position + Vector2(162, 34), Mastery.weapon_name(w).to_upper(), HORIZONTAL_ALIGNMENT_LEFT, 212, 19,
+		col.lerp(Color.WHITE, 0.25))
 	var lvl := Mastery.weapon_level(w)
 	for k in 5:
 		var at := r.position + Vector2(300 + k * 14, 80)
@@ -535,7 +543,8 @@ func _draw_compass(size: Vector2) -> void:
 		var rel := wrapf(dirs[k] - yaw, -PI, PI)
 		if abs(rel) < 1.2:
 			var x := cx - rel / 1.2 * w * 0.5
-			_text(Vector2(x - 20, top + 22), k, 16 if k.length() == 1 else 12, Color(1, 1, 1, 0.95 if k.length() == 1 else 0.6), HORIZONTAL_ALIGNMENT_CENTER, 40)
+			_text(Vector2(x - 20, top + 22), k, 16 if k.length() == 1 else 12, Color(1, 1, 1, 0.95 if k.length() == 1 else 0.6),
+				HORIZONTAL_ALIGNMENT_CENTER, 40)
 	var target := Game.tracked_marker_node()
 	if target:
 		var to := target.global_position - player.global_position

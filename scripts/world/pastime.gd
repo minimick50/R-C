@@ -113,7 +113,9 @@ static func settle() -> void:
 
 ## The best he has done at a world's pastime, in words.
 static func record(world: String) -> String:
-	var said := {"verdance": ["logs", "%d metres"], "halcyon": ["ball", "%d points"], "meridian": ["starfall", "%d points"], "seren": ["song", "%d notes"], "haven": ["skim", "%d skips"], "vesper": ["jars", "%d jars"], "farthing": ["tall", "%d parcels"], "jubilee": ["whack", "%d points"], "kaldra": ["magnet", "%d seconds"]}
+	var said := {"verdance": ["logs", "%d metres"], "halcyon": ["ball", "%d points"], "meridian": ["starfall", "%d points"],
+		"seren": ["song", "%d notes"], "haven": ["skim", "%d skips"], "vesper": ["jars", "%d jars"], "farthing": ["tall", "%d parcels"],
+		"jubilee": ["whack", "%d points"], "kaldra": ["magnet", "%d seconds"]}
 	if said.has(world):
 		var b := best(said[world][0])
 		return "" if b == 0.0 else String(said[world][1]) % int(ceil(b))

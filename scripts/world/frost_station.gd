@@ -5,8 +5,10 @@ extends RefCounted
 ## the lake, people fish. Places are metres from the mast.
 
 const WALKS := [
-	[Vector2(0, -5), Vector2(0, -14.6)], [Vector2(-5, 0), Vector2(-15.4, 0)], [Vector2(5, -1), Vector2(16.2, -3)], [Vector2(-3.2, 4.4), Vector2(-10.8, 14.6)], [Vector2(3.6, 4.2), Vector2(11.8, 13.4)],
-	[Vector2(2.0, 5.0), Vector2(9.2, 28.2)], [Vector2(5, 1), Vector2(23.4, 6.8)], [Vector2(-4, -4), Vector2(-15.8, -14.8)], [Vector2(3.6, -4.2), Vector2(21.6, -16.6)],
+	[Vector2(0, -5), Vector2(0, -14.6)], [Vector2(-5, 0), Vector2(-15.4, 0)], [Vector2(5, -1), Vector2(16.2, -3)],
+	[Vector2(-3.2, 4.4), Vector2(-10.8, 14.6)], [Vector2(3.6, 4.2), Vector2(11.8, 13.4)],
+	[Vector2(2.0, 5.0), Vector2(9.2, 28.2)], [Vector2(5, 1), Vector2(23.4, 6.8)], [Vector2(-4, -4), Vector2(-15.8, -14.8)],
+	[Vector2(3.6, -4.2), Vector2(21.6, -16.6)],
 ]
 
 static func bare(p: Vector2) -> float:
@@ -40,11 +42,17 @@ static func dress(w: Node3D) -> void:
 	_thing(w, "outlands/snowcat", 9.6, -25.4, 70.0, 1.1, Vector3(3.8, 3.2, 5.8))
 	_thing(w, "outlands/snowcat", 24.0, 24.4, 215.0, 1.1, Vector3(3.8, 3.2, 5.8), {"paint_red": Color(0.95, 0.6, 0.2)})
 	for t in [[-30.2, -7.6, 0.5], [-29.6, -12.4, 0.42]]:
-		_thing(w, "krell/tank", t[0], t[1], 90.0, t[2], Vector3(6.2, 8.0, 6.2) * float(t[2]), {"plates_steel": Color(0.86, 0.88, 0.92), "paint_krell": Color(0.9, 0.4, 0.2)})
+		_thing(w, "krell/tank", t[0], t[1], 90.0, t[2], Vector3(6.2, 8.0, 6.2) * float(t[2]),
+			{"plates_steel": Color(0.86, 0.88, 0.92), "paint_krell": Color(0.9, 0.4, 0.2)})
 	for c in [[-6.4, -28.0, 84.0, Color(0.3, 0.5, 0.65)], [-12.4, -27.0, 70.0, Color(0.85, 0.45, 0.2)]]:
 		_thing(w, "props/prop_container", c[0], c[1], c[2], 1.0, Vector3(2.4, 2.2, 5.0), {"paint_body": c[3]})
-	for g in [["dress/log_pile", 22.8, 15.6, 40.0, 1.1, Vector3(2.4, 1.3, 1.6)], ["dress/sled", 10.0, 21.6, 120.0, 1.1, Vector3.ZERO], ["dress/sled", -6.0, 22.6, 20.0, 1.0, Vector3.ZERO], ["dress/generator", -15.0, 7.0, 190.0, 1.1, Vector3(1.9, 1.2, 1.1)], ["dress/cable_reel", -26.6, 7.0, 30.0, 1.0, Vector3(1.3, 1.3, 1.3)],
-		["props/prop_barrel", 15.2, -8.4, 0.0, 1.0, Vector3(0.9, 1.2, 0.9)], ["props/prop_barrel", 16.2, -9.2, 50.0, 1.0, Vector3(0.9, 1.2, 0.9)], ["props/prop_barrel", 22.0, 12.0, 0.0, 1.0, Vector3(0.9, 1.2, 0.9)], ["dress/stump", 20.6, 14.4, 0.0, 0.8, Vector3.ZERO], ["dress/sat_dish", -21.6, 14.6, 150.0, 1.2, Vector3(1.6, 2.4, 1.6)]]:
+	for g in [["dress/log_pile", 22.8, 15.6, 40.0, 1.1, Vector3(2.4, 1.3, 1.6)], ["dress/sled", 10.0, 21.6, 120.0, 1.1, Vector3.ZERO],
+		["dress/sled", -6.0, 22.6, 20.0, 1.0, Vector3.ZERO], ["dress/generator", -15.0, 7.0, 190.0, 1.1, Vector3(1.9, 1.2, 1.1)],
+		["dress/cable_reel", -26.6, 7.0, 30.0, 1.0, Vector3(1.3, 1.3, 1.3)],
+		["props/prop_barrel", 15.2, -8.4, 0.0, 1.0, Vector3(0.9, 1.2, 0.9)],
+		["props/prop_barrel", 16.2, -9.2, 50.0, 1.0, Vector3(0.9, 1.2, 0.9)],
+		["props/prop_barrel", 22.0, 12.0, 0.0, 1.0, Vector3(0.9, 1.2, 0.9)], ["dress/stump", 20.6, 14.4, 0.0, 0.8, Vector3.ZERO],
+		["dress/sat_dish", -21.6, 14.6, 150.0, 1.2, Vector3(1.6, 2.4, 1.6)]]:
 		_thing(w, g[0], g[1], g[2], g[3], g[4], g[5])
 	# Round the mast: two fires, benches, and lights strung out to the roofs
 	for k in 2:
@@ -73,7 +81,9 @@ static func _boards(w: Node3D) -> void:
 		for i in n:
 			var q := (l[0] as Vector2).lerp(l[1], (i + 0.5) / n)
 			var d := (l[1] - l[0] as Vector2).normalized()
-			spots.append(Transform3D(Basis(Vector3.UP, atan2(d.x, d.y) + sin(i * 12.9) * 0.04) * Basis.from_scale(Vector3(1.75 + sin(i * 7.1) * 0.1, 0.1, 0.4)), _at(q.x, q.y, 0.07)))
+			spots.append(Transform3D(Basis(Vector3.UP,
+				atan2(d.x, d.y) + sin(i * 12.9) * 0.04) * Basis.from_scale(Vector3(1.75 + sin(i * 7.1) * 0.1, 0.1, 0.4)),
+				_at(q.x, q.y, 0.07)))
 	Timber._batch(w, Timber._plank, spots, Build.mat(Color(0.55, 0.43, 0.32), 0.9), 110.0)
 
 ## Glass, warm lamps, and green things growing: the only garden for eleven light years.
@@ -101,7 +111,8 @@ static func greenhouse(w: Node3D, pos: Vector3, yaw: float, s: float) -> void:
 	for k in 13:
 		var a := k * 2.4
 		var r := (0.7 + 0.24 * k) * s
-		Foliage.single(b, ["fern", "bush", "flower", "palm", "bush"][k % 5], Vector3(sin(a) * r, 0.65 * s, cos(a) * r), [1.0, 0.7, 1.1, 0.34, 0.55][k % 5] * s, a)
+		Foliage.single(b, ["fern", "bush", "flower", "palm", "bush"][k % 5], Vector3(sin(a) * r, 0.65 * s, cos(a) * r),
+			[1.0, 0.7, 1.1, 0.34, 0.55][k % 5] * s, a)
 	Build.light(b, Vector3(0, 3.4 * s, 0), Color(1.0, 0.8, 0.5), 3.0, 11.0 * s)
 
 ## Somebody carried this pine down from the ridge. It has not been thrown away since midwinter.
@@ -119,7 +130,8 @@ static func _tree(w: Node3D, pos: Vector3) -> void:
 		ball.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		ball.visibility_range_end = 80.0
 	for k in 5:
-		Build.box(w, Vector3(0.16, 0.5, 0.1), Build.glow(Color(1.0, 0.88, 0.45), 3.0), pos + Vector3(sin(k * TAU / 5.0) * 0.18, 5.95 + cos(k * TAU / 5.0) * 0.18, 0), Vector3(0, 0, -72.0 * k))
+		Build.box(w, Vector3(0.16, 0.5, 0.1), Build.glow(Color(1.0, 0.88, 0.45), 3.0),
+			pos + Vector3(sin(k * TAU / 5.0) * 0.18, 5.95 + cos(k * TAU / 5.0) * 0.18, 0), Vector3(0, 0, -72.0 * k))
 	Build.light(w, pos + Vector3(0, 3.0, 0.8), Color(1.0, 0.8, 0.5), 1.6, 9.0)
 
 static func _snowman(w: Node3D, pos: Vector3, yaw: float, scarf: Color) -> void:

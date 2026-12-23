@@ -128,12 +128,14 @@ func _nest() -> void:
 		var a := k * TAU / 9.0 + 0.2
 		var g := at(NEST.x + cos(a) * 21.0, NEST.y + sin(a) * 21.0)
 		if road_distance(Vector2(g.x, g.z)) > 4.0:
-			prop("ruins/obelisk", g - Vector3.UP * 0.3, _rng.randf() * 360.0, _rng.randf_range(0.8, 1.1), Vector3(1.6, 5.0, 1.6), {"stone_block": Color(0.3, 0.26, 0.38)})
+			prop("ruins/obelisk", g - Vector3.UP * 0.3, _rng.randf() * 360.0, _rng.randf_range(0.8, 1.1), Vector3(1.6, 5.0, 1.6),
+				{"stone_block": Color(0.3, 0.26, 0.38)})
 	siege = Siege.new()
 	add_child(siege)
 	siege.global_position = c
 	siege.reach = 46.0
-	siege.waves = [["duskhound", "duskhound", "duskhound"], ["duskhound", "duskhound", "hornet", "trooper"], ["duskhound", "duskhound", "duskhound", "duskhound", "*duskhound"]]
+	siege.waves = [["duskhound", "duskhound", "duskhound"], ["duskhound", "duskhound", "hornet", "trooper"],
+		["duskhound", "duskhound", "duskhound", "duskhound", "*duskhound"]]
 	siege.gates = [at(NEST.x - 17, NEST.y + 9), at(NEST.x + 16, NEST.y + 10), at(NEST.x + 2, NEST.y - 17)]
 	siege.won.connect(_hatch)
 	siege.lost.connect(func(): Game.say("Pip", "They're scratching at the cocoon! Come back!"))
@@ -153,7 +155,9 @@ func _peak() -> void:
 	treasure(c + Vector3(3.4, 0, -3.0), "credits", 140, "fr_hollow_peak")
 	# The quick way down
 	var e := at(40, -50)
-	GrindRail.make(self, [c + Vector3(0, 1.1, 0) + (e - c).normalized() * Vector3(1, 0, 1) * 6.6, (c + e) * 0.5 + Vector3.UP * 3.0, at(38, -42, 5.0), at(26, -22, 1.6)], {"free": true, "speed": 17.0, "color": Color(0.75, 0.65, 1.0), "bar": Color(0.5, 0.46, 0.6), "posts": false})
+	GrindRail.make(self, [c + Vector3(0, 1.1, 0) + (e - c).normalized() * Vector3(1, 0, 1) * 6.6, (c + e) * 0.5 + Vector3.UP * 3.0,
+		at(38, -42, 5.0), at(26, -22, 1.6)], {"free": true, "speed": 17.0, "color": Color(0.75, 0.65, 1.0), "bar": Color(0.5, 0.46, 0.6),
+		"posts": false})
 
 func _bring_moth() -> void:
 	if moth:
@@ -167,9 +171,14 @@ func _bring_moth() -> void:
 		along = -along
 	var land := top + off * 7.6
 	land.y = PEAK_H - 2.5
-	var pts := [Vector3(c.x, c.y - 1.7, c.z), c + Vector3(0, 9.0, 0), at(-24, 0, 0) * Vector3(1, 0, 1) + Vector3.UP * 26.0, at(-10, 60, 0) * Vector3(1, 0, 1) + Vector3.UP * 34.0, at(60, 60, 0) * Vector3(1, 0, 1) + Vector3.UP * 38.0, at(96, -4, 0) * Vector3(1, 0, 1) + Vector3.UP * 38.0, land + along * 26.0 + Vector3.UP * 6.0, land + along * 9.0 + Vector3.UP * 0.6, land]
+	var pts := [Vector3(c.x, c.y - 1.7, c.z), c + Vector3(0, 9.0, 0), at(-24, 0, 0) * Vector3(1, 0, 1) + Vector3.UP * 26.0,
+		at(-10, 60, 0) * Vector3(1, 0, 1) + Vector3.UP * 34.0, at(60, 60, 0) * Vector3(1, 0, 1) + Vector3.UP * 38.0,
+		at(96, -4, 0) * Vector3(1, 0, 1) + Vector3.UP * 38.0, land + along * 26.0 + Vector3.UP * 6.0, land + along * 9.0 + Vector3.UP * 0.6,
+		land]
 	moth = Mover.make(self, pts, Vector3.ZERO, {"speed": 13.0, "wait": 6.0, "turns": true, "stops": [0, pts.size() - 1]})
-	var m := Models.place(moth, "outlands/great_moth", Vector3.ZERO, 0.0, 1.0, {"cloth_red": Color(0.36, 0.26, 0.5), "canvas_sail": Color(0.86, 0.82, 0.92), "glow_rune": Color(0.55, 0.85, 1.0), "glow_rune:energy": 2.2})
+	var m := Models.place(moth, "outlands/great_moth", Vector3.ZERO, 0.0, 1.0,
+		{"cloth_red": Color(0.36, 0.26, 0.5), "canvas_sail": Color(0.86, 0.82, 0.92), "glow_rune": Color(0.55, 0.85, 1.0),
+		"glow_rune:energy": 2.2})
 	_wings = [m.find_child("wing_l", true, false), m.find_child("wing_r", true, false)]
 	var cs := CollisionShape3D.new()
 	var s := BoxShape3D.new()
@@ -188,10 +197,13 @@ func _people() -> void:
 	Build.light(self, at(-78, 7, 1.2), Color(1.0, 0.6, 0.28), 2.6, 14.0)
 	prop("dress/pots", at(-82, -4), 30.0, 1.0)
 	prop("dress/flag_line", at(-86, 2), turn(0.0), 1.0)
-	var wick := person("wick", "Wick", "Lamplighter", at(-73, 5), turn(190.0), w._style(Color(0.46, 0.4, 0.6), Color(0.92, 0.9, 0.8), "long", Color(0.24, 0.2, 0.38), Color(0.9, 0.7, 0.35), Color(0.22, 0.2, 0.3), {"kin": "ears", "scale": 1.05}), _talk_wick)
+	var wick := person("wick", "Wick", "Lamplighter", at(-73, 5), turn(190.0),
+		w._style(Color(0.46, 0.4, 0.6), Color(0.92, 0.9, 0.8), "long", Color(0.24, 0.2, 0.38), Color(0.9, 0.7, 0.35), Color(0.22, 0.2, 0.3),
+		{"kin": "ears", "scale": 1.05}), _talk_wick)
 	wick.marker_check = func():
 		if Game.quest_stage("hollow") <= 0 and not Game.is_quest_done("hollow"): return "!"
-		return "?" if Game.at_stage("hollow", 4) or Game.at_stage("lamp_flies", 1) else ("!" if Game.is_quest_done("hollow") and not Game.quests.has("lamp_flies") else "")
+		return "?" if Game.at_stage("hollow", 4) or Game.at_stage("lamp_flies",
+			1) else ("!" if Game.is_quest_done("hollow") and not Game.quests.has("lamp_flies") else "")
 	var spots := [Vector2(-34, 44), Vector2(-54, -36), Vector2(0, 60), Vector2(34, -56), Vector2(68, 56), Vector2(-20, 14), Vector2(44, 24)]
 	for i in spots.size():
 		var l := Pickup.place(self, at(spots[i].x, spots[i].y, 1.4), "lamp_fly", 1, "fr_fly_%d" % i)
@@ -204,7 +216,9 @@ func _people() -> void:
 	marker("lamp_fly", at(spots[0].x, spots[0].y, 1.5))
 
 func _foes() -> void:
-	for q in [["duskhound", -36, 40], ["duskhound", -32, 32], ["duskhound", -44, -36], ["duskhound", -38, -26], ["duskhound", 8, -42], ["duskhound", 18, -54], ["trooper", 20, 70], ["trooper", 34, 78], ["duskhound", 48, 62], ["duskhound", 70, 30], ["bruiser", 80, 22], ["hornet", 62, 14]]:
+	for q in [["duskhound", -36, 40], ["duskhound", -32, 32], ["duskhound", -44, -36], ["duskhound", -38, -26], ["duskhound", 8, -42],
+			["duskhound", 18, -54], ["trooper", 20, 70], ["trooper", 34, 78], ["duskhound", 48, 62], ["duskhound", 70, 30],
+			["bruiser", 80, 22], ["hornet", 62, 14]]:
 		foe(q[0], at(q[1], q[2]))
 	for q in [[-20, 48, "health"], [6, -52, "health"], [56, 68, "bolts"], [66, 8, "health"]]:
 		Pickup.place(self, at(q[0], q[1], 0.7), q[2], 25 if q[2] == "health" else 6)
@@ -273,9 +287,11 @@ func _talk_wick() -> void:
 	if not Game.quests.has("hollow"):
 		Game.start_quest("hollow")
 	if Game.at_stage("lamp_flies", 1):
-		say([["Wick", ["All seven of my little ones. They fly off when the lamps go out, you see. They think it's bedtime.", "Listen. They're humming. They only hum when they're happy. Or when there's jam."]]], func(): Game.advance_quest("lamp_flies"))
+		say([["Wick", ["All seven of my little ones. They fly off when the lamps go out, you see. They think it's bedtime.",
+			"Listen. They're humming. They only hum when they're happy. Or when there's jam."]]], func(): Game.advance_quest("lamp_flies"))
 	elif Game.at_stage("hollow", 0):
-		say([["Wick", ["Who's there? Say something. Louder. Good, you're not a hound. Hounds don't answer.", "There are six lamps in the Hollow. My mother lit them, and hers did. I got too old, and one night the dark came all the way up to the tent."]],
+		say([["Wick", ["Who's there? Say something. Louder. Good, you're not a hound. Hounds don't answer.",
+			"There are six lamps in the Hollow. My mother lit them, and hers did. I got too old, and one night the dark came all the way up to the tent."]],
 			["Jax", "How do you light them?"],
 			["Wick", ["Hit them. They're old, they like to be knocked. The Hollow gets lighter with every one.", "And there's something asleep in the middle that hasn't seen a light in forty years. I'd like to see it wake up. Just once."]]], func():
 				Game.advance_quest("hollow")
@@ -289,9 +305,12 @@ func _talk_wick() -> void:
 	elif Game.at_stage("hollow", 3):
 		say([["Wick", "I saw it go over! I SAW it! Climb on its back, courier. It'll take you up to the Moonstone. It took my grandmother."]])
 	elif Game.at_stage("hollow", 4):
-		say([["Wick", ["You flew. You actually flew on it. What was it like? No. Don't tell me. I'm going to go and find out.", "Seventy-one years old, and I'm going for a ride on a moth. Thank you."]]], func(): Game.advance_quest("hollow"))
+		say([["Wick", ["You flew. You actually flew on it. What was it like? No. Don't tell me. I'm going to go and find out.",
+			"Seventy-one years old, and I'm going for a ride on a moth. Thank you."]]], func(): Game.advance_quest("hollow"))
 	elif not Game.quests.has("lamp_flies"):
-		say([["Wick", "One more thing, if you've the time. My lamp flies wandered off when it went dark. Seven of them. They look like sparks with opinions."]], func(): Game.start_quest("lamp_flies"))
+		say([["Wick",
+			"One more thing, if you've the time. My lamp flies wandered off when it went dark. Seven of them. They look like sparks with opinions."]],
+			func(): Game.start_quest("lamp_flies"))
 	else:
 		say([["Wick", "I've been up eleven times. It knows my name. It might just be a moth noise. I've decided it's my name."]])
 
@@ -307,4 +326,5 @@ func point_markers() -> void:
 	_nearest("lamp_fly", 0.5)
 
 func places() -> Array:
-	return [["Wick's camp", p.world_at(-76, 3)], ["The Nest", p.world_at(20, 4)], ["The Moonstone", p.world_at(64, -76)], ["Deep path", p.world_at(76, 30)], ["Way back", p.world_at(-112, 1)]]
+	return [["Wick's camp", p.world_at(-76, 3)], ["The Nest", p.world_at(20, 4)], ["The Moonstone", p.world_at(64, -76)],
+		["Deep path", p.world_at(76, 30)], ["Way back", p.world_at(-112, 1)]]

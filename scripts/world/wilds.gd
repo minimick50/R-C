@@ -9,10 +9,12 @@ const COUNTRY := {
 	"haven": [["arch", 2, 0.8, 1.05, 10.0, "rock"], ["hoodoo", 7, 0.4, 0.8, 4.0, "rock"]],
 	"tessaly": [["arch", 2, 0.85, 1.1, 10.0, "rock"], ["shards", 26, 0.8, 1.9, 2.4, "ice"], ["drift", 70, 0.7, 1.7, 4.5, "snow"]],
 	"solenne": [["arch", 3, 0.85, 1.25, 11.0, "rock"], ["hoodoo", 11, 0.6, 1.15, 4.6, "rock"], ["cactus", 46, 0.7, 1.25, 2.0, "cactus"]],
-	"embrys": [["arch", 2, 0.85, 1.15, 10.0, "rock"], ["basalt", 24, 0.7, 1.7, 4.4, "basalt"], ["shards", 30, 0.7, 1.7, 2.4, "glass"], ["bare_tree", 34, 0.9, 1.7, 2.6, "burnt"], ["drift", 26, 0.7, 1.5, 4.5, "ash"]],
+	"embrys": [["arch", 2, 0.85, 1.15, 10.0, "rock"], ["basalt", 24, 0.7, 1.7, 4.4, "basalt"], ["shards", 30, 0.7, 1.7, 2.4, "glass"],
+	["bare_tree", 34, 0.9, 1.7, 2.6, "burnt"], ["drift", 26, 0.7, 1.5, 4.5, "ash"]],
 	"oriel": [["arch", 3, 0.75, 1.1, 10.0, "rock"], ["hoodoo", 8, 0.5, 0.95, 4.4, "rock"]],
 	"kaldra": [["arch", 3, 0.9, 1.3, 11.0, "rock"], ["hoodoo", 15, 0.6, 1.25, 4.8, "rock"], ["bare_tree", 18, 0.9, 1.6, 2.6, "dry"]],
-	"meridian": [["arch", 2, 0.85, 1.1, 10.0, "rock"], ["hoodoo", 10, 0.6, 1.1, 4.6, "rock"], ["shards", 22, 0.7, 1.6, 2.4, "dusk"], ["bare_tree", 14, 0.9, 1.5, 2.6, "pale"]],
+	"meridian": [["arch", 2, 0.85, 1.1, 10.0, "rock"], ["hoodoo", 10, 0.6, 1.1, 4.6, "rock"], ["shards", 22, 0.7, 1.6, 2.4, "dusk"],
+	["bare_tree", 14, 0.9, 1.5, 2.6, "pale"]],
 	"vesper": [["arch", 2, 0.85, 1.1, 10.0, "rock"], ["hoodoo", 12, 0.6, 1.2, 4.6, "rock"], ["bare_tree", 18, 0.7, 1.2, 2.4, "glazed"]],
 	"farthing": [["arch", 2, 0.8, 1.05, 10.0, "rock"], ["hoodoo", 6, 0.45, 0.85, 4.2, "rock"]],
 }
@@ -37,9 +39,15 @@ static func stuff(of: String, world_: String) -> Material:
 			var k: Array = Cliffs.ROCK[world_]
 			return Cliffs.rock(world_, k[1], k[0])
 		"basalt": return Surf.make("basalt", Color(0.2, 0.16, 0.17), 0.7, 0.0, {"model": true, "dress": 0.7, "wear": 0.7, "tile": 0.35})
-		"glass": return Surf.make("ice", Color(0.17, 0.1, 0.15), 0.2, 0.0, {"model": true, "wear": 1.0, "rim": 1.0, "wear_tint": Color(0.86, 0.46, 0.32), "glow": Color(0.5, 0.1, 0.05), "glow_energy": 0.12})
-		"ice": return Surf.make("ice", Color(0.42, 0.66, 0.9), 0.14, 0.1, {"model": true, "dress": 0.45, "wear": 0.6, "rim": 0.7, "wear_tint": Color(0.85, 0.95, 1.0), "glow": Color(0.12, 0.3, 0.5), "glow_energy": 0.35})
-		"dusk": return Surf.make("ice", Color(0.5, 0.34, 0.72), 0.16, 0.1, {"model": true, "wear": 0.6, "rim": 0.7, "wear_tint": Color(0.95, 0.8, 1.0), "glow": Color(0.4, 0.22, 0.62), "glow_energy": 0.5})
+		"glass": return Surf.make("ice", Color(0.17, 0.1, 0.15), 0.2, 0.0,
+			{"model": true, "wear": 1.0, "rim": 1.0, "wear_tint": Color(0.86, 0.46, 0.32), "glow": Color(0.5, 0.1, 0.05),
+			"glow_energy": 0.12})
+		"ice": return Surf.make("ice", Color(0.42, 0.66, 0.9), 0.14, 0.1,
+			{"model": true, "dress": 0.45, "wear": 0.6, "rim": 0.7, "wear_tint": Color(0.85, 0.95, 1.0), "glow": Color(0.12, 0.3, 0.5),
+			"glow_energy": 0.35})
+		"dusk": return Surf.make("ice", Color(0.5, 0.34, 0.72), 0.16, 0.1,
+			{"model": true, "wear": 0.6, "rim": 0.7, "wear_tint": Color(0.95, 0.8, 1.0), "glow": Color(0.4, 0.22, 0.62),
+			"glow_energy": 0.5})
 		"burnt": return Surf.make("bark", Color(0.07, 0.055, 0.055), 0.85, 0.0, {"model": true, "dress": 0.5, "tint2": Color(0.3, 0.1, 0.05, 0.7)})
 		"dry": return Surf.make("bark", Color(0.5, 0.36, 0.26), 0.9, 0.0, {"model": true, "tint2": Color(0.4, 0.22, 0.15, 0.6)})
 		"pale": return Surf.make("bark", Color(0.62, 0.55, 0.62), 0.85, 0.0, {"model": true, "tint2": Color(0.36, 0.28, 0.42, 0.6)})
@@ -111,7 +119,8 @@ func _spoken_for(p: Vector2, r: float) -> bool:
 
 func _slope(p: Vector2) -> Vector3:
 	var e := 1.6
-	return Vector3(Terrain.height_at(p.x - e, p.y) - Terrain.height_at(p.x + e, p.y), 2.0 * e, Terrain.height_at(p.x, p.y - e) - Terrain.height_at(p.x, p.y + e)).normalized()
+	return Vector3(Terrain.height_at(p.x - e, p.y) - Terrain.height_at(p.x + e, p.y), 2.0 * e,
+		Terrain.height_at(p.x, p.y - e) - Terrain.height_at(p.x, p.y + e)).normalized()
 
 ## The ground there, if it is open, fairly level, and nothing of anybody's is near. Otherwise INF.
 func _room(d: Dressing, p: Vector2, r: float, kind: String, plan) -> Vector3:

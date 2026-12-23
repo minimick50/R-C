@@ -16,17 +16,24 @@ const ROUNDS := {
 	"verdance": [["truck", Color(0.3, 0.5, 0.3), [Vector2(-3, 108), Vector2(6, 92), Vector2(5, 81)], 0.3]],
 	"tessaly": [["snowcat", Color(0.9, 0.45, 0.14), [Vector2(-6, 118), Vector2(-14, 104), Vector2(-20, 96)], 0.2]],
 	"solenne": [["truck", Color(0.85, 0.55, 0.2), [Vector2(75, 71), Vector2(80, 72), Vector2(92, 74)], 0.5]],
-	"embrys": [["truck", Color(0.8, 0.36, 0.14), [Vector2(-108, 133), Vector2(-96, 124), Vector2(-87, 117)], 0.3], ["truck", Color(0.36, 0.4, 0.46), [Vector2(-26, 90), Vector2(0, 90), Vector2(40, 96), Vector2(60, 100)], 0.6]],
-	"oriel": [["truck", Color(0.86, 0.88, 0.86), [Vector2(-114, 130), Vector2(-104, 124), Vector2(-90, 117)], 0.4], ["truck", Color(0.2, 0.52, 0.54), [Vector2(-33, 78), Vector2(-14, 62), Vector2(10, 40)], 0.6]],
-	"kaldra": [["truck", Color(0.7, 0.4, 0.22), [Vector2(-126, 125), Vector2(-112, 120), Vector2(-94, 117)], 0.3], ["truck", Color(0.46, 0.5, 0.56), [Vector2(-14, 92), Vector2(20, 96), Vector2(60, 100), Vector2(82, 103)], 0.5]],
+	"embrys": [["truck", Color(0.8, 0.36, 0.14), [Vector2(-108, 133), Vector2(-96, 124), Vector2(-87, 117)], 0.3],
+	["truck", Color(0.36, 0.4, 0.46), [Vector2(-26, 90), Vector2(0, 90), Vector2(40, 96), Vector2(60, 100)], 0.6]],
+	"oriel": [["truck", Color(0.86, 0.88, 0.86), [Vector2(-114, 130), Vector2(-104, 124), Vector2(-90, 117)], 0.4],
+	["truck", Color(0.2, 0.52, 0.54), [Vector2(-33, 78), Vector2(-14, 62), Vector2(10, 40)], 0.6]],
+	"kaldra": [["truck", Color(0.7, 0.4, 0.22), [Vector2(-126, 125), Vector2(-112, 120), Vector2(-94, 117)], 0.3],
+	["truck", Color(0.46, 0.5, 0.56), [Vector2(-14, 92), Vector2(20, 96), Vector2(60, 100), Vector2(82, 103)], 0.5]],
 	"meridian": [["wagon", Color(0.24, 0.4, 0.5), [Vector2(-12, 98), Vector2(20, 100), Vector2(60, 105)], 0.6]],
-	"haven": [["truck", Color(0.92, 0.5, 0.14), [Vector2(-126, 136), Vector2(-108, 126), Vector2(-92, 118)], 0.3], ["wagon", Color(0.32, 0.46, 0.28), [Vector2(-74, 27), Vector2(-96, 24), Vector2(-103, 24)], 0.5]],
-	"vesper": [["truck", Color(0.86, 0.7, 0.24), [Vector2(-58, 85), Vector2(-40, 100), Vector2(-26, 111)], 0.4], ["wagon", Color(0.3, 0.42, 0.56), [Vector2(10, 40), Vector2(40, 40), Vector2(64, 40)], 0.4]],
-	"farthing": [["coach", Color(0.66, 0.16, 0.14), [Vector2(-122, 122), Vector2(-114, 114)], 0.2], ["truck", Color(0.7, 0.18, 0.16), [Vector2(-70, 94), Vector2(-52, 96), Vector2(-24, 110)], 0.5]],
+	"haven": [["truck", Color(0.92, 0.5, 0.14), [Vector2(-126, 136), Vector2(-108, 126), Vector2(-92, 118)], 0.3],
+	["wagon", Color(0.32, 0.46, 0.28), [Vector2(-74, 27), Vector2(-96, 24), Vector2(-103, 24)], 0.5]],
+	"vesper": [["truck", Color(0.86, 0.7, 0.24), [Vector2(-58, 85), Vector2(-40, 100), Vector2(-26, 111)], 0.4],
+	["wagon", Color(0.3, 0.42, 0.56), [Vector2(10, 40), Vector2(40, 40), Vector2(64, 40)], 0.4]],
+	"farthing": [["coach", Color(0.66, 0.16, 0.14), [Vector2(-122, 122), Vector2(-114, 114)], 0.2],
+	["truck", Color(0.7, 0.18, 0.16), [Vector2(-70, 94), Vector2(-52, 96), Vector2(-24, 110)], 0.5]],
 	"jubilee": [["truck", Color(0.3, 0.62, 0.66), [Vector2(-22, 58), Vector2(30, 50), Vector2(60, 43)], 0.5]],
 }
 
-const MUTTER := ["After you.", "No rush. It's only the post.", "Lovely spot to stand.", "I'll just wait here, then.", "The woolly's looking at you.", "Is it a parade?", "Take your time. I've got a flask."]
+const MUTTER := ["After you.", "No rush. It's only the post.", "Lovely spot to stand.", "I'll just wait here, then.",
+	"The woolly's looking at you.", "Is it a parade?", "Take your time. I've got a flask."]
 
 static func add_to(scene: Node) -> void:
 	if scene == null or not ("player" in scene) or not ROUNDS.has(Game.location) or scene.has_node("Traffic"):
@@ -76,9 +83,11 @@ class Cart extends AnimatableBody3D:
 		cs.position.y = c.box.y * 0.5 + 0.25
 		c.add_child(cs)
 		var paint: Color = r[1]
-		c._skin = Models.place(c, k[0], Vector3.ZERO, 0.0, k[1], {"paint_body": paint, "paint_red": paint, "paint_orange": paint, "canvas_sail": Color(0.92, 0.87, 0.74)})
+		c._skin = Models.place(c, k[0], Vector3.ZERO, 0.0, k[1], {"paint_body": paint, "paint_red": paint, "paint_orange": paint,
+			"canvas_sail": Color(0.92, 0.87, 0.74)})
 		if k[4]:
-			var w := Models.place(c, "outlands/woolly", Vector3(0, 0, c.box.z * 0.5 + 1.5), 0.0, 1.05, {"canvas_sail": [Color(0.96, 0.94, 0.9), Color(0.72, 0.6, 0.48), Color(0.5, 0.46, 0.46)].pick_random()})
+			var w := Models.place(c, "outlands/woolly", Vector3(0, 0, c.box.z * 0.5 + 1.5), 0.0, 1.05,
+				{"canvas_sail": [Color(0.96, 0.94, 0.9), Color(0.72, 0.6, 0.48), Color(0.5, 0.46, 0.46)].pick_random()})
 			for part in ["head", "legs_a", "legs_b"]:
 				c._woolly[part] = w.find_child(part, true, false)
 			for side in [-0.62, 0.62]:
@@ -87,7 +96,9 @@ class Cart extends AnimatableBody3D:
 			# Somebody on the step with the reins
 			var who := Humanoid.new()
 			c.add_child(who)
-			who.build({"skin": [Color(0.86, 0.7, 0.58), Color(0.55, 0.38, 0.28), Color(0.7, 0.5, 0.38)].pick_random(), "hair": Color(0.2, 0.14, 0.1), "top": paint.lerp(Color(0.8, 0.7, 0.5), 0.4), "accent": Color(0.7, 0.55, 0.3), "bottom": Color(0.3, 0.25, 0.2), "hair_style": "short", "hat": "cap"})
+			who.build({"skin": [Color(0.86, 0.7, 0.58), Color(0.55, 0.38, 0.28), Color(0.7, 0.5, 0.38)].pick_random(),
+				"hair": Color(0.2, 0.14, 0.1), "top": paint.lerp(Color(0.8, 0.7, 0.5), 0.4), "accent": Color(0.7, 0.55, 0.3),
+				"bottom": Color(0.3, 0.25, 0.2), "hair_style": "short", "hat": "cap"})
 			who.position = Vector3(0, 1.04, c.box.z * 0.5 + 0.05)
 			who.scale = Vector3.ONE * 0.9
 		else:

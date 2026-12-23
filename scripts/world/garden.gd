@@ -212,7 +212,8 @@ static func dome(parent: Node3D, pos: Vector3, yaw: float, r: float, sign_text :
 	var body := StaticBody3D.new()
 	root.add_child(body)
 	Build.cyl(root, r * 1.12, 0.6, m_stone(), Vector3(0, 0.3, 0), Vector3.ZERO, r * 1.05, 16)
-	Models.place(root, "outlands/keeper_dome", Vector3(0, 0.55, 0), 0.0, r, {"glow_cool": tint, "glow_cool:energy": 1.6, "planks_wood": Color(0.72, 0.52, 0.34)})
+	Models.place(root, "outlands/keeper_dome", Vector3(0, 0.55, 0), 0.0, r,
+		{"glow_cool": tint, "glow_cool:energy": 1.6, "planks_wood": Color(0.72, 0.52, 0.34)})
 	Build.light(root, Vector3(0, r * 0.4, r * 1.35), tint.lerp(Color(1.0, 0.85, 0.6), 0.5), 1.2, 6.0)
 	Build.collider_cyl(body, r * 0.92, r * 1.3, Vector3(0, r * 0.65, 0))
 	if sign_text != "":
@@ -263,9 +264,11 @@ static func waterfall(parent: Node3D, pos: Vector3, out: Vector2, width: float) 
 	var yaw := atan2(out.x, out.y)
 	var water := Build.mat(Color(0.75, 0.92, 1.0, 0.55), 0.05, 0.2)
 	var fall_h := pos.y - CLOUD_Y
-	var sheet := Build.box(parent, Vector3(width, fall_h, 0.3), water, Vector3(pos.x + out.x * 0.8, pos.y - fall_h * 0.5, pos.z + out.y * 0.8), Vector3(0, rad_to_deg(yaw), 0))
+	var sheet := Build.box(parent, Vector3(width, fall_h, 0.3), water,
+		Vector3(pos.x + out.x * 0.8, pos.y - fall_h * 0.5, pos.z + out.y * 0.8), Vector3(0, rad_to_deg(yaw), 0))
 	sheet.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	var lip := Build.box(parent, Vector3(width, 0.2, 2.2), water, Vector3(pos.x - out.x * 0.3, pos.y + 0.05, pos.z - out.y * 0.3), Vector3(0, rad_to_deg(yaw), 0))
+	var lip := Build.box(parent, Vector3(width, 0.2, 2.2), water, Vector3(pos.x - out.x * 0.3, pos.y + 0.05, pos.z - out.y * 0.3),
+		Vector3(0, rad_to_deg(yaw), 0))
 	lip.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 ## A Bloom Spire: a tall porcelain stalk with a closed bud of stone petals on top. Returns
@@ -306,7 +309,8 @@ static func heart_tree(parent: Node3D, pos: Vector3) -> Dictionary:
 	var crown := Build.pivot(root, Vector3(0, 32.0, 0))
 	for k in 9:
 		var off := Vector3(rng.randf_range(-8, 8), rng.randf_range(-2, 4), rng.randf_range(-8, 8))
-		Foliage.single(crown, "bush", off - Vector3(0, 3.0, 0), rng.randf_range(4.2, 6.2), rng.randf() * TAU, Color(0.7, 1.5, 1.7).lerp(Color(1.3, 1.5, 1.5), rng.randf()))
+		Foliage.single(crown, "bush", off - Vector3(0, 3.0, 0), rng.randf_range(4.2, 6.2), rng.randf() * TAU,
+			Color(0.7, 1.5, 1.7).lerp(Color(1.3, 1.5, 1.5), rng.randf()))
 	var lights: Array = []
 	for k in 14:
 		var lp := Vector3(rng.randf_range(-9, 9), rng.randf_range(-5, -1), rng.randf_range(-9, 9))

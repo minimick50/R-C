@@ -5,7 +5,9 @@ extends RefCounted
 ## Gale Syndicate has dragged up on to Corsair Rock.
 
 const WALKS := [
-	[Vector2(-105.6, 104.4), Vector2(-100.0, 105.6)], [Vector2(-107.6, 104.0), Vector2(-116.4, 101.0)], [Vector2(-103.8, 107.4), Vector2(-101.4, 128.4)], [Vector2(-104.6, 130.6), Vector2(-109.8, 133.6)], [Vector2(-103.0, 127.0), Vector2(-125.6, 124.6)],
+	[Vector2(-105.6, 104.4), Vector2(-100.0, 105.6)], [Vector2(-107.6, 104.0), Vector2(-116.4, 101.0)],
+	[Vector2(-103.8, 107.4), Vector2(-101.4, 128.4)], [Vector2(-104.6, 130.6), Vector2(-109.8, 133.6)],
+	[Vector2(-103.0, 127.0), Vector2(-125.6, 124.6)],
 ]
 
 static func _p(x: float, z: float, lift := 0.0) -> Vector3:
@@ -25,7 +27,9 @@ static func dress(w: Node3D) -> void:
 	w.add_child(body)
 	body.global_position = at
 	body.rotation.y = atan2(-107.0 + 120.6, 105.0 - 98.4)
-	var tower := Models.place(body, "outlands/storm_tower", Vector3.ZERO, 0.0, 1.0, {"glyph_stone": Color(0.46, 0.44, 0.46), "planks_wood": Color(0.42, 0.33, 0.26), "copper_dome": Color(0.32, 0.55, 0.5), "glow_warm": Color(1.0, 0.8, 0.45), "glow_warm:energy": 2.6})
+	var tower := Models.place(body, "outlands/storm_tower", Vector3.ZERO, 0.0, 1.0,
+		{"glyph_stone": Color(0.46, 0.44, 0.46), "planks_wood": Color(0.42, 0.33, 0.26), "copper_dome": Color(0.32, 0.55, 0.5),
+		"glow_warm": Color(1.0, 0.8, 0.45), "glow_warm:energy": 2.6})
 	Build.collider_cyl(body, 3.9, 14.0, Vector3(0, 7.0, 0))
 	Turning.on(tower.find_child("cups", true, false) as Node3D, Vector3.UP, 5.0, 0.6)
 	Build.light(body, Vector3(0, 15.6, 0), Color(1.0, 0.82, 0.5), 3.0, 22.0)
@@ -81,8 +85,17 @@ static func dress(w: Node3D) -> void:
 		Build.sphere(w, 1.7, Build.mat(b[3], 0.55), top + Vector3.UP * 1.7, Vector3(1, 1.12, 1), 20)
 		Build.box(w, Vector3(0.5, 0.4, 0.5), Structures.m_metal(), top - Vector3.UP * 0.3)
 		Build.sphere(w, 0.12, Build.glow(Color(1.0, 0.3, 0.25), 4.0), top - Vector3.UP * 0.6, Vector3.ONE, 8)
-	for g in [["dress/sat_dish", -101.4, 99.4, 150.0, 1.4, Vector3(1.8, 2.8, 1.8)], ["dress/antenna", -132.6, 108.6, 0.0, 1.2, Vector3(1.0, 4.4, 1.0)], ["dress/generator", -124.0, 109.6, 200.0, 1.2, Vector3(2.0, 1.4, 1.2)], ["dress/barrier", -96.8, 110.6, 100.0, 1.0, Vector3(2.0, 1.0, 0.8)], ["dress/terminal", -106.8, 134.0, 200.0, 1.0, Vector3(0.7, 1.4, 0.7)],
-		["props/prop_barrel", -104.8, 113.0, 0.0, 1.0, Vector3(0.9, 1.2, 0.9)], ["props/prop_barrel", -105.6, 114.0, 40.0, 1.0, Vector3(0.9, 1.2, 0.9)], ["props/prop_crate", -124.6, 104.6, 20.0, 0.9, Vector3(1.3, 1.1, 1.3)], ["props/prop_crate", -95.0, 121.6, 50.0, 0.9, Vector3(1.3, 1.1, 1.3)], ["props/prop_container", -139.6, 105.0, 20.0, 0.9, Vector3(2.2, 2.0, 4.6)], ["dress/pipe_stack", -119.0, 108.6, 100.0, 0.9, Vector3(2.3, 1.3, 3.2)]]:
+	for g in [["dress/sat_dish", -101.4, 99.4, 150.0, 1.4, Vector3(1.8, 2.8, 1.8)],
+		["dress/antenna", -132.6, 108.6, 0.0, 1.2, Vector3(1.0, 4.4, 1.0)],
+		["dress/generator", -124.0, 109.6, 200.0, 1.2, Vector3(2.0, 1.4, 1.2)],
+		["dress/barrier", -96.8, 110.6, 100.0, 1.0, Vector3(2.0, 1.0, 0.8)],
+		["dress/terminal", -106.8, 134.0, 200.0, 1.0, Vector3(0.7, 1.4, 0.7)],
+		["props/prop_barrel", -104.8, 113.0, 0.0, 1.0, Vector3(0.9, 1.2, 0.9)],
+		["props/prop_barrel", -105.6, 114.0, 40.0, 1.0, Vector3(0.9, 1.2, 0.9)],
+		["props/prop_crate", -124.6, 104.6, 20.0, 0.9, Vector3(1.3, 1.1, 1.3)],
+		["props/prop_crate", -95.0, 121.6, 50.0, 0.9, Vector3(1.3, 1.1, 1.3)],
+		["props/prop_container", -139.6, 105.0, 20.0, 0.9, Vector3(2.2, 2.0, 4.6)],
+		["dress/pipe_stack", -119.0, 108.6, 100.0, 0.9, Vector3(2.3, 1.3, 3.2)]]:
 		Structures.stand(w, g[0], _p(g[1], g[2]), g[5], g[4], {}, g[3])
 	_rope(w, Stormfront.STORMWATCH, 27.4, [atan2(56.0, -40.0)])
 
@@ -114,8 +127,15 @@ static func _rope(w: Node3D, c: Vector2, r: float, gaps: Array) -> void:
 static func corsair(w: Node3D) -> void:
 	var c := Stormfront.CORSAIR
 	var red := {"paint_krell": Color(0.72, 0.2, 0.2), "plates_steel": Color(0.3, 0.32, 0.36)}
-	for g in [["krell/flak", 6.0, 19.0, 200.0, 1.0, Vector3(3.0, 3.0, 3.0)], ["krell/flak", 8.0, -19.6, 330.0, 1.0, Vector3(3.0, 3.0, 3.0)], ["krell/gantry", 15.4, -13.4, 60.0, 0.82, Vector3(3.2, 11.0, 3.2)], ["krell/tank", -19.6, -3.0, 60.0, 0.55, Vector3(3.6, 4.4, 3.6)], ["krell/yard_wall", -14.6, -18.0, 40.0, 0.8, Vector3(5.4, 3.8, 1.4)], ["krell/yard_wall", -7.8, 21.4, 340.0, 0.8, Vector3(5.4, 3.8, 1.4)],
-		["props/prop_container", 0.6, -20.4, 80.0, 1.0, Vector3(2.4, 2.2, 5.0)], ["props/prop_container", 3.6, 14.4, 20.0, 1.0, Vector3(2.4, 2.2, 5.0)], ["dress/generator", -4.4, -14.0, 30.0, 1.2, Vector3(2.0, 1.4, 1.2)], ["props/prop_barrel", -1.8, 7.4, 0.0, 1.0, Vector3(0.9, 1.2, 0.9)], ["props/prop_barrel", -2.8, 8.2, 60.0, 1.0, Vector3(0.9, 1.2, 0.9)]]:
+	for g in [["krell/flak", 6.0, 19.0, 200.0, 1.0, Vector3(3.0, 3.0, 3.0)], ["krell/flak", 8.0, -19.6, 330.0, 1.0, Vector3(3.0, 3.0, 3.0)],
+		["krell/gantry", 15.4, -13.4, 60.0, 0.82, Vector3(3.2, 11.0, 3.2)], ["krell/tank", -19.6, -3.0, 60.0, 0.55, Vector3(3.6, 4.4, 3.6)],
+		["krell/yard_wall", -14.6, -18.0, 40.0, 0.8, Vector3(5.4, 3.8, 1.4)],
+		["krell/yard_wall", -7.8, 21.4, 340.0, 0.8, Vector3(5.4, 3.8, 1.4)],
+		["props/prop_container", 0.6, -20.4, 80.0, 1.0, Vector3(2.4, 2.2, 5.0)],
+		["props/prop_container", 3.6, 14.4, 20.0, 1.0, Vector3(2.4, 2.2, 5.0)],
+		["dress/generator", -4.4, -14.0, 30.0, 1.2, Vector3(2.0, 1.4, 1.2)],
+		["props/prop_barrel", -1.8, 7.4, 0.0, 1.0, Vector3(0.9, 1.2, 0.9)],
+		["props/prop_barrel", -2.8, 8.2, 60.0, 1.0, Vector3(0.9, 1.2, 0.9)]]:
 		if (c + Vector2(g[1], g[2])).distance_to(Stormfront.DOCK) < 6.0:
 			continue
 		var pal: Dictionary = red if String(g[0]).begins_with("krell") else {"paint_body": Color(0.5, 0.2, 0.22)}

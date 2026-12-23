@@ -25,7 +25,9 @@ static func add_to(scene: Node3D) -> void:
 func _ready() -> void:
 	_c = Skyport.centre("court")
 	_r = Skyport.MESAS["court"][1]
-	StarFloor.arena(self, _c + Vector3.UP * 0.01, _r - 1.2, Build.mat(Color(0.93, 0.84, 0.7), 0.7, 0.0, 0.0, "slabs"), Build.mat(Color(0.16, 0.42, 0.56), 0.55, 0.05, 0.0, "slabs"), Build.mat(Color(0.98, 0.62, 0.3), 0.5, 0.05), Color(1.0, 0.9, 0.6), {"motif": "petals", "inner": 2.2, "bands": 2.6, "salt": 5})
+	StarFloor.arena(self, _c + Vector3.UP * 0.01, _r - 1.2, Build.mat(Color(0.93, 0.84, 0.7), 0.7, 0.0, 0.0, "slabs"),
+		Build.mat(Color(0.16, 0.42, 0.56), 0.55, 0.05, 0.0, "slabs"), Build.mat(Color(0.98, 0.62, 0.3), 0.5, 0.05), Color(1.0, 0.9, 0.6),
+		{"motif": "petals", "inner": 2.2, "bands": 2.6, "salt": 5})
 	var door: float = Skyport.bridge_angles("court")[0]
 	var post := Build.mat(Color(0.95, 0.94, 0.9), 0.4)
 	var tints := [Color(0.95, 0.35, 0.4), Color(1.0, 0.78, 0.3), Color(0.3, 0.7, 0.86), Color(0.5, 0.78, 0.4)]
@@ -46,11 +48,13 @@ func _ready() -> void:
 			var u := (j + 0.5) / 7.0
 			var q: Vector3 = (tops[k] as Vector3).lerp(tops[k + 1], u) - Vector3.UP * sin(u * PI) * 0.7
 			var dir: Vector3 = tops[k + 1] - tops[k]
-			var f := Build.prism(self, Vector3(0.44, 0.5, 0.03), Build.mat(tints[(k + j) % 4], 0.8, 0.0, 0.0, "cloth"), q - Vector3.UP * 0.25, Vector3(180, rad_to_deg(atan2(-dir.z, dir.x)), 0))
+			var f := Build.prism(self, Vector3(0.44, 0.5, 0.03), Build.mat(tints[(k + j) % 4], 0.8, 0.0, 0.0, "cloth"),
+				q - Vector3.UP * 0.25, Vector3(180, rad_to_deg(atan2(-dir.z, dir.x)), 0))
 			f.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			var v0: Vector3 = (tops[k] as Vector3).lerp(tops[k + 1], j / 7.0) - Vector3.UP * sin(j / 7.0 * PI) * 0.7
 			var v1: Vector3 = (tops[k] as Vector3).lerp(tops[k + 1], (j + 1) / 7.0) - Vector3.UP * sin((j + 1) / 7.0 * PI) * 0.7
-			Build.cyl(self, 0.02, v0.distance_to(v1) + 0.02, post, (v0 + v1) * 0.5, Vector3.ZERO, -1.0, 5).basis = Basis(Quaternion(Vector3.UP, (v1 - v0).normalized()))
+			Build.cyl(self, 0.02, v0.distance_to(v1) + 0.02, post, (v0 + v1) * 0.5, Vector3.ZERO, -1.0,
+				5).basis = Basis(Quaternion(Vector3.UP, (v1 - v0).normalized()))
 	# A stand of three steps, and people on it who have opinions
 	var back := door + PI
 	var o := Vector3(sin(back), 0, cos(back))
@@ -60,7 +64,8 @@ func _ready() -> void:
 	stand.position = _c + o * (_r - 2.6)
 	stand.rotation.y = back
 	for k in 3:
-		Build.box(stand, Vector3(7.4, 0.5 * (k + 1), 0.9), Build.mat(tints[2] if k % 2 else Color(0.95, 0.9, 0.8), 0.7, 0.0, 0.0, "planks"), Vector3(0, 0.25 * (k + 1), k * 0.9 - 0.9))
+		Build.box(stand, Vector3(7.4, 0.5 * (k + 1), 0.9), Build.mat(tints[2] if k % 2 else Color(0.95, 0.9, 0.8), 0.7, 0.0, 0.0, "planks"),
+			Vector3(0, 0.25 * (k + 1), k * 0.9 - 0.9))
 		Build.collider_box(stand, Vector3(7.4, 0.5 * (k + 1), 0.9), Vector3(0, 0.25 * (k + 1), k * 0.9 - 0.9))
 	Skyport.lamp(self, _c + side * 4.8 + o * (_r - 2.2))
 	Skyport.lamp(self, _c - side * 4.8 + o * (_r - 2.2))
@@ -74,25 +79,38 @@ func _ready() -> void:
 	Build.cyl(self, 0.09, 7.4, post, pole - Vector3.UP * 3.7, Vector3.ZERO, 0.06, 10)
 	_sock = Build.pivot(self, pole)
 	for k in 4:
-		Build.cyl(_sock, 0.3 - k * 0.05, 0.5, Build.mat(Color(0.96, 0.4, 0.3) if k % 2 == 0 else Color(0.98, 0.96, 0.9), 0.85, 0.0, 0.0, "cloth"), Vector3(0, 0, 0.4 + k * 0.48), Vector3(90, 0, 0), 0.25 - k * 0.05, 12)
+		Build.cyl(_sock, 0.3 - k * 0.05, 0.5, Build.mat(Color(0.96, 0.4, 0.3) if k % 2 == 0 else Color(0.98, 0.96, 0.9), 0.85, 0.0, 0.0,
+			"cloth"), Vector3(0, 0, 0.4 + k * 0.48), Vector3(90, 0, 0), 0.25 - k * 0.05, 12)
 	var in_ := _c - o * (_r - 3.4) - side * 2.6
-	NPC.create(self, "juno", "Juno", "Referee. Has a whistle", in_, rad_to_deg(back), {"skin": Color(0.46, 0.31, 0.24), "hair": Color(0.16, 0.1, 0.1), "hair_style": "bun", "hat": "cap", "outfit": "vest", "top": Color(0.96, 0.96, 0.92), "top2": Color(0.12, 0.13, 0.16), "accent": Color(0.96, 0.4, 0.3), "pants": Color(0.2, 0.3, 0.42), "scale": 0.8}, _talk)
+	NPC.create(self, "juno", "Juno", "Referee. Has a whistle", in_, rad_to_deg(back),
+		{"skin": Color(0.46, 0.31, 0.24), "hair": Color(0.16, 0.1, 0.1), "hair_style": "bun", "hat": "cap", "outfit": "vest",
+		"top": Color(0.96, 0.96, 0.92), "top2": Color(0.12, 0.13, 0.16), "accent": Color(0.96, 0.4, 0.3), "pants": Color(0.2, 0.3, 0.42),
+		"scale": 0.8}, _talk)
 	var looks := [
-		{"skin": Color(0.9, 0.72, 0.58), "hair": Color(0.9, 0.62, 0.28), "hair_style": "long", "outfit": "robe", "top": Color(0.95, 0.5, 0.42), "top2": Color(1.0, 0.86, 0.6), "accent": Color(1.0, 0.86, 0.6), "pants": Color(0.4, 0.3, 0.4)},
-		{"skin": Color(0.62, 0.44, 0.34), "hair": Color(0.88, 0.88, 0.9), "hair_style": "short", "hat": "ranger", "outfit": "coat", "top": Color(0.3, 0.52, 0.5), "top2": Color(0.95, 0.9, 0.78), "accent": Color(0.95, 0.9, 0.78), "pants": Color(0.34, 0.3, 0.28), "tash": true},
+		{"skin": Color(0.9, 0.72, 0.58), "hair": Color(0.9, 0.62, 0.28), "hair_style": "long", "outfit": "robe",
+		"top": Color(0.95, 0.5, 0.42), "top2": Color(1.0, 0.86, 0.6), "accent": Color(1.0, 0.86, 0.6), "pants": Color(0.4, 0.3, 0.4)},
+		{"skin": Color(0.62, 0.44, 0.34), "hair": Color(0.88, 0.88, 0.9), "hair_style": "short", "hat": "ranger", "outfit": "coat",
+		"top": Color(0.3, 0.52, 0.5), "top2": Color(0.95, 0.9, 0.78), "accent": Color(0.95, 0.9, 0.78), "pants": Color(0.34, 0.3, 0.28),
+		"tash": true},
 	]
-	var says := [["Higher! No, HIGHER!", "My cousin did forty once. Then it came down on my other cousin."], ["In my day it was a cannonball.", "It's all in the forehead."]]
+	var says := [["Higher! No, HIGHER!", "My cousin did forty once. Then it came down on my other cousin."],
+		["In my day it was a cannonball.", "It's all in the forehead."]]
 	for k in 2:
 		var lines: Array = says[k]
-		NPC.create(self, "court_%d" % k, ["Mabel", "Old Tun"][k], "Watching", _c + o * (_r - 2.3) + side * (2.2 - k * 3.9) + Vector3.UP * (1.0 + 0.0 * k), rad_to_deg(back) + 180.0, looks[k], func(): w._talk([[["Mabel", "Old Tun"][k], lines[randi() % 2]]]))
+		NPC.create(self, "court_%d" % k, ["Mabel", "Old Tun"][k], "Watching",
+			_c + o * (_r - 2.3) + side * (2.2 - k * 3.9) + Vector3.UP * (1.0 + 0.0 * k), rad_to_deg(back) + 180.0, looks[k],
+			func(): w._talk([[["Mabel", "Old Tun"][k], lines[randi() % 2]]]))
 
 func _talk() -> void:
 	if busy:
 		return
 	var b := int(best("ball"))
-	var lines := [["Juno", ["PEEP! Sorry. I just like the whistle.", "Wind's getting up. Good.", "%d's your best. %d's what you want. PEEP!" % [b, WANT]][randi() % 3]]]
+	var lines := [["Juno", ["PEEP! Sorry. I just like the whistle.", "Wind's getting up. Good.",
+		"%d's your best. %d's what you want. PEEP!" % [b, WANT]][randi() % 3]]]
 	if b == 0:
-		lines = [["Juno", "PEEP! Rules! There's one rule. It doesn't touch the ground."], ["Juno", "Stand under it, it bounces off your head. JUMP into it and it goes higher, and that's two points."], ["Juno", "The ring on the floor is where it's coming down. The wind changes its mind, though. And at fifteen I throw another one in. PEEP!"]]
+		lines = [["Juno", "PEEP! Rules! There's one rule. It doesn't touch the ground."],
+			["Juno", "Stand under it, it bounces off your head. JUMP into it and it goes higher, and that's two points."],
+			["Juno", "The ring on the floor is where it's coming down. The wind changes its mind, though. And at fifteen I throw another one in. PEEP!"]]
 	lines.append(w._choice([["Throw it up!", start], ["I've only just done my hair.", func(): pass]]))
 	w._talk(lines)
 
@@ -121,7 +139,9 @@ func _serve() -> void:
 	_served += 1
 	var n := Node3D.new()
 	add_child(n)
-	var tints := [[Color(0.96, 0.3, 0.32), Color(1.0, 0.98, 0.94), Color(0.2, 0.56, 0.86)], [Color(1.0, 0.78, 0.2), Color(1.0, 0.98, 0.94), Color(0.3, 0.7, 0.4)], [Color(0.72, 0.4, 0.86), Color(1.0, 0.98, 0.94), Color(1.0, 0.55, 0.3)]][(_served - 1) % 3] as Array
+	var tints := [[Color(0.96, 0.3, 0.32), Color(1.0, 0.98, 0.94), Color(0.2, 0.56, 0.86)],
+		[Color(1.0, 0.78, 0.2), Color(1.0, 0.98, 0.94), Color(0.3, 0.7, 0.4)],
+		[Color(0.72, 0.4, 0.86), Color(1.0, 0.98, 0.94), Color(1.0, 0.55, 0.3)]][(_served - 1) % 3] as Array
 	var st: Array = []
 	for t in 3:
 		var tool := SurfaceTool.new()
@@ -250,4 +270,5 @@ func _finish() -> void:
 		Game.add_credits(pay)
 	stop("%d points.%s  +%d credits" % [points, "  Your best yet!" if record and points > 1 else "", pay])
 	if first:
-		w._talk([["Juno", "PEEP PEEP PEEEEEP! %d! That's a Court record! I've only been keeping them since Tuesday, but it IS." % points], ["Pip", "I had a go while you weren't looking. It's bigger than me, Jax. It's a LOT bigger than me."]])
+		w._talk([["Juno", "PEEP PEEP PEEEEEP! %d! That's a Court record! I've only been keeping them since Tuesday, but it IS." % points],
+			["Pip", "I had a go while you weren't looking. It's bigger than me, Jax. It's a LOT bigger than me."]])

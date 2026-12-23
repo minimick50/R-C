@@ -184,7 +184,8 @@ func _animate_body(delta: float) -> void:
 		_part["fore_r"].rotation = _part["fore_r"].rotation.lerp(Vector3(-0.1, 0, 0), _point_k)
 	# The head keeps level, and tilts when he is curious or talking
 	_talk_t = maxf(0.0, _talk_t - delta)
-	_head.rotation = Vector3(sin(_t * 1.3) * 0.05 + (sin(_t * 9.0) * 0.05 if _talk_t > 0.0 else 0.0), sin(_t * 0.7) * 0.12, _lean.y * 0.2 + sin(_t * 0.9) * 0.07)
+	_head.rotation = Vector3(sin(_t * 1.3) * 0.05 + (sin(_t * 9.0) * 0.05 if _talk_t > 0.0 else 0.0), sin(_t * 0.7) * 0.12,
+		_lean.y * 0.2 + sin(_t * 0.9) * 0.07)
 	_wag_v += (-_wag * 120.0 - _wag_v * 5.0 - Vector2(local.x, local.z) * 3.0) * delta
 	_wag = (_wag + _wag_v * delta).clamp(Vector2(-0.6, -0.6), Vector2(0.6, 0.6))
 	_antenna.rotation = Vector3(-_wag.y, 0, _wag.x)

@@ -55,7 +55,6 @@ var hit_flash := 0.0
 var crosshair_hit := 0.0
 var freighter: SpaceHulk
 var things: Array = []         # beacons, recorders, locks: {node, at, done, t, hp}
-var message := ""
 
 var _basis_smooth := Basis()
 var _bank := 0.0
@@ -420,7 +419,8 @@ func _build_rocks() -> void:
 		for s in mm.mesh.get_surface_count():
 			var bm := src.mesh.surface_get_material(s) as BaseMaterial3D
 			var ice: bool = bm != null and bm.resource_name.begins_with("ice")
-			mm.mesh.surface_set_material(s, Surf.glow(Color(0.5, 0.8, 1.0), 0.9) if ice else Surf.make("rock_dark", tones[r[2]], 0.95, 0.0, {"model": true, "tile": 0.45, "bump": 1.5}))
+			mm.mesh.surface_set_material(s, Surf.glow(Color(0.5, 0.8, 1.0), 0.9) if ice else Surf.make("rock_dark", tones[r[2]], 0.95, 0.0,
+				{"model": true, "tile": 0.45, "bump": 1.5}))
 		inst.free()
 		mm.instance_count = lists[w].size()
 		for i in lists[w].size():
@@ -442,7 +442,10 @@ func _build_rocks() -> void:
 		if at.length() < 140.0:
 			continue
 		var s := rng.randf_range(1.2, 3.6)
-		var n := Models.place(self, ["space/wreck_stern", "space/wreck_ribs", "space/wreck_ribs", "space/freighter", "krell_frigate"][rng.randi() % 5], at, 0.0, s if k % 5 != 4 else 1.4, {"hull": Color(0.3, 0.27, 0.27), "glow": Color(0.05, 0.05, 0.06), "hull_white": Color(0.4, 0.37, 0.36), "hull_orange": Color(0.4, 0.26, 0.18)}, {"dress": 0.0})
+		var n := Models.place(self, ["space/wreck_stern", "space/wreck_ribs", "space/wreck_ribs", "space/freighter",
+			"krell_frigate"][rng.randi() % 5], at, 0.0, s if k % 5 != 4 else 1.4,
+			{"hull": Color(0.3, 0.27, 0.27), "glow": Color(0.05, 0.05, 0.06), "hull_white": Color(0.4, 0.37, 0.36),
+			"hull_orange": Color(0.4, 0.26, 0.18)}, {"dress": 0.0})
 		n.rotation = Vector3(rng.randf(), rng.randf(), rng.randf()) * TAU
 		_solid(at, 7.0 * s)
 	for k in int(data.get("mines", 0)):
@@ -467,7 +470,8 @@ func _build_rocks() -> void:
 		n.global_position = at
 		var way := Vector3(-sin(a), 0, cos(a)) * rng.randf_range(14.0, 26.0)
 		n.look_at(at + way, Vector3.UP)
-		Models.place(n, "space/freighter", Vector3.ZERO, 180.0, rng.randf_range(0.7, 1.7), {"hull_orange": [Color(0.2, 0.5, 0.75), Color(0.95, 0.5, 0.15), Color(0.3, 0.6, 0.4)][k % 3]}, {"dress": 0.0})
+		Models.place(n, "space/freighter", Vector3.ZERO, 180.0, rng.randf_range(0.7, 1.7),
+			{"hull_orange": [Color(0.2, 0.5, 0.75), Color(0.95, 0.5, 0.15), Color(0.3, 0.6, 0.4)][k % 3]}, {"dress": 0.0})
 		_traffic.append([n, way])
 
 ## Something big and lifeless: treated like a rock for steering and bumping into.
@@ -519,7 +523,8 @@ func _build_parcels() -> void:
 	mm.mesh = bm
 	mm.instance_count = 520
 	for i in 520:
-		mm.set_instance_color(i, Color(0.78, 0.57, 0.35).lerp([Color(0.88, 0.25, 0.2), Color(0.2, 0.4, 0.7), Color(0.98, 0.9, 0.7)][i % 3], fmod(i * 0.37, 0.8)))
+		mm.set_instance_color(i, Color(0.78, 0.57, 0.35).lerp([Color(0.88, 0.25, 0.2), Color(0.2, 0.4, 0.7), Color(0.98, 0.9, 0.7)][i % 3],
+			fmod(i * 0.37, 0.8)))
 	_parcels = MultiMeshInstance3D.new()
 	_parcels.multimesh = mm
 	var m := StandardMaterial3D.new()
@@ -575,7 +580,8 @@ func boom(at: Vector3, size: float) -> void:
 	puff(at, Vector3.ZERO, 0.22, size * 9.0, Color(1.0, 0.95, 0.85, 1.0))
 	for k in int(7 + size * 2.5):
 		var d := Vector3(randfn(0, 1), randfn(0, 1), randfn(0, 1)).normalized()
-		puff(at + d * size * 0.7, d * randf_range(2.0, 9.0) * size, randf_range(0.5, 1.2), randf_range(2.0, 4.6) * size, [Color(1.0, 0.55, 0.18, 0.8), Color(1.0, 0.3, 0.1, 0.7), Color(0.6, 0.4, 0.4, 0.4)][k % 3])
+		puff(at + d * size * 0.7, d * randf_range(2.0, 9.0) * size, randf_range(0.5, 1.2), randf_range(2.0, 4.6) * size,
+			[Color(1.0, 0.55, 0.18, 0.8), Color(1.0, 0.3, 0.1, 0.7), Color(0.6, 0.4, 0.4, 0.4)][k % 3])
 	for k in int(6 + size * 2.0):
 		var d := Vector3(randfn(0, 1), randfn(0, 1), randfn(0, 1)).normalized()
 		puff(at, d * randf_range(24.0, 60.0), randf_range(0.4, 1.0), 0.8 + size * 0.2, Color(1.0, 0.85, 0.5, 1.0))
@@ -637,7 +643,8 @@ func ace_phase(f: SpaceFoe) -> void:
 	if f.phase - 2 < lines.size() and f.phase >= 2:
 		say(f.title.capitalize(), lines[f.phase - 2])
 	for k in 3:
-		_mines.append(Models.place(self, "space/mine", f.global_position + Vector3(randfn(0, 1), randfn(0, 1), randfn(0, 1)) * 16.0, 0.0, 2.6, {}, {"dress": 0.0}))
+		_mines.append(Models.place(self, "space/mine", f.global_position + Vector3(randfn(0, 1), randfn(0, 1), randfn(0, 1)) * 16.0, 0.0,
+			2.6, {}, {"dress": 0.0}))
 	boom(f.global_position, 0.8)
 
 func foe_down(f: SpaceFoe) -> void:
@@ -769,11 +776,9 @@ func _begin(s: Dictionary) -> void:
 			Sfx.play("power_up", 0.0, 0.7)
 
 func _target_hulk() -> SpaceHulk:
-	var n := 0
 	for h in hulks:
 		if h.kind in ["frigate", "carrier"] and not h.broken:
 			return h
-		n += 1
 	return null
 
 func _spawn_wave(kinds: Dictionary, around := Vector3.INF, prey: Node3D = null) -> void:
@@ -784,7 +789,8 @@ func _spawn_wave(kinds: Dictionary, around := Vector3.INF, prey: Node3D = null) 
 		var mid := c + dir * 720.0
 		var ok := mid.distance_to(Vector3(0, 0, -600)) < BOUNDS * 0.8
 		for h in hulks:
-			if h.kind != "freighter" and Geometry3D.get_closest_point_to_segment(h.global_position, ship_pos(), mid).distance_to(h.global_position) < h.reach + 150.0:
+			if h.kind != "freighter" and Geometry3D.get_closest_point_to_segment(h.global_position, ship_pos(),
+					mid).distance_to(h.global_position) < h.reach + 150.0:
 				ok = false
 		if ok:
 			break
@@ -1298,7 +1304,8 @@ func _restart_stage() -> void:
 	_speech.clear()
 	state = "fly"
 	hud.black = 0.0
-	say("Pip", ["Spare hull! That's the spare one, Jax. Fly like you mean it!", "I've switched us off and on again. Go!", "We're fine. We're FINE. Mostly."].pick_random())
+	say("Pip", ["Spare hull! That's the spare one, Jax. Fly like you mean it!", "I've switched us off and on again. Go!",
+		"We're fine. We're FINE. Mostly."].pick_random())
 	if stage["do"] in ["wave", "escort", "ace", "collect", "locks"]:
 		var again := stage.duplicate()
 		again.erase("say")
@@ -1398,7 +1405,8 @@ func _run_parcels() -> void:
 		var k := fmod(i / 520.0 + clock * 0.006, 1.0)
 		var p := Vector3(-900, 260, 700).lerp(Vector3(260, 60, -1720), k) + Vector3(sin(k * 7.0) * 180.0, cos(k * 5.0) * 70.0, 0)
 		p += Vector3(sin(i * 2.4), cos(i * 1.7), sin(i * 3.1)) * (24.0 + fmod(i * 7.0, 40.0))
-		mm.set_instance_transform(i, Transform3D(Basis.from_euler(Vector3(clock * 0.4 + i, clock * 0.3 + i * 2.0, 0)).scaled(Vector3.ONE * (0.7 + fmod(i * 0.31, 1.3))), p))
+		mm.set_instance_transform(i, Transform3D(Basis.from_euler(Vector3(clock * 0.4 + i, clock * 0.3 + i * 2.0,
+			0)).scaled(Vector3.ONE * (0.7 + fmod(i * 0.31, 1.3))), p))
 
 func _step_shots(delta: float) -> void:
 	var i := 0
@@ -1464,7 +1472,8 @@ func _shot_hits(s: Array, a: Vector3, b: Vector3) -> bool:
 						return true
 			var hit := h.hit_line(a, b)
 			if not hit.is_empty():
-				puff(hit["position"], hit["normal"] * 10.0, 0.2, 4.0, Color(1.0, 0.75, 0.4, 0.9) if not (h.armed and h.nodes_left() > 0) else Color(0.4, 0.8, 1.0, 0.9))
+				puff(hit["position"], hit["normal"] * 10.0, 0.2, 4.0, Color(1.0, 0.75, 0.4,
+					0.9) if not (h.armed and h.nodes_left() > 0) else Color(0.4, 0.8, 1.0, 0.9))
 				return true
 	var r := rock_near(b)
 	if r >= 0:
@@ -1721,7 +1730,8 @@ func _report() -> void:
 	Game.add_credits(bonus)
 	Game.add_xp(120 + downed * 12)
 	Game.flags["ships_downed"] = int(Game.flags.get("ships_downed", 0)) + downed
-	hud.report(["%d shot down" % downed, "Hull %d%%" % int(clampf(hull, 0, 100)), "No ships lost" if clean else "%d spare hull%s used" % [resets, "" if resets == 1 else "s"], "+%d credits" % bonus])
+	hud.report(["%d shot down" % downed, "Hull %d%%" % int(clampf(hull, 0, 100)),
+		"No ships lost" if clean else "%d spare hull%s used" % [resets, "" if resets == 1 else "s"], "+%d credits" % bonus])
 
 func _lane(delta: float) -> void:
 	vel = Vector3(0, 0, -1) * 200.0
@@ -1781,7 +1791,9 @@ func _land_at(world: String) -> void:
 	Sfx.stop_loops()
 	Game.location = world
 	Game.has_position = false
-	Game.flags.erase({"halcyon": "checkpoint_h", "tessaly": "checkpoint_t", "solenne": "checkpoint_s", "embrys": "checkpoint_e", "oriel": "checkpoint_o", "kaldra": "checkpoint_k", "meridian": "checkpoint_m", "seren": "checkpoint_g", "haven": "checkpoint_hv", "vesper": "checkpoint_vs", "farthing": "checkpoint_fa", "jubilee": "checkpoint_ju"}.get(world, ""))
+	Game.flags.erase({"halcyon": "checkpoint_h", "tessaly": "checkpoint_t", "solenne": "checkpoint_s", "embrys": "checkpoint_e",
+		"oriel": "checkpoint_o", "kaldra": "checkpoint_k", "meridian": "checkpoint_m", "seren": "checkpoint_g", "haven": "checkpoint_hv",
+		"vesper": "checkpoint_vs", "farthing": "checkpoint_fa", "jubilee": "checkpoint_ju"}.get(world, ""))
 	Game.save_game()
 	hud.fade(1.0, 1.1)
 	await get_tree().create_timer(1.2).timeout
@@ -1860,7 +1872,8 @@ func _toggle_pause() -> void:
 	vb.add_theme_constant_override("separation", 10)
 	panel.add_child(vb)
 	vb.add_child(UI.label("PAUSED", 38, UI.ORANGE, UI.title_font))
-	var how := UI.label("Mouse steers   |   W / S throttle   |   A / D slide   |   Shift burn   |   Space roll\nLeft mouse cannons   |   Hold right mouse to lock missiles, let go to fire" if not UI.using_pad else "Left stick steers   |   Right stick slides and throttles   |   L3 burn   |   A or B roll\nRT cannons   |   Hold LT to lock missiles, let go to fire", 18, UI.CREAM)
+	var how := UI.label("Mouse steers   |   W / S throttle   |   A / D slide   |   Shift burn   |   Space roll\nLeft mouse cannons   |   Hold right mouse to lock missiles, let go to fire" if not UI.using_pad else "Left stick steers   |   Right stick slides and throttles   |   L3 burn   |   A or B roll\nRT cannons   |   Hold LT to lock missiles, let go to fire",
+		18, UI.CREAM)
 	vb.add_child(how)
 	GameMenus.build_settings_controls(vb)
 	var first: Button = null

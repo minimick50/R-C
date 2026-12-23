@@ -6,7 +6,8 @@ const PLAN := {
 	"title": "The Canopy", "out": Vector2(1, 0), "res": 180, "row": 50, "gate": 18.0, "gate_h": [3.4, 2.6], "from": Vector2(50, 16),
 	"base": 4.2, "rough": 7.0, "grain": 0.014,
 	"zones": [
-		[Vector2(-72, -14), 10.0, 1.6, 12.0], [Vector2(-22, -76), 13.0, 5.0, 12.0], [Vector2(74, -44), 13.0, 5.5, 12.0], [Vector2(-24, 78), 13.0, 5.0, 12.0], [Vector2(78, 34), 9.0, 2.2, 10.0],
+		[Vector2(-72, -14), 10.0, 1.6, 12.0], [Vector2(-22, -76), 13.0, 5.0, 12.0], [Vector2(74, -44), 13.0, 5.5, 12.0],
+		[Vector2(-24, 78), 13.0, 5.0, 12.0], [Vector2(78, 34), 9.0, 2.2, 10.0],
 	],
 	"roads": [
 		[Vector2(-86, -14), Vector2(-72, -14), Vector2(-62, -12)],
@@ -15,7 +16,8 @@ const PLAN := {
 	],
 }
 ## The giants in the lagoon: [place, how high their deck is, which way it is turned]
-const TREES := [[Vector2(-38, -8), 8.6, 0.4], [Vector2(-6, -28), 10.8, 1.3], [Vector2(30, -14), 13.0, 2.2], [Vector2(24, 25), 15.0, 3.1], [Vector2(-14, 23), 17.0, 4.0]]
+const TREES := [[Vector2(-38, -8), 8.6, 0.4], [Vector2(-6, -28), 10.8, 1.3], [Vector2(30, -14), 13.0, 2.2], [Vector2(24, 25), 15.0, 3.1],
+	[Vector2(-14, 23), 17.0, 4.0]]
 ## The ones on the shore, and which way their saw rig comes at them
 const SHORE := [[Vector2(-22, -86), 0.0], [Vector2(86, -48), -90.0], [Vector2(-24, 90), 180.0]]
 const CROWN := 24.5
@@ -39,7 +41,7 @@ static func carve(x: float, z: float, a: float, b: float, h: float) -> float:
 	var mid := lerpf(Terrain.river_z(x), z - b + 6.0, smoothstep(-105.0, -70.0, a))
 	return lerpf(h, -4.0, 1.0 - smoothstep(4.0, 9.5, absf(z - mid)))
 
-func tone(a: float, b: float, h: float, c: Color) -> Color:
+func tone(_a: float, _b: float, h: float, c: Color) -> Color:
 	if h < -0.6:
 		c = c.lerp(Color(0.36, 0.34, 0.22), 0.6)
 	return c
@@ -174,7 +176,8 @@ func _shroom(pos: Vector3, high: float, power: float) -> void:
 	var ground := Terrain.height_at(pos.x, pos.z)
 	var y := maxf(ground, 0.0) + high
 	if y - ground > 1.0:
-		Build.cyl(self, 0.75, y - ground + 1.0, Build.mat(Color(0.86, 0.8, 0.66), 0.8, 0.0, 0.0, "bark_pale"), Vector3(pos.x, (y + ground) * 0.5 - 0.6, pos.z), Vector3.ZERO, 0.5, 14)
+		Build.cyl(self, 0.75, y - ground + 1.0, Build.mat(Color(0.86, 0.8, 0.66), 0.8, 0.0, 0.0, "bark_pale"),
+			Vector3(pos.x, (y + ground) * 0.5 - 0.6, pos.z), Vector3.ZERO, 0.5, 14)
 	var cap := Models.place(self, "outlands/shroom", Vector3(pos.x, y, pos.z), _rng.randf() * 360.0)
 	var b := StaticBody3D.new()
 	add_child(b)
@@ -185,7 +188,8 @@ func _lanterns(c: Vector3, r: float, n: int) -> void:
 	for k in n:
 		var a := k * TAU / n + 0.5
 		var q := c + Vector3(cos(a) * r, 1.5, sin(a) * r)
-		var l := Build.sphere(self, 0.17, Build.glow([Color(1.0, 0.75, 0.35), Color(0.55, 1.0, 0.6), Color(1.0, 0.55, 0.4)][k % 3], 2.4), q, Vector3(1, 1.25, 1), 12)
+		var l := Build.sphere(self, 0.17, Build.glow([Color(1.0, 0.75, 0.35), Color(0.55, 1.0, 0.6), Color(1.0, 0.55, 0.4)][k % 3], 2.4), q,
+			Vector3(1, 1.25, 1), 12)
 		l.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		l.visibility_range_end = 120.0
 	Build.light(self, c + Vector3.UP * 3.0, Color(1.0, 0.75, 0.42), 1.6, 13.0)
@@ -198,11 +202,13 @@ func _shore() -> void:
 		var d := (at(PLAN["zones"][i + 1][0].x, PLAN["zones"][i + 1][0].y) - tree) * Vector3(1, 0, 1)
 		var pos := tree + d.normalized() * 9.4
 		pos.y = Terrain.height_at(pos.x, pos.z)
-		var r := Wreckable.make(self, "outlands/saw_rig", pos, look(pos, tree), "SAW RIG", 220.0, Vector3(3.8, 3.4, 5.0), {"spin": [["blade", Vector3.RIGHT, 2.2]], "fore": -0.6})
+		var r := Wreckable.make(self, "outlands/saw_rig", pos, look(pos, tree), "SAW RIG", 220.0, Vector3(3.8, 3.4, 5.0),
+			{"spin": [["blade", Vector3.RIGHT, 2.2]], "fore": -0.6})
 		r.wrecked.connect(_on_rig)
 		rigs.append(r)
 		# The bite it has taken, and what it has felled already
-		Build.box(self, Vector3(0.6, 0.7, 5.0), Build.mat(Color(0.86, 0.68, 0.42), 0.8, 0.0, 0.0, "wood"), tree + d.normalized() * 3.3 + Vector3.UP * 2.1, Vector3(0, look(pos, tree) + 90.0, 0))
+		Build.box(self, Vector3(0.6, 0.7, 5.0), Build.mat(Color(0.86, 0.68, 0.42), 0.8, 0.0, 0.0, "wood"),
+			tree + d.normalized() * 3.3 + Vector3.UP * 2.1, Vector3(0, look(pos, tree) + 90.0, 0))
 		var across := d.normalized().rotated(Vector3.UP, PI * 0.5)
 		for k in [-1.0, 1.0]:
 			var q: Vector3 = pos + across * 8.5 * k - d.normalized() * 2.0
@@ -211,7 +217,9 @@ func _shore() -> void:
 			var a := _rng.randf() * TAU
 			var q := tree + Vector3(cos(a), 0, sin(a)) * _rng.randf_range(10.0, 20.0)
 			prop("dress/stump", Vector3(q.x, Terrain.height_at(q.x, q.z) - 0.1, q.z), _rng.randf() * 360.0, _rng.randf_range(1.0, 1.9))
-		prop("krell/yard_wall", pos - d.normalized() * -9.0 + Vector3(0, Terrain.height_at(pos.x + d.normalized().x * 9.0, pos.z + d.normalized().z * 9.0) - pos.y, 0), look(pos, tree), 0.8, Vector3(4.8, 3.2, 1.0))
+		prop("krell/yard_wall", pos - d.normalized() * -9.0 + Vector3(0,
+			Terrain.height_at(pos.x + d.normalized().x * 9.0, pos.z + d.normalized().z * 9.0) - pos.y, 0), look(pos, tree), 0.8,
+			Vector3(4.8, 3.2, 1.0))
 		prop("dress/generator", pos + across * 5.5, 40.0, 1.0, Vector3(1.8, 1.1, 1.0))
 	marker("saw_rig", rigs[0].global_position + Vector3.UP * 3.0)
 	# Boats for people who live over water
@@ -234,23 +242,37 @@ func _woods() -> void:
 # ------------------------------------------------------------------ who lives here, and who does not belong
 func _people() -> void:
 	var bark := Color(0.45, 0.62, 0.36)
-	var burr := person("burr", "Burr", "Ferryman without a ferry", at(-72, -10), turn(150.0), w._style(bark, Color(0.2, 0.16, 0.1), "short", Color(0.5, 0.42, 0.24), Color(0.3, 0.26, 0.16), Color(0.3, 0.26, 0.2), {"kin": "frill", "hat": "ranger"}), _talk_burr)
+	var burr := person("burr", "Burr", "Ferryman without a ferry", at(-72, -10), turn(150.0),
+		w._style(bark, Color(0.2, 0.16, 0.1), "short", Color(0.5, 0.42, 0.24), Color(0.3, 0.26, 0.16), Color(0.3, 0.26, 0.2),
+		{"kin": "frill", "hat": "ranger"}), _talk_burr)
 	burr.marker_check = func(): return "!" if Game.at_stage("canopy", 0) or not Game.quests.has("canopy") else ""
 	var d4 := _deck_of(4)
-	var nettle := person("nettle", "Elder Nettle", "Keeper of the Crown", d4 + Vector3(-5.6, 0, 2.6), 60.0, w._style(Color(0.38, 0.56, 0.42), Color(0.85, 0.85, 0.8), "long", Color(0.62, 0.3, 0.2), Color(0.8, 0.62, 0.3), Color(0.35, 0.28, 0.2), {"kin": "frill", "scale": 0.94}), _talk_nettle)
+	var nettle := person("nettle", "Elder Nettle", "Keeper of the Crown", d4 + Vector3(-5.6, 0, 2.6), 60.0,
+		w._style(Color(0.38, 0.56, 0.42), Color(0.85, 0.85, 0.8), "long", Color(0.62, 0.3, 0.2), Color(0.8, 0.62, 0.3),
+		Color(0.35, 0.28, 0.2), {"kin": "frill", "scale": 0.94}), _talk_nettle)
 	nettle.marker_check = func(): return "!" if Game.at_stage("canopy", 2) else ("?" if Game.at_stage("canopy", 5) else "")
 	var d1 := _deck_of(1)
-	var tansy := person("tansy", "Tansy", "Counts things", d1 + Vector3(4.6, 0, 3.8), 200.0, w._style(Color(0.55, 0.7, 0.4), Color(0.9, 0.5, 0.2), "bun", Color(0.95, 0.75, 0.3), Color(0.4, 0.55, 0.35), Color(0.4, 0.3, 0.22), {"kin": "frill", "scale": 0.74}), _talk_tansy)
+	var tansy := person("tansy", "Tansy", "Counts things", d1 + Vector3(4.6, 0, 3.8), 200.0,
+		w._style(Color(0.55, 0.7, 0.4), Color(0.9, 0.5, 0.2), "bun", Color(0.95, 0.75, 0.3), Color(0.4, 0.55, 0.35), Color(0.4, 0.3, 0.22),
+		{"kin": "frill", "scale": 0.74}), _talk_tansy)
 	tansy.marker_check = func(): return "!" if not Game.quests.has("old_letters") else ("?" if Game.at_stage("old_letters", 1) else "")
-	var folk := [["Sedge", 2, "Mind the third plank. And the fourth. Actually, mind all of them."], ["Rowan", 3, "We used to be able to hear Mossgate's music from here. Then we heard saws."], ["Moth", 0, "You came UP the stairs? With LETTERS? I need to sit down."]]
+	var folk := [["Sedge", 2, "Mind the third plank. And the fourth. Actually, mind all of them."],
+		["Rowan", 3, "We used to be able to hear Mossgate's music from here. Then we heard saws."],
+		["Moth", 0, "You came UP the stairs? With LETTERS? I need to sit down."]]
 	for f in folk:
 		var c := _deck_of(f[1])
 		var a := _rng.randf() * TAU
 		var line: String = f[2]
 		var who: String = f[0]
-		person(who.to_lower(), who, "", c + Vector3(cos(a), 0, sin(a)) * 5.8, _rng.randf() * 360.0, w._style(Color(0.42, 0.6, 0.38).lerp(Color(0.6, 0.55, 0.35), _rng.randf()), Color(0.3, 0.2, 0.12), ["short", "long", "bun"][_rng.randi() % 3], Color.from_hsv(_rng.randf(), 0.45, 0.65), Color(0.35, 0.3, 0.2), Color(0.32, 0.26, 0.2), {"kin": "frill"}), func(): say([[who, line]]))
+		person(who.to_lower(), who, "", c + Vector3(cos(a), 0, sin(a)) * 5.8, _rng.randf() * 360.0,
+			w._style(Color(0.42, 0.6, 0.38).lerp(Color(0.6, 0.55, 0.35), _rng.randf()), Color(0.3, 0.2, 0.12),
+			["short", "long", "bun"][_rng.randi() % 3], Color.from_hsv(_rng.randf(), 0.45, 0.65), Color(0.35, 0.3, 0.2),
+			Color(0.32, 0.26, 0.2), {"kin": "frill"}), func(): say([[who, line]]))
 	# Lost letters: some on the decks, some where it takes a jump, one at the very top
-	var spots := [_deck_of(1) + Vector3(-6.4, 0.2, -4.0), _deck_of(2) + Vector3(5.6, 0.2, 5.0), _deck_of(3) + Vector3(-5.8, 0.2, -4.6), _deck_of(0) + Vector3(-5.0, 0.2, 5.4), at(47, -16, 0) * Vector3(1, 0, 1) + Vector3.UP * 14.5, (_deck_of(2) + _deck_of(3)) * 0.5 + Vector3.UP * 0.2, Vector3(_deck_of(4).x, CROWN + 0.2, _deck_of(4).z) + Vector3(-3.4, 0, -2.0), at(80, 6, 0.4)]
+	var spots := [_deck_of(1) + Vector3(-6.4, 0.2, -4.0), _deck_of(2) + Vector3(5.6, 0.2, 5.0), _deck_of(3) + Vector3(-5.8, 0.2, -4.6),
+		_deck_of(0) + Vector3(-5.0, 0.2, 5.4), at(47, -16, 0) * Vector3(1, 0, 1) + Vector3.UP * 14.5,
+		(_deck_of(2) + _deck_of(3)) * 0.5 + Vector3.UP * 0.2, Vector3(_deck_of(4).x, CROWN + 0.2, _deck_of(4).z) + Vector3(-3.4, 0, -2.0),
+		at(80, 6, 0.4)]
 	for i in spots.size():
 		var l := Pickup.place(self, spots[i] + Vector3.UP * 0.8, "letter", 1, "fr_letter_%d" % i)
 		if l:
@@ -267,7 +289,8 @@ func _foes() -> void:
 		for k in near:
 			foe(k[0], at(c.x + k[1], c.y + k[2]))
 	foe("bruiser", at(74, -34))
-	for q in [["scrapper", -44, -58], ["hornet", 14, -78], ["scrapper", 40, -70], ["scrapper", 86, 4], ["hornet", 72, 44], ["scrapper", 40, 68], ["scrapper", 4, 80], ["hornet", -52, 66]]:
+	for q in [["scrapper", -44, -58], ["hornet", 14, -78], ["scrapper", 40, -70], ["scrapper", 86, 4], ["hornet", 72, 44],
+			["scrapper", 40, 68], ["scrapper", 4, 80], ["hornet", -52, 66]]:
 		foe(q[0], at(q[1], q[2]))
 	for q in [[-78, -20, "health"], [-30, -70, "bolts"], [66, -52, "health"], [84, 20, "bolts"], [-16, 70, "health"]]:
 		Pickup.place(self, at(q[0], q[1], 0.7), q[2], 25 if q[2] == "health" else 6)
@@ -294,7 +317,8 @@ func _talk_burr() -> void:
 	if not Game.quests.has("canopy"):
 		Game.start_quest("canopy")
 	if Game.at_stage("canopy", 0):
-		say([["Burr", ["A courier! An actual courier! You're eleven years late, but I won't make a thing of it.", "See the giants? Five in the water, three on the shore. The Krell are sawing the three on the shore."]],
+		say([["Burr", ["A courier! An actual courier! You're eleven years late, but I won't make a thing of it.",
+			"See the giants? Five in the water, three on the shore. The Krell are sawing the three on the shore."]],
 			["Jax", "How long have they got?"],
 			["Burr", ["The trees or the Krell? Wreck those saw rigs and it's a better day for one of them.", "Then take the Root Stair up and see Elder Nettle. Mind your head. And your feet."]]], func():
 				Game.advance_quest("canopy")
@@ -324,15 +348,19 @@ func _on_rig(r: Wreckable) -> void:
 
 func _talk_nettle() -> void:
 	if Game.at_stage("canopy", 2):
-		say([["Elder Nettle", ["So the noise has stopped. I am Nettle. I have kept this tree for sixty years, and it has kept me.", "There is a bell in the Crown, above us. We ring it for storms, so that everybody comes in off the bridges."]],
+		say([["Elder Nettle", ["So the noise has stopped. I am Nettle. I have kept this tree for sixty years, and it has kept me.",
+			"There is a bell in the Crown, above us. We ring it for storms, so that everybody comes in off the bridges."]],
 			["Jax", "Is there a storm?"],
-			["Elder Nettle", ["The Krell foreman is coming to see about his saws. He is rather large. I would call that weather.", "Ring it. Hard. I cannot lift the hammer any more, but you seem to have brought your own."]]], func(): Game.advance_quest("canopy"))
+			["Elder Nettle", ["The Krell foreman is coming to see about his saws. He is rather large. I would call that weather.",
+			"Ring it. Hard. I cannot lift the hammer any more, but you seem to have brought your own."]]], func(): Game.advance_quest("canopy"))
 	elif Game.at_stage("canopy", 3):
 		say([["Elder Nettle", "Up the little stair, to the very top. Everyone will come in when they hear it."]])
 	elif Game.at_stage("canopy", 4):
 		say([["Elder Nettle", "He is on the landing by the jetty. Do be careful. He has no manners at all."]])
 	elif Game.at_stage("canopy", 5):
-		say([["Elder Nettle", ["We saw it from here. The children have already started acting it out. You are being played by a spoon.", "This tree will stand for another thousand years. Come and see it whenever you like, courier. And bring the post."]]], func(): Game.advance_quest("canopy"))
+		say([["Elder Nettle", ["We saw it from here. The children have already started acting it out. You are being played by a spoon.",
+			"This tree will stand for another thousand years. Come and see it whenever you like, courier. And bring the post."]]],
+			func(): Game.advance_quest("canopy"))
 	elif Game.is_quest_done("canopy"):
 		say([["Elder Nettle", "Eleven years of letters, and nine of them are bills. How I have missed the world."]])
 	else:
@@ -340,12 +368,16 @@ func _talk_nettle() -> void:
 
 func _talk_tansy() -> void:
 	if not Game.quests.has("old_letters"):
-		say([["Tansy", ["The last courier's bag burst. BANG. Letters everywhere. That was before I was born, so I've only counted the ones I can see.", "There's eight. Some are in silly places. I'm not allowed in silly places."]],
+		say([["Tansy",
+			["The last courier's bag burst. BANG. Letters everywhere. That was before I was born, so I've only counted the ones I can see.",
+			"There's eight. Some are in silly places. I'm not allowed in silly places."]],
 			["Jax", "I'm nearly always in silly places."]], func(): Game.start_quest("old_letters"))
 	elif Game.at_stage("old_letters", 1):
-		say([["Tansy", ["One two three four five six seven EIGHT. This one's for my gran! This one's for me! It says I'm six!", "I'm ELEVEN. It's a very old letter. Thank you, courier."]]], func(): Game.advance_quest("old_letters"))
+		say([["Tansy", ["One two three four five six seven EIGHT. This one's for my gran! This one's for me! It says I'm six!",
+			"I'm ELEVEN. It's a very old letter. Thank you, courier."]]], func(): Game.advance_quest("old_letters"))
 	elif Game.at_stage("old_letters", 0):
-		say([["Tansy", "One's stuck on a bridge, one's on a mushroom, and one's right at the top of everything. I can see them all from here. It's MADDENING."]])
+		say([["Tansy",
+			"One's stuck on a bridge, one's on a mushroom, and one's right at the top of everything. I can see them all from here. It's MADDENING."]])
 	else:
 		say([["Tansy", "I'm counting birds now. There are too many birds."]])
 
@@ -396,4 +428,6 @@ func point_markers() -> void:
 	_nearest("old_letter", 0.0)
 
 func places() -> Array:
-	return [["The landing", p.world_at(-72, -14)], ["Root Stair", p.world_at(-38, -8)], ["The Crown", p.world_at(-14, 23)], ["North giant", p.world_at(-22, -86)], ["East giant", p.world_at(86, -48)], ["South giant", p.world_at(-24, 90)], ["Way back", p.world_at(-108, -13)]]
+	return [["The landing", p.world_at(-72, -14)], ["Root Stair", p.world_at(-38, -8)], ["The Crown", p.world_at(-14, 23)],
+		["North giant", p.world_at(-22, -86)], ["East giant", p.world_at(86, -48)], ["South giant", p.world_at(-24, 90)],
+		["Way back", p.world_at(-108, -13)]]

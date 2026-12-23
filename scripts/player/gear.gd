@@ -17,7 +17,8 @@ const INFO := {
 }
 
 const HOLD := {
-	"blaster": Vector3(0, -0.05, 0.26), "crossbow": Vector3(0, -0.02, 0.27), "phaser": Vector3(0, -0.045, 0.16), "scattergun": Vector3(0, -0.075, 0.385), "arc": Vector3(0, -0.01, 0.31),
+	"blaster": Vector3(0, -0.05, 0.26), "crossbow": Vector3(0, -0.02, 0.27), "phaser": Vector3(0, -0.045, 0.16),
+	"scattergun": Vector3(0, -0.075, 0.385), "arc": Vector3(0, -0.01, 0.31),
 	"seeker": Vector3(0, -0.01, 0.26), "frost": Vector3(0, -0.02, 0.27), "prism": Vector3(0, -0.005, 0.25), "grav": Vector3(0, -0.015, 0.22),
 	"krell": Vector3(0, -0.005, 0.36), "commander": Vector3(0, -0.05, 0.42),
 }

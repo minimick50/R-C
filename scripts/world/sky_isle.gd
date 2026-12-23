@@ -85,10 +85,13 @@ static func _gardens(parent: Node3D, top: Vector3, r: float, rng: RandomNumberGe
 		var n := int(long / 0.42)
 		for j in n:
 			var u := float(j) / n
-			var p := top + out * (r + 0.42 + sin(u * 5.0 + k) * 0.12 - u * 0.5) + Vector3(0, 0.75 - u * long, 0) + out.cross(Vector3.UP) * (sin(u * 7.0 + k * 1.7) * 0.22)
+			var p := top + out * (r + 0.42 + sin(u * 5.0 + k) * 0.12 - u * 0.5) + Vector3(0, 0.75 - u * long,
+				0) + out.cross(Vector3.UP) * (sin(u * 7.0 + k * 1.7) * 0.22)
 			var s := lerpf(1.6, 0.6, u) * rng.randf_range(0.85, 1.25)
-			at.append(Transform3D(Basis.from_euler(Vector3(rng.randf_range(-0.5, 0.5), a + rng.randf_range(-0.7, 0.7), rng.randf() * TAU)).scaled(Vector3.ONE * s), p))
-			tints.append(Color(0.96, 0.6, 0.72).lerp(Color(1.0, 0.86, 0.84), rng.randf()) if pink and u > 0.15 else Color(0.22, 0.42, 0.24).lerp(Color(0.5, 0.62, 0.28), rng.randf()))
+			at.append(Transform3D(Basis.from_euler(Vector3(rng.randf_range(-0.5, 0.5), a + rng.randf_range(-0.7, 0.7),
+				rng.randf() * TAU)).scaled(Vector3.ONE * s), p))
+			tints.append(Color(0.96, 0.6, 0.72).lerp(Color(1.0, 0.86, 0.84), rng.randf()) if pink and u > 0.15 else Color(0.22, 0.42,
+				0.24).lerp(Color(0.5, 0.62, 0.28), rng.randf()))
 	if at.is_empty():
 		return
 	Foliage.scatter(parent, _leaf(), at, Foliage.make_material(0.0, 0.0), tints, false)
@@ -140,14 +143,18 @@ static func bridge(body: Node3D, w: float, span: float, salt: int) -> void:
 			Build.torus(body, 0.26, 0.34, gold, Vector3(x, 2.2, z))
 			for j in 9:
 				var a := j * TAU / 9.0
-				leaves.append(Transform3D(Basis.from_euler(Vector3(rng.randf_range(-0.8, 0.4), a, rng.randf() * TAU)).scaled(Vector3.ONE * rng.randf_range(0.5, 0.75)), Vector3(x + sin(a) * 0.24, 2.18 - rng.randf() * 0.35, z + cos(a) * 0.24)))
+				leaves.append(Transform3D(Basis.from_euler(Vector3(rng.randf_range(-0.8, 0.4), a,
+					rng.randf() * TAU)).scaled(Vector3.ONE * rng.randf_range(0.5, 0.75)),
+					Vector3(x + sin(a) * 0.24, 2.18 - rng.randf() * 0.35, z + cos(a) * 0.24)))
 				tints.append([Color(1.0, 0.5, 0.62), Color(1.0, 0.84, 0.5), Color(0.34, 0.54, 0.26), Color(0.42, 0.6, 0.3)][rng.randi() % 4])
 	for k in int(span * 1.5):
 		var s := -1 if rng.randf() < 0.5 else 1
 		var z := rng.randf_range(-span * 0.5, span * 0.5)
 		var long := rng.randi_range(2, 5)
 		for j in long:
-			leaves.append(Transform3D(Basis.from_euler(Vector3(rng.randf_range(-0.4, 0.4), PI * 0.5 * s + rng.randf_range(-0.6, 0.6), rng.randf() * TAU)).scaled(Vector3.ONE * lerpf(1.1, 0.5, float(j) / long)), Vector3(s * (w * 0.5 + 0.14), -0.1 - j * 0.42, z + rng.randf_range(-0.15, 0.15))))
+			leaves.append(Transform3D(Basis.from_euler(Vector3(rng.randf_range(-0.4, 0.4), PI * 0.5 * s + rng.randf_range(-0.6, 0.6),
+				rng.randf() * TAU)).scaled(Vector3.ONE * lerpf(1.1, 0.5, float(j) / long)),
+				Vector3(s * (w * 0.5 + 0.14), -0.1 - j * 0.42, z + rng.randf_range(-0.15, 0.15))))
 			tints.append(Color(0.22, 0.42, 0.24).lerp(Color(0.5, 0.62, 0.28), rng.randf()))
 	Foliage.scatter(body, _leaf(), leaves, Foliage.make_material(0.0, 0.0), tints, false, 150.0)
 
@@ -174,11 +181,13 @@ static func _engines(parent: Node3D, top: Vector3, r: float, deep: float, rng: R
 			Build.torus(e, size * 0.6, size * 0.76, dark, Vector3(0, size * 0.72, 0))
 			Build.cyl(e, size * 0.24, deep * 0.3, dark, Vector3(0, size * 1.6 + deep * 0.12, 0), Vector3.ZERO, -1.0, 12)
 			Build.cyl(e, size * 0.9, 0.12, hot, Vector3(0, -size * 0.66, 0), Vector3.ZERO, -1.0, 24).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			var beam := Build.cyl(e, size * 0.12, size * 5.2, Build.glow(Color(0.45, 0.85, 1.0, 0.16), 1.6), Vector3(0, -size * 3.3, 0), Vector3.ZERO, size * 0.86, 20)
+			var beam := Build.cyl(e, size * 0.12, size * 5.2, Build.glow(Color(0.45, 0.85, 1.0, 0.16), 1.6), Vector3(0, -size * 3.3, 0),
+				Vector3.ZERO, size * 0.86, 20)
 			beam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			var strut := top + Vector3(sin(a) * (r - 0.6), 0.2, cos(a) * (r - 0.6))
 			var foot := p + Vector3(0, size * 1.5, 0)
-			Build.cyl(parent, size * 0.14, strut.distance_to(foot), brass, (strut + foot) * 0.5, Vector3.ZERO, -1.0, 8).basis = Basis(Quaternion(Vector3.UP, (strut - foot).normalized()))
+			Build.cyl(parent, size * 0.14, strut.distance_to(foot), brass, (strut + foot) * 0.5, Vector3.ZERO, -1.0,
+				8).basis = Basis(Quaternion(Vector3.UP, (strut - foot).normalized()))
 		if k == 0:
 			first = p
 		else:
@@ -186,7 +195,8 @@ static func _engines(parent: Node3D, top: Vector3, r: float, deep: float, rng: R
 			for j in 5:
 				var u := last.lerp(b, j / 5.0) + Vector3(0, size * 1.5 - sin(j / 5.0 * PI) * size * 0.8, 0)
 				var v := last.lerp(b, (j + 1) / 5.0) + Vector3(0, size * 1.5 - sin((j + 1) / 5.0 * PI) * size * 0.8, 0)
-				Build.cyl(parent, size * 0.16, u.distance_to(v) + 0.1, dark, (u + v) * 0.5, Vector3.ZERO, -1.0, 8).basis = Basis(Quaternion(Vector3.UP, (v - u).normalized()))
+				Build.cyl(parent, size * 0.16, u.distance_to(v) + 0.1, dark, (u + v) * 0.5, Vector3.ZERO, -1.0,
+					8).basis = Basis(Quaternion(Vector3.UP, (v - u).normalized()))
 		last = p
 	# Lamps all along the rim, seen from every other island
 	var lamps := []

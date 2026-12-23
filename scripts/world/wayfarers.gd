@@ -55,12 +55,23 @@ static func dress(w: Node3D) -> void:
 		Build.box(w, Vector3(2.7, 0.03, 1.9), Build.mat(c.darkened(0.35), 0.95, 0.0, 0.0, "cloth"), p - Vector3.UP * 0.01, yaw)
 		if k % 2 == 0:
 			for e in [-0.6, 0.55]:
-				Build.sphere(w, 0.36, Build.mat(hues[(k + 2) % 5], 0.95, 0.0, 0.0, "quilt"), p + Basis(Vector3.UP, a) * Vector3(e, 0.16, 0.35), Vector3(1.1, 0.5, 0.8), 12)
-	for g in [[-9.6, 16.4, 150.0, Color(0.62, 0.22, 0.2)], [8.6, -17.8, 330.0, Color(0.2, 0.42, 0.46)], [-25.0, -13.6, 70.0, Color(0.36, 0.44, 0.26)], [25.6, 11.8, 245.0, Color(0.5, 0.3, 0.5)]]:
+				Build.sphere(w, 0.36, Build.mat(hues[(k + 2) % 5], 0.95, 0.0, 0.0, "quilt"),
+					p + Basis(Vector3.UP, a) * Vector3(e, 0.16, 0.35), Vector3(1.1, 0.5, 0.8), 12)
+	for g in [[-9.6, 16.4, 150.0, Color(0.62, 0.22, 0.2)], [8.6, -17.8, 330.0, Color(0.2, 0.42, 0.46)],
+			[-25.0, -13.6, 70.0, Color(0.36, 0.44, 0.26)], [25.6, 11.8, 245.0, Color(0.5, 0.3, 0.5)]]:
 		if _free(g[0], g[1], 3.4):
-			Structures.stand(w, "outlands/bow_wagon", _at(g[0], g[1]), Vector3(3.0, 3.6, 5.2), 1.0, {"paint_red": g[3], "canvas_sail": Color(0.9, 0.84, 0.7)}, g[2])
-	for t in [["dress/cart", -7.0, -19.0, 20.0, 1.2, Vector3(1.9, 1.4, 3.0)], ["dress/cart", 21.0, -6.6, 250.0, 1.2, Vector3(1.9, 1.4, 3.0)], ["dress/cart", -24.6, 17.6, 110.0, 1.2, Vector3(1.9, 1.4, 3.0)], ["dress/pots", -12.6, 12.8, 40.0, 1.1, Vector3.ZERO], ["dress/pots", 11.4, -14.6, 200.0, 1.1, Vector3.ZERO], ["dress/pots", 7.6, 11.0, 320.0, 1.0, Vector3.ZERO],
-		["props/prop_barrel", -16.4, 14.6, 0.0, 0.95, Vector3(0.85, 1.1, 0.85)], ["props/prop_crate_wood", 19.0, -15.0, 30.0, 0.9, Vector3(1.2, 1.1, 1.2)], ["props/prop_crate_wood", 20.2, -14.0, 70.0, 0.75, Vector3(1.0, 0.9, 1.0)], ["dress/hay_bale", -21.0, -8.4, 20.0, 1.0, Vector3(1.6, 1.1, 1.6)], ["dress/log_pile", 5.4, -8.8, 110.0, 0.9, Vector3(2.0, 1.1, 1.3)], ["props/prop_stall", 9.8, -11.8, 316.0, 1.0, Vector3(3.6, 2.6, 1.8)], ["dress/telescope", -8.4, -9.4, 200.0, 1.1, Vector3.ZERO]]:
+			Structures.stand(w, "outlands/bow_wagon", _at(g[0], g[1]), Vector3(3.0, 3.6, 5.2), 1.0,
+				{"paint_red": g[3], "canvas_sail": Color(0.9, 0.84, 0.7)}, g[2])
+	for t in [["dress/cart", -7.0, -19.0, 20.0, 1.2, Vector3(1.9, 1.4, 3.0)],
+		["dress/cart", 21.0, -6.6, 250.0, 1.2, Vector3(1.9, 1.4, 3.0)], ["dress/cart", -24.6, 17.6, 110.0, 1.2, Vector3(1.9, 1.4, 3.0)],
+		["dress/pots", -12.6, 12.8, 40.0, 1.1, Vector3.ZERO], ["dress/pots", 11.4, -14.6, 200.0, 1.1, Vector3.ZERO],
+		["dress/pots", 7.6, 11.0, 320.0, 1.0, Vector3.ZERO],
+		["props/prop_barrel", -16.4, 14.6, 0.0, 0.95, Vector3(0.85, 1.1, 0.85)],
+		["props/prop_crate_wood", 19.0, -15.0, 30.0, 0.9, Vector3(1.2, 1.1, 1.2)],
+		["props/prop_crate_wood", 20.2, -14.0, 70.0, 0.75, Vector3(1.0, 0.9, 1.0)],
+		["dress/hay_bale", -21.0, -8.4, 20.0, 1.0, Vector3(1.6, 1.1, 1.6)],
+		["dress/log_pile", 5.4, -8.8, 110.0, 0.9, Vector3(2.0, 1.1, 1.3)],
+		["props/prop_stall", 9.8, -11.8, 316.0, 1.0, Vector3(3.6, 2.6, 1.8)], ["dress/telescope", -8.4, -9.4, 200.0, 1.1, Vector3.ZERO]]:
 		if not _free(t[1], t[2]):
 			continue
 		if t[5] == Vector3.ZERO:

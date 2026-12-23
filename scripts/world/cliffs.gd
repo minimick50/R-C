@@ -16,12 +16,18 @@ const ROCK := {
 
 ## How the rock is painted: light beds, dark beds, how clear the beds are, beds to the metre, rain streaks, shine
 const PAINT := {
-	"verdance": [Color(0.60, 0.60, 0.50), Color(0.27, 0.30, 0.27), 0.45, 0.16, 0.6, 0.0], "haven": [Color(0.64, 0.62, 0.52), Color(0.29, 0.30, 0.27), 0.45, 0.16, 0.55, 0.0],
-	"tessaly": [Color(0.72, 0.84, 0.95), Color(0.20, 0.30, 0.48), 0.75, 0.14, 0.3, 0.75], "solenne": [Color(0.93, 0.76, 0.54), Color(0.50, 0.25, 0.17), 0.95, 0.24, 0.45, 0.0],
-	"embrys": [Color(0.42, 0.31, 0.29), Color(0.12, 0.08, 0.10), 0.6, 0.18, 0.35, 0.25], "oriel": [Color(0.86, 0.84, 0.80), Color(0.40, 0.41, 0.50), 0.7, 0.22, 0.6, 0.0],
-	"kaldra": [Color(0.74, 0.62, 0.50), Color(0.26, 0.19, 0.24), 0.95, 0.2, 0.5, 0.0], "meridian": [Color(0.62, 0.50, 0.60), Color(0.20, 0.15, 0.27), 0.8, 0.2, 0.4, 0.1],
-	"vesper": [Color(0.56, 0.44, 0.40), Color(0.20, 0.15, 0.17), 0.85, 0.22, 0.7, 0.15], "farthing": [Color(0.78, 0.66, 0.48), Color(0.38, 0.28, 0.22), 0.6, 0.2, 0.5, 0.0],
-	"jubilee": [Color(0.66, 0.60, 0.74), Color(0.24, 0.21, 0.36), 0.75, 0.2, 0.4, 0.1], "seren": [Color(0.90, 0.86, 0.94), Color(0.44, 0.41, 0.54), 0.6, 0.12, 0.5, 0.0],
+	"verdance": [Color(0.60, 0.60, 0.50), Color(0.27, 0.30, 0.27), 0.45, 0.16, 0.6, 0.0],
+	"haven": [Color(0.64, 0.62, 0.52), Color(0.29, 0.30, 0.27), 0.45, 0.16, 0.55, 0.0],
+	"tessaly": [Color(0.72, 0.84, 0.95), Color(0.20, 0.30, 0.48), 0.75, 0.14, 0.3, 0.75],
+	"solenne": [Color(0.93, 0.76, 0.54), Color(0.50, 0.25, 0.17), 0.95, 0.24, 0.45, 0.0],
+	"embrys": [Color(0.42, 0.31, 0.29), Color(0.12, 0.08, 0.10), 0.6, 0.18, 0.35, 0.25],
+	"oriel": [Color(0.86, 0.84, 0.80), Color(0.40, 0.41, 0.50), 0.7, 0.22, 0.6, 0.0],
+	"kaldra": [Color(0.74, 0.62, 0.50), Color(0.26, 0.19, 0.24), 0.95, 0.2, 0.5, 0.0],
+	"meridian": [Color(0.62, 0.50, 0.60), Color(0.20, 0.15, 0.27), 0.8, 0.2, 0.4, 0.1],
+	"vesper": [Color(0.56, 0.44, 0.40), Color(0.20, 0.15, 0.17), 0.85, 0.22, 0.7, 0.15],
+	"farthing": [Color(0.78, 0.66, 0.48), Color(0.38, 0.28, 0.22), 0.6, 0.2, 0.5, 0.0],
+	"jubilee": [Color(0.66, 0.60, 0.74), Color(0.24, 0.21, 0.36), 0.75, 0.2, 0.4, 0.1],
+	"seren": [Color(0.90, 0.86, 0.94), Color(0.44, 0.41, 0.54), 0.6, 0.12, 0.5, 0.0],
 }
 
 static var _mesh := {}
@@ -67,7 +73,10 @@ static func model(id: String) -> Mesh:
 	return _mesh[id]
 
 static func path_of(w: String) -> Callable:
-	return {"verdance": Terrain.path_distance, "tessaly": Glacier.path_distance, "solenne": Dunes.path_distance, "embrys": Ashlands.path_distance, "oriel": Tidelands.path_distance, "kaldra": Foundry.path_distance, "meridian": Twilight.path_distance, "haven": Homeland.path_distance, "vesper": Stormfront.path_distance, "farthing": Postlands.bare_distance, "jubilee": Fairground.bare_distance}[w]
+	return {"verdance": Terrain.path_distance, "tessaly": Glacier.path_distance, "solenne": Dunes.path_distance,
+		"embrys": Ashlands.path_distance, "oriel": Tidelands.path_distance, "kaldra": Foundry.path_distance,
+		"meridian": Twilight.path_distance, "haven": Homeland.path_distance, "vesper": Stormfront.path_distance,
+		"farthing": Postlands.bare_distance, "jubilee": Fairground.bare_distance}[w]
 
 func _ready() -> void:
 	var k: Array = ROCK[world]
@@ -146,7 +155,8 @@ func _rim(rng: RandomNumberGenerator, spots: Dictionary, body: StaticBody3D) -> 
 				var at := Vector3(p.x, minf(y, low + 3.0) - 1.6, p.z)
 				_put(spots, id, Transform3D(Basis(Vector3.UP, face).scaled(Vector3(s, s * rng.randf_range(0.85, 1.25), s)), at))
 				if row == 0:
-					Build.collider_box(body, Vector3(15.0 * s, 30.0, 6.0 * s), at + Vector3(0, 12.0, 0) + Vector3(sin(face), 0, cos(face)) * -2.6, Vector3(0, rad_to_deg(face), 0))
+					Build.collider_box(body, Vector3(15.0 * s, 30.0, 6.0 * s),
+						at + Vector3(0, 12.0, 0) + Vector3(sin(face), 0, cos(face)) * -2.6, Vector3(0, rad_to_deg(face), 0))
 
 ## The same two rows round the land beyond the pass, which is a rounded square.
 func _ring(rng: RandomNumberGenerator, spots: Dictionary, body: StaticBody3D, more: Frontier.Plan) -> void:
@@ -170,9 +180,11 @@ func _ring(rng: RandomNumberGenerator, spots: Dictionary, body: StaticBody3D, mo
 				continue
 			var face := atan2(way.x, way.y) + rng.randf_range(-0.28, 0.28)
 			var at := Vector3(q.x, minf(y, Terrain.height_at(front.x, front.y) + 0.8) - 1.6, q.y)
-			_put(spots, ["wall_a", "wall_b", "wall_c"][rng.randi() % 3], Transform3D(Basis(Vector3.UP, face).scaled(Vector3(s, s * rng.randf_range(0.85, 1.25), s)), at))
+			_put(spots, ["wall_a", "wall_b", "wall_c"][rng.randi() % 3],
+				Transform3D(Basis(Vector3.UP, face).scaled(Vector3(s, s * rng.randf_range(0.85, 1.25), s)), at))
 			if row == 0:
-				Build.collider_box(body, Vector3(15.0 * s, 30.0, 6.0 * s), at + Vector3(0, 12.0, 0) + Vector3(sin(face), 0, cos(face)) * -2.6, Vector3(0, rad_to_deg(face), 0))
+				Build.collider_box(body, Vector3(15.0 * s, 30.0, 6.0 * s),
+					at + Vector3(0, 12.0, 0) + Vector3(sin(face), 0, cos(face)) * -2.6, Vector3(0, rad_to_deg(face), 0))
 
 func _slopes(rng: RandomNumberGenerator, spots: Dictionary, body: StaticBody3D, crags: int, pillars: int, mid := Vector2.ZERO, half := 168.0) -> void:
 	var made := []
@@ -187,7 +199,8 @@ func _slopes(rng: RandomNumberGenerator, spots: Dictionary, body: StaticBody3D, 
 			var gy := Terrain.height_at(gx, gz)
 			if gy < -40.0 or (Terrain.water_level > -50.0 and gy < Terrain.water_level + 0.8):
 				continue
-			var gg := Vector2(Terrain.height_at(gx + 2.0, gz) - Terrain.height_at(gx - 2.0, gz), Terrain.height_at(gx, gz + 2.0) - Terrain.height_at(gx, gz - 2.0)) / 4.0
+			var gg := Vector2(Terrain.height_at(gx + 2.0, gz) - Terrain.height_at(gx - 2.0, gz),
+				Terrain.height_at(gx, gz + 2.0) - Terrain.height_at(gx, gz - 2.0)) / 4.0
 			var gp := Vector3(gx, gy, gz)
 			if Frontier.in_pass(gx, gz, 11.0):
 				continue
@@ -234,7 +247,8 @@ func _slopes(rng: RandomNumberGenerator, spots: Dictionary, body: StaticBody3D, 
 		elif steep <= 0.6 and sl < 70:
 			var s := rng.randf_range(0.5, 1.3)
 			var up := Vector3(-g.x, 1.0, -g.y).normalized()
-			_put(spots, "slabs", Transform3D((Basis(Quaternion(Vector3.UP, up)) * Basis(Vector3.UP, rng.randf() * TAU)).scaled(Vector3.ONE * s), p - Vector3(0, 0.35 * s, 0)))
+			_put(spots, "slabs", Transform3D((Basis(Quaternion(Vector3.UP, up)) * Basis(Vector3.UP,
+				rng.randf() * TAU)).scaled(Vector3.ONE * s), p - Vector3(0, 0.35 * s, 0)))
 			sl += 1
 			made.append(p)
 	for i in 400:
@@ -244,7 +258,8 @@ func _slopes(rng: RandomNumberGenerator, spots: Dictionary, body: StaticBody3D, 
 		var z := mid.y + rng.randf_range(-half, half) * 0.95
 		var y := Terrain.height_at(x, z)
 		var p := Vector3(x, y, z)
-		if y < -40.0 or (Terrain.water_level > -50.0 and y < Terrain.water_level + 0.5) or float(_path.call(Vector2(x, z))) < 13.0 or _near(p, 22.0) or (Frontier.here and Frontier.here.is_bare(x, z)):
+		if y < -40.0 or (Terrain.water_level > -50.0 and y < Terrain.water_level + 0.5) or float(_path.call(Vector2(x,
+				z))) < 13.0 or _near(p, 22.0) or (Frontier.here and Frontier.here.is_bare(x, z)):
 			continue
 		var s := rng.randf_range(0.6, 1.25)
 		_put(spots, "pillar", Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(s, s, s)), p - Vector3(0, 0.8, 0)))
@@ -280,7 +295,9 @@ func _horizon(shape: String, kind: String, tint: Color) -> void:
 			var box := mi.global_transform * mi.get_aabb()
 			var mid := box.get_center()
 			var way := maxf(absf(mid.x), absf(mid.z))
-			if (way > 206.0 or Vector2(mid.x, mid.z).length() > 240.0) and way < 900.0 and box.size.y > 10.0 and maxf(box.size.x, box.size.z) > 8.0 and box.size.x < 260.0 and box.size.z < 260.0 and box.position.y < 130.0 and (not _near(mid, 90.0) or (n.get_parent() == get_parent() and way < 420.0)):
+			if (way > 206.0 or Vector2(mid.x, mid.z).length() > 240.0) and way < 900.0 and box.size.y > 10.0 and maxf(box.size.x,
+					box.size.z) > 8.0 and box.size.x < 260.0 and box.size.z < 260.0 and box.position.y < 130.0 and (not _near(mid,
+					90.0) or (n.get_parent() == get_parent() and way < 420.0)):
 				# Stacked pieces are one hill
 				var joined := false
 				for f in found:

@@ -234,7 +234,8 @@ func _expose() -> void:
 		_player.shake(0.5)
 	if _hint_t <= 3.0:
 		_hint_t = 10.0
-		Game.say("Pip", ["Firewall's down! It's kneeling - hit the core, the big glowing thing underneath!", "Both ports! It's open! Everything at the core, Jax!", "I own its legs for eight seconds. Make them count!"].pick_random())
+		Game.say("Pip", ["Firewall's down! It's kneeling - hit the core, the big glowing thing underneath!",
+			"Both ports! It's open! Everything at the core, Jax!", "I own its legs for eight seconds. Make them count!"].pick_random())
 
 func _close() -> void:
 	exposed = false
@@ -449,10 +450,12 @@ func _sweep() -> void:
 	_clear_beams()
 	_beam_hit = false
 	_beam_pivot.global_position = Vector3(_rig.global_position.x, floor_y + 0.55, _rig.global_position.z)
-	_beam_pivot.rotation.y = atan2(_player.global_position.x - _beam_pivot.global_position.x, _player.global_position.z - _beam_pivot.global_position.z) + PI * 0.6
+	_beam_pivot.rotation.y = atan2(_player.global_position.x - _beam_pivot.global_position.x,
+		_player.global_position.z - _beam_pivot.global_position.z) + PI * 0.6
 	var length := arena_radius * 2.2
 	for k in (2 if phase >= 3 else 1):
-		var b := Build.box(_beam_pivot, Vector3(0.5, 0.5, length), Build.glow(Color(1.0, 0.45, 0.2, 0.35), 1.2), Vector3(0, 0, length * 0.5).rotated(Vector3.UP, k * PI), Vector3(0, k * 180.0, 0))
+		var b := Build.box(_beam_pivot, Vector3(0.5, 0.5, length), Build.glow(Color(1.0, 0.45, 0.2, 0.35), 1.2),
+			Vector3(0, 0, length * 0.5).rotated(Vector3.UP, k * PI), Vector3(0, k * 180.0, 0))
 		b.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		_beams.append(b)
 	Sfx.play_at("alarm", body_position(), 0.0, 1.3)
@@ -500,7 +503,7 @@ func _clear_waves() -> void:
 	_waves.clear()
 
 # ------------------------------------------------------------------ damage
-func take_damage(amount: float, from: Vector3, kind := "") -> void:
+func take_damage(amount: float, from: Vector3, _kind := "") -> void:
 	if _dead or not active:
 		return
 	var at := core_position()

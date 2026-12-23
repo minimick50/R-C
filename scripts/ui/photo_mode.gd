@@ -240,7 +240,8 @@ func _process(delta: float) -> void:
 		if r.length() > 0.18:
 			_yaw -= r.x * delta * 1.8
 			_pitch = clampf(_pitch - r.y * delta * 1.5, -1.5, 1.5)
-		_fov = clampf(_fov + (float(Input.is_joy_button_pressed(0, JOY_BUTTON_LEFT_SHOULDER)) - float(Input.is_joy_button_pressed(0, JOY_BUTTON_RIGHT_SHOULDER))) * delta * 40.0, 12.0, 105.0)
+		_fov = clampf(_fov + (float(Input.is_joy_button_pressed(0, JOY_BUTTON_LEFT_SHOULDER)) - float(Input.is_joy_button_pressed(0,
+			JOY_BUTTON_RIGHT_SHOULDER))) * delta * 40.0, 12.0, 105.0)
 	if player:
 		_turn = float(Input.is_physical_key_pressed(KEY_Z)) - float(Input.is_physical_key_pressed(KEY_X))
 		player.model.rotation.y += _turn * delta * 2.2

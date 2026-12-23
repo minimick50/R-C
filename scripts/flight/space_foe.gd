@@ -4,12 +4,18 @@ extends Node3D
 ## and of its friends, and each kind has its own habits (see KINDS). Movement is plain steering: no physics bodies.
 
 const KINDS := {
-	"dart": {"model": "dart", "hp": 95.0, "speed": 78.0, "turn": 1.5, "size": 4.2, "scale": 1.25, "range": 380.0, "dmg": 7.0, "burst": 4, "rest": 2.4, "credits": 14, "label": "DART"},
-	"lancer": {"model": "lancer", "hp": 260.0, "speed": 52.0, "turn": 0.8, "size": 6.0, "scale": 1.5, "range": 620.0, "dmg": 24.0, "burst": 1, "rest": 4.2, "credits": 32, "label": "LANCER"},
-	"wasp": {"model": "wasp", "hp": 30.0, "speed": 88.0, "turn": 2.1, "size": 3.0, "scale": 1.7, "range": 260.0, "dmg": 4.0, "burst": 2, "rest": 1.9, "credits": 5, "label": "WASP"},
-	"skiff": {"model": "skiff", "hp": 135.0, "speed": 92.0, "turn": 1.7, "size": 4.8, "scale": 1.35, "range": 200.0, "dmg": 13.0, "burst": 1, "rest": 3.0, "credits": 20, "label": "SKIFF"},
-	"sentinel": {"model": "sentinel", "hp": 330.0, "speed": 30.0, "turn": 0.9, "size": 7.0, "scale": 2.0, "range": 420.0, "dmg": 5.5, "burst": 3, "rest": 3.4, "credits": 40, "label": "SENTINEL"},
-	"ace": {"model": "ace", "hp": 900.0, "speed": 96.0, "turn": 1.75, "size": 5.2, "scale": 1.4, "range": 460.0, "dmg": 9.0, "burst": 6, "rest": 1.9, "credits": 150, "label": "ACE"},
+	"dart": {"model": "dart", "hp": 95.0, "speed": 78.0, "turn": 1.5, "size": 4.2, "scale": 1.25, "range": 380.0, "dmg": 7.0, "burst": 4,
+	"rest": 2.4, "credits": 14, "label": "DART"},
+	"lancer": {"model": "lancer", "hp": 260.0, "speed": 52.0, "turn": 0.8, "size": 6.0, "scale": 1.5, "range": 620.0, "dmg": 24.0,
+	"burst": 1, "rest": 4.2, "credits": 32, "label": "LANCER"},
+	"wasp": {"model": "wasp", "hp": 30.0, "speed": 88.0, "turn": 2.1, "size": 3.0, "scale": 1.7, "range": 260.0, "dmg": 4.0, "burst": 2,
+	"rest": 1.9, "credits": 5, "label": "WASP"},
+	"skiff": {"model": "skiff", "hp": 135.0, "speed": 92.0, "turn": 1.7, "size": 4.8, "scale": 1.35, "range": 200.0, "dmg": 13.0,
+	"burst": 1, "rest": 3.0, "credits": 20, "label": "SKIFF"},
+	"sentinel": {"model": "sentinel", "hp": 330.0, "speed": 30.0, "turn": 0.9, "size": 7.0, "scale": 2.0, "range": 420.0, "dmg": 5.5,
+	"burst": 3, "rest": 3.4, "credits": 40, "label": "SENTINEL"},
+	"ace": {"model": "ace", "hp": 900.0, "speed": 96.0, "turn": 1.75, "size": 5.2, "scale": 1.4, "range": 460.0, "dmg": 9.0, "burst": 6,
+	"rest": 1.9, "credits": 150, "label": "ACE"},
 }
 
 var space: SpaceFlight

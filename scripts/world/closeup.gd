@@ -37,7 +37,8 @@ static func archive(parent: Node3D, c: Vector3, door: float) -> void:
 	# Real books on every shelf, no two the same thickness
 	var books := []
 	var spines := []
-	var inks := [Color(0.5, 0.14, 0.13), Color(0.13, 0.27, 0.42), Color(0.16, 0.36, 0.25), Color(0.62, 0.46, 0.2), Color(0.36, 0.2, 0.4), Color(0.78, 0.72, 0.6)]
+	var inks := [Color(0.5, 0.14, 0.13), Color(0.13, 0.27, 0.42), Color(0.16, 0.36, 0.25), Color(0.62, 0.46, 0.2), Color(0.36, 0.2, 0.4),
+		Color(0.78, 0.72, 0.6)]
 	for i in 14:
 		var a := (i + 0.5) * TAU / 14.0
 		if absf(angle_difference(a, door)) < 0.5:
@@ -51,7 +52,8 @@ static func archive(parent: Node3D, c: Vector3, door: float) -> void:
 				var h := rng.randf_range(0.5, 0.86)
 				if rng.randf() < 0.9:
 					var lean := rng.randf_range(-0.1, 0.1) if rng.randf() < 0.2 else 0.0
-					books.append(Transform3D(Basis(Vector3.UP, a) * Basis(Vector3.BACK, lean) * Basis().scaled(Vector3(w, h, 0.36)), at + side * (x + w * 0.5) + Vector3(0, 0.72 + shelf * 1.05 + h * 0.5 - 0.02, 0)))
+					books.append(Transform3D(Basis(Vector3.UP, a) * Basis(Vector3.BACK, lean) * Basis().scaled(Vector3(w, h, 0.36)),
+						at + side * (x + w * 0.5) + Vector3(0, 0.72 + shelf * 1.05 + h * 0.5 - 0.02, 0)))
 					spines.append((inks[rng.randi() % 6] as Color) * rng.randf_range(0.75, 1.25))
 				x += w + 0.008
 		# A brass lamp over each case, and a rolling ladder on every third
@@ -82,7 +84,8 @@ static func archive(parent: Node3D, c: Vector3, door: float) -> void:
 		var r := 1.3 + k * 0.72
 		_quiet(Build.torus(o, r - 0.025, r + 0.025, gold, Vector3.ZERO, Vector3(k * 7.0 - 14.0, 0, k * 5.0)), 90.0)
 		var a := k * 2.3
-		_quiet(Build.sphere(o, 0.16 + 0.05 * (k % 3), Build.mat([Color(0.3, 0.65, 0.4), Color(0.86, 0.6, 0.5), Color(0.75, 0.88, 1.0), Color(0.85, 0.55, 0.3), Color(0.6, 0.45, 0.8)][k], 0.35, 0.1), Vector3(cos(a) * r, 0, sin(a) * r), Vector3.ONE, 14), 90.0)
+		_quiet(Build.sphere(o, 0.16 + 0.05 * (k % 3), Build.mat([Color(0.3, 0.65, 0.4), Color(0.86, 0.6, 0.5), Color(0.75, 0.88, 1.0),
+			Color(0.85, 0.55, 0.3), Color(0.6, 0.45, 0.8)][k], 0.35, 0.1), Vector3(cos(a) * r, 0, sin(a) * r), Vector3.ONE, 14), 90.0)
 	var turn := o.create_tween().set_loops()
 	turn.tween_property(o, "rotation:y", TAU, 60.0).as_relative()
 	# Two reading desks, left in a hurry
@@ -103,14 +106,18 @@ static func archive(parent: Node3D, c: Vector3, door: float) -> void:
 		l.distance_fade_enabled = true
 		l.distance_fade_begin = 30.0
 		for k in 7:
-			_quiet(Build.box(d, Vector3(0.3, 0.012, 0.4), Build.mat(Color(0.94, 0.9, 0.78), 0.9), Vector3(rng.randf_range(-0.9, 0.5), 1.01 + k * 0.006, rng.randf_range(-0.35, 0.35)), Vector3(0, rng.randf_range(-40, 40), 0)))
+			_quiet(Build.box(d, Vector3(0.3, 0.012, 0.4), Build.mat(Color(0.94, 0.9, 0.78), 0.9),
+				Vector3(rng.randf_range(-0.9, 0.5), 1.01 + k * 0.006, rng.randf_range(-0.35, 0.35)),
+				Vector3(0, rng.randf_range(-40, 40), 0)))
 		for k in 4:
-			_quiet(Build.box(d, Vector3(0.36, 0.09, 0.48), Build.mat(inks[(k + 2) % 6], 0.7), Vector3(-0.85, 1.05 + k * 0.095, -0.2), Vector3(0, rng.randf_range(-14, 14), 0)))
+			_quiet(Build.box(d, Vector3(0.36, 0.09, 0.48), Build.mat(inks[(k + 2) % 6], 0.7), Vector3(-0.85, 1.05 + k * 0.095, -0.2),
+				Vector3(0, rng.randf_range(-14, 14), 0)))
 	# Inlaid rays across the floor, like a compass
 	for k in 16:
 		var a := k * TAU / 16.0
 		var long := 2.4 if k % 4 == 0 else 1.4
-		_quiet(Build.box(parent, Vector3(0.1, 0.02, long), gold, c + Vector3(sin(a) * (6.6 - long * 0.5), 0.07, cos(a) * (6.6 - long * 0.5)), Vector3(0, rad_to_deg(a), 0)))
+		_quiet(Build.box(parent, Vector3(0.1, 0.02, long), gold, c + Vector3(sin(a) * (6.6 - long * 0.5), 0.07,
+			cos(a) * (6.6 - long * 0.5)), Vector3(0, rad_to_deg(a), 0)))
 
 # ------------------------------------------------------------------ the Gauntlet
 static func arena(parent: Node3D, c: Vector3, bridge: float) -> void:
@@ -132,7 +139,8 @@ static func arena(parent: Node3D, c: Vector3, bridge: float) -> void:
 				bodies.append(Transform3D(Basis(Vector3.UP, a), at + Vector3(0, 0.42, 0)))
 				heads.append(Transform3D(Basis(), at + Vector3(rng.randf_range(-0.05, 0.05), 1.0, 0)))
 				tops.append(Color.from_hsv(rng.randf(), rng.randf_range(0.4, 0.75), rng.randf_range(0.5, 0.9)))
-				skins.append([Color(0.86, 0.68, 0.55), Color(0.55, 0.38, 0.28), Color(0.35, 0.24, 0.2), Color(0.3, 0.55, 0.75), Color(0.5, 0.7, 0.45)][rng.randi() % 5])
+				skins.append([Color(0.86, 0.68, 0.55), Color(0.55, 0.38, 0.28), Color(0.35, 0.24, 0.2), Color(0.3, 0.55, 0.75),
+					Color(0.5, 0.7, 0.45)][rng.randi() % 5])
 	var cap := CapsuleMesh.new()
 	cap.radius = 0.24
 	cap.height = 0.95
@@ -174,7 +182,8 @@ static func arena(parent: Node3D, c: Vector3, bridge: float) -> void:
 		_quiet(Build.torus(parent, r, r + 0.16, Build.mat(Color(0.85, 0.75, 0.85), 0.7), c + Vector3(0, 0.02, 0)), 80.0)
 	for k in 24:
 		var a := k * TAU / 24.0
-		_quiet(Build.box(parent, Vector3(0.3, 0.02, 1.1), Build.mat(Color(0.95, 0.75, 0.3), 0.7), c + Vector3(sin(a) * 12.8, 0.075, cos(a) * 12.8), Vector3(0, rad_to_deg(a), 0)), 60.0)
+		_quiet(Build.box(parent, Vector3(0.3, 0.02, 1.1), Build.mat(Color(0.95, 0.75, 0.3), 0.7),
+			c + Vector3(sin(a) * 12.8, 0.075, cos(a) * 12.8), Vector3(0, rad_to_deg(a), 0)), 60.0)
 
 # ------------------------------------------------------------------ the Vault
 static func vault(parent: Node3D, at: Callable) -> void:
@@ -201,7 +210,9 @@ static func vault(parent: Node3D, at: Callable) -> void:
 			_quiet(Build.box(parent, Vector3(0.14, 0.04, 1.9), gold, at.call(2.3 * s, z, 0.025)), 70.0)
 	for k in 4:
 		for s in [-1.0, 1.0]:
-			var face := Models.place(parent, "dress/ruin_head", at.call(10.7 * s, 60.0 - k * 12.0, 1.0), -90.0 * s, 1.15, {"masonry": Color(0.36, 0.4, 0.52), "stone": Color(0.5, 0.55, 0.68), "plain_green": Color(0.85, 0.93, 1.0)}, {"shadow": false})
+			var face := Models.place(parent, "dress/ruin_head", at.call(10.7 * s, 60.0 - k * 12.0, 1.0), -90.0 * s, 1.15,
+				{"masonry": Color(0.36, 0.4, 0.52), "stone": Color(0.5, 0.55, 0.68), "plain_green": Color(0.85, 0.93, 1.0)},
+				{"shadow": false})
 			for g in Surf.meshes(face):
 				(g as GeometryInstance3D).visibility_range_end = 60.0
 	# The Warden's ring: carved arcs in the floor, and cold fires round the edge
@@ -209,7 +220,8 @@ static func vault(parent: Node3D, at: Callable) -> void:
 	for k in 32:
 		var a := k * TAU / 32.0
 		var r := 9.2 if k % 2 == 0 else 12.4
-		_quiet(Build.box(parent, Vector3(0.16, 0.03, 2.2 if k % 2 == 0 else 1.2), glyph if k % 4 == 0 else gold, ac + Vector3(sin(a) * r, 0.1, cos(a) * r), Vector3(0, rad_to_deg(a), 0)), 70.0)
+		_quiet(Build.box(parent, Vector3(0.16, 0.03, 2.2 if k % 2 == 0 else 1.2), glyph if k % 4 == 0 else gold,
+			ac + Vector3(sin(a) * r, 0.1, cos(a) * r), Vector3(0, rad_to_deg(a), 0)), 70.0)
 	for k in 8:
 		var a := k * TAU / 8.0 + PI / 8.0
 		var p := ac + Vector3(sin(a) * 15.6, 0, cos(a) * 15.6)
@@ -231,10 +243,12 @@ static func vault(parent: Node3D, at: Callable) -> void:
 				_quiet(line, 90.0)
 			last = p
 		for k in 5:
-			Models.place(parent, "dress/crystals", at.call((13.0 + rng.randf() * 7.0) * s, -36.0 - k * 8.0, -0.1), rng.randf() * 360.0, rng.randf_range(0.8, 2.0), {"glow_cool": Color(0.72, 0.55, 1.0), "rock": Color(0.3, 0.32, 0.42)}, {"shadow": false})
+			Models.place(parent, "dress/crystals", at.call((13.0 + rng.randf() * 7.0) * s, -36.0 - k * 8.0, -0.1), rng.randf() * 360.0,
+				rng.randf_range(0.8, 2.0), {"glow_cool": Color(0.72, 0.55, 1.0), "rock": Color(0.3, 0.32, 0.42)}, {"shadow": false})
 	for k in 40:
 		# Icicles along the hall's ceiling
-		var ice := Build.cyl(parent, 0.02, rng.randf_range(0.6, 2.2), Build.glow(Color(0.6, 0.85, 1.0, 0.85), 0.7), at.call(rng.randf_range(-10.5, 10.5), rng.randf_range(15.0, 70.0), 15.2), Vector3.ZERO, rng.randf_range(0.1, 0.22), 6)
+		var ice := Build.cyl(parent, 0.02, rng.randf_range(0.6, 2.2), Build.glow(Color(0.6, 0.85, 1.0, 0.85), 0.7),
+			at.call(rng.randf_range(-10.5, 10.5), rng.randf_range(15.0, 70.0), 15.2), Vector3.ZERO, rng.randf_range(0.1, 0.22), 6)
 		_quiet(ice, 60.0)
 
 # ------------------------------------------------------------------ Seren
@@ -261,12 +275,16 @@ static func seren(parent: Node3D) -> void:
 			var long := rng.randf_range(1.5, 6.5)
 			for j in int(long / 0.5):
 				var q := j * 0.5
-				leaves.append(Transform3D(Basis.from_euler(Vector3(rng.randf(), rng.randf() * TAU, rng.randf())).scaled(Vector3.ONE * rng.randf_range(1.0, 2.1)), Vector3(p.x + cos(a) * (1.5 + sin(q) * 0.25), y - q, p.y + sin(a) * (1.5 + sin(q) * 0.25))))
+				leaves.append(Transform3D(Basis.from_euler(Vector3(rng.randf(), rng.randf() * TAU,
+					rng.randf())).scaled(Vector3.ONE * rng.randf_range(1.0, 2.1)),
+					Vector3(p.x + cos(a) * (1.5 + sin(q) * 0.25), y - q, p.y + sin(a) * (1.5 + sin(q) * 0.25))))
 				greens.append(Color(0.2, 0.55, 0.42).lerp(Color(0.5, 0.8, 0.45), rng.randf()) if rng.randf() < 0.86 else Color(1.0, 0.7, 0.8))
 		for k in int(4 + r * 0.25):
 			var a := rng.randf() * TAU
 			var d := r + rng.randf_range(3.0, 11.0)
-			stones.append(Transform3D(Basis.from_euler(Vector3(rng.randf(), rng.randf(), rng.randf()) * TAU).scaled(Vector3(1.0, 0.7, 1.2) * rng.randf_range(0.4, 1.9)), Vector3(c.x + cos(a) * d, float(isle[3]) + rng.randf_range(-9.0, 2.5), c.y + sin(a) * d)))
+			stones.append(Transform3D(Basis.from_euler(Vector3(rng.randf(), rng.randf(), rng.randf()) * TAU).scaled(Vector3(1.0, 0.7,
+				1.2) * rng.randf_range(0.4, 1.9)), Vector3(c.x + cos(a) * d, float(isle[3]) + rng.randf_range(-9.0, 2.5),
+				c.y + sin(a) * d)))
 			tints.append(Color(0.78, 0.77, 0.82) * rng.randf_range(0.8, 1.1))
 		if r < 10.0:
 			continue
@@ -286,7 +304,8 @@ static func seren(parent: Node3D) -> void:
 			var at := Vector3(p.x, y, p.y)
 			for j in 14:
 				var b := j * TAU / 14.0
-				_quiet(Build.box(parent, Vector3(1.05, 0.34, 0.5), stone, at + Vector3(sin(b) * 2.35, 0.1, cos(b) * 2.35), Vector3(rng.randf_range(-4, 4), rad_to_deg(b), 0)), 80.0)
+				_quiet(Build.box(parent, Vector3(1.05, 0.34, 0.5), stone, at + Vector3(sin(b) * 2.35, 0.1, cos(b) * 2.35),
+					Vector3(rng.randf_range(-4, 4), rad_to_deg(b), 0)), 80.0)
 			_quiet(Build.cyl(parent, 2.2, 0.06, Build.mat(Color(0.25, 0.7, 0.75, 0.75), 0.04, 0.2), at + Vector3(0, 0.12, 0), Vector3.ZERO, 2.2, 30), 80.0)
 			for j in 7:
 				var b := rng.randf() * TAU
@@ -309,8 +328,10 @@ static func halcyon_rails(parent: Node3D) -> void:
 		var m: Array = Skyport.MESAS[id]
 		return Vector3((m[0] as Vector2).x + sin(a) * (float(m[1]) + out), float(m[2]) + lift, (m[0] as Vector2).y + cos(a) * (float(m[1]) + out))
 	# From the promenade's rim out round the edge of the city to the depot, and back over the top to the Archive
-	var one := [p.call("prom", 1.1, -2.0, 1.0), p.call("prom", 1.1, 9.0, 4.0), Vector3(66, 31, 40), Vector3(92, 32, 20), Vector3(112, 26, -6), Vector3(112, 19, -24), p.call("depot", 1.2, -4.0, 1.4)]
-	var two := [p.call("depot", -2.2, -3.0, 1.0), Vector3(58, 24, -70), Vector3(20, 33, -76), Vector3(-24, 40, -66), Vector3(-56, 38, -50), p.call("archive", 1.9, -3.0, 1.4)]
+	var one := [p.call("prom", 1.1, -2.0, 1.0), p.call("prom", 1.1, 9.0, 4.0), Vector3(66, 31, 40), Vector3(92, 32, 20),
+		Vector3(112, 26, -6), Vector3(112, 19, -24), p.call("depot", 1.2, -4.0, 1.4)]
+	var two := [p.call("depot", -2.2, -3.0, 1.0), Vector3(58, 24, -70), Vector3(20, 33, -76), Vector3(-24, 40, -66), Vector3(-56, 38, -50),
+		p.call("archive", 1.9, -3.0, 1.4)]
 	var three := [p.call("archive", -0.4, -3.0, 1.0), Vector3(-104, 37, 4), Vector3(-108, 34, 34), Vector3(-98, 28, 58), p.call("arena", -1.2, -2.5, 1.4)]
 	for r in [one, two, three]:
 		GrindRail.make(parent, r, {"speed": 21.0, "color": Color(1.0, 0.75, 0.4), "posts": false})

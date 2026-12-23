@@ -135,7 +135,8 @@ func _isles() -> void:
 		treasure(c + Vector3(-out.y, 0, out.x) * 1.8, "credits", 40, "sky_choir_%d" % i)
 		for k in 5:
 			var a := k * TAU / 5.0 + i
-			Foliage.single(self, ["flower", "fern", "grass_mint"][k % 3], at(ISLES[i].x + cos(a) * 5.2, ISLES[i].y + sin(a) * 5.2, -0.1), _rng.randf_range(0.8, 1.5), a)
+			Foliage.single(self, ["flower", "fern", "grass_mint"][k % 3], at(ISLES[i].x + cos(a) * 5.2, ISLES[i].y + sin(a) * 5.2, -0.1),
+				_rng.randf_range(0.8, 1.5), a)
 	marker("voice", voices[0][2] + Vector3.UP * 4.0)
 
 func _bower() -> void:
@@ -159,18 +160,22 @@ func _bower() -> void:
 
 func _people() -> void:
 	var c := at(STAGE.x, STAGE.y)
-	var can := person("cantor", "Cantor Oriole", "Keeper of the songs", c + Vector3(0, 0.4, 0), 180.0, w._keeper_style(Color(0.75, 0.55, 0.95), 1.1), _talk_cantor)
+	var can := person("cantor", "Cantor Oriole", "Keeper of the songs", c + Vector3(0, 0.4, 0), 180.0,
+		w._keeper_style(Color(0.75, 0.55, 0.95), 1.1), _talk_cantor)
 	can.marker_check = func():
 		if Game.quest_stage("first_song") <= 0 and not Game.is_quest_done("first_song"): return "!"
-		return "?" if Game.at_stage("first_song", 4) or Game.at_stage("loose_notes", 1) else ("!" if Game.is_quest_done("first_song") and not Game.quests.has("loose_notes") else "")
-	Interactable.create(self, c + Vector3(0, 1.2, -4.0), "Hear the line again", func(): _sing(), 3.0, func(): return Game.at_stage("first_song", 1) and not _playing)
+		return "?" if Game.at_stage("first_song", 4) or Game.at_stage("loose_notes",
+			1) else ("!" if Game.is_quest_done("first_song") and not Game.quests.has("loose_notes") else "")
+	Interactable.create(self, c + Vector3(0, 1.2, -4.0), "Hear the line again", func(): _sing(), 3.0,
+		func(): return Game.at_stage("first_song", 1) and not _playing)
 	marker("song_note", Garden.point(-138, 142, 1.2))
 	if Game.quests.has("loose_notes"):
 		_scatter()
 
 ## The loose notes are only there to be found once somebody has missed them.
 func _scatter() -> void:
-	var spots := [Garden.point(-138, 142, 1.2), Garden.point(-34, 134, 1.2), Garden.point(8, 157, 1.2), Garden.point(-160, 40, 1.2), Garden.point(72, 44, 1.2), at(STAGE.x + 15, STAGE.y - 9, 1.2), at(ISLES[1].x - 3, ISLES[1].y + 4, 1.4)]
+	var spots := [Garden.point(-138, 142, 1.2), Garden.point(-34, 134, 1.2), Garden.point(8, 157, 1.2), Garden.point(-160, 40, 1.2),
+		Garden.point(72, 44, 1.2), at(STAGE.x + 15, STAGE.y - 9, 1.2), at(ISLES[1].x - 3, ISLES[1].y + 4, 1.4)]
 	for i in spots.size():
 		var l := Pickup.place(self, spots[i], "song_note", 1, "sky_note_%d" % i)
 		if l:
@@ -178,7 +183,9 @@ func _scatter() -> void:
 			l.collected.connect(func(_q): Game.add_quest_counter("loose_notes"))
 
 func _foes() -> void:
-	for q in [["trooper", STAGE.x - 8, STAGE.y - 8], ["trooper", STAGE.x + 7, STAGE.y - 10], ["hornet", STAGE.x, STAGE.y - 13], ["aegis", STAGE.x - 12, STAGE.y + 2], ["hornet", ISLES[0].x, ISLES[0].y], ["hornet", ISLES[1].x, ISLES[1].y], ["hornet", ISLES[2].x, ISLES[2].y]]:
+	for q in [["trooper", STAGE.x - 8, STAGE.y - 8], ["trooper", STAGE.x + 7, STAGE.y - 10], ["hornet", STAGE.x, STAGE.y - 13],
+			["aegis", STAGE.x - 12, STAGE.y + 2], ["hornet", ISLES[0].x, ISLES[0].y], ["hornet", ISLES[1].x, ISLES[1].y],
+			["hornet", ISLES[2].x, ISLES[2].y]]:
 		foe(q[0], at(q[1], q[2]))
 	Pickup.place(self, at(STAGE.x - 14, STAGE.y + 8, 0.7), "health", 25)
 	Pickup.place(self, at(BOWER.x + 6, BOWER.y - 6, 0.7), "health", 25)
@@ -329,9 +336,13 @@ func _talk_cantor() -> void:
 	if not Game.quests.has("first_song"):
 		Game.start_quest("first_song")
 	if Game.at_stage("loose_notes", 1):
-		say([["Cantor Oriole", ["Seven notes. Each one in the right place, and one of them slightly flat. That one was always flat. I'm so glad you didn't mend it.", "The song has a middle again. Thank you. It was very odd, going straight from the beginning to the end."]]], func(): Game.advance_quest("loose_notes"))
+		say([["Cantor Oriole",
+			["Seven notes. Each one in the right place, and one of them slightly flat. That one was always flat. I'm so glad you didn't mend it.",
+			"The song has a middle again. Thank you. It was very odd, going straight from the beginning to the end."]]],
+			func(): Game.advance_quest("loose_notes"))
 	elif Game.at_stage("first_song", 0):
-		say([["Cantor Oriole", ["Hush. No, forgive me. Don't hush. It has been far too quiet here for far too long.", "The Makers did not build bridges between these isles. They SANG them. I have the songs. But I have no hands for the crystals, you see. Only sleeves."]],
+		say([["Cantor Oriole", ["Hush. No, forgive me. Don't hush. It has been far too quiet here for far too long.",
+			"The Makers did not build bridges between these isles. They SANG them. I have the songs. But I have no hands for the crystals, you see. Only sleeves."]],
 			["Jax", "I've got hands."],
 			["Cantor Oriole", ["You have! Two! Then listen: I shall sing a line, and the crystals will light. Strike them in the same order. A wrench will do. The Makers used a small silver hammer, but they were rather precious about it.", "Three lines, three bridges. At the end of each there's a voice asleep. Wake all three, and we may hear the First Song through."]]], func():
 				Game.advance_quest("first_song")

@@ -1,25 +1,12 @@
-extends Node3D
+extends EpisodeWorld
 ## Meridian: the world at the end of the Builders' map, Episode 8's hub and missions. A tidally locked
 ## world where the Wayfarers, pilgrims of the Long Road, camp on the twilight line. Three waystones along
 ## the road open the Dusk Gate through the ridge; past it, on the night side, the Krell Board has built a
 ## tollhouse and survey beacons, and at the road's end Chairwoman Crane waits at the Lantern in her
 ## Executor. Two side jobs: lost Wayfarer lanterns for Elder Sefa, and Rook's bounty on the Collector.
 
-const QuestData := preload("res://scripts/quests.gd")
-
-var player: Player
-var pip: Pip
-var hud: HUD
-var dialogue: DialogueUI
-var menus: GameMenus
-var sun: DirectionalLight3D
-
-var ship_root: Node3D
 var korr_ship: Node3D
-var npcs := {}
-var markers := {}
 var doors := {}
-var triggers: Array = []      # [centre, radius, callable]
 var waystones: Array[ChimeLock] = []
 var beacons: Array[ShieldGenerator] = []
 var lanterns: Array[Node3D] = []
@@ -28,14 +15,8 @@ var plaza_seal: StaticBody3D
 var lantern_lamp: MeshInstance3D
 var lantern_beam: MeshInstance3D
 var executor: Executor
-var checkpoint := Vector3.ZERO
-var checkpoint_yaw := 0.0
 
 var _motes: CPUParticles3D
-var _marker_t := 0.0
-var _save_t := 0.0
-var _ui_cooldown := 0.0
-var _launching := false
 var _respawning := false
 var _fight := false
 var _area := ""
@@ -47,6 +28,7 @@ var _campfire_light: OmniLight3D
 var env: Environment
 
 func _ready() -> void:
+	checkpoint_key = "checkpoint_m"
 	Game.in_menu = false
 	Game.location = "meridian"
 	Game.markers = markers
@@ -83,9 +65,6 @@ func _ready() -> void:
 		_intro()
 	else:
 		hud.show_area("MERIDIAN")
-
-func _exit_tree() -> void:
-	Terrain.reset_world()
 
 # ================================================================== environment
 func _build_environment() -> void:
@@ -318,13 +297,6 @@ func _clear_ground(x: float, z: float, zone_margin: float, path_margin: float) -
 			return false
 	return true
 
-func _marker(id: String, pos: Vector3) -> Node3D:
-	var m := Node3D.new()
-	add_child(m)
-	m.global_position = pos
-	markers[id] = m
-	return m
-
 # ================================================================== places
 func _build_landing() -> void:
 	var lp := Twilight.point(Twilight.LANDING.x, Twilight.LANDING.y)
@@ -405,7 +377,8 @@ func _build_waystones() -> void:
 func _build_gate() -> void:
 	var gp := Twilight.gate_point()
 	for side in [-1, 1]:
-		Structures.stand(self, "ruins/gate_tower", gp + Vector3(8.0 * side, -0.4, 0), Vector3(2.6, 16.0, 2.6), Vector3(1.05, 1.28, 1.05), {"glyph_stone": Color(0.32, 0.28, 0.38), "rock_stone": Color(0.42, 0.37, 0.46), "glow_rune": Color(0.7, 0.55, 1.0)})
+		Structures.stand(self, "ruins/gate_tower", gp + Vector3(8.0 * side, -0.4, 0), Vector3(2.6, 16.0, 2.6), Vector3(1.05, 1.28, 1.05),
+			{"glyph_stone": Color(0.32, 0.28, 0.38), "rock_stone": Color(0.42, 0.37, 0.46), "glow_rune": Color(0.7, 0.55, 1.0)})
 	gate_wall = StaticBody3D.new()
 	add_child(gate_wall)
 	gate_wall.global_position = gp
@@ -467,15 +440,24 @@ func _build_tollhouse() -> void:
 	words.pixel_size *= 0.8
 	for side in [-1, 1]:
 		Build.light(gate, Vector3(4.6 * side, 7.8, 3.0), Color(1.0, 0.8, 0.5), 2.2, 13.0)
-	for g in [["krell/yard_wall", -9.6, 13.5, 0.0, 0.86, Vector3(5.8, 4.0, 1.5)], ["krell/yard_wall", -15.4, 12.6, 14.0, 0.86, Vector3(5.8, 4.0, 1.5)], ["krell/yard_wall", 13.6, 13.5, 0.0, 0.86, Vector3(5.8, 4.0, 1.5)], ["krell/yard_wall", 19.4, 12.4, -16.0, 0.86, Vector3(5.8, 4.0, 1.5)],
-		["krell/tower", -21.0, -14.0, 40.0, 0.72, Vector3(4.6, 11.0, 4.6)], ["krell/flak", 17.0, -3.0, 20.0, 0.95, Vector3(2.9, 3.0, 2.9)], ["krell/tank", 21.0, -13.0, 60.0, 0.55, Vector3(3.6, 4.4, 3.6)], ["krell/tank", 21.6, -18.2, 100.0, 0.55, Vector3(3.6, 4.4, 3.6)],
-		["props/prop_container", -4.6, -14.6, 80.0, 1.0, Vector3(2.4, 2.2, 5.0)], ["dress/generator", -7.4, -1.2, 100.0, 1.2, Vector3(2.0, 1.4, 1.2)], ["dress/barrier", -2.6, 17.6, 10.0, 1.0, Vector3(2.0, 1.0, 0.8)], ["dress/barrier", 6.8, 17.8, -12.0, 1.0, Vector3(2.0, 1.0, 0.8)]]:
+	for g in [["krell/yard_wall", -9.6, 13.5, 0.0, 0.86, Vector3(5.8, 4.0, 1.5)],
+		["krell/yard_wall", -15.4, 12.6, 14.0, 0.86, Vector3(5.8, 4.0, 1.5)],
+		["krell/yard_wall", 13.6, 13.5, 0.0, 0.86, Vector3(5.8, 4.0, 1.5)],
+		["krell/yard_wall", 19.4, 12.4, -16.0, 0.86, Vector3(5.8, 4.0, 1.5)],
+		["krell/tower", -21.0, -14.0, 40.0, 0.72, Vector3(4.6, 11.0, 4.6)], ["krell/flak", 17.0, -3.0, 20.0, 0.95, Vector3(2.9, 3.0, 2.9)],
+		["krell/tank", 21.0, -13.0, 60.0, 0.55, Vector3(3.6, 4.4, 3.6)], ["krell/tank", 21.6, -18.2, 100.0, 0.55, Vector3(3.6, 4.4, 3.6)],
+		["props/prop_container", -4.6, -14.6, 80.0, 1.0, Vector3(2.4, 2.2, 5.0)],
+		["dress/generator", -7.4, -1.2, 100.0, 1.2, Vector3(2.0, 1.4, 1.2)],
+		["dress/barrier", -2.6, 17.6, 10.0, 1.0, Vector3(2.0, 1.0, 0.8)], ["dress/barrier", 6.8, 17.8, -12.0, 1.0, Vector3(2.0, 1.0, 0.8)]]:
 		var at := _th(g[1], g[2], -0.06)
 		if g[0] != "dress/barrier" and Twilight.path_distance(Vector2(at.x, at.z)) < 2.4:
 			continue
 		Structures.stand(self, g[0], at, g[5], g[4], {}, g[3])
 	# People who would not pay, and what was taken off them
-	for g in [["outlands/bow_wagon", 11.8, 20.6, 210.0, 1.0, Vector3(3.0, 3.6, 5.2)], ["dress/cart", -7.4, 20.4, 160.0, 1.2, Vector3(1.9, 1.4, 3.0)], ["dress/cart", 7.6, 24.2, 190.0, 1.2, Vector3(1.9, 1.4, 3.0)], ["dress/parcel_heap", -10.6, 8.6, 30.0, 0.8, Vector3(2.6, 1.6, 2.6)], ["parcel_stack", -12.8, 7.2, 70.0, 0.7, Vector3(1.9, 1.9, 1.3)], ["props/prop_campfire", -10.8, 23.0, 0.0, 1.0, Vector3.ZERO]]:
+	for g in [["outlands/bow_wagon", 11.8, 20.6, 210.0, 1.0, Vector3(3.0, 3.6, 5.2)],
+			["dress/cart", -7.4, 20.4, 160.0, 1.2, Vector3(1.9, 1.4, 3.0)], ["dress/cart", 7.6, 24.2, 190.0, 1.2, Vector3(1.9, 1.4, 3.0)],
+			["dress/parcel_heap", -10.6, 8.6, 30.0, 0.8, Vector3(2.6, 1.6, 2.6)],
+			["parcel_stack", -12.8, 7.2, 70.0, 0.7, Vector3(1.9, 1.9, 1.3)], ["props/prop_campfire", -10.8, 23.0, 0.0, 1.0, Vector3.ZERO]]:
 		var at := _th(g[1], g[2], 0.0)
 		if Twilight.path_distance(Vector2(at.x, at.z)) < 2.4:
 			continue
@@ -534,14 +516,17 @@ func _pz(lift := 0.0) -> Vector3:
 
 func _build_plaza() -> void:
 	var c := _pz()
-	StarFloor.make(self, c, Twilight.ARENA_R, Build.mat(Color(0.66, 0.58, 0.62), 0.75, 0.0, 0.0, "stone"), Build.mat(Color(0.2, 0.18, 0.3), 0.55, 0.1, 0.0, "stone"), Build.mat(Color(0.95, 0.7, 0.34), 0.42, 0.25, 0.12), Color(1.0, 0.84, 0.5))
+	StarFloor.make(self, c, Twilight.ARENA_R, Build.mat(Color(0.66, 0.58, 0.62), 0.75, 0.0, 0.0, "stone"),
+		Build.mat(Color(0.2, 0.18, 0.3), 0.55, 0.1, 0.0, "stone"), Build.mat(Color(0.95, 0.7, 0.34), 0.42, 0.25, 0.12),
+		Color(1.0, 0.84, 0.5))
 	# Lamp pillars round the plaza
 	for i in 8:
 		var a := PI * 0.125 + i * TAU / 8.0
 		var pp := c + Vector3(sin(a) * (Twilight.ARENA_R - 3.0), 0, cos(a) * (Twilight.ARENA_R - 3.0))
 		if pp.z > c.z + Twilight.ARENA_R - 8.0 and absf(pp.x - c.x) < 8.0:
 			continue
-		var py := Structures.stand(self, "ruins/road_post", pp - Vector3(0, 0.1, 0), Vector3(1.4, 5.0, 1.4), Vector3(1.9, 1.35, 1.9), {"glyph_stone": Color(0.52, 0.46, 0.52)}, rad_to_deg(a))
+		var py := Structures.stand(self, "ruins/road_post", pp - Vector3(0, 0.1, 0), Vector3(1.4, 5.0, 1.4), Vector3(1.9, 1.35, 1.9),
+			{"glyph_stone": Color(0.52, 0.46, 0.52)}, rad_to_deg(a))
 		Build.light(py, Vector3(0, 5.9, 0), Color(1.0, 0.8, 0.45), 1.2, 10.0)
 	# The Lantern itself, behind the plaza
 	var tower_at := c + Vector3(0, 0, -(Twilight.ARENA_R + 13.0))
@@ -576,14 +561,6 @@ func _light_lantern(animate: bool) -> void:
 		FX.flash(lantern_lamp.global_position, Color(1.0, 0.85, 0.5), 20.0, 0.8)
 
 # ================================================================== people
-func _style(skin: Color, hair: Color, hair_style: String, top: Color, top2: Color, pants: Color, extra := {}) -> Dictionary:
-	var d := {"skin": skin, "hair": hair, "hair_style": hair_style, "top": top, "top2": top2, "pants": pants}
-	d.merge(extra, true)
-	return d
-
-func _korr_style() -> Dictionary:
-	return _style(Color(0.72, 0.55, 0.45), Color(0.6, 0.6, 0.62), "short", Color(0.16, 0.17, 0.2), Color(0.08, 0.08, 0.1), Color(0.14, 0.15, 0.18), {"pauldrons": true, "plate": Color(0.95, 0.72, 0.15), "stubble": true, "scale": 1.2})
-
 func _door_npc(key: String, side := 2.2) -> Array:
 	var door: Vector3 = doors[key]
 	var c := _cp(0, 0)
@@ -598,12 +575,15 @@ func _build_npcs() -> void:
 	var at: Array
 	at = _door_npc("sefa", 2.6)
 	npcs["sefa"] = NPC.create(self, "sefa", "Elder Sefa Tull", "Elder of the Wayfarers", at[0], at[1],
-		_style(Color(0.5, 0.34, 0.26), Color(0.85, 0.85, 0.85), "bun", Color(0.55, 0.3, 0.25), Color(0.85, 0.65, 0.35), Color(0.35, 0.25, 0.2), {"scale": 0.98}), _talk_sefa)
+		_style(Color(0.5, 0.34, 0.26), Color(0.85, 0.85, 0.85), "bun", Color(0.55, 0.3, 0.25), Color(0.85, 0.65, 0.35),
+		Color(0.35, 0.25, 0.2), {"scale": 0.98}), _talk_sefa)
 	at = _door_npc("rook", 2.4)
 	npcs["rook"] = NPC.create(self, "rook", "Rook Adeyemi", "Wayfarer scout and disc-wright", at[0], at[1],
-		_style(Color(0.4, 0.27, 0.2), Color(0.08, 0.06, 0.05), "short", Color(0.25, 0.42, 0.4), Color(0.85, 0.62, 0.3), Color(0.22, 0.2, 0.18), {"gloves": Color(0.4, 0.28, 0.18), "boots": Color(0.25, 0.18, 0.12)}), _talk_rook)
+		_style(Color(0.4, 0.27, 0.2), Color(0.08, 0.06, 0.05), "short", Color(0.25, 0.42, 0.4), Color(0.85, 0.62, 0.3),
+		Color(0.22, 0.2, 0.18), {"gloves": Color(0.4, 0.28, 0.18), "boots": Color(0.25, 0.18, 0.12)}), _talk_rook)
 	npcs["ilsa"] = NPC.create(self, "ilsa", "Dr. Ilsa Varn", "Archaeologist", ship_root.global_position + Vector3(4, 0, -6), 180.0,
-		_style(Color(0.88, 0.7, 0.58), Color(0.55, 0.35, 0.18), "long", Color(0.75, 0.6, 0.4), Color(0.45, 0.35, 0.25), Color(0.3, 0.28, 0.25), {"hat": "goggles"}), _talk_ilsa)
+		_style(Color(0.88, 0.7, 0.58), Color(0.55, 0.35, 0.18), "long", Color(0.75, 0.6, 0.4), Color(0.45, 0.35, 0.25),
+		Color(0.3, 0.28, 0.25), {"hat": "goggles"}), _talk_ilsa)
 	npcs["korr"] = NPC.create(self, "korr", "Silas Korr", "Ex-Krell", korr_ship.global_position + Vector3(-6, 0, 4), 200.0, _korr_style(), _talk_korr)
 	_korr_at("landing")
 	for id in ["sefa", "rook", "ilsa", "korr"]:
@@ -621,26 +601,22 @@ func _build_npcs() -> void:
 	npcs["korr"].marker_check = func(): return "!" if Game.at_stage("toll_road", 2) else ""
 	npcs["ilsa"].marker_check = func(): return "!" if Game.at_stage("the_lantern", 2) else ""
 	var folk := [
-		["Old Teodor", Color(0.6, 0.4, 0.3), -8.0, 12.0, "I've walked this road sixty years. Never reached the Lantern. Never needed to. The walking's the point."],
-		["Mira Kell", Color(0.35, 0.5, 0.6), 8.0, -4.0, "The Board charges forty credits to walk a road the Builders gave away. Forty! I've never held forty credits in my life."],
+		["Old Teodor", Color(0.6, 0.4, 0.3), -8.0, 12.0,
+		"I've walked this road sixty years. Never reached the Lantern. Never needed to. The walking's the point."],
+		["Mira Kell", Color(0.35, 0.5, 0.6), 8.0, -4.0,
+		"The Board charges forty credits to walk a road the Builders gave away. Forty! I've never held forty credits in my life."],
 		["Little Bo", Color(0.8, 0.55, 0.3), 10.0, 6.0, "Is that a real robot? Does it bite? Can I keep it?"],
 		["Anwen", Color(0.55, 0.35, 0.6), -12.0, -2.0, "Keep the sun on your left cheek and the night on your right, and you'll never lose the road."],
 	]
 	for f in folk:
 		var nm: String = f[0]
 		var line: String = f[4]
-		var style := _style(Color(0.55, 0.38, 0.28) if nm.begins_with("Old") else Color(0.82, 0.66, 0.54), Color(0.12, 0.09, 0.07), ["short", "long", "bun"][randi() % 3], f[1], Color(0.85, 0.65, 0.35), Color(0.3, 0.24, 0.2), {"hat": ["", "cap", ""][randi() % 3], "scale": 0.7 if nm == "Little Bo" else 1.0})
+		var style := _style(Color(0.55, 0.38, 0.28) if nm.begins_with("Old") else Color(0.82, 0.66, 0.54), Color(0.12, 0.09, 0.07),
+			["short", "long", "bun"][randi() % 3], f[1], Color(0.85, 0.65, 0.35), Color(0.3, 0.24, 0.2),
+			{"hat": ["", "cap", ""][randi() % 3], "scale": 0.7 if nm == "Little Bo" else 1.0})
 		var npc := NPC.create(self, nm.to_lower().replace(" ", "_"), nm, "", _cp(f[2], f[3]), randf() * 360.0, style, func():
 			_talk([[nm, line]]))
 		npc.wander = true
-
-func _move_npc(id: String, p: Vector3, yaw_deg: float) -> void:
-	var n: NPC = npcs[id]
-	n.position = p
-	n._home = p
-	n._target = p
-	n._base_yaw = deg_to_rad(yaw_deg)
-	n.model.rotation.y = n._base_yaw
 
 func _ilsa_at(where: String) -> void:
 	match where:
@@ -753,7 +729,8 @@ func _build_pickups() -> void:
 		var a: Vector2 = Twilight.WAYSTONES[i]
 		Pickup.place(self, Twilight.point(a.x + 6.0, a.y + 5.0, 0.6), "health", 25)
 	for s in [[Vector2(-70, 70), "bolts"], [Vector2(-10, 90), "health"], [Vector2(40, 100), "bolts"], [Vector2(110, 70), "health"],
-			[Vector2(20, 30), "health"], [Vector2(24, -40), "health"], [Vector2(40, -70), "bolts"], [Vector2(96, -100), "health"], [Vector2(-36, -76), "bolts"], [Vector2(140, -40), "health"]]:
+			[Vector2(20, 30), "health"], [Vector2(24, -40), "health"], [Vector2(40, -70), "bolts"], [Vector2(96, -100), "health"],
+			[Vector2(-36, -76), "bolts"], [Vector2(140, -40), "health"]]:
 		Pickup.place(self, Twilight.point(s[0].x, s[0].y, 0.6), s[1], 25 if s[1] == "health" else 4)
 	for k in 4:
 		var a2 := PI * 0.25 + k * TAU / 4.0
@@ -809,7 +786,8 @@ func _build_triggers() -> void:
 
 # ================================================================== map hooks
 func map_info() -> Dictionary:
-	var places := [["Landing site", Twilight.LANDING], ["Wayfarers' Rest", Twilight.CAMP], ["The Dusk Gate", Vector2(Twilight.GATE_X, Twilight.ridge_z(Twilight.GATE_X))],
+	var places := [["Landing site", Twilight.LANDING], ["Wayfarers' Rest", Twilight.CAMP],
+		["The Dusk Gate", Vector2(Twilight.GATE_X, Twilight.ridge_z(Twilight.GATE_X))],
 		["Krell tollhouse", Twilight.TOLLHOUSE], ["Collector's camp", Twilight.COLLECTOR], ["The Lantern", Twilight.LANTERN]]
 	return {"title": "MERIDIAN  -  THE LONG ROAD", "half": Twilight.HALF, "places": places}
 
@@ -854,11 +832,6 @@ func _restore_state() -> void:
 	var w := "disc" if Game.weapons.has("disc") else ("grav" if Game.weapons.has("grav") else ("prism" if Game.weapons.has("prism") else ""))
 	player.equip(w)
 
-func _set_checkpoint(pos: Vector3, yaw: float) -> void:
-	checkpoint = pos
-	checkpoint_yaw = yaw
-	Game.flags["checkpoint_m"] = [pos.x, pos.y, pos.z, yaw]
-
 # ================================================================== frame
 func _process(delta: float) -> void:
 	if _launching:
@@ -892,29 +865,6 @@ func _process(delta: float) -> void:
 	if player.global_position.y < -40.0 and not player.dead:
 		player.recover_from_fall(checkpoint, checkpoint_yaw)
 
-func _unhandled_input(event: InputEvent) -> void:
-	if dialogue.active or _launching or menus.is_open():
-		return
-	if event.is_action_pressed("pause"):
-		menus.open("pause")
-	elif event.is_action_pressed("journal"):
-		menus.open("journal")
-	elif event.is_action_pressed("map"):
-		menus.open("map")
-	elif event is InputEventMouseButton and event.pressed and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
-		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-
-func _notification(what: int) -> void:
-	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and menus and not menus.is_open() and not dialogue.active and not _launching:
-		menus.open("pause")
-
-func _check_triggers() -> void:
-	var p := player.global_position
-	for t in triggers:
-		var c: Vector3 = t[0]
-		if Vector2(p.x - c.x, p.z - c.z).length() < t[1] and absf(p.y - c.y) < 8.0:
-			t[2].call()
-
 func _check_area() -> void:
 	var p := player.global_position
 	var p2 := Vector2(p.x, p.z)
@@ -937,7 +887,8 @@ func _check_area() -> void:
 		id = "day"
 	if id != _area:
 		_area = id
-		var names := {"plaza": "THE LANTERN", "toll": "KRELL TOLLHOUSE", "collector": "THE COLLECTOR'S CAMP", "camp": "WAYFARERS' REST\nCamp on the twilight line",
+		var names := {"plaza": "THE LANTERN", "toll": "KRELL TOLLHOUSE", "collector": "THE COLLECTOR'S CAMP",
+			"camp": "WAYFARERS' REST\nCamp on the twilight line",
 			"landing": "LANDING SITE\nMeridian", "gate": "THE DUSK GATE", "night": "THE NIGHTSIDE", "day": "THE LONG NOON"}
 		if not _fight:
 			hud.show_area(names[id])
@@ -963,13 +914,6 @@ func _update_dynamic_markers() -> void:
 			markers["executor"].global_position = dr[0] + Vector3.UP * 1.5
 
 # ================================================================== dialogue helpers
-func _talk(lines: Array, on_done := Callable()) -> void:
-	player.velocity = Vector3(0, player.velocity.y, 0)
-	dialogue.start(lines, on_done)
-
-func _choice(options: Array) -> Dictionary:
-	return {"choices": options}
-
 # ================================================================== arrival
 func _intro() -> void:
 	Game.flags["meridian_intro"] = true
@@ -1017,30 +961,13 @@ func _on_ship_hatch() -> void:
 	opts.append(["Fly back to Port Halcyon.", func(): _travel("halcyon")])
 	opts.append(["Not yet.", func(): pass])
 	_talk([
-		["Pip", "Where to, captain?" if not Game.at_stage("the_lantern", 3) else "The Lantern's lit, the Ledger's gone, and the road goes on. I've plotted a heading. Ready when you are."],
+		["Pip", "Where to, captain?" if not Game.at_stage("the_lantern",
+		3) else "The Lantern's lit, the Ledger's gone, and the road goes on. I've plotted a heading. Ready when you are."],
 		_choice(opts),
 	])
 
-func _on_ship_rest() -> void:
-	Game.heal(Game.max_health)
-	Game.bolts = Game.max_bolts
-	Game.stats_changed.emit()
-	_set_checkpoint(Twilight.point(Twilight.LANDING.x, Twilight.LANDING.y - 11.0, 0.5), PI)
-	Game.player_position = player.global_position
-	Game.has_position = true
-	if Game.save_game():
-		Game.notify.emit("Game saved. Health and bolts restored.", Color(0.5, 1.0, 0.6))
-	Sfx.play("pickup", -2.0, 0.7)
-
-func _travel(world: String) -> void:
-	_launching = true
-	player.controls_enabled = false
-	Game.location = world
-	Game.has_position = false
-	Game.save_game()
-	await hud.fade_to(1.0, 1.0).finished
-	Sfx.start_ambience("")
-	get_tree().change_scene_to_file("res://scenes/%s.tscn" % world)
+func _rest_point() -> Vector3:
+	return Twilight.point(Twilight.LANDING.x, Twilight.LANDING.y - 11.0, 0.5)
 
 func _launch_meridian() -> void:
 	_launching = true
@@ -1131,9 +1058,13 @@ func _talk_sefa() -> void:
 			Game.notify.emit("Ricochet Disc upgraded: Lantern Edge rank %d" % Game.upgrades["disc"], Color(0.5, 1.0, 0.85)))
 		return
 	if Game.at_stage("the_lantern", 3) or Game.is_quest_done("the_lantern"):
-		_talk([["Sefa", ["The Lantern is lit. I saw it from here. Three hundred years, and I saw it. Thank you, courier.", "We'll walk to the Lantern this season. All of us. No tolls.", "When you find the Builders, tell them the Wayfarers kept the road."].pick_random()]])
+		_talk([["Sefa", ["The Lantern is lit. I saw it from here. Three hundred years, and I saw it. Thank you, courier.",
+			"We'll walk to the Lantern this season. All of us. No tolls.",
+			"When you find the Builders, tell them the Wayfarers kept the road."].pick_random()]])
 		return
-	_talk([["Sefa", ["Keep the sun on your left cheek and the night on your right.", "The hounds are only hungry. The Board is something else.", "Sit by the fire a while. The road will still be there."].pick_random()]])
+	_talk([["Sefa", ["Keep the sun on your left cheek and the night on your right.",
+		"The hounds are only hungry. The Board is something else.",
+		"Sit by the fire a while. The road will still be there."].pick_random()]])
 
 # ================================================================== The Long Road
 func _talk_rook() -> void:
@@ -1179,7 +1110,9 @@ func _talk_rook() -> void:
 		], func(): Game.advance_quest("collector"))
 		return
 	_talk([
-		["Rook", ["Keep the disc low through a pack of hounds. It'll go through the whole lot.", "Throw, then move. It comes back to you wherever you are.", "Builder chimes sing a fifth apart. When all three ring, you'll feel it in your teeth."].pick_random()],
+		["Rook", ["Keep the disc low through a pack of hounds. It'll go through the whole lot.",
+		"Throw, then move. It comes back to you wherever you are.",
+		"Builder chimes sing a fifth apart. When all three ring, you'll feel it in your teeth."].pick_random()],
 		_choice([
 			["Show me what you've got.", func(): menus.open("shop")],
 			["Just passing.", func(): pass],
@@ -1276,12 +1209,17 @@ func _talk_korr() -> void:
 			_ilsa_at("approach"))
 		return
 	if Game.quests.has("the_lantern") and Game.quest_stage("the_lantern") < 2 and not Game.is_quest_done("the_lantern"):
-		_talk([["Korr", ["All three drones, one throw. Then everything you've got at the glass.", "When it lines up a charge, step aside. Don't be brave. Be sideways.", "Crane'll talk. Let her. She's never once said anything true by accident."].pick_random()]])
+		_talk([["Korr", ["All three drones, one throw. Then everything you've got at the glass.",
+			"When it lines up a charge, step aside. Don't be brave. Be sideways.",
+			"Crane'll talk. Let her. She's never once said anything true by accident."].pick_random()]])
 		return
 	if Game.quest_stage("the_lantern") >= 2 or Game.is_quest_done("the_lantern"):
-		_talk([["Korr", ["The Ledger broke orbit with Crane aboard. Her pod was smoking. Good.", "The Wayfarers are walking to the Lantern. Hundreds of them. I've never seen anything like it.", "Vance asked what happened. I told him. He laughed for about five minutes."].pick_random()]])
+		_talk([["Korr", ["The Ledger broke orbit with Crane aboard. Her pod was smoking. Good.",
+			"The Wayfarers are walking to the Lantern. Hundreds of them. I've never seen anything like it.",
+			"Vance asked what happened. I told him. He laughed for about five minutes."].pick_random()]])
 		return
-	_talk([["Korr", ["The Verdict's fuelled. Say the word.", "Duskhounds aren't the enemy. They're just hungry. The Board's the enemy.", "Tollhouse. On a pilgrim road. The Board's run out of shame."].pick_random()]])
+	_talk([["Korr", ["The Verdict's fuelled. Say the word.", "Duskhounds aren't the enemy. They're just hungry. The Board's the enemy.",
+		"Tollhouse. On a pilgrim road. The Board's run out of shame."].pick_random()]])
 
 # ================================================================== The Lantern
 func _on_enter_plaza() -> void:
@@ -1320,7 +1258,8 @@ func _start_fight() -> void:
 	Sfx.set_music("executor")
 	if not executor.active:
 		executor.activate()
-	Game.notify.emit("Throw the Ricochet Disc at an Auditor drone so it chains through all three, then hit the cockpit. Step out of the red lane; jump the rings.", Color(1.0, 0.8, 0.4))
+	Game.notify.emit("Throw the Ricochet Disc at an Auditor drone so it chains through all three, then hit the cockpit. Step out of the red lane; jump the rings.",
+		Color(1.0, 0.8, 0.4))
 
 func _on_executor_phase(phase: int) -> void:
 	if phase == 2:
@@ -1395,12 +1334,16 @@ func _talk_ilsa() -> void:
 			_korr_at("landing"))
 		return
 	if Game.at_stage("the_lantern", 3) or Game.is_quest_done("the_lantern"):
-		_talk([["Ilsa", ["'We are not far.' I keep reading it. I can't stop.", "The Wayfarers have been walking toward the Builders for three hundred years without knowing it.", "Crane will come back with the whole Board. Let her. We'll be further down the road."].pick_random()]])
+		_talk([["Ilsa", ["'We are not far.' I keep reading it. I can't stop.",
+			"The Wayfarers have been walking toward the Builders for three hundred years without knowing it.",
+			"Crane will come back with the whole Board. Let her. We'll be further down the road."].pick_random()]])
 		return
 	if Game.at_stage("off_the_edge", 0):
 		_talk([["Ilsa", "The camp's east of here, on the twilight line. Follow the lanterns."]])
 		return
-	_talk([["Ilsa", ["The road's paving is the same stone as the Titan's forge. They made it there.", "Tidally locked worlds are usually dead. This one's alive all along the twilight. The Builders chose it.", "The waystones aren't locks, Jax. They're bells. The Builders liked music."].pick_random()]])
+	_talk([["Ilsa", ["The road's paving is the same stone as the Titan's forge. They made it there.",
+		"Tidally locked worlds are usually dead. This one's alive all along the twilight. The Builders chose it.",
+		"The waystones aren't locks, Jax. They're bells. The Builders liked music."].pick_random()]])
 
 # ================================================================== side jobs
 func _take_lantern(i: int) -> void:
@@ -1421,11 +1364,6 @@ func _on_collector_down(_e: Enemy) -> void:
 	if Game.at_stage("collector", 0):
 		Game.advance_quest("collector")
 		Game.say("Pip", "The Collector's collected. Rook will want to hear it from you.")
-
-func _on_datapad(p: Pickup) -> void:
-	var pad: Array = QuestData.DATAPADS.get(p.uid, ["Datapad", ""])
-	Game.notify.emit("Record found: %s  (J to read)" % pad[0], Color(0.4, 0.9, 1.0))
-	Game.add_xp(20)
 
 # ================================================================== death
 func _on_player_died() -> void:

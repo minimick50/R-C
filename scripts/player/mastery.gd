@@ -22,7 +22,8 @@ const WEAPONS := {
 }
 
 ## What each kind of hit counts towards.
-const KIND := {"blaster": "blaster", "bolt": "crossbow", "phaser": "phaser", "pellet": "scattergun", "arc": "arc", "seeker": "seeker", "frost": "frost", "disc": "disc", "wrench": "wrench", "wrench_heavy": "wrench", "wrench_slam": "wrench"}
+const KIND := {"blaster": "blaster", "bolt": "crossbow", "phaser": "phaser", "pellet": "scattergun", "arc": "arc", "seeker": "seeker",
+	"frost": "frost", "disc": "disc", "wrench": "wrench", "wrench_heavy": "wrench", "wrench_slam": "wrench"}
 
 ## id: [name, what one rank does, most ranks, points each, icon, branch]
 const SKILLS := {
@@ -117,7 +118,6 @@ static func grow(id: String, amount: float) -> void:
 		Game.notify.emit("%s level 3  -  %s" % [w[0], w[2]], w[4])
 	else:
 		Game.notify.emit("%s level %d  -  +8%% damage" % [w[0], now], w[4])
-	Game.weapon_grew.emit(id)
 
 # ------------------------------------------------------------------ skills
 static func rank(id: String) -> int:

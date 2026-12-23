@@ -234,7 +234,8 @@ static func pump(parent: Node3D, pos: Vector3) -> Node3D:
 	var rotor := Build.pivot(root, Vector3(0, 7.0, 0.6))
 	rotor.name = "Rotor"
 	for k in 8:
-		Build.box(rotor, Vector3(0.28, 1.5, 0.03), Build.mat(Color(0.85, 0.85, 0.82), 0.6, 0.4), Vector3(0, 0.85, 0).rotated(Vector3.FORWARD, k * TAU / 8.0), Vector3(0, 0, -rad_to_deg(k * TAU / 8.0)))
+		Build.box(rotor, Vector3(0.28, 1.5, 0.03), Build.mat(Color(0.85, 0.85, 0.82), 0.6, 0.4),
+			Vector3(0, 0.85, 0).rotated(Vector3.FORWARD, k * TAU / 8.0), Vector3(0, 0, -rad_to_deg(k * TAU / 8.0)))
 	Build.cyl(root, 1.3, 1.6, m_metal(), Vector3(2.4, 0.8, 0), Vector3.ZERO, -1.0, 14)
 	Build.cyl(root, 1.32, 0.1, m_dark(), Vector3(2.4, 1.6, 0), Vector3.ZERO, -1.0, 14)
 	var lamp := Build.sphere(root, 0.15, Build.glow(Color(1.0, 0.3, 0.2), 3.0), Vector3(0, 7.6, 0), Vector3.ONE, 8)
@@ -248,7 +249,8 @@ static func ruin_pillar(parent: Node3D, p: Vector3, h: float, broken := false) -
 	parent.add_child(body)
 	body.global_position = p
 	var hh := h * (0.55 if broken else 1.0)
-	Models.place(body, "ruins/column_broken" if broken else "ruins/column", Vector3.ZERO, fmod(absf(p.x * 37.0 + p.z * 11.0), 360.0) if broken else 0.0, Vector3(1.0, h / 9.0, 1.0), {"glyph_stone": Color(0.78, 0.64, 0.46)})
+	Models.place(body, "ruins/column_broken" if broken else "ruins/column", Vector3.ZERO,
+		fmod(absf(p.x * 37.0 + p.z * 11.0), 360.0) if broken else 0.0, Vector3(1.0, h / 9.0, 1.0), {"glyph_stone": Color(0.78, 0.64, 0.46)})
 	Build.collider_cyl(body, 0.7, hh + 0.6, Vector3(0, (hh + 0.6) * 0.5, 0))
 
 ## A Veil-builder sun mirror on a stepped dais. Returns [root, pivot]: the pivot turns the disc.

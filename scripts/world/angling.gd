@@ -19,7 +19,8 @@ const SPOTS := {
 	"farthing": [Vector2(-93, 79), "pond", 4.0, 0.0, Color(0.4, 0.62, 0.64)],
 	"jubilee": [Vector2(-83, 116), "pond", 4.0, 0.0, Color(0.36, 0.7, 0.86)],
 }
-const HOMES := {"kaldra": Vector2(-58, 96), "meridian": Vector2(-60, 100), "vesper": Vector2(-120, 120), "farthing": Vector2(-96, 100), "jubilee": Vector2(-92, 98)}
+const HOMES := {"kaldra": Vector2(-58, 96), "meridian": Vector2(-60, 100), "vesper": Vector2(-120, 120), "farthing": Vector2(-96, 100),
+	"jubilee": Vector2(-92, 98)}
 const POND := 3.5
 const PAY := [0, 15, 40, 100]
 const STRIKE := 0.95             # how long there is to strike
@@ -90,9 +91,12 @@ func _side() -> Vector3:
 
 func _pond(p: Vector2, tint: Color) -> void:
 	var c := Vector3(p.x, Terrain.height_at(p.x, p.y), p.y)
-	var stone := Build.mat({"kaldra": Color(0.5, 0.4, 0.34), "meridian": Color(0.5, 0.44, 0.54), "vesper": Color(0.44, 0.44, 0.48), "farthing": Color(0.72, 0.64, 0.54), "jubilee": Color(0.85, 0.5, 0.62)}[world], 0.9, 0.0, 0.0, "stone")
-	Build.cyl(self, POND, 0.06, Build.mat(Color(tint, 0.86), 0.04, 0.3), c + Vector3(0, 0.12, 0), Vector3.ZERO, -1.0, 40).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	Build.cyl(self, POND, 0.03, Build.mat(tint.darkened(0.6), 0.9), c + Vector3(0, 0.05, 0), Vector3.ZERO, -1.0, 40).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var stone := Build.mat({"kaldra": Color(0.5, 0.4, 0.34), "meridian": Color(0.5, 0.44, 0.54), "vesper": Color(0.44, 0.44, 0.48),
+		"farthing": Color(0.72, 0.64, 0.54), "jubilee": Color(0.85, 0.5, 0.62)}[world], 0.9, 0.0, 0.0, "stone")
+	Build.cyl(self, POND, 0.06, Build.mat(Color(tint, 0.86), 0.04, 0.3), c + Vector3(0, 0.12, 0), Vector3.ZERO, -1.0,
+		40).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	Build.cyl(self, POND, 0.03, Build.mat(tint.darkened(0.6), 0.9), c + Vector3(0, 0.05, 0), Vector3.ZERO, -1.0,
+		40).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	StarFloor.keep_clear(self, p, POND + 0.8)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash(world)
@@ -105,7 +109,8 @@ func _pond(p: Vector2, tint: Color) -> void:
 		Build.sphere(self, 0.5 * s, stone, at, Vector3(1.0, rng.randf_range(0.5, 0.75), 0.8), 10).rotation = Vector3(rng.randf_range(-0.2, 0.2), a, 0)
 	for k in 5:
 		var a := rng.randf() * TAU
-		Foliage.single(self, "grass_dry" if world in ["kaldra", "farthing"] else "grass_mint", c + Vector3(sin(a), 0.05, cos(a)) * (POND - 0.5), rng.randf_range(1.2, 1.8), a)
+		Foliage.single(self, "grass_dry" if world in ["kaldra", "farthing"] else "grass_mint",
+			c + Vector3(sin(a), 0.05, cos(a)) * (POND - 0.5), rng.randf_range(1.2, 1.8), a)
 
 func _furnish(_tint: Color) -> void:
 	var wood := Build.mat(Color(0.56, 0.42, 0.3), 0.85, 0.0, 0.0, "planks")
@@ -125,7 +130,8 @@ func _furnish(_tint: Color) -> void:
 		stage.basis = Basis(side, Vector3.UP, -out)
 		Build.collider_box(stage, Vector3(2.5, 0.2, 2.6), Vector3(0, -0.1, 0))
 		for k in 6:
-			Build.box(stage, Vector3(2.5 + (k % 3) * 0.05, 0.09, 0.4), wood, Vector3((k % 2) * 0.03, -0.045, -1.08 + k * 0.43), Vector3(0, (k % 3 - 1) * 0.8, 0))
+			Build.box(stage, Vector3(2.5 + (k % 3) * 0.05, 0.09, 0.4), wood, Vector3((k % 2) * 0.03, -0.045, -1.08 + k * 0.43),
+				Vector3(0, (k % 3 - 1) * 0.8, 0))
 		for x in [-1.1, 1.1]:
 			for z in [-1.05, 1.05]:
 				Build.cyl(stage, 0.09, 3.0, dark, Vector3(x, -1.32, z), Vector3.ZERO, 0.07, 8)
@@ -192,7 +198,8 @@ func _book() -> void:
 		if Fish.caught(k[0]):
 			lines.append(["Angler's book", "%s. Best: %d cm. \"%s\"" % [String(k[1]).to_upper(), Fish.best(k[0]), k[10]]])
 		else:
-			lines.append(["Angler's book", "%s  (not caught yet)" % ["A common one, by the look of the drawing.", "Somebody has drawn something slightly unusual.", "The page is blank, but for the words: YOU'LL KNOW."][int(k[7]) - 1]])
+			lines.append(["Angler's book", "%s  (not caught yet)" % ["A common one, by the look of the drawing.",
+				"Somebody has drawn something slightly unusual.", "The page is blank, but for the words: YOU'LL KNOW."][int(k[7]) - 1]])
 	lines.append(["Angler's book", "Kinds caught, all told: %d of %d. They're all in the tank aboard the Kestrel." % [Fish.count(), Fish.all().size()]])
 	w._talk(lines)
 

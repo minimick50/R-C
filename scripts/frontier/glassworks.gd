@@ -7,7 +7,8 @@ const PLAN := {
 	"base": 8.0, "rough": 7.0, "grain": 0.014,
 	"zones": [
 		[Vector2(-72, 36), 12.0, 7.0, 10.0], [Vector2(28, -84), 12.0, 7.5, 10.0], [Vector2(90, 30), 11.0, 7.5, 10.0], [Vector2(-10, 88), 10.0, 7.0, 10.0],
-		[Vector2(-44.3, 20.3), 5.0, 7.0, 9.0], [Vector2(-34.0, 39.8), 5.0, 7.0, 9.0], [Vector2(64.3, -46.3), 5.0, 7.0, 9.0], [Vector2(81.6, 15.7), 5.0, 7.0, 9.0], [Vector2(-41.1, -28.2), 5.0, 7.0, 9.0],
+		[Vector2(-44.3, 20.3), 5.0, 7.0, 9.0], [Vector2(-34.0, 39.8), 5.0, 7.0, 9.0], [Vector2(64.3, -46.3), 5.0, 7.0, 9.0],
+		[Vector2(81.6, 15.7), 5.0, 7.0, 9.0], [Vector2(-41.1, -28.2), 5.0, 7.0, 9.0],
 	],
 	"roads": [
 		[Vector2(-88, 39), Vector2(-72, 36), Vector2(-56, 27), Vector2(-42.8, 19.9)],
@@ -22,7 +23,8 @@ const MOAT_R := 55.0
 ## Little rocks in the lava: [place, radius, height]
 const STONES := [[Vector2(-12.2, 23.1), 5.0, 6.0], [Vector2(45.6, -27.6), 5.5, 8.0], [Vector2(-21.7, -19.0), 4.5, 5.0]]
 ## The cables: which way from the middle of the isle, from how far out to how far in, and the heights of the two ends
-const LINES := [[Vector2(-0.95, 0.31), 58.5, 30.0, 7.2, 7.2], [Vector2(-34.0, 26.0), 58.5, 45.6, 7.2, 6.2], [Vector2(1.0, -1.0), 58.5, 46.0, 7.2, 8.2], [Vector2(0.97, 0.24), 58.5, 30.0, 7.2, 7.2]]
+const LINES := [[Vector2(-0.95, 0.31), 58.5, 30.0, 7.2, 7.2], [Vector2(-34.0, 26.0), 58.5, 45.6, 7.2, 6.2],
+	[Vector2(1.0, -1.0), 58.5, 46.0, 7.2, 8.2], [Vector2(0.97, 0.24), 58.5, 30.0, 7.2, 7.2]]
 const HUES := [Color(0.25, 0.55, 1.0), Color(0.3, 1.0, 0.5), Color(0.75, 0.4, 1.0), Color(1.0, 0.3, 0.2)]
 
 var siege: Siege
@@ -45,7 +47,8 @@ static func shape(a: float, b: float, h: float) -> float:
 	for l in LINES:
 		var u: Vector2 = (l[0] as Vector2).normalized()
 		for k in [1, 2]:
-			h = lerpf(h, -0.6, 1.0 - smoothstep(3.0 if k == 1 else 2.2, 4.2 if k == 1 else 3.0, q.distance_to(ISLE + u * (float(l[k]) + (0.8 if k == 1 else 0.6)))))
+			h = lerpf(h, -0.6, 1.0 - smoothstep(3.0 if k == 1 else 2.2, 4.2 if k == 1 else 3.0,
+				q.distance_to(ISLE + u * (float(l[k]) + (0.8 if k == 1 else 0.6)))))
 	return h
 
 func tone(a: float, b: float, h: float, c: Color) -> Color:
@@ -99,9 +102,11 @@ func _works() -> void:
 		var h := _rng.randf_range(0.6, 1.5)
 		Build.box(self, Vector3(2.2, 0.16, 0.9), Structures.m_wood_dark(), q + Vector3.UP * 0.95, Vector3(0, rad_to_deg(-a) + 90.0, 0))
 		for side in [-0.9, 0.9]:
-			Build.box(self, Vector3(0.12, 0.95, 0.7), Structures.m_wood_dark(), q + Vector3(-sin(a), 0, cos(a)) * side + Vector3.UP * 0.47, Vector3(0, rad_to_deg(-a) + 90.0, 0))
+			Build.box(self, Vector3(0.12, 0.95, 0.7), Structures.m_wood_dark(), q + Vector3(-sin(a), 0, cos(a)) * side + Vector3.UP * 0.47,
+				Vector3(0, rad_to_deg(-a) + 90.0, 0))
 		for i in 3:
-			var g := Build.sphere(self, 0.2 * h, Build.glow(HUES[(k + i) % 4], 1.4), q + Vector3(-sin(a), 0, cos(a)) * (i - 1) * 0.65 + Vector3.UP * (1.05 + 0.2 * h), Vector3(1, 1.4, 1), 12)
+			var g := Build.sphere(self, 0.2 * h, Build.glow(HUES[(k + i) % 4], 1.4),
+				q + Vector3(-sin(a), 0, cos(a)) * (i - 1) * 0.65 + Vector3.UP * (1.05 + 0.2 * h), Vector3(1, 1.4, 1), 12)
 			g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			g.visibility_range_end = 90.0
 	prop("krell/stack", _isle(17, -14, -0.4), 0.0, 0.62)
@@ -121,7 +126,8 @@ func _works() -> void:
 
 func _colour_bird() -> void:
 	var on := Game.is_quest_done("glassworks") or Game.quest_stage("glassworks") >= 4
-	_bird.material_override = Build.glow(Color(1.0, 0.42, 0.16), 2.6) if on else (Build.mat(Color(0.5, 0.55, 0.6, 0.55), 0.08, 0.2) if Game.quest_stage("glassworks") < 3 else Build.glow(Color(1.0, 0.25, 0.1), 1.0))
+	_bird.material_override = Build.glow(Color(1.0, 0.42, 0.16), 2.6) if on else (Build.mat(Color(0.5, 0.55, 0.6, 0.55), 0.08,
+		0.2) if Game.quest_stage("glassworks") < 3 else Build.glow(Color(1.0, 0.25, 0.1), 1.0))
 
 ## A cable with a bucket on it. `ends` are places to step on and off, at their own heights.
 func _line(ends: Array, wait := 2.2) -> void:
@@ -155,7 +161,8 @@ func _buckets() -> void:
 		_line([_cable(l[0].x, l[0].y, l[1], l[3]), _cable(l[0].x, l[0].y, l[2], l[4])])
 	# Steam: step on it and go
 	var bank := _cable(-0.902, -0.431, 61.0, 0.0)
-	for v in [[Vector3(bank.x, Terrain.height_at(bank.x, bank.z), bank.z), 18.5], [at(STONES[2][0].x, STONES[2][0].y), 19.0], [at(6, -16), 15.0], [at(STONES[1][0].x, STONES[1][0].y), 17.0]]:
+	for v in [[Vector3(bank.x, Terrain.height_at(bank.x, bank.z), bank.z), 18.5], [at(STONES[2][0].x, STONES[2][0].y), 19.0],
+			[at(6, -16), 15.0], [at(STONES[1][0].x, STONES[1][0].y), 17.0]]:
 		_vent(v[0], v[1])
 
 ## A place r metres from the middle of the isle, in the direction (a, b), at this height.
@@ -197,7 +204,8 @@ func _rim() -> void:
 		var g := p.world_at(q.x, q.y)
 		if road_distance(g) < 5.0 or p.zones.any(func(e): return e[0].distance_to(q) < e[1] + 6.0):
 			continue
-		prop("dress/crystals", at(q.x, q.y, -0.3), _rng.randf() * 360.0, _rng.randf_range(1.2, 3.0), Vector3.ZERO, {"glow_cool": HUES[k % 4], "glow_crystal": HUES[k % 4]})
+		prop("dress/crystals", at(q.x, q.y, -0.3), _rng.randf() * 360.0, _rng.randf_range(1.2, 3.0), Vector3.ZERO,
+			{"glow_cool": HUES[k % 4], "glow_crystal": HUES[k % 4]})
 	plant("basalt", 90, 0.8, 2.2, {"clear": 4.0, "zone": 3.0})
 	plant("rock_bare", 50, 0.8, 2.6, {"clear": 4.0, "zone": 3.0, "tint": Color(0.42, 0.34, 0.36)})
 
@@ -206,7 +214,9 @@ func _people() -> void:
 	hut.name = "SableHut"
 	prop("dress/pots", at(-74, 44), 0.0, 1.1)
 	prop("props/prop_bench", at(-70, 42), turn(90.0))
-	var sable := person("sable", "Sable", "Glassblower", at(-70, 34), turn(180.0), w._style(Color(0.5, 0.36, 0.3), Color(0.9, 0.4, 0.2), "long", Color(0.25, 0.22, 0.26), Color(0.9, 0.5, 0.25), Color(0.2, 0.18, 0.2), {"hat": "goggles"}), _talk_sable)
+	var sable := person("sable", "Sable", "Glassblower", at(-70, 34), turn(180.0),
+		w._style(Color(0.5, 0.36, 0.3), Color(0.9, 0.4, 0.2), "long", Color(0.25, 0.22, 0.26), Color(0.9, 0.5, 0.25), Color(0.2, 0.18, 0.2),
+		{"hat": "goggles"}), _talk_sable)
 	sable.marker_check = func():
 		if Game.quest_stage("glassworks") <= 0 and not Game.is_quest_done("glassworks"): return "!"
 		return "?" if Game.at_stage("glassworks", 4) or Game.at_stage("small_birds", 1) else ""
@@ -217,7 +227,8 @@ func _people() -> void:
 			l.add_to_group("glass_sand")
 			l.collected.connect(func(_q): _on_sand())
 	marker("glass_sand", spots[0])
-	var birds := [at(-60, -44, 0.9), at(STONES[2][0].x, STONES[2][0].y, 8.6), at(-14, 92, 0.9), at(66, 66, 0.9), furnace.to_global(Vector3(3.6, 0.4, -6.6)) + Vector3.UP * 0.6, at(88, -34, 0.9)]
+	var birds := [at(-60, -44, 0.9), at(STONES[2][0].x, STONES[2][0].y, 8.6), at(-14, 92, 0.9), at(66, 66, 0.9),
+		furnace.to_global(Vector3(3.6, 0.4, -6.6)) + Vector3.UP * 0.6, at(88, -34, 0.9)]
 	for i in birds.size():
 		var l := Pickup.place(self, birds[i], "glass_bird", 1, "fr_bird_%d" % i)
 		if l:
@@ -231,7 +242,9 @@ func _people() -> void:
 	treasure(at(STONES[1][0].x - 2.0, STONES[1][0].y + 1.0), "credits", 110, "fr_glass_stone")
 
 func _foes() -> void:
-	for q in [["magmite", -64, -10], ["magmite", -56, -52], ["trooper", -4, -86], ["trooper", 22, -78], ["bruiser", 36, -86], ["hornet", 60, -66], ["magmite", 80, -34], ["trooper", 86, 24], ["trooper", 96, 28], ["hornet", 84, 38], ["magmite", 50, 78], ["scrapper", -34, 82], ["scrapper", -6, 84], ["hornet", 10, 88]]:
+	for q in [["magmite", -64, -10], ["magmite", -56, -52], ["trooper", -4, -86], ["trooper", 22, -78], ["bruiser", 36, -86],
+			["hornet", 60, -66], ["magmite", 80, -34], ["trooper", 86, 24], ["trooper", 96, 28], ["hornet", 84, 38], ["magmite", 50, 78],
+			["scrapper", -34, 82], ["scrapper", -6, 84], ["hornet", 10, 88]]:
 		foe(q[0], at(q[1], q[2]))
 	for q in [[-70, -28, "health"], [20, -88, "bolts"], [88, -20, "health"], [30, 88, "bolts"]]:
 		Pickup.place(self, at(q[0], q[1], 0.7), q[2], 25 if q[2] == "health" else 6)
@@ -288,9 +301,12 @@ func _talk_sable() -> void:
 	if not Game.quests.has("glassworks"):
 		Game.start_quest("glassworks")
 	if Game.at_stage("small_birds", 1):
-		say([["Sable", ["Six little birds. I made one every year I didn't finish the big one. I stopped at six because it was getting depressing.", "Look, this one's got a wonky beak. I was very sad that year. Thank you."]]], func(): Game.advance_quest("small_birds"))
+		say([["Sable",
+			["Six little birds. I made one every year I didn't finish the big one. I stopped at six because it was getting depressing.",
+			"Look, this one's got a wonky beak. I was very sad that year. Thank you."]]], func(): Game.advance_quest("small_birds"))
 	elif Game.at_stage("glassworks", 0):
-		say([["Sable", ["A customer! Sorry. Force of habit. I haven't had a customer since the lava came round the back.", "See the bird on the island? That's the Phoenix. Thirty years' work, and it's clear glass, because I never had the sand to colour it."]],
+		say([["Sable", ["A customer! Sorry. Force of habit. I haven't had a customer since the lava came round the back.",
+			"See the bird on the island? That's the Phoenix. Thirty years' work, and it's clear glass, because I never had the sand to colour it."]],
 			["Jax", "What colours?"],
 			["Sable", ["Blue, green, violet and red. Blue's on a rock in the lava, green's on a taller rock in the lava. The Krell have the other two.", "The buckets still run. They're quite safe if you don't fall off. Then give the bellows four good whacks and stand back."]]], func():
 				Game.advance_quest("glassworks")
@@ -304,7 +320,8 @@ func _talk_sable() -> void:
 	elif Game.at_stage("glassworks", 3):
 		say([["Sable", "Don't stand HERE, stand THERE! It's still soft! If a magmite so much as breathes on it..."]])
 	elif Game.at_stage("glassworks", 4):
-		say([["Sable", ["Thirty years. I thought when I finally saw it I'd say something clever.", "...It's a really good bird, isn't it?"]], ["Pip", "It's the best bird."]], func(): Game.advance_quest("glassworks"))
+		say([["Sable", ["Thirty years. I thought when I finally saw it I'd say something clever.",
+			"...It's a really good bird, isn't it?"]], ["Pip", "It's the best bird."]], func(): Game.advance_quest("glassworks"))
 	elif not Game.quests.has("small_birds"):
 		say([["Sable", "There were some little birds, too. I made one every year I didn't finish the big one. The magmites pinch them, they like shiny things. If you see any..."]], func(): Game.start_quest("small_birds"))
 	else:
@@ -315,4 +332,5 @@ func point_markers() -> void:
 	_nearest("small_bird", 1.0)
 
 func places() -> Array:
-	return [["Sable's hut", p.world_at(-74, 38)], ["The Furnace", p.world_at(26, -4)], ["The Phoenix", p.world_at(10, 13)], ["Krell post", p.world_at(28, -86)], ["East bank", p.world_at(90, 30)], ["Way back", p.world_at(-112, 39)]]
+	return [["Sable's hut", p.world_at(-74, 38)], ["The Furnace", p.world_at(26, -4)], ["The Phoenix", p.world_at(10, 13)],
+		["Krell post", p.world_at(28, -86)], ["East bank", p.world_at(90, 30)], ["Way back", p.world_at(-112, 39)]]

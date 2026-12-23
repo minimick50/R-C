@@ -5,27 +5,39 @@ extends Node3D
 ## by how strong their signal is. Clear-Out: three waves of the local trouble. Each is ranked bronze, silver or gold; the
 ## ranks add up to a courier rating, which unlocks jackets.
 
-const FINALE := {"verdance": "liftoff", "halcyon": "the_archive", "tessaly": "cold_heart", "solenne": "hostile_director", "embrys": "heart_of_forge", "oriel": "ascendant",
-	"kaldra": "great_forge", "meridian": "the_lantern", "seren": "the_heartseed", "haven": "final_notice", "vesper": "eye_of_the_storm", "farthing": "the_last_post", "jubilee": "the_big_top"}
+const FINALE := {"verdance": "liftoff", "halcyon": "the_archive", "tessaly": "cold_heart", "solenne": "hostile_director",
+	"embrys": "heart_of_forge", "oriel": "ascendant",
+	"kaldra": "great_forge", "meridian": "the_lantern", "seren": "the_heartseed", "haven": "final_notice", "vesper": "eye_of_the_storm",
+	"farthing": "the_last_post", "jubilee": "the_big_top"}
 const CREW := {
-	"verdance": ["scrapper", "scrapper", "hornet", "bruiser"], "halcyon": ["trooper", "hornet", "scrapper", "bruiser"], "tessaly": ["rimeback", "scrapper", "trooper", "rimeback"],
-	"solenne": ["duneborer", "trooper", "scrapper", "bruiser"], "embrys": ["magmite", "trooper", "hornet", "bruiser"], "oriel": ["aegis", "trooper", "hornet", "bruiser"],
-	"kaldra": ["golem", "trooper", "scrapper", "golem"], "meridian": ["duskhound", "duskhound", "trooper", "bruiser"], "seren": ["bulwark", "hornet", "trooper", "bruiser"],
-	"haven": ["bulwark", "scrapper", "hornet", "bruiser"], "vesper": ["trooper", "hornet", "duskhound", "bulwark"], "farthing": ["boxer", "paperwing", "stamper", "stamper"], "jubilee": ["skittle", "goose", "jack", "goose"],
+	"verdance": ["scrapper", "scrapper", "hornet", "bruiser"], "halcyon": ["trooper", "hornet", "scrapper", "bruiser"],
+	"tessaly": ["rimeback", "scrapper", "trooper", "rimeback"],
+	"solenne": ["duneborer", "trooper", "scrapper", "bruiser"], "embrys": ["magmite", "trooper", "hornet", "bruiser"],
+	"oriel": ["aegis", "trooper", "hornet", "bruiser"],
+	"kaldra": ["golem", "trooper", "scrapper", "golem"], "meridian": ["duskhound", "duskhound", "trooper", "bruiser"],
+	"seren": ["bulwark", "hornet", "trooper", "bruiser"],
+	"haven": ["bulwark", "scrapper", "hornet", "bruiser"], "vesper": ["trooper", "hornet", "duskhound", "bulwark"],
+	"farthing": ["boxer", "paperwing", "stamper", "stamper"], "jubilee": ["skittle", "goose", "jack", "goose"],
 }
 const JOBS := {
-	"express": {"name": "Express Round", "icon": "paper-plane-tilt", "about": "Drop a parcel at every mailbox on the round. Sprint, dash and don't stop to chat."},
+	"express": {"name": "Express Round", "icon": "paper-plane-tilt",
+	"about": "Drop a parcel at every mailbox on the round. Sprint, dash and don't stop to chat."},
 	"lost": {"name": "Lost Property", "icon": "package", "about": "Eight parcels have gone astray. Follow the signal: the warmer it gets, the closer you are."},
 	"clear": {"name": "Clear-Out", "icon": "sword", "about": "Three waves of local trouble, toughened up to match you. Finish them all, fast."},
-	"patrol": {"name": "Space Patrol", "icon": "rocket-launch", "about": "Take the Kestrel up and clear the sky above this world. Different trouble on every world."},
+	"patrol": {"name": "Space Patrol", "icon": "rocket-launch",
+	"about": "Take the Kestrel up and clear the sky above this world. Different trouble on every world."},
 	"clear2": {"name": "Clear-Out: Overtime", "icon": "fire", "about": "The same again, only more of them, and angrier. For couriers with something to prove."},
 }
 const RANKS := ["", "BRONZE", "SILVER", "GOLD"]
 const RANK_COLORS := [Color(0.5, 0.55, 0.6), Color(0.85, 0.55, 0.32), Color(0.8, 0.86, 0.92), Color(1.0, 0.82, 0.3)]
 ## [name, rating needed, jacket, trousers]
 const JACKETS := [
-	["Vega Red", 0, Color(0.66, 0.17, 0.12), Color(0.55, 0.15, 0.12)], ["Midnight Post", 4, Color(0.12, 0.18, 0.36), Color(0.1, 0.13, 0.24)], ["Verdance Green", 10, Color(0.16, 0.42, 0.22), Color(0.3, 0.26, 0.16)],
-	["Hi-Vis", 18, Color(0.98, 0.5, 0.06), Color(0.16, 0.17, 0.2)], ["Keeper Pearl", 28, Color(0.88, 0.9, 0.9), Color(0.16, 0.5, 0.5)], ["Storm Violet", 42, Color(0.38, 0.2, 0.56), Color(0.2, 0.16, 0.32)], ["Gold Class", 60, Color(0.86, 0.62, 0.16), Color(0.14, 0.12, 0.14)],
+	["Vega Red", 0, Color(0.66, 0.17, 0.12), Color(0.55, 0.15, 0.12)],
+	["Midnight Post", 4, Color(0.12, 0.18, 0.36), Color(0.1, 0.13, 0.24)],
+	["Verdance Green", 10, Color(0.16, 0.42, 0.22), Color(0.3, 0.26, 0.16)],
+	["Hi-Vis", 18, Color(0.98, 0.5, 0.06), Color(0.16, 0.17, 0.2)], ["Keeper Pearl", 28, Color(0.88, 0.9, 0.9), Color(0.16, 0.5, 0.5)],
+	["Storm Violet", 42, Color(0.38, 0.2, 0.56), Color(0.2, 0.16, 0.32)],
+	["Gold Class", 60, Color(0.86, 0.62, 0.16), Color(0.14, 0.12, 0.14)],
 	["Tube Post Blue", 1000, Color(0.1, 0.24, 0.46), Color(0.72, 0.54, 0.24)], ["Champion Gold", 1001, Color(0.93, 0.66, 0.16), Color(0.9, 0.86, 0.76)],
 ]
 
@@ -131,7 +143,9 @@ func _ready() -> void:
 	Build.box(board, Vector3(2.7, 1.6, 0.12), wood, Vector3(0, 1.6, 0))
 	Build.box(board, Vector3(2.9, 0.18, 0.5), Build.mat(Color(0.7, 0.2, 0.15), 0.6, 0.0, 0.0, "tiles"), Vector3(0, 2.55, 0.05), Vector3(14, 0, 0))
 	for k in 6:
-		var note := Build.box(board, Vector3(0.52, 0.6, 0.02), Build.mat([Color(0.97, 0.94, 0.85), Color(1.0, 0.88, 0.5), Color(0.75, 0.9, 0.95)][k % 3], 0.8), Vector3(-0.85 + (k % 3) * 0.85, 1.95 - (k / 3) * 0.72, 0.075), Vector3(0, 0, [4, -3, 2, -5, 3, -2][k]))
+		var note := Build.box(board, Vector3(0.52, 0.6, 0.02), Build.mat([Color(0.97, 0.94, 0.85), Color(1.0, 0.88, 0.5),
+			Color(0.75, 0.9, 0.95)][k % 3], 0.8), Vector3(-0.85 + (k % 3) * 0.85, 1.95 - (k / 3) * 0.72, 0.075),
+			Vector3(0, 0, [4, -3, 2, -5, 3, -2][k]))
 		Build.sphere(note, 0.035, Build.mat(Color(0.85, 0.2, 0.18), 0.4), Vector3(0, 0.25, 0.02), Vector3.ONE, 8)
 	Build.label(board, "CONTRACTS", Vector3(0, 2.86, 0.1), UI.GOLD, 64, false)
 	Build.light(board, Vector3(0, 2.6, 0.9), Color(1.0, 0.85, 0.6), 0.9, 4.0)
@@ -458,7 +472,8 @@ func _finish() -> void:
 	Sfx.sting("victory" if rank == 3 else "mission")
 	Game.add_credits(pay)
 	Game.add_xp([0, 80, 130, 200][rank])
-	Game.notify.emit("%s: %s in %s   +%d credits%s" % [JOBS[id]["name"], RANKS[rank].capitalize(), _clock(time), pay, "   New best!" if record else ""], RANK_COLORS[rank])
+	Game.notify.emit("%s: %s in %s   +%d credits%s" % [JOBS[id]["name"], RANKS[rank].capitalize(), _clock(time), pay,
+		"   New best!" if record else ""], RANK_COLORS[rank])
 	for j in JACKETS:
 		if before < j[1] and rating() >= j[1]:
 			Game.notify.emit("New jacket: %s  -  wear it from the Stamps page of the menu" % j[0], UI.CYAN)

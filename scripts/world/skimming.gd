@@ -20,7 +20,6 @@ var _t := 0.0
 var _pressed_at := -9.0
 var _speed := 0.0
 var _was := false
-var _clean := 0
 var _gauge: ColorRect
 var _fill: ColorRect
 
@@ -49,7 +48,8 @@ func _ready() -> void:
 	var n := int(long / 0.44)
 	for k in n:
 		var wide := 4.4 if k * 0.44 < 2.6 else 2.2
-		Build.box(self, Vector3(wide + rng.randf_range(-0.08, 0.08), 0.1, 0.4), wood, Vector3(X + rng.randf_range(-0.04, 0.04), 0.79, mid - 0.7 + (k + 0.5) * 0.44), Vector3(0, rng.randf_range(-1.4, 1.4), 0))
+		Build.box(self, Vector3(wide + rng.randf_range(-0.08, 0.08), 0.1, 0.4), wood,
+			Vector3(X + rng.randf_range(-0.04, 0.04), 0.79, mid - 0.7 + (k + 0.5) * 0.44), Vector3(0, rng.randf_range(-1.4, 1.4), 0))
 	for k in int(long / 2.6) + 1:
 		for x in [-1.0, 1.0]:
 			Build.cyl(self, 0.11, 3.4, dark, Vector3(X + x * (2.1 if k == 0 else 1.0), -0.5, mid - 0.3 + k * 2.6), Vector3.ZERO, 0.09, 10)
@@ -59,7 +59,9 @@ func _ready() -> void:
 	# A heap of good flat ones, sorted by somebody who takes this seriously
 	for k in 14:
 		var a := k * 2.4
-		Build.sphere(self, 0.13, Build.mat(Color(0.5, 0.52, 0.55).lerp(Color(0.66, 0.58, 0.5), rng.randf()), 0.7, 0.0, 0.0, "stone"), Vector3(X - 1.5 + sin(a) * 0.05 * k * 0.6, 0.88 + 0.05 * (k / 5), mid + 1.5 + cos(a) * 0.05 * k * 0.6), Vector3(1.25, 0.34, 1.0), 10)
+		Build.sphere(self, 0.13, Build.mat(Color(0.5, 0.52, 0.55).lerp(Color(0.66, 0.58, 0.5), rng.randf()), 0.7, 0.0, 0.0, "stone"),
+			Vector3(X - 1.5 + sin(a) * 0.05 * k * 0.6, 0.88 + 0.05 * (k / 5), mid + 1.5 + cos(a) * 0.05 * k * 0.6),
+			Vector3(1.25, 0.34, 1.0), 10)
 	# Buoys down the river, so that a good one has something to pass
 	for k in 5:
 		var x := X + 10.0 + k * 10.0
@@ -67,24 +69,30 @@ func _ready() -> void:
 		var b := Models.place(self, "dress/buoy", Vector3(x, -0.35, z), k * 40.0, 0.75)
 		Swaying.on(b, 0.09, 1.1)
 	var talk_at := Vector3(X - 1.45, 0.85, mid + 2.6)
-	NPC.create(self, "bram", "Bram", "Nine, and three quarters", talk_at, 130.0, {"skin": Color(0.72, 0.52, 0.4), "hair": Color(0.66, 0.4, 0.2), "hair_style": "short", "hat": "cap", "outfit": "vest", "top": Color(0.86, 0.5, 0.2), "top2": Color(0.95, 0.9, 0.78), "accent": Color(0.3, 0.5, 0.42), "pants": Color(0.36, 0.34, 0.4), "scale": 0.72}, _talk)
+	NPC.create(self, "bram", "Bram", "Nine, and three quarters", talk_at, 130.0,
+		{"skin": Color(0.72, 0.52, 0.4), "hair": Color(0.66, 0.4, 0.2), "hair_style": "short", "hat": "cap", "outfit": "vest",
+		"top": Color(0.86, 0.5, 0.2), "top2": Color(0.95, 0.9, 0.78), "accent": Color(0.3, 0.5, 0.42), "pants": Color(0.36, 0.34, 0.4),
+		"scale": 0.72}, _talk)
 	Interactable.create(self, _pier + Vector3(0.6, 0.9, -0.2), "Skim a stone", start, 1.8, func(): return not busy and Game.job_title == "")
 
 func _talk() -> void:
 	var b := int(best("skim"))
 	if b == 0:
-		w._talk([["Bram", "I hold the RECORD, you know. Eleven. Off this very pier."], ["Bram", "Wind up, let go, and then you've got to press right WHEN it touches. It's all in the timing. And the wrist. And the stone."]])
+		w._talk([["Bram", "I hold the RECORD, you know. Eleven. Off this very pier."],
+			["Bram",
+			"Wind up, let go, and then you've got to press right WHEN it touches. It's all in the timing. And the wrist. And the stone."]])
 	elif b <= BEAT:
 		w._talk([["Bram", "%d? That's quite good. For a grown-up. I've done ELEVEN." % b]])
 	else:
-		w._talk([["Bram", ["%d. Fine. FINE. I'm only nine, though. Wait till I'm ten." % b, "I've been practising. In secret. I'm up to twelve. In secret.", "Do you think it was the wind? I think it was the wind."][randi() % 3]]])
+		w._talk([["Bram", ["%d. Fine. FINE. I'm only nine, though. Wait till I'm ten." % b,
+			"I've been practising. In secret. I'm up to twelve. In secret.",
+			"Do you think it was the wind? I think it was the wind."][randi() % 3]]])
 
 func start() -> void:
 	busy = true
 	state = "wind"
 	wind = 0.0
 	skips = 0
-	_clean = 0
 	_was = true
 	_t = 0.0
 	hold_still()
@@ -221,7 +229,6 @@ func _skip(clean: bool) -> void:
 	FX.sparks(at, Color(0.85, 0.96, 1.0), 12 if clean else 6, 3.6)
 	Sfx.play_at("crystal" if clean else "ui", at, -3.0, 0.8 + skips * 0.045)
 	if clean:
-		_clean += 1
 		say("Clean!", UI.GOLD, 0.35)
 	_from = at
 	_speed *= 0.985 if clean else 0.95
@@ -245,10 +252,12 @@ func _sink() -> void:
 	if skips > BEAT:
 		if prize("skim", 320, 40 + pay):
 			pay = 320
-			w._talk.call_deferred([["Bram", "TWELVE? More than ELEVEN? ...Is that allowed?"], ["Bram", "Here. It's my lucky stone money. I was saving up for a luckier stone."]])
+			w._talk.call_deferred([["Bram", "TWELVE? More than ELEVEN? ...Is that allowed?"],
+				["Bram", "Here. It's my lucky stone money. I was saving up for a luckier stone."]])
 		else:
 			pay += 40
 	else:
 		Game.add_credits(pay)
 	clock("")
-	say("%d skip%s, %d metres%s\n+%d credits" % [skips, "" if skips == 1 else "s", int(far), "   Your best yet!" if record and skips > 1 else "", pay], UI.GOLD if skips > BEAT else UI.CREAM)
+	say("%d skip%s, %d metres%s\n+%d credits" % [skips, "" if skips == 1 else "s", int(far),
+		"   Your best yet!" if record and skips > 1 else "", pay], UI.GOLD if skips > BEAT else UI.CREAM)

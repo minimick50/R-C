@@ -1,24 +1,12 @@
-extends Node3D
+extends EpisodeWorld
 ## Solenne: a sun-baked desert world past the Veil. Episode 4's hub and missions: the town of
 ## Saltreach, Krell signal jammers, the Sunspire ruins with their sun mirrors, and Director
 ## Vance's Juggernaut at the Sun Engine, plus two side jobs (the wind pumps and the courier run).
 
-const QuestData := preload("res://scripts/quests.gd")
 const RACE_TIME := 40.0
 const CAMP_SIZE := 6
 
-var player: Player
-var pip: Pip
-var hud: HUD
-var dialogue: DialogueUI
-var menus: GameMenus
-var sun: DirectionalLight3D
-
-var ship_root: Node3D
-var npcs := {}
-var markers := {}
 var doors := {}
-var triggers: Array = []      # [centre, radius, callable]
 var jammers: Array[ShieldGenerator] = []
 var pumps: Array[Node3D] = []
 var mirrors: Array = []       # dicts: root, pivot, beam
@@ -26,15 +14,9 @@ var rings: Array[MeshInstance3D] = []
 var engine := {}
 var barriers := {}
 var juggernaut: Juggernaut
-var checkpoint := Vector3.ZERO
-var checkpoint_yaw := 0.0
 
 var _sand: CPUParticles3D
 var _gas_giant: Node3D
-var _marker_t := 0.0
-var _save_t := 0.0
-var _ui_cooldown := 0.0
-var _launching := false
 var _fight := false
 var _area := ""
 var _camp_alive: Array = []
@@ -44,6 +26,7 @@ var _race_i := 0
 var _race_t := 0.0
 
 func _ready() -> void:
+	checkpoint_key = "checkpoint_s"
 	Game.in_menu = false
 	Game.location = "solenne"
 	Game.markers = markers
@@ -76,9 +59,6 @@ func _ready() -> void:
 		_intro()
 	else:
 		hud.show_area("SOLENNE")
-
-func _exit_tree() -> void:
-	Terrain.reset_world()
 
 # ================================================================== environment
 func _build_environment() -> void:
@@ -205,7 +185,8 @@ func _build_terrain() -> void:
 		var s := Vector3(400, 120, 2) if side < 2 else Vector3(2, 120, 400)
 		Build.collider_box(wall, s, p)
 	# The oasis pool
-	var pool := Build.cyl(self, 10.5, 0.05, Build.mat(Color(0.25, 0.6, 0.65, 0.7), 0.05, 0.2), Vector3(Dunes.OASIS.x, 0.6, Dunes.OASIS.y), Vector3.ZERO, -1.0, 40)
+	var pool := Build.cyl(self, 10.5, 0.05, Build.mat(Color(0.25, 0.6, 0.65, 0.7), 0.05, 0.2), Vector3(Dunes.OASIS.x, 0.6, Dunes.OASIS.y),
+		Vector3.ZERO, -1.0, 40)
 	pool.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 func _build_scenery() -> void:
@@ -223,7 +204,8 @@ func _build_scenery() -> void:
 		var layers := 3
 		for k in layers:
 			var lh := hgt / layers
-			var m := Build.cyl(self, rad * (1.0 - k * 0.06), lh, bands[k % 3], base + Vector3(0, lh * (k + 0.5), 0), Vector3(0, yaw, 0), rad * (1.0 - (k + 1) * 0.06), 8)
+			var m := Build.cyl(self, rad * (1.0 - k * 0.06), lh, bands[k % 3], base + Vector3(0, lh * (k + 0.5), 0), Vector3(0, yaw, 0),
+				rad * (1.0 - (k + 1) * 0.06), 8)
 			m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	# A ringed giant hanging in the sky, and the Veil shimmering low on the horizon
 	_gas_giant = Node3D.new()
@@ -351,7 +333,8 @@ func _build_scenery() -> void:
 	sm.radial_segments = 6
 	sm.rings = 3
 	Dunes.multimesh(self, sm, scrub, Build.mat(Color(0.5, 0.52, 0.3), 0.95), false)
-	var hoodoo_at := [Vector2(90, 110), Vector2(150, 40), Vector2(84, -30), Vector2(140, 120), Vector2(-160, 40), Vector2(-90, 20), Vector2(70, 140), Vector2(-150, -120), Vector2(100, -120), Vector2(-60, -60), Vector2(60, -40)]
+	var hoodoo_at := [Vector2(90, 110), Vector2(150, 40), Vector2(84, -30), Vector2(140, 120), Vector2(-160, 40), Vector2(-90, 20),
+		Vector2(70, 140), Vector2(-150, -120), Vector2(100, -120), Vector2(-60, -60), Vector2(60, -40)]
 	for hp in hoodoo_at:
 		if not _clear_ground(hp.x, hp.y, 2.0, 4.0):
 			continue
@@ -394,13 +377,6 @@ void fragment() {
 }
 """
 	return s
-
-func _marker(id: String, pos: Vector3) -> Node3D:
-	var m := Node3D.new()
-	add_child(m)
-	m.global_position = pos
-	markers[id] = m
-	return m
 
 ## A thin glowing beam between two points (mirror light, tethers).
 func _beam_between(a: Vector3, b: Vector3, color: Color, width := 0.25) -> MeshInstance3D:
@@ -519,7 +495,8 @@ func _build_outskirts() -> void:
 		# Dry irrigation channels running back toward the farm
 		for k in 4:
 			var cp := p2.lerp(Dunes.TOWN, 0.06 + k * 0.05)
-			Build.box(self, Vector3(0.9, 0.15, 3.0), Dunes.m_adobe_dark(), Dunes.point(cp.x, cp.y, 0.05), Vector3(0, rad_to_deg(atan2(Dunes.TOWN.x - p2.x, Dunes.TOWN.y - p2.y)), 0))
+			Build.box(self, Vector3(0.9, 0.15, 3.0), Dunes.m_adobe_dark(), Dunes.point(cp.x, cp.y, 0.05),
+				Vector3(0, rad_to_deg(atan2(Dunes.TOWN.x - p2.x, Dunes.TOWN.y - p2.y)), 0))
 	_marker("pump", pumps[0].global_position + Vector3.UP * 8.5)
 	# Courier rings to the lookout, and the lookout post itself
 	for i in Dunes.RACE.size():
@@ -696,11 +673,6 @@ func _set_engine(on: bool) -> void:
 	engine["light"].light_energy = 4.0 if on else 0.6
 
 # ================================================================== people
-func _style(skin: Color, hair: Color, hair_style: String, top: Color, top2: Color, pants: Color, extra := {}) -> Dictionary:
-	var d := {"skin": skin, "hair": hair, "hair_style": hair_style, "top": top, "top2": top2, "pants": pants}
-	d.merge(extra, true)
-	return d
-
 func _door_npc(key: String, side := 2.2) -> Array:
 	var door: Vector3 = doors[key]
 	var c := _town_point(0, 0)
@@ -715,22 +687,28 @@ func _build_npcs() -> void:
 	var at: Array
 	at = _door_npc("hall", 2.6)
 	npcs["oduya"] = NPC.create(self, "oduya", "Neve Oduya", "Elder of Saltreach", at[0], at[1],
-		_style(Color(0.42, 0.29, 0.22), Color(0.88, 0.88, 0.86), "bun", Color(0.25, 0.5, 0.75), Color(0.95, 0.85, 0.6), Color(0.3, 0.28, 0.3), {"scale": 1.0}), _talk_oduya)
+		_style(Color(0.42, 0.29, 0.22), Color(0.88, 0.88, 0.86), "bun", Color(0.25, 0.5, 0.75), Color(0.95, 0.85, 0.6),
+		Color(0.3, 0.28, 0.3), {"scale": 1.0}), _talk_oduya)
 	at = _door_npc("zara", 2.3)
 	npcs["zara"] = NPC.create(self, "zara", "Zara Okafor", "Tinkerer", at[0], at[1],
-		_style(Color(0.5, 0.34, 0.25), Color(0.1, 0.08, 0.07), "short", Color(0.9, 0.5, 0.2), Color(0.25, 0.25, 0.28), Color(0.3, 0.3, 0.32), {"hat": "goggles", "gloves": Color(0.25, 0.2, 0.15)}), _talk_zara)
+		_style(Color(0.5, 0.34, 0.25), Color(0.1, 0.08, 0.07), "short", Color(0.9, 0.5, 0.2), Color(0.25, 0.25, 0.28),
+		Color(0.3, 0.3, 0.32), {"hat": "goggles", "gloves": Color(0.25, 0.2, 0.15)}), _talk_zara)
 	at = _door_npc("tamsin", 2.3)
 	npcs["tamsin"] = NPC.create(self, "tamsin", "Tamsin Hale", "Farmer", at[0], at[1],
-		_style(Color(0.88, 0.7, 0.55), Color(0.75, 0.42, 0.2), "long", Color(0.4, 0.6, 0.3), Color(0.85, 0.8, 0.65), Color(0.4, 0.32, 0.22), {"hat": "ranger"}), _talk_tamsin)
+		_style(Color(0.88, 0.7, 0.55), Color(0.75, 0.42, 0.2), "long", Color(0.4, 0.6, 0.3), Color(0.85, 0.8, 0.65), Color(0.4, 0.32, 0.22),
+		{"hat": "ranger"}), _talk_tamsin)
 	at = _door_npc("post", 2.3)
 	npcs["matteo"] = NPC.create(self, "matteo", "Matteo Reyes", "Mail Rider", at[0], at[1],
-		_style(Color(0.75, 0.55, 0.42), Color(0.2, 0.14, 0.1), "short", Color(0.78, 0.25, 0.3), Color(0.9, 0.85, 0.75), Color(0.28, 0.3, 0.4), {"hat": "cap", "stubble": true}), _talk_matteo)
+		_style(Color(0.75, 0.55, 0.42), Color(0.2, 0.14, 0.1), "short", Color(0.78, 0.25, 0.3), Color(0.9, 0.85, 0.75),
+		Color(0.28, 0.3, 0.4), {"hat": "cap", "stubble": true}), _talk_matteo)
 	at = _door_npc("hall", -2.6)
 	npcs["ilsa"] = NPC.create(self, "ilsa", "Dr. Ilsa Varn", "Archaeologist", ship_root.global_position + Vector3(4, 0, -6), 180.0,
-		_style(Color(0.88, 0.7, 0.58), Color(0.55, 0.35, 0.18), "long", Color(0.75, 0.6, 0.4), Color(0.45, 0.35, 0.25), Color(0.3, 0.28, 0.25), {"hat": "goggles"}), _talk_ilsa)
+		_style(Color(0.88, 0.7, 0.58), Color(0.55, 0.35, 0.18), "long", Color(0.75, 0.6, 0.4), Color(0.45, 0.35, 0.25),
+		Color(0.3, 0.28, 0.25), {"hat": "goggles"}), _talk_ilsa)
 	var lk := Dunes.point(Dunes.LOOKOUT.x + 3.0, Dunes.LOOKOUT.y - 1.0)
 	npcs["wren"] = NPC.create(self, "wren", "Wren", "Lookout", lk, 160.0,
-		_style(Color(0.66, 0.48, 0.38), Color(0.3, 0.2, 0.12), "bun", Color(0.6, 0.45, 0.3), Color(0.85, 0.3, 0.25), Color(0.35, 0.3, 0.25), {"hat": "goggles"}), _talk_wren)
+		_style(Color(0.66, 0.48, 0.38), Color(0.3, 0.2, 0.12), "bun", Color(0.6, 0.45, 0.3), Color(0.85, 0.3, 0.25), Color(0.35, 0.3, 0.25),
+		{"hat": "goggles"}), _talk_wren)
 	for id in ["oduya", "zara", "tamsin", "matteo", "ilsa", "wren"]:
 		markers["npc_" + id] = npcs[id]
 	markers["race_start"] = npcs["matteo"]
@@ -746,27 +724,25 @@ func _build_npcs() -> void:
 		if Game.at_stage("express", 1): return "?"
 		return ""
 	var folk := [
-		["Amara", Color(0.45, 0.31, 0.24), Color(0.85, 0.35, 0.3), -6.0, 10.0, "My great-great-great-grandmother flew the Wayfarer. Well. She was the cook. But she flew it in spirit."],
-		["Joss", Color(0.82, 0.64, 0.5), Color(0.3, 0.5, 0.8), 9.0, -10.0, "The men in yellow said 'pre-existing tenants'. I've been called worse. Not much worse."],
-		["Pell", Color(0.6, 0.44, 0.34), Color(0.55, 0.6, 0.3), 12.0, 8.0, "Sand gets in everything. The bread. The beds. My grandfather's ashes. Mostly the bread."],
-		["Ines", Color(0.9, 0.74, 0.62), Color(0.7, 0.35, 0.65), -12.0, -6.0, "You came through the Veil? On purpose? We've spent three hundred years thinking that was impossible."],
-		["Bram", Color(0.35, 0.25, 0.2), Color(0.85, 0.6, 0.25), 4.0, 14.0, "Watch the dune sea east of here. Duneborers. You see the sand ripple, you run the other way."],
+		["Amara", Color(0.45, 0.31, 0.24), Color(0.85, 0.35, 0.3), -6.0, 10.0,
+		"My great-great-great-grandmother flew the Wayfarer. Well. She was the cook. But she flew it in spirit."],
+		["Joss", Color(0.82, 0.64, 0.5), Color(0.3, 0.5, 0.8), 9.0, -10.0,
+		"The men in yellow said 'pre-existing tenants'. I've been called worse. Not much worse."],
+		["Pell", Color(0.6, 0.44, 0.34), Color(0.55, 0.6, 0.3), 12.0, 8.0,
+		"Sand gets in everything. The bread. The beds. My grandfather's ashes. Mostly the bread."],
+		["Ines", Color(0.9, 0.74, 0.62), Color(0.7, 0.35, 0.65), -12.0, -6.0,
+		"You came through the Veil? On purpose? We've spent three hundred years thinking that was impossible."],
+		["Bram", Color(0.35, 0.25, 0.2), Color(0.85, 0.6, 0.25), 4.0, 14.0,
+		"Watch the dune sea east of here. Duneborers. You see the sand ripple, you run the other way."],
 	]
 	for f in folk:
 		var nm: String = f[0]
 		var line: String = f[5]
-		var style := _style(f[1], Color(0.12, 0.09, 0.07), ["short", "long", "bun"][randi() % 3], f[2], f[2].darkened(0.3), Color(0.35, 0.3, 0.26), {"hat": ["ranger", "", "cap"][randi() % 3]})
+		var style := _style(f[1], Color(0.12, 0.09, 0.07), ["short", "long", "bun"][randi() % 3], f[2], f[2].darkened(0.3),
+			Color(0.35, 0.3, 0.26), {"hat": ["ranger", "", "cap"][randi() % 3]})
 		var npc := NPC.create(self, nm.to_lower(), nm, "", _town_point(f[3], f[4]), randf() * 360.0, style, func():
 			_talk([[nm, line]]))
 		npc.wander = true
-
-func _move_npc(id: String, p: Vector3, yaw_deg: float) -> void:
-	var n: NPC = npcs[id]
-	n.position = p
-	n._home = p
-	n._target = p
-	n._base_yaw = deg_to_rad(yaw_deg)
-	n.model.rotation.y = n._base_yaw
 
 func _ilsa_by_hall() -> void:
 	var at := _door_npc("hall", -2.6)
@@ -787,14 +763,16 @@ func _build_enemies() -> void:
 		# Jammer crews
 		["trooper", Vector2(112, 84), false], ["trooper", Vector2(124, 72), false], ["hornet", Vector2(118, 70), false],
 		["trooper", Vector2(120, -22), false], ["scrapper", Vector2(132, -8), false], ["trooper", Vector2(118, -10), true],
-		["trooper", Vector2(-116, -8), false], ["trooper", Vector2(-128, 4), false], ["hornet", Vector2(-120, -10), false], ["scrapper", Vector2(-114, 6), false],
+		["trooper", Vector2(-116, -8), false], ["trooper", Vector2(-128, 4), false], ["hornet", Vector2(-120, -10), false],
+		["scrapper", Vector2(-114, 6), false],
 		# Around the farm pumps
 		["duneborer", Vector2(-110, 116), false], ["duneborer", Vector2(-148, 90), false], ["duneborer", Vector2(-72, 146), false],
 		# The canyon trail
 		["trooper", Vector2(-24, 8), false], ["scrapper", Vector2(-16, 0), false], ["trooper", Vector2(-6, -24), false], ["hornet", Vector2(-2, -32), false],
 		["trooper", Vector2(0, -46), false], ["trooper", Vector2(10, -48), false],
 		# The ruins
-		["trooper", Vector2(-24, -84), false], ["trooper", Vector2(24, -74), false], ["hornet", Vector2(-6, -92), false], ["scrapper", Vector2(-30, -96), false],
+		["trooper", Vector2(-24, -84), false], ["trooper", Vector2(24, -74), false], ["hornet", Vector2(-6, -92), false],
+		["scrapper", Vector2(-30, -96), false],
 	]
 	for s in packs:
 		var p2: Vector2 = s[1]
@@ -853,7 +831,8 @@ func _build_pickups() -> void:
 	for s in [[Vector2(-30, 30), "bolts"], [Vector2(-8, -36), "health"], [Vector2(40, 52), "health"], [Vector2(92, 70), "bolts"],
 			[Vector2(-128, -70), "health"], [Vector2(-90, 120), "bolts"], [Vector2(8, -60), "health"], [Vector2(-6, -60), "bolts"]]:
 		Pickup.place(self, Dunes.point(s[0].x, s[0].y, 0.6), s[1], 25 if s[1] == "health" else 4)
-	for s in [[_rp(-14, -110, 0.6), "health"], [_rp(14, -110, 0.6), "bolts"], [_rp(-14, -134, 0.6), "health"], [_rp(14, -134, 0.6), "bolts"], [_rp(0, -96, 0.6), "health"]]:
+	for s in [[_rp(-14, -110, 0.6), "health"], [_rp(14, -110, 0.6), "bolts"], [_rp(-14, -134, 0.6), "health"],
+			[_rp(14, -134, 0.6), "bolts"], [_rp(0, -96, 0.6), "health"]]:
 		Pickup.place(self, s[0], s[1], 25 if s[1] == "health" else 4)
 
 func _build_player() -> void:
@@ -938,11 +917,6 @@ func _restore_state() -> void:
 	var w := "seeker" if Game.weapons.has("seeker") else ("arc" if Game.weapons.has("arc") else ("blaster" if Game.weapons.has("blaster") else ""))
 	player.equip(w)
 
-func _set_checkpoint(pos: Vector3, yaw: float) -> void:
-	checkpoint = pos
-	checkpoint_yaw = yaw
-	Game.flags["checkpoint_s"] = [pos.x, pos.y, pos.z, yaw]
-
 # ================================================================== frame
 func _process(delta: float) -> void:
 	if _launching:
@@ -983,29 +957,6 @@ func _process(delta: float) -> void:
 	if player.global_position.y < -40.0 and not player.dead:
 		player.recover_from_fall(checkpoint, checkpoint_yaw)
 
-func _unhandled_input(event: InputEvent) -> void:
-	if dialogue.active or _launching or menus.is_open():
-		return
-	if event.is_action_pressed("pause"):
-		menus.open("pause")
-	elif event.is_action_pressed("journal"):
-		menus.open("journal")
-	elif event.is_action_pressed("map"):
-		menus.open("map")
-	elif event is InputEventMouseButton and event.pressed and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
-		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-
-func _notification(what: int) -> void:
-	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and menus and not menus.is_open() and not dialogue.active and not _launching:
-		menus.open("pause")
-
-func _check_triggers() -> void:
-	var p := player.global_position
-	for t in triggers:
-		var c: Vector3 = t[0]
-		if Vector2(p.x - c.x, p.z - c.z).length() < t[1] and abs(p.y - c.y) < 8.0:
-			t[2].call()
-
 func _check_area() -> void:
 	var p := player.global_position
 	var p2 := Vector2(p.x, p.z)
@@ -1032,8 +983,10 @@ func _check_area() -> void:
 		id = "farm"
 	if id != "" and id != _area:
 		_area = id
-		var names := {"plaza": "SUN ENGINE PLAZA", "engine": "THE SUN ENGINE", "camp": "KRELL FORWARD CAMP", "ruins": "THE SUNSPIRE\nRuins of the Veil-builders",
-			"town": "SALTREACH", "oasis": "THE OASIS", "landing": "LANDING SITE\nSolenne", "lookout": "THE LOOKOUT", "dunes": "THE DUNE SEA", "farm": "HALE FARM"}
+		var names := {"plaza": "SUN ENGINE PLAZA", "engine": "THE SUN ENGINE", "camp": "KRELL FORWARD CAMP",
+			"ruins": "THE SUNSPIRE\nRuins of the Veil-builders",
+			"town": "SALTREACH", "oasis": "THE OASIS", "landing": "LANDING SITE\nSolenne", "lookout": "THE LOOKOUT",
+			"dunes": "THE DUNE SEA", "farm": "HALE FARM"}
 		if not _fight and not _racing:
 			hud.show_area(names[id])
 	elif id == "":
@@ -1058,13 +1011,6 @@ func _update_dynamic_markers() -> void:
 			break
 
 # ================================================================== dialogue helpers
-func _talk(lines: Array, on_done := Callable()) -> void:
-	player.velocity = Vector3(0, player.velocity.y, 0)
-	dialogue.start(lines, on_done)
-
-func _choice(options: Array) -> Dictionary:
-	return {"choices": options}
-
 # ================================================================== arrival
 func _intro() -> void:
 	Game.flags["solenne_intro"] = true
@@ -1116,30 +1062,13 @@ func _on_ship_hatch() -> void:
 	opts.append(["Fly back to Port Halcyon.", func(): _travel("halcyon")])
 	opts.append(["Not yet.", func(): pass])
 	_talk([
-		["Pip", "Where to, captain?" if not Game.at_stage("hostile_director", 2) else "Ilsa's plotted the lanes. Fuel's full. Sand's... everywhere. Ready when you are."],
+		["Pip", "Where to, captain?" if not Game.at_stage("hostile_director",
+		2) else "Ilsa's plotted the lanes. Fuel's full. Sand's... everywhere. Ready when you are."],
 		_choice(opts),
 	])
 
-func _on_ship_rest() -> void:
-	Game.heal(Game.max_health)
-	Game.bolts = Game.max_bolts
-	Game.stats_changed.emit()
-	_set_checkpoint(Dunes.point(Dunes.LANDING.x, Dunes.LANDING.y - 11.0, 0.5), PI)
-	Game.player_position = player.global_position
-	Game.has_position = true
-	if Game.save_game():
-		Game.notify.emit("Game saved. Health and bolts restored.", Color(0.5, 1.0, 0.6))
-	Sfx.play("pickup", -2.0, 0.7)
-
-func _travel(world: String) -> void:
-	_launching = true
-	player.controls_enabled = false
-	Game.location = world
-	Game.has_position = false
-	Game.save_game()
-	await hud.fade_to(1.0, 1.0).finished
-	Sfx.start_ambience("")
-	get_tree().change_scene_to_file("res://scenes/%s.tscn" % world)
+func _rest_point() -> Vector3:
+	return Dunes.point(Dunes.LANDING.x, Dunes.LANDING.y - 11.0, 0.5)
 
 func _launch_solenne() -> void:
 	_launching = true
@@ -1217,12 +1146,18 @@ func _talk_oduya() -> void:
 		], func(): Game.advance_quest("dead_air"))
 		return
 	if Game.at_stage("dead_air", 0) or Game.at_stage("dead_air", 1):
-		_talk([["Oduya", "Three towers: one out east in the dune sea, one on the south-east flats past the canyon, and one on the western ridge. Zara will help."]])
+		_talk([["Oduya",
+			"Three towers: one out east in the dune sea, one on the south-east flats past the canyon, and one on the western ridge. Zara will help."]])
 		return
 	if Game.is_quest_done("hostile_director") or Game.quest_stage("hostile_director") >= 1:
-		_talk([["Oduya", ["Vance ran. The Engine sings. The children are calling you 'the courier who fell out of the sky'. You didn't. They don't care.", "Saltreach will remember this. We're very good at remembering. It's in the name.", "If you find other lost ships out there, tell them Saltreach has room. And bread. Sandy bread."].pick_random()]])
+		_talk([["Oduya",
+			["Vance ran. The Engine sings. The children are calling you 'the courier who fell out of the sky'. You didn't. They don't care.",
+			"Saltreach will remember this. We're very good at remembering. It's in the name.",
+			"If you find other lost ships out there, tell them Saltreach has room. And bread. Sandy bread."].pick_random()]])
 		return
-	_talk([["Oduya", ["The Engine's been silent since before the Wayfarer came. Our stories say it used to hum at dawn.", "Vance's people take water from the oasis without asking. Water. On Solenne.", "Be careful at the Sunspire. Nobody who climbs it ever comes back the same. Mostly sunburned."].pick_random()]])
+	_talk([["Oduya", ["The Engine's been silent since before the Wayfarer came. Our stories say it used to hum at dawn.",
+		"Vance's people take water from the oasis without asking. Water. On Solenne.",
+		"Be careful at the Sunspire. Nobody who climbs it ever comes back the same. Mostly sunburned."].pick_random()]])
 
 # ================================================================== Dead Air
 func _talk_zara() -> void:
@@ -1250,7 +1185,9 @@ func _talk_zara() -> void:
 					Game.advance_quest("dead_air"))
 		return
 	_talk([
-		["Zara", ["Spark & Scrap. If it's broken, I fix it. If it isn't, I improve it until it is.", "Those Krell jammers? Gorgeous engineering. Shame about the owners.", "Seekers love anything with a power cell. Point them at the sky and let them choose."].pick_random()],
+		["Zara", ["Spark & Scrap. If it's broken, I fix it. If it isn't, I improve it until it is.",
+		"Those Krell jammers? Gorgeous engineering. Shame about the owners.",
+		"Seekers love anything with a power cell. Point them at the sky and let them choose."].pick_random()],
 		_choice([
 			["Show me what you've got.", func(): menus.open("shop")],
 			["Just browsing.", func(): pass],
@@ -1471,7 +1408,9 @@ func _talk_ilsa() -> void:
 	if Game.at_stage("far_side", 0):
 		_talk([["Ilsa", "The town's up the lamp trail. Let's go and meet the neighbours."]])
 		return
-	_talk([["Ilsa", ["The Wayfarer's people built all this from scratch. Three centuries, cut off from everything. Remarkable.", "Vance thinks the Engine is a tollgate. I think it's a door. Doors are better.", "Zara showed me her workshop. I think I'm slightly afraid of her. In a good way."].pick_random()]])
+	_talk([["Ilsa", ["The Wayfarer's people built all this from scratch. Three centuries, cut off from everything. Remarkable.",
+		"Vance thinks the Engine is a tollgate. I think it's a door. Doors are better.",
+		"Zara showed me her workshop. I think I'm slightly afraid of her. In a good way."].pick_random()]])
 
 # ================================================================== side jobs
 func _talk_tamsin() -> void:
@@ -1500,7 +1439,9 @@ func _talk_tamsin() -> void:
 	if Game.at_stage("dry_spell", 0):
 		_talk([["Tamsin", "The pumps are west and north-west of town. The governor box is round the front of each tower."]])
 		return
-	_talk([["Tamsin", ["Water's flowing, crops are drinking. I owe you.", "Duneborers can't dig through rock. Remember that if one's chasing you.", "My great-grandad brought seeds on the Wayfarer. Same seeds. Three hundred years of carrots."].pick_random()]])
+	_talk([["Tamsin", ["Water's flowing, crops are drinking. I owe you.",
+		"Duneborers can't dig through rock. Remember that if one's chasing you.",
+		"My great-grandad brought seeds on the Wayfarer. Same seeds. Three hundred years of carrots."].pick_random()]])
 
 func _fix_pump(i: int) -> void:
 	Game.flags["pump_%d" % i] = true
@@ -1539,7 +1480,9 @@ func _talk_matteo() -> void:
 			["Matteo", "Wren radioed! Door to door, under time. You're a legend. I'm putting you on the wall of fame. It's a wall. With one name on it. Mine. Now two."],
 		], func(): Game.advance_quest("express"))
 		return
-	_talk([["Matteo", ["Rain, sand or Krell, the post gets through. Mostly sand.", "If you ever need a mail rider out in the lanes, you know where I live. Here. I live here.", "Wren says thanks for the parcel. She also says the parcel was a cake. I may have lied about the medical supplies."].pick_random()]])
+	_talk([["Matteo", ["Rain, sand or Krell, the post gets through. Mostly sand.",
+		"If you ever need a mail rider out in the lanes, you know where I live. Here. I live here.",
+		"Wren says thanks for the parcel. She also says the parcel was a cake. I may have lied about the medical supplies."].pick_random()]])
 
 func _offer_race() -> void:
 	if _racing:
@@ -1608,12 +1551,9 @@ func _finish_race(won: bool) -> void:
 			hud.timer_text = "")
 
 func _talk_wren() -> void:
-	_talk([["Wren", ["From up here I can see the whole basin. Including the Krell. Mostly the Krell, lately.", "Matteo's a terrible liar. It's why I like him.", "On a clear night you can see the Veil from the tower. Like a curtain of light around the whole sky."].pick_random()]])
-
-func _on_datapad(p: Pickup) -> void:
-	var pad: Array = QuestData.DATAPADS.get(p.uid, ["Datapad", ""])
-	Game.notify.emit("Record found: %s  (J to read)" % pad[0], Color(0.4, 0.9, 1.0))
-	Game.add_xp(20)
+	_talk([["Wren", ["From up here I can see the whole basin. Including the Krell. Mostly the Krell, lately.",
+		"Matteo's a terrible liar. It's why I like him.",
+		"On a clear night you can see the Veil from the tower. Like a curtain of light around the whole sky."].pick_random()]])
 
 # ================================================================== death
 func _on_player_died() -> void:

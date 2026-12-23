@@ -69,7 +69,9 @@ func _yard() -> void:
 		var body := StaticBody3D.new()
 		add_child(body)
 		body.position = p
-		for g in [[Vector3(SKIP.x * 2 + 0.3, 1.5, 0.18), Vector3(0, 0.75, SKIP.y)], [Vector3(SKIP.x * 2 + 0.3, 1.5, 0.18), Vector3(0, 0.75, -SKIP.y)], [Vector3(0.18, 1.5, SKIP.y * 2), Vector3(SKIP.x, 0.75, 0)], [Vector3(0.18, 1.5, SKIP.y * 2), Vector3(-SKIP.x, 0.75, 0)]]:
+		for g in [[Vector3(SKIP.x * 2 + 0.3, 1.5, 0.18), Vector3(0, 0.75, SKIP.y)],
+				[Vector3(SKIP.x * 2 + 0.3, 1.5, 0.18), Vector3(0, 0.75, -SKIP.y)],
+				[Vector3(0.18, 1.5, SKIP.y * 2), Vector3(SKIP.x, 0.75, 0)], [Vector3(0.18, 1.5, SKIP.y * 2), Vector3(-SKIP.x, 0.75, 0)]]:
 			Build.box(body, g[0], paint, g[1])
 			Build.collider_box(body, g[0], g[1])
 		Build.box(body, Vector3(SKIP.x * 2, 0.1, SKIP.y * 2), Foundry.m_dark(), Vector3(0, 0.12, 0))
@@ -77,7 +79,8 @@ func _yard() -> void:
 			for z in [-1, 1]:
 				Build.box(body, Vector3(0.16, 1.5, 0.12), paint, Vector3(x, 0.75, z * (SKIP.y + 0.12)))
 		for z in [-1, 1]:
-			Build.box(body, Vector3(SKIP.x * 2 + 0.5, 0.14, 0.34), Build.glow(c, 0.7), Vector3(0, 1.54, z * SKIP.y)).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			Build.box(body, Vector3(SKIP.x * 2 + 0.5, 0.14, 0.34), Build.glow(c, 0.7),
+				Vector3(0, 1.54, z * SKIP.y)).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		var l := Build.label(body, KINDS[i][0], Vector3(0, 0.8, -SKIP.y - 0.2), Color(0.12, 0.1, 0.1), 120, false)
 		l.rotation.y = PI
 		l.outline_size = 0
@@ -90,7 +93,10 @@ func _yard() -> void:
 		Structures.stand(self, "outlands/smelter", p, Vector3(6.0, 9.0, 6.0), 0.95, {}, g[2])
 		Cottage._smoke(self, p + Vector3(0, 11.0, 0))
 		Build.light(self, p + Vector3(0, 3.0, -4.5), Color(1.0, 0.5, 0.2), 2.4, 11.0)
-	for g in [["outlands/ore_cart", -13.6, -2.0, 0.0, 1.0, Vector3(1.8, 1.9, 3.0)], ["outlands/ore_cart", -13.6, 2.2, 8.0, 1.0, Vector3(1.8, 1.9, 3.0)], ["dress/pipe_stack", 14.4, -4.0, 80.0, 1.2, Vector3(3.0, 1.7, 4.0)], ["dress/generator", -7.6, -8.6, 90.0, 1.3, Vector3(2.2, 1.5, 1.3)]]:
+	for g in [["outlands/ore_cart", -13.6, -2.0, 0.0, 1.0, Vector3(1.8, 1.9, 3.0)],
+			["outlands/ore_cart", -13.6, 2.2, 8.0, 1.0, Vector3(1.8, 1.9, 3.0)],
+			["dress/pipe_stack", 14.4, -4.0, 80.0, 1.2, Vector3(3.0, 1.7, 4.0)],
+			["dress/generator", -7.6, -8.6, 90.0, 1.3, Vector3(2.2, 1.5, 1.3)]]:
 		var y := 0.0 if absf(g[1]) < 13.0 else Foundry.height_at(SPOT.x + g[1], SPOT.y + g[2]) - position.y
 		Structures.stand(self, g[0], Vector3(g[1], y, g[2]), g[5], g[4], {}, g[3])
 
@@ -123,7 +129,8 @@ func _crane() -> void:
 	_trolley = Build.pivot(_bridge, Vector3(0, 0.5, 0))
 	Build.box(_trolley, Vector3(2.1, 0.5, 1.5), _steel(0.6), Vector3.ZERO)
 	Build.cyl(_trolley, 0.42, 1.3, dark, Vector3(0, 0.42, 0), Vector3(0, 0, 90), -1.0, 18)
-	Build.sphere(_trolley, 0.13, Build.glow(Color(1.0, 0.5, 0.2), 3.0), Vector3(0.85, 0.4, 0.55), Vector3.ONE, 10).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	Build.sphere(_trolley, 0.13, Build.glow(Color(1.0, 0.5, 0.2), 3.0), Vector3(0.85, 0.4, 0.55), Vector3.ONE,
+		10).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_magnet = Build.pivot(self)
 	Build.cyl(_magnet, 1.15, 0.42, Build.mat(Color(0.75, 0.2, 0.16), 0.45, 0.25, 0.0, "paint"), Vector3(0, 0.3, 0), Vector3.ZERO, 1.0, 28)
 	Build.cyl(_magnet, 1.08, 0.16, _steel(0.7), Vector3(0, 0.04, 0), Vector3.ZERO, -1.0, 28)
@@ -135,7 +142,8 @@ func _crane() -> void:
 		var a := k * TAU / 3.0
 		var from := Vector3(sin(a) * 0.8, 0.5, cos(a) * 0.8)
 		var to := Vector3(0, 1.5, 0)
-		Build.cyl(_magnet, 0.03, from.distance_to(to), dark, (from + to) * 0.5, Vector3.ZERO, -1.0, 6).basis = Basis(Quaternion(Vector3.UP, (to - from).normalized()))
+		Build.cyl(_magnet, 0.03, from.distance_to(to), dark, (from + to) * 0.5, Vector3.ZERO, -1.0,
+			6).basis = Basis(Quaternion(Vector3.UP, (to - from).normalized()))
 	_cable = Build.cyl(self, 0.05, 1.0, dark, Vector3.ZERO, Vector3.ZERO, -1.0, 8)
 	_hang()
 
@@ -159,14 +167,17 @@ func _cabin() -> void:
 	var slope := StaticBody3D.new()
 	add_child(slope)
 	var tilt := atan2(_cab.y + 0.3, run)
-	Build.collider_box(slope, Vector3(Vector2(run, _cab.y + 0.3).length() + 0.2, 0.2, 1.6), Vector3(1.7 + run * 0.5, (_cab.y - 0.3) * 0.5 - 0.1, _cab.z), Vector3(0, 0, -rad_to_deg(tilt)))
+	Build.collider_box(slope, Vector3(Vector2(run, _cab.y + 0.3).length() + 0.2, 0.2, 1.6),
+		Vector3(1.7 + run * 0.5, (_cab.y - 0.3) * 0.5 - 0.1, _cab.z), Vector3(0, 0, -rad_to_deg(tilt)))
 	for z in [-0.78, 0.78]:
-		Build.box(self, Vector3(Vector2(run, _cab.y).length(), 0.2, 0.08), paint, Vector3(1.7 + run * 0.5, _cab.y * 0.5 - 0.12, _cab.z + z), Vector3(0, 0, -rad_to_deg(atan2(_cab.y, run))))
+		Build.box(self, Vector3(Vector2(run, _cab.y).length(), 0.2, 0.08), paint, Vector3(1.7 + run * 0.5, _cab.y * 0.5 - 0.12, _cab.z + z),
+			Vector3(0, 0, -rad_to_deg(atan2(_cab.y, run))))
 	var desk := Build.solid_box(self, Vector3(1.5, 0.9, 0.5), _steel(0.45), _cab + Vector3(0, 0.45, 0.85))
 	for k in 3:
 		var lever := Build.pivot(desk, Vector3((k - 1) * 0.42, 0.45, 0), Vector3(-18 + k * 16, 0, 0))
 		Build.cyl(lever, 0.025, 0.42, Foundry.m_dark(), Vector3(0, 0.2, 0), Vector3.ZERO, -1.0, 8)
-		Build.sphere(lever, 0.07, Build.mat([Color(0.85, 0.2, 0.16), Color(0.2, 0.5, 0.8), Color(0.95, 0.75, 0.2)][k], 0.35), Vector3(0, 0.43, 0), Vector3.ONE, 12)
+		Build.sphere(lever, 0.07, Build.mat([Color(0.85, 0.2, 0.16), Color(0.2, 0.5, 0.8), Color(0.95, 0.75, 0.2)][k], 0.35),
+			Vector3(0, 0.43, 0), Vector3.ONE, 12)
 	Cottage.board(self, "HEDDA'S YARD", _cab + Vector3(0, 3.05, -1.5), Color(0.24, 0.16, 0.12), "metal", Color(1.0, 0.8, 0.4), 4.2)
 	var b := get_child(get_child_count() - 1) as Node3D
 	b.rotation.y = PI
@@ -175,16 +186,23 @@ func _cabin() -> void:
 	Interactable.create(self, _cab + Vector3(0, 1.0, 0.2), "Work the big magnet", start, 2.0, func(): return not busy and Game.job_title == "")
 	var hp := Vector3(8.8, 0, -12.2)
 	hp.y = Foundry.height_at(SPOT.x + hp.x, SPOT.y + hp.z) - position.y
-	NPC.create(self, "hedda", "Hedda", "Scrap, sole proprietor", hp, 200.0, {"skin": Color(0.62, 0.44, 0.34), "hair": Color(0.5, 0.2, 0.12), "hair_style": "bun", "hat": "goggles", "outfit": "vest", "top": Color(0.4, 0.34, 0.3), "top2": Color(0.9, 0.6, 0.2), "accent": Color(0.9, 0.6, 0.2), "pants": Color(0.28, 0.28, 0.32), "build": "stout"}, _talk)
+	NPC.create(self, "hedda", "Hedda", "Scrap, sole proprietor", hp, 200.0,
+		{"skin": Color(0.62, 0.44, 0.34), "hair": Color(0.5, 0.2, 0.12), "hair_style": "bun", "hat": "goggles", "outfit": "vest",
+		"top": Color(0.4, 0.34, 0.3), "top2": Color(0.9, 0.6, 0.2), "accent": Color(0.9, 0.6, 0.2), "pants": Color(0.28, 0.28, 0.32),
+		"build": "stout"}, _talk)
 
 func _talk() -> void:
 	var t := best("magnet")
 	if t == 0.0 and not won("magnet"):
-		w._talk([["Hedda", "That's the biggest magnet on Kaldra, that is. It once took the buttons off a man in Anvilhome."], ["Hedda", "Copper, iron, brass. Three skips. Put the right bits in the right skips and I'll pay you for it."], ["Hedda", "She swings. Let her settle before you drop. And if you're wearing anything sentimental, take it off."]])
+		w._talk([["Hedda", "That's the biggest magnet on Kaldra, that is. It once took the buttons off a man in Anvilhome."],
+			["Hedda", "Copper, iron, brass. Three skips. Put the right bits in the right skips and I'll pay you for it."],
+			["Hedda", "She swings. Let her settle before you drop. And if you're wearing anything sentimental, take it off."]])
 	elif not won("magnet"):
 		w._talk([["Hedda", "Not bad! But I want the LOT, and before the whistle. Up you go. Cab's open."]])
 	else:
-		w._talk([["Hedda", ["%s! I've had grown cranes that couldn't do that." % _time(t), "Your best's %s. Mine's better, but I'm not telling you." % _time(t), "Go on, have another go. There's always more scrap. That's the thing about scrap."][randi() % 3]]])
+		w._talk([["Hedda", ["%s! I've had grown cranes that couldn't do that." % _time(t),
+			"Your best's %s. Mine's better, but I'm not telling you." % _time(t),
+			"Go on, have another go. There's always more scrap. That's the thing about scrap."][randi() % 3]]])
 
 static func _time(t: float) -> String:
 	return "%.1f seconds" % t
@@ -421,4 +439,5 @@ func _done() -> void:
 	var first := prize("magnet", 380, 90)
 	stop("All of it, in %s!%s  +%d credits" % [_time(took), "  Your best yet!" if record and not first else "", 380 if first else 90])
 	if first:
-		w._talk([["Hedda", "Every last bit! And nobody's lost a button. Here. You've earned it."], ["Pip", "I stayed VERY far away from that magnet, Jax. I want you to know that was a strategy."]])
+		w._talk([["Hedda", "Every last bit! And nobody's lost a button. Here. You've earned it."],
+			["Pip", "I stayed VERY far away from that magnet, Jax. I want you to know that was a strategy."]])

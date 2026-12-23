@@ -24,7 +24,8 @@ const ARENA_R := 30.0
 const CAMP := Vector2(-62, -142)
 
 ## [centre, flat radius, height]
-const FLATS := [[Vector2(-134, 134), 16.0, 2.0], [Vector2(-96, 100), 20.0, 2.0], [Vector2(-70, 118), 11.0, 2.0], [Vector2(10, 118), 30.0, 1.0], [Vector2(128, 44), 30.0, 3.0],
+const FLATS := [[Vector2(-134, 134), 16.0, 2.0], [Vector2(-96, 100), 20.0, 2.0], [Vector2(-70, 118), 11.0, 2.0],
+	[Vector2(10, 118), 30.0, 1.0], [Vector2(128, 44), 30.0, 3.0],
 	[Vector2(14, -16), 30.0, 2.0], [Vector2(-128, -36), 18.0, 4.0], [Vector2(104, -112), 40.0, 1.0], [Vector2(-62, -142), 16.0, 5.0]]
 
 const PATHS := [
@@ -136,7 +137,8 @@ static func parcel(parent: Node3D, pos: Vector3, size: Vector3, yaw := 0.0, tint
 	b.position = pos
 	b.rotation.y = deg_to_rad(yaw)
 	var mid := Vector3(0, size.y * 0.5, 0)
-	Models.place(b, "post/parcel", mid, 0.0, size, {"canvas_card": tint, "paint_red": Color(0.85, 0.2, 0.18) if int(absf(pos.x) * 3.0) % 2 == 0 else Color(0.16, 0.35, 0.65)})
+	Models.place(b, "post/parcel", mid, 0.0, size, {"canvas_card": tint,
+		"paint_red": Color(0.85, 0.2, 0.18) if int(absf(pos.x) * 3.0) % 2 == 0 else Color(0.16, 0.35, 0.65)})
 	Build.collider_box(b, size, mid)
 	return b
 
@@ -144,7 +146,8 @@ static func lamp(parent: Node3D, pos: Vector3) -> void:
 	Build.cyl(parent, 0.09, 3.4, m_blue(), pos + Vector3(0, 1.7, 0))
 	Build.cyl(parent, 0.22, 0.25, m_brass(), pos + Vector3(0, 0.12, 0))
 	Build.cyl(parent, 0.3, 0.12, m_red(), pos + Vector3(0, 3.85, 0), Vector3.ZERO, 0.1)
-	Build.sphere(parent, 0.24, Build.glow(Color(1.0, 0.86, 0.6), 2.0), pos + Vector3(0, 3.6, 0), Vector3.ONE, 14).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	Build.sphere(parent, 0.24, Build.glow(Color(1.0, 0.86, 0.6), 2.0), pos + Vector3(0, 3.6, 0), Vector3.ONE,
+		14).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 ## A brick and cream post office building. Its counter window faces +Z.
 static func office(parent: Node3D, pos: Vector3, yaw: float, size: Vector3, sign_text: String) -> StaticBody3D:
@@ -183,7 +186,8 @@ static func yard(parent: Node3D, c: Vector3, half: float, high: float, title: St
 		if tower:
 			for j in 5:
 				var side := Vector3(cos(a), 0, -sin(a)) * (-half + (j + 0.5) * half * 0.4)
-				bays.append(Transform3D(Basis(Vector3.UP, a) * Basis.from_scale(Vector3(half * 0.4 / 8.0, (high + 0.6) / 11.5, 1.0)), c + d * (half + 0.42) + side + Vector3(0, -0.4, 0)))
+				bays.append(Transform3D(Basis(Vector3.UP, a) * Basis.from_scale(Vector3(half * 0.4 / 8.0, (high + 0.6) / 11.5, 1.0)),
+					c + d * (half + 0.42) + side + Vector3(0, -0.4, 0)))
 			Build.label(parent, title, c + d * (half + 2.1) + Vector3(0, high + 2.6, 0), Color(1.0, 0.9, 0.66), 420, false).rotation.y = a
 	if tower:
 		Models.many(parent, "post/bay", bays, {"glow_warm": tint.lerp(Color(1.0, 0.84, 0.56), 0.55)})
@@ -197,7 +201,8 @@ static func yard(parent: Node3D, c: Vector3, half: float, high: float, title: St
 	lid.position = c + Vector3(0, high + 0.4, 0)
 	var n := int(half * 2.0 / 2.4)
 	for k in n:
-		var bar := Build.box(lid, Vector3(half * 2.0, 0.14, 0.4), Build.glow(Color(1.0, 0.3, 0.25, 0.75), 1.8), Vector3(0, 0, -half + (k + 0.5) * half * 2.0 / n))
+		var bar := Build.box(lid, Vector3(half * 2.0, 0.14, 0.4), Build.glow(Color(1.0, 0.3, 0.25, 0.75), 1.8),
+			Vector3(0, 0, -half + (k + 0.5) * half * 2.0 / n))
 		bar.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	Build.collider_box(lid, Vector3(half * 2.0, 0.6, half * 2.0), Vector3.ZERO)
 	set_lid({"lid": lid}, false)

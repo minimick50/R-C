@@ -71,7 +71,8 @@ func _ready() -> void:
 	Build.torus(_spin, 0.38, 0.48, Build.mat(Color(0.82, 0.6, 0.3), 0.3, 0.85), Vector3.ZERO)
 	for k in 3:
 		var a := k * TAU / 3.0
-		Build.box(_spin, Vector3(0.22, 0.05, 0.1), Build.mat(Color(0.9, 0.88, 0.82), 0.3, 0.6), Vector3(cos(a) * 0.5, 0, sin(a) * 0.5), Vector3(0, -rad_to_deg(a), 0))
+		Build.box(_spin, Vector3(0.22, 0.05, 0.1), Build.mat(Color(0.9, 0.88, 0.82), 0.3, 0.6), Vector3(cos(a) * 0.5, 0, sin(a) * 0.5),
+			Vector3(0, -rad_to_deg(a), 0))
 	Build.light(self, Vector3.ZERO, Color(0.5, 1.0, 0.85), 1.4, 5.0)
 
 func _physics_process(delta: float) -> void:

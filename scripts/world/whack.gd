@@ -25,7 +25,9 @@ static func add_to(scene: Node3D) -> void:
 
 func _ready() -> void:
 	_c = Fairground.point(SPOT.x, SPOT.y)
-	StarFloor.arena(self, _c + Vector3.UP * 0.02, R, Build.mat(Fairground.STRIPE_B, 0.6, 0.0, 0.0, "planks"), Build.mat(Fairground.STRIPE_A, 0.5, 0.0, 0.0, "planks"), Fairground.m_gold(), Color(1.0, 0.9, 0.6), {"motif": "petals", "inner": 1.2, "bands": 2.2, "salt": 8})
+	StarFloor.arena(self, _c + Vector3.UP * 0.02, R, Build.mat(Fairground.STRIPE_B, 0.6, 0.0, 0.0, "planks"),
+		Build.mat(Fairground.STRIPE_A, 0.5, 0.0, 0.0, "planks"), Fairground.m_gold(), Color(1.0, 0.9, 0.6),
+		{"motif": "petals", "inner": 1.2, "bands": 2.2, "salt": 8})
 	StarFloor.keep_clear(self, SPOT, R + 1.5)
 	var body := StaticBody3D.new()
 	add_child(body)
@@ -67,7 +69,8 @@ func _ready() -> void:
 	Build.box(booth, Vector3(6.4, 1.05, 0.5), Fairground.m_red(), Vector3(0, 0.55, 0.7))
 	Build.box(booth, Vector3(6.8, 0.1, 0.7), Fairground.m_gold(), Vector3(0, 1.12, 0.7))
 	for k in 9:
-		Build.box(booth, Vector3(0.78, 0.07, 2.7), Fairground.m_red() if k % 2 == 0 else Fairground.m_white(), Vector3(-3.1 + k * 0.775, 3.42, 0.2), Vector3(14, 0, 0))
+		Build.box(booth, Vector3(0.78, 0.07, 2.7), Fairground.m_red() if k % 2 == 0 else Fairground.m_white(),
+			Vector3(-3.1 + k * 0.775, 3.42, 0.2), Vector3(14, 0, 0))
 	for k in 5:
 		Models.place(booth, "fair/bear", Vector3(-2.4 + k * 1.2, 1.18, 0.1), 0.0, 0.62, {"fur": Fairground.TINTS[k]})
 	Fairground.sign_board(self, back + Vector3(0, 4.7, 0) - o * 0.9, yaw, "WHACK-A-BOARD", 7.6, Color(1.0, 0.8, 0.4))
@@ -88,7 +91,10 @@ func _ready() -> void:
 	var side := o.cross(Vector3.UP)
 	var stand := _c + o * (R - 0.6) + side * 4.9
 	stand.y = Fairground.height_at(stand.x, stand.z)
-	NPC.create(self, "bo", "Barnaby Bo", "Papier mache, mostly", stand, yaw, {"skin": Color(0.9, 0.72, 0.6), "hair": Color(0.3, 0.2, 0.16), "hair_style": "short", "hat": "cap", "outfit": "vest", "top": Fairground.STRIPE_A, "top2": Fairground.STRIPE_B, "accent": Color(0.94, 0.7, 0.28), "pants": Color(0.14, 0.16, 0.34), "build": "stout", "tash": true}, _talk)
+	NPC.create(self, "bo", "Barnaby Bo", "Papier mache, mostly", stand, yaw,
+		{"skin": Color(0.9, 0.72, 0.6), "hair": Color(0.3, 0.2, 0.16), "hair_style": "short", "hat": "cap", "outfit": "vest",
+		"top": Fairground.STRIPE_A, "top2": Fairground.STRIPE_B, "accent": Color(0.94, 0.7, 0.28), "pants": Color(0.14, 0.16, 0.34),
+		"build": "stout", "tash": true}, _talk)
 
 func _director(neck: Node3D, k: int, chair: bool) -> Node3D:
 	var n := Build.pivot(neck, Vector3(0, 1.05, 0))
@@ -125,16 +131,23 @@ func _pip(neck: Node3D) -> Node3D:
 	for s in [-1, 1]:
 		var wing := Build.pivot(n, Vector3(s * 0.34, -0.1, -0.1), Vector3(0, 0, s * 20))
 		for j in 3:
-			Build.prism(wing, Vector3(0.24, 0.62 - j * 0.12, 0.03), Build.mat(Color(0.97, 0.5, 0.16), 0.7, 0.0, 0.0, "cloth"), Vector3(s * (0.16 + j * 0.17), 0.14 - j * 0.09, 0), Vector3(0, 0, -s * (30 + j * 26)))
+			Build.prism(wing, Vector3(0.24, 0.62 - j * 0.12, 0.03), Build.mat(Color(0.97, 0.5, 0.16), 0.7, 0.0, 0.0, "cloth"),
+				Vector3(s * (0.16 + j * 0.17), 0.14 - j * 0.09, 0), Vector3(0, 0, -s * (30 + j * 26)))
 	return n
 
 func _talk() -> void:
 	if busy:
 		return
 	var b := int(best("whack"))
-	var lines := [["Barnaby Bo", ["I've glued the Treasurer back together nine times. Nine! He's mostly glue.", "You do the hitting, I do the gluing. That's show business.", "The real ones complained. We put their complaint inside the Chairman."][randi() % 3]]]
+	var lines := [["Barnaby Bo", ["I've glued the Treasurer back together nine times. Nine! He's mostly glue.",
+		"You do the hitting, I do the gluing. That's show business.",
+		"The real ones complained. We put their complaint inside the Chairman."][randi() % 3]]]
 	if b == 0:
-		lines = [["Barnaby Bo", "Roll up! Whack the Board! All seven directors, true to life, made from their own letters!"], ["Barnaby Bo", "One point each. Three for the Chairman, he's the gold hat, and he's QUICK. Wrench only, please, we've had incidents."], ["Barnaby Bo", "Now and then it'll be your little friend there. Don't hit him. It's minus three, and it's rude."], ["Pip", "Why am I IN it?"]]
+		lines = [["Barnaby Bo", "Roll up! Whack the Board! All seven directors, true to life, made from their own letters!"],
+			["Barnaby Bo",
+			"One point each. Three for the Chairman, he's the gold hat, and he's QUICK. Wrench only, please, we've had incidents."],
+			["Barnaby Bo", "Now and then it'll be your little friend there. Don't hit him. It's minus three, and it's rude."],
+			["Pip", "Why am I IN it?"]]
 	lines.append(w._choice([["Give me forty-five seconds.", start], ["I'm a pacifist.", func(): pass]]))
 	w._talk(lines)
 
@@ -264,7 +277,8 @@ func _whack(p: Vector3) -> void:
 	Sfx.play_at("hit", at, 2.0, 0.9 + randf() * 0.2)
 	if worth == 3:
 		Sfx.play_at("crystal", at, 0.0, 1.5)
-	say("The Chairman!  +3" if worth == 3 else ["Bonk!", "Whack!", "Thud!", "Motion denied!", "Any other business?"][randi() % 5], UI.GOLD if worth == 3 else UI.CREAM, 0.55)
+	say("The Chairman!  +3" if worth == 3 else ["Bonk!", "Whack!", "Thud!", "Motion denied!", "Any other business?"][randi() % 5],
+		UI.GOLD if worth == 3 else UI.CREAM, 0.55)
 	if before < WANT and points >= WANT:
 		say("%d!  Keep going!" % WANT, UI.GOLD, 1.2)
 
@@ -279,4 +293,5 @@ func _finish() -> void:
 		Game.add_credits(pay)
 	stop("%d points.%s  +%d credits" % [points, "  Your best yet!" if record and points > 1 else "", pay])
 	if first:
-		w._talk([["Barnaby Bo", "%d! The whole Board, flat as a fiver! I'll be gluing till Thursday." % points], ["Pip", "Can I have the one of me? It's quite good. It's got my eye."]])
+		w._talk([["Barnaby Bo", "%d! The whole Board, flat as a fiver! I'll be gluing till Thursday." % points],
+			["Pip", "Can I have the one of me? It's quite good. It's got my eye."]])

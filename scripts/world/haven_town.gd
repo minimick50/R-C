@@ -12,7 +12,8 @@ const COTTAGES := [
 ]
 ## [from, to]: cobbled lanes, square to doorstep
 const LANES := [
-	[Vector2(-9, -5.5), Vector2(-16.5, -9.8)], [Vector2(7, -8.5), Vector2(11.4, -14.4)], [Vector2(-6, 9), Vector2(-11.0, 16.0)], [Vector2(1, 10), Vector2(1.6, 17.8)],
+	[Vector2(-9, -5.5), Vector2(-16.5, -9.8)], [Vector2(7, -8.5), Vector2(11.4, -14.4)], [Vector2(-6, 9), Vector2(-11.0, 16.0)],
+	[Vector2(1, 10), Vector2(1.6, 17.8)],
 	[Vector2(-10, 2), Vector2(-19.6, 3.2)], [Vector2(9, 5.6), Vector2(11.4, 7.2)], [Vector2(-10, 4), Vector2(-28, 10)], [Vector2(-3, -10), Vector2(-4, -23)],
 	[Vector2(9.5, -3.6), Vector2(24, -9)], [Vector2(24, -5.4), Vector2(26.8, -0.6)], [Vector2(23, -9), Vector2(24.2, -18.0)],
 ]
@@ -80,12 +81,14 @@ static func _market(w: Node3D) -> void:
 
 ## A little fenced garden by each house, with whatever that household grows.
 static func _gardens(w: Node3D, rng: RandomNumberGenerator) -> void:
-	for g in [[-27.0, -4.6, 20.0, "flower"], [-20.6, 13.0, -35.0, "bush"], [8.6, 24.6, 5.0, "flower"], [20.6, -12.6, 45.0, "flower"], [-20.0, 28.0, 45.0, "bush"], [25.6, 22.6, 30.0, "flower"], [34.0, -9.0, 5.0, "bush"], [-26.4, -19.0, 30.0, "flower"]]:
+	for g in [[-27.0, -4.6, 20.0, "flower"], [-20.6, 13.0, -35.0, "bush"], [8.6, 24.6, 5.0, "flower"], [20.6, -12.6, 45.0, "flower"],
+			[-20.0, 28.0, 45.0, "bush"], [25.6, 22.6, 30.0, "flower"], [34.0, -9.0, 5.0, "bush"], [-26.4, -19.0, 30.0, "flower"]]:
 		var b := Basis(Vector3.UP, deg_to_rad(g[2]))
 		for e in [[-1.2, -1.9, 0.0], [1.2, -1.9, 0.0], [-1.2, 1.9, 0.0], [1.2, 1.9, 0.0], [-2.45, -0.7, 90.0], [2.45, -0.7, 90.0], [2.45, 0.8, 90.0]]:
 			var o := b * Vector3(e[0], 0, e[1])
 			_thing(w, "props/prop_fence", g[0] + o.x, g[1] + o.z, g[2] + e[2], 0.92)
-		var earth := Build.box(w, Vector3(4.3, 0.12, 3.2), Build.mat(Color(0.34, 0.25, 0.18), 0.95, 0.0, 0.0, "dirt"), _at(g[0], g[1], 0.02), Vector3(0, g[2], 0))
+		var earth := Build.box(w, Vector3(4.3, 0.12, 3.2), Build.mat(Color(0.34, 0.25, 0.18), 0.95, 0.0, 0.0, "dirt"),
+			_at(g[0], g[1], 0.02), Vector3(0, g[2], 0))
 		earth.name = "Bed"
 		for i in 3:
 			for j in 4:
@@ -94,7 +97,8 @@ static func _gardens(w: Node3D, rng: RandomNumberGenerator) -> void:
 				Foliage.single(w, g[3], _at(g[0] + o.x, g[1] + o.z, 0.04), small * rng.randf_range(0.8, 1.2), rng.randf() * TAU)
 
 static func _trees(w: Node3D, rng: RandomNumberGenerator) -> void:
-	for t in [[-13.6, -4.0, 0.62], [13.4, -9.4, 0.6], [-7.6, 14.4, 0.58], [20.4, -2.4, 0.66], [-30.0, 3.0, 0.62], [-14.0, -20.0, 0.7], [9.0, 34.0, 0.7], [36.0, 8.0, 0.66], [-22.0, 34.0, 0.7]]:
+	for t in [[-13.6, -4.0, 0.62], [13.4, -9.4, 0.6], [-7.6, 14.4, 0.58], [20.4, -2.4, 0.66], [-30.0, 3.0, 0.62], [-14.0, -20.0, 0.7],
+			[9.0, 34.0, 0.7], [36.0, 8.0, 0.66], [-22.0, 34.0, 0.7]]:
 		Foliage.single(w, "blossom", _at(t[0], t[1], -0.1), t[2], rng.randf() * TAU)
 		var b := StaticBody3D.new()
 		w.add_child(b)
@@ -133,4 +137,5 @@ static func field(w: Node3D, c: Vector3, entry: float) -> void:
 		var p := c + Vector3(sin(a), 0, cos(a)) * (Homeland.ARENA_R + 7.0)
 		p.y = Homeland.height_at(p.x, p.z) - 0.6
 		var crane := Models.place(w, "krell/gantry", p, rad_to_deg(a) + 180.0 + 24.0 * float(k), 1.05)
-		Models.place(crane.find_child("load", true, false) as Node3D, "props/prop_container", Vector3(0, -7.9, 0), 90.0, 1.0, {"paint_body": Color(0.95, 0.72, 0.15)})
+		Models.place(crane.find_child("load", true, false) as Node3D, "props/prop_container", Vector3(0, -7.9, 0), 90.0, 1.0,
+			{"paint_body": Color(0.95, 0.72, 0.15)})

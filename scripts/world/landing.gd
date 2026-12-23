@@ -8,20 +8,33 @@ extends Node3D
 
 ## [three letters, name, middle of the pad, its size, the road out, office style, colours: slab, band, bright, accent, lamp]
 const PORTS := {
-	"verdance": ["MSG", "MOSSGATE FIELD", Vector2(-8, 140), 10.5, Vector2(-7, 124), "tiles", Color(0.62, 0.6, 0.52), Color(0.2, 0.27, 0.24), Color(0.95, 0.72, 0.3), Color(0.32, 0.5, 0.34), Color(1.0, 0.85, 0.5)],
-	"tessaly": ["FRS", "FROSTLINE LANDING", Vector2(0, 145), 10.5, Vector2(-3, 126), "module", Color(0.72, 0.78, 0.84), Color(0.16, 0.24, 0.34), Color(0.95, 0.5, 0.16), Color(0.85, 0.36, 0.2), Color(0.5, 0.9, 1.0)],
-	"solenne": ["SLT", "SALTREACH PORT", Vector2(10, 145), 10.5, Vector2(3, 128), "adobe", Color(0.86, 0.74, 0.56), Color(0.18, 0.36, 0.42), Color(0.96, 0.9, 0.76), Color(0.2, 0.55, 0.6), Color(1.0, 0.75, 0.4)],
-	"embrys": ["CDR", "CINDER REST PAD", Vector2(-110, 149), 10.5, Vector2(-109, 134), "module", Color(0.4, 0.33, 0.32), Color(0.11, 0.1, 0.12), Color(1.0, 0.55, 0.16), Color(0.8, 0.36, 0.14), Color(1.0, 0.5, 0.2)],
-	"oriel": ["LMN", "LUMEN REACH STRAND", Vector2(-118, 149), 11.0, Vector2(-110, 134), "dome", Color(0.9, 0.88, 0.84), Color(0.14, 0.42, 0.5), Color(0.96, 0.62, 0.6), Color(0.3, 0.66, 0.72), Color(0.5, 1.0, 0.9)],
-	"kaldra": ["ANV", "ANVILHOME YARD", Vector2(-130, 141), 11.0, Vector2(-120, 128), "slate", Color(0.55, 0.42, 0.34), Color(0.18, 0.16, 0.17), Color(0.95, 0.68, 0.24), Color(0.6, 0.3, 0.2), Color(1.0, 0.7, 0.35)],
-	"meridian": ["WFR", "WAYFARERS' LANDING", Vector2(-130, 141), 11.0, Vector2(-120, 128), "thatch", Color(0.6, 0.52, 0.58), Color(0.2, 0.16, 0.3), Color(0.95, 0.72, 0.4), Color(0.5, 0.28, 0.44), Color(1.0, 0.8, 0.5)],
-	"haven": ["HVN", "HAVEN FALLS MEADOW", Vector2(-130, 151), 11.0, Vector2(-120, 137), "tiles", Color(0.7, 0.66, 0.56), Color(0.24, 0.3, 0.3), Color(0.95, 0.52, 0.2), Color(0.86, 0.5, 0.2), Color(1.0, 0.85, 0.5)],
-	"vesper": ["STW", "STORMWATCH DECK", Vector2(-134, 130), 9.0, Vector2(-112, 126), "", Color(0.46, 0.48, 0.52), Color(0.14, 0.16, 0.2), Color(0.95, 0.75, 0.2), Color(0.85, 0.65, 0.2), Color(0.5, 0.9, 1.0)],
-	"farthing": ["FTH", "FARTHING ARRIVALS", Vector2(-134, 135), 11.0, Vector2(-120, 121), "tiles", Color(0.74, 0.66, 0.54), Color(0.62, 0.18, 0.16), Color(0.96, 0.9, 0.76), Color(0.72, 0.2, 0.17), Color(1.0, 0.86, 0.6)],
-	"jubilee": ["JUB", "JUBILEE ARRIVALS", Vector2(-134, 135), 11.0, Vector2(-120, 121), "tiles", Color(0.86, 0.8, 0.76), Color(0.24, 0.16, 0.4), Color(1.0, 0.4, 0.56), Color(0.9, 0.36, 0.5), Color(1.0, 0.8, 0.95)],
+	"verdance": ["MSG", "MOSSGATE FIELD", Vector2(-8, 140), 10.5, Vector2(-7, 124), "tiles", Color(0.62, 0.6, 0.52), Color(0.2, 0.27, 0.24),
+	Color(0.95, 0.72, 0.3), Color(0.32, 0.5, 0.34), Color(1.0, 0.85, 0.5)],
+	"tessaly": ["FRS", "FROSTLINE LANDING", Vector2(0, 145), 10.5, Vector2(-3, 126), "module", Color(0.72, 0.78, 0.84),
+	Color(0.16, 0.24, 0.34), Color(0.95, 0.5, 0.16), Color(0.85, 0.36, 0.2), Color(0.5, 0.9, 1.0)],
+	"solenne": ["SLT", "SALTREACH PORT", Vector2(10, 145), 10.5, Vector2(3, 128), "adobe", Color(0.86, 0.74, 0.56), Color(0.18, 0.36, 0.42),
+	Color(0.96, 0.9, 0.76), Color(0.2, 0.55, 0.6), Color(1.0, 0.75, 0.4)],
+	"embrys": ["CDR", "CINDER REST PAD", Vector2(-110, 149), 10.5, Vector2(-109, 134), "module", Color(0.4, 0.33, 0.32),
+	Color(0.11, 0.1, 0.12), Color(1.0, 0.55, 0.16), Color(0.8, 0.36, 0.14), Color(1.0, 0.5, 0.2)],
+	"oriel": ["LMN", "LUMEN REACH STRAND", Vector2(-118, 149), 11.0, Vector2(-110, 134), "dome", Color(0.9, 0.88, 0.84),
+	Color(0.14, 0.42, 0.5), Color(0.96, 0.62, 0.6), Color(0.3, 0.66, 0.72), Color(0.5, 1.0, 0.9)],
+	"kaldra": ["ANV", "ANVILHOME YARD", Vector2(-130, 141), 11.0, Vector2(-120, 128), "slate", Color(0.55, 0.42, 0.34),
+	Color(0.18, 0.16, 0.17), Color(0.95, 0.68, 0.24), Color(0.6, 0.3, 0.2), Color(1.0, 0.7, 0.35)],
+	"meridian": ["WFR", "WAYFARERS' LANDING", Vector2(-130, 141), 11.0, Vector2(-120, 128), "thatch", Color(0.6, 0.52, 0.58),
+	Color(0.2, 0.16, 0.3), Color(0.95, 0.72, 0.4), Color(0.5, 0.28, 0.44), Color(1.0, 0.8, 0.5)],
+	"haven": ["HVN", "HAVEN FALLS MEADOW", Vector2(-130, 151), 11.0, Vector2(-120, 137), "tiles", Color(0.7, 0.66, 0.56),
+	Color(0.24, 0.3, 0.3), Color(0.95, 0.52, 0.2), Color(0.86, 0.5, 0.2), Color(1.0, 0.85, 0.5)],
+	"vesper": ["STW", "STORMWATCH DECK", Vector2(-134, 130), 9.0, Vector2(-112, 126), "", Color(0.46, 0.48, 0.52), Color(0.14, 0.16, 0.2),
+	Color(0.95, 0.75, 0.2), Color(0.85, 0.65, 0.2), Color(0.5, 0.9, 1.0)],
+	"farthing": ["FTH", "FARTHING ARRIVALS", Vector2(-134, 135), 11.0, Vector2(-120, 121), "tiles", Color(0.74, 0.66, 0.54),
+	Color(0.62, 0.18, 0.16), Color(0.96, 0.9, 0.76), Color(0.72, 0.2, 0.17), Color(1.0, 0.86, 0.6)],
+	"jubilee": ["JUB", "JUBILEE ARRIVALS", Vector2(-134, 135), 11.0, Vector2(-120, 121), "tiles", Color(0.86, 0.8, 0.76),
+	Color(0.24, 0.16, 0.4), Color(1.0, 0.4, 0.56), Color(0.9, 0.36, 0.5), Color(1.0, 0.8, 0.95)],
 	# These two have a landing place of their own already, and only want the notice board
-	"halcyon": ["HAL", "PAD SEVEN", Vector2(0, 112), 9.0, Vector2(0, 97), "", Color.WHITE, Color(0.13, 0.2, 0.36), Color(0.95, 0.7, 0.34), Color(0.84, 0.46, 0.24), Color(0.6, 0.95, 1.0), true],
-	"seren": ["SRN", "THE TERRACE", Vector2.ZERO, 7.0, Vector2.ZERO, "", Color.WHITE, Color(0.16, 0.34, 0.36), Color(0.95, 0.78, 0.5), Color(0.5, 0.72, 0.6), Color(0.6, 1.0, 0.85), true],
+	"halcyon": ["HAL", "PAD SEVEN", Vector2(0, 112), 9.0, Vector2(0, 97), "", Color.WHITE, Color(0.13, 0.2, 0.36), Color(0.95, 0.7, 0.34),
+	Color(0.84, 0.46, 0.24), Color(0.6, 0.95, 1.0), true],
+	"seren": ["SRN", "THE TERRACE", Vector2.ZERO, 7.0, Vector2.ZERO, "", Color.WHITE, Color(0.16, 0.34, 0.36), Color(0.95, 0.78, 0.5),
+	Color(0.5, 0.72, 0.6), Color(0.6, 1.0, 0.85), true],
 }
 
 ## Side jobs: the first two are asked for in or near the town, the others beyond the pass.
@@ -31,23 +44,40 @@ const JOBS := {
 	"embrys": ["glass_act", "slagjaw", "glassworks", "small_birds"], "oriel": ["pearl_diver", "hesk", "shoals", "sea_glass"],
 	"kaldra": ["spare_parts", "grinder", "boneyard", "lost_gears"], "meridian": ["wayfinding", "collector", "hollow", "lamp_flies"],
 	"seren": ["seedkeeping", "underwriter", "first_song", "loose_notes"], "haven": ["lost_parcels", "bailiff", "harvest", "woollies"],
-	"vesper": ["stray_sondes", "quartermaster", "long_glide", "snapped_strings"], "farthing": ["wish_you_were_here", "stamp_collector", "night_mail", "left_luggage"],
+	"vesper": ["stray_sondes", "quartermaster", "long_glide", "snapped_strings"],
+	"farthing": ["wish_you_were_here", "stamp_collector", "night_mail", "left_luggage"],
 	"jubilee": ["runaway_prizes", "the_juggler", "crazy_green", "lost_ducks"],
 }
 
 ## Who looks after the place: [name, hat, hair, skin, what they say]
 const HANDS := {
-	"verdance": ["Posy", "cap", "bun", Color(0.62, 0.44, 0.34), ["Welcome to Mossgate Field. It's a field. We're very proud of it.", "Forty years without a crash! Well. Till you. But you were very neat about it."]],
-	"tessaly": ["Ingmar", "goggles", "short", Color(0.88, 0.72, 0.62), ["Landing's free. Taking off is free. De-icing is extra, and you WILL want de-icing.", "I sweep the pad every hour. The sky puts it back every hour. We respect each other."]],
-	"solenne": ["Basim", "", "short", Color(0.55, 0.38, 0.27), ["You're the first ship I've ever parked. I practised with a camel.", "I painted the letters myself. It took nine days, and a sandstorm, and nine more days."]],
-	"embrys": ["Cole", "goggles", "short", Color(0.42, 0.29, 0.22), ["Don't leave her standing too long. The tyres go soft. So do the boots.", "The pad's rated for forty tonnes and nine hundred degrees. We only ever get one of those."]],
-	"oriel": ["Nerys", "", "long", Color(0.74, 0.55, 0.44), ["Tide comes up to there. Not usually past there. If it does, I'll shout.", "A crab lives in your left engine now. I did ask it to leave."]],
-	"kaldra": ["Grit", "cap", "short", Color(0.7, 0.5, 0.4), ["Sound landing. Seven out of ten. The Smith would've given it a four.", "I've tightened something on your ship. I'm not going to tell you which. It'll be fine."]],
-	"meridian": ["Old Wen", "ranger", "short", Color(0.5, 0.35, 0.27), ["Everybody arrives here at sunset. It isn't you. It's always sunset.", "I had the last ship in here when I was nine. It was smaller. Or I was."]],
-	"haven": ["Nell", "ranger", "long", Color(0.86, 0.68, 0.56), ["I kept your spot, Jax. Nobody else wanted it, but I KEPT it.", "Mind the daisies on your way out. They've been through enough."]],
-	"vesper": ["Squib", "goggles", "short", Color(0.66, 0.48, 0.38), ["She's tied down! Four ropes! Don't ask what happened to the one with three!", "Wind's from the west! Now it's from the east! Now it's from UNDERNEATH!"]],
-	"farthing": ["Mr Docket", "cap", "short", Color(0.84, 0.68, 0.58), ["Arrivals is this desk. Departures is a theory.", "Your ship has been weighed, stamped and filed under K. You may have her back whenever you like. Form's in the post."]],
-	"jubilee": ["Topsy", "cap", "bun", Color(0.78, 0.58, 0.48), ["Parking's free! That's how you can tell it's a trick!", "I guess people's ages for a living. You're... an amphibian."]],
+	"verdance": ["Posy", "cap", "bun", Color(0.62, 0.44, 0.34), ["Welcome to Mossgate Field. It's a field. We're very proud of it.",
+	"Forty years without a crash! Well. Till you. But you were very neat about it."]],
+	"tessaly": ["Ingmar", "goggles", "short", Color(0.88, 0.72, 0.62),
+	["Landing's free. Taking off is free. De-icing is extra, and you WILL want de-icing.",
+	"I sweep the pad every hour. The sky puts it back every hour. We respect each other."]],
+	"solenne": ["Basim", "", "short", Color(0.55, 0.38, 0.27), ["You're the first ship I've ever parked. I practised with a camel.",
+	"I painted the letters myself. It took nine days, and a sandstorm, and nine more days."]],
+	"embrys": ["Cole", "goggles", "short", Color(0.42, 0.29, 0.22),
+	["Don't leave her standing too long. The tyres go soft. So do the boots.",
+	"The pad's rated for forty tonnes and nine hundred degrees. We only ever get one of those."]],
+	"oriel": ["Nerys", "", "long", Color(0.74, 0.55, 0.44), ["Tide comes up to there. Not usually past there. If it does, I'll shout.",
+	"A crab lives in your left engine now. I did ask it to leave."]],
+	"kaldra": ["Grit", "cap", "short", Color(0.7, 0.5, 0.4), ["Sound landing. Seven out of ten. The Smith would've given it a four.",
+	"I've tightened something on your ship. I'm not going to tell you which. It'll be fine."]],
+	"meridian": ["Old Wen", "ranger", "short", Color(0.5, 0.35, 0.27),
+	["Everybody arrives here at sunset. It isn't you. It's always sunset.",
+	"I had the last ship in here when I was nine. It was smaller. Or I was."]],
+	"haven": ["Nell", "ranger", "long", Color(0.86, 0.68, 0.56), ["I kept your spot, Jax. Nobody else wanted it, but I KEPT it.",
+	"Mind the daisies on your way out. They've been through enough."]],
+	"vesper": ["Squib", "goggles", "short", Color(0.66, 0.48, 0.38),
+	["She's tied down! Four ropes! Don't ask what happened to the one with three!",
+	"Wind's from the west! Now it's from the east! Now it's from UNDERNEATH!"]],
+	"farthing": ["Mr Docket", "cap", "short", Color(0.84, 0.68, 0.58),
+	["Arrivals is this desk. Departures is a theory.",
+	"Your ship has been weighed, stamped and filed under K. You may have her back whenever you like. Form's in the post."]],
+	"jubilee": ["Topsy", "cap", "bun", Color(0.78, 0.58, 0.48), ["Parking's free! That's how you can tell it's a trick!",
+	"I guess people's ages for a living. You're... an amphibian."]],
 }
 
 var world := ""
@@ -56,7 +86,6 @@ var w: Node3D
 var _t := 0.0
 var _lamps: Array[Node3D] = []
 var _spots := []                 # [middle, how much room it takes], so that things keep off each other
-var _papers: Array[Node3D] = []
 
 static func add_to(scene: Node) -> void:
 	if scene == null or not ("player" in scene) or not PORTS.has(Game.location) or scene.has_node("Landing") or not scene.has_method("_talk"):
@@ -84,7 +113,8 @@ func _ready() -> void:
 					break
 		return
 	var c := Vector3(at.x, Terrain.height_at(at.x, at.y), at.y)
-	StarFloor.pad(self, c, d[3], Build.mat(d[6], 0.85, 0.0, 0.0, "stone"), Build.mat(d[7], 0.7, 0.05, 0.0, "stone"), Build.mat(d[8], 0.55, 0.05, 0.05, "paint"), d[10])
+	StarFloor.pad(self, c, d[3], Build.mat(d[6], 0.85, 0.0, 0.0, "stone"), Build.mat(d[7], 0.7, 0.05, 0.0, "stone"),
+		Build.mat(d[8], 0.55, 0.05, 0.05, "paint"), d[10])
 	var out: Vector2 = ((d[4] as Vector2) - at).normalized()
 	var code := Build.label(self, d[0], Vector3.ZERO, d[7], 400, false)
 	var spot := at + out * (float(d[3]) - 4.7)
@@ -173,7 +203,10 @@ func _furnish(d: Array, out: Vector2) -> void:
 	var fuel := _place(out, -78.0, r + 2.4, 2.0)
 	if fuel.y < 1e5:
 		_fuel(fuel, d)
-	for g in [["dress/parcel_heap", 28.0, 2.6, 1.5, 0.75, Vector3(2.3, 1.4, 2.3)], ["dress/cart", 40.0, 3.4, 1.5, 1.0, Vector3(1.6, 1.2, 2.6)], ["props/prop_bench", -52.0, 2.0, 1.1, 1.0, Vector3(1.9, 0.9, 0.8)], ["dress/planter", 18.0, 2.0, 1.0, 1.0, Vector3(1.6, 1.0, 1.0)], ["parcel_stack", -100.0, 3.0, 1.2, 0.66, Vector3(1.8, 1.9, 1.2)]]:
+	for g in [["dress/parcel_heap", 28.0, 2.6, 1.5, 0.75, Vector3(2.3, 1.4, 2.3)],
+			["dress/cart", 40.0, 3.4, 1.5, 1.0, Vector3(1.6, 1.2, 2.6)], ["props/prop_bench", -52.0, 2.0, 1.1, 1.0, Vector3(1.9, 0.9, 0.8)],
+			["dress/planter", 18.0, 2.0, 1.0, 1.0, Vector3(1.6, 1.0, 1.0)], ["parcel_stack", -100.0, 3.0, 1.2, 0.66,
+			Vector3(1.8, 1.9, 1.2)]]:
 		var p := _place(out, g[1], r + float(g[2]), g[3])
 		if p.y < 1e5:
 			Structures.stand(self, g[0], p - Vector3(0, 0.04, 0), g[5], g[4], {"paint_body": d[9]}, _toward_pad(p))
@@ -220,7 +253,9 @@ func _office(p: Vector3, d: Array) -> void:
 		_:
 			Build.box(b, size, Build.mat(Color(0.93, 0.88, 0.76) if world != "kaldra" else Color(0.62, 0.52, 0.44), 0.85, 0.0, 0.0, "plaster"), mid)
 			Cottage.dress(b, size, accent, 0.25, {"roof": d[5]})
-	Cottage.board(b, d[1], Vector3(0, 3.05 if d[5] != "dome" else 2.95, size.z * 0.5 + (0.72 if d[5] in ["tiles", "slate", "thatch"] else (0.5 if d[5] == "dome" else 0.22))), (d[7] as Color), "metal", (d[8] as Color).lerp(Color.WHITE, 0.3), size.x + 1.2)
+	Cottage.board(b, d[1], Vector3(0, 3.05 if d[5] != "dome" else 2.95,
+		size.z * 0.5 + (0.72 if d[5] in ["tiles", "slate", "thatch"] else (0.5 if d[5] == "dome" else 0.22))), (d[7] as Color), "metal",
+		(d[8] as Color).lerp(Color.WHITE, 0.3), size.x + 1.2)
 	# An aerial, because somebody has to talk the ships down
 	var mast := Vector3(-size.x * 0.32, 3.2, -size.z * 0.28)
 	var steel := Build.mat(Color(0.55, 0.58, 0.62), 0.4, 0.7)
@@ -239,7 +274,8 @@ func _door(b: Node3D, size: Vector3, accent: Color) -> void:
 	Build.box(b, Vector3(1.0, 1.95, 0.2), Build.mat(accent, 0.5, 0.1, 0.0, "paint"), Vector3(0.9, 1.22, z + 0.03))
 	Build.sphere(b, 0.06, Postlands.m_brass(), Vector3(0.52, 1.2, z + 0.16), Vector3.ONE, 10)
 	Build.box(b, Vector3(1.7, 1.15, 0.16), Build.mat(accent.darkened(0.45), 0.5, 0.2, 0.0, "paint"), Vector3(-1.0, 1.65, z + 0.02))
-	Build.box(b, Vector3(1.46, 0.92, 0.2), Surf.pane(Color(1.0, 0.84, 0.55), 0.9), Vector3(-1.0, 1.65, z + 0.02)).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	Build.box(b, Vector3(1.46, 0.92, 0.2), Surf.pane(Color(1.0, 0.84, 0.55), 0.9),
+		Vector3(-1.0, 1.65, z + 0.02)).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	Build.box(b, Vector3(0.06, 0.92, 0.24), Build.mat(accent.darkened(0.45), 0.5, 0.2), Vector3(-1.0, 1.65, z + 0.02))
 	Build.box(b, Vector3(1.9, 0.08, 0.5), Build.mat(accent, 0.6, 0.0, 0.0, "paint"), Vector3(-1.0, 1.02, z + 0.2))
 
@@ -281,7 +317,8 @@ func _windsock(p: Vector3, d: Array) -> void:
 	for k in 5:
 		droop += 7.0
 		var dir := Vector3(0, -sin(deg_to_rad(droop)), cos(deg_to_rad(droop)))
-		var piece := Build.cyl(sock, 0.38 - k * 0.045, 0.5, orange if k % 2 == 0 else white, from + dir * 0.25, Vector3(90 + droop, 0, 0), 0.38 - (k + 1) * 0.045, 16)
+		var piece := Build.cyl(sock, 0.38 - k * 0.045, 0.5, orange if k % 2 == 0 else white, from + dir * 0.25, Vector3(90 + droop, 0, 0),
+			0.38 - (k + 1) * 0.045, 16)
 		piece.name = "Sock%d" % k
 		from += dir * 0.5
 	Swaying.on(sock, 0.16, 1.9)
@@ -291,7 +328,8 @@ func _fuel(p: Vector3, d: Array) -> void:
 	Structures.stand(self, "dress/generator", p, Vector3(2.0, 1.4, 1.2), 1.15, {"paint_body": d[9]}, yaw + 90.0)
 	var side := Vector3(0, 0, 1).rotated(Vector3.UP, deg_to_rad(yaw + 90.0))
 	for k in 3:
-		Structures.stand(self, "props/prop_barrel", p + side * (1.75 + (k % 2) * 0.9) + side.cross(Vector3.UP) * (0.3 if k < 2 else 1.1), Vector3(0.8, 1.1, 0.8), 0.9, {"paint_body": d[9]}, k * 50.0)
+		Structures.stand(self, "props/prop_barrel", p + side * (1.75 + (k % 2) * 0.9) + side.cross(Vector3.UP) * (0.3 if k < 2 else 1.1),
+			Vector3(0.8, 1.1, 0.8), 0.9, {"paint_body": d[9]}, k * 50.0)
 	# The hose, run out across the edge of the pad to wherever she parks
 	var rubber := Build.mat(Color(0.12, 0.12, 0.14), 0.8, 0.0, 0.0, "rubber")
 	var to := Vector3(at.x, 0, at.y)
@@ -325,19 +363,34 @@ static func _state(q: String) -> int:
 static func pastime(id: String) -> Array:
 	var how := func(game: String) -> int: return 2 if Pastime.won(game) else (1 if Pastime.best(game) > 0.0 else 0)
 	match id:
-		"verdance": return ["Ride the log run", how.call("logs"), "Otis is sending the timber down again. By the river, just outside the palisade. He says you can ride it. I say you can fall in."]
-		"tessaly": return ["Beat Gudrun at stones", 2 if Stones.wins() > 0 else (1 if Game.flags.has("stones_lost") else 0), "Gudrun's out on the lake looking for somebody to beat at stones. Eleven winters, she's won. Eleven!"]
-		"solenne": return ["Finds in the Dune Sea, %d of %d" % [DuneDig.found(), DuneDig.RELICS.size()], 2 if DuneDig.found() >= DuneDig.RELICS.size() else (1 if DuneDig.found() > 0 else 0), "Zeb's out in the Dune Sea, east of the oasis, digging up a giant. Take the robot. Zeb likes the robot."]
-		"embrys": return ["Light the Cinder Organ", 2 if Game.flags.has("organ_lit") else 0, "Have you climbed the Cinder Organ? Out in the fields. Every step's a note. Nobody's ever lit it."]
-		"oriel": return ["Giant clams, %d of %d pearls" % [Shallows.got(), Shallows.CLAMS.size()], 2 if Shallows.got() >= Shallows.CLAMS.size() else (1 if Shallows.got() > 0 else 0), "Have you met the clams? Down at the Pearl shallows. Bring a towel."]
-		"kaldra": return ["Sort Hedda's scrap with the magnet", how.call("magnet"), "Hedda wants somebody to drive the big magnet, over in the scrapfields. It's a crane. You get to drive a CRANE."]
-		"halcyon": return ["Keep Juno's ball in the air", how.call("ball"), "There's a girl on the new Court with a whistle and a ball the size of a cow. Off the Promenade, west side. Mind your head. Actually, no, use it."]
-		"farthing": return ["Take Mrs Abernathy her parcels", how.call("tall"), "Dobbs wants a hand getting some parcels over the field to Mrs Abernathy. Only a few, he says. He always says that."]
-		"seren": return ["Sing with the flowers", how.call("song"), "The flowers past the terrace have been singing again. There are stones across. Go and join in, if you've an ear for it."]
-		"jubilee": return ["Whack the Board", how.call("whack"), "Barnaby Bo's on the lawn, past the practice rail, with seven barrels and a lot of glue. Take your wrench. Try not to hit the one with wings."]
-		"meridian": return ["Catch the falling stars", how.call("starfall"), "Old Ephraim's out with his telescope again. Bits of the sky keep landing near him. He'd like somebody to catch them."]
-		"haven": return ["Skim a stone further than Bram", how.call("skim"), "Mind Bram, down on the little pier. He'll tell you he's skimmed eleven. He tells everybody."]
-		"vesper": return ["Bottle some lightning", how.call("jars"), "Tilda Ampere's buying lightning. By the jar. East along the flats. It's the place that keeps getting struck."]
+		"verdance": return ["Ride the log run", how.call("logs"),
+			"Otis is sending the timber down again. By the river, just outside the palisade. He says you can ride it. I say you can fall in."]
+		"tessaly": return ["Beat Gudrun at stones", 2 if Stones.wins() > 0 else (1 if Game.flags.has("stones_lost") else 0),
+			"Gudrun's out on the lake looking for somebody to beat at stones. Eleven winters, she's won. Eleven!"]
+		"solenne": return ["Finds in the Dune Sea, %d of %d" % [DuneDig.found(), DuneDig.RELICS.size()],
+			2 if DuneDig.found() >= DuneDig.RELICS.size() else (1 if DuneDig.found() > 0 else 0),
+			"Zeb's out in the Dune Sea, east of the oasis, digging up a giant. Take the robot. Zeb likes the robot."]
+		"embrys": return ["Light the Cinder Organ", 2 if Game.flags.has("organ_lit") else 0,
+			"Have you climbed the Cinder Organ? Out in the fields. Every step's a note. Nobody's ever lit it."]
+		"oriel": return ["Giant clams, %d of %d pearls" % [Shallows.got(), Shallows.CLAMS.size()],
+			2 if Shallows.got() >= Shallows.CLAMS.size() else (1 if Shallows.got() > 0 else 0),
+			"Have you met the clams? Down at the Pearl shallows. Bring a towel."]
+		"kaldra": return ["Sort Hedda's scrap with the magnet", how.call("magnet"),
+			"Hedda wants somebody to drive the big magnet, over in the scrapfields. It's a crane. You get to drive a CRANE."]
+		"halcyon": return ["Keep Juno's ball in the air", how.call("ball"),
+			"There's a girl on the new Court with a whistle and a ball the size of a cow. Off the Promenade, west side. Mind your head. Actually, no, use it."]
+		"farthing": return ["Take Mrs Abernathy her parcels", how.call("tall"),
+			"Dobbs wants a hand getting some parcels over the field to Mrs Abernathy. Only a few, he says. He always says that."]
+		"seren": return ["Sing with the flowers", how.call("song"),
+			"The flowers past the terrace have been singing again. There are stones across. Go and join in, if you've an ear for it."]
+		"jubilee": return ["Whack the Board", how.call("whack"),
+			"Barnaby Bo's on the lawn, past the practice rail, with seven barrels and a lot of glue. Take your wrench. Try not to hit the one with wings."]
+		"meridian": return ["Catch the falling stars", how.call("starfall"),
+			"Old Ephraim's out with his telescope again. Bits of the sky keep landing near him. He'd like somebody to catch them."]
+		"haven": return ["Skim a stone further than Bram", how.call("skim"),
+			"Mind Bram, down on the little pier. He'll tell you he's skimmed eleven. He tells everybody."]
+		"vesper": return ["Bottle some lightning", how.call("jars"),
+			"Tilda Ampere's buying lightning. By the jar. East along the flats. It's the place that keeps getting struck."]
 	return []
 
 ## Everything there is to do on a world: [what kind of thing, what it is called, 0 not begun, 1 under way, 2 done]
@@ -413,12 +466,15 @@ func _notice_board(p: Vector3, d: Array) -> void:
 		Build.box(n, Vector3(0.5, 0.64, 0.015), Build.mat(paper[(i * 7) % 4], 0.9), Vector3.ZERO).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		var ink := Build.mat(Color(0.22, 0.2, 0.26), 0.8)
 		for k in 3:
-			Build.box(n, Vector3([0.36, 0.3, 0.33][k], 0.035, 0.01), ink, Vector3(-0.02, 0.18 - k * 0.1, 0.012)).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			Build.box(n, Vector3([0.36, 0.3, 0.33][k], 0.035, 0.01), ink,
+				Vector3(-0.02, 0.18 - k * 0.1, 0.012)).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		Build.sphere(n, 0.035, Postlands.m_red(), Vector3(0, 0.27, 0.02), Vector3.ONE, 8)
 		if items[i][2] == 2:
 			var tick := Build.glow(Color(0.25, 0.8, 0.4), 0.7)
-			Build.box(n, Vector3(0.06, 0.16, 0.02), tick, Vector3(-0.09, -0.17, 0.02), Vector3(0, 0, 42)).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			Build.box(n, Vector3(0.06, 0.34, 0.02), tick, Vector3(0.06, -0.11, 0.02), Vector3(0, 0, -34)).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			Build.box(n, Vector3(0.06, 0.16, 0.02), tick, Vector3(-0.09, -0.17, 0.02),
+				Vector3(0, 0, 42)).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			Build.box(n, Vector3(0.06, 0.34, 0.02), tick, Vector3(0.06, -0.11, 0.02),
+				Vector3(0, 0, -34)).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	Build.light(b, Vector3(0, 2.7, 1.1), d[10], 1.1, 4.5)
 	Interactable.create(self, p + Vector3(0, 1.2, 0) + Vector3(0, 0, 1.0).rotated(Vector3.UP, deg_to_rad(_toward_pad(p))), "Read the notice board", _read, 2.6)
 

@@ -195,9 +195,6 @@ static func m_brass() -> Material:
 static func m_copper() -> Material:
 	return Build.mat(Color(0.7, 0.38, 0.24), 0.4, 0.7)
 
-static func m_canvas() -> Material:
-	return Build.mat(Color(0.82, 0.68, 0.48), 0.9)
-
 static func m_steel() -> Material:
 	return Build.mat(Color(0.42, 0.43, 0.46), 0.4, 0.75)
 
@@ -257,7 +254,8 @@ static func shed(parent: Node3D, pos: Vector3, yaw: float, size: Vector3, accent
 	for side in [-1, 1]:
 		Build.cyl(root, 0.07, size.y - 0.2, m_brass(), Vector3(size.x * 0.38 * side, (size.y - 0.2) * 0.5 + 0.3, front + 2.0))
 		if size.x > 5.4:
-			Models.place(root, "town/window_forge", Vector3(size.x * 0.33 * side, 2.0, front), 0.0, 1.1, {"glow_cool": Color(1.0, 0.72, 0.38), "metal_iron": Color(0.5, 0.36, 0.2)})
+			Models.place(root, "town/window_forge", Vector3(size.x * 0.33 * side, 2.0, front), 0.0, 1.1,
+				{"glow_cool": Color(1.0, 0.72, 0.38), "metal_iron": Color(0.5, 0.36, 0.2)})
 	if sign_text != "":
 		Cottage.board(root, sign_text, Vector3(0, size.y + 0.75, front + 2.15), Color(0.26, 0.17, 0.12), "planks_dark", Color(1.0, 0.8, 0.45), size.x)
 	Build.light(root, Vector3(0, 2.8, front + 1.6), Color(1.0, 0.75, 0.45), 1.2, 8.0)
@@ -284,7 +282,9 @@ static func tree(parent: Node3D, pos: Vector3, s: float, rng: RandomNumberGenera
 ## A heap of Builder scrap: tumbled stone blocks, a bent brass ring and a dead gear.
 static func scrap(parent: Node3D, pos: Vector3, s: float, rng: RandomNumberGenerator) -> void:
 	for k in 3:
-		var b := Build.box(parent, Vector3(rng.randf_range(0.8, 1.8), rng.randf_range(0.6, 1.4), rng.randf_range(0.8, 1.8)) * s, m_stone(), pos + Vector3(rng.randf_range(-1, 1), 0.4, rng.randf_range(-1, 1)) * s, Vector3(rng.randf_range(-20, 20), rng.randf() * 90.0, rng.randf_range(-20, 20)))
+		var b := Build.box(parent, Vector3(rng.randf_range(0.8, 1.8), rng.randf_range(0.6, 1.4), rng.randf_range(0.8, 1.8)) * s, m_stone(),
+			pos + Vector3(rng.randf_range(-1, 1), 0.4, rng.randf_range(-1, 1)) * s,
+			Vector3(rng.randf_range(-20, 20), rng.randf() * 90.0, rng.randf_range(-20, 20)))
 		b.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 	if rng.randf() < 0.6:
 		Build.torus(parent, 1.0 * s, 1.25 * s, m_brass(), pos + Vector3(0, 0.6 * s, 0), Vector3(rng.randf_range(50, 80), rng.randf() * 90.0, 0))
@@ -310,7 +310,8 @@ static func pad(parent: Node3D, pos: Vector3, r: float) -> void:
 	Build.torus(parent, r - 0.6, r - 0.2, m_krell(), pos + Vector3(0, 0.32, 0))
 	for k in 4:
 		var a := k * TAU / 4.0
-		Build.box(parent, Vector3(0.4, 0.06, 1.6), Build.glow(Color(1.0, 0.7, 0.2), 1.5), pos + Vector3(cos(a) * (r - 1.6), 0.33, sin(a) * (r - 1.6)), Vector3(0, -rad_to_deg(a), 0))
+		Build.box(parent, Vector3(0.4, 0.06, 1.6), Build.glow(Color(1.0, 0.7, 0.2), 1.5),
+			pos + Vector3(cos(a) * (r - 1.6), 0.33, sin(a) * (r - 1.6)), Vector3(0, -rad_to_deg(a), 0))
 
 ## A Krell Board dropship, parked: a squat hull with folded wings and four thrust pods.
 static func dropship(parent: Node3D, pos: Vector3, yaw: float, s := 1.0) -> Node3D:

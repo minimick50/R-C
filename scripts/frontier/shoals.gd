@@ -105,7 +105,8 @@ func _tower() -> void:
 	add_child(_beams)
 	_beams.position = c + Vector3.UP * 21.4
 	for k in 2:
-		var b := Build.cyl(_beams, 0.6, 90.0, Build.glow(Color(1.0, 0.92, 0.65, 0.16), 2.0), Vector3(0, 0, 45.0 * (1 if k == 0 else -1)), Vector3(90, 0, 0), 4.0 if k == 0 else 0.6, 14)
+		var b := Build.cyl(_beams, 0.6, 90.0, Build.glow(Color(1.0, 0.92, 0.65, 0.16), 2.0), Vector3(0, 0, 45.0 * (1 if k == 0 else -1)),
+			Vector3(90, 0, 0), 4.0 if k == 0 else 0.6, 14)
 		b.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		if k == 1:
 			(b as MeshInstance3D).rotation_degrees.x = -90.0
@@ -126,7 +127,8 @@ func _sands() -> void:
 	s.name = "Wreck"
 	for q in [[-36, 30, 40.0, 1.6], [48, 22, 200.0, 2.2], [-50, -36, 120.0, 1.3], [66, -18, 300.0, 1.8], [10, -40, 80.0, 1.4]]:
 		var g := at(q[0], q[1], -0.4)
-		prop("outlands/giant_shell", g, q[2], q[3], Vector3(4.2, 3.2, 4.2) * q[3] * 0.8, {"plaster_cream": [Color(0.95, 0.8, 0.72), Color(0.8, 0.86, 0.95), Color(0.95, 0.9, 0.78)][_rng.randi() % 3]})
+		prop("outlands/giant_shell", g, q[2], q[3], Vector3(4.2, 3.2, 4.2) * q[3] * 0.8,
+			{"plaster_cream": [Color(0.95, 0.8, 0.72), Color(0.8, 0.86, 0.95), Color(0.95, 0.9, 0.78)][_rng.randi() % 3]})
 	for k in 60:
 		var a := _rng.randf_range(-70, 100)
 		var b := _rng.randf_range(-95, 95)
@@ -138,7 +140,9 @@ func _sands() -> void:
 		else:
 			prop("ruins/coral_spire", g - Vector3.UP * 0.4, _rng.randf() * 360.0, _rng.randf_range(0.5, 1.4), Vector3(1.2, 3.0, 1.2))
 	# Whatever floats, floats up with the tide
-	for q in [[-48, 24, "dress/buoy", 1.3], [-10, 30, "dress/buoy", 1.3], [18, 12, "dress/buoy", 1.3], [40, 40, "dress/buoy", 1.3], [-40, -40, "dress/buoy", 1.3], [-58, 40, "dress/rowboat", 1.2], [-4, -60, "dress/rowboat", 1.2], [70, 42, "dress/rowboat", 1.2]]:
+	for q in [[-48, 24, "dress/buoy", 1.3], [-10, 30, "dress/buoy", 1.3], [18, 12, "dress/buoy", 1.3], [40, 40, "dress/buoy", 1.3],
+			[-40, -40, "dress/buoy", 1.3], [-58, 40, "dress/rowboat", 1.2], [-4, -60, "dress/rowboat", 1.2],
+			[70, 42, "dress/rowboat", 1.2]]:
 		var g := at(q[0], q[1])
 		var n := prop(q[2], g, _rng.randf() * 360.0, q[3])
 		_floats.append([n, g.x, g.z, _rng.randf() * 6.0])
@@ -168,9 +172,14 @@ func _people() -> void:
 	prop("dress/anchor", at(-64, 44), 80.0, 1.0)
 	prop("props/prop_campfire", at(-76, 30))
 	Build.light(self, at(-76, 30, 1.2), Color(1.0, 0.55, 0.22), 2.0, 10.0)
-	var perrin := person("perrin", "Old Perrin", "Lighthouse keeper, technically", at(-72, 33), turn(190.0), w._style(Color(0.7, 0.52, 0.42), Color(0.9, 0.9, 0.88), "short", Color(0.2, 0.3, 0.45), Color(0.9, 0.85, 0.7), Color(0.25, 0.25, 0.3), {"beard": true, "hat": "cap"}), _talk_perrin)
-	perrin.marker_check = func(): return "!" if Game.quest_stage("shoals") <= 0 and not Game.is_quest_done("shoals") else ("?" if Game.at_stage("shoals", 4) else "")
-	var tilly := person("tilly", "Tilly", "Beachcomber", at(-80, 32), turn(120.0), w._style(Color(0.6, 0.44, 0.34), Color(0.95, 0.75, 0.35), "bun", Color(0.95, 0.5, 0.4), Color(0.95, 0.9, 0.8), Color(0.35, 0.5, 0.55), {"scale": 0.82}), _talk_tilly)
+	var perrin := person("perrin", "Old Perrin", "Lighthouse keeper, technically", at(-72, 33), turn(190.0),
+		w._style(Color(0.7, 0.52, 0.42), Color(0.9, 0.9, 0.88), "short", Color(0.2, 0.3, 0.45), Color(0.9, 0.85, 0.7),
+		Color(0.25, 0.25, 0.3), {"beard": true, "hat": "cap"}), _talk_perrin)
+	perrin.marker_check = func(): return "!" if Game.quest_stage("shoals") <= 0 and not Game.is_quest_done("shoals") else ("?" if Game.at_stage("shoals",
+		4) else "")
+	var tilly := person("tilly", "Tilly", "Beachcomber", at(-80, 32), turn(120.0),
+		w._style(Color(0.6, 0.44, 0.34), Color(0.95, 0.75, 0.35), "bun", Color(0.95, 0.5, 0.4), Color(0.95, 0.9, 0.8),
+		Color(0.35, 0.5, 0.55), {"scale": 0.82}), _talk_tilly)
 	tilly.marker_check = func(): return "!" if not Game.quests.has("sea_glass") else ("?" if Game.at_stage("sea_glass", 1) else "")
 	var wreck := at(WRECK.x, WRECK.y)
 	var bits := [wreck + Vector3(0.6, 1.4, 0.4), at(STACK.x, STACK.y, 0.9), at(86, 50, 0.9)]
@@ -192,7 +201,8 @@ func _people() -> void:
 	marker("sea_glass", at(glass[0].x, glass[0].y, 1.0))
 
 func _foes() -> void:
-	for q in [["aegis", 80, 50], ["trooper", 86, 56], ["trooper", 90, 48], ["hornet", 82, 56], ["trooper", 28, -4], ["hornet", 36, -18], ["scrapper", 38, -8], ["trooper", -12, -76], ["aegis", -20, -72]]:
+	for q in [["aegis", 80, 50], ["trooper", 86, 56], ["trooper", 90, 48], ["hornet", 82, 56], ["trooper", 28, -4], ["hornet", 36, -18],
+			["scrapper", 38, -8], ["trooper", -12, -76], ["aegis", -20, -72]]:
 		foe(q[0], at(q[1], q[2]))
 	for q in [[-82, 42, "health"], [30, -20, "health"], [-10, -80, "bolts"], [82, 60, "health"]]:
 		Pickup.place(self, at(q[0], q[1], 0.7), q[2], 25 if q[2] == "health" else 6)
@@ -249,7 +259,9 @@ func _talk_perrin() -> void:
 	if not Game.quests.has("shoals"):
 		Game.start_quest("shoals")
 	if Game.at_stage("shoals", 0):
-		say([["Old Perrin", ["Mind your boots, tide's about to turn. It's always about to turn. Comes in fast, goes out fast, never says sorry.", "I keep the lighthouse. Well. I keep a tower. Somebody smashed the lens and now it's just stairs."]],
+		say([["Old Perrin",
+			["Mind your boots, tide's about to turn. It's always about to turn. Comes in fast, goes out fast, never says sorry.",
+			"I keep the lighthouse. Well. I keep a tower. Somebody smashed the lens and now it's just stairs."]],
 			["Jax", "Where are the pieces?"],
 			["Old Perrin", ["One's in the old wreck, and that wants the tide OUT. One's on top of the stack, and you'll only get up there when the tide's IN.", "And the Krell salvage lot have the third. They're there whatever the tide's doing, more's the pity."]]], func():
 				Game.advance_quest("shoals")
@@ -263,7 +275,9 @@ func _talk_perrin() -> void:
 	elif Game.at_stage("shoals", 3):
 		say([["Old Perrin", "There's something big stamping about under my lighthouse! Give it a wallop from me!"]])
 	elif Game.at_stage("shoals", 4):
-		say([["Old Perrin", ["Would you look at that. Round and round she goes.", "There'll be boats again by the weekend. I'll have to buy a second mug. Bless you, courier."]]], func(): Game.advance_quest("shoals"))
+		say([["Old Perrin", ["Would you look at that. Round and round she goes.",
+			"There'll be boats again by the weekend. I'll have to buy a second mug. Bless you, courier."]]],
+			func(): Game.advance_quest("shoals"))
 	else:
 		say([["Old Perrin", "Two boats last night. TWO. One of them waved."]])
 
@@ -271,7 +285,9 @@ func _talk_tilly() -> void:
 	if not Game.quests.has("sea_glass"):
 		say([["Tilly", ["I collect sea glass. The sea takes a bottle and gives you back a jewel. It takes about a hundred years, so you have to be patient. I'm NOT patient.", "There's eight good bits out on the bars today. Race you! I'm not allowed past the hut. So you'd win."]]], func(): Game.start_quest("sea_glass"))
 	elif Game.at_stage("sea_glass", 1):
-		say([["Tilly", ["Eight! Look, that one's PURPLE. There's never purple! Somebody threw a purple bottle in the sea a hundred years ago and it was for ME.", "You can have half the money I saved. It's mostly shells. The other bit's money."]]], func(): Game.advance_quest("sea_glass"))
+		say([["Tilly",
+			["Eight! Look, that one's PURPLE. There's never purple! Somebody threw a purple bottle in the sea a hundred years ago and it was for ME.",
+			"You can have half the money I saved. It's mostly shells. The other bit's money."]]], func(): Game.advance_quest("sea_glass"))
 	elif Game.at_stage("sea_glass", 0):
 		say([["Tilly", "They twinkle when the tide's out. Under the water they just sort of sulk."]])
 	else:
@@ -284,4 +300,6 @@ func point_markers() -> void:
 		w.markers["wrecker"] = boss
 
 func places() -> Array:
-	return [["Perrin's landing", p.world_at(-76, 36)], ["The lighthouse", p.world_at(32, -12)], ["Old wreck", p.world_at(12, 52)], ["The stack", p.world_at(56, -58)], ["Salvage camp", p.world_at(84, 52)], ["Shrine isle", p.world_at(-16, -76)], ["Way back", p.world_at(-112, 37)]]
+	return [["Perrin's landing", p.world_at(-76, 36)], ["The lighthouse", p.world_at(32, -12)], ["Old wreck", p.world_at(12, 52)],
+		["The stack", p.world_at(56, -58)], ["Salvage camp", p.world_at(84, 52)], ["Shrine isle", p.world_at(-16, -76)],
+		["Way back", p.world_at(-112, 37)]]

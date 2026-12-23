@@ -147,7 +147,8 @@ static func _each_window(a: Array, apart: float) -> ArrayMesh:
 	arr[Mesh.ARRAY_CUSTOM0] = home
 	arr[Mesh.ARRAY_CUSTOM1] = face
 	var out_mesh := ArrayMesh.new()
-	out_mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr, [], {}, (Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT) | (Mesh.ARRAY_CUSTOM_RGB_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM1_SHIFT))
+	out_mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr, [], {},
+		(Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT) | (Mesh.ARRAY_CUSTOM_RGB_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM1_SHIFT))
 	return out_mesh
 
 static func dress(root: Node, palette := {}, opts := {}) -> void:

@@ -7,7 +7,11 @@ const NETS := Vector2(-66, -132)
 const LOOKOUT := Vector2(34, -136)
 const CALF := Vector3(-14, 39, -122)
 ## Bess's round, back at the jetty where it began
-const ROUND := [Vector3(-52.6, 18.05, -78), Vector3(-49, 22, -58), Vector3(-45, 31, -34), Vector3(-47, 38, -8), Vector3(-50, 39, 32), Vector3(-46, 39, 72), Vector3(-26, 40, 112), Vector3(8, 41, 140), Vector3(48, 41, 142), Vector3(88, 40, 114), Vector3(118, 39, 68), Vector3(130, 38, 26), Vector3(140, 36, -22), Vector3(134, 34, -78), Vector3(118, 34, -128), Vector3(78, 37, -166), Vector3(24, 39, -176), Vector3(-34, 38, -172), Vector3(-82, 34, -160), Vector3(-101, 28, -130), Vector3(-90, 21.5, -104), Vector3(-64, 18.4, -97)]
+const ROUND := [Vector3(-52.6, 18.05, -78), Vector3(-49, 22, -58), Vector3(-45, 31, -34), Vector3(-47, 38, -8), Vector3(-50, 39, 32),
+	Vector3(-46, 39, 72), Vector3(-26, 40, 112), Vector3(8, 41, 140), Vector3(48, 41, 142), Vector3(88, 40, 114), Vector3(118, 39, 68),
+	Vector3(130, 38, 26), Vector3(140, 36, -22), Vector3(134, 34, -78), Vector3(118, 34, -128), Vector3(78, 37, -166),
+	Vector3(24, 39, -176), Vector3(-34, 38, -172), Vector3(-82, 34, -160), Vector3(-101, 28, -130), Vector3(-90, 21.5, -104),
+	Vector3(-64, 18.4, -97)]
 
 var bess: Mover
 var calf: Node3D
@@ -17,7 +21,6 @@ var _free := false
 var _parts := {}
 var _calf_parts := {}
 var _t := 0.0
-var _trail: Array = []
 var _rode := 0.0
 var _boats: Array = []
 
@@ -52,10 +55,12 @@ func _wharf() -> void:
 	Timber.walk(self, [c + e * 20.5 + Vector3.UP * 0.05, c + e * 38.0 + Vector3.UP * 0.05], 3.0)
 	for k in 3:
 		var s := e.cross(Vector3.UP) * (4.6 if k % 2 else -4.6)
-		var b := _boat(c + e * (25.0 + k * 6.0) + s + Vector3.UP * 0.4, rad_to_deg(atan2(e.x, e.z)) + (0.0 if k % 2 else 180.0), [Color(0.95, 0.5, 0.4), Color(0.98, 0.85, 0.5), Color(0.5, 0.75, 0.9)][k])
+		var b := _boat(c + e * (25.0 + k * 6.0) + s + Vector3.UP * 0.4, rad_to_deg(atan2(e.x, e.z)) + (0.0 if k % 2 else 180.0),
+			[Color(0.95, 0.5, 0.4), Color(0.98, 0.85, 0.5), Color(0.5, 0.75, 0.9)][k])
 		_boats.append([b, b.position, _rng.randf() * 6.0])
 	for k in 3:
-		var b := _boat(Vector3([-130, 60, 150][k], [44, 48, 40][k], [-170, -190, -60][k]), _rng.randf() * 360.0, [Color(0.9, 0.7, 0.85), Color(0.98, 0.85, 0.5), Color(0.6, 0.85, 0.7)][k])
+		var b := _boat(Vector3([-130, 60, 150][k], [44, 48, 40][k], [-170, -190, -60][k]), _rng.randf() * 360.0,
+			[Color(0.9, 0.7, 0.85), Color(0.98, 0.85, 0.5), Color(0.6, 0.85, 0.7)][k])
 		_boats.append([b, b.position, _rng.randf() * 6.0])
 	# Sheds, nets on poles, barrels of stars
 	prop("outlands/tree_hut", c + Vector3(9, 0, 10), 215.0, 1.0, Vector3(4.4, 5.0, 4.4), {"thatch_straw": Color(0.35, 0.5, 0.68)})
@@ -185,13 +190,19 @@ func _outer() -> void:
 	datapad("pad_sky_wharf", at(WHARF.x + 16, WHARF.y + 6))
 	# From the lookout there is a quick way back
 	var a := at(LOOKOUT.x - 11.5, LOOKOUT.y + 5.5, 1.1)
-	GrindRail.make(self, [a, Vector3(12, 30, -121), Vector3(-1, 24.5, -108), at(-9, -94, 1.1)], {"free": true, "speed": 19.0, "color": Color(1.0, 0.75, 0.4), "posts": false})
+	GrindRail.make(self, [a, Vector3(12, 30, -121), Vector3(-1, 24.5, -108), at(-9, -94, 1.1)],
+		{"free": true, "speed": 19.0, "color": Color(1.0, 0.75, 0.4), "posts": false})
 
 func _people() -> void:
 	var c := at(WHARF.x, WHARF.y)
-	var moll := person("moll", "Moll Tidewater", "Cloud fisher", c + Vector3(-3, 0, 6), 20.0, w._style(Color(0.62, 0.44, 0.36), Color(0.75, 0.76, 0.8), "long", Color(0.2, 0.34, 0.48), Color(0.95, 0.75, 0.3), Color(0.25, 0.24, 0.28), {"hat": "cap", "scale": 1.05}), _talk_moll)
-	moll.marker_check = func(): return "!" if Game.quest_stage("last_whale") <= 0 and not Game.is_quest_done("last_whale") else ("?" if Game.at_stage("last_whale", 4) else "")
-	var teo := person("teo", "Teo", "Counts the stars", c + Vector3(-15, 0, 4.5), 110.0, w._style(Color(0.5, 0.36, 0.3), Color(0.12, 0.1, 0.12), "short", Color(0.95, 0.75, 0.35), Color(0.3, 0.5, 0.7), Color(0.3, 0.3, 0.38), {"scale": 0.76}), _talk_teo)
+	var moll := person("moll", "Moll Tidewater", "Cloud fisher", c + Vector3(-3, 0, 6), 20.0,
+		w._style(Color(0.62, 0.44, 0.36), Color(0.75, 0.76, 0.8), "long", Color(0.2, 0.34, 0.48), Color(0.95, 0.75, 0.3),
+		Color(0.25, 0.24, 0.28), {"hat": "cap", "scale": 1.05}), _talk_moll)
+	moll.marker_check = func(): return "!" if Game.quest_stage("last_whale") <= 0 and not Game.is_quest_done("last_whale") else ("?" if Game.at_stage("last_whale",
+		4) else "")
+	var teo := person("teo", "Teo", "Counts the stars", c + Vector3(-15, 0, 4.5), 110.0,
+		w._style(Color(0.5, 0.36, 0.3), Color(0.12, 0.1, 0.12), "short", Color(0.95, 0.75, 0.35), Color(0.3, 0.5, 0.7),
+		Color(0.3, 0.3, 0.38), {"scale": 0.76}), _talk_teo)
 	teo.marker_check = func(): return "!" if not Game.quests.has("fallen_stars") else ("?" if Game.at_stage("fallen_stars", 1) else "")
 	# Stars that hang in the air along her round, where somebody on her back can pick them
 	var n := ROUND.size()
@@ -212,7 +223,9 @@ func _people() -> void:
 	marker("fallen_star", ROUND[2])
 
 func _foes() -> void:
-	for q in [["trooper", NETS.x + 2, NETS.y + 2], ["trooper", NETS.x - 4, NETS.y + 6], ["hornet", NETS.x + 4, NETS.y - 4], ["aegis", LOOKOUT.x + 2, LOOKOUT.y], ["trooper", LOOKOUT.x - 5, LOOKOUT.y - 3], ["hornet", LOOKOUT.x + 6, LOOKOUT.y - 2], ["trooper", WHARF.x + 2, WHARF.y - 9], ["hornet", WHARF.x + 9, WHARF.y - 14]]:
+	for q in [["trooper", NETS.x + 2, NETS.y + 2], ["trooper", NETS.x - 4, NETS.y + 6], ["hornet", NETS.x + 4, NETS.y - 4],
+			["aegis", LOOKOUT.x + 2, LOOKOUT.y], ["trooper", LOOKOUT.x - 5, LOOKOUT.y - 3], ["hornet", LOOKOUT.x + 6, LOOKOUT.y - 2],
+			["trooper", WHARF.x + 2, WHARF.y - 9], ["hornet", WHARF.x + 9, WHARF.y - 14]]:
 		foe(q[0], at(q[1], q[2]))
 	for q in [[NETS.x + 8, NETS.y + 1], [LOOKOUT.x - 8, LOOKOUT.y + 1], [WHARF.x + 14, WHARF.y - 12]]:
 		Pickup.place(self, at(q[0], q[1], 0.7), "health", 25)
@@ -328,17 +341,24 @@ func _talk_moll() -> void:
 	elif Game.at_stage("last_whale", 2):
 		say([["Moll Tidewater", "He's FREE! But that Harpooner's still up on the lookout, and he's got more rope. See to him!"]])
 	elif Game.at_stage("last_whale", 3):
-		say([["Moll Tidewater", ["She's going round again! With the little one alongside!", "She stops at the jetty. Walk on, sit down, hold on to a rope. She doesn't let just anybody. She let my grandmother, once."]]])
+		say([["Moll Tidewater", ["She's going round again! With the little one alongside!",
+			"She stops at the jetty. Walk on, sit down, hold on to a rope. She doesn't let just anybody. She let my grandmother, once."]]])
 	elif Game.at_stage("last_whale", 4):
-		say([["Moll Tidewater", ["Well? What was it like? No, you don't need to say. It's all over your face.", "Whole city came out to wave, did you see? They thought she'd gone for good. Take this. And come back in the evenings. She'll look for you now."]]], func(): Game.advance_quest("last_whale"))
+		say([["Moll Tidewater", ["Well? What was it like? No, you don't need to say. It's all over your face.",
+			"Whole city came out to wave, did you see? They thought she'd gone for good. Take this. And come back in the evenings. She'll look for you now."]]],
+			func(): Game.advance_quest("last_whale"))
 	else:
 		say([["Moll Tidewater", "Regular as clockwork, the pair of them. He's learning to do the turn at the hotel. He clips it a bit."]])
 
 func _talk_teo() -> void:
 	if not Game.quests.has("fallen_stars"):
-		say([["Teo", ["Do you know what stars do when they fall? They get stuck. In the air. About as high as Bess's back.", "There's eight tonight, all the way round the city. You can't get them from a boat. Boats are too low. You'd need a WHALE."]]], func(): Game.start_quest("fallen_stars"))
+		say([["Teo", ["Do you know what stars do when they fall? They get stuck. In the air. About as high as Bess's back.",
+			"There's eight tonight, all the way round the city. You can't get them from a boat. Boats are too low. You'd need a WHALE."]]],
+			func(): Game.start_quest("fallen_stars"))
 	elif Game.at_stage("fallen_stars", 1):
-		say([["Teo", ["Eight! They're still warm! Can you feel it? That's from being so high up.", "I'm going to put them in a jar, and then I'm going to let them go again. That's what you're meant to do. Mostly."]]], func(): Game.advance_quest("fallen_stars"))
+		say([["Teo", ["Eight! They're still warm! Can you feel it? That's from being so high up.",
+			"I'm going to put them in a jar, and then I'm going to let them go again. That's what you're meant to do. Mostly."]]],
+			func(): Game.advance_quest("fallen_stars"))
 	elif Game.at_stage("fallen_stars", 0):
 		say([["Teo", "Stand in the middle of her back and lean. Some are on the left and some are on the right. Bess knows where they are. She steers a bit."]])
 	else:

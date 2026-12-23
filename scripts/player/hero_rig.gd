@@ -224,7 +224,8 @@ func _apply_materials(style: Dictionary) -> void:
 	var fleece: Color = style.get("top2", Color(0.8, 0.67, 0.5))
 	var hide: Color = style.get("boots", Color(0.36, 0.22, 0.14))
 	var mats := {
-		"skin": _mat(skin, 0.52, 0.0, {"skin_mode": 1.0, "belly_color": belly, "spot_color": skin.darkened(0.5).lerp(Color(0.2, 0.1, 0.5), 0.25), "fin_color": style.get("fin", Color(0.06, 0.1, 0.36)),
+		"skin": _mat(skin, 0.52, 0.0, {"skin_mode": 1.0, "belly_color": belly,
+		"spot_color": skin.darkened(0.5).lerp(Color(0.2, 0.1, 0.5), 0.25), "fin_color": style.get("fin", Color(0.06, 0.1, 0.36)),
 			"specular_v": 0.4, "rim_amount": 0.35, "pores": Surf.texture("skin")}),
 		"tongue": _mat(Color(0.9, 0.36, 0.42), 0.3, 0.0, {"ao_strength": 0.15}),
 		"teeth": _mat(Color(0.97, 0.95, 0.9), 0.2, 0.0, {"ao_strength": 0.1}),

@@ -16,7 +16,8 @@ const PLAN := {
 	],
 }
 ## Stacks: where, how wide the top is, how high it stands
-const STACKS := [[Vector2(-72, 26), 7.5, 17.0], [Vector2(-28, -66), 8.5, 26.0], [Vector2(88, -22), 9.5, 38.0], [Vector2(14, 70), 9.0, 31.0], [Vector2(38, -78), 5.0, 18.0], [Vector2(56, 42), 5.5, 22.0], [Vector2(24, 18), 4.5, 15.0], [Vector2(-34, 64), 5.0, 20.0]]
+const STACKS := [[Vector2(-72, 26), 7.5, 17.0], [Vector2(-28, -66), 8.5, 26.0], [Vector2(88, -22), 9.5, 38.0], [Vector2(14, 70), 9.0, 31.0],
+	[Vector2(38, -78), 5.0, 18.0], [Vector2(56, 42), 5.5, 22.0], [Vector2(24, 18), 4.5, 15.0], [Vector2(-34, 64), 5.0, 20.0]]
 const VENTS := [Vector2(-60, 21), Vector2(-24, -50), Vector2(72, -17), Vector2(10, 54)]
 const TURBINES := [1, 2, 3]
 
@@ -24,7 +25,6 @@ var turbines: Array = []         # [model, free, speed]
 var streams: Array = []
 var dragon: Node3D
 var _tail: Array = []
-var _trail: Array = []
 var _loop := Curve3D.new()
 var _ds := 0.0
 var _caught := false
@@ -95,7 +95,8 @@ func _kite(pos: Vector3, tie: Vector3, tint: Color, s := 1.0) -> Node3D:
 	mi.material_override = flat
 	n.add_child(mi)
 	for k in 5:
-		Build.box(n, Vector3(0.34, 0.16, 0.04) * s, Build.mat(FLAGS[(k + 1) % 5], 0.9), Vector3(sin(k * 1.4) * 0.3, -1.9 - k * 0.6, -0.25 * k) * s, Vector3(0, 0, 24.0 * (1 if k % 2 else -1)))
+		Build.box(n, Vector3(0.34, 0.16, 0.04) * s, Build.mat(FLAGS[(k + 1) % 5], 0.9),
+			Vector3(sin(k * 1.4) * 0.3, -1.9 - k * 0.6, -0.25 * k) * s, Vector3(0, 0, 24.0 * (1 if k % 2 else -1)))
 	Timber._shapes()
 	Timber._batch(self, Timber._stick, [Timber._between(pos - Vector3(0, 0.2, 0), tie, 0.025)], Build.mat(Color(0.9, 0.88, 0.8), 0.9), 70.0)
 	n.rotation = Vector3(-0.5, _rng.randf() * TAU, 0)
@@ -120,7 +121,8 @@ func _stacks() -> void:
 		Build.cyl(self, 0.7, 1.2, Structures.m_stone_dark(), at_ + Vector3.UP * 0.5, Vector3.ZERO, 0.5, 8)
 		var lever := Build.box(self, Vector3(0.18, 1.5, 0.18), Build.mat(Color(0.85, 0.25, 0.2), 0.4, 0.3), at_ + Vector3.UP * 1.7, Vector3(0, 0, 38))
 		var idx := k
-		Knock.make(self, at_ + Vector3.UP * 1.5, 1.2, func(): _free(idx), {"only": "wrench", "hint": "It's a brake lever. It wants the wrench. Everything wants the wrench."})
+		Knock.make(self, at_ + Vector3.UP * 1.5, 1.2, func(): _free(idx),
+			{"only": "wrench", "hint": "It's a brake lever. It wants the wrench. Everything wants the wrench."})
 		turbines.append([body, false, 0.0, lever, at_ + Vector3.UP * 1.6])
 		Pickup.place(self, c - f * 5.0 + Vector3.UP * 0.7, "health", 25)
 		treasure(c - f * 6.0 + f.cross(Vector3.UP) * 3.0, "credits", 60, "fr_wind_top_%d" % k)
@@ -144,7 +146,9 @@ func _streams() -> void:
 		var into := (b - mid) * Vector3(1, 0, 1)
 		var r0: float = STACKS[ends[i][0]][1]
 		var r1: float = STACKS[ends[i][1]][1]
-		streams.append(WindStream.make(self, [a + out.normalized() * (r0 - 2.0), a.lerp(mid, 0.45) + Vector3.UP * 3.0, mid, mid.lerp(b, 0.55) + Vector3.UP * 1.0, b - into.normalized() * (r1 + 1.5), b - into.normalized() * 2.0 - Vector3.UP * 1.0], {"active": i == 0, "radius": 5.5}))
+		streams.append(WindStream.make(self, [a + out.normalized() * (r0 - 2.0), a.lerp(mid, 0.45) + Vector3.UP * 3.0, mid,
+			mid.lerp(b, 0.55) + Vector3.UP * 1.0, b - into.normalized() * (r1 + 1.5), b - into.normalized() * 2.0 - Vector3.UP * 1.0],
+			{"active": i == 0, "radius": 5.5}))
 
 func _dragon() -> void:
 	# It flies the whole round, all four streams end to end
@@ -219,7 +223,8 @@ func tick(delta: float) -> void:
 			if pull.length() > 1.45:
 				h.global_position = lead + pull.normalized() * 1.45
 			if pull.length() > 0.2:
-				h.look_at(h.global_position + pull.normalized() * 0.5 + Vector3(0.001, 0, 0.001), Vector3.UP if absf(pull.normalized().y) < 0.95 else Vector3.RIGHT)
+				h.look_at(h.global_position + pull.normalized() * 0.5 + Vector3(0.001, 0, 0.001),
+					Vector3.UP if absf(pull.normalized().y) < 0.95 else Vector3.RIGHT)
 			lead = h.global_position
 		return
 	var chase := Game.at_stage("long_glide", 2)
@@ -248,9 +253,14 @@ func _wilds() -> void:
 	treasure(at(100, 20), "credits", 120, "fr_wind_far")
 
 func _people() -> void:
-	var zeph := person("zeph", "Zephyrine", "Kite maker", at(-69, 3), turn(190.0), w._style(Color(0.5, 0.42, 0.58), Color(0.95, 0.45, 0.35), "long", Color(0.9, 0.5, 0.35), Color(0.95, 0.9, 0.78), Color(0.3, 0.3, 0.4), {"kin": "frill", "scale": 1.05}), _talk_zeph)
-	zeph.marker_check = func(): return "!" if Game.quest_stage("long_glide") <= 0 and not Game.is_quest_done("long_glide") else ("?" if Game.at_stage("long_glide", 3) else "")
-	var pip_ := person("gust", "Gus", "Flies the small ones", at(-79, -6), turn(150.0), w._style(Color(0.62, 0.5, 0.6), Color(0.3, 0.3, 0.45), "short", Color(0.35, 0.7, 0.85), Color(1.0, 0.8, 0.4), Color(0.3, 0.3, 0.38), {"kin": "frill", "scale": 0.76}), _talk_gus)
+	var zeph := person("zeph", "Zephyrine", "Kite maker", at(-69, 3), turn(190.0),
+		w._style(Color(0.5, 0.42, 0.58), Color(0.95, 0.45, 0.35), "long", Color(0.9, 0.5, 0.35), Color(0.95, 0.9, 0.78),
+		Color(0.3, 0.3, 0.4), {"kin": "frill", "scale": 1.05}), _talk_zeph)
+	zeph.marker_check = func(): return "!" if Game.quest_stage("long_glide") <= 0 and not Game.is_quest_done("long_glide") else ("?" if Game.at_stage("long_glide",
+		3) else "")
+	var pip_ := person("gust", "Gus", "Flies the small ones", at(-79, -6), turn(150.0),
+		w._style(Color(0.62, 0.5, 0.6), Color(0.3, 0.3, 0.45), "short", Color(0.35, 0.7, 0.85), Color(1.0, 0.8, 0.4), Color(0.3, 0.3, 0.38),
+		{"kin": "frill", "scale": 0.76}), _talk_gus)
 	pip_.marker_check = func(): return "!" if not Game.quests.has("snapped_strings") else ("?" if Game.at_stage("snapped_strings", 1) else "")
 	var spots := [top(4, 1.2), top(5, 1.2), top(6, 1.2), top(7, 1.2), at(-14, -30, 1.2), at(60, -44, 1.2)]
 	for i in spots.size():
@@ -272,7 +282,9 @@ func _people() -> void:
 		u.global_position = g
 
 func _foes() -> void:
-	for q in [["trooper", -20, -36], ["duskhound", -10, -48], ["scrapper", -34, -26], ["trooper", 2, 44], ["aegis", 14, 46], ["duskhound", -4, 26], ["trooper", 60, -12], ["bulwark", 66, -24], ["duskhound", 46, -10], ["scrapper", 30, -30], ["duskhound", 54, 24]]:
+	for q in [["trooper", -20, -36], ["duskhound", -10, -48], ["scrapper", -34, -26], ["trooper", 2, 44], ["aegis", 14, 46],
+			["duskhound", -4, 26], ["trooper", 60, -12], ["bulwark", 66, -24], ["duskhound", 46, -10], ["scrapper", 30, -30],
+			["duskhound", 54, 24]]:
 		foe(q[0], at(q[1], q[2]))
 	for i in [1, 2, 3]:
 		var c := top(i)
@@ -333,10 +345,12 @@ func _talk_zeph() -> void:
 	if not Game.quests.has("long_glide"):
 		Game.start_quest("long_glide")
 	if not Game.flags.has("glider"):
-		say([["Zephyrine", ["No glider? In Windbreak? Oh, courier. That's like going to sea without a boat.", "Ask at the Stormwatch, by your ship. Hollis hands them out. Come back with one and I'll show you how to fall properly."]]])
+		say([["Zephyrine", ["No glider? In Windbreak? Oh, courier. That's like going to sea without a boat.",
+			"Ask at the Stormwatch, by your ship. Hollis hands them out. Come back with one and I'll show you how to fall properly."]]])
 		return
 	if Game.at_stage("long_glide", 0):
-		say([["Zephyrine", ["You came in on foot. Nobody comes in on foot. We fly here.", "Or we did. The Krell put the brakes on our three turbines, and the turbines are what keeps the wind going round. Now there's one stream left, and my dragon's got loose in it."]],
+		say([["Zephyrine", ["You came in on foot. Nobody comes in on foot. We fly here.",
+			"Or we did. The Krell put the brakes on our three turbines, and the turbines are what keeps the wind going round. Now there's one stream left, and my dragon's got loose in it."]],
 			["Jax", "Your WHAT?"],
 			["Zephyrine", ["It's a kite. It's nineteen metres long. I may have made it too well.", "Take the vent up to the launching rock, jump into the streaks, and open your glider. It'll carry you to the first turbine. Hit the brake, and the next stream opens. Round you go."]]], func():
 				Game.advance_quest("long_glide")
@@ -348,15 +362,20 @@ func _talk_zeph() -> void:
 	elif Game.at_stage("long_glide", 2):
 		say([["Zephyrine", "It goes round and round the four streams. It's showing off. Get in behind it and grab the tail!"]])
 	elif Game.at_stage("long_glide", 3):
-		say([["Zephyrine", ["You caught it. By hand. In mid-air. I've been trying for a WEEK, and I built it!", "It'll stay up there now, on a proper rope. Look at it. It's sulking. Beautiful. Here, you've earned this three times over."]]], func(): Game.advance_quest("long_glide"))
+		say([["Zephyrine", ["You caught it. By hand. In mid-air. I've been trying for a WEEK, and I built it!",
+			"It'll stay up there now, on a proper rope. Look at it. It's sulking. Beautiful. Here, you've earned this three times over."]]],
+			func(): Game.advance_quest("long_glide"))
 	else:
 		say([["Zephyrine", "I'm making a bigger one. Don't tell anybody. They worry."]])
 
 func _talk_gus() -> void:
 	if not Game.quests.has("snapped_strings"):
-		say([["Gus", ["All my strings snapped. All of them! In one go! I think it was the dragon.", "I had six. They'll be up on the little stacks, mostly. I'm not allowed on the stacks. I'm only allowed on the ground, and the ground's RUBBISH."]]], func(): Game.start_quest("snapped_strings"))
+		say([["Gus", ["All my strings snapped. All of them! In one go! I think it was the dragon.",
+			"I had six. They'll be up on the little stacks, mostly. I'm not allowed on the stacks. I'm only allowed on the ground, and the ground's RUBBISH."]]],
+			func(): Game.start_quest("snapped_strings"))
 	elif Game.at_stage("snapped_strings", 1):
-		say([["Gus", ["All six! Even Big Kevin! I thought Big Kevin was in the SEA by now!", "I'm going to use thicker string. And knots. I didn't do knots last time."]]], func(): Game.advance_quest("snapped_strings"))
+		say([["Gus", ["All six! Even Big Kevin! I thought Big Kevin was in the SEA by now!",
+			"I'm going to use thicker string. And knots. I didn't do knots last time."]]], func(): Game.advance_quest("snapped_strings"))
 	elif Game.at_stage("snapped_strings", 0):
 		say([["Gus", "There's a vent next to every little stack. I counted. I count things when I'm sad."]])
 	else:
@@ -373,4 +392,5 @@ func point_markers() -> void:
 	_nearest("lost_kite", 1.0)
 
 func places() -> Array:
-	return [["Kite village", p.world_at(-72, 0)], ["Launching rock", p.world_at(-72, 26)], ["Turbine", p.world_at(-28, -66)], ["Turbine ", p.world_at(88, -22)], ["Turbine  ", p.world_at(14, 70)], ["Way back", p.world_at(-112, -3)]]
+	return [["Kite village", p.world_at(-72, 0)], ["Launching rock", p.world_at(-72, 26)], ["Turbine", p.world_at(-28, -66)],
+		["Turbine ", p.world_at(88, -22)], ["Turbine  ", p.world_at(14, 70)], ["Way back", p.world_at(-112, -3)]]

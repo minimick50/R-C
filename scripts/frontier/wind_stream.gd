@@ -50,7 +50,8 @@ func _draw_air() -> void:
 				var u0 := length * (i - 1) / n
 				var e0 := clampf(minf(u0, length - u0) / 9.0, 0.0, 1.0)
 				var e1 := clampf(minf(d, length - d) / 9.0, 0.0, 1.0)
-				for v in [[last[0], u0, 0.0, e0], [last[1], u0, 1.0, e0], [now[1], d, 1.0, e1], [last[0], u0, 0.0, e0], [now[1], d, 1.0, e1], [now[0], d, 0.0, e1]]:
+				for v in [[last[0], u0, 0.0, e0], [last[1], u0, 1.0, e0], [now[1], d, 1.0, e1], [last[0], u0, 0.0, e0],
+						[now[1], d, 1.0, e1], [now[0], d, 0.0, e1]]:
 					st.set_uv(Vector2(v[1], v[2]))
 					st.set_uv2(Vector2(k / 9.0, 0))
 					st.set_color(Color(1, 1, 1, v[3]))

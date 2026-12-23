@@ -250,7 +250,8 @@ func _begin_dash() -> void:
 	_goal = _hover_point(_angle)
 	# A sweeping dash: it skims low across the arena, and burns anything in the way
 	var low := Vector3(_goal.x, floor_y + 1.6, _goal.z)
-	_dash_marker = Build.cyl(get_parent(), 0.6, 0.05, Build.glow(Color(1.0, 0.5, 0.8, 0.5), 2.0), Vector3(_goal.x, floor_y + 0.08, _goal.z), Vector3.ZERO, -1.0, 16)
+	_dash_marker = Build.cyl(get_parent(), 0.6, 0.05, Build.glow(Color(1.0, 0.5, 0.8, 0.5), 2.0), Vector3(_goal.x, floor_y + 0.08, _goal.z),
+		Vector3.ZERO, -1.0, 16)
 	_dash_marker.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_dash_marker.scale = Vector3(3.0, 1, 3.0)
 	_goal = low

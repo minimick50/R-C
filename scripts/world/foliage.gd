@@ -106,7 +106,8 @@ static func rocks(parent: Node3D, transforms: Array, tint: Color) -> void:
 
 # ------------------------------------------------------------------ scatter
 ## Many copies of one mesh. Large sets are split into areas so that only the ones in view are drawn.
-static func scatter(parent: Node3D, m: Mesh, transforms: Array, material: Material, colors: Array = [], shadows := true, visibility_end := 0.0, apart := false) -> MultiMeshInstance3D:
+static func scatter(parent: Node3D, m: Mesh, transforms: Array, material: Material, colors: Array = [], shadows := true,
+		visibility_end := 0.0, apart := false) -> MultiMeshInstance3D:
 	var cell := 45.0
 	var areas := {}
 	var span := Rect2(Vector2(transforms[0].origin.x, transforms[0].origin.z), Vector2.ZERO) if not transforms.is_empty() else Rect2()

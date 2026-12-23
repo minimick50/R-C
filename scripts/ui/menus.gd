@@ -15,7 +15,9 @@ var _content: VBoxContainer
 var _map_canvas: Control
 var shop_title := "DEZ'S TRADING POST"
 
-const TABS := [["pause", "PAUSED", "package"], ["journal", "JOURNAL", "book-open"], ["map", "MAP", "map-trifold"], ["training", "TRAINING", "lightning"], ["rogues", "ROGUES", "robot"], ["pastimes", "PASTIMES", "trophy"], ["stamps", "STAMPS", "stamp"], ["settings", "SETTINGS", "gear-six"]]
+const TABS := [["pause", "PAUSED", "package"], ["journal", "JOURNAL", "book-open"], ["map", "MAP", "map-trifold"],
+	["training", "TRAINING", "lightning"], ["rogues", "ROGUES", "robot"], ["pastimes", "PASTIMES", "trophy"], ["stamps", "STAMPS", "stamp"],
+	["settings", "SETTINGS", "gear-six"]]
 
 const SHOP := [
 	{"id": "blaster", "name": "Blaster: Focused Coils", "desc": "+30% blaster damage per rank", "cost": [40, 90, 160], "max": 3},
@@ -29,7 +31,8 @@ const SHOP := [
 	{"id": "grav", "name": "Grav Sling: Deep Well", "desc": "+30% well damage per rank, wider and longer wells", "cost": [170, 260, 360], "max": 3},
 	{"id": "disc", "name": "Ricochet Disc: Lantern Edge", "desc": "+30% disc damage and one more bounce per rank", "cost": [180, 270, 380], "max": 3},
 	{"id": "tether", "name": "Lumen Tether: Long Reach", "desc": "+6 m tether reach and +1 s hang time per rank", "cost": [200, 300, 420], "max": 3},
-	{"id": "uplink", "name": "Pip Uplink: Overclock", "desc": "Pip hacks 30% faster, reaches 5 m further and jams robots 1 s longer per rank", "cost": [220, 320, 440], "max": 3},
+	{"id": "uplink", "name": "Pip Uplink: Overclock",
+	"desc": "Pip hacks 30% faster, reaches 5 m further and jams robots 1 s longer per rank", "cost": [220, 320, 440], "max": 3},
 	{"id": "glider", "name": "Gust Glider: Wide Wings", "desc": "Glide faster and sink slower per rank", "cost": [240, 340, 460], "max": 3},
 	{"id": "postmark", "name": "Postmark: Fresh Ink", "desc": "Postmarks last 15 s longer and land 30% harder per rank", "cost": [260, 360, 480], "max": 3},
 	{"id": "ship_guns", "name": "Kestrel: Twin Cannons", "desc": "+25% cannon damage in space per rank", "cost": [150, 260, 380], "max": 3},
@@ -251,8 +254,11 @@ func _build_pause() -> void:
 ## How the whole journey is going, as label and value.
 func _tally() -> Array:
 	var pads := Game.collected.keys().filter(func(k): return (QuestData.DATAPADS.has(k) or FrontierQuests.PADS.has(k))).size()
-	return [["Level", "%d   (%d / %d XP)" % [Game.level, Game.xp, Game.xp_for_next()]], ["Credits", str(Game.credits)], ["Robots defeated", str(Game.enemies_defeated)],
-		["Rogues' gallery", "%d / %d" % [Rogues.count(), Rogues.LIST.size()]], ["Stamps", "%d / %d" % [Album.count(), Album.STAMPS.size()]], ["Records", "%d / %d" % [pads, QuestData.DATAPADS.size() + FrontierQuests.PADS.size()]], ["Time on the road", _time(Game.play_time)]]
+	return [["Level", "%d   (%d / %d XP)" % [Game.level, Game.xp, Game.xp_for_next()]], ["Credits", str(Game.credits)],
+		["Robots defeated", str(Game.enemies_defeated)],
+		["Rogues' gallery", "%d / %d" % [Rogues.count(), Rogues.LIST.size()]], ["Stamps", "%d / %d" % [Album.count(), Album.STAMPS.size()]],
+		["Records", "%d / %d" % [pads, QuestData.DATAPADS.size() + FrontierQuests.PADS.size()]],
+		["Time on the road", _time(Game.play_time)]]
 
 func _row(parent: Control, what: String, value: String) -> void:
 	var hb := HBoxContainer.new()
@@ -360,17 +366,22 @@ func _build_pastimes() -> void:
 		var what := _text(String(past[0]).get_slice(",", 0), 16, Color(0.86, 0.9, 0.94), vb)
 		what.custom_minimum_size = Vector2(176, 44)
 		var best := Pastime.record(id)
-		_text("Best: %s" % best if best != "" else "Not tried yet", 17, UI.GOLD if got else (UI.CREAM if best != "" else UI.MUTED), vb).custom_minimum_size = Vector2(176, 0)
+		_text("Best: %s" % best if best != "" else "Not tried yet", 17, UI.GOLD if got else (UI.CREAM if best != "" else UI.MUTED),
+			vb).custom_minimum_size = Vector2(176, 0)
 		var room := Control.new()
 		room.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		vb.add_child(room)
-		_text("Fish: %d of %d kinds" % [Fish.count(id), Fish.KINDS[id].size()], 15, UI.CYAN if Fish.count(id) >= Fish.KINDS[id].size() else UI.MUTED, vb).custom_minimum_size = Vector2(176, 0)
+		_text("Fish: %d of %d kinds" % [Fish.count(id), Fish.KINDS[id].size()], 15,
+			UI.CYAN if Fish.count(id) >= Fish.KINDS[id].size() else UI.MUTED, vb).custom_minimum_size = Vector2(176, 0)
 		if QuarterPlans.PLANS.has(id):
 			var spare := Pastime.best(PostRound.key(id))
-			_text("Post round: %s" % ("%d s to spare" % int(spare) if spare > 0.0 else "not yet"), 15, UI.CYAN if spare > 0.0 else UI.MUTED, vb).custom_minimum_size = Vector2(176, 0)
+			_text("Post round: %s" % ("%d s to spare" % int(spare) if spare > 0.0 else "not yet"), 15, UI.CYAN if spare > 0.0 else UI.MUTED,
+				vb).custom_minimum_size = Vector2(176, 0)
 		var ex := Express.best(id)
 		if ex > 0.0:
-			_text("Express: %s%s" % [Contracts._clock(ex), "  (%s)" % Express.RANKS[Express.rank(id)].capitalize() if Express.rank(id) > 0 else ""], 15, Contracts.RANK_COLORS[Express.rank(id)], vb).custom_minimum_size = Vector2(176, 0)
+			_text("Express: %s%s" % [Contracts._clock(ex),
+				"  (%s)" % Express.RANKS[Express.rank(id)].capitalize() if Express.rank(id) > 0 else ""], 15,
+				Contracts.RANK_COLORS[Express.rank(id)], vb).custom_minimum_size = Vector2(176, 0)
 		card.mouse_filter = Control.MOUSE_FILTER_STOP
 		card.mouse_entered.connect(func(): hint.text = past[2])
 	_content.add_child(hint)
@@ -498,7 +509,8 @@ func _build_contracts() -> void:
 		var about := _text(job["about"], 17, Color(0.82, 0.87, 0.92), vb)
 		about.custom_minimum_size = Vector2(260, 120)
 		var best := Contracts.best_of(c.world, id)
-		_text("%s   %s" % [Contracts.RANKS[rank].capitalize(), "best %s" % Contracts._clock(best)] if rank > 0 else "Not done yet", 20, Contracts.RANK_COLORS[rank], vb)
+		_text("%s   %s" % [Contracts.RANKS[rank].capitalize(), "best %s" % Contracts._clock(best)] if rank > 0 else "Not done yet", 20,
+			Contracts.RANK_COLORS[rank], vb)
 		var gap := Control.new()
 		gap.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		vb.add_child(gap)
@@ -841,7 +853,8 @@ func _old_map() -> Dictionary:
 		return w.map_info()
 	return {
 		"title": "VERDANCE  -  SURVEY MAP", "half": Terrain.HALF_SIZE,
-		"places": [["Landing site", Terrain.SHIP], ["Mossgate", Terrain.TOWN], ["Varn's camp", Terrain.CAMP], ["Sunken Observatory", Terrain.RUINS], ["East grove", Terrain.GROVE], ["Western gully", Terrain.GULLY]],
+		"places": [["Landing site", Terrain.SHIP], ["Mossgate", Terrain.TOWN], ["Varn's camp", Terrain.CAMP],
+		["Sunken Observatory", Terrain.RUINS], ["East grove", Terrain.GROVE], ["Western gully", Terrain.GULLY]],
 	}
 
 ## Walks the world once and notes the colour and height of the ground: the chart is drawn from that.
@@ -924,7 +937,8 @@ func _draw_map() -> void:
 		var right := Vector2(-fwd.y, fwd.x)
 		for r in [[1.35, ink], [1.0, Color(0.25, 0.85, 1.0)]]:
 			var k: float = r[0]
-			c.draw_colored_polygon(PackedVector2Array([pp + fwd * 15 * k, pp - fwd * 9 * k + right * 9 * k, pp - fwd * 4 * k, pp - fwd * 9 * k - right * 9 * k]), r[1])
+			c.draw_colored_polygon(PackedVector2Array([pp + fwd * 15 * k, pp - fwd * 9 * k + right * 9 * k, pp - fwd * 4 * k,
+				pp - fwd * 9 * k - right * 9 * k]), r[1])
 	# Compass rose
 	var o := Vector2(side + 30 + (1028.0 - side - 30.0) * 0.5, 100)
 	c.draw_arc(o, 74, 0, TAU, 64, Color(UI.ORANGE, 0.9), 3.0, true)
@@ -983,7 +997,9 @@ func _build_shop() -> void:
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 14)
 		card.add_child(row)
-		var pic: String = {"tether": "link", "uplink": "broadcast", "glider": "parachute", "postmark": "stamp", "ship_guns": "crosshair", "ship_shield": "shield", "ship_engine": "rocket-launch", "ship_missiles": "paper-plane-tilt", "armor": "shield", "quiver": "package", "refill": "package", "medkit": "first-aid-kit"}.get(item["id"], "gun_" + item["id"])
+		var pic: String = {"tether": "link", "uplink": "broadcast", "glider": "parachute", "postmark": "stamp", "ship_guns": "crosshair",
+			"ship_shield": "shield", "ship_engine": "rocket-launch", "ship_missiles": "paper-plane-tilt", "armor": "shield",
+			"quiver": "package", "refill": "package", "medkit": "first-aid-kit"}.get(item["id"], "gun_" + item["id"])
 		row.add_child(UI.image(pic, Vector2(104, 70) if pic.begins_with("gun_") else Vector2(104, 52), Color.WHITE if pic.begins_with("gun_") else UI.ORANGE))
 		var box := VBoxContainer.new()
 		box.custom_minimum_size = Vector2(384, 0)

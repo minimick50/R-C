@@ -6,7 +6,8 @@ const PLAN := {
 	"title": "The Orchard", "out": Vector2(0, 1), "res": 170, "row": 44, "gate": 32.0, "gate_h": [4.0, 5.0], "from": Vector2(-34, 96),
 	"base": 7.0, "rough": 8.0, "grain": 0.011,
 	"zones": [
-		[Vector2(-70, 0), 13.0, 5.4, 12.0], [Vector2(8, 4), 25.0, 5.0, 14.0], [Vector2(-30, -72), 11.0, 11.0, 16.0], [Vector2(38, 72), 11.0, 14.0, 18.0], [Vector2(82, -28), 11.0, 18.0, 20.0], [Vector2(-28, 62), 12.0, 5.2, 10.0],
+		[Vector2(-70, 0), 13.0, 5.4, 12.0], [Vector2(8, 4), 25.0, 5.0, 14.0], [Vector2(-30, -72), 11.0, 11.0, 16.0],
+		[Vector2(38, 72), 11.0, 14.0, 18.0], [Vector2(82, -28), 11.0, 18.0, 20.0], [Vector2(-28, 62), 12.0, 5.2, 10.0],
 	],
 	"roads": [
 		[Vector2(-90, -1), Vector2(-70, 0), Vector2(-42, 3), Vector2(-16, 4)],
@@ -20,7 +21,8 @@ const MILLS := [Vector2(-30, -72), Vector2(38, 72), Vector2(82, -28)]
 const BARN := Vector2(8, 4)
 const PEN := Vector2(-28, 62)
 const POND := Vector2(-70, 46)
-const FLEECE := [Color(0.97, 0.95, 0.91), Color(0.97, 0.95, 0.91), Color(0.93, 0.86, 0.76), Color(0.97, 0.95, 0.91), Color(0.36, 0.31, 0.33), Color(0.97, 0.95, 0.91), Color(0.95, 0.78, 0.82), Color(0.97, 0.95, 0.91), Color(0.78, 0.84, 0.95)]
+const FLEECE := [Color(0.97, 0.95, 0.91), Color(0.97, 0.95, 0.91), Color(0.93, 0.86, 0.76), Color(0.97, 0.95, 0.91),
+	Color(0.36, 0.31, 0.33), Color(0.97, 0.95, 0.91), Color(0.95, 0.78, 0.82), Color(0.97, 0.95, 0.91), Color(0.78, 0.84, 0.95)]
 
 var mills: Array = []            # [model, clamp, free, sails' speed]
 var siege: Siege
@@ -51,7 +53,8 @@ func _rows() -> void:
 	var spots := []
 	var tints := []
 	var fruit := []
-	for block in [[Vector2(-46, 26), 0.35, 4, 5], [Vector2(-8, -44), -0.2, 6, 4], [Vector2(56, 30), 0.5, 5, 6], [Vector2(-2, 88), 0.0, 5, 3], [Vector2(46, -66), 0.3, 6, 4], [Vector2(86, 22), 0.1, 3, 5]]:
+	for block in [[Vector2(-46, 26), 0.35, 4, 5], [Vector2(-8, -44), -0.2, 6, 4], [Vector2(56, 30), 0.5, 5, 6],
+			[Vector2(-2, 88), 0.0, 5, 3], [Vector2(46, -66), 0.3, 6, 4], [Vector2(86, 22), 0.1, 3, 5]]:
 		for i in block[2]:
 			for j in block[3]:
 				var q: Vector2 = block[0] + Vector2(i - block[2] * 0.5, j - block[3] * 0.5).rotated(block[1]) * 8.0
@@ -69,7 +72,8 @@ func _rows() -> void:
 				Build.collider_cyl(_trunks(), 0.4, 5.0, g + Vector3.UP * 2.4)
 				for k in 3:
 					var t := _rng.randf() * TAU
-					fruit.append(Transform3D(Basis.from_scale(Vector3.ONE * _rng.randf_range(0.26, 0.4)), g + Vector3(cos(t) * _rng.randf_range(1.2, 2.6), 0.14, sin(t) * _rng.randf_range(1.2, 2.6))))
+					fruit.append(Transform3D(Basis.from_scale(Vector3.ONE * _rng.randf_range(0.26, 0.4)),
+						g + Vector3(cos(t) * _rng.randf_range(1.2, 2.6), 0.14, sin(t) * _rng.randf_range(1.2, 2.6))))
 	Foliage.scatter(self, Foliage.plant("blossom"), spots, Foliage.make_material(0.0, 0.08), tints, true)
 	var ball := SphereMesh.new()
 	ball.radius = 0.5
@@ -107,7 +111,8 @@ func _mills() -> void:
 		match i:
 			0:
 				# A plain wooden stair
-				Timber.walk(self, [foot - f * 9.5 + Vector3.UP * (Terrain.height_at((foot - f * 9.5).x, (foot - f * 9.5).z) - c.y + 0.1), foot - f * 1.4 + Vector3.UP * 4.9, c - side * 4.3 + Vector3.UP * 5.05], 2.0, {"posts": true})
+				Timber.walk(self, [foot - f * 9.5 + Vector3.UP * (Terrain.height_at((foot - f * 9.5).x, (foot - f * 9.5).z) - c.y + 0.1),
+					foot - f * 1.4 + Vector3.UP * 4.9, c - side * 4.3 + Vector3.UP * 5.05], 2.0, {"posts": true})
 			1:
 				# A hay cart with a good spring in it
 				var h := c - side * 7.4
@@ -169,7 +174,8 @@ func _farm() -> void:
 	add_child(siege)
 	siege.global_position = c
 	siege.reach = 48.0
-	siege.waves = [["scrapper", "scrapper", "trooper", "trooper"], ["trooper", "hornet", "aegis", "scrapper"], ["bulwark", "hornet", "trooper", "trooper"], ["*bruiser", "aegis", "trooper"]]
+	siege.waves = [["scrapper", "scrapper", "trooper", "trooper"], ["trooper", "hornet", "aegis", "scrapper"],
+		["bulwark", "hornet", "trooper", "trooper"], ["*bruiser", "aegis", "trooper"]]
 	siege.gates = [at(26, -22), at(30, 20), at(-2, 30)]
 	siege.won.connect(_saved)
 	siege.lost.connect(func(): Game.say("Pip", "They're IN the barn! They're writing things down! Get back here!"))
@@ -180,12 +186,18 @@ func _people() -> void:
 	prop("dress/shrine", at(-82, -10), turn(60.0), 1.1)
 	prop("props/prop_stall", at(-66, 8), turn(200.0), 1.1, Vector3(3.0, 2.4, 2.0))
 	prop("dress/cart", at(-76, 8), turn(110.0), 1.1, Vector3(2.4, 1.4, 3.0))
-	var nan := person("bramble", "Nan Bramble", "Orchard keeper", at(-68, -2), turn(180.0), w._style(Color(0.78, 0.58, 0.46), Color(0.86, 0.84, 0.82), "bun", Color(0.5, 0.3, 0.45), Color(0.95, 0.9, 0.8), Color(0.32, 0.28, 0.3), {"scale": 0.92}), _talk_nan)
-	nan.marker_check = func(): return "!" if Game.quest_stage("harvest") <= 0 and not Game.is_quest_done("harvest") else ("?" if Game.at_stage("harvest", 3) else "")
-	var corin := person("corin", "Corin", "Woolly wrangler, first day", at(-34, 47), turn(200.0), w._style(Color(0.56, 0.4, 0.3), Color(0.3, 0.2, 0.14), "short", Color(0.4, 0.55, 0.35), Color(0.85, 0.75, 0.5), Color(0.35, 0.3, 0.26), {"hat": "cap", "scale": 0.86}), _talk_corin)
+	var nan := person("bramble", "Nan Bramble", "Orchard keeper", at(-68, -2), turn(180.0),
+		w._style(Color(0.78, 0.58, 0.46), Color(0.86, 0.84, 0.82), "bun", Color(0.5, 0.3, 0.45), Color(0.95, 0.9, 0.8),
+		Color(0.32, 0.28, 0.3), {"scale": 0.92}), _talk_nan)
+	nan.marker_check = func(): return "!" if Game.quest_stage("harvest") <= 0 and not Game.is_quest_done("harvest") else ("?" if Game.at_stage("harvest",
+		3) else "")
+	var corin := person("corin", "Corin", "Woolly wrangler, first day", at(-34, 47), turn(200.0),
+		w._style(Color(0.56, 0.4, 0.3), Color(0.3, 0.2, 0.14), "short", Color(0.4, 0.55, 0.35), Color(0.85, 0.75, 0.5),
+		Color(0.35, 0.3, 0.26), {"hat": "cap", "scale": 0.86}), _talk_corin)
 	corin.marker_check = func(): return "!" if not Game.quests.has("woollies") else ("?" if Game.at_stage("woollies", 1) else "")
 	var pen := at(PEN.x, PEN.y)
-	var out := [Vector2(-50, 74), Vector2(-6, 58), Vector2(-52, 30), Vector2(4, 74), Vector2(-14, 40), Vector2(-46, 88), Vector2(24, 48), Vector2(-60, 66), Vector2(-20, 90)]
+	var out := [Vector2(-50, 74), Vector2(-6, 58), Vector2(-52, 30), Vector2(4, 74), Vector2(-14, 40), Vector2(-46, 88), Vector2(24, 48),
+		Vector2(-60, 66), Vector2(-20, 90)]
 	var done := Game.quest_stage("woollies") >= 1 or Game.is_quest_done("woollies")
 	for i in out.size():
 		var inside_ := done or Game.flags.has("woolly_%d" % i)
@@ -200,7 +212,9 @@ func _people() -> void:
 	treasure(at(30, 92), "credits", 60, "fr_orchard_far")
 
 func _foes() -> void:
-	for q in [["trooper", -36, -64], ["scrapper", -24, -62], ["trooper", -22, -78], ["hornet", -34, -84], ["scrapper", 30, 62], ["aegis", 44, 62], ["trooper", 48, 74], ["hornet", 34, 84], ["bulwark", 72, -24], ["trooper", 84, -40], ["trooper", 92, -26], ["scrapper", 74, -36], ["duskhound", 60, 46], ["duskhound", 56, -50]]:
+	for q in [["trooper", -36, -64], ["scrapper", -24, -62], ["trooper", -22, -78], ["hornet", -34, -84], ["scrapper", 30, 62],
+			["aegis", 44, 62], ["trooper", 48, 74], ["hornet", 34, 84], ["bulwark", 72, -24], ["trooper", 84, -40], ["trooper", 92, -26],
+			["scrapper", 74, -36], ["duskhound", 60, 46], ["duskhound", 56, -50]]:
 		foe(q[0], at(q[1], q[2]))
 	for q in [[-40, -76, "health"], [46, 80, "health"], [90, -20, "health"], [14, 28, "bolts"], [-20, -6, "bolts"]]:
 		Pickup.place(self, at(q[0], q[1], 0.7), q[2], 25 if q[2] == "health" else 6)
@@ -267,7 +281,8 @@ func _talk_nan() -> void:
 	if not Game.quests.has("harvest"):
 		Game.start_quest("harvest")
 	if Game.at_stage("harvest", 0):
-		say([["Nan Bramble", ["You're the courier! Look at you. You want feeding.", "Well, you can't be fed. That's the trouble. The Krell have clamped my mills. All three. 'Unlicensed use of wind.' WIND!"]],
+		say([["Nan Bramble", ["You're the courier! Look at you. You want feeding.",
+			"Well, you can't be fed. That's the trouble. The Krell have clamped my mills. All three. 'Unlicensed use of wind.' WIND!"]],
 			["Jax", "Where are the clamps?"],
 			["Nan Bramble", ["Up on the galleries. One's got a stair. One's got a hay cart that I've been meaning to fix the springs on. And one's up the big hill, behind some crates.", "No mills, no flour. No flour, no supper. And it's harvest supper TONIGHT."]]], func():
 				Game.advance_quest("harvest")
@@ -279,15 +294,21 @@ func _talk_nan() -> void:
 	elif Game.at_stage("harvest", 2):
 		say([["Nan Bramble", "Never mind me! The BARN! The whole harvest's in there!"]])
 	elif Game.at_stage("harvest", 3):
-		say([["Nan Bramble", ["Not a single sack gone. I counted. Then I counted again, because I was enjoying it.", "Sit down. Sit DOWN. There's bread, there's plum jam, there's a pie with your name on it. I spelt it 'Jacks'. It's still yours."]]], func(): Game.advance_quest("harvest"))
+		say([["Nan Bramble", ["Not a single sack gone. I counted. Then I counted again, because I was enjoying it.",
+			"Sit down. Sit DOWN. There's bread, there's plum jam, there's a pie with your name on it. I spelt it 'Jacks'. It's still yours."]]],
+			func(): Game.advance_quest("harvest"))
 	else:
 		say([["Nan Bramble", "There's always a place at the table for you. And one for the little robot. It doesn't eat, but it likes to be asked."]])
 
 func _talk_corin() -> void:
 	if not Game.quests.has("woollies"):
-		say([["Corin", ["Have you ever lost nine of something? On your first day?", "They're not clever, but they're FAST. They run away from you. So if you get behind them, they run at the pen. That's the whole job. It sounds so easy when you say it."]]], func(): Game.start_quest("woollies"))
+		say([["Corin", ["Have you ever lost nine of something? On your first day?",
+			"They're not clever, but they're FAST. They run away from you. So if you get behind them, they run at the pen. That's the whole job. It sounds so easy when you say it."]]],
+			func(): Game.start_quest("woollies"))
 	elif Game.at_stage("woollies", 1):
-		say([["Corin", ["Nine! NINE! There's even the pink one! Nobody's ever got the pink one in!", "Nan said if I lost them I'd be on turnips. I hate turnips. You've saved my life, basically."]]], func(): Game.advance_quest("woollies"))
+		say([["Corin", ["Nine! NINE! There's even the pink one! Nobody's ever got the pink one in!",
+			"Nan said if I lost them I'd be on turnips. I hate turnips. You've saved my life, basically."]]],
+			func(): Game.advance_quest("woollies"))
 	elif Game.at_stage("woollies", 0):
 		say([["Corin", "Get round the back of them and walk. Don't run. If you jump on one you'll go up in the air, and it'll look really smug."]])
 	else:
@@ -308,4 +329,6 @@ func point_markers() -> void:
 			w.markers["woolly"].global_position = (s as Node3D).global_position + Vector3.UP * 2.4
 
 func places() -> Array:
-	return [["Nan's stall", p.world_at(-70, 0)], ["The barn", p.world_at(8, 4)], ["Stair Mill", p.world_at(-30, -72)], ["Hay Mill", p.world_at(38, 72)], ["Hill Mill", p.world_at(82, -28)], ["Woolly pen", p.world_at(-28, 62)], ["Way back", p.world_at(-112, -1)]]
+	return [["Nan's stall", p.world_at(-70, 0)], ["The barn", p.world_at(8, 4)], ["Stair Mill", p.world_at(-30, -72)],
+		["Hay Mill", p.world_at(38, 72)], ["Hill Mill", p.world_at(82, -28)], ["Woolly pen", p.world_at(-28, 62)],
+		["Way back", p.world_at(-112, -1)]]

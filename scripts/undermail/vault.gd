@@ -96,7 +96,8 @@ func _begin(kind: String, length: float, rise := 0.0, side := 0) -> Dictionary:
 	add_child(n)
 	n.position = _at
 	n.rotation.y = _yaw
-	var r := {"node": n, "kind": kind, "len": length, "rise": rise, "side": side, "yaw": _yaw, "locked": false, "door": null, "index": rooms.size(), "seen": false, "done": false}
+	var r := {"node": n, "kind": kind, "len": length, "rise": rise, "side": side, "yaw": _yaw, "locked": false, "door": null,
+		"index": rooms.size(), "seen": false, "done": false}
 	r["spot"] = n.to_global(Vector3(0, 0.3, 2.4 if not rooms.is_empty() else 4.2))
 	rooms.append(r)
 	_shell(r)
@@ -222,8 +223,10 @@ func _pit(r: Dictionary) -> void:
 			var x: float = s * 4.2
 			Build.box(n, Vector3(2.2, 0.3, length), _belt_skin(3.0 * s), Vector3(x, PIT + 2.4, length * 0.5))
 			for k in 4:
-				var p := Models.place(n, "parcel_stack" if k % 2 == 0 else "props/prop_crate", Vector3(x, PIT + 2.55, 0), rng.randf() * 360.0, 0.5 if k % 2 == 0 else 0.9)
-				_runs.append([p, Vector3(x, PIT + 2.55, 0.0 if s > 0 else length), Vector3(x, PIT + 2.55, length if s > 0 else 0.0), 3.0, float(k) / 4.0, r["index"]])
+				var p := Models.place(n, "parcel_stack" if k % 2 == 0 else "props/prop_crate", Vector3(x, PIT + 2.55, 0),
+					rng.randf() * 360.0, 0.5 if k % 2 == 0 else 0.9)
+				_runs.append([p, Vector3(x, PIT + 2.55, 0.0 if s > 0 else length), Vector3(x, PIT + 2.55, length if s > 0 else 0.0), 3.0,
+					float(k) / 4.0, r["index"]])
 
 func _water(tint: Color) -> Material:
 	var m := StandardMaterial3D.new()
@@ -358,7 +361,8 @@ func _furnish(r: Dictionary) -> void:
 			if rise > 0.5:
 				columns.append(Transform3D(turn, Vector3(sx * W, rise, z)))
 			if k % 2 == (0 if sx > 0 else 1):
-				Build.light(n, Vector3(sx * (W - 1.6), 5.9 + (rise * 0.5 if rise > 0.5 else 0.0), z), (look["light"] as Color).lerp(Color.WHITE, 0.45), look.get("power", 2.2), 13.5 + rise * 0.4)
+				Build.light(n, Vector3(sx * (W - 1.6), 5.9 + (rise * 0.5 if rise > 0.5 else 0.0), z),
+					(look["light"] as Color).lerp(Color.WHITE, 0.45), look.get("power", 2.2), 13.5 + rise * 0.4)
 		z += 6.0
 		k += 1
 	Models.many(n, "undermail/pilaster", columns, _skin("wall"), {"shadow": false})
@@ -402,7 +406,9 @@ func _rings(n: Node3D, at: Array) -> void:
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	n.add_child(mi)
 
-const POSTERS := ["RAIN OR\nMETEORS,\nIT ARRIVES", "HAVE YOU\nSTAMPED\nIT?", "THIS WAY UP\nMEANS\nTHIS WAY UP", "A LETTER\nIS A PERSON\nWAITING", "MIND YOUR\nTAIL ON\nTHE BELTS", "FRAGILE\nIS NOT A\nCHALLENGE", "NO POST\nLEFT\nBEHIND", "LICK STAMPS\nNOT\nHAMMERS"]
+const POSTERS := ["RAIN OR\nMETEORS,\nIT ARRIVES", "HAVE YOU\nSTAMPED\nIT?", "THIS WAY UP\nMEANS\nTHIS WAY UP",
+	"A LETTER\nIS A PERSON\nWAITING", "MIND YOUR\nTAIL ON\nTHE BELTS", "FRAGILE\nIS NOT A\nCHALLENGE", "NO POST\nLEFT\nBEHIND",
+	"LICK STAMPS\nNOT\nHAMMERS"]
 
 ## Between the columns: windows on to nothing in particular, posters, clocks and pipes.
 func _bays(r: Dictionary) -> void:
@@ -427,7 +433,8 @@ func _bays(r: Dictionary) -> void:
 					Build.box(face, Vector3(2.2, 0.08, 0.08), _mat["iron"], Vector3(0, 4.9, 0.12))
 				1:
 					Build.box(face, Vector3(1.9, 2.5, 0.08), _mat["brass"], Vector3(0, 4.5, 0.02))
-					Build.box(face, Vector3(1.75, 2.35, 0.08), Build.mat([Color(0.8, 0.27, 0.2), Color(0.16, 0.36, 0.5), Color(0.87, 0.68, 0.3), Color(0.24, 0.42, 0.32)][rng.randi() % 4], 0.8), Vector3(0, 4.5, 0.05))
+					Build.box(face, Vector3(1.75, 2.35, 0.08), Build.mat([Color(0.8, 0.27, 0.2), Color(0.16, 0.36, 0.5),
+						Color(0.87, 0.68, 0.3), Color(0.24, 0.42, 0.32)][rng.randi() % 4], 0.8), Vector3(0, 4.5, 0.05))
 					Build.label(face, POSTERS[rng.randi() % POSTERS.size()], Vector3(0, 4.5, 0.12), Color(1.0, 0.95, 0.84), 40, false)
 				2:
 					Build.cyl(face, 0.95, 0.2, _mat["brass"], Vector3(0, 4.9, 0.05), Vector3(90, 0, 0), -1.0, 28)
@@ -437,7 +444,8 @@ func _bays(r: Dictionary) -> void:
 						Build.box(hand, Vector3(0.07, h[0], 0.03), _mat["iron"], Vector3(0, h[0] * 0.5, 0))
 				3:
 					for x in [-0.7, 0.0, 0.7]:
-						Build.cyl(face, 0.17, 5.0, Build.mat([Color(0.74, 0.44, 0.28), Color(0.3, 0.5, 0.42), Color(0.74, 0.44, 0.28)][int(x * 2.0 + 2.0) % 3], 0.4, 0.7), Vector3(x, 5.2, 0.24), Vector3.ZERO, -1.0, 10)
+						Build.cyl(face, 0.17, 5.0, Build.mat([Color(0.74, 0.44, 0.28), Color(0.3, 0.5, 0.42),
+							Color(0.74, 0.44, 0.28)][int(x * 2.0 + 2.0) % 3], 0.4, 0.7), Vector3(x, 5.2, 0.24), Vector3.ZERO, -1.0, 10)
 						Build.cyl(face, 0.25, 0.16, _mat["brass"], Vector3(x, 3.4 + absf(x), 0.24), Vector3.ZERO, -1.0, 12)
 		z += 6.0
 
@@ -478,7 +486,8 @@ func _far_wall(r: Dictionary) -> void:
 			Build.cyl(n, 2.05, 0.35, Build.glow(Color(1.0, 0.94, 0.78), 0.9), Vector3(0, y + 6.4, length - 0.14), Vector3(90, 0, 0), -1.0, 40)
 			for k in 12:
 				var a := k * TAU / 12.0
-				Build.box(n, Vector3(0.1, 0.36 if k % 3 == 0 else 0.2, 0.05), _mat["iron"], Vector3(sin(a) * 1.72, y + 6.4 + cos(a) * 1.72, length - 0.34), Vector3(0, 0, -rad_to_deg(a)))
+				Build.box(n, Vector3(0.1, 0.36 if k % 3 == 0 else 0.2, 0.05), _mat["iron"],
+					Vector3(sin(a) * 1.72, y + 6.4 + cos(a) * 1.72, length - 0.34), Vector3(0, 0, -rad_to_deg(a)))
 			for h in [[1.0, 0.13, 125.0], [1.5, 0.08, 60.0]]:
 				var hand := Build.pivot(n, Vector3(0, y + 6.4, length - 0.36), Vector3(0, 0, h[2]))
 				Build.box(hand, Vector3(h[1], h[0], 0.05), _mat["iron"], Vector3(0, float(h[0]) * 0.42, 0))
@@ -494,7 +503,8 @@ func _far_wall(r: Dictionary) -> void:
 			for x in [-2.4, 2.4]:
 				_banner(n, Vector3(x, y + 9.2, length - 0.02), PI, 3.6)
 	var off: float = -float(r["side"]) if r["side"] != 0 else 1.0
-	for g in [["parcel_heap", 6.2, 8.4, 0.62, Vector3(2.0, 1.3, 2.0)], ["parcel_stack", 6.7, 5.4, 0.6, Vector3(1.6, 1.6, 1.2)], ["props/prop_bench", 6.9, 2.7, 1.0, Vector3(0.9, 0.9, 1.9)]]:
+	for g in [["parcel_heap", 6.2, 8.4, 0.62, Vector3(2.0, 1.3, 2.0)], ["parcel_stack", 6.7, 5.4, 0.6, Vector3(1.6, 1.6, 1.2)],
+			["props/prop_bench", 6.9, 2.7, 1.0, Vector3(0.9, 0.9, 1.9)]]:
 		if int(r["index"]) % 3 != 1 and g[2] < 3.2:
 			continue
 		var id: String = "dress/parcel_heap" if g[0] == "parcel_heap" else g[0]
@@ -525,18 +535,24 @@ func _growth(r: Dictionary) -> void:
 		var y: float = r["rise"] if z > length - 11.0 else 0.0
 		match what:
 			"green":
-				Foliage.single(n, ["fern", "bush", "flower"][i % 3], Vector3(sx * (W - 0.7), y if (z < 5.5 or z > length - 11.0) else 2.6, z), [1.2, 0.5, 1.0][i % 3] * rng.randf_range(0.8, 1.3), rng.randf() * TAU)
+				Foliage.single(n, ["fern", "bush", "flower"][i % 3], Vector3(sx * (W - 0.7), y if (z < 5.5 or z > length - 11.0) else 2.6,
+					z), [1.2, 0.5, 1.0][i % 3] * rng.randf_range(0.8, 1.3), rng.randf() * TAU)
 				for q in 3:
 					var l := rng.randf_range(1.2, 3.6)
-					Build.cyl(n, 0.05, l, Build.mat(Color(0.24, 0.42, 0.18), 0.9, 0.0, 0.0, "moss"), Vector3(sx * (W - 0.45 - q * 0.25), H + r["rise"] - l * 0.5 + 0.1, z + q * 0.3), Vector3.ZERO, 0.015, 5)
+					Build.cyl(n, 0.05, l, Build.mat(Color(0.24, 0.42, 0.18), 0.9, 0.0, 0.0, "moss"),
+						Vector3(sx * (W - 0.45 - q * 0.25), H + r["rise"] - l * 0.5 + 0.1, z + q * 0.3), Vector3.ZERO, 0.015, 5)
 			"ice":
 				for q in 4:
 					var l := rng.randf_range(0.5, 2.0)
-					Build.cyl(n, 0.02, l, Build.mat(Color(0.75, 0.9, 1.0), 0.1, 0.0, 0.0, "ice"), Vector3(sx * (W - 0.4 - q * 0.35), H + r["rise"] - l * 0.5 + 0.1, z + q * 0.25), Vector3.ZERO, 0.16, 7)
+					Build.cyl(n, 0.02, l, Build.mat(Color(0.75, 0.9, 1.0), 0.1, 0.0, 0.0, "ice"),
+						Vector3(sx * (W - 0.4 - q * 0.35), H + r["rise"] - l * 0.5 + 0.1, z + q * 0.25), Vector3.ZERO, 0.16, 7)
 			"sand":
-				Build.sphere(n, 1.0, Build.mat(Color(0.88, 0.7, 0.46), 0.95, 0.0, 0.0, "sand"), Vector3(sx * (W + 0.1), y - 0.15 if (z < 5.5 or z > length - 11.0) else PIT + 0.6, z), Vector3(1.5, 0.75, 2.2), 14)
+				Build.sphere(n, 1.0, Build.mat(Color(0.88, 0.7, 0.46), 0.95, 0.0, 0.0, "sand"),
+					Vector3(sx * (W + 0.1), y - 0.15 if (z < 5.5 or z > length - 11.0) else PIT + 0.6, z), Vector3(1.5, 0.75, 2.2), 14)
 			"crystal":
-				Models.place(n, "dress/crystals", Vector3(sx * (W - 0.6), y if (z < 5.5 or z > length - 11.0) else PIT + 0.7, z), rng.randf() * 360.0, rng.randf_range(0.6, 1.2) * (1.0 if (z < 5.5 or z > length - 11.0) else 2.2), {"glow_cool": look["pit_light"]})
+				Models.place(n, "dress/crystals", Vector3(sx * (W - 0.6), y if (z < 5.5 or z > length - 11.0) else PIT + 0.7, z),
+					rng.randf() * 360.0, rng.randf_range(0.6, 1.2) * (1.0 if (z < 5.5 or z > length - 11.0) else 2.2),
+					{"glow_cool": look["pit_light"]})
 
 # ------------------------------------------------------------------ the first and the last room
 func _lobby(side: int) -> void:

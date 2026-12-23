@@ -57,10 +57,13 @@ func _dress(style: Dictionary) -> void:
 		hair = "curly"
 	var on := {
 		"P_head": not closed, "P_lids": not closed, "P_eyes": not closed, "P_brows": not closed, "P_mouth": not closed,
-		"H_crop": hair in ["short", "curly"] and not closed and hat in ["ranger", "cap"], "H_short": hair == "short" and not closed and not hat in ["ranger", "cap"], "H_bun": hair == "bun" and not closed,
+		"H_crop": hair in ["short", "curly"] and not closed and hat in ["ranger", "cap"],
+		"H_short": hair == "short" and not closed and not hat in ["ranger", "cap"], "H_bun": hair == "bun" and not closed,
 		"H_long": hair == "long" and not closed, "H_curly": hair == "curly" and hat == "", "H_beard": style.get("beard", false) and not closed,
-		"H_tash": style.get("tash", false) and not closed, "T_cap": hat == "cap", "T_ranger": hat == "ranger", "T_goggles": hat == "goggles", "T_helmet": closed,
-		"O_jacket": outfit == "jacket", "O_vest": outfit == "vest", "O_coat": outfit == "coat", "O_armor": outfit == "armor", "A_arms": armored, "A_legs": armored,
+		"H_tash": style.get("tash", false) and not closed, "T_cap": hat == "cap", "T_ranger": hat == "ranger",
+		"T_goggles": hat == "goggles", "T_helmet": closed,
+		"O_jacket": outfit == "jacket", "O_vest": outfit == "vest", "O_coat": outfit == "coat", "O_armor": outfit == "armor",
+		"A_arms": armored, "A_legs": armored,
 		"X_horns": kin == "horns" and not closed, "X_ears": kin == "ears" and not closed, "X_frill": kin == "frill" and not closed and hat == "",
 	}
 	if hair == "curly" and hat == "goggles":
@@ -86,8 +89,10 @@ func _dress(style: Dictionary) -> void:
 	var plate: Color = style.get("plate", top2)
 	var pal := {
 		"skin_face": skin, "hair_main": hair_c, "cloth_top": top, "cloth_top2": top2, "cloth_shirt": top2.lerp(Color(0.85, 0.82, 0.76), 0.75),
-		"canvas_pants": style.get("pants", Color(0.22, 0.24, 0.3)), "leather_boots": style.get("boots", Color(0.25, 0.2, 0.16)), "leather_belt": Color(0.26, 0.18, 0.11),
-		"brass_buckle": Color(0.8, 0.65, 0.3), "cloth_hat": top2 if hat == "cap" else Color(0.42, 0.34, 0.21), "paint_plate": plate, "rubber_suit": top.darkened(0.45),
+		"canvas_pants": style.get("pants", Color(0.22, 0.24, 0.3)), "leather_boots": style.get("boots", Color(0.25, 0.2, 0.16)),
+		"leather_belt": Color(0.26, 0.18, 0.11),
+		"brass_buckle": Color(0.8, 0.65, 0.3), "cloth_hat": top2 if hat == "cap" else Color(0.42, 0.34, 0.21), "paint_plate": plate,
+		"rubber_suit": top.darkened(0.45),
 		"glow_visor": style.get("visor", Color(1.0, 0.5, 0.15)), "skin_hand": style.get("gloves", skin),
 		"bone_horn": Color(0.78, 0.7, 0.55), "enamel_teeth": Color(0.95, 0.93, 0.88), "enamel_mouth": Color(0.32, 0.07, 0.07),
 	}

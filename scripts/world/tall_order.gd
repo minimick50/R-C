@@ -76,7 +76,8 @@ func _hedge(x: float, gap: float, rng: RandomNumberGenerator) -> void:
 			Build.collider_box(b, Vector3(0.9, 1.6, 1.0), Vector3(0, 0.3, 0))
 			Build.box(b, Vector3(0.84, 1.1, 1.04), leaf, Vector3(rng.randf_range(-0.04, 0.04), 0.5, 0), Vector3(0, rng.randf_range(-3, 3), 0))
 			for k in 3:
-				Build.sphere(b, rng.randf_range(0.3, 0.44), turn if rng.randf() < 0.3 else leaf, Vector3(rng.randf_range(-0.2, 0.2), 1.0 + rng.randf_range(-0.06, 0.08), (k - 1) * 0.34), Vector3(1.1, 0.62, 1.0), 8)
+				Build.sphere(b, rng.randf_range(0.3, 0.44), turn if rng.randf() < 0.3 else leaf,
+					Vector3(rng.randf_range(-0.2, 0.2), 1.0 + rng.randf_range(-0.06, 0.08), (k - 1) * 0.34), Vector3(1.1, 0.62, 1.0), 8)
 		z += 1.0
 
 func _counter() -> void:
@@ -97,13 +98,15 @@ func _counter() -> void:
 	Build.collider_box(b, Vector3(4.2, 1.2, 0.8), Vector3(0, 0.6, size.z * 0.5 + 0.35))
 	Build.box(b, Vector3(3.4, 1.0, 0.06), Surf.pane(Color(1.0, 0.82, 0.5), 1.0), Vector3(0, 1.9, size.z * 0.5 + 0.01))
 	Cottage.board(b, "TALL ORDERS", Vector3(0, 2.95, size.z * 0.5 + 0.24), Color(0.12, 0.3, 0.44), "metal", Color(1.0, 0.9, 0.66), 5.2)
-	Structures.stand(self, "dress/mail_heap", _at(A.x - 3.4, A.y + 4.6), Vector3(1.8, 1.0, 1.8), 1.0) if ResourceLoader.exists("res://assets/models/dress/mail_heap.glb") else null
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 3
 	for k in 9:
 		_parcel(self, rng, k).position = _at(A.x - 1.6 + (k % 3) * 0.62, A.y - 3.6 - 0.2 * (k % 2), 0.2 + (k / 3) * 0.42)
 	Build.collider_box(_solid(_at(A.x - 1.0, A.y - 3.7)), Vector3(2.0, 1.3, 0.9), Vector3(0, 0.6, 0))
-	NPC.create(self, "dobbs", "Dobbs", "Counter clerk, ground floor", _at(A.x - 1.0, A.y + 2.9), 100.0, {"skin": Color(0.88, 0.7, 0.58), "hair": Color(0.4, 0.28, 0.2), "hair_style": "short", "hat": "cap", "outfit": "vest", "top": Color(0.93, 0.9, 0.82), "top2": Color(0.16, 0.34, 0.48), "accent": Color(0.95, 0.72, 0.34), "pants": Color(0.24, 0.26, 0.32), "build": "slim"}, _talk)
+	NPC.create(self, "dobbs", "Dobbs", "Counter clerk, ground floor", _at(A.x - 1.0, A.y + 2.9), 100.0,
+		{"skin": Color(0.88, 0.7, 0.58), "hair": Color(0.4, 0.28, 0.2), "hair_style": "short", "hat": "cap", "outfit": "vest",
+		"top": Color(0.93, 0.9, 0.82), "top2": Color(0.16, 0.34, 0.48), "accent": Color(0.95, 0.72, 0.34), "pants": Color(0.24, 0.26, 0.32),
+		"build": "slim"}, _talk)
 
 func _solid(p: Vector3) -> StaticBody3D:
 	var b := StaticBody3D.new()
@@ -126,7 +129,8 @@ func _cottage(rng: RandomNumberGenerator) -> void:
 	Build.sphere(b, 0.08, Build.mat(Color(0.95, 0.72, 0.34), 0.3, 0.8), Vector3(0.45, 1.3, size.z * 0.5 + 0.15), Vector3.ONE, 10)
 	NPC.create(self, "abernathy", "Mrs Abernathy", "Ordered a hat", _at(B.x + 0.4, B.y + 2.6), -110.0, {"skin": Color(0.8, 0.6, 0.48), "hair": Color(0.86, 0.86, 0.9), "hair_style": "bun", "outfit": "robe", "top": Color(0.56, 0.34, 0.5), "top2": Color(0.95, 0.86, 0.72), "accent": Color(0.95, 0.86, 0.72), "pants": Color(0.36, 0.28, 0.34)}, func():
 		var b_ := int(best("tall"))
-		w._talk([["Mrs Abernathy", "I ordered a hat. ONE hat." if b_ == 0 else ["That's %d parcels. I can't find the stairs." % b_, "No hat yet. Forty-one spoons. No hat.", "Put them anywhere, dear. No, there isn't anywhere."][randi() % 3]]]))
+		w._talk([["Mrs Abernathy", "I ordered a hat. ONE hat." if b_ == 0 else ["That's %d parcels. I can't find the stairs." % b_,
+			"No hat yet. Forty-one spoons. No hat.", "Put them anywhere, dear. No, there isn't anywhere."][randi() % 3]]]))
 	# Her pile: it fills up as he brings them
 	for k in 48:
 		var tier := k / 12
@@ -154,9 +158,13 @@ func _talk() -> void:
 	if busy:
 		return
 	var b := int(best("tall"))
-	var lines := [["Dobbs", ["She's still waiting on that hat.", "Mind the hedges. The hedges don't mind you.", "It's not heavy. It's just TALL."][randi() % 3]]]
+	var lines := [["Dobbs", ["She's still waiting on that hat.", "Mind the hedges. The hedges don't mind you.",
+		"It's not heavy. It's just TALL."][randi() % 3]]]
 	if b == 0:
-		lines = [["Dobbs", "All this is for Mrs Abernathy, over the field. She's been waiting eleven years, so I'd quite like it there in eighty seconds."], ["Dobbs", "I'll stack them in your arms. Six to start. Then eight. Then ten. I'm not going to stop unless you do."], ["Dobbs", "Go smoothly! Every time you start, stop or swerve, they lean. And no jumping the hedges. Well. You CAN."]]
+		lines = [["Dobbs",
+			"All this is for Mrs Abernathy, over the field. She's been waiting eleven years, so I'd quite like it there in eighty seconds."],
+			["Dobbs", "I'll stack them in your arms. Six to start. Then eight. Then ten. I'm not going to stop unless you do."],
+			["Dobbs", "Go smoothly! Every time you start, stop or swerve, they lean. And no jumping the hedges. Well. You CAN."]]
 	lines.append(w._choice([["Stack me up.", start], ["That's a lot of parcels.", func(): pass]]))
 	w._talk(lines)
 
@@ -317,4 +325,5 @@ func _finish() -> void:
 		Game.add_credits(pay)
 	stop("%d parcels delivered.%s  +%d credits" % [got, "  Your best yet!" if record and got > 1 else "", pay])
 	if first:
-		w._talk([["Dobbs", "%d! In eighty seconds! We've never cleared a backlog before. I don't know what to do with my hands." % got], ["Pip", "Was the hat in there?"], ["Dobbs", "...The hat's still here. It was holding the door open."]])
+		w._talk([["Dobbs", "%d! In eighty seconds! We've never cleared a backlog before. I don't know what to do with my hands." % got],
+			["Pip", "Was the hat in there?"], ["Dobbs", "...The hat's still here. It was holding the door open."]])

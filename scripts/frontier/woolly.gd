@@ -89,7 +89,8 @@ func _process(delta: float) -> void:
 	var swing := sin(_step) * clampf(v * 0.16, 0.0, 0.7)
 	(_parts["legs_a"] as Node3D).rotation.x = swing
 	(_parts["legs_b"] as Node3D).rotation.x = -swing
-	(_parts["head"] as Node3D).rotation.x = lerpf((_parts["head"] as Node3D).rotation.x, 0.0 if v > 0.5 else 0.55 + sin(_step * 1.7) * 0.12, clampf(delta * 3.0, 0.0, 1.0))
+	(_parts["head"] as Node3D).rotation.x = lerpf((_parts["head"] as Node3D).rotation.x, 0.0 if v > 0.5 else 0.55 + sin(_step * 1.7) * 0.12,
+		clampf(delta * 3.0, 0.0, 1.0))
 	_bleat -= delta
 	if _bleat < 0.0:
 		_bleat = randf_range(5.0, 14.0)

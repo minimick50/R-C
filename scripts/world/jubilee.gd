@@ -1,4 +1,4 @@
-extends Node3D
+extends EpisodeWorld
 ## Jubilee, the funfair moon: Episode 13. When the Builders had finished the last of the lanes they gave themselves one day
 ## off, and built this to spend it on. It went dark with the lanes. Now the lanes are lit, the fair has woken up, and a
 ## travelling showman of a robot called Dandy Fairweather has moved in, rigged every ride, and sent golden tickets to half
@@ -8,24 +8,13 @@ extends Node3D
 ## run the fair. The bulbs open the Big Top, where Dandy keeps the Wheel of Fortune.
 ## Two side jobs: Wren's runaway prizes (they are alive, and quick), and Korr's bounty on the Juggler.
 
-const QuestData := preload("res://scripts/quests.gd")
 const RIDES := ["comet", "gallery", "helter"]
 const HELTER_TOP := 33.0
 const GOAL := 22
 const GALLERY_TIME := 45.0
 
-var player: Player
-var pip: Pip
-var hud: HUD
-var dialogue: DialogueUI
-var menus: GameMenus
-var sun: DirectionalLight3D
 var env: Environment
 
-var ship_root: Node3D
-var npcs := {}
-var markers := {}
-var triggers: Array = []
 var comet_rail: GrindRail
 var ring_rail: GrindRail
 var bulbs := {}                # ride -> {"node", "at"}
@@ -38,13 +27,7 @@ var carousel: Node3D
 var gate_body: StaticBody3D
 var gate_bars: Array[Node3D] = []
 var wheel: FortuneWheel
-var checkpoint := Vector3.ZERO
-var checkpoint_yaw := 0.0
 
-var _marker_t := 0.0
-var _save_t := 0.0
-var _ui_cooldown := 0.0
-var _launching := false
 var _respawning := false
 var _fight := false
 var _area := ""
@@ -70,6 +53,8 @@ class Duck extends StaticBody3D:
 		level.duck_hit(self)
 
 func _ready() -> void:
+	checkpoint_key = "checkpoint_ju"
+	trigger_height = 12.0
 	Game.in_menu = false
 	Game.location = "jubilee"
 	Game.markers = markers
@@ -106,9 +91,6 @@ func _ready() -> void:
 		_intro()
 	else:
 		hud.show_area("JUBILEE\nThe Funfair Moon")
-
-func _exit_tree() -> void:
-	Terrain.reset_world()
 
 # ================================================================== environment
 func _build_environment() -> void:
@@ -159,7 +141,8 @@ func _build_environment() -> void:
 	add_child(sun)
 	# The world it goes round, enormous and ringed
 	var far := Build.pivot(self, Vector3(-520, 210, -560), Vector3(18, 0, 24))
-	Build.sphere(far, 120.0, Build.plain(Color(0.86, 0.62, 0.74), 0.95), Vector3.ZERO, Vector3.ONE, 48).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	Build.sphere(far, 120.0, Build.plain(Color(0.86, 0.62, 0.74), 0.95), Vector3.ZERO, Vector3.ONE,
+		48).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	for r in [[158.0, 176.0, Color(0.95, 0.8, 0.72)], [184.0, 212.0, Color(0.72, 0.62, 0.86)]]:
 		var ring := Build.torus(far, r[0], r[1], Build.plain(r[2], 0.95))
 		ring.scale.y = 0.03
@@ -328,13 +311,6 @@ func _build_foliage() -> void:
 			3: Models.place(self, "fair/balloons", at, 0.0, 1.3)
 			4: Fairground.solid(self, "popcorn", at, rng.randf() * 360.0, 1.2, Vector3(1.6, 2.4, 1.1))
 
-func _marker(id: String, pos: Vector3) -> Node3D:
-	var m := Node3D.new()
-	add_child(m)
-	m.global_position = pos
-	markers[id] = m
-	return m
-
 func _sp(x: float, z: float, lift := 0.0) -> Vector3:
 	return Fairground.point(x, z, lift)
 
@@ -373,7 +349,8 @@ func _build_gate() -> void:
 	var spin := Models.part(carousel, "spin")
 	for k in 8:
 		var a := k * TAU / 8.0
-		var h := Models.make("fair/horse", {"paint_body": [Color(0.96, 0.94, 0.9), Color(0.3, 0.22, 0.24), Color(0.95, 0.6, 0.68), Color(0.4, 0.7, 0.8)][k % 4]})
+		var h := Models.make("fair/horse", {"paint_body": [Color(0.96, 0.94, 0.9), Color(0.3, 0.22, 0.24), Color(0.95, 0.6, 0.68),
+			Color(0.4, 0.7, 0.8)][k % 4]})
 		spin.add_child(h)
 		h.position = Vector3(cos(a) * 4.6, 1.5, sin(a) * 4.6)
 		h.rotation.y = -a
@@ -399,7 +376,8 @@ func _build_gate() -> void:
 	Fairground.string_lights(self, strings)
 	# The practice rail: a figure of nothing much, two hops and a side-step
 	var p := Fairground.PRACTICE
-	var a := [_vp(p + Vector2(-14, -5), 0.9), _vp(p + Vector2(-7, -5), 1.6), _vp(p + Vector2(2, -4), 2.6), _vp(p + Vector2(11, 0), 3.0), _vp(p + Vector2(18, 7), 2.6), _vp(p + Vector2(24, 15), 1.4)]
+	var a := [_vp(p + Vector2(-14, -5), 0.9), _vp(p + Vector2(-7, -5), 1.6), _vp(p + Vector2(2, -4), 2.6), _vp(p + Vector2(11, 0), 3.0),
+		_vp(p + Vector2(18, 7), 2.6), _vp(p + Vector2(24, 15), 1.4)]
 	var r := GrindRail.make(self, a, {"speed": 13.0, "color": Color(1.0, 0.75, 0.35), "gap": 7.0})
 	r.add_block(20.0)
 	r.name = "Practice"
@@ -422,8 +400,10 @@ func _golden_bulb(id: String, at: Vector3) -> void:
 func _build_comet() -> void:
 	var c := Fairground.COMET
 	var up := func(x: float, y: float, z: float) -> Vector3: return Vector3(x, maxf(y, Fairground.height_at(x, z) + 3.2), z)
-	var pts := [_vp(c + Vector2(0, 8), 1.5), _vp(c + Vector2(12, 12), 2.2), up.call(38.0, 9.0, 146.0), up.call(66.0, 17.0, 152.0), up.call(98.0, 26.0, 146.0), up.call(128.0, 33.0, 130.0), up.call(148.0, 32.0, 104.0),
-		up.call(142.0, 22.0, 82.0), up.call(120.0, 13.0, 76.0), up.call(98.0, 14.0, 88.0), up.call(84.0, 20.0, 108.0), up.call(62.0, 25.0, 118.0), up.call(42.0, 24.0, 108.0), up.call(44.0, 26.0, 90.0), up.call(34.0, 29.0, 80.0)]
+	var pts := [_vp(c + Vector2(0, 8), 1.5), _vp(c + Vector2(12, 12), 2.2), up.call(38.0, 9.0, 146.0), up.call(66.0, 17.0, 152.0),
+		up.call(98.0, 26.0, 146.0), up.call(128.0, 33.0, 130.0), up.call(148.0, 32.0, 104.0),
+		up.call(142.0, 22.0, 82.0), up.call(120.0, 13.0, 76.0), up.call(98.0, 14.0, 88.0), up.call(84.0, 20.0, 108.0),
+		up.call(62.0, 25.0, 118.0), up.call(42.0, 24.0, 108.0), up.call(44.0, 26.0, 90.0), up.call(34.0, 29.0, 80.0)]
 	comet_rail = GrindRail.make(self, pts, {"speed": 20.0, "track": true, "color": Color(1.0, 0.8, 0.4), "gap": 17.0})
 	comet_rail.name = "Comet"
 	for k in [0.13, 0.2, 0.31, 0.38, 0.52, 0.58, 0.72, 0.8, 0.9]:
@@ -471,7 +451,8 @@ func _build_comet() -> void:
 	comet_rail.landing = crown + Vector3(1.0, 0.2, 1.0)
 	_golden_bulb("comet", crown + Vector3(-1.5, 0, -1.5))
 	# And the quick way down, right back to the Main Gate
-	var down := [crown + Vector3(-4.2, 0.9, 0), Vector3(4, crown.y - 2.0, 80), Vector3(-20, crown.y - 8.0, 88), Vector3(-46, 12.5, 94), Vector3(-64, 6.4, 97), Vector3(-73, 3.8, 99)]
+	var down := [crown + Vector3(-4.2, 0.9, 0), Vector3(4, crown.y - 2.0, 80), Vector3(-20, crown.y - 8.0, 88), Vector3(-46, 12.5, 94),
+		Vector3(-64, 6.4, 97), Vector3(-73, 3.8, 99)]
 	var home := GrindRail.make(self, down, {"speed": 24.0, "color": Color(1.0, 0.45, 0.65), "gap": 20.0})
 	home.name = "HomeRun"
 	_marker("comet", at + Vector3(0, 2.4, 6.0))
@@ -490,7 +471,8 @@ func _build_gallery() -> void:
 			Build.box(self, Vector3(1.2, 9.05, 0.85), Fairground.m_white(), back + Vector3(-9.0 + k * 2.4, 4.5, z))
 	Build.box(self, Vector3(13.0, 0.4, 23.0), Fairground.m_red(), back + Vector3(-4.0, 9.2, 0))
 	for k in 12:
-		Build.box(self, Vector3(1.8, 0.12, 1.92), Fairground.m_white() if k % 2 == 0 else Fairground.m_red(), back + Vector3(-11.0, 8.7, -10.5 + k * 1.92), Vector3(0, 0, 24))
+		Build.box(self, Vector3(1.8, 0.12, 1.92), Fairground.m_white() if k % 2 == 0 else Fairground.m_red(),
+			back + Vector3(-11.0, 8.7, -10.5 + k * 1.92), Vector3(0, 0, 24))
 	Build.solid_box(self, Vector3(1.2, 1.15, 20.0), Fairground.m_red(), g + Vector3(-1.0, 0.57, 0))
 	Build.box(self, Vector3(1.6, 0.14, 20.4), Fairground.m_gold(), g + Vector3(-1.0, 1.2, 0))
 	Fairground.sign_board(self, g + Vector3(0.4, 10.8, 0), -90.0, "DEAD-EYE DUCKS", 15.0, Color(1.0, 0.6, 0.7))
@@ -499,7 +481,8 @@ func _build_gallery() -> void:
 	for row in 3:
 		var x := 4.0 + row * 2.8
 		var y := 1.3 + row * 1.75
-		Build.box(self, Vector3(0.5, y, 20.5), Fairground.m_navy() if row % 2 else Build.mat(Color(0.14, 0.5, 0.6), 0.5, 0.0, 0.0, "paint"), g + Vector3(x - 0.3, y * 0.5, 0))
+		Build.box(self, Vector3(0.5, y, 20.5), Fairground.m_navy() if row % 2 else Build.mat(Color(0.14, 0.5, 0.6), 0.5, 0.0, 0.0, "paint"),
+			g + Vector3(x - 0.3, y * 0.5, 0))
 		for k in 7:
 			var d := Duck.new()
 			d.level = self
@@ -514,7 +497,8 @@ func _build_gallery() -> void:
 				var face := Models.place(d, "fair/dandy", Vector3(0, -1.6, 0), -90.0, 0.95)
 				face.name = "Face"
 			else:
-				Models.place(d, "fair/duck", Vector3(0, 0.7, 0), -90.0 if row % 2 == 0 else 90.0, 1.35 if d.value == 1 else 1.0, {"paint_gold": Color(1.0, 0.86, 0.3)} if d.value == 1 else {"paint_gold": Color(1.0, 0.45, 0.65)})
+				Models.place(d, "fair/duck", Vector3(0, 0.7, 0), -90.0 if row % 2 == 0 else 90.0, 1.35 if d.value == 1 else 1.0,
+					{"paint_gold": Color(1.0, 0.86, 0.3)} if d.value == 1 else {"paint_gold": Color(1.0, 0.45, 0.65)})
 			ducks.append(d)
 	# Dandy's little improvement: painted boards that slide across just when you have your eye in
 	for k in 2:
@@ -527,7 +511,8 @@ func _build_gallery() -> void:
 		sb.collision_layer = 0
 		shutters.append(s)
 	_golden_bulb("gallery", g + Vector3(-1.0, 1.25, 8.0))
-	Interactable.create(self, g + Vector3(-3.0, 0.8, 0), "Play Dead-Eye Ducks", _start_gallery, 3.2, func(): return not gallery["on"] and Game.flags.has("rail_boots") and not dialogue.active)
+	Interactable.create(self, g + Vector3(-3.0, 0.8, 0), "Play Dead-Eye Ducks", _start_gallery, 3.2,
+		func(): return not gallery["on"] and Game.flags.has("rail_boots") and not dialogue.active)
 	_marker("gallery", g + Vector3(-3.0, 2.0, 0))
 	_run_ducks(0.0)
 
@@ -683,7 +668,8 @@ func _build_big_top() -> void:
 			continue
 		var p := c + Vector3(cos(a) * r, 0, sin(a) * r)
 		var w := TAU * r / n + 0.3
-		var wall := Build.solid_box(self, Vector3(w, 9.0, 0.7), Fairground.m_red() if k % 2 == 0 else Fairground.m_white(), p + Vector3(0, 4.5, 0), Vector3(0, -rad_to_deg(a) + 90.0, 0))
+		var wall := Build.solid_box(self, Vector3(w, 9.0, 0.7), Fairground.m_red() if k % 2 == 0 else Fairground.m_white(),
+			p + Vector3(0, 4.5, 0), Vector3(0, -rad_to_deg(a) + 90.0, 0))
 		Build.box(wall, Vector3(w, 0.4, 1.2), Fairground.m_gold(), Vector3(0, 4.6, 0))
 	var strings := []
 	var poles := []
@@ -731,7 +717,8 @@ func _build_big_top() -> void:
 		b.visible = false
 		sock.name = "Socket%d" % k
 	_marker("big_top", _vp(Fairground.BIGTOP_ENTRY, 2.0))
-	Interactable.create(self, _vp(Fairground.BIGTOP) + Vector3(e.x, 0, e.y) * (r + 3.0) + Vector3.UP, "Fit the golden bulbs", _open_gate, 5.0, func(): return Game.at_stage("the_big_top", 0) and not Game.flags.has("top_open"))
+	Interactable.create(self, _vp(Fairground.BIGTOP) + Vector3(e.x, 0, e.y) * (r + 3.0) + Vector3.UP, "Fit the golden bulbs", _open_gate,
+		5.0, func(): return Game.at_stage("the_big_top", 0) and not Game.flags.has("top_open"))
 
 func _build_camp() -> void:
 	var c := Fairground.CAMP
@@ -755,7 +742,9 @@ func _build_camp() -> void:
 func _build_prizes() -> void:
 	var at := [Vector2(-108, 70), Vector2(-40, 84), Vector2(-52, 24), Vector2(36, 36), Vector2(88, 14), Vector2(-96, -30)]
 	for i in 6:
-		var n := Models.place(self, "fair/bear", _vp(at[i]), 0.0, 1.25, {"fur": [Color(0.98, 0.7, 0.35), Color(0.55, 0.8, 0.95), Color(0.95, 0.6, 0.75), Color(0.6, 0.85, 0.55), Color(0.75, 0.65, 0.95), Color(0.95, 0.9, 0.8)][i]})
+		var n := Models.place(self, "fair/bear", _vp(at[i]), 0.0, 1.25,
+			{"fur": [Color(0.98, 0.7, 0.35), Color(0.55, 0.8, 0.95), Color(0.95, 0.6, 0.75), Color(0.6, 0.85, 0.55),
+			Color(0.75, 0.65, 0.95), Color(0.95, 0.9, 0.8)][i]})
 		n.visible = false
 		prizes.append({"node": n, "home": _vp(at[i]), "from": _vp(at[i]), "to": _vp(at[i]), "k": 1.0, "wait": 1.0, "time": 0.4})
 	_marker("prize", _vp(at[0], 2.0))
@@ -807,21 +796,14 @@ func _catch_prize(i: int) -> void:
 	Game.save_game()
 
 # ================================================================== people
-func _style(skin: Color, hair: Color, hair_style: String, top: Color, top2: Color, pants: Color, extra := {}) -> Dictionary:
-	var d := {"skin": skin, "hair": hair, "hair_style": hair_style, "top": top, "top2": top2, "pants": pants}
-	d.merge(extra, true)
-	return d
-
-func _korr_style() -> Dictionary:
-	return _style(Color(0.72, 0.55, 0.45), Color(0.6, 0.6, 0.62), "short", Color(0.16, 0.17, 0.2), Color(0.08, 0.08, 0.1), Color(0.14, 0.15, 0.18), {"pauldrons": true, "plate": Color(0.95, 0.72, 0.15), "stubble": true, "scale": 1.2})
-
 func _build_npcs() -> void:
 	var g := Fairground.GATE
 	npcs["rina"] = NPC.create(self, "rina", "Rina Vega", "Vega Courier Co.", _vp(g + Vector2(-5, 7)), 140.0,
 		{"hero": true, "skin": Color(0.24, 0.52, 0.78), "fin": Color(0.14, 0.3, 0.6), "top": Color(0.93, 0.48, 0.16), "top2": Color(0.3, 0.26, 0.22),
 			"pants": Color(0.3, 0.26, 0.22), "crest": "long", "lashes": true, "backpack": true, "pack": Color(0.55, 0.38, 0.22), "scale": 0.94}, _talk_rina)
 	npcs["wren"] = NPC.create(self, "wren", "Wren", "Prize Winner (disputed)", _vp(g + Vector2(9, 4)), -60.0,
-		_style(Color(0.85, 0.66, 0.52), Color(0.85, 0.45, 0.15), "short", Color(0.95, 0.5, 0.15), Color(0.3, 0.3, 0.35), Color(0.3, 0.3, 0.34), {"hat": "goggles", "backpack": true, "scale": 0.85}), _talk_wren)
+		_style(Color(0.85, 0.66, 0.52), Color(0.85, 0.45, 0.15), "short", Color(0.95, 0.5, 0.15), Color(0.3, 0.3, 0.35),
+		Color(0.3, 0.3, 0.34), {"hat": "goggles", "backpack": true, "scale": 0.85}), _talk_wren)
 	npcs["korr"] = NPC.create(self, "korr", "Silas Korr", "Bounty Hunter", _vp(g + Vector2(-12, 0)), 90.0, _korr_style(), _talk_korr)
 	npcs["korr"].visible = false
 	for id in ["rina", "wren", "korr"]:
@@ -839,17 +821,21 @@ func _build_npcs() -> void:
 		if Game.at_stage("the_juggler", 1): return "?"
 		return ""
 	var folk := [
-		["Aunt Bettany", Color(0.62, 0.45, 0.34), Vector2(-14, 9), "I've thrown eleven thousand hoops at that bottle. The bottle is WIDER than the hoop, dear. I measured."],
+		["Aunt Bettany", Color(0.62, 0.45, 0.34), Vector2(-14, 9),
+		"I've thrown eleven thousand hoops at that bottle. The bottle is WIDER than the hoop, dear. I measured."],
 		["Colm", Color(0.9, 0.74, 0.62), Vector2(1, 14), "The ticket says 'free entry'. It says 'exit: 400 credits' on the back. In grey. On grey."],
 		["Pia", Color(0.4, 0.28, 0.22), Vector2(15, 3), "I like the horses. The horses are honest."],
-		["Old Tam", Color(0.8, 0.62, 0.5), Vector2(-4, -20), "My gran used to say there was a fair at the end of the lanes, and that it was always ten past eight there. I said, Gran, that's daft. It's ten past eight, isn't it?"],
+		["Old Tam", Color(0.8, 0.62, 0.5), Vector2(-4, -20),
+		"My gran used to say there was a fair at the end of the lanes, and that it was always ten past eight there. I said, Gran, that's daft. It's ten past eight, isn't it?"],
 	]
 	for f in folk:
 		var nm: String = f[0]
 		var line: String = f[3]
 		var k := folk.find(f)
 		var npc := NPC.create(self, nm.to_lower().replace(" ", "_"), nm, "Golden Ticket Holder", _vp(g + f[2]), randf() * 360.0,
-			_style(f[1], [Color(0.75, 0.75, 0.78), Color(0.7, 0.4, 0.2), Color(0.12, 0.1, 0.1), Color(0.85, 0.85, 0.85)][k], ["bun", "short", "long", "short"][k], Fairground.TINTS[k], Fairground.TINTS[(k + 2) % 5], Color(0.3, 0.28, 0.36), {"scale": 0.98}), func():
+			_style(f[1], [Color(0.75, 0.75, 0.78), Color(0.7, 0.4, 0.2), Color(0.12, 0.1, 0.1), Color(0.85, 0.85, 0.85)][k],
+			["bun", "short", "long", "short"][k], Fairground.TINTS[k], Fairground.TINTS[(k + 2) % 5], Color(0.3, 0.28, 0.36),
+			{"scale": 0.98}), func():
 				_talk([[nm, line]]))
 		npc.wander = true
 
@@ -872,8 +858,11 @@ func _build_enemies() -> void:
 	_pins(Vector2(48, 44), 1.5)
 	_pins(Vector2(-54, -4), 2.4)
 	_pins(Vector2(64, -30), 0.2)
-	for s in [["goose", Vector2(-60, 46)], ["goose", Vector2(-66, 40)], ["goose", Vector2(-24, 34)], ["jack", Vector2(-36, 14)], ["goose", Vector2(12, 58)], ["goose", Vector2(18, 54)], ["jack", Vector2(66, 48)], ["jack", Vector2(90, 34)],
-			["goose", Vector2(92, 0)], ["goose", Vector2(86, -6)], ["jack", Vector2(74, -20)], ["goose", Vector2(-82, -22)], ["goose", Vector2(-88, -16)], ["jack", Vector2(-10, -44)], ["goose", Vector2(8, -58)], ["goose", Vector2(14, -62)], ["jack", Vector2(40, -68)],
+	for s in [["goose", Vector2(-60, 46)], ["goose", Vector2(-66, 40)], ["goose", Vector2(-24, 34)], ["jack", Vector2(-36, 14)],
+		["goose", Vector2(12, 58)], ["goose", Vector2(18, 54)], ["jack", Vector2(66, 48)], ["jack", Vector2(90, 34)],
+			["goose", Vector2(92, 0)], ["goose", Vector2(86, -6)], ["jack", Vector2(74, -20)], ["goose", Vector2(-82, -22)],
+			["goose", Vector2(-88, -16)], ["jack", Vector2(-10, -44)], ["goose", Vector2(8, -58)], ["goose", Vector2(14, -62)],
+			["jack", Vector2(40, -68)],
 			["jack", Vector2(-72, -76)], ["goose", Vector2(-78, -92)], ["goose", Vector2(-70, -98)], ["jack", Vector2(28, 116)], ["goose", Vector2(-6, 108)]]:
 		_spawn(s[0], _vp(s[1]))
 	if not Game.flags.has("juggler_dead"):
@@ -912,7 +901,8 @@ func _build_pickups() -> void:
 		var p := Pickup.place(self, pads_at[id], "datapad", 1, id)
 		if p:
 			p.collected.connect(_on_datapad)
-	for s in [Vector2(-50, 98), Vector2(-62, 48), Vector2(-28, 62), Vector2(32, 52), Vector2(76, 42), Vector2(84, -12), Vector2(62, -52), Vector2(-10, -48), Vector2(30, -72), Vector2(-78, -24), Vector2(-76, -78), Vector2(4, 120)]:
+	for s in [Vector2(-50, 98), Vector2(-62, 48), Vector2(-28, 62), Vector2(32, 52), Vector2(76, 42), Vector2(84, -12), Vector2(62, -52),
+			Vector2(-10, -48), Vector2(30, -72), Vector2(-78, -24), Vector2(-76, -78), Vector2(4, 120)]:
 		var health := int(absf(s.x + s.y)) % 3 != 1
 		Pickup.place(self, _vp(s, 0.6), "health" if health else "bolts", 25 if health else 4)
 	var e := Fairground.entry_dir()
@@ -967,7 +957,8 @@ func _build_triggers() -> void:
 	triggers = [
 		[_vp(Vector2(-80, -20)), 11.0, func(): _ambush(0, [["goose", Vector2(-6, 4)], ["goose", Vector2(6, 4)], ["goose", Vector2(0, -8)]])],
 		[_vp(Vector2(-10, -50)), 11.0, func(): _ambush(1, [["skittle", Vector2(8, -5)], ["skittle", Vector2(9, -3)], ["skittle", Vector2(10, -1)], ["skittle", Vector2(9, 1)], ["jack", Vector2(-7, 7)]])],
-		[_vp(Fairground.BIGTOP_ENTRY), 13.0, func(): _ambush(2, [["jack", Vector2(7, -6)], ["jack", Vector2(-6, -6)], ["goose", Vector2(5, 7)], ["goose", Vector2(-4, 8)]])],
+		[_vp(Fairground.BIGTOP_ENTRY), 13.0,
+		func(): _ambush(2, [["jack", Vector2(7, -6)], ["jack", Vector2(-6, -6)], ["goose", Vector2(5, 7)], ["goose", Vector2(-4, 8)]])],
 		[_vp(Fairground.BIGTOP), 26.0, _on_enter_arena],
 	]
 
@@ -984,7 +975,9 @@ func _ambush(i: int, crew: Array) -> void:
 
 # ================================================================== map hooks
 func map_info() -> Dictionary:
-	return {"title": "JUBILEE  -  THE FUNFAIR MOON", "half": Fairground.HALF, "places": [["Main Gate", Fairground.GATE], ["The Comet", Fairground.COMET], ["Dead-Eye Ducks", Fairground.GALLERY], ["Helter-Skelter", Fairground.HELTER],
+	return {"title": "JUBILEE  -  THE FUNFAIR MOON", "half": Fairground.HALF,
+		"places": [["Main Gate", Fairground.GATE], ["The Comet", Fairground.COMET], ["Dead-Eye Ducks", Fairground.GALLERY],
+		["Helter-Skelter", Fairground.HELTER],
 		["The Big Top", Fairground.BIGTOP], ["The Juggler's Pitch", Fairground.CAMP], ["The Lost Lawn", Fairground.LAWN]]}
 
 func map_color(x: float, z: float) -> Color:
@@ -1009,11 +1002,6 @@ func _restore_state() -> void:
 	if Game.at_stage("the_big_top", 1) and Game.flags.has("wheel_done"):
 		Game.advance_quest("the_big_top")
 	player.equip("disc" if Game.weapons.has("disc") else "blaster")
-
-func _set_checkpoint(pos: Vector3, yaw: float) -> void:
-	checkpoint = pos
-	checkpoint_yaw = yaw
-	Game.flags["checkpoint_ju"] = [pos.x, pos.y, pos.z, yaw]
 
 # ================================================================== frame
 func _process(delta: float) -> void:
@@ -1074,32 +1062,14 @@ func _physics_process(delta: float) -> void:
 			Game.say("Pip", "You did it! You were only screaming for some of it!")
 			_practised = 0.0
 
-func _unhandled_input(event: InputEvent) -> void:
-	if dialogue.active or _launching or menus.is_open() or _end_panel != null:
-		return
-	if event.is_action_pressed("pause"):
-		menus.open("pause")
-	elif event.is_action_pressed("journal"):
-		menus.open("journal")
-	elif event.is_action_pressed("map"):
-		menus.open("map")
-	elif event is InputEventMouseButton and event.pressed and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
-		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-
-func _notification(what: int) -> void:
-	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and menus and not menus.is_open() and not dialogue.active and not _launching and _end_panel == null:
-		menus.open("pause")
-
-func _check_triggers() -> void:
-	var p := player.global_position
-	for t in triggers:
-		var c: Vector3 = t[0]
-		if Vector2(p.x - c.x, p.z - c.z).length() < t[1] and absf(p.y - c.y) < 12.0:
-			t[2].call()
+func _busy() -> bool:
+	return super() or _end_panel != null
 
 func _region(p: Vector3) -> String:
 	var f := Vector2(p.x, p.z)
-	for r in [["gate", Fairground.GATE, 24.0], ["comet", Fairground.COMET, 16.0], ["gallery", Fairground.GALLERY, 20.0], ["helter", Fairground.HELTER, 18.0], ["top", Fairground.BIGTOP, Fairground.ARENA_R + 2.0], ["camp", Fairground.CAMP, 16.0], ["lawn", Fairground.LAWN, 16.0]]:
+	for r in [["gate", Fairground.GATE, 24.0], ["comet", Fairground.COMET, 16.0], ["gallery", Fairground.GALLERY, 20.0],
+			["helter", Fairground.HELTER, 18.0], ["top", Fairground.BIGTOP, Fairground.ARENA_R + 2.0], ["camp", Fairground.CAMP, 16.0],
+			["lawn", Fairground.LAWN, 16.0]]:
 		if f.distance_to(r[1]) < r[2]:
 			return r[0]
 	return "lawns"
@@ -1113,7 +1083,8 @@ func _check_area() -> void:
 			_set_checkpoint(p + Vector3.UP * 0.3, player._facing)
 	if id != _area:
 		_area = id
-		var names := {"gate": "THE MAIN GATE\nJubilee", "comet": "THE COMET", "gallery": "DEAD-EYE DUCKS", "helter": "HELTER-SKELTER", "top": "THE BIG TOP", "camp": "THE JUGGLER'S PITCH", "lawn": "THE LOST LAWN"}
+		var names := {"gate": "THE MAIN GATE\nJubilee", "comet": "THE COMET", "gallery": "DEAD-EYE DUCKS", "helter": "HELTER-SKELTER",
+			"top": "THE BIG TOP", "camp": "THE JUGGLER'S PITCH", "lawn": "THE LOST LAWN"}
 		if not _fight and names.has(id) and not player.is_grinding():
 			hud.show_area(names[id])
 
@@ -1134,7 +1105,8 @@ func _update_dynamic_markers() -> void:
 		var d := player.global_position.distance_to(start)
 		if d < best:
 			best = d
-			markers["bulb"].global_position = goal if close and Vector2(player.global_position.x - goal.x, player.global_position.z - goal.z).length() < 60.0 else start
+			markers["bulb"].global_position = goal if close and Vector2(player.global_position.x - goal.x,
+				player.global_position.z - goal.z).length() < 60.0 else start
 	best = 1e9
 	for i in 6:
 		if not Game.flags.has("prize_%d" % i):
@@ -1146,13 +1118,6 @@ func _update_dynamic_markers() -> void:
 		markers["wheel"].global_position = wheel.hub_position()
 
 # ================================================================== dialogue helpers
-func _talk(lines: Array, on_done := Callable()) -> void:
-	player.velocity = Vector3(0, player.velocity.y, 0)
-	dialogue.start(lines, on_done)
-
-func _choice(options: Array) -> Dictionary:
-	return {"choices": options}
-
 # ================================================================== arrival
 func _intro() -> void:
 	Game.flags["jubilee_intro"] = true
@@ -1180,36 +1145,18 @@ func _intro() -> void:
 # ================================================================== the Kestrel
 func _on_ship_hatch() -> void:
 	var opts := []
-	for w in [["Farthing", "farthing", "farthing"], ["Vesper", "vesper", "vesper"], ["Haven Falls (Verdance)", "haven", "haven"], ["Mossgate (Verdance)", "jungle", "verdance"], ["Seren", "seren", "seren"], ["Meridian", "meridian", "meridian"], ["Kaldra", "kaldra", "kaldra"], ["Oriel", "oriel", "oriel"], ["Embrys", "embrys", "embrys"], ["Solenne", "solenne", "solenne"], ["Tessaly", "tessaly", "tessaly"], ["Port Halcyon", "halcyon", "halcyon"]]:
-		var scene: String = w[1]
-		var loc: String = w[2]
-		opts.append(["Fly to %s." % w[0], func(): _travel(scene, loc)])
+	for w in [["Farthing", "farthing"], ["Vesper", "vesper"], ["Haven Falls (Verdance)", "haven"], ["Mossgate (Verdance)", "verdance"],
+			["Seren", "seren"], ["Meridian", "meridian"], ["Kaldra", "kaldra"], ["Oriel", "oriel"], ["Embrys", "embrys"],
+			["Solenne", "solenne"], ["Tessaly", "tessaly"], ["Port Halcyon", "halcyon"]]:
+		opts.append(["Fly to %s." % w[0], _travel.bind(w[1])])
 	opts.append(["Not yet.", func(): pass])
 	_talk([
 		["Pip", "One more go on the horses, and THEN we can go." if Game.flags.has("jubilee_free") else "Leaving already? I haven't had any popcorn. I can't eat popcorn. It's the principle."],
 		_choice(opts),
 	])
 
-func _on_ship_rest() -> void:
-	Game.heal(Game.max_health)
-	Game.bolts = Game.max_bolts
-	Game.stats_changed.emit()
-	_set_checkpoint(ship_root.global_position + Vector3(0, 0.5, -11.0), PI)
-	Game.player_position = player.global_position
-	Game.has_position = true
-	if Game.save_game():
-		Game.notify.emit("Game saved. Health and bolts restored.", Color(0.5, 1.0, 0.6))
-	Sfx.play("pickup", -2.0, 0.7)
-
-func _travel(scene: String, location: String) -> void:
-	_launching = true
-	player.controls_enabled = false
-	Game.location = location
-	Game.has_position = false
-	Game.save_game()
-	await hud.fade_to(1.0, 1.0).finished
-	Sfx.start_ambience("")
-	get_tree().change_scene_to_file("res://scenes/%s.tscn" % scene)
+func _rest_point() -> Vector3:
+	return ship_root.global_position + Vector3(0, 0.5, -11.0)
 
 # ================================================================== Rina
 func _talk_rina() -> void:
@@ -1253,7 +1200,9 @@ func _talk_rina() -> void:
 		_final_talk()
 	elif Game.is_quest_done("the_big_top"):
 		_talk([
-			["Rina", ["I went on the Comet nine times. NINE. I'm going to be sick and then I'm going again.", "We should put a depot here. For the business. Purely for the business.", "Dad would've loved this. He'd have complained about the prices, and he'd have loved it."].pick_random()],
+			["Rina", ["I went on the Comet nine times. NINE. I'm going to be sick and then I'm going again.",
+			"We should put a depot here. For the business. Purely for the business.",
+			"Dad would've loved this. He'd have complained about the prices, and he'd have loved it."].pick_random()],
 			_choice([["Have a look at the prize cabinet (shop).", func(): menus.open("shop")], ["See you on the horses.", func(): pass]]),
 		])
 	else:
@@ -1270,7 +1219,9 @@ func _take_bulb(id: String) -> void:
 	Game.notify.emit("Golden bulb %d of 3" % _bulb_count(), Color(1.0, 0.85, 0.4))
 	if Game.at_stage("three_bulbs", 0):
 		Game.add_quest_counter("three_bulbs")
-	Game.say("Pip", {"comet": "That pink rail goes all the way back to the gate. I'm not saying it's faster than walking. I'm saying WHEE.", "gallery": "Yours, fair and square. Well. Yours.", "helter": "The slide! We get to do the SLIDE! Jump on, it goes right to the bottom!"}[id])
+	Game.say("Pip", {"comet": "That pink rail goes all the way back to the gate. I'm not saying it's faster than walking. I'm saying WHEE.",
+		"gallery": "Yours, fair and square. Well. Yours.",
+		"helter": "The slide! We get to do the SLIDE! Jump on, it goes right to the bottom!"}[id])
 	if _bulb_count() == 1:
 		_korr_arrives(true)
 	Game.save_game()
@@ -1308,7 +1259,8 @@ func _on_enter_arena() -> void:
 		["Jax", "Four hundred credits to leave. There are children out there, Dandy."],
 		["Dandy Fairweather", "And don't they look HAPPY? Nobody was using it! A whole moon of lights, standing idle! I merely added... commerce."],
 		["Pip", "One of those cabins says JACKPOT. What happens on a jackpot?"],
-		["Dandy Fairweather", "Oh, the doors open and the whole wheel's yours! It's never come up. Funny, that. (there is the distinct sound of a foot on a brake)"],
+		["Dandy Fairweather",
+		"Oh, the doors open and the whole wheel's yours! It's never come up. Funny, that. (there is the distinct sound of a foot on a brake)"],
 		["Pip", "He's got a brake! Jax, look, there's a rail right round the ring, and bells beside it. If we rattle enough of those, that brake's going to jam."],
 		["Dandy Fairweather", "ROUND and ROUND she goes!"],
 	], _start_fight)
@@ -1325,11 +1277,13 @@ func _start_fight() -> void:
 	Game.notify.emit("Ride the ring rail past the bells to jam the brake. On a JACKPOT, shoot the hub.", Color(1.0, 0.8, 0.5))
 
 func _on_wheel_phase(phase: int) -> void:
-	Game.say("Dandy Fairweather", "All right! ALL RIGHT! Double or nothing!" if phase == 2 else "You can't WIN! That's the whole POINT! Nobody ever, ever wins!")
+	Game.say("Dandy Fairweather",
+		"All right! ALL RIGHT! Double or nothing!" if phase == 2 else "You can't WIN! That's the whole POINT! Nobody ever, ever wins!")
 
 func _on_wheel_reinforcements() -> void:
 	var c := _vp(Fairground.BIGTOP)
-	var kinds := ["skittle", "skittle", "skittle", "skittle", "goose"] if wheel.phase == 2 else ["goose", "goose", "skittle", "skittle", "skittle", "skittle", "skittle"]
+	var kinds := ["skittle", "skittle", "skittle", "skittle", "goose"] if wheel.phase == 2 else ["goose", "goose", "skittle", "skittle",
+		"skittle", "skittle", "skittle"]
 	for k in kinds.size():
 		var a := randf() * TAU
 		var p := c + Vector3(cos(a), 0, sin(a)) * 20.0
@@ -1391,13 +1345,6 @@ func _fireworks() -> void:
 			for j in 3:
 				FX.sparks(at, Fairground.TINTS[randi() % 5].lightened(0.4), 26, 17.0))
 
-func _sides_done() -> int:
-	var n := 0
-	for q in QuestData.SIDE_QUESTS:
-		if Game.is_quest_done(q):
-			n += 1
-	return n
-
 func _show_end_panel() -> void:
 	player.controls_enabled = false
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
@@ -1428,7 +1375,9 @@ func _show_end_panel() -> void:
 	var vb := VBoxContainer.new()
 	vb.add_theme_constant_override("separation", 12)
 	panel.add_child(vb)
-	var played := "Time played: %d:%02d" % [int(Game.play_time / 3600.0), int(Game.play_time / 60.0) % 60] if Game.play_time >= 3600.0 else "Time played: %d:%02d" % [int(Game.play_time / 60.0), int(Game.play_time) % 60]
+	var played := "Time played: %d:%02d" % [int(Game.play_time / 3600.0),
+		int(Game.play_time / 60.0) % 60] if Game.play_time >= 3600.0 else "Time played: %d:%02d" % [int(Game.play_time / 60.0),
+		int(Game.play_time) % 60]
 	var lines := [
 		["EPISODE 13 COMPLETE", 38, Color(0.55, 0.9, 1.0)],
 		["ROLL UP, ROLL UP", 22, Color(1.0, 0.7, 0.35)],
@@ -1544,11 +1493,6 @@ func _on_juggler_down(_e: Enemy) -> void:
 	if Game.at_stage("the_juggler", 0):
 		Game.advance_quest("the_juggler")
 		Game.say("Pip", "And that's the end of the act! Korr will want to know.")
-
-func _on_datapad(p: Pickup) -> void:
-	var pad: Array = QuestData.DATAPADS.get(p.uid, ["Datapad", ""])
-	Game.notify.emit("Record found: %s  (J to read)" % pad[0], Color(0.4, 0.9, 1.0))
-	Game.add_xp(20)
 
 # ================================================================== death
 func _on_player_died() -> void:

@@ -35,7 +35,8 @@ static func make(parent: Node3D, pts: Array, coaches: int) -> Train:
 		var c := AnimatableBody3D.new()
 		c.sync_to_physics = false
 		t.add_child(c)
-		Models.place(c, "outlands/loco" if i == 0 else "outlands/mail_coach", Vector3.ZERO, 0.0, 1.0, {"paint_red": Color(0.66, 0.17, 0.15) if i % 2 == 0 else Color(0.2, 0.34, 0.42)})
+		Models.place(c, "outlands/loco" if i == 0 else "outlands/mail_coach", Vector3.ZERO, 0.0, 1.0,
+			{"paint_red": Color(0.66, 0.17, 0.15) if i % 2 == 0 else Color(0.2, 0.34, 0.42)})
 		if i == 0:
 			Build.collider_box(c, Vector3(2.3, 2.6, 6.2), Vector3(0, 1.75, 1.4))
 			Build.collider_box(c, Vector3(3.2, 3.5, 3.6), Vector3(0, 2.15, -2.9))
@@ -69,7 +70,8 @@ func _lay_track() -> void:
 		ties.append(Transform3D(b * Basis.from_scale(Vector3(3.0, 0.16, 0.36)), at - up * 0.06))
 		if i % 2 == 0:
 			for k in [-1.0, 1.0]:
-				rails.append(Transform3D(b * Basis.from_scale(Vector3(0.12, 0.16, 2.0 * length / n + 0.06)), at + side * 1.1 * k + up * 0.08 + f * length / n * 0.5))
+				rails.append(Transform3D(b * Basis.from_scale(Vector3(0.12, 0.16, 2.0 * length / n + 0.06)),
+					at + side * 1.1 * k + up * 0.08 + f * length / n * 0.5))
 		var g := Terrain.height_at(at.x, at.z)
 		if at.y - g < 1.4:
 			if i % 2 == 0:

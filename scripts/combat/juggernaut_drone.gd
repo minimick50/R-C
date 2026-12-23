@@ -47,7 +47,8 @@ func _process(delta: float) -> void:
 	if _shot_cd <= 0.0 and boss._player != null:
 		_shot_cd = randf_range(2.6, 3.6)
 		var aim := boss._player.global_position + Vector3.UP + boss._player.velocity * 0.3
-		var p := Projectile.spawn(get_parent(), global_position + Vector3.DOWN * 0.4, (aim - global_position).normalized() * 24.0, 8.0, "plasma", "enemy", Color(0.4, 0.9, 1.0))
+		var p := Projectile.spawn(get_parent(), global_position + Vector3.DOWN * 0.4, (aim - global_position).normalized() * 24.0, 8.0,
+			"plasma", "enemy", Color(0.4, 0.9, 1.0))
 		p.exclude = [get_rid()]
 		p.life = 3.0
 		Sfx.play_at("blaster", global_position, -8.0, 1.4)

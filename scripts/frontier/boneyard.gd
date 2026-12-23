@@ -6,7 +6,8 @@ const PLAN := {
 	"title": "The Boneyard", "out": Vector2(-1, 0), "res": 170, "row": 52, "gate": 48.0, "gate_h": [2.6, 4.6], "from": Vector2(-150, 50),
 	"base": 6.0, "rough": 8.0, "grain": 0.013,
 	"zones": [
-		[Vector2(-74, 2), 13.0, 4.6, 12.0], [Vector2(-10, -72), 11.0, 5.0, 10.0], [Vector2(-4, 76), 11.0, 5.0, 10.0], [Vector2(86, 6), 12.0, 6.0, 10.0], [Vector2(22, 0), 34.0, 3.0, 14.0],
+		[Vector2(-74, 2), 13.0, 4.6, 12.0], [Vector2(-10, -72), 11.0, 5.0, 10.0], [Vector2(-4, 76), 11.0, 5.0, 10.0],
+		[Vector2(86, 6), 12.0, 6.0, 10.0], [Vector2(22, 0), 34.0, 3.0, 14.0],
 	],
 	"roads": [
 		[Vector2(-88, 1), Vector2(-74, 2), Vector2(-44, 4), Vector2(-16, 2)],
@@ -46,7 +47,9 @@ func _hub() -> Vector3:
 	return at(HUB.x, HUB.y)
 
 func _ring() -> void:
-	ring = Models.place(self, "outlands/builder_ring", Vector3.ZERO, 0.0, 1.0, {"stone_block": Color(0.42, 0.34, 0.32), "brass_gold": Color(0.66, 0.46, 0.26), "glow_rune": Color(0.35, 0.3, 0.45), "glow_rune:energy": 0.25})
+	ring = Models.place(self, "outlands/builder_ring", Vector3.ZERO, 0.0, 1.0,
+		{"stone_block": Color(0.42, 0.34, 0.32), "brass_gold": Color(0.66, 0.46, 0.26), "glow_rune": Color(0.35, 0.3, 0.45),
+		"glow_rune:energy": 0.25})
 	_lay_ring(false)
 	# It is solid while it lies there
 	var b := StaticBody3D.new()
@@ -82,7 +85,8 @@ func _keystones() -> void:
 		var field := FloatField.make(self, c, 9.0, 22.0, false)
 		var idx := i
 		stones.append([c, block, runes, field, false])
-		Knock.make(self, c + Vector3.UP * 1.7, 1.7, func(): _wake(idx), {"only": "wrench", "hint": "It's dozing. A tap with the wrench ought to wake it. A LARGE tap."})
+		Knock.make(self, c + Vector3.UP * 1.7, 1.7, func(): _wake(idx),
+			{"only": "wrench", "hint": "It's dozing. A tap with the wrench ought to wake it. A LARGE tap."})
 		# What can be reached while the field is on
 		for k in 3:
 			var a := k * TAU / 3.0 + i
@@ -101,7 +105,8 @@ func _way_up() -> void:
 		add_child(r)
 		var size: float = [3.3, 2.9, 3.1][i % 3]
 		r.rotation.y = -a + _rng.randf_range(-0.3, 0.3)
-		var m := Models.place(r, "ruins/block", Vector3(0, -0.81 * size * 0.27, 0), 0.0, Vector3(size * 0.56, size * 0.27, size * 0.62), {"glyph_stone": Color(0.50, 0.39, 0.34)})
+		var m := Models.place(r, "ruins/block", Vector3(0, -0.81 * size * 0.27, 0), 0.0, Vector3(size * 0.56, size * 0.27, size * 0.62),
+			{"glyph_stone": Color(0.50, 0.39, 0.34)})
 		m.name = "Block"
 		Build.torus(r, size * 0.52, size * 0.56, Build.glow(Color(0.75, 0.55, 1.0), 1.6), Vector3(0, -size * 0.25, 0))
 		var cs := CollisionShape3D.new()
@@ -163,21 +168,28 @@ func _physics_process(_delta: float) -> void:
 
 func _wrecks() -> void:
 	# Machines that came for the brass and never left
-	var rust := {"paint_krell": Color(0.5, 0.33, 0.2), "paint_body": Color(0.5, 0.33, 0.2), "paint_hull": Color(0.46, 0.32, 0.22), "paint_yellow": Color(0.5, 0.34, 0.2), "glow_eye": Color(0.1, 0.08, 0.08)}
-	for q in [["boss_excavator", -44, -22, 30.0, -1.4, 14.0, 1.0], ["boss_excavator", 58, 40, 200.0, -2.2, -22.0, 1.1], ["krell/dropship", -30, 40, 120.0, -1.2, 16.0, 1.1], ["krell/dropship", 60, -62, 300.0, -0.8, -12.0, 1.0], ["krell/tower", 100, -40, 60.0, -3.0, 24.0, 0.8]]:
+	var rust := {"paint_krell": Color(0.5, 0.33, 0.2), "paint_body": Color(0.5, 0.33, 0.2), "paint_hull": Color(0.46, 0.32, 0.22),
+		"paint_yellow": Color(0.5, 0.34, 0.2), "glow_eye": Color(0.1, 0.08, 0.08)}
+	for q in [["boss_excavator", -44, -22, 30.0, -1.4, 14.0, 1.0], ["boss_excavator", 58, 40, 200.0, -2.2, -22.0, 1.1],
+			["krell/dropship", -30, 40, 120.0, -1.2, 16.0, 1.1], ["krell/dropship", 60, -62, 300.0, -0.8, -12.0, 1.0],
+			["krell/tower", 100, -40, 60.0, -3.0, 24.0, 0.8]]:
 		var n := prop(q[0], at(q[1], q[2], q[4]), turn(q[3]), q[6], Vector3(6.0, 4.4, 7.0), rust)
 		n.rotation_degrees.z = q[5]
 		n.rotation_degrees.x = float(q[5]) * 0.4
-	for q in [[-56, 16, 70.0], [-34, -6, 10.0], [40, -48, 200.0], [66, 24, 150.0], [-20, 56, 40.0], [10, -56, 0.0], [48, 60, 250.0], [92, -18, 90.0], [-64, -26, 20.0]]:
-		prop(["krell/tank", "dress/hover_truck", "dress/wreck_pod", "dress/pipe_stack", "dress/cable_reel"][_rng.randi() % 5], at(q[0], q[1], -0.4), q[2], 1.1, Vector3(3.0, 2.4, 3.0), rust).rotation_degrees.z = _rng.randf_range(-16, 16)
+	for q in [[-56, 16, 70.0], [-34, -6, 10.0], [40, -48, 200.0], [66, 24, 150.0], [-20, 56, 40.0], [10, -56, 0.0], [48, 60, 250.0],
+			[92, -18, 90.0], [-64, -26, 20.0]]:
+		prop(["krell/tank", "dress/hover_truck", "dress/wreck_pod", "dress/pipe_stack", "dress/cable_reel"][_rng.randi() % 5],
+			at(q[0], q[1], -0.4), q[2], 1.1, Vector3(3.0, 2.4, 3.0), rust).rotation_degrees.z = _rng.randf_range(-16, 16)
 	for q in [[-24, -40, 1.6], [66, -10, 2.0], [6, 48, 1.4], [-58, 34, 1.7]]:
-		prop("ruins/colossus_head", at(q[0], q[1], -1.6), _rng.randf() * 360.0, q[2], Vector3(4.0, 4.6, 4.0) * float(q[2]) * 0.8, {"stone_block": Color(0.52, 0.42, 0.36)})
+		prop("ruins/colossus_head", at(q[0], q[1], -1.6), _rng.randf() * 360.0, q[2], Vector3(4.0, 4.6, 4.0) * float(q[2]) * 0.8,
+			{"stone_block": Color(0.52, 0.42, 0.36)})
 	for k in 14:
 		var a := k * TAU / 14.0
 		var g := at(HUB.x + cos(a) * 38.0, HUB.y + sin(a) * 38.0)
 		if road_distance(Vector2(g.x, g.z)) < 5.0:
 			continue
-		prop("ruins/forge_pillar" if k % 3 else "ruins/forge_pillar_broken", g - Vector3.UP * 0.3, _rng.randf() * 360.0, _rng.randf_range(0.8, 1.2), Vector3(1.8, 6.0, 1.8))
+		prop("ruins/forge_pillar" if k % 3 else "ruins/forge_pillar_broken", g - Vector3.UP * 0.3, _rng.randf() * 360.0,
+			_rng.randf_range(0.8, 1.2), Vector3(1.8, 6.0, 1.8))
 	plant("copperleaf", 70, 0.8, 1.6, {"solid": [0.35, 5.0], "clear": 5.0, "zone": 4.0})
 	plant("grass_dry", 160, 0.8, 1.6, {"clear": 2.0})
 	plant("rock_bare", 60, 0.8, 2.8, {"clear": 4.0, "zone": 3.0, "tint": Color(0.8, 0.58, 0.5)})
@@ -192,9 +204,14 @@ func _people() -> void:
 	prop("dress/cable_reel", at(-68, 10), 30.0, 1.0)
 	for k in 5:
 		Build.sphere(self, 0.35, Build.mat(Color(0.7, 0.5, 0.28), 0.35, 0.8), at(-77 + k * 0.8, 12 + (k % 2) * 0.7, 0.3))
-	var dig := person("dig", "Dig", "Picks things up", at(-71, 5), turn(180.0), w._style(Color(0.66, 0.42, 0.34), Color(0.2, 0.15, 0.1), "bald", Color(0.6, 0.42, 0.24), Color(0.3, 0.32, 0.36), Color(0.3, 0.26, 0.24), {"hat": "goggles", "scale": 1.16, "beard": true}), _talk_dig)
-	dig.marker_check = func(): return "!" if Game.quest_stage("boneyard") <= 0 and not Game.is_quest_done("boneyard") else ("?" if Game.at_stage("boneyard", 4) else "")
-	var tick_ := person("bolt", "Little Bolt", "Dig's apprentice", at(-76, 11), turn(150.0), w._style(Color(0.72, 0.5, 0.4), Color(0.85, 0.35, 0.2), "short", Color(0.4, 0.5, 0.55), Color(0.7, 0.55, 0.3), Color(0.3, 0.28, 0.3), {"scale": 0.76, "hat": "cap"}), _talk_bolt)
+	var dig := person("dig", "Dig", "Picks things up", at(-71, 5), turn(180.0),
+		w._style(Color(0.66, 0.42, 0.34), Color(0.2, 0.15, 0.1), "bald", Color(0.6, 0.42, 0.24), Color(0.3, 0.32, 0.36),
+		Color(0.3, 0.26, 0.24), {"hat": "goggles", "scale": 1.16, "beard": true}), _talk_dig)
+	dig.marker_check = func(): return "!" if Game.quest_stage("boneyard") <= 0 and not Game.is_quest_done("boneyard") else ("?" if Game.at_stage("boneyard",
+		4) else "")
+	var tick_ := person("bolt", "Little Bolt", "Dig's apprentice", at(-76, 11), turn(150.0),
+		w._style(Color(0.72, 0.5, 0.4), Color(0.85, 0.35, 0.2), "short", Color(0.4, 0.5, 0.55), Color(0.7, 0.55, 0.3),
+		Color(0.3, 0.28, 0.3), {"scale": 0.76, "hat": "cap"}), _talk_bolt)
 	tick_.marker_check = func(): return "!" if not Game.quests.has("lost_gears") else ("?" if Game.at_stage("lost_gears", 1) else "")
 	var spots := [Vector2(-46, -28), Vector2(54, 46), Vector2(-34, 46), Vector2(64, -56), Vector2(4, 12), Vector2(98, -34)]
 	for i in spots.size():
@@ -208,7 +225,9 @@ func _people() -> void:
 	marker("lost_gear", at(spots[0].x, spots[0].y, 1.5))
 
 func _foes() -> void:
-	for q in [["golem", -16, -66], ["scrapper", -4, -78], ["scrapper", -14, -80], ["golem", -10, 70], ["trooper", 4, 80], ["hornet", -2, 84], ["golem", 80, 0], ["trooper", 92, 10], ["bruiser", 88, -8], ["scrapper", -46, 46], ["trooper", 40, -66], ["hornet", 60, 50], ["scrapper", 28, 70], ["aegis", 66, -40]]:
+	for q in [["golem", -16, -66], ["scrapper", -4, -78], ["scrapper", -14, -80], ["golem", -10, 70], ["trooper", 4, 80],
+			["hornet", -2, 84], ["golem", 80, 0], ["trooper", 92, 10], ["bruiser", 88, -8], ["scrapper", -46, 46], ["trooper", 40, -66],
+			["hornet", 60, 50], ["scrapper", 28, 70], ["aegis", 66, -40]]:
 		foe(q[0], at(q[1], q[2]))
 	for q in [[-20, -76, "health"], [6, 72, "health"], [90, 14, "health"], [-50, -40, "bolts"], [36, 76, "bolts"]]:
 		Pickup.place(self, at(q[0], q[1], 0.7), q[2], 25 if q[2] == "health" else 6)
@@ -306,7 +325,8 @@ func _talk_dig() -> void:
 	if not Game.quests.has("boneyard"):
 		Game.start_quest("boneyard")
 	if Game.at_stage("boneyard", 0):
-		say([["Dig", ["Mind where you tread. Everything here's sharp, or rusty, or both. I like it.", "See the big ring? Fell out of the sky before there were people. The Krell came to cut it up for the brass. Didn't go well for 'em."]],
+		say([["Dig", ["Mind where you tread. Everything here's sharp, or rusty, or both. I like it.",
+			"See the big ring? Fell out of the sky before there were people. The Krell came to cut it up for the brass. Didn't go well for 'em."]],
 			["Jax", "What does it do?"],
 			["Dig", ["Lies there. But there's three keystones round the edge that hum when it rains, and it never rains. I reckon they're holding it DOWN.", "Give each one a smack. If I'm wrong, we'll have a very flat Boneyard."]]], func():
 				Game.advance_quest("boneyard")
@@ -322,15 +342,19 @@ func _talk_dig() -> void:
 	elif Game.at_stage("boneyard", 3):
 		say([["Dig", "Something's got up in the middle of the yard! Something with FISTS!"]])
 	elif Game.at_stage("boneyard", 4):
-		say([["Dig", ["Thirty years I've been selling bits of this place. And all it wanted was to go home.", "Take this. No, take it. I can't sell anything today. I just want to look at that."]]], func(): Game.advance_quest("boneyard"))
+		say([["Dig", ["Thirty years I've been selling bits of this place. And all it wanted was to go home.",
+			"Take this. No, take it. I can't sell anything today. I just want to look at that."]]], func(): Game.advance_quest("boneyard"))
 	else:
 		say([["Dig", "People come to look at it now. I charge 'em nothing. Don't tell anyone, it'd ruin me."]])
 
 func _talk_bolt() -> void:
 	if not Game.quests.has("lost_gears"):
-		say([["Little Bolt", ["I'm building a walker! A nice one. It doesn't shoot, it just goes for walks.", "It needs six good gears. They're in the wrecks, but Dig says I'm not allowed in the wrecks till I'm taller than one."]]], func(): Game.start_quest("lost_gears"))
+		say([["Little Bolt", ["I'm building a walker! A nice one. It doesn't shoot, it just goes for walks.",
+			"It needs six good gears. They're in the wrecks, but Dig says I'm not allowed in the wrecks till I'm taller than one."]]],
+			func(): Game.start_quest("lost_gears"))
 	elif Game.at_stage("lost_gears", 1):
-		say([["Little Bolt", ["Six! And they all FIT! Watch, watch. It... it did a step! That's one more step than yesterday!", "I'm calling it Jax. It keeps bumping into things."]]], func(): Game.advance_quest("lost_gears"))
+		say([["Little Bolt", ["Six! And they all FIT! Watch, watch. It... it did a step! That's one more step than yesterday!",
+			"I'm calling it Jax. It keeps bumping into things."]]], func(): Game.advance_quest("lost_gears"))
 	elif Game.at_stage("lost_gears", 0):
 		say([["Little Bolt", "Look near the big dead diggers. And the upside-down ships. Gears are the round ones."]])
 	else:
@@ -346,4 +370,5 @@ func point_markers() -> void:
 		w.markers["last_guard"] = guard
 
 func places() -> Array:
-	return [["Dig's camp", p.world_at(-74, 4)], ["The Fallen Ring", p.world_at(22, 0)], ["Keystone", p.world_at(-10, -72)], ["Keystone ", p.world_at(-4, 76)], ["Keystone  ", p.world_at(86, 6)], ["Way back", p.world_at(-112, 1)]]
+	return [["Dig's camp", p.world_at(-74, 4)], ["The Fallen Ring", p.world_at(22, 0)], ["Keystone", p.world_at(-10, -72)],
+		["Keystone ", p.world_at(-4, 76)], ["Keystone  ", p.world_at(86, 6)], ["Way back", p.world_at(-112, 1)]]

@@ -158,34 +158,6 @@ if want("roof_forge"):
         return np.min(np.stack([t, legs, rings, vent, ball(Q, (-1.05, 1.18, 0.45), 0.10)]), axis=0)
     go("roof_forge", [piece("rust_pipe", stacks, 2600, 0.05, 0.16), piece("metal_iron", iron, 3600, 0.042, 0.14), piece("glow_red", lambda Q: ball(Q, (1.2, 3.2, -1.08), 0.07), 100, 0.03, 0.08)], ((0, 1.4, 0), 9.0, -28), 0.6)
 
-if want("door_krell"):
-    # a blast door for Krell bunkers: 2.6 wide, 3 high, in two leaves with a chevron across them
-    span((-2.0, -0.2, -0.5), (2.0, 3.9, 1.0))
-
-    def leaves(Q):
-        d = box(Q, (0, 1.42, 0.03), (1.05, 1.36, 0.10), 0.04)
-        zig = Q[:, 0] - 0.14 * np.sign(np.sin(Q[:, 1] * 2.3))
-        d = groove(d, zig, 0.016, 0.06)
-        for y in (0.62, 2.22):
-            d = groove(d, np.where(np.abs(Q[:, 0]) > 0.22, np.abs(Q[:, 1] - y), 9.0), 0.014, 0.03)
-        return smax(d, -np.minimum(box(sym(Q), (0.62, 1.42, 0.16), (0.26, 0.42, 0.06), 0.04), box(sym(Q), (0.62, 2.52, 0.16), (0.24, 0.09, 0.06), 0.03)), 0.015)
-
-    def frame(Q):
-        m = sym(Q)
-        fr = smax(box(Q, (0, 1.52, 0.06), (1.42, 1.66, 0.24), 0.10), -box(Q, (0, 1.40, 0.2), (1.06, 1.42, 0.6), 0.06), 0.03)
-        hood = box(Q, (0, 3.20, 0.24), (1.50, 0.13, 0.44), 0.05)
-        piston = np.min(np.stack([cap(m, (1.24, 0.35, 0.34), (1.24, 1.55, 0.34), 0.075), cap(m, (1.24, 1.5, 0.34), (1.24, 2.55, 0.34), 0.042), box(m, (1.24, 2.62, 0.30), (0.12, 0.10, 0.12), 0.03)]), axis=0)
-        rv = studs([(1.24, 0.16, 0.30), (1.24, 2.92, 0.30), (0.7, 3.0, 0.30), (0.0, 3.0, 0.30)], 0.045)(Q)
-        return np.min(np.stack([fr, hood, piston, rv, box(Q, (0, 0.02, 0.45), (1.30, 0.06, 0.38), 0.03)]), axis=0)
-
-    def yellow(Q):
-        m = sym(Q)
-        chev = np.abs(Q[:, 1] - 1.02 - 0.55 * np.abs(Q[:, 0])) - 0.10
-        d = smax(np.abs(box(Q, (0, 1.42, 0.03), (1.05, 1.36, 0.10), 0.04) - 0.012) - 0.032, np.maximum(chev, 0.05 - Q[:, 2]), 0.006)
-        edge = smax(np.abs(box(Q, (0, 1.52, 0.06), (1.42, 1.66, 0.24), 0.10)) - 0.016, np.maximum(np.abs(((Q[:, 0] + Q[:, 1]) / 0.42) % 1.0 - 0.5) * 0.42 - 0.105, np.maximum(0.18 - Q[:, 2], 1.10 - np.abs(Q[:, 0]))), 0.006)
-        return np.minimum(d, edge)
-    go("door_krell", [piece("plates_steel", leaves, 1500, 0.028, 0.1), piece("metal_iron", frame, 3000, 0.026, 0.1), piece("paint_krell", yellow, 2200, 0.022, 0.08), piece("glow_red", lambda Q: np.minimum(box(Q, (0, 3.20, 0.68), (0.55, 0.045, 0.03), 0.02), box(Q, (1.24, 1.0, 0.0), (0.01, 0.01, 0.01), 0.0)), 80, 0.02, 0.08), piece("glow_cool", lambda Q: box(sym(Q), (0.62, 2.52, 0.10), (0.24, 0.09, 0.03), 0.02), 120, 0.024, 0.08)], ((0, 1.6, 0), 8.0, -28))
-
 if want("krell_pylon"):
     # a power pylon: braced steel legs, stacked coils and a caged bulb, 5.6 high
     span((-1.5, -0.3, -1.5), (1.5, 6.4, 1.5))

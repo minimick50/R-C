@@ -13,7 +13,7 @@ Install Godot 4.5 (standard version, not .NET). Open `project.godot`, then press
 Most things are built in code:
 - Surfaces come from `scripts/world/surf.gd` and `shaders/surf.gdshader`; the land in each world from `shaders/ground.gdshader`. Their textures are in `assets/textures/`.
 - `scripts/world/models.gd` loads Blender models and dresses them in those materials.
-- The world comes from `scripts/world/`.
+- The world comes from `scripts/world/`. Each planet has a script of its own there, and what they all share is in `episode_world.gd`.
 - Jax (and Rina), his Gust Glider and Pip are Blender models in `assets/models/`. Jax has a skeleton and keyed animations (idle, walk, run, jump, fall, glide, landing, three wrench swings, hurt, talk, aim, cheer), mixed in `scripts/player/hero_rig.gd`.
 - The other people share one Blender body (`tools/blender/person.py`) that `scripts/player/person_rig.gd` dresses in different faces, hair, hats and outfits. The enemies, weapons and ships come from `enemies.py`, `guns.py` and `ships.py` in the same folder.
 - Sounds are played by `autoload/sfx.gd` from the clips in `assets/sfx/`; the music in `assets/music/` is written and rendered by `tools/audio/make_music.py`. Hit-stop and slow motion are in `autoload/feel.gd`.

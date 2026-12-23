@@ -1,4 +1,4 @@
-extends Node3D
+extends EpisodeWorld
 ## Vesper, the storm moon: Episode 11. A parcel with no sender reached Vega Courier Co. from here: inside,
 ## a Builder storm key and a note from Hollis Brand, keeper of Stormwatch, the last weather station on a
 ## moon whose storm has not stopped in three hundred years. The Gale Syndicate - Board security men who
@@ -10,20 +10,8 @@ extends Node3D
 ## Corsair Rock, then bring the Thunderhead down in the Eye. The storm breaks.
 ## Two side jobs: Wren's stray weather sondes, and Korr's bounty on the Quartermaster.
 
-const QuestData := preload("res://scripts/quests.gd")
-
-var player: Player
-var pip: Pip
-var hud: HUD
-var dialogue: DialogueUI
-var menus: GameMenus
-var sun: DirectionalLight3D
 var env: Environment
 
-var ship_root: Node3D
-var npcs := {}
-var markers := {}
-var triggers: Array = []      # [centre, radius, callable]
 var mast_deck := Vector3.ZERO
 var vents: Array[Updraft] = []
 var eye_vents: Array[Updraft] = []
@@ -39,13 +27,7 @@ var thunderhead: Thunderhead
 var verdict: Node3D
 var rain: CPUParticles3D
 var spinner: Node3D
-var checkpoint := Vector3.ZERO
-var checkpoint_yaw := 0.0
 
-var _marker_t := 0.0
-var _save_t := 0.0
-var _ui_cooldown := 0.0
-var _launching := false
 var _respawning := false
 var _fight := false
 var _area := ""
@@ -60,6 +42,9 @@ var _end_panel: CanvasLayer
 var _bolt_hint := false
 
 func _ready() -> void:
+	checkpoint_key = "checkpoint_vs"
+	trigger_height = 12.0
+	flown_first = true
 	Game.in_menu = false
 	Game.location = "vesper"
 	Game.markers = markers
@@ -99,9 +84,6 @@ func _ready() -> void:
 		hud.show_area("VESPER\nStormwatch")
 		if Game.flags.has("vesper_done"):
 			_call_from_rina()
-
-func _exit_tree() -> void:
-	Terrain.reset_world()
 
 # ================================================================== environment
 func _build_environment() -> void:
@@ -374,13 +356,6 @@ func _build_rain() -> void:
 	rain.global_position = player.global_position + Vector3.UP * 18.0
 	rain.emitting = not Game.flags.has("stormbreak")
 
-func _marker(id: String, pos: Vector3) -> Node3D:
-	var m := Node3D.new()
-	add_child(m)
-	m.global_position = pos
-	markers[id] = m
-	return m
-
 func _sp(x: float, z: float, lift := 0.0) -> Vector3:
 	return Stormfront.point(x, z, lift)
 
@@ -530,7 +505,9 @@ func _fe(lift := 0.0) -> Vector3:
 func _build_eye() -> void:
 	var c := _fe()
 	stormwell_glows = Stormfront.stormwell(self, c)
-	StarFloor.arena(self, c, Stormfront.ARENA_R, Build.mat(Color(0.5, 0.52, 0.58), 0.75, 0.0, 0.0, "stone"), Build.mat(Color(0.12, 0.15, 0.22), 0.5, 0.1, 0.0, "stone"), Build.mat(Color(0.72, 0.76, 0.84), 0.35, 0.5, 0.04), Color(0.55, 0.9, 1.0), {"inner": 7.4, "motif": "bolts", "salt": 30})
+	StarFloor.arena(self, c, Stormfront.ARENA_R, Build.mat(Color(0.5, 0.52, 0.58), 0.75, 0.0, 0.0, "stone"),
+		Build.mat(Color(0.12, 0.15, 0.22), 0.5, 0.1, 0.0, "stone"), Build.mat(Color(0.72, 0.76, 0.84), 0.35, 0.5, 0.04),
+		Color(0.55, 0.9, 1.0), {"inner": 7.4, "motif": "bolts", "salt": 30})
 	var ea := Stormfront.eye_entry_angle()
 	for k in 4:
 		var a := ea + PI * 0.25 + k * PI * 0.5
@@ -571,20 +548,14 @@ func _build_sondes() -> void:
 	_marker("sonde", sondes[1].global_position + Vector3.UP * 2.5)
 
 # ================================================================== people
-func _style(skin: Color, hair: Color, hair_style: String, top: Color, top2: Color, pants: Color, extra := {}) -> Dictionary:
-	var d := {"skin": skin, "hair": hair, "hair_style": hair_style, "top": top, "top2": top2, "pants": pants}
-	d.merge(extra, true)
-	return d
-
-func _korr_style() -> Dictionary:
-	return _style(Color(0.72, 0.55, 0.45), Color(0.6, 0.6, 0.62), "short", Color(0.16, 0.17, 0.2), Color(0.08, 0.08, 0.1), Color(0.14, 0.15, 0.18), {"pauldrons": true, "plate": Color(0.95, 0.72, 0.15), "stubble": true, "scale": 1.2})
-
 func _build_npcs() -> void:
 	var door: Vector3 = markers["station"].global_position
 	npcs["hollis"] = NPC.create(self, "hollis", "Hollis Brand", "Keeper of Stormwatch", door + Vector3(2.0, -1.0, 1.0), 135.0,
-		_style(Color(0.62, 0.45, 0.35), Color(0.82, 0.82, 0.84), "bun", Color(0.25, 0.32, 0.4), Color(0.85, 0.55, 0.2), Color(0.25, 0.24, 0.24), {"hat": "goggles", "boots": Color(0.25, 0.2, 0.16), "scale": 1.02}), _talk_hollis)
+		_style(Color(0.62, 0.45, 0.35), Color(0.82, 0.82, 0.84), "bun", Color(0.25, 0.32, 0.4), Color(0.85, 0.55, 0.2),
+		Color(0.25, 0.24, 0.24), {"hat": "goggles", "boots": Color(0.25, 0.2, 0.16), "scale": 1.02}), _talk_hollis)
 	npcs["wren"] = NPC.create(self, "wren", "Wren", "Sonde Runner", _sp(-108, 126), 90.0,
-		_style(Color(0.85, 0.66, 0.52), Color(0.85, 0.45, 0.15), "short", Color(0.95, 0.5, 0.15), Color(0.3, 0.3, 0.35), Color(0.3, 0.3, 0.34), {"hat": "goggles", "backpack": true, "scale": 0.85}), _talk_wren)
+		_style(Color(0.85, 0.66, 0.52), Color(0.85, 0.45, 0.15), "short", Color(0.95, 0.5, 0.15), Color(0.3, 0.3, 0.35),
+		Color(0.3, 0.3, 0.34), {"hat": "goggles", "backpack": true, "scale": 0.85}), _talk_wren)
 	npcs["korr"] = NPC.create(self, "korr", "Silas Korr", "Bounty Hunter", _cl(-8, 2), 90.0, _korr_style(), _talk_korr)
 	npcs["korr"].visible = false
 	for id in ["hollis", "wren", "korr"]:
@@ -604,7 +575,8 @@ func _build_npcs() -> void:
 		return ""
 	var folk := [
 		["Ossian", Color(0.5, 0.36, 0.26), _sp(-118, 104), "Three hundred years of storm and we still write down every gust. Somebody has to."],
-		["Lark", Color(0.9, 0.72, 0.6), _sp(-126, 116), "The Syndicate came in Board colours. Then they painted over the yellow with red. Same men, different paint."],
+		["Lark", Color(0.9, 0.72, 0.6), _sp(-126, 116),
+		"The Syndicate came in Board colours. Then they painted over the yellow with red. Same men, different paint."],
 	]
 	for f in folk:
 		var nm: String = f[0]
@@ -613,14 +585,6 @@ func _build_npcs() -> void:
 			_style(f[1], Color(0.3, 0.25, 0.2), "short", Color(0.3, 0.36, 0.42), Color(0.85, 0.55, 0.2), Color(0.28, 0.27, 0.27), {"hat": "goggles"}), func():
 			_talk([[nm, line]]))
 		npc.wander = true
-
-func _move_npc(id: String, p: Vector3, yaw_deg: float) -> void:
-	var n: NPC = npcs[id]
-	n.position = p
-	n._home = p
-	n._target = p
-	n._base_yaw = deg_to_rad(yaw_deg)
-	n.model.rotation.y = n._base_yaw
 
 # ================================================================== enemies and pickups
 func _build_enemies() -> void:
@@ -809,11 +773,6 @@ func _restore_state() -> void:
 			Game.advance_quest("eye_of_the_storm")
 	player.equip("disc" if Game.weapons.has("disc") else ("grav" if Game.weapons.has("grav") else ("prism" if Game.weapons.has("prism") else "")))
 
-func _set_checkpoint(pos: Vector3, yaw: float) -> void:
-	checkpoint = pos
-	checkpoint_yaw = yaw
-	Game.flags["checkpoint_vs"] = [pos.x, pos.y, pos.z, yaw]
-
 # ================================================================== frame
 func _process(delta: float) -> void:
 	if _launching:
@@ -873,28 +832,8 @@ func _storm(delta: float) -> void:
 			_bolt_hint = true
 			Game.say("Pip", "Lightning on the flats! When a ring lights up under you, move!")
 
-func _unhandled_input(event: InputEvent) -> void:
-	if dialogue.active or _launching or menus.is_open() or _end_panel != null:
-		return
-	if event.is_action_pressed("pause"):
-		menus.open("pause")
-	elif event.is_action_pressed("journal"):
-		menus.open("journal")
-	elif event.is_action_pressed("map"):
-		menus.open("map")
-	elif event is InputEventMouseButton and event.pressed and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
-		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-
-func _notification(what: int) -> void:
-	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and menus and not menus.is_open() and not dialogue.active and not _launching and _end_panel == null:
-		menus.open("pause")
-
-func _check_triggers() -> void:
-	var p := player.global_position
-	for t in triggers:
-		var c: Vector3 = t[0]
-		if Vector2(p.x - c.x, p.z - c.z).length() < t[1] and absf(p.y - c.y) < 12.0:
-			t[2].call()
+func _busy() -> bool:
+	return super() or _end_panel != null
 
 func _region(p: Vector3) -> String:
 	var f := Vector2(p.x, p.z)
@@ -956,13 +895,6 @@ func _update_dynamic_markers() -> void:
 		markers["thunderhead"].global_position = thunderhead.core_position() + Vector3.UP * 1.0
 
 # ================================================================== dialogue helpers
-func _talk(lines: Array, on_done := Callable()) -> void:
-	player.velocity = Vector3(0, player.velocity.y, 0)
-	dialogue.start(lines, on_done)
-
-func _choice(options: Array) -> Dictionary:
-	return {"choices": options}
-
 # ================================================================== arrival
 func _intro() -> void:
 	Game.flags["vesper_intro"] = true
@@ -990,47 +922,27 @@ func _intro() -> void:
 func _on_ship_hatch() -> void:
 	var opts := []
 	if Game.quests.has("returns_desk") or Game.at_stage("dead_letters", 1):
-		opts.append(["Fly to Farthing.", func(): _travel("farthing", "farthing")])
+		opts.append(["Fly to Farthing.", func(): _travel("farthing")])
 		if Game.quests.has("golden_ticket"):
-			opts.append(["Fly to Jubilee.", func(): _travel("jubilee", "jubilee")])
-	opts.append(["Fly home to Haven Falls (Verdance).", func(): _travel("haven", "haven")])
-	opts.append(["Fly to Mossgate (Verdance).", func(): _travel("jungle", "verdance")])
-	opts.append(["Fly to Seren.", func(): _travel("seren", "seren")])
-	opts.append(["Fly to Meridian.", func(): _travel("meridian", "meridian")])
-	opts.append(["Fly to Kaldra.", func(): _travel("kaldra", "kaldra")])
-	opts.append(["Fly to Oriel.", func(): _travel("oriel", "oriel")])
-	opts.append(["Fly to Embrys.", func(): _travel("embrys", "embrys")])
-	opts.append(["Fly to Solenne.", func(): _travel("solenne", "solenne")])
-	opts.append(["Fly to Tessaly.", func(): _travel("tessaly", "tessaly")])
-	opts.append(["Fly to Port Halcyon.", func(): _travel("halcyon", "halcyon")])
+			opts.append(["Fly to Jubilee.", func(): _travel("jubilee")])
+	opts.append(["Fly home to Haven Falls (Verdance).", func(): _travel("haven")])
+	opts.append(["Fly to Mossgate (Verdance).", func(): _travel("verdance")])
+	opts.append(["Fly to Seren.", func(): _travel("seren")])
+	opts.append(["Fly to Meridian.", func(): _travel("meridian")])
+	opts.append(["Fly to Kaldra.", func(): _travel("kaldra")])
+	opts.append(["Fly to Oriel.", func(): _travel("oriel")])
+	opts.append(["Fly to Embrys.", func(): _travel("embrys")])
+	opts.append(["Fly to Solenne.", func(): _travel("solenne")])
+	opts.append(["Fly to Tessaly.", func(): _travel("tessaly")])
+	opts.append(["Fly to Port Halcyon.", func(): _travel("halcyon")])
 	opts.append(["Not yet.", func(): pass])
 	_talk([
 		["Pip", "Clear skies over Vesper! I never thought I'd say that. Where to?" if Game.flags.has("stormbreak") else "The storm's still up, Jax. But the Kestrel's ready if you need her."],
 		_choice(opts),
 	])
 
-func _on_ship_rest() -> void:
-	Game.heal(Game.max_health)
-	Game.bolts = Game.max_bolts
-	Game.stats_changed.emit()
-	_set_checkpoint(ship_root.global_position + Vector3(0, 0.5, -11.0), PI)
-	Game.player_position = player.global_position
-	Game.has_position = true
-	if Game.save_game():
-		Game.notify.emit("Game saved. Health and bolts restored.", Color(0.5, 1.0, 0.6))
-	Sfx.play("pickup", -2.0, 0.7)
-
-func _travel(scene: String, location: String) -> void:
-	_launching = true
-	player.controls_enabled = false
-	Game.location = location
-	Game.has_position = false
-	Game.save_game()
-	await hud.fade_to(1.0, 1.0).finished
-	Sfx.start_ambience("")
-	if SpaceFlight.divert(get_tree(), location):
-		return
-	get_tree().change_scene_to_file("res://scenes/%s.tscn" % scene)
+func _rest_point() -> Vector3:
+	return ship_root.global_position + Vector3(0, 0.5, -11.0)
 
 # ================================================================== Stormwatch
 func _talk_hollis() -> void:
@@ -1049,7 +961,8 @@ func _talk_hollis() -> void:
 		], func():
 			Game.flags["glider"] = true
 			Sfx.play("pickup")
-			Game.notify.emit("Got the Gust Glider  -  in the air, HOLD jump to glide. Glide into a vent's updraft and it carries you up.", Color(0.55, 0.9, 1.0))
+			Game.notify.emit("Got the Gust Glider  -  in the air, HOLD jump to glide. Glide into a vent's updraft and it carries you up.",
+				Color(0.55, 0.9, 1.0))
 			Game.advance_quest("stormwatch"))
 		return
 	if Game.at_stage("eye_of_the_storm", 2):
@@ -1057,7 +970,9 @@ func _talk_hollis() -> void:
 		return
 	if Game.flags.has("stormbreak"):
 		_talk([
-			["Hollis", ["The anemometer's barely turning. I've never seen it barely turning.", "Wren's out on the Needle watching the sunset. First one. She's been crying since lunch. Good crying.", "The log's still open. I'll keep writing it down. Clear. Clear. Clear."].pick_random()],
+			["Hollis", ["The anemometer's barely turning. I've never seen it barely turning.",
+			"Wren's out on the Needle watching the sunset. First one. She's been crying since lunch. Good crying.",
+			"The log's still open. I'll keep writing it down. Clear. Clear. Clear."].pick_random()],
 			_choice([
 				["Show me your supplies.", func(): menus.open("shop")],
 				["Just checking in.", func(): pass],
@@ -1065,7 +980,9 @@ func _talk_hollis() -> void:
 		])
 		return
 	_talk([
-		["Hollis", ["Glide into the column and hold jump. Let the vent do the work.", "Lightning loves the flats. Up on the mesas it mostly leaves you be.", "The taps are Syndicate kit - shoot them to pieces. The anchors will do the rest."].pick_random()],
+		["Hollis", ["Glide into the column and hold jump. Let the vent do the work.",
+		"Lightning loves the flats. Up on the mesas it mostly leaves you be.",
+		"The taps are Syndicate kit - shoot them to pieces. The anchors will do the rest."].pick_random()],
 		_choice([
 			["Show me your supplies.", func(): menus.open("shop")],
 			["Later, Hollis.", func(): pass],
@@ -1077,11 +994,13 @@ func _on_mast_deck() -> void:
 		return
 	_set_checkpoint(mast_deck + Vector3.UP * 0.3, player._facing)
 	Game.advance_quest("stormwatch")
-	Game.say("Hollis", "(over the radio) Ha! Up and down without splattering. Now the anchors, courier. Needle, Anvil, Spindle. Each one has a vent at its foot.")
+	Game.say("Hollis",
+		"(over the radio) Ha! Up and down without splattering. Now the anchors, courier. Needle, Anvil, Spindle. Each one has a vent at its foot.")
 
 func _talk_wren() -> void:
 	if not Game.is_quest_done("stormwatch"):
-		_talk([["Wren", ["Are you the courier? You've got a real ship! Mine's a balloon.", "Gran says I can't have the glider till I'm fourteen. I'm thirteen and three quarters."].pick_random()]])
+		_talk([["Wren", ["Are you the courier? You've got a real ship! Mine's a balloon.",
+			"Gran says I can't have the glider till I'm fourteen. I'm thirteen and three quarters."].pick_random()]])
 		return
 	if not Game.quests.has("stray_sondes"):
 		_talk([
@@ -1108,7 +1027,9 @@ func _talk_wren() -> void:
 			Game.upgrades["glider"] = mini(Game.upgrades.get("glider", 0) + 1, 3)
 			Game.notify.emit("Gust Glider upgraded: Wide Wings rank %d" % Game.upgrades["glider"], Color(0.55, 0.9, 1.0)))
 		return
-	_talk([["Wren", ["When the storm stops I'm going to fly a balloon to the Anvil and back. Just to see.", "Hold jump in the column, let go to drop. Easy.", "Gran pretends she's not worried about you. She's worried about you."].pick_random()]])
+	_talk([["Wren", ["When the storm stops I'm going to fly a balloon to the Anvil and back. Just to see.",
+		"Hold jump in the column, let go to drop. Easy.",
+		"Gran pretends she's not worried about you. She's worried about you."].pick_random()]])
 
 func _take_sonde(i: int) -> void:
 	Game.flags["sonde_%d" % i] = true
@@ -1191,7 +1112,8 @@ func _release_queen(animate: bool) -> void:
 		squall_queen.visible = false
 		return
 	var tw := squall_queen.create_tween()
-	tw.tween_property(squall_queen, "global_position", squall_queen.global_position + Vector3(70, 60, -30), 9.0).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+	tw.tween_property(squall_queen, "global_position", squall_queen.global_position + Vector3(70, 60, -30),
+		9.0).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
 	tw.parallel().tween_property(squall_queen, "rotation:z", 0.25, 9.0)
 	tw.tween_callback(func(): squall_queen.visible = false)
 	Game.say("Pip", "The Queen's loose! She's drifting off with all their guns! ...Nobody's at the wheel. Vex isn't aboard.")
@@ -1252,9 +1174,12 @@ func _talk_korr() -> void:
 		], func(): Game.advance_quest("quartermaster"))
 		return
 	if Game.flags.has("stormbreak"):
-		_talk([["Korr", ["Vex is in the brig. She asked for a window seat. I said no.", "Sun's out. On Vesper. I'll put it in the report and nobody will believe it.", "You're a decent pilot for a man with a backpack, Vega."].pick_random()]])
+		_talk([["Korr", ["Vex is in the brig. She asked for a window seat. I said no.",
+			"Sun's out. On Vesper. I'll put it in the report and nobody will believe it.",
+			"You're a decent pilot for a man with a backpack, Vega."].pick_random()]])
 		return
-	_talk([["Korr", ["From above, Vega. Never from below.", "Watch for the cone. When it glows, move sideways.", "If she chokes a vent, use another."].pick_random()]])
+	_talk([["Korr", ["From above, Vega. Never from below.", "Watch for the cone. When it glows, move sideways.",
+		"If she chokes a vent, use another."].pick_random()]])
 
 # ================================================================== Eye of the Storm
 func _on_reach_eye() -> void:
@@ -1300,7 +1225,8 @@ func _start_fight() -> void:
 	Sfx.set_music("thunderhead")
 	if not thunderhead.active:
 		thunderhead.activate()
-	Game.notify.emit("Its belly is armoured. Glide into a vent (hold jump), ride the updraft above it, and shoot down into the core. Move out of lightning rings; sidestep the gale.", Color(0.55, 0.9, 1.0))
+	Game.notify.emit("Its belly is armoured. Glide into a vent (hold jump), ride the updraft above it, and shoot down into the core. Move out of lightning rings; sidestep the gale.",
+		Color(0.55, 0.9, 1.0))
 
 func _on_thunderhead_phase(phase: int) -> void:
 	if phase == 2:
@@ -1400,13 +1326,6 @@ func _final_talk() -> void:
 		Game.save_game()
 		_show_end_panel())
 
-func _sides_done() -> int:
-	var n := 0
-	for q in QuestData.SIDE_QUESTS:
-		if Game.is_quest_done(q):
-			n += 1
-	return n
-
 func _show_end_panel() -> void:
 	player.controls_enabled = false
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
@@ -1437,7 +1356,9 @@ func _show_end_panel() -> void:
 	var vb := VBoxContainer.new()
 	vb.add_theme_constant_override("separation", 12)
 	panel.add_child(vb)
-	var played := "Time played: %d:%02d" % [int(Game.play_time / 3600.0), int(Game.play_time / 60.0) % 60] if Game.play_time >= 3600.0 else "Time played: %d:%02d" % [int(Game.play_time / 60.0), int(Game.play_time) % 60]
+	var played := "Time played: %d:%02d" % [int(Game.play_time / 3600.0),
+		int(Game.play_time / 60.0) % 60] if Game.play_time >= 3600.0 else "Time played: %d:%02d" % [int(Game.play_time / 60.0),
+		int(Game.play_time) % 60]
 	var lines := [
 		["EPISODE 11 COMPLETE", 38, Color(0.55, 0.9, 1.0)],
 		["STORMBREAK", 22, Color(1.0, 0.7, 0.35)],
@@ -1500,11 +1421,6 @@ func _on_quartermaster_down(_e: Enemy) -> void:
 	if Game.at_stage("quartermaster", 0):
 		Game.advance_quest("quartermaster")
 		Game.say("Pip", "The Quartermaster's been discharged. Korr will want to know.")
-
-func _on_datapad(p: Pickup) -> void:
-	var pad: Array = QuestData.DATAPADS.get(p.uid, ["Datapad", ""])
-	Game.notify.emit("Record found: %s  (J to read)" % pad[0], Color(0.4, 0.9, 1.0))
-	Game.add_xp(20)
 
 # ================================================================== death
 func _on_player_died() -> void:

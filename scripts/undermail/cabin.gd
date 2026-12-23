@@ -45,7 +45,8 @@ static func add_to(scene: Node) -> void:
 	scene.add_child(c)
 
 func _ready() -> void:
-	_door = Interactable.create(self, Vector3.ZERO, "Step inside the Kestrel", enter, 2.4, func(): return Game.is_quest_done("touchdown") or Game.quest_stage("touchdown") >= 1)
+	_door = Interactable.create(self, Vector3.ZERO, "Step inside the Kestrel", enter, 2.4,
+		func(): return Game.is_quest_done("touchdown") or Game.quest_stage("touchdown") >= 1)
 	_door.global_position = _hatch() + Vector3(-3.0, 0, 0)
 
 func _hatch() -> Vector3:
@@ -80,7 +81,8 @@ func enter() -> void:
 	_busy = false
 	_aboard += 1
 	if _aboard == 1:
-		Game.say("Pip", ["Boots off. I have just polished.", "Home. Forty square metres of it.", "I have not touched anything. I have re-arranged some things."].pick_random())
+		Game.say("Pip", ["Boots off. I have just polished.", "Home. Forty square metres of it.",
+			"I have not touched anything. I have re-arranged some things."].pick_random())
 
 func leave(then := Callable()) -> void:
 	if _busy or room == null:
@@ -188,7 +190,10 @@ func _build() -> void:
 		Build.box(room, Vector3(0.14, 2.6, 0.26), brass, Vector3(x, 1.4, 0.14))
 	Build.label(room, "MIND THE RAMP. IT DOES NOT MIND YOU.", Vector3(0, 3.35, 0.09), Color(1.0, 0.86, 0.5), 26, false)
 	# Freight either side of it
-	for g in [["parcel_stack", -3.0, 1.0, 20.0, 0.62, Vector3(1.8, 1.8, 1.2)], ["props/prop_crate_wood", 3.1, 0.9, 10.0, 0.95, Vector3(1.2, 1.1, 1.2)], ["props/prop_crate_wood", 3.0, 0.95, 40.0, 0.6, Vector3.ZERO], ["dress/parcel_heap", 3.0, 2.3, 60.0, 0.4, Vector3(1.0, 0.8, 1.0)]]:
+	for g in [["parcel_stack", -3.0, 1.0, 20.0, 0.62, Vector3(1.8, 1.8, 1.2)],
+			["props/prop_crate_wood", 3.1, 0.9, 10.0, 0.95, Vector3(1.2, 1.1, 1.2)],
+			["props/prop_crate_wood", 3.0, 0.95, 40.0, 0.6, Vector3.ZERO], ["dress/parcel_heap", 3.0, 2.3, 60.0, 0.4,
+			Vector3(1.0, 0.8, 1.0)]]:
 		var up := 1.0 if g[4] == 0.6 else 0.0
 		if g[5] == Vector3.ZERO:
 			Models.place(room, g[0], Vector3(g[1], up, g[2]), g[3], g[4])
@@ -201,7 +206,8 @@ func _build() -> void:
 	for z in [2.4, 7.0, 11.6, 16.2]:
 		Build.light(room, Vector3(0, 3.5, z), Color(1.0, 0.86, 0.66), 1.7, 6.6, z == 7.0 or z == 11.6)
 	Build.light(room, Vector3(0, 2.6, LONG + 2.0), Color(0.7, 0.88, 1.0), 1.4, 5.5)
-	for l in Homeland.lantern_string(room, Vector3(-3.4, 3.7, 3.0), Vector3(3.4, 3.7, 9.5), 7) + Homeland.lantern_string(room, Vector3(3.4, 3.7, 9.5), Vector3(-3.2, 3.7, 16.4), 7):
+	for l in Homeland.lantern_string(room, Vector3(-3.4, 3.7, 3.0), Vector3(3.4, 3.7, 9.5), 7) + Homeland.lantern_string(room,
+			Vector3(3.4, 3.7, 9.5), Vector3(-3.2, 3.7, 16.4), 7):
 		(l as MeshInstance3D).scale = Vector3(0.45, 0.55, 0.45)
 	_sleeping()
 	_wardrobe()
@@ -233,7 +239,8 @@ func _sleeping() -> void:
 		w.hud.fade_to(0.0, 0.8)
 		_busy = false
 		Game.notify.emit("Game saved. Health and bolts restored." if ok else "Save failed.", Color(0.5, 1.0, 0.6))
-		Game.say("Pip", ["You snore in three different keys.", "Good morning. I have counted the stars. Again.", "Eight hours. Or four seconds. My clock is on Farthing time."].pick_random()), 2.0)
+		Game.say("Pip", ["You snore in three different keys.", "Good morning. I have counted the stars. Again.",
+			"Eight hours. Or four seconds. My clock is on Farthing time."].pick_random()), 2.0)
 
 func _wardrobe() -> void:
 	Structures.stand(room, "cabin/wardrobe", Vector3(-3.35, 0, 4.1), Vector3(1.0, 2.5, 1.8), 1.0)
@@ -360,7 +367,8 @@ func _globes() -> void:
 		if have.is_empty():
 			w.dialogue.start([["Pip", "Thirteen globes. All of them empty."], ["Jax", "I like to leave room."]])
 			return
-		w.dialogue.start([["Jax", GLOBES[have.pick_random()][1]]] + ([["Pip", "That is all thirteen. There is no more shelf."], ["Jax", "Then we'll put up another shelf."]] if have.size() == GLOBES.size() else [])), 2.1)
+		w.dialogue.start([["Jax", GLOBES[have.pick_random()][1]]] + ([["Pip", "That is all thirteen. There is no more shelf."],
+			["Jax", "Then we'll put up another shelf."]] if have.size() == GLOBES.size() else [])), 2.1)
 
 func _tank() -> void:
 	FishTank.make(room, Vector3(-3.3, 0, 15.95), 90.0)
@@ -370,7 +378,8 @@ func _tank() -> void:
 		var all := Fish.all().size()
 		var lines := []
 		if n == 0:
-			lines = [["Pip", "I made a tank! I put a flag in it, so nobody would think we'd forgotten the fish."], ["Pip", "There's a place to cast a line on every world, you know. Little wooden stage, book on a post. You can't miss it."]]
+			lines = [["Pip", "I made a tank! I put a flag in it, so nobody would think we'd forgotten the fish."],
+				["Pip", "There's a place to cast a line on every world, you know. Little wooden stage, book on a post. You can't miss it."]]
 		elif n >= all:
 			lines = [["Pip", "Every fish there is! Look at them. They've got a queue for the anchor."]]
 		else:
@@ -378,13 +387,17 @@ func _tank() -> void:
 			for k in Fish.all():
 				if Fish.caught(k[0]) and (best.is_empty() or Fish.best(k[0]) > Fish.best(best[0])):
 					best = k
-			lines = [["Pip", "%d kinds of fish, out of %d. The %s thinks it's in charge." % [n, all, best[1] if not String(best[1]).begins_with("The ") else String(best[1]).substr(4)]]]
+			lines = [["Pip", "%d kinds of fish, out of %d. The %s thinks it's in charge." % [n, all,
+				best[1] if not String(best[1]).begins_with("The ") else String(best[1]).substr(4)]]]
 		w._talk(lines), 1.7)
 
 ## A pennant for every world's pastime, strung over the aisle. They are plain canvas until he has won them.
 func _pennants() -> void:
-	var words := {"verdance": "LOGS", "halcyon": "BALL", "tessaly": "STONES", "solenne": "DIG", "embrys": "ORGAN", "oriel": "PEARLS", "kaldra": "MAGNET", "meridian": "STARS", "seren": "SONG", "haven": "SKIPS", "vesper": "STORM", "farthing": "TALL", "jubilee": "WHACK"}
-	var tints := [Color(0.86, 0.26, 0.28), Color(0.14, 0.52, 0.6), Color(0.95, 0.66, 0.2), Color(0.42, 0.32, 0.66), Color(0.3, 0.58, 0.36), Color(0.9, 0.46, 0.2)]
+	var words := {"verdance": "LOGS", "halcyon": "BALL", "tessaly": "STONES", "solenne": "DIG", "embrys": "ORGAN", "oriel": "PEARLS",
+		"kaldra": "MAGNET", "meridian": "STARS", "seren": "SONG", "haven": "SKIPS", "vesper": "STORM", "farthing": "TALL",
+		"jubilee": "WHACK"}
+	var tints := [Color(0.86, 0.26, 0.28), Color(0.14, 0.52, 0.6), Color(0.95, 0.66, 0.2), Color(0.42, 0.32, 0.66), Color(0.3, 0.58, 0.36),
+		Color(0.9, 0.46, 0.2)]
 	var cord := Build.mat(Color(0.9, 0.86, 0.74), 0.8)
 	var i := 0
 	for id in Game.WORLD_ORDER:
@@ -395,7 +408,8 @@ func _pennants() -> void:
 		var past := Landing.pastime(id)
 		var got: bool = not past.is_empty() and past[1] == 2
 		var flag := Build.pivot(room, at, Vector3(0, 180, 0))
-		var m := Build.prism(flag, Vector3(0.66, 0.74, 0.025), Build.mat(tints[i % 6] if got else Color(0.62, 0.58, 0.5), 0.9, 0.0, 0.0, "cloth"), Vector3(0, -0.37, 0), Vector3(180, 0, 0))
+		var m := Build.prism(flag, Vector3(0.66, 0.74, 0.025), Build.mat(tints[i % 6] if got else Color(0.62, 0.58, 0.5), 0.9, 0.0, 0.0,
+			"cloth"), Vector3(0, -0.37, 0), Vector3(180, 0, 0))
 		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		if got:
 			Build.box(flag, Vector3(0.68, 0.07, 0.035), Build.mat(Color(0.95, 0.76, 0.34), 0.35, 0.7), Vector3(0, -0.02, 0))
@@ -407,7 +421,8 @@ func _pennants() -> void:
 		for k in 12:
 			var u := (k + 1) / 12.0
 			var q := Vector3(lerpf(3.6, -3.6, u), 3.66 - sin(u * PI) * 0.33, z)
-			Build.cyl(room, 0.012, last.distance_to(q) + 0.01, cord, (last + q) * 0.5, Vector3.ZERO, -1.0, 5).basis = Basis(Quaternion(Vector3.UP, (q - last).normalized()))
+			Build.cyl(room, 0.012, last.distance_to(q) + 0.01, cord, (last + q) * 0.5, Vector3.ZERO, -1.0,
+				5).basis = Basis(Quaternion(Vector3.UP, (q - last).normalized()))
 			last = q
 
 func _letters() -> void:
@@ -442,7 +457,9 @@ func _letters() -> void:
 			w.dialogue.start([["Pip", "A very large notice board. With no notices."], ["Jax", "It's for letters. The ones that nearly didn't."]])
 			return
 		var id: String = got.pick_random()
-		w.dialogue.start([["Jax", "(he copied them all out before he handed them over) '%s.'" % Post.STATIONS[id]["address"]]] + Post.line("The letter", Post.STATIONS[id]["letter"])), 1.9)
+		w.dialogue.start([["Jax",
+			"(he copied them all out before he handed them over) '%s.'" % Post.STATIONS[id]["address"]]] + Post.line("The letter",
+			Post.STATIONS[id]["letter"])), 1.9)
 	if Game.flags.has("undermail_all"):
 		Interactable.create(room, Vector3(2.9, 1.2, 15.2), "Read Mum's letter", func():
 			if not _busy and not w.dialogue.active:
@@ -466,7 +483,8 @@ func _table() -> void:
 func _fly() -> void:
 	if Game.location == "verdance" and not Game.is_quest_done("liftoff") and not Game.at_stage("liftoff", 1):
 		if not w.dialogue.active:
-			w.dialogue.start([["Pip", "The fuel cell is cracked in eleven places. We are not going anywhere today."], ["Jax", "I know. I just like the button."]])
+			w.dialogue.start([["Pip", "The fuel cell is cracked in eleven places. We are not going anywhere today."],
+				["Jax", "I know. I just like the button."]])
 		return
 	leave(Callable(w, "_on_ship_hatch"))
 
@@ -481,17 +499,21 @@ func _radio() -> void:
 func _call() -> Array:
 	if Game.flags.has("undermail_all") and not Game.flags.has("told_rina"):
 		Game.flags["told_rina"] = true
-		return [["Jax", "Rina. Have you got a minute? It's about the rule."], ["Rina", "What rule? ...THE rule?"], ["Jax", "It was thirteen letters. She'd been looking for them our whole lives. I've got one here for both of us."],
+		return [["Jax", "Rina. Have you got a minute? It's about the rule."], ["Rina", "What rule? ...THE rule?"],
+			["Jax", "It was thirteen letters. She'd been looking for them our whole lives. I've got one here for both of us."],
 			["Rina", "(nothing, for a while, but the line is open)"], ["Rina", "Read it to me. Slowly. And then read it to me again."]]
 	if Game.is_quest_done("homecoming"):
 		return [
-			[["Rina", "Depot. If it's about the drones, I know. If it's not about the drones, what's it about?"], ["Jax", "Just checking in."], ["Rina", "...That's disgustingly nice. Get off the line, I've got forty parcels."]],
+			[["Rina", "Depot. If it's about the drones, I know. If it's not about the drones, what's it about?"],
+			["Jax", "Just checking in."], ["Rina", "...That's disgustingly nice. Get off the line, I've got forty parcels."]],
 			[["Rina", "Are you eating?"], ["Jax", "Yes."], ["Rina", "Is it toast?"], ["Jax", "It's MOSTLY toast."]],
 			[["Rina", "You've left a boot here."], ["Jax", "I've only got... huh."], ["Pip", "I wondered when he would notice."]],
 			[["Rina", "Not one lost. Say it back."], ["Jax", "Not one lost."], ["Rina", "Good. Mind the thing with the teeth."]],
 		].pick_random()
 	return [
 		[["Starline Dispatch", "Your call is important to us. You are number four hundred and eleven in the queue."], ["Pip", "I like the music."]],
-		[["Starline Dispatch", "Courier Vega, your timesheet says 'fell off a mountain'. That is not a category."], ["Jax", "What are the categories?"], ["Starline Dispatch", "Late. And very late."]],
-		[["Starline Dispatch", "Have you tried asking the robots to stop?"], ["Jax", "They're not really listening robots."], ["Pip", "I am a listening robot."]],
+		[["Starline Dispatch", "Courier Vega, your timesheet says 'fell off a mountain'. That is not a category."],
+		["Jax", "What are the categories?"], ["Starline Dispatch", "Late. And very late."]],
+		[["Starline Dispatch", "Have you tried asking the robots to stop?"], ["Jax", "They're not really listening robots."],
+		["Pip", "I am a listening robot."]],
 	].pick_random()

@@ -33,7 +33,8 @@ static func add_to(scene: Node3D) -> void:
 
 ## Ground that is spoken for, so that the desert's own rocks and shrubs leave it alone.
 static func on(p: Vector2) -> bool:
-	for g in [[CAMP, 11.0], [Vector2(112, 28), 9.0], [Vector2(124, 37), 6.0], [Vector2(98, 4), 13.0], [Vector2(138, 67), 8.0], [Vector2(104, 44), 3.5], [Vector2(118, 20), 3.5], [Vector2(101, 22), 3.5], [Vector2(131, 26), 3.5]]:
+	for g in [[CAMP, 11.0], [Vector2(112, 28), 9.0], [Vector2(124, 37), 6.0], [Vector2(98, 4), 13.0], [Vector2(138, 67), 8.0],
+			[Vector2(104, 44), 3.5], [Vector2(118, 20), 3.5], [Vector2(101, 22), 3.5], [Vector2(131, 26), 3.5]]:
 		if p.distance_to(g[0]) < g[1]:
 			return true
 	return false
@@ -80,7 +81,8 @@ func _giant() -> void:
 		Build.box(joint, Vector3(0.76, long, 0.86), rock, Vector3(0, long * 0.5, 0))
 		var tip := Build.pivot(joint, Vector3(0, long, 0), Vector3(-20 - k * 8, 0, 0))
 		Build.box(tip, Vector3(0.7, long * 0.72, 0.78), rock, Vector3(0, long * 0.34, 0))
-		Build.torus(joint, 0.44, 0.56, Build.mat(Color(0.9, 0.7, 0.36), 0.35, 0.7), Vector3(0, long * 0.3, 0)) if k == 2 else null
+		if k == 2:
+			Build.torus(joint, 0.44, 0.56, Build.mat(Color(0.9, 0.7, 0.36), 0.35, 0.7), Vector3(0, long * 0.3, 0))
 	var thumb := Build.pivot(hand, Vector3(1.6, 1.8, 0.2), Vector3(-12, 0, -46))
 	Build.box(thumb, Vector3(0.95, 2.0, 0.95), rock, Vector3(0, 0.9, 0))
 	Build.box(Build.pivot(thumb, Vector3(0, 1.9, 0), Vector3(-24, 0, 18)), Vector3(0.85, 1.3, 0.85), rock, Vector3(0, 0.5, 0))
@@ -91,7 +93,8 @@ func _giant() -> void:
 		var p := _at(134.0 + k * 2.1, 66.0 + k * 0.5, -big * 0.3)
 		Build.sphere(self, big, rock, p, Vector3(0.8, 1.0, 1.15), 16)
 		Build.collider_cyl(_solid(p), big * 0.8, big * 1.8, Vector3(0, 0.1, 0))
-		Build.box(self, Vector3(big * 0.8, 0.16, big * 0.5), Build.mat(Color(0.93, 0.8, 0.62), 0.6, 0.0, 0.0, "stone"), p + Vector3(0, big * 0.78, big * 0.72), Vector3(38, 0, 0))
+		Build.box(self, Vector3(big * 0.8, 0.16, big * 0.5), Build.mat(Color(0.93, 0.8, 0.62), 0.6, 0.0, 0.0, "stone"),
+			p + Vector3(0, big * 0.78, big * 0.72), Vector3(38, 0, 0))
 	StarFloor.keep_clear(self, Vector2(138, 67), 7.0)
 	for g in [[104.0, 44.0, 1.4, 16.0], [118.0, 20.0, 1.0, -22.0], [101.0, 22.0, 0.8, 30.0], [131.0, 26.0, 1.2, -12.0]]:
 		var o := Structures.stand(self, "ruins/obelisk", _at(g[0], g[1], -1.8 * float(g[2])), Vector3(2.4, 7.0, 2.4), g[2], stone, float(g[3]) * 7.0)
@@ -145,13 +148,19 @@ func _camp() -> void:
 		r.visible = Game.flags.has("relic_%d" % i)
 		_table.append(r)
 	Build.light(self, c + Vector3(0, 2.7, 0), Color(1.0, 0.84, 0.58), 1.7, 8.0)
-	for g in [["props/prop_tent", -7.0, 1.6, 100.0, 1.0, Vector3(2.4, 1.8, 3.0)], ["props/prop_crate_wood", 5.0, -2.4, 20.0, 0.9, Vector3(1.1, 1.0, 1.1)], ["dress/pots", 4.8, 1.8, 0.0, 0.9, Vector3(1.3, 0.9, 1.3)], ["dress/cart", 6.6, 0.4, 150.0, 1.0, Vector3(1.6, 1.2, 2.6)], ["props/prop_barrel", -4.6, -2.6, 0.0, 0.9, Vector3(0.8, 1.0, 0.8)]]:
+	for g in [["props/prop_tent", -7.0, 1.6, 100.0, 1.0, Vector3(2.4, 1.8, 3.0)],
+			["props/prop_crate_wood", 5.0, -2.4, 20.0, 0.9, Vector3(1.1, 1.0, 1.1)],
+			["dress/pots", 4.8, 1.8, 0.0, 0.9, Vector3(1.3, 0.9, 1.3)], ["dress/cart", 6.6, 0.4, 150.0, 1.0, Vector3(1.6, 1.2, 2.6)],
+			["props/prop_barrel", -4.6, -2.6, 0.0, 0.9, Vector3(0.8, 1.0, 0.8)]]:
 		Structures.stand(self, g[0], _at(CAMP.x + g[1], CAMP.y + g[2]), g[5], g[4], {}, g[3])
 	Cottage.board(self, "MUSEUM OF WHAT WE FOUND", c + Vector3(0, 3.1, -2.75), Color(0.16, 0.36, 0.42), "metal", Color(1.0, 0.92, 0.74), 7.4)
 	(get_child(get_child_count() - 1) as Node3D).position = c + Vector3(0, 3.1, -2.84)
 	(get_child(get_child_count() - 1) as Node3D).rotation.y = PI
 	Interactable.create(self, c + Vector3(0, 1.2, 1.1), "Look at the finds", _look, 2.6)
-	NPC.create(self, "zeb", "Zeb", "Digs", _at(CAMP.x - 4.6, CAMP.y + 0.4), 70.0, {"skin": Color(0.46, 0.31, 0.23), "hair": Color(0.9, 0.88, 0.84), "hair_style": "short", "hat": "ranger", "outfit": "vest", "top": Color(0.86, 0.72, 0.5), "top2": Color(0.2, 0.52, 0.56), "accent": Color(0.2, 0.52, 0.56), "pants": Color(0.46, 0.36, 0.28), "tash": true}, _talk)
+	NPC.create(self, "zeb", "Zeb", "Digs", _at(CAMP.x - 4.6, CAMP.y + 0.4), 70.0,
+		{"skin": Color(0.46, 0.31, 0.23), "hair": Color(0.9, 0.88, 0.84), "hair_style": "short", "hat": "ranger", "outfit": "vest",
+		"top": Color(0.86, 0.72, 0.5), "top2": Color(0.2, 0.52, 0.56), "accent": Color(0.2, 0.52, 0.56), "pants": Color(0.46, 0.36, 0.28),
+		"tash": true}, _talk)
 
 func _look() -> void:
 	var lines := []
@@ -170,9 +179,11 @@ func _talk() -> void:
 			Game.save_game()
 			Game.notify.emit("Pip has a detector. Eight things are buried in the Dune Sea.", UI.GOLD))
 	elif n >= RELICS.size():
-		w._talk([["Zeb", ["All eight! I've had to buy a second tablecloth.", "People come from Saltreach to see it. Two people. But they came TWICE.", "I still want that toe."][randi() % 3]]])
+		w._talk([["Zeb", ["All eight! I've had to buy a second tablecloth.",
+			"People come from Saltreach to see it. Two people. But they came TWICE.", "I still want that toe."][randi() % 3]]])
 	else:
-		w._talk([["Zeb", "%d out of eight! %s" % [n, ["Try round the giant's head. Things roll downhill.", "Have you been over by the old ship?", "Slowly, now. Let the little fellow listen."][randi() % 3]]]])
+		w._talk([["Zeb", "%d out of eight! %s" % [n, ["Try round the giant's head. Things roll downhill.",
+			"Have you been over by the old ship?", "Slowly, now. Let the little fellow listen."][randi() % 3]]]])
 
 # ------------------------------------------------------------------ the relics
 func _relic(parent: Node3D, i: int) -> Node3D:
@@ -216,7 +227,8 @@ func _relic(parent: Node3D, i: int) -> Node3D:
 			for k in 6:
 				var a := k * TAU / 6.0
 				Build.cyl(n, 0.035, 0.18, gold, Vector3(sin(a) * 0.145, 0.18, cos(a) * 0.145), Vector3.ZERO, 0.0, 6)
-				Build.sphere(n, 0.026, Build.glow([Color(1.0, 0.3, 0.3), Color(0.3, 0.8, 1.0)][k % 2], 1.2), Vector3(sin(a) * 0.17, 0.09, cos(a) * 0.17), Vector3.ONE, 8)
+				Build.sphere(n, 0.026, Build.glow([Color(1.0, 0.3, 0.3), Color(0.3, 0.8, 1.0)][k % 2], 1.2),
+					Vector3(sin(a) * 0.17, 0.09, cos(a) * 0.17), Vector3.ONE, 8)
 	return n
 
 func _bury() -> void:
@@ -225,7 +237,8 @@ func _bury() -> void:
 	var space := get_world_3d().direct_space_state
 	for i in RELICS.size():
 		# One near each thing worth looking at, the rest wherever there is open sand
-		var home: Vector2 = [Vector2(112, 28), Vector2(124, 37), Vector2(98, 4), Vector2(138, 64), Vector2(92, 54), Vector2(130, 14), Vector2(84, 14), Vector2(116, 62)][i]
+		var home: Vector2 = [Vector2(112, 28), Vector2(124, 37), Vector2(98, 4), Vector2(138, 64), Vector2(92, 54), Vector2(130, 14),
+			Vector2(84, 14), Vector2(116, 62)][i]
 		var at := Vector3.ZERO
 		for k in 90:
 			var a := rng.randf() * TAU

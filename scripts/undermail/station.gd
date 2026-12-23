@@ -48,7 +48,8 @@ func _hall_belts(side: int) -> void:
 		a.sync_to_physics = false
 		n.add_child(a)
 		var wide := 2.3
-		Models.place(a, "props/prop_crate", Vector3.ZERO, 0.0, Vector3(wide / 1.25, 1.12, 1.3), {"paint_body": [Color(0.78, 0.55, 0.32), Color(0.7, 0.28, 0.22), Color(0.25, 0.42, 0.55)][k % 3]})
+		Models.place(a, "props/prop_crate", Vector3.ZERO, 0.0, Vector3(wide / 1.25, 1.12, 1.3),
+			{"paint_body": [Color(0.78, 0.55, 0.32), Color(0.7, 0.28, 0.22), Color(0.25, 0.42, 0.55)][k % 3]})
 		var shape := CollisionShape3D.new()
 		var bs := BoxShape3D.new()
 		bs.size = Vector3(wide, 1.3, 1.6)
@@ -194,7 +195,8 @@ func _hall_arms(side: int) -> void:
 	for a in arms:
 		(a as Sweeper).damage = hurt(0.09)
 		Build.torus(n, 6.7, 6.95, _mat["brass"], (a as Sweeper).position + Vector3(0, 0.0, 0))
-	var at := [Vector3(6.9, 0, 5.6), Vector3(-6.9, 0, 17.6), Vector3(0, 0, 20.4)] if not two else [Vector3(6.9, 0, 5.6), Vector3(-6.9, 0, 18.4), Vector3(6.9, 0, 31.6)]
+	var at := [Vector3(6.9, 0, 5.6), Vector3(-6.9, 0, 17.6), Vector3(0, 0, 20.4)] if not two else [Vector3(6.9, 0, 5.6),
+		Vector3(-6.9, 0, 18.4), Vector3(6.9, 0, 31.6)]
 	r["left"] = 3
 	r["bells"] = []
 	for i in 3:
@@ -228,13 +230,16 @@ func _hall_steam(side: int) -> void:
 			_slab(r, minf(a.x, b.x) - (w if b.x < a.x else -w), maxf(a.x, b.x) + (w if b.x > a.x else -w), a.y - w, a.y + w, 0.0, 0.45)
 		_post(r, b.x, b.y - (1.0 if i == pts.size() - 2 else 0.0), -0.4)
 	var jets := []
-	var spots := [Vector3(0, 0, 9.2), Vector3(-2.6, 0, 12), Vector3(-5, 0, 16.2), Vector3(0, 0, 20), Vector3(5, 0, 24.2), Vector3(2.5, 0, 28), Vector3(0, 0, 32.4)]
+	var spots := [Vector3(0, 0, 9.2), Vector3(-2.6, 0, 12), Vector3(-5, 0, 16.2), Vector3(0, 0, 20), Vector3(5, 0, 24.2),
+		Vector3(2.5, 0, 28), Vector3(0, 0, 32.4)]
 	for i in spots.size():
 		var j := SteamJet.make(n, spots[i], _lerp(1.0, 1.3), _lerp(1.9, 1.45), i * 0.37, look.get("steam", Color(0.92, 0.95, 1.0)))
 		j.damage = hurt(0.09)
 		jets.append(j)
 	r["jets"] = jets
-	r["plan"] = [Vector3(0, 0, 7.0), Vector3(0, 0, 11.4), Vector3(-4.4, 0, 12), Vector3(-5, 0, 13.6), Vector3(-5, 0, 18.8), Vector3(-3.4, 0, 20), Vector3(3.4, 0, 20), Vector3(5, 0, 21.8), Vector3(5, 0, 26.6), Vector3(4.2, 0, 28), Vector3(0.4, 0, 28.4), Vector3(0, 0, 30.4), Vector3(0, 0, 37.5)]
+	r["plan"] = [Vector3(0, 0, 7.0), Vector3(0, 0, 11.4), Vector3(-4.4, 0, 12), Vector3(-5, 0, 13.6), Vector3(-5, 0, 18.8),
+		Vector3(-3.4, 0, 20), Vector3(3.4, 0, 20), Vector3(5, 0, 21.8), Vector3(5, 0, 26.6), Vector3(4.2, 0, 28), Vector3(0.4, 0, 28.4),
+		Vector3(0, 0, 30.4), Vector3(0, 0, 37.5)]
 
 # ------------------------------------------------------------------ up a shaft, ledge by ledge
 func _hall_climb(side: int) -> void:
@@ -245,7 +250,8 @@ func _hall_climb(side: int) -> void:
 		_slab(r, l[0] - 2.0, l[0] + 2.0, l[1] - 1.7, l[1] + 1.7, l[2], 0.6)
 		_post(r, l[0], l[1], l[2] - 0.5)
 	r["trays"] = [_tray(r, [Vector3(5.2, 3.2, 14.6), Vector3(5.2, 6.6, 14.6)], _lerp(2.0, 3.0), 1.2)]
-	r["plan"] = [Vector3(-1.5, 0, 5.2), Vector3(-4.4, 1.6, 9.4), Vector3(0.2, 3.2, 12.0), Vector3(1.0, 6.6, 18.2), Vector3(-4.4, 7.9, 21.4), Vector3(-2.0, 9.0, 28.0)]
+	r["plan"] = [Vector3(-1.5, 0, 5.2), Vector3(-4.4, 1.6, 9.4), Vector3(0.2, 3.2, 12.0), Vector3(1.0, 6.6, 18.2), Vector3(-4.4, 7.9, 21.4),
+		Vector3(-2.0, 9.0, 28.0)]
 	if look.get("light_feet", false):
 		FloatField.make(n, n.to_global(Vector3(0, 0, 15.0)), 7.4, 17.0)
 
@@ -256,7 +262,8 @@ func _hall_fight(side: int) -> void:
 	_slab(r, -W, W, 0, 36.0)
 	r["locked"] = true
 	for c in [[-4.6, 12.0, 20.0], [4.8, 15.0, 70.0], [-1.0, 20.0, 45.0], [5.0, 24.0, 10.0], [-5.2, 25.0, 80.0]]:
-		Structures.stand(n, "props/prop_container", Vector3(c[0], 0, c[1]), Vector3(2.0, 1.9, 2.0), Vector3(0.8, 0.85, 0.42), {"paint_body": look["dado"]}, c[2])
+		Structures.stand(n, "props/prop_container", Vector3(c[0], 0, c[1]), Vector3(2.0, 1.9, 2.0), Vector3(0.8, 0.85, 0.42),
+			{"paint_body": look["dado"]}, c[2])
 	var siege := Siege.new()
 	n.add_child(siege)
 	siege.position = Vector3(0, 0, 17.0)
@@ -281,7 +288,8 @@ func _hall_rail(side: int) -> void:
 	var n: Node3D = r["node"]
 	_ends(r)
 	var pts := []
-	for p in [Vector3(0, 0.75, 4.6), Vector3(0, 0.9, 9.0), Vector3(-4.2, 0.2, 18.0), Vector3(-3.4, 2.2, 27.0), Vector3(3.6, 3.4, 36.0), Vector3(4.0, 0.6, 45.0), Vector3(0, 0.3, 53.0), Vector3(0, 1.0, 60.6)]:
+	for p in [Vector3(0, 0.75, 4.6), Vector3(0, 0.9, 9.0), Vector3(-4.2, 0.2, 18.0), Vector3(-3.4, 2.2, 27.0), Vector3(3.6, 3.4, 36.0),
+			Vector3(4.0, 0.6, 45.0), Vector3(0, 0.3, 53.0), Vector3(0, 1.0, 60.6)]:
 		pts.append(n.to_global(p))
 	var g := GrindRail.make(n, pts, {"free": true, "speed": _lerp(14.0, 18.0), "color": Color(1.0, 0.72, 0.3), "landing": n.to_global(Vector3(0, 0.1, 64.5))})
 	for f in ([0.36, 0.66] if hard < 0.6 else [0.28, 0.5, 0.74]):

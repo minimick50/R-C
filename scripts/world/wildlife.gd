@@ -5,19 +5,29 @@ extends Node3D
 
 ## kind: [groups, how many in each, size, colours]
 const LIVES := {
-	"verdance": {"bird": [4, 6, 1.0, {"feather_a": Color(0.2, 0.55, 0.85)}], "hopper": [7, 3, 1.0, {}], "flutter": [9, 4, 1.0, {"glow_cool": Color(1.0, 0.75, 0.3)}]},
+	"verdance": {"bird": [4, 6, 1.0, {"feather_a": Color(0.2, 0.55, 0.85)}], "hopper": [7, 3, 1.0, {}],
+	"flutter": [9, 4, 1.0, {"glow_cool": Color(1.0, 0.75, 0.3)}]},
 	"halcyon": {"bird": [6, 6, 0.9, {"feather_a": Color(0.75, 0.76, 0.8)}]},
-	"tessaly": {"bird": [3, 5, 1.1, {"feather_a": Color(0.92, 0.95, 1.0)}], "hopper": [6, 3, 1.1, {"skin_a": Color(0.92, 0.95, 1.0), "skin_b": Color(1, 1, 1)}]},
-	"solenne": {"bird": [4, 4, 1.7, {"feather_a": Color(0.25, 0.18, 0.16), "feather_b": Color(0.8, 0.7, 0.6)}], "hopper": [6, 2, 0.9, {"skin_a": Color(0.86, 0.6, 0.36)}]},
-	"embrys": {"crab": [9, 3, 1.3, {"chitin_a": Color(0.2, 0.16, 0.18), "skin_b": Color(1.0, 0.45, 0.15)}], "flutter": [8, 5, 0.9, {"glow_cool": Color(1.0, 0.45, 0.12)}]},
+	"tessaly": {"bird": [3, 5, 1.1, {"feather_a": Color(0.92, 0.95, 1.0)}],
+	"hopper": [6, 3, 1.1, {"skin_a": Color(0.92, 0.95, 1.0), "skin_b": Color(1, 1, 1)}]},
+	"solenne": {"bird": [4, 4, 1.7, {"feather_a": Color(0.25, 0.18, 0.16), "feather_b": Color(0.8, 0.7, 0.6)}],
+	"hopper": [6, 2, 0.9, {"skin_a": Color(0.86, 0.6, 0.36)}]},
+	"embrys": {"crab": [9, 3, 1.3, {"chitin_a": Color(0.2, 0.16, 0.18), "skin_b": Color(1.0, 0.45, 0.15)}],
+	"flutter": [8, 5, 0.9, {"glow_cool": Color(1.0, 0.45, 0.12)}]},
 	"oriel": {"crab": [10, 3, 1.2, {}], "bird": [5, 6, 1.2, {"feather_a": Color(0.95, 0.95, 0.95)}]},
 	"kaldra": {"hopper": [6, 2, 1.1, {"skin_a": Color(0.66, 0.36, 0.24)}], "bird": [4, 5, 1.2, {"feather_a": Color(0.75, 0.3, 0.2)}]},
-	"meridian": {"flutter": [16, 5, 1.3, {"glow_cool": Color(0.7, 0.55, 1.0)}], "hopper": [6, 3, 1.0, {"skin_a": Color(0.5, 0.45, 0.7), "skin_b": Color(0.8, 0.8, 0.98)}]},
-	"seren": {"flutter": [12, 4, 1.4, {"glow_cool": Color(1.0, 0.85, 0.5)}], "bird": [5, 6, 1.0, {"feather_a": Color(1.0, 0.8, 0.4)}], "hopper": [5, 3, 1.0, {"skin_a": Color(0.95, 0.9, 0.8)}]},
-	"haven": {"bird": [5, 6, 1.0, {"feather_a": Color(0.7, 0.3, 0.25)}], "hopper": [8, 3, 1.0, {}], "flutter": [8, 4, 1.0, {"glow_cool": Color(0.6, 0.9, 1.0)}]},
+	"meridian": {"flutter": [16, 5, 1.3, {"glow_cool": Color(0.7, 0.55, 1.0)}],
+	"hopper": [6, 3, 1.0, {"skin_a": Color(0.5, 0.45, 0.7), "skin_b": Color(0.8, 0.8, 0.98)}]},
+	"seren": {"flutter": [12, 4, 1.4, {"glow_cool": Color(1.0, 0.85, 0.5)}], "bird": [5, 6, 1.0, {"feather_a": Color(1.0, 0.8, 0.4)}],
+	"hopper": [5, 3, 1.0, {"skin_a": Color(0.95, 0.9, 0.8)}]},
+	"haven": {"bird": [5, 6, 1.0, {"feather_a": Color(0.7, 0.3, 0.25)}], "hopper": [8, 3, 1.0, {}],
+	"flutter": [8, 4, 1.0, {"glow_cool": Color(0.6, 0.9, 1.0)}]},
 	"vesper": {"bird": [5, 5, 1.3, {"feather_a": Color(0.35, 0.36, 0.42)}], "crab": [5, 2, 1.2, {"chitin_a": Color(0.4, 0.4, 0.46)}]},
-	"jubilee": {"flutter": [14, 5, 1.2, {"glow_cool": Color(1.0, 0.7, 0.45)}], "bird": [4, 6, 1.0, {"feather_a": Color(0.95, 0.95, 0.98)}], "hopper": [6, 3, 1.0, {"skin_a": Color(0.95, 0.75, 0.85)}]},
-	"farthing": {"bird": [7, 7, 1.2, {"feather_a": Color(0.96, 0.92, 0.82), "feather_b": Color(1, 1, 1), "paint_body": Color(0.85, 0.3, 0.2)}], "hopper": [7, 3, 1.0, {"skin_a": Color(0.8, 0.45, 0.25)}], "flutter": [7, 4, 1.4, {"glow_cool": Color(1.0, 0.9, 0.75)}]},
+	"jubilee": {"flutter": [14, 5, 1.2, {"glow_cool": Color(1.0, 0.7, 0.45)}], "bird": [4, 6, 1.0, {"feather_a": Color(0.95, 0.95, 0.98)}],
+	"hopper": [6, 3, 1.0, {"skin_a": Color(0.95, 0.75, 0.85)}]},
+	"farthing": {"bird": [7, 7, 1.2, {"feather_a": Color(0.96, 0.92, 0.82), "feather_b": Color(1, 1, 1),
+	"paint_body": Color(0.85, 0.3, 0.2)}], "hopper": [7, 3, 1.0, {"skin_a": Color(0.8, 0.45, 0.25)}],
+	"flutter": [7, 4, 1.4, {"glow_cool": Color(1.0, 0.9, 0.75)}]},
 }
 
 const NEAR := 75.0
@@ -52,7 +62,8 @@ func _ready() -> void:
 				continue
 			var set_ := {"kind": kind, "home": home, "up": kind == "bird" and g % 2 == 0, "t": _rng.randf() * 20.0, "beasts": []}
 			for i in int(l[1]):
-				var n := Models.place(self, "dress/" + kind, home, _rng.randf() * 360.0, float(l[2]) * _rng.randf_range(0.8, 1.2), l[3], {"shadow": kind in ["hopper", "crab"]})
+				var n := Models.place(self, "dress/" + kind, home, _rng.randf() * 360.0, float(l[2]) * _rng.randf_range(0.8, 1.2), l[3],
+					{"shadow": kind in ["hopper", "crab"]})
 				for m in Surf.meshes(n):
 					(m as GeometryInstance3D).visibility_range_end = 130.0 if kind == "bird" else 55.0
 				var a := _rng.randf() * TAU
@@ -62,7 +73,8 @@ func _ready() -> void:
 				n.position = spot
 				var left: Node3D = n.find_child("wing_l" if kind in ["bird", "flutter"] else "leg_l", true, false)
 				var right: Node3D = n.find_child("wing_r" if kind in ["bird", "flutter"] else "leg_r", true, false)
-				set_["beasts"].append({"node": n, "l": left, "r": right, "from": spot, "to": spot, "k": 1.0, "wait": _rng.randf_range(0.3, 4.0), "phase": _rng.randf() * TAU, "scale": n.scale.x})
+				set_["beasts"].append({"node": n, "l": left, "r": right, "from": spot, "to": spot, "k": 1.0,
+					"wait": _rng.randf_range(0.3, 4.0), "phase": _rng.randf() * TAU, "scale": n.scale.x})
 			groups.append(set_)
 		await get_tree().process_frame
 		if not is_inside_tree():

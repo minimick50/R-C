@@ -36,7 +36,8 @@ static func dress(b: Node3D, size: Vector3, roof: Color, base := 0.3, style := {
 			var x := -wide * 0.5 + (k + 0.5) * bw
 			if (k + seed_ + side) % 2 == 0:
 				var run := Vector2(bw - 0.2, size.y - 0.85)
-				Build.box(f, Vector3(0.17, run.length(), 0.1), wood, Vector3(x, base + size.y * 0.5 + 0.12, z - 0.01), Vector3(0, 0, rad_to_deg(atan2(run.x, run.y)) * (1.0 if k % 2 == 0 else -1.0)))
+				Build.box(f, Vector3(0.17, run.length(), 0.1), wood, Vector3(x, base + size.y * 0.5 + 0.12, z - 0.01),
+					Vector3(0, 0, rad_to_deg(atan2(run.x, run.y)) * (1.0 if k % 2 == 0 else -1.0)))
 			else:
 				_window(f, Vector3(x, base + size.y * 0.56, z), minf(bw * 0.42, 1.0), wood, roof, style.get("flowers", true), seed_ + k)
 	# Front: door, porch, lantern and two windows
@@ -52,7 +53,8 @@ static func dress(b: Node3D, size: Vector3, roof: Color, base := 0.3, style := {
 	if size.y >= 3.4 and style.get("porch", true):
 		for sx in [-1, 1]:
 			Build.box(b, Vector3(0.14, 1.0, 0.14), wood, Vector3(sx * 1.0, 2.62, fz + 0.4), Vector3(38, 0, 0))
-			_quiet(Build.box(b, Vector3(1.35, 0.1, 1.25), Build.mat(roof, 0.7, 0.0, 0.0, style.get("roof", "tiles")), Vector3(sx * 0.6, 3.12, fz + 0.55), Vector3(0, 0, -sx * 24.0)))
+			_quiet(Build.box(b, Vector3(1.35, 0.1, 1.25), Build.mat(roof, 0.7, 0.0, 0.0, style.get("roof", "tiles")),
+				Vector3(sx * 0.6, 3.12, fz + 0.55), Vector3(0, 0, -sx * 24.0)))
 	Build.box(b, Vector3(0.08, 0.08, 0.45), Structures.m_metal(), Vector3(1.25, 2.45, fz + 0.2))
 	_quiet(Build.sphere(b, 0.16, Build.glow(Color(1.0, 0.78, 0.45), 2.4), Vector3(1.25, 2.2, fz + 0.4), Vector3(1, 1.25, 1), 12))
 	for sx in [-1, 1]:
@@ -69,7 +71,8 @@ static func dress(b: Node3D, size: Vector3, roof: Color, base := 0.3, style := {
 	if style.get("flowers", true):
 		var side_x := 1.0 if seed_ % 4 < 2 else -1.0
 		for k in 4:
-			var leaf := Foliage.single(b, "bush", Vector3(side_x * (size.x * 0.5 + 0.05), base + 0.3 + k * size.y * 0.24, size.z * 0.5 - 0.5 - k * 0.12), 0.62 - k * 0.09, k * 1.7, Color(0.75, 0.95, 0.7), 0.04)
+			var leaf := Foliage.single(b, "bush", Vector3(side_x * (size.x * 0.5 + 0.05), base + 0.3 + k * size.y * 0.24,
+				size.z * 0.5 - 0.5 - k * 0.12), 0.62 - k * 0.09, k * 1.7, Color(0.75, 0.95, 0.7), 0.04)
 			leaf.scale.x *= 0.45
 			_quiet(leaf)
 
@@ -87,12 +90,14 @@ static func _roof(b: Node3D, size: Vector3, high: float, roof: Color, along_x: b
 		for k in rows:
 			var q := (k + 0.5) / rows
 			var tone := roof.darkened(0.05 * ((k * 7) % 3)) if kind != "thatch" else roof
-			Build.box(r, Vector3(long - 0.02 * (k % 2), 0.15, run / rows + 0.24), Build.mat(tone, 0.7, 0.0, 0.0, kind), Vector3(0, rise * q - 0.12, s * span * 0.5 * (1.0 - q)), Vector3(rad_to_deg(slope) * s - 4.0 * s, 0, 0))
+			Build.box(r, Vector3(long - 0.02 * (k % 2), 0.15, run / rows + 0.24), Build.mat(tone, 0.7, 0.0, 0.0, kind),
+				Vector3(0, rise * q - 0.12, s * span * 0.5 * (1.0 - q)), Vector3(rad_to_deg(slope) * s - 4.0 * s, 0, 0))
 		for e in [-1.0, 1.0]:
 			Build.box(r, Vector3(0.14, 0.3, run + 0.2), wood, Vector3(e * long * 0.5, rise * 0.5 - 0.06, s * span * 0.25), Vector3(rad_to_deg(slope) * s, 0, 0))
 	Build.cyl(r, 0.17, long + 0.12, Build.mat(roof.darkened(0.25), 0.7, 0.0, 0.0, "grain"), Vector3(0, rise + 0.02, 0), Vector3(0, 0, 90), -1.0, 12)
 	# The gable ends, filled in under the slopes
-	var inner := Build.prism(r, Vector3((size.x if along_x else size.z) - 0.04, rise * 0.86, span - 1.5), Build.mat(Color(0.85, 0.79, 0.66), 0.88, 0.0, 0.0, "plaster"), Vector3(0, rise * 0.4 - 0.1, 0))
+	var inner := Build.prism(r, Vector3((size.x if along_x else size.z) - 0.04, rise * 0.86, span - 1.5),
+		Build.mat(Color(0.85, 0.79, 0.66), 0.88, 0.0, 0.0, "plaster"), Vector3(0, rise * 0.4 - 0.1, 0))
 	inner.rotation_degrees.y = 90.0
 	inner.scale = Vector3((span - 1.5) / ((size.x if along_x else size.z) - 0.04), 1.0, ((size.x if along_x else size.z) - 0.04) / (span - 1.5))
 	for e in [-1.0, 1.0]:
@@ -106,7 +111,8 @@ static func _window(p: Node3D, at: Vector3, w: float, wood: Material, tint: Colo
 	_quiet(Build.box(p, Vector3(w, h, 0.08), Surf.pane(Color(1.0, 0.82, 0.54), 1.1), at + Vector3(0, 0, 0.0)))
 	for sx in [-1, 1]:
 		_quiet(Build.box(p, Vector3(0.1, h + 0.16, 0.16), wood, at + Vector3(sx * w * 0.5, 0, 0.03)))
-		_quiet(Build.box(p, Vector3(w * 0.42, h + 0.06, 0.07), Build.mat(tint.lerp(Color(0.2, 0.35, 0.4), 0.3), 0.6, 0.0, 0.0, "planks"), at + Vector3(sx * (w * 0.5 + w * 0.26), 0, 0.03), Vector3(0, sx * 9.0, 0)))
+		_quiet(Build.box(p, Vector3(w * 0.42, h + 0.06, 0.07), Build.mat(tint.lerp(Color(0.2, 0.35, 0.4), 0.3), 0.6, 0.0, 0.0, "planks"),
+			at + Vector3(sx * (w * 0.5 + w * 0.26), 0, 0.03), Vector3(0, sx * 9.0, 0)))
 	for y in [-0.5, 0.5]:
 		_quiet(Build.box(p, Vector3(w + 0.16, 0.1, 0.18), wood, at + Vector3(0, y * h, 0.04)))
 	_quiet(Build.box(p, Vector3(0.05, h, 0.1), wood, at + Vector3(0, 0, 0.03)))
@@ -222,8 +228,10 @@ static func adobe(b: Node3D, size: Vector3, accent: Color) -> void:
 		for k in teeth:
 			Build.box(f, Vector3(0.55, 0.42, 0.34), clay, Vector3(-wide * 0.5 + (k + 0.5) * wide / teeth, size.y + 0.36, z - 0.02))
 		for k in maxi(3, int(wide / 1.4)):
-			_quiet(Build.cyl(f, 0.09, 0.6, wood, Vector3(-wide * 0.5 + 0.6 + k * (wide - 1.2) / (maxi(3, int(wide / 1.4)) - 1), size.y - 0.5, z + 0.12), Vector3(90, 0, 0), -1.0, 10))
-		_quiet(Build.box(f, Vector3(wide + 0.04, 0.3, 0.08), Build.mat(accent.lerp(Color(0.9, 0.85, 0.7), 0.25), 0.55, 0.0, 0.0, "tiles"), Vector3(0, 0.55, z + 0.02)))
+			_quiet(Build.cyl(f, 0.09, 0.6, wood, Vector3(-wide * 0.5 + 0.6 + k * (wide - 1.2) / (maxi(3, int(wide / 1.4)) - 1),
+				size.y - 0.5, z + 0.12), Vector3(90, 0, 0), -1.0, 10))
+		_quiet(Build.box(f, Vector3(wide + 0.04, 0.3, 0.08), Build.mat(accent.lerp(Color(0.9, 0.85, 0.7), 0.25), 0.55, 0.0, 0.0, "tiles"),
+			Vector3(0, 0.55, z + 0.02)))
 		Build.box(f, Vector3(0.7, size.y * 0.75, 0.7), clay, Vector3(-wide * 0.5 + 0.05, size.y * 0.36, z - 0.05), Vector3(0, 0, 0))
 		if side == 0:
 			continue

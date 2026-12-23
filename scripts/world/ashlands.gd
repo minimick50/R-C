@@ -216,7 +216,8 @@ static func cabin(parent: Node3D, pos: Vector3, yaw: float, size: Vector3, accen
 		Models.place(root, "town/window_forge", Vector3(size.x * 0.31 * side, 2.35, front))
 	Cottage.module(root, size, 0.6, accent, Color(0.5, 0.95, 1.0), not flat)
 	if not flat:
-		Models.place(root, "town/roof_forge", Vector3(0, size.y + 0.9, -size.z * 0.18), 0.0 if absi(hash(sign_text)) % 2 == 0 else 180.0, clampf(size.x / 7.0, 0.7, 1.1))
+		Models.place(root, "town/roof_forge", Vector3(0, size.y + 0.9, -size.z * 0.18), 0.0 if absi(hash(sign_text)) % 2 == 0 else 180.0,
+			clampf(size.x / 7.0, 0.7, 1.1))
 	if sign_text != "":
 		Cottage.board(root, sign_text, Vector3(0, size.y + 1.45, front + 0.1), Color(0.16, 0.17, 0.19), "metal", accent.lightened(0.35), size.x)
 	Build.light(root, Vector3(0, 3.0, front + 1.4), Color(1.0, 0.7, 0.4), 1.0, 7.0)
@@ -228,20 +229,14 @@ static func crate(parent: Node3D, pos: Vector3, yaw: float, krell := true) -> vo
 static func lamp(parent: Node3D, pos: Vector3, color: Color) -> void:
 	Props.lamp(parent, "pole", pos, color, Vector3(0, 3.0, 0), 1.2, 8.0)
 
-## A starglass crystal cluster: cyan shards that glow against the black rock.
-static func crystal_cluster(parent: Node3D, pos: Vector3, s: float, rng: RandomNumberGenerator) -> void:
-	for k in 5:
-		var h := rng.randf_range(1.0, 2.6) * s
-		var at := pos + Vector3(rng.randf_range(-0.6, 0.6) * s, h * 0.45, rng.randf_range(-0.6, 0.6) * s)
-		Carve.crystal(parent, 0.26 * s, h, Surf.crystal(Color(0.35, 0.9, 1.0)), at, Vector3(rng.randf_range(-25, 25), rng.randf() * 90.0, rng.randf_range(-25, 25)))
-
 ## A Veil-builder forge pillar: dark stone with a channel of molten light running up it.
 static func forge_pillar(parent: Node3D, p: Vector3, h: float, broken := false) -> void:
 	var body := StaticBody3D.new()
 	parent.add_child(body)
 	body.global_position = p
 	var hh := h * (0.55 if broken else 1.0)
-	Models.place(body, "ruins/forge_pillar_broken" if broken else "ruins/forge_pillar", Vector3.ZERO, float(int(absf(p.x * 7.0 + p.z * 3.0)) % 4) * 90.0, Vector3(1.0, h / 9.0, 1.0), {"rock_stone": Color(0.32, 0.26, 0.27)})
+	Models.place(body, "ruins/forge_pillar_broken" if broken else "ruins/forge_pillar", Vector3.ZERO,
+		float(int(absf(p.x * 7.0 + p.z * 3.0)) % 4) * 90.0, Vector3(1.0, h / 9.0, 1.0), {"rock_stone": Color(0.32, 0.26, 0.27)})
 	Build.collider_box(body, Vector3(1.4, hh + 0.6, 1.4), Vector3(0, (hh + 0.6) * 0.5, 0))
 
 ## A refinery prisoner cage: a barred steel box with a glowing Krell lock. Returns [root, door].

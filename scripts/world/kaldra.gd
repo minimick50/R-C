@@ -1,25 +1,12 @@
-extends Node3D
+extends EpisodeWorld
 ## Kaldra: the Builders' foundry world, at the end of the Cradle's heading. Episode 7's hub and
 ## missions: the salvager town of Anvilhome inside a fallen ring segment, three gravity anchors that
 ## raise the Sky Stair up the Scarp, Chairwoman Crane's lane harvesters and harvest yard on the Anvil,
 ## and the Great Forge, where the Forge Titan stands clamped under Krell override.
 ## Two side jobs: Builder cogs for Dex, and Juno's bounty on the Grinder.
 
-const QuestData := preload("res://scripts/quests.gd")
-
-var player: Player
-var pip: Pip
-var hud: HUD
-var dialogue: DialogueUI
-var menus: GameMenus
-var sun: DirectionalLight3D
-
-var ship_root: Node3D
 var korr_ship: Node3D
-var npcs := {}
-var markers := {}
 var doors := {}
-var triggers: Array = []      # [centre, radius, callable]
 var anchors: Array[ChargeNode] = []
 var harvesters: Array[ShieldGenerator] = []
 var cogs: Array[Node3D] = []
@@ -27,15 +14,9 @@ var plates: Array[StaticBody3D] = []
 var plank: StaticBody3D
 var forge_door: GravDoor
 var titan: ForgeTitan
-var checkpoint := Vector3.ZERO
-var checkpoint_yaw := 0.0
 
 var _embers: CPUParticles3D
 var _sky_ring: Node3D
-var _marker_t := 0.0
-var _save_t := 0.0
-var _ui_cooldown := 0.0
-var _launching := false
 var _respawning := false
 var _fight := false
 var _area := ""
@@ -94,6 +75,7 @@ class GravDoor extends StaticBody3D:
 		collision_layer = 1 if (on or not is_open) else 0
 
 func _ready() -> void:
+	checkpoint_key = "checkpoint_k"
 	Game.in_menu = false
 	Game.location = "kaldra"
 	Game.markers = markers
@@ -129,9 +111,6 @@ func _ready() -> void:
 		_intro()
 	else:
 		hud.show_area("KALDRA")
-
-func _exit_tree() -> void:
-	Terrain.reset_world()
 
 # ================================================================== environment
 func _build_environment() -> void:
@@ -369,13 +348,6 @@ func _clear_ground(x: float, z: float, zone_margin: float, path_margin: float) -
 			return false
 	return true
 
-func _marker(id: String, pos: Vector3) -> Node3D:
-	var m := Node3D.new()
-	add_child(m)
-	m.global_position = pos
-	markers[id] = m
-	return m
-
 # ================================================================== places
 func _build_landing() -> void:
 	var lp := Foundry.point(Foundry.LANDING.x, Foundry.LANDING.y)
@@ -547,7 +519,8 @@ func _build_harvesters() -> void:
 		# A Krell drill rig bored into the bedrock, with the lane-engine core it's cutting out
 		for k in 3:
 			var a := k * TAU / 3.0
-			Build.cyl(self, 0.3, 11.0, Foundry.m_steel(), base + Vector3(cos(a) * 3.6, 5.0, sin(a) * 3.6), Vector3(rad_to_deg(sin(a)) * 0.35, 0, -rad_to_deg(cos(a)) * 0.35), -1.0, 6)
+			Build.cyl(self, 0.3, 11.0, Foundry.m_steel(), base + Vector3(cos(a) * 3.6, 5.0, sin(a) * 3.6),
+				Vector3(rad_to_deg(sin(a)) * 0.35, 0, -rad_to_deg(cos(a)) * 0.35), -1.0, 6)
 		Build.box(self, Vector3(3.0, 1.4, 3.0), Foundry.m_krell(), base + Vector3(0, 10.0, 0))
 		Build.cyl(self, 0.35, 8.0, Foundry.m_dark(), base + Vector3(0, 6.0, 0))
 		Build.sphere(self, 1.2, Foundry.m_grav(), base + Vector3(4.5, 0.8, 0), Vector3(1, 0.6, 1), 10)
@@ -578,7 +551,9 @@ func _fp(lift := 0.0) -> Vector3:
 
 func _build_forge() -> void:
 	var c := _fp()
-	StarFloor.arena(self, c, Foundry.ARENA_R, Build.mat(Color(0.42, 0.36, 0.35), 0.8, 0.0, 0.0, "stone"), Build.mat(Color(0.12, 0.09, 0.09), 0.8, 0.0, 0.0, "stone"), Build.mat(Color(0.78, 0.6, 0.34), 0.45, 0.4, 0.03), Color(0.55, 0.85, 1.0), {"motif": "gear", "salt": 21})
+	StarFloor.arena(self, c, Foundry.ARENA_R, Build.mat(Color(0.42, 0.36, 0.35), 0.8, 0.0, 0.0, "stone"),
+		Build.mat(Color(0.12, 0.09, 0.09), 0.8, 0.0, 0.0, "stone"), Build.mat(Color(0.78, 0.6, 0.34), 0.45, 0.4, 0.03),
+		Color(0.55, 0.85, 1.0), {"motif": "gear", "salt": 21})
 	# The slag pit the Titan stands in
 	var pit := c + Vector3(0, 0, -(Foundry.ARENA_R - 6.0))
 	var slag := Build.cyl(self, 7.5, 0.2, Foundry.m_slag(), pit + Vector3(0, 0.08, 0), Vector3.ZERO, -1.0, 28)
@@ -591,12 +566,14 @@ func _build_forge() -> void:
 		var pp := c + Vector3(sin(a) * (Foundry.ARENA_R - 3.0), 0, cos(a) * (Foundry.ARENA_R - 3.0))
 		if pp.distance_to(pit) < 10.0:
 			continue
-		var py := Structures.stand(self, "ruins/brazier", pp - Vector3(0, 0.1, 0), Vector3(1.6, 4.0, 1.6), 1.1, {"glyph_stone": Color(0.42, 0.36, 0.34)}, rad_to_deg(a))
+		var py := Structures.stand(self, "ruins/brazier", pp - Vector3(0, 0.1, 0), Vector3(1.6, 4.0, 1.6), 1.1,
+			{"glyph_stone": Color(0.42, 0.36, 0.34)}, rad_to_deg(a))
 		Build.light(py, Vector3(0, 5.2, 0), Color(1.0, 0.55, 0.25), 1.4, 9.0)
 	# The gate: two Builder stone leaves that only a grav well can drag apart
 	var gp := Foundry.point(Foundry.FORGE_GATE.x, Foundry.FORGE_GATE.y)
 	for side in [-1, 1]:
-		Structures.stand(self, "ruins/gate_tower", gp + Vector3(6.7 * side, -0.4, 0), Vector3(2.4, 11.0, 2.4), Vector3(0.82, 0.92, 0.82), {"glyph_stone": Color(0.34, 0.29, 0.29), "rock_stone": Color(0.45, 0.39, 0.37), "glow_rune": Color(0.7, 0.6, 1.0)})
+		Structures.stand(self, "ruins/gate_tower", gp + Vector3(6.7 * side, -0.4, 0), Vector3(2.4, 11.0, 2.4), Vector3(0.82, 0.92, 0.82),
+			{"glyph_stone": Color(0.34, 0.29, 0.29), "rock_stone": Color(0.45, 0.39, 0.37), "glow_rune": Color(0.7, 0.6, 1.0)})
 	Build.box(self, Vector3(15.0, 1.4, 2.2), Foundry.m_stone_dark(), gp + Vector3(0, 11.4, 0))
 	forge_door = GravDoor.new()
 	add_child(forge_door)
@@ -615,14 +592,6 @@ func _build_forge() -> void:
 	_marker("forge", c + Vector3(0, 1.0, Foundry.ARENA_R - 2.0))
 
 # ================================================================== people
-func _style(skin: Color, hair: Color, hair_style: String, top: Color, top2: Color, pants: Color, extra := {}) -> Dictionary:
-	var d := {"skin": skin, "hair": hair, "hair_style": hair_style, "top": top, "top2": top2, "pants": pants}
-	d.merge(extra, true)
-	return d
-
-func _korr_style() -> Dictionary:
-	return _style(Color(0.72, 0.55, 0.45), Color(0.6, 0.6, 0.62), "short", Color(0.16, 0.17, 0.2), Color(0.08, 0.08, 0.1), Color(0.14, 0.15, 0.18), {"pauldrons": true, "plate": Color(0.95, 0.72, 0.15), "stubble": true, "scale": 1.2})
-
 func _door_npc(key: String, side := 2.2) -> Array:
 	var door: Vector3 = doors[key]
 	var c := _tw(0, 0)
@@ -637,12 +606,15 @@ func _build_npcs() -> void:
 	var at: Array
 	at = _door_npc("juno", 3.0)
 	npcs["juno"] = NPC.create(self, "juno", "Marshal Juno Okafor", "Marshal of Anvilhome", at[0], at[1],
-		_style(Color(0.38, 0.26, 0.2), Color(0.08, 0.06, 0.05), "bun", Color(0.5, 0.2, 0.15), Color(0.82, 0.6, 0.3), Color(0.2, 0.17, 0.16), {"pauldrons": true, "plate": Color(0.82, 0.6, 0.3), "boots": Color(0.2, 0.14, 0.1), "scale": 1.08}), _talk_juno)
+		_style(Color(0.38, 0.26, 0.2), Color(0.08, 0.06, 0.05), "bun", Color(0.5, 0.2, 0.15), Color(0.82, 0.6, 0.3), Color(0.2, 0.17, 0.16),
+		{"pauldrons": true, "plate": Color(0.82, 0.6, 0.3), "boots": Color(0.2, 0.14, 0.1), "scale": 1.08}), _talk_juno)
 	at = _door_npc("dex", 2.4)
 	npcs["dex"] = NPC.create(self, "dex", "Dex Marrow", "Gravity tinkerer", at[0], at[1],
-		_style(Color(0.9, 0.74, 0.62), Color(0.75, 0.35, 0.15), "short", Color(0.24, 0.42, 0.44), Color(0.85, 0.6, 0.3), Color(0.22, 0.32, 0.34), {"hat": "goggles", "gloves": Color(0.5, 0.35, 0.2), "scale": 0.95}), _talk_dex)
+		_style(Color(0.9, 0.74, 0.62), Color(0.75, 0.35, 0.15), "short", Color(0.24, 0.42, 0.44), Color(0.85, 0.6, 0.3),
+		Color(0.22, 0.32, 0.34), {"hat": "goggles", "gloves": Color(0.5, 0.35, 0.2), "scale": 0.95}), _talk_dex)
 	npcs["ilsa"] = NPC.create(self, "ilsa", "Dr. Ilsa Varn", "Archaeologist", ship_root.global_position + Vector3(4, 0, -6), 180.0,
-		_style(Color(0.88, 0.7, 0.58), Color(0.55, 0.35, 0.18), "long", Color(0.75, 0.6, 0.4), Color(0.45, 0.35, 0.25), Color(0.3, 0.28, 0.25), {"hat": "goggles"}), _talk_ilsa)
+		_style(Color(0.88, 0.7, 0.58), Color(0.55, 0.35, 0.18), "long", Color(0.75, 0.6, 0.4), Color(0.45, 0.35, 0.25),
+		Color(0.3, 0.28, 0.25), {"hat": "goggles"}), _talk_ilsa)
 	npcs["korr"] = NPC.create(self, "korr", "Silas Korr", "Ex-Krell", korr_ship.global_position + Vector3(-6, 0, 4), 200.0, _korr_style(), _talk_korr)
 	_korr_at("landing")
 	for id in ["juno", "dex", "ilsa", "korr"]:
@@ -660,26 +632,23 @@ func _build_npcs() -> void:
 	npcs["korr"].marker_check = func(): return "!" if Game.at_stage("board_meeting", 2) else ""
 	npcs["ilsa"].marker_check = func(): return "!" if Game.at_stage("great_forge", 2) else ""
 	var folk := [
-		["Hollis", Color(0.55, 0.4, 0.3), -8.0, 12.0, "Forty years salvaging the Ring and I've never seen a Builder. Seen their rubbish, though. Lovely rubbish."],
-		["Tamsin Reyes", Color(0.3, 0.5, 0.55), 8.0, -4.0, "The Board's flak shot down our supply runner. Juno says we don't shoot back. Juno's never been hungry."],
-		["Old Brannoch", Color(0.6, 0.55, 0.4), 10.0, 6.0, "The Stair used to float, you know. Before the Krell switched the anchors off. My granddad rode it every morning."],
+		["Hollis", Color(0.55, 0.4, 0.3), -8.0, 12.0,
+		"Forty years salvaging the Ring and I've never seen a Builder. Seen their rubbish, though. Lovely rubbish."],
+		["Tamsin Reyes", Color(0.3, 0.5, 0.55), 8.0, -4.0,
+		"The Board's flak shot down our supply runner. Juno says we don't shoot back. Juno's never been hungry."],
+		["Old Brannoch", Color(0.6, 0.55, 0.4), 10.0, 6.0,
+		"The Stair used to float, you know. Before the Krell switched the anchors off. My granddad rode it every morning."],
 		["Pim", Color(0.75, 0.4, 0.3), -12.0, -2.0, "Golems don't bite. They stomp. It's worse. Biting's quicker."],
 	]
 	for f in folk:
 		var nm: String = f[0]
 		var line: String = f[4]
-		var style := _style(Color(0.6, 0.45, 0.35) if nm == "Hollis" else Color(0.86, 0.7, 0.58), Color(0.12, 0.09, 0.07), ["short", "long", "bun"][randi() % 3], f[1], Color(0.82, 0.6, 0.3), Color(0.25, 0.22, 0.2), {"hat": ["", "cap", "goggles"][randi() % 3]})
+		var style := _style(Color(0.6, 0.45, 0.35) if nm == "Hollis" else Color(0.86, 0.7, 0.58), Color(0.12, 0.09, 0.07),
+			["short", "long", "bun"][randi() % 3], f[1], Color(0.82, 0.6, 0.3), Color(0.25, 0.22, 0.2),
+			{"hat": ["", "cap", "goggles"][randi() % 3]})
 		var npc := NPC.create(self, nm.to_lower().replace(" ", "_"), nm, "", _tw(f[2], f[3]), randf() * 360.0, style, func():
 			_talk([[nm, line]]))
 		npc.wander = true
-
-func _move_npc(id: String, p: Vector3, yaw_deg: float) -> void:
-	var n: NPC = npcs[id]
-	n.position = p
-	n._home = p
-	n._target = p
-	n._base_yaw = deg_to_rad(yaw_deg)
-	n.model.rotation.y = n._base_yaw
 
 func _ilsa_at(where: String) -> void:
 	match where:
@@ -793,7 +762,8 @@ func _build_pickups() -> void:
 		var a: Vector2 = Foundry.ANCHORS[i]
 		Pickup.place(self, Foundry.point(a.x + 5.0, a.y + 4.0, 0.6), "health", 25)
 	for s in [[Vector2(-70, 70), "bolts"], [Vector2(-10, 80), "health"], [Vector2(40, 96), "bolts"], [Vector2(110, 70), "health"],
-			[Vector2(60, 14), "health"], [Vector2(-6, -40), "health"], [Vector2(40, -70), "bolts"], [Vector2(96, -100), "health"], [Vector2(-40, -78), "bolts"], [Vector2(140, -40), "health"]]:
+			[Vector2(60, 14), "health"], [Vector2(-6, -40), "health"], [Vector2(40, -70), "bolts"], [Vector2(96, -100), "health"],
+			[Vector2(-40, -78), "bolts"], [Vector2(140, -40), "health"]]:
 		Pickup.place(self, Foundry.point(s[0].x, s[0].y, 0.6), s[1], 25 if s[1] == "health" else 4)
 	for k in 4:
 		var a2 := PI * 0.25 + k * TAU / 4.0
@@ -899,11 +869,6 @@ func _restore_state() -> void:
 	var w := "grav" if Game.weapons.has("grav") else ("prism" if Game.weapons.has("prism") else ("frost" if Game.weapons.has("frost") else ""))
 	player.equip(w)
 
-func _set_checkpoint(pos: Vector3, yaw: float) -> void:
-	checkpoint = pos
-	checkpoint_yaw = yaw
-	Game.flags["checkpoint_k"] = [pos.x, pos.y, pos.z, yaw]
-
 # ================================================================== frame
 func _process(delta: float) -> void:
 	if _launching:
@@ -941,29 +906,6 @@ func _process(delta: float) -> void:
 func _on_stair() -> bool:
 	var p := player.global_position
 	return p.y > Foundry.LOW_H + 3.0 and p.y < Foundry.PLAT_H - 0.5 and absf(p.z - Foundry.cliff_z(p.x)) < 8.0
-
-func _unhandled_input(event: InputEvent) -> void:
-	if dialogue.active or _launching or menus.is_open():
-		return
-	if event.is_action_pressed("pause"):
-		menus.open("pause")
-	elif event.is_action_pressed("journal"):
-		menus.open("journal")
-	elif event.is_action_pressed("map"):
-		menus.open("map")
-	elif event is InputEventMouseButton and event.pressed and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
-		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-
-func _notification(what: int) -> void:
-	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and menus and not menus.is_open() and not dialogue.active and not _launching:
-		menus.open("pause")
-
-func _check_triggers() -> void:
-	var p := player.global_position
-	for t in triggers:
-		var c: Vector3 = t[0]
-		if Vector2(p.x - c.x, p.z - c.z).length() < t[1] and absf(p.y - c.y) < 8.0:
-			t[2].call()
 
 func _check_area() -> void:
 	var p := player.global_position
@@ -1015,13 +957,6 @@ func _update_dynamic_markers() -> void:
 			markers["titan"].global_position = cl[0] + Vector3.UP * 2.0
 
 # ================================================================== dialogue helpers
-func _talk(lines: Array, on_done := Callable()) -> void:
-	player.velocity = Vector3(0, player.velocity.y, 0)
-	dialogue.start(lines, on_done)
-
-func _choice(options: Array) -> Dictionary:
-	return {"choices": options}
-
 # ================================================================== arrival
 func _intro() -> void:
 	Game.flags["kaldra_intro"] = true
@@ -1072,30 +1007,13 @@ func _on_ship_hatch() -> void:
 	opts.append(["Fly back to Port Halcyon.", func(): _travel("halcyon")])
 	opts.append(["Not yet.", func(): pass])
 	_talk([
-		["Pip", "Where to, captain?" if not Game.at_stage("great_forge", 3) else "The Board's flak is scrap, Ilsa's got the map, and Korr's warming up the Verdict. Ready when you are."],
+		["Pip", "Where to, captain?" if not Game.at_stage("great_forge",
+		3) else "The Board's flak is scrap, Ilsa's got the map, and Korr's warming up the Verdict. Ready when you are."],
 		_choice(opts),
 	])
 
-func _on_ship_rest() -> void:
-	Game.heal(Game.max_health)
-	Game.bolts = Game.max_bolts
-	Game.stats_changed.emit()
-	_set_checkpoint(Foundry.point(Foundry.LANDING.x, Foundry.LANDING.y - 11.0, 0.5), PI)
-	Game.player_position = player.global_position
-	Game.has_position = true
-	if Game.save_game():
-		Game.notify.emit("Game saved. Health and bolts restored.", Color(0.5, 1.0, 0.6))
-	Sfx.play("pickup", -2.0, 0.7)
-
-func _travel(world: String) -> void:
-	_launching = true
-	player.controls_enabled = false
-	Game.location = world
-	Game.has_position = false
-	Game.save_game()
-	await hud.fade_to(1.0, 1.0).finished
-	Sfx.start_ambience("")
-	get_tree().change_scene_to_file("res://scenes/%s.tscn" % world)
+func _rest_point() -> Vector3:
+	return Foundry.point(Foundry.LANDING.x, Foundry.LANDING.y - 11.0, 0.5)
 
 func _launch_kaldra() -> void:
 	_launching = true
@@ -1180,9 +1098,13 @@ func _talk_juno() -> void:
 		], func(): Game.advance_quest("grinder"))
 		return
 	if Game.at_stage("great_forge", 3) or Game.is_quest_done("great_forge"):
-		_talk([["Juno", ["The Titan's walking the Forge floor. Slowly. Carefully. Like it's checking nothing broke while it was asleep.", "The lane's back. Supply runner landed this morning. Hollis cried. Don't tell him I told you.", "You're always welcome in Anvilhome, courier. Bring that robot. The children like it."].pick_random()]])
+		_talk([["Juno", ["The Titan's walking the Forge floor. Slowly. Carefully. Like it's checking nothing broke while it was asleep.",
+			"The lane's back. Supply runner landed this morning. Hollis cried. Don't tell him I told you.",
+			"You're always welcome in Anvilhome, courier. Bring that robot. The children like it."].pick_random()]])
 		return
-	_talk([["Juno", ["The Stair starts at the foot of the Scarp, east of the old road. Wake the anchors and it'll rise.", "We don't shoot at the Board. Not because we can't. Because they'd come back with more.", "The golems? Builder work-machines. Lost their minds when the Board shut the Forge down. Don't stand still near one."].pick_random()]])
+	_talk([["Juno", ["The Stair starts at the foot of the Scarp, east of the old road. Wake the anchors and it'll rise.",
+		"We don't shoot at the Board. Not because we can't. Because they'd come back with more.",
+		"The golems? Builder work-machines. Lost their minds when the Board shut the Forge down. Don't stand still near one."].pick_random()]])
 
 # ================================================================== Heavy Lifting
 func _talk_dex() -> void:
@@ -1235,7 +1157,9 @@ func _talk_dex() -> void:
 			Game.notify.emit("Grav Sling upgraded: Deep Well rank %d" % Game.upgrades["grav"], Color(0.72, 0.55, 1.0)))
 		return
 	_talk([
-		["Dex", ["Welcome to the Gravworks! Everything's for sale except the floor. The floor's load-bearing.", "If anything in here starts floating, walk away calmly. Then run.", "The Builders made gravity look easy. It isn't. I've got the scars."].pick_random()],
+		["Dex", ["Welcome to the Gravworks! Everything's for sale except the floor. The floor's load-bearing.",
+		"If anything in here starts floating, walk away calmly. Then run.",
+		"The Builders made gravity look easy. It isn't. I've got the scars."].pick_random()],
 		_choice([
 			["Show me what you've got.", func(): menus.open("shop")],
 			["Just looking.", func(): pass],
@@ -1338,12 +1262,17 @@ func _talk_korr() -> void:
 				Game.advance_quest("great_forge"))
 		return
 	if Game.at_stage("great_forge", 0) or Game.at_stage("great_forge", 1):
-		_talk([["Korr", ["Clamps out, core open, hit it. Then let it go. It's not the enemy. It's the hostage.", "Crane's going to talk at you over the comms. Don't listen. She's better at it than Vance.", "If the Titan sits down, don't celebrate. Shoot."].pick_random()]])
+		_talk([["Korr", ["Clamps out, core open, hit it. Then let it go. It's not the enemy. It's the hostage.",
+			"Crane's going to talk at you over the comms. Don't listen. She's better at it than Vance.",
+			"If the Titan sits down, don't celebrate. Shoot."].pick_random()]])
 		return
 	if Game.at_stage("great_forge", 2) or Game.at_stage("great_forge", 3) or Game.is_quest_done("great_forge"):
-		_talk([["Korr", ["The Ledger jumped out of orbit an hour ago. She'll be back. They always come back.", "Vance is still in my brig, by the way. He watched the whole thing on the Verdict's screens. He's very quiet.", "Good work, Vega. Don't let it go to your head. Your head's big enough."].pick_random()]])
+		_talk([["Korr", ["The Ledger jumped out of orbit an hour ago. She'll be back. They always come back.",
+			"Vance is still in my brig, by the way. He watched the whole thing on the Verdict's screens. He's very quiet.",
+			"Good work, Vega. Don't let it go to your head. Your head's big enough."].pick_random()]])
 		return
-	_talk([["Korr", ["The Verdict's fuelled. Say the word.", "Board guards hit harder than navy. They're better paid.", "Golems, aegis troopers and flak. Kaldra's a lovely place."].pick_random()]])
+	_talk([["Korr", ["The Verdict's fuelled. Say the word.", "Board guards hit harder than navy. They're better paid.",
+		"Golems, aegis troopers and flak. Kaldra's a lovely place."].pick_random()]])
 
 # ================================================================== The Great Forge
 func _on_reach_gate() -> void:
@@ -1398,7 +1327,8 @@ func _start_fight() -> void:
 	Sfx.set_music("titan")
 	if not titan.active:
 		titan.activate()
-	Game.notify.emit("Rip the yellow override clamps out with Grav Sling wells, then hit the chest-core. Dodge the hammer marker, jump the forge-beam.", Color(1.0, 0.75, 0.4))
+	Game.notify.emit("Rip the yellow override clamps out with Grav Sling wells, then hit the chest-core. Dodge the hammer marker, jump the forge-beam.",
+		Color(1.0, 0.75, 0.4))
 
 func _on_titan_phase(phase: int) -> void:
 	if phase == 2:
@@ -1474,7 +1404,9 @@ func _talk_ilsa() -> void:
 			_korr_at("landing"))
 		return
 	if Game.at_stage("great_forge", 3) or Game.is_quest_done("great_forge"):
-		_talk([["Ilsa", ["Three lanes off the edge of the map, Jax. I haven't slept. I'm not going to.", "The Titan spoke Builder. Actual Builder. Out loud. I'm going to be insufferable about this for years.", "The Board will come after the map. Let them. They'll have to catch us first."].pick_random()]])
+		_talk([["Ilsa", ["Three lanes off the edge of the map, Jax. I haven't slept. I'm not going to.",
+			"The Titan spoke Builder. Actual Builder. Out loud. I'm going to be insufferable about this for years.",
+			"The Board will come after the map. Let them. They'll have to catch us first."].pick_random()]])
 		return
 	if Game.at_stage("foundry_fall", 0):
 		_talk([["Ilsa", "The town's inside the fallen ring, east of here. Follow the lamps."]])
@@ -1500,11 +1432,6 @@ func _on_grinder_down(_e: Enemy) -> void:
 	if Game.at_stage("grinder", 0):
 		Game.advance_quest("grinder")
 		Game.say("Pip", "The Grinder's down! Juno's going to want to hear it from you.")
-
-func _on_datapad(p: Pickup) -> void:
-	var pad: Array = QuestData.DATAPADS.get(p.uid, ["Datapad", ""])
-	Game.notify.emit("Record found: %s  (J to read)" % pad[0], Color(0.4, 0.9, 1.0))
-	Game.add_xp(20)
 
 # ================================================================== death
 func _on_player_died() -> void:

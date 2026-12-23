@@ -4,7 +4,8 @@ extends RefCounted
 ## being drawn again for each. This gives a house a single shadow of the same shape: the boards stop casting their own, and one
 ## unseen mesh made of all of them does it instead. Anything in the "house" group is done as its level loads.
 
-const CORNERS := [Vector3(-1, -1, -1), Vector3(1, -1, -1), Vector3(1, 1, -1), Vector3(-1, 1, -1), Vector3(-1, -1, 1), Vector3(1, -1, 1), Vector3(1, 1, 1), Vector3(-1, 1, 1)]
+const CORNERS := [Vector3(-1, -1, -1), Vector3(1, -1, -1), Vector3(1, 1, -1), Vector3(-1, 1, -1), Vector3(-1, -1, 1), Vector3(1, -1, 1),
+	Vector3(1, 1, 1), Vector3(-1, 1, 1)]
 const FACES := [0, 1, 2, 0, 2, 3, 5, 4, 7, 5, 7, 6, 4, 0, 3, 4, 3, 7, 1, 5, 6, 1, 6, 2, 3, 2, 6, 3, 6, 7, 4, 5, 1, 4, 1, 0]
 
 static func run(scene: Node) -> void:

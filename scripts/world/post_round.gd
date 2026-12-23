@@ -73,7 +73,8 @@ func _ask() -> void:
 		lines = [["Pip", "A satchel, six parcels and nobody to carry them. It's what we're FOR, Jax."],
 			["Pip", "There aren't any numbers. Each one just says who it's for and how to find them. Knock at the wrong door and we lose time saying sorry."]]
 	else:
-		lines = [["Pip", ["Same doors, different parcels. Our best is %d seconds to spare." % int(best(id)), "Satchel's full again. You know the way by now. Mostly."][randi() % 2]]]
+		lines = [["Pip", ["Same doors, different parcels. Our best is %d seconds to spare." % int(best(id)),
+			"Satchel's full again. You know the way by now. Mostly."][randi() % 2]]]
 	lines.append(w._choice([["Give me the satchel.", start], ["Not just now.", func(): pass]]))
 	w._talk(lines)
 
@@ -112,7 +113,8 @@ func _try(d: Dictionary) -> void:
 	slips += 1
 	left -= WRONG
 	_hold = 0.7
-	Game.say(d["who"], ["Not me, I'm afraid.", "Wrong door, love.", "I wish it were.", "Does that LOOK like my name?", "They're not here. They're THERE."].pick_random())
+	Game.say(d["who"], ["Not me, I'm afraid.", "Wrong door, love.", "I wish it were.", "Does that LOOK like my name?",
+		"They're not here. They're THERE."].pick_random())
 	say("Wrong door!  -%d seconds" % int(WRONG), UI.RED, 1.2)
 
 func _done() -> void:
@@ -122,7 +124,8 @@ func _done() -> void:
 	busy = false
 	hud_off()
 	var first := prize(id, 220, 45, 160)
-	Game.notify.emit("Round done with %d seconds to spare%s%s" % [int(spare), "" if slips > 0 else ", and not one wrong door", ".  A new best!" if better and not first else "."], UI.GOLD)
+	Game.notify.emit("Round done with %d seconds to spare%s%s" % [int(spare), "" if slips > 0 else ", and not one wrong door",
+		".  A new best!" if better and not first else "."], UI.GOLD)
 	if first and wins() == QuarterPlans.PLANS.size():
 		Game.notify.emit("Every round in every town walked. Everybody knows your knock.", UI.GOLD)
 	Album.check()

@@ -15,7 +15,10 @@ static func palisade(parent: Node3D, mid: Vector3, size: Vector3) -> void:
 			for k in 9:
 				var a0 := k * TAU / 9.0
 				var a1 := (k + 1) * TAU / 9.0
-				var q := [Vector3(cos(a0) * rings[r][1], rings[r][0], sin(a0) * rings[r][1]), Vector3(cos(a1) * rings[r][1], rings[r][0], sin(a1) * rings[r][1]), Vector3(cos(a1) * rings[r + 1][1], rings[r + 1][0], sin(a1) * rings[r + 1][1]), Vector3(cos(a0) * rings[r + 1][1], rings[r + 1][0], sin(a0) * rings[r + 1][1])]
+				var q := [Vector3(cos(a0) * rings[r][1], rings[r][0], sin(a0) * rings[r][1]),
+					Vector3(cos(a1) * rings[r][1], rings[r][0], sin(a1) * rings[r][1]),
+					Vector3(cos(a1) * rings[r + 1][1], rings[r + 1][0], sin(a1) * rings[r + 1][1]),
+					Vector3(cos(a0) * rings[r + 1][1], rings[r + 1][0], sin(a0) * rings[r + 1][1])]
 				var up := 0.0 if r < 2 else 0.7
 				var ns := [Vector3(cos(a0), up, sin(a0)).normalized(), Vector3(cos(a1), up, sin(a1)).normalized()]
 				for j in [[0, 0], [2, 1], [1, 1], [0, 0], [3, 0], [2, 1]]:
@@ -36,14 +39,17 @@ static func palisade(parent: Node3D, mid: Vector3, size: Vector3) -> void:
 		var h := size.y + rng.randf_range(-0.15, 0.75)
 		var b := Basis.from_euler(Vector3(rng.randf_range(-0.03, 0.03), rng.randf() * TAU, rng.randf_range(-0.03, 0.03)))
 		var w := rng.randf_range(0.9, 1.15)
-		mm.set_instance_transform(i, Transform3D(b.scaled_local(Vector3(w, h, w)), mid + (Vector3(t, 0, 0) if along_x else Vector3(0, 0, t)) - Vector3(0, size.y * 0.5, 0)))
+		mm.set_instance_transform(i, Transform3D(b.scaled_local(Vector3(w, h, w)),
+			mid + (Vector3(t, 0, 0) if along_x else Vector3(0, 0, t)) - Vector3(0, size.y * 0.5, 0)))
 	var mi := MultiMeshInstance3D.new()
 	mi.multimesh = mm
 	mi.material_override = Build.mat(Color(0.5, 0.36, 0.24), 0.9, 0.0, 0.0, "bark")
 	parent.add_child(mi)
 	for y in [0.12, 0.34]:
 		for s in [-0.36, 0.36]:
-			Build.box(parent, Vector3(long, 0.22, 0.16) if along_x else Vector3(0.16, 0.22, long), Build.mat(Color(0.4, 0.27, 0.17), 0.85, 0.0, 0.0, "planks_dark"), mid + Vector3(0, size.y * y, 0) + (Vector3(0, 0, s) if along_x else Vector3(s, 0, 0)))
+			Build.box(parent, Vector3(long, 0.22, 0.16) if along_x else Vector3(0.16, 0.22, long),
+				Build.mat(Color(0.4, 0.27, 0.17), 0.85, 0.0, 0.0, "planks_dark"),
+				mid + Vector3(0, size.y * y, 0) + (Vector3(0, 0, s) if along_x else Vector3(s, 0, 0)))
 
 static func m_hull() -> Material: return Build.mat(Color(0.93, 0.92, 0.88), 0.35, 0.3)
 static func m_orange() -> Material: return Build.mat(Color(0.95, 0.5, 0.15), 0.4, 0.3)
@@ -123,7 +129,6 @@ static func town(parent: Node3D, c: Vector3) -> Dictionary:
 	parent.add_child(root)
 	var wood := m_wood()
 	var wood_d := m_wood_dark()
-	var metal := m_metal()
 	Mossgate.square(root)
 	# The comms mast in the middle
 	var tower := StaticBody3D.new()
@@ -186,7 +191,8 @@ static func town(parent: Node3D, c: Vector3) -> Dictionary:
 		hut.position = d[0]
 		root.add_child(hut)
 		var at: Vector3 = d[0]
-		Models.place(hut, "outlands/burrow", Vector3.ZERO, rad_to_deg(atan2(-at.x, -at.z)), 0.95, {"plaster_cream": d[1], "planks_wood": Color(0.5, 0.34, 0.2), "moss_green": Mossgate.MOSS})
+		Models.place(hut, "outlands/burrow", Vector3.ZERO, rad_to_deg(atan2(-at.x, -at.z)), 0.95,
+			{"plaster_cream": d[1], "planks_wood": Color(0.5, 0.34, 0.2), "moss_green": Mossgate.MOSS})
 		Build.collider_cyl(hut, 3.0, 3.0, Vector3(0, 1.5, 0))
 	# Market stalls with awnings
 	var stall_cols := [Color(0.95, 0.5, 0.2), Color(0.3, 0.7, 0.75), Color(0.85, 0.3, 0.35)]
@@ -195,7 +201,8 @@ static func town(parent: Node3D, c: Vector3) -> Dictionary:
 		_stall(root, sp, stall_cols[i], i == 0)
 	out["bo_stall"] = Vector3(6, 0, 12)
 	# Crates, barrels, lamps
-	for p in [Vector3(12, 0, -9), Vector3(13.2, 0, -9.3), Vector3(12.5, 1.0, -9.1), Vector3(-12, 0, -11), Vector3(-25, 0, -4), Vector3(25, 0, 12), Vector3(-14, 0, 24), Vector3(3, 0, -26)]:
+	for p in [Vector3(12, 0, -9), Vector3(13.2, 0, -9.3), Vector3(12.5, 1.0, -9.1), Vector3(-12, 0, -11), Vector3(-25, 0, -4),
+			Vector3(25, 0, 12), Vector3(-14, 0, 24), Vector3(3, 0, -26)]:
 		Props.crate(root, p, randf_range(-20, 20), Props.YELLOW, true, 0.75)
 	for p in [Vector3(13.6, 0, -7.6), Vector3(-13.2, 0, -12.0), Vector3(-24.2, 0, -2.7), Vector3(-15.2, 0, 24.6)]:
 		Props.barrel(root, p, p.x * 40.0)
@@ -213,7 +220,8 @@ static func town(parent: Node3D, c: Vector3) -> Dictionary:
 	Build.box(board, Vector3(0.2, 2.6, 0.2), wood_d, Vector3(1.2, 1.3, 0))
 	Build.box(board, Vector3(2.8, 1.6, 0.12), wood, Vector3(0, 1.8, 0))
 	for k in 4:
-		Build.box(board, Vector3(0.5, 0.6, 0.02), Build.mat(Color(0.95, 0.92, 0.82)), Vector3(-0.9 + k * 0.6, 1.85 + (k % 2) * 0.1, 0.07), Vector3(0, 0, randf_range(-6, 6)))
+		Build.box(board, Vector3(0.5, 0.6, 0.02), Build.mat(Color(0.95, 0.92, 0.82)), Vector3(-0.9 + k * 0.6, 1.85 + (k % 2) * 0.1, 0.07),
+			Vector3(0, 0, randf_range(-6, 6)))
 	Build.label(board, "BOUNTIES", Vector3(0, 2.75, 0.08), Color(1.0, 0.8, 0.4), 60, false)
 	Build.collider_box(board, Vector3(2.8, 2.6, 0.3), Vector3(0, 1.3, 0))
 	out["board"] = board
@@ -238,7 +246,8 @@ static func _building(root: Node3D, pos: Vector3, size: Vector3, roof: Color, ki
 			Build.label(b, "COMMAND POST", Vector3(0, size.y + 0.0, size.z * 0.5 + 0.12), Color(0.85, 1.0, 0.85), 70, false)
 			Build.light(b, Vector3(0, 3.2, size.z * 0.5 + 1.0), Color(1.0, 0.85, 0.6), 1.5, 7.0)
 		"trading":
-			var awning := Build.box(b, Vector3(size.x, 0.12, 2.6), Build.mat(Color(0.85, 0.3, 0.3), 0.8), Vector3(0, 3.0, size.z * 0.5 + 1.2), Vector3(-14, 0, 0))
+			var awning := Build.box(b, Vector3(size.x, 0.12, 2.6), Build.mat(Color(0.85, 0.3, 0.3), 0.8),
+				Vector3(0, 3.0, size.z * 0.5 + 1.2), Vector3(-14, 0, 0))
 			awning.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 			for sx in [-1, 1]:
 				Build.cyl(b, 0.08, 3.0, Structures.m_wood_dark(), Vector3(sx * (size.x * 0.5 - 0.3), 1.5, size.z * 0.5 + 2.4))
@@ -246,7 +255,8 @@ static func _building(root: Node3D, pos: Vector3, size: Vector3, roof: Color, ki
 			Build.collider_box(b, Vector3(4.0, 1.1, 0.8), Vector3(0, 0.85, size.z * 0.5 + 1.6))
 			Build.label(b, "DEZ'S TRADING POST", Vector3(0, size.y + 0.0, size.z * 0.5 + 0.12), Color(1.0, 0.85, 0.5), 70, false)
 			for k in 4:
-				Build.sphere(b, 0.18, Build.glow([Color(0.4, 0.75, 1.0), Color(1.0, 0.6, 0.2), Color(0.5, 1.0, 0.4), Color(1.0, 0.4, 0.6)][k], 1.5), Vector3(-1.4 + k * 0.9, 1.55, size.z * 0.5 + 1.6))
+				Build.sphere(b, 0.18, Build.glow([Color(0.4, 0.75, 1.0), Color(1.0, 0.6, 0.2), Color(0.5, 1.0, 0.4),
+					Color(1.0, 0.4, 0.6)][k], 1.5), Vector3(-1.4 + k * 0.9, 1.55, size.z * 0.5 + 1.6))
 			Build.light(b, Vector3(0, 2.6, size.z * 0.5 + 1.5), Color(1.0, 0.8, 0.55), 1.5, 7.0)
 	return b
 
@@ -339,7 +349,10 @@ static func camp(parent: Node3D, c: Vector3) -> Dictionary:
 	out["case"] = case.position + Vector3(0, 0.5, 0)
 	out["case_node"] = case
 	# What an archaeologist takes into a jungle: a trench with the best bits still in it, string round it, and tea
-	for g in [["dress/ruin_head", -8.6, -5.4, 40.0, 0.62, Vector3(1.6, 1.6, 1.6)], ["dress/ruin_column", 7.6, -5.6, 20.0, 0.7, Vector3(1.0, 2.2, 1.0)], ["dress/telescope", 6.8, 4.6, 200.0, 1.0, Vector3.ZERO], ["dress/pots", -6.6, 5.6, 30.0, 0.9, Vector3.ZERO], ["dress/cart", 7.6, 0.4, 70.0, 1.0, Vector3(1.6, 1.2, 2.6)], ["dress/flag_line", -0.6, -6.6, 90.0, 1.0, Vector3.ZERO], ["dress/log_pile", -7.4, 2.2, 70.0, 0.8, Vector3(1.8, 1.0, 1.2)]]:
+	for g in [["dress/ruin_head", -8.6, -5.4, 40.0, 0.62, Vector3(1.6, 1.6, 1.6)],
+			["dress/ruin_column", 7.6, -5.6, 20.0, 0.7, Vector3(1.0, 2.2, 1.0)], ["dress/telescope", 6.8, 4.6, 200.0, 1.0, Vector3.ZERO],
+			["dress/pots", -6.6, 5.6, 30.0, 0.9, Vector3.ZERO], ["dress/cart", 7.6, 0.4, 70.0, 1.0, Vector3(1.6, 1.2, 2.6)],
+			["dress/flag_line", -0.6, -6.6, 90.0, 1.0, Vector3.ZERO], ["dress/log_pile", -7.4, 2.2, 70.0, 0.8, Vector3(1.8, 1.0, 1.2)]]:
 		if g[5] == Vector3.ZERO:
 			Models.place(root, g[0], Vector3(g[1], 0, g[2]), g[3], g[4])
 		else:
@@ -387,7 +400,9 @@ static func ruins(parent: Node3D, c: Vector3) -> Dictionary:
 		if i % 5 == 2:
 			h *= 0.5  # crumbled
 		var p := dir * wall_r + Vector3(0, h * 0.5 - 0.3, 0)
-		Models.place(body, "ruins/court_wall_broken" if i % 5 == 2 or i % 7 == 4 else "ruins/court_wall", dir * wall_r - Vector3(0, 0.1, 0), 90.0 - rad_to_deg(a), Vector3(1.0, maxf(h, 2.6) / 3.45, 1.0), {"glyph_stone": RUIN if i % 2 == 0 else RUIN.darkened(0.12), "glow_rune": Color(0.4, 0.9, 1.0)})
+		Models.place(body, "ruins/court_wall_broken" if i % 5 == 2 or i % 7 == 4 else "ruins/court_wall", dir * wall_r - Vector3(0, 0.1, 0),
+			90.0 - rad_to_deg(a), Vector3(1.0, maxf(h, 2.6) / 3.45, 1.0), {"glyph_stone": RUIN if i % 2 == 0 else RUIN.darkened(0.12),
+			"glow_rune": Color(0.4, 0.9, 1.0)})
 		var cs := Build.collider_box(body, Vector3(1.0, h, 4.6), p)
 		cs.rotation.y = -a
 	# Gate barrier (east)
@@ -404,7 +419,8 @@ static func ruins(parent: Node3D, c: Vector3) -> Dictionary:
 	gate.add_child(barrier)
 	var gate_col := Build.collider_box(gate, Vector3(0.6, 6.0, 8.5), Vector3(0, 3.0, 0))
 	for s in [-1, 1]:
-		Models.place(root, "ruins/gate_tower", Vector3(wall_r, -0.3, 4.8 * s), 90.0, 0.62, {"glyph_stone": RUIN, "rock_stone": RUIN.lightened(0.08), "glow_rune": Color(0.4, 0.9, 1.0)})
+		Models.place(root, "ruins/gate_tower", Vector3(wall_r, -0.3, 4.8 * s), 90.0, 0.62,
+			{"glyph_stone": RUIN, "rock_stone": RUIN.lightened(0.08), "glow_rune": Color(0.4, 0.9, 1.0)})
 		Build.collider_box(body, Vector3(1.6, 7.0, 1.6), Vector3(wall_r, 3.2, 4.8 * s))
 	Build.box(root, Vector3(2.0, 1.2, 11.2), stone_d, Vector3(wall_r, 7.2, 0))
 	out["gate"] = gate
@@ -420,7 +436,9 @@ static func ruins(parent: Node3D, c: Vector3) -> Dictionary:
 		Build.collider_box(dome, Vector3(3.6, 6.0, 1.5), Vector3(8.7, 3.0, 2.5 * e))
 	Build.light(dome, Vector3(0.5, 8.0, 0), Color(0.45, 0.9, 1.0), 2.2, 13.0)
 	# Ivy and young trees have been at it for a few thousand years
-	for v in [["bush", -7.6, 4.6, 5.0, 1.0], ["fern", -6.2, 6.0, 6.6, 1.5], ["bush", 2.5, 4.4, -9.2, 0.9], ["fern", 6.8, 5.4, -4.2, 1.2], ["bush", -9.8, -0.2, -3.4, 1.6], ["bush", -5.4, -0.2, 9.6, 1.4], ["fern", 3.2, -0.2, 10.2, 1.8], ["fern", -9.2, -0.2, 6.2, 1.9]]:
+	for v in [["bush", -7.6, 4.6, 5.0, 1.0], ["fern", -6.2, 6.0, 6.6, 1.5], ["bush", 2.5, 4.4, -9.2, 0.9], ["fern", 6.8, 5.4, -4.2, 1.2],
+			["bush", -9.8, -0.2, -3.4, 1.6], ["bush", -5.4, -0.2, 9.6, 1.4], ["fern", 3.2, -0.2, 10.2, 1.8],
+			["fern", -9.2, -0.2, 6.2, 1.9]]:
 		Foliage.single(dome, v[0], Vector3(v[1], v[2], v[3]), v[4], float(v[1]) * 2.0)
 	for b in [[-9.6, 0.1, -8.4, 1.1, 30.0], [-11.4, -0.1, -5.6, 0.8, 80.0], [-7.4, 0.0, -11.2, 0.9, 140.0]]:
 		Models.place(dome, "ruins/block", Vector3(b[0], b[1], b[2]), b[4], b[3], {"glyph_stone": RUIN})
@@ -462,7 +480,8 @@ static func _pillar(root: Node3D, p: Vector3, h: float, fallen: bool) -> void:
 		Build.collider_box(s, Vector3(h, 1.3, 1.3), Vector3(0, 0.6, 0), Vector3(0, ry, 0))
 	else:
 		if h < 4.5:
-			Models.place(s, "ruins/column_broken", Vector3.ZERO, fmod(absf(p.x * 41.0 + p.z * 17.0), 360.0), Vector3(1.0, (h + 0.6) / 5.2, 1.0), {"glyph_stone": RUIN})
+			Models.place(s, "ruins/column_broken", Vector3.ZERO, fmod(absf(p.x * 41.0 + p.z * 17.0), 360.0),
+				Vector3(1.0, (h + 0.6) / 5.2, 1.0), {"glyph_stone": RUIN})
 		else:
 			Models.place(s, "ruins/column", Vector3.ZERO, 0.0, Vector3(1.0, (h + 0.6) / 9.5, 1.0), {"glyph_stone": RUIN})
 		Build.collider_cyl(s, 0.7, h + 0.6, Vector3(0, (h + 0.6) * 0.5, 0))

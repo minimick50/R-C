@@ -15,7 +15,8 @@ const GREEN := {"leaf_hedge": Color(0.15, 0.4, 0.22)}
 ## A heap of cloud, about a metre across: round on top, flat below.
 static func cumulus() -> ArrayMesh:
 	var st := SurfaceTool.new()
-	for b in [[0.0, 0.1, 0.0, 0.62], [0.62, 0.0, 0.1, 0.46], [-0.6, 0.02, -0.08, 0.5], [0.22, 0.04, 0.46, 0.44], [-0.25, 0.0, 0.5, 0.36], [0.3, 0.02, -0.44, 0.42], [-0.3, 0.3, 0.05, 0.4], [0.95, -0.05, -0.1, 0.3], [-1.0, -0.05, 0.1, 0.32]]:
+	for b in [[0.0, 0.1, 0.0, 0.62], [0.62, 0.0, 0.1, 0.46], [-0.6, 0.02, -0.08, 0.5], [0.22, 0.04, 0.46, 0.44], [-0.25, 0.0, 0.5, 0.36],
+			[0.3, 0.02, -0.44, 0.42], [-0.3, 0.3, 0.05, 0.4], [0.95, -0.05, -0.1, 0.3], [-1.0, -0.05, 0.1, 0.32]]:
 		var m := SphereMesh.new()
 		m.radius = b[3]
 		m.height = float(b[3]) * 2.0
@@ -47,7 +48,8 @@ static func _solid(w: Node3D, id: String, at: Vector3, block: Vector3, s := 1.0,
 	return Structures.stand(w, id, at, block, s, palette, yaw)
 
 ## Flowers of one colour in a band: from `a0` to `a1` degrees round (x, z), between two radii.
-static func _band(w: Node3D, id: String, mid: Vector2, a0: float, a1: float, r0: float, r1: float, colour: Color, rng: RandomNumberGenerator, thick := 1.7, tall := 0.62) -> void:
+static func _band(w: Node3D, id: String, mid: Vector2, a0: float, a1: float, r0: float, r1: float, colour: Color,
+		rng: RandomNumberGenerator, thick := 1.7, tall := 0.62) -> void:
 	var at := []
 	var area := deg_to_rad(absf(a1 - a0)) * (r1 * r1 - r0 * r0) * 0.5
 	for i in int(area * thick * 2.0):
@@ -84,7 +86,8 @@ static func _terrace(w: Node3D, rng: RandomNumberGenerator) -> void:
 	Build.torus(w, 4.3, 4.45, gold, _at("terrace", 0, 0, 0.09))
 	for k in 12:
 		var a := k * TAU / 12.0
-		var petal := Build.sphere(w, 1.0, Build.mat([Color(0.62, 0.86, 0.82), Color(0.98, 0.83, 0.86)][k % 2], 0.6, 0.0, 0.0, "paving"), _at("terrace", sin(a) * 5.85, cos(a) * 5.85, 0.1), Vector3(0.62, 0.02, 1.2), 18)
+		var petal := Build.sphere(w, 1.0, Build.mat([Color(0.62, 0.86, 0.82), Color(0.98, 0.83, 0.86)][k % 2], 0.6, 0.0, 0.0, "paving"),
+			_at("terrace", sin(a) * 5.85, cos(a) * 5.85, 0.1), Vector3(0.62, 0.02, 1.2), 18)
 		petal.rotation.y = a
 		petal.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	for path in Garden.PATHS:
@@ -116,12 +119,14 @@ static func _terrace(w: Node3D, rng: RandomNumberGenerator) -> void:
 	for t in [[-6.8, 3.4, 110.0], [-6.8, -3.2, 70.0], [7.2, 1.4, 270.0], [3.2, -7.0, 0.0]]:
 		_solid(w, "outlands/topiary", _at("terrace", t[0], t[1], 0.05), Vector3(1.2, 2.2, 1.2), 0.9, t[2], GREEN)
 	for a in [25.0, 150.0, 300.0]:
-		_solid(w, "props/prop_bench", _at("terrace", sin(deg_to_rad(a)) * 6.5, cos(deg_to_rad(a)) * 6.5, 0.08), Vector3(1.9, 0.9, 0.8), 1.0, a + 180.0, {"planks_wood": Color(0.95, 0.94, 0.9)})
+		_solid(w, "props/prop_bench", _at("terrace", sin(deg_to_rad(a)) * 6.5, cos(deg_to_rad(a)) * 6.5, 0.08), Vector3(1.9, 0.9, 0.8), 1.0,
+			a + 180.0, {"planks_wood": Color(0.95, 0.94, 0.9)})
 	_pool(w, rng)
 	# Blossom round the rim
 	var body2 := StaticBody3D.new()
 	w.add_child(body2)
-	for t in [[-28.0, 9.0, 1.05], [-25.0, 18.0, 1.2], [-14.0, 27.0, 1.1], [3.5, 29.5, 1.15], [18.5, 24.0, 1.25], [28.5, 5.0, 1.0], [28.0, -8.0, 1.2], [9.0, -28.5, 1.1], [-9.0, -29.5, 1.05], [-24.0, -19.0, 1.25], [-30.0, -6.0, 1.0]]:
+	for t in [[-28.0, 9.0, 1.05], [-25.0, 18.0, 1.2], [-14.0, 27.0, 1.1], [3.5, 29.5, 1.15], [18.5, 24.0, 1.25], [28.5, 5.0, 1.0],
+			[28.0, -8.0, 1.2], [9.0, -28.5, 1.1], [-9.0, -29.5, 1.05], [-24.0, -19.0, 1.25], [-30.0, -6.0, 1.0]]:
 		var at := _at("terrace", t[0], t[1], -0.15)
 		if Garden.path_distance(Vector2(at.x, at.z)) < 3.4 or at.y < 8.0:
 			continue
@@ -150,7 +155,8 @@ static func _pave(w: Node3D, path: Array, wide: float, stone: Material, gold: Ma
 			Build.box(w, Vector3(wide, 0.14, d.length() + 0.06), stone, (u + v) * 0.5, turn).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			for s in [-1.0, 1.0]:
 				var side := d.cross(Vector3.UP).normalized() * (wide * 0.5 - 0.12) * float(s)
-				Build.box(w, Vector3(0.09, 0.17, d.length() + 0.06), gold, (u + v) * 0.5 + side, turn).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				Build.box(w, Vector3(0.09, 0.17, d.length() + 0.06), gold, (u + v) * 0.5 + side,
+					turn).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 ## The lily pool, the Maker who stands in it, and the stream that runs from it to the edge.
 static func _pool(w: Node3D, rng: RandomNumberGenerator) -> void:
@@ -158,7 +164,8 @@ static func _pool(w: Node3D, rng: RandomNumberGenerator) -> void:
 	var at := _at("terrace", POOL.x, POOL.y)
 	Build.torus(w, 3.45, 3.95, Garden.m_stone(), at + Vector3(0, 0.1, 0))
 	Build.cyl(w, 3.6, 0.1, water, at + Vector3(0, 0.12, 0), Vector3.ZERO, -1.0, 32).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_solid(w, "outlands/maker_statue", at + Vector3(0, 0.02, 0), Vector3(2.2, 5.0, 2.2), 0.95, rad_to_deg(atan2(-POOL.x, -POOL.y)), {"glow_cool": Color(0.6, 1.0, 0.85), "glow_cool:energy": 3.0})
+	_solid(w, "outlands/maker_statue", at + Vector3(0, 0.02, 0), Vector3(2.2, 5.0, 2.2), 0.95, rad_to_deg(atan2(-POOL.x, -POOL.y)),
+		{"glow_cool": Color(0.6, 1.0, 0.85), "glow_cool:energy": 3.0})
 	Build.light(w, at + Vector3(0, 4.0, -2.0), Color(0.6, 1.0, 0.85), 1.6, 8.0)
 	for i in 13:
 		var a := rng.randf() * TAU
@@ -214,14 +221,16 @@ static func _petals(w: Node3D, at: Vector3) -> void:
 
 # ------------------------------------------------------------------ where the Kestrel comes down
 static func _landing(w: Node3D, rng: RandomNumberGenerator) -> void:
-	Build.cyl(w, 9.6, 0.2, Build.mat(Color(0.9, 0.88, 0.84), 0.7, 0.0, 0.0, "paving"), _at("landing", 0, 1.0, -0.04), Vector3.ZERO, -1.0, 48).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	Build.cyl(w, 9.6, 0.2, Build.mat(Color(0.9, 0.88, 0.84), 0.7, 0.0, 0.0, "paving"), _at("landing", 0, 1.0, -0.04), Vector3.ZERO, -1.0,
+		48).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	Build.torus(w, 9.4, 9.75, Garden.m_gold(), _at("landing", 0, 1.0, 0.05))
 	for g in [[150.0, 185.0], [190.0, 232.0], [330.0, 380.0]]:
 		_band(w, "landing", Vector2.ZERO, g[0], g[1], 13.0, 14.4, PETALS[rng.randi() % 6], rng, 1.9)
 		_band(w, "landing", Vector2.ZERO, g[0], g[1], 14.6, 16.2, PETALS[rng.randi() % 6], rng, 1.7, 0.72)
 	for t in [[13.4, 2.6, 270.0], [13.0, -6.6, 270.0]]:
 		_solid(w, "outlands/topiary", _at("landing", t[0], t[1], -0.03), Vector3(1.2, 2.2, 1.2), 0.95, t[2], GREEN)
-	_solid(w, "outlands/maker_statue", _at("landing", -13.4, -9.6, -0.05), Vector3(2.3, 5.2, 2.3), 1.0, 55.0, {"glow_cool": Color(0.6, 1.0, 0.85), "glow_cool:energy": 3.0})
+	_solid(w, "outlands/maker_statue", _at("landing", -13.4, -9.6, -0.05), Vector3(2.3, 5.2, 2.3), 1.0, 55.0,
+		{"glow_cool": Color(0.6, 1.0, 0.85), "glow_cool:energy": 3.0})
 	var body := StaticBody3D.new()
 	w.add_child(body)
 	for t in [[-17.0, 3.0, 1.1], [-12.5, 13.5, 1.0], [12.0, 15.0, 1.15], [8.0, -17.5, 1.0]]:
@@ -240,7 +249,8 @@ static func _heart(w: Node3D, rng: RandomNumberGenerator) -> void:
 	for ring in [[14.5, 12, 3.1, 6.2, 0], [9.6, 12, 2.2, 4.4, 1], [5.6, 6, 1.9, 3.0, 2]]:
 		for k in int(ring[1]):
 			var a := (k + (0.5 if ring[4] == 1 else 0.0)) * TAU / float(ring[1])
-			var p := Build.cyl(w, 1.0, 0.05, tones[ring[4]], _at("heart", sin(a) * float(ring[0]), cos(a) * float(ring[0]), 0.02 + 0.008 * float(ring[4])), Vector3.ZERO, -1.0, 28)
+			var p := Build.cyl(w, 1.0, 0.05, tones[ring[4]], _at("heart", sin(a) * float(ring[0]), cos(a) * float(ring[0]),
+				0.02 + 0.008 * float(ring[4])), Vector3.ZERO, -1.0, 28)
 			p.rotation.y = a
 			p.scale = Vector3(ring[2], 1.0, ring[3])
 			p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -262,10 +272,14 @@ static func _heart(w: Node3D, rng: RandomNumberGenerator) -> void:
 # ------------------------------------------------------------------ what the Board does with a garden
 static func _yard(w: Node3D, rng: RandomNumberGenerator) -> void:
 	var krell := {"plates_steel": Color(0.32, 0.34, 0.38)}
-	for g in [["krell/yard_wall", 20.5, -21.0, 40.0, 0.8, Vector3(5.4, 3.8, 1.4)], ["krell/yard_wall", 25.0, -15.6, 70.0, 0.8, Vector3(5.4, 3.8, 1.4)], ["krell/tank", -25.6, -4.4, 30.0, 0.5, Vector3(3.3, 4.2, 3.3)], ["krell/tank", -26.4, 1.0, 80.0, 0.5, Vector3(3.3, 4.2, 3.3)], ["outlands/saw_rig", -8.0, 24.0, 200.0, 0.62, Vector3(4.0, 3.4, 4.6)],
+	for g in [["krell/yard_wall", 20.5, -21.0, 40.0, 0.8, Vector3(5.4, 3.8, 1.4)],
+		["krell/yard_wall", 25.0, -15.6, 70.0, 0.8, Vector3(5.4, 3.8, 1.4)], ["krell/tank", -25.6, -4.4, 30.0, 0.5, Vector3(3.3, 4.2, 3.3)],
+		["krell/tank", -26.4, 1.0, 80.0, 0.5, Vector3(3.3, 4.2, 3.3)], ["outlands/saw_rig", -8.0, 24.0, 200.0, 0.62,
+		Vector3(4.0, 3.4, 4.6)],
 		["dress/log_pile", -14.6, 21.0, 40.0, 1.3, Vector3(2.8, 1.5, 2.0)], ["dress/log_pile", -1.0, 28.6, 100.0, 1.2, Vector3(2.6, 1.4, 1.8)], ["dress/generator", 22.0, 9.6, 220.0, 1.2, Vector3(2.0, 1.4, 1.2)], ["dress/hover_truck", -6.4, -24.4, 80.0, 1.2, Vector3(2.4, 1.8, 3.3)], ["props/prop_barrel", 24.0, 11.2, 0.0, 1.0, Vector3(0.9, 1.2, 0.9)], ["props/prop_barrel", 24.8, 10.4, 0.0, 1.0, Vector3(0.9, 1.2, 0.9)]]:
 		var at := _at("yard", g[1], g[2], -0.05)
-		if Garden.path_distance(Vector2(at.x, at.z)) < 3.0 or at.distance_to(Garden.point(Garden.ARK.x, Garden.ARK.y)) < 11.0 or (w.has_method("_near_route") and w.call("_near_route", Vector2(at.x, at.z))):
+		if Garden.path_distance(Vector2(at.x, at.z)) < 3.0 or at.distance_to(Garden.point(Garden.ARK.x,
+				Garden.ARK.y)) < 11.0 or (w.has_method("_near_route") and w.call("_near_route", Vector2(at.x, at.z))):
 			continue
 		_solid(w, g[0], at, g[5], g[4], g[3], krell if String(g[0]).begins_with("krell") else {})
 	for k in 11:

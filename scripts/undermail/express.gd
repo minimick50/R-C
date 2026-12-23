@@ -6,7 +6,8 @@ extends Node3D
 const RANKS := ["", "BRONZE", "SILVER", "GOLD"]
 const PAY := [0, 60, 110, 180]
 ## What each kind of hall is worth in seconds to somebody who knows it
-const HALL := {"belts": 8.5, "hammers": 12.0, "trays": 20.0, "tiles": 10.0, "arms": 10.5, "steam": 16.0, "climb": 13.5, "fight": 22.5, "rail": 9.0, "wheel": 15.0, "chimes": 19.5, "press": 10.5}
+const HALL := {"belts": 8.5, "hammers": 12.0, "trays": 20.0, "tiles": 10.0, "arms": 10.5, "steam": 16.0, "climb": 13.5, "fight": 22.5,
+	"rail": 9.0, "wheel": 15.0, "chimes": 19.5, "press": 10.5}
 
 var u: Undermail
 var par: Array = []
@@ -56,7 +57,8 @@ static func machine(of: Undermail) -> void:
 	Build.cyl(b, 0.44, 0.03, Build.mat(Color(0.96, 0.93, 0.84), 0.5), Vector3(0, 2.0, 0.18), Vector3(90, 0, 0), -1.0, 28)
 	for k in 12:
 		var a := k * TAU / 12.0
-		Build.box(b, Vector3(0.025, 0.08 if k % 3 == 0 else 0.045, 0.01), Build.mat(Color(0.1, 0.1, 0.13), 0.6), Vector3(sin(a) * 0.37, 2.0 + cos(a) * 0.37, 0.205), Vector3(0, 0, -rad_to_deg(a)))
+		Build.box(b, Vector3(0.025, 0.08 if k % 3 == 0 else 0.045, 0.01), Build.mat(Color(0.1, 0.1, 0.13), 0.6),
+			Vector3(sin(a) * 0.37, 2.0 + cos(a) * 0.37, 0.205), Vector3(0, 0, -rad_to_deg(a)))
 	var ink := Build.mat(Color(0.1, 0.1, 0.13), 0.6)
 	for h in [[0.24, 50.0, 0.045], [0.34, -70.0, 0.028]]:
 		var hand := Build.pivot(b, Vector3(0, 2.0, 0.215), Vector3(0, 0, h[1]))
@@ -76,7 +78,8 @@ static func machine(of: Undermail) -> void:
 	var l := Build.label(b, lines, Vector3(0, 3.1, 0.045), Color(1.0, 0.88, 0.6), 40, false)
 	l.pixel_size *= 0.94
 	Build.light(b, Vector3(0, 2.6, 1.0), Color(1.0, 0.86, 0.6), 0.9, 3.6)
-	Interactable.create(n, b.position + Vector3(-0.9 * side, 1.2, 0), "Clock in for the Express", of.express, 2.2, func(): return open_to(of.world) and not of.on_express())
+	Interactable.create(n, b.position + Vector3(-0.9 * side, 1.2, 0), "Clock in for the Express", of.express, 2.2,
+		func(): return open_to(of.world) and not of.on_express())
 
 func _ready() -> void:
 	par = pars(u.world)
@@ -130,7 +133,12 @@ func _finish(got: int) -> void:
 	Game.add_xp([20, 70, 110, 160][got])
 	Sfx.sting("victory" if got == 3 else "mission")
 	w.hud.show_area("%s\n%s" % [RANKS[got] if got > 0 else "ARRIVED", Contracts._clock(_t)])
-	Game.notify.emit("Express: %s in %s%s%s" % [RANKS[got].capitalize() if got > 0 else "arrived", Contracts._clock(_t), "   +%d credits" % pay if pay > 0 else "", "   New best!" if record else ""], Contracts.RANK_COLORS[got])
+	Game.notify.emit("Express: %s in %s%s%s" % [RANKS[got].capitalize() if got > 0 else "arrived", Contracts._clock(_t),
+		"   +%d credits" % pay if pay > 0 else "", "   New best!" if record else ""], Contracts.RANK_COLORS[got])
 	Album.check()
 	Game.save_game()
-	Game.say(u.about["clerk"], [["Second class post is still post, dear.", "It got here. That's the main thing."], ["Bronze! The old master would have raised an eyebrow. In a good way.", "Not bad. Mind the paintwork."], ["Silver! I had to look up from my stamping.", "Silver. The machines are talking about you."], ["GOLD! That beats the old master, and he KNEW where the hammers were!", "Gold! I am putting that on the wall. When I find the wall."]][got].pick_random())
+	Game.say(u.about["clerk"], [["Second class post is still post, dear.", "It got here. That's the main thing."],
+		["Bronze! The old master would have raised an eyebrow. In a good way.", "Not bad. Mind the paintwork."],
+		["Silver! I had to look up from my stamping.", "Silver. The machines are talking about you."],
+		["GOLD! That beats the old master, and he KNEW where the hammers were!",
+		"Gold! I am putting that on the wall. When I find the wall."]][got].pick_random())

@@ -25,7 +25,8 @@ func _ready() -> void:
 		Build.box(self, Vector3(0.3, 0.15, radius * 1.4), Build.mat(Color(0.5, 0.52, 0.55), 0.4, 0.6), Vector3(0, 0.42, 0), Vector3(0, rad_to_deg(a), 0))
 	_base = Build.torus(self, radius - 0.15, radius, Build.glow(tint, 3.0), Vector3(0, 0.45, 0))
 	_base.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_column = Build.cyl(self, radius, height, Build.glow(Color(tint.r, tint.g, tint.b, 0.07), 0.6), Vector3(0, height * 0.5, 0), Vector3.ZERO, radius * 0.85, 16)
+	_column = Build.cyl(self, radius, height, Build.glow(Color(tint.r, tint.g, tint.b, 0.07), 0.6), Vector3(0, height * 0.5, 0),
+		Vector3.ZERO, radius * 0.85, 16)
 	_column.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	for k in 5:
 		var r := Build.torus(self, radius * 0.86, radius * 0.92, Build.glow(Color(tint.r, tint.g, tint.b, 0.5), 2.0), Vector3(0, k * height / 5.0, 0))
@@ -33,7 +34,8 @@ func _ready() -> void:
 		_rings.append(r)
 	for k in 8:
 		var a := k * TAU / 8.0
-		var s := Build.box(self, Vector3(0.06, 2.2, 0.06), Build.glow(Color(1, 1, 1, 0.45), 2.0), Vector3(cos(a) * radius * 0.6, (k * 0.37) * height, sin(a) * radius * 0.6))
+		var s := Build.box(self, Vector3(0.06, 2.2, 0.06), Build.glow(Color(1, 1, 1, 0.45), 2.0),
+			Vector3(cos(a) * radius * 0.6, (k * 0.37) * height, sin(a) * radius * 0.6))
 		s.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		_streaks.append(s)
 	set_active(active)

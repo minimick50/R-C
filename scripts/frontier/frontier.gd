@@ -224,7 +224,8 @@ func point_markers() -> void:
 	pass
 
 func _world_script() -> GDScript:
-	return {"verdance": Terrain, "tessaly": Glacier, "solenne": Dunes, "embrys": Ashlands, "oriel": Tidelands, "kaldra": Foundry, "meridian": Twilight, "haven": Homeland, "vesper": Stormfront, "farthing": Postlands, "jubilee": Fairground}[p.world]
+	return {"verdance": Terrain, "tessaly": Glacier, "solenne": Dunes, "embrys": Ashlands, "oriel": Tidelands, "kaldra": Foundry,
+		"meridian": Twilight, "haven": Homeland, "vesper": Stormfront, "farthing": Postlands, "jubilee": Fairground}[p.world]
 
 func road_distance(q: Vector2) -> float:
 	return near_road(p.world, q, 1e9)
@@ -620,5 +621,3 @@ func way_to(goal: Node3D) -> Node3D:
 func places() -> Array:
 	return []
 
-static func title_of(world: String) -> String:
-	return plan(world).title if plan(world) != null else ""

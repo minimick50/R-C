@@ -21,8 +21,10 @@ var marker_check: Callable   # returns "!" "?" or ""
 
 ## Folk from other worlds: [features, skin]
 const KIN := {
-	"vexa": ["horns", Color(0.62, 0.3, 0.42)], "neeko": ["frill", Color(0.3, 0.62, 0.55)], "pell": ["ears", Color(0.55, 0.62, 0.8)], "dex": ["frill", Color(0.55, 0.42, 0.7)],
-	"bo": ["horns", Color(0.75, 0.45, 0.3)], "kasimir": ["horns", Color(0.45, 0.5, 0.62)], "olek": ["frill", Color(0.42, 0.6, 0.36)], "mags": ["ears", Color(0.7, 0.5, 0.72)],
+	"vexa": ["horns", Color(0.62, 0.3, 0.42)], "neeko": ["frill", Color(0.3, 0.62, 0.55)], "pell": ["ears", Color(0.55, 0.62, 0.8)],
+	"dex": ["frill", Color(0.55, 0.42, 0.7)],
+	"bo": ["horns", Color(0.75, 0.45, 0.3)], "kasimir": ["horns", Color(0.45, 0.5, 0.62)], "olek": ["frill", Color(0.42, 0.6, 0.36)],
+	"mags": ["ears", Color(0.7, 0.5, 0.72)],
 	"aster": ["ears", null], "quill": ["ears", null], "lio": ["ears", null],
 }
 const SKINS := [Color(0.36, 0.62, 0.6), Color(0.6, 0.45, 0.74), Color(0.48, 0.64, 0.4), Color(0.78, 0.46, 0.36), Color(0.45, 0.55, 0.78)]
@@ -88,7 +90,8 @@ func _process(delta: float) -> void:
 		tw.y = 0
 		if tw.length() > 0.3:
 			position += tw.normalized() * 1.4 * delta
-			position.y = lerpf(position.y, Townsfolk.here.floor_at(position), clampf(delta * 12.0, 0.0, 1.0)) if Townsfolk.here else Terrain.height_at(position.x, position.z)
+			position.y = lerpf(position.y, Townsfolk.here.floor_at(position),
+				clampf(delta * 12.0, 0.0, 1.0)) if Townsfolk.here else Terrain.height_at(position.x, position.z)
 			model.rotation.y = lerp_angle(model.rotation.y, atan2(tw.x, tw.z), clamp(delta * 6.0, 0.0, 1.0))
 			moving = true
 		elif not _path.is_empty():

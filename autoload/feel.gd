@@ -42,12 +42,6 @@ func rumble(weak: float, strong: float, time: float) -> void:
 	for pad in Input.get_connected_joypads():
 		Input.start_joy_vibration(pad, clampf(weak, 0.0, 1.0), clampf(strong, 0.0, 1.0), time)
 
-func reset() -> void:
-	_stop = 0.0
-	_slow_hold = 0.0
-	_slow_out = 0.0
-	Engine.time_scale = 1.0
-
 func _process(delta: float) -> void:
 	if not enabled:
 		return

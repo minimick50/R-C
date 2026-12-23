@@ -116,9 +116,12 @@ func _build_chamber() -> void:
 		Build.solid_box(_chamber, Vector3(w * 2 + 2, 11, 1) if k % 2 == 0 else Vector3(1, 11, w * 2 + 2), Postlands.m_red(), d + Vector3(0, 5, 0))
 		for j in 4:
 			var side := Vector3(cos(a), 0, -sin(a)) * (-7.5 + j * 5.0)
-			Build.cyl(_chamber, 0.9 + (j % 2) * 0.5, 0.4, Postlands.m_brass(), d * 0.94 + side + Vector3(0, 4.0 + (j % 3) * 1.6, 0), Vector3(90, rad_to_deg(a), 0), -1.0, 16).name = "Cog%d%d" % [k, j]
+			Build.cyl(_chamber, 0.9 + (j % 2) * 0.5, 0.4, Postlands.m_brass(), d * 0.94 + side + Vector3(0, 4.0 + (j % 3) * 1.6, 0),
+				Vector3(90, rad_to_deg(a), 0), -1.0, 16).name = "Cog%d%d" % [k, j]
 		for j in 2:
-			Build.box(_chamber, Vector3(0.2, 9.0, 0.2), Build.glow(Color(1.0, 0.7, 0.4), 1.5), d * 0.93 + Vector3(cos(a), 0, -sin(a)) * (-9.8 + j * 19.6) + Vector3(0, 5, 0)).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			Build.box(_chamber, Vector3(0.2, 9.0, 0.2), Build.glow(Color(1.0, 0.7, 0.4), 1.5),
+				d * 0.93 + Vector3(cos(a), 0, -sin(a)) * (-9.8 + j * 19.6) + Vector3(0, 5,
+				0)).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	for p in [Vector3(-6, 8, -6), Vector3(6, 8, 6)]:
 		Build.light(_chamber, p, Color(1.0, 0.8, 0.55), 5.0, 20.0)
 	_core = Models.make("sorter_core")
@@ -215,7 +218,8 @@ func _physics_process(_delta: float) -> void:
 		_swallow()
 
 func _choose_attack() -> void:
-	var pattern: Array = [["stamps", "parcels", "inhale"], ["letters", "stamps", "inhale", "parcels"], ["letters", "stamps", "parcels", "inhale", "stamps"]][phase - 1]
+	var pattern: Array = [["stamps", "parcels", "inhale"], ["letters", "stamps", "inhale", "parcels"],
+		["letters", "stamps", "parcels", "inhale", "stamps"]][phase - 1]
 	var a: String = pattern[_attack_i % pattern.size()]
 	_attack_i += 1
 	call("_" + a)

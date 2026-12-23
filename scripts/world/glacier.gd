@@ -145,9 +145,6 @@ static func m_snow() -> Material:
 static func m_rock() -> Material:
 	return Build.mat(Color(0.4, 0.42, 0.48), 0.85)
 
-static func m_ice() -> Material:
-	return Build.mat(Color(0.62, 0.82, 0.98, 0.85), 0.08, 0.2)
-
 static func m_krell() -> Material:
 	return Build.mat(Color(0.95, 0.72, 0.15), 0.45, 0.4)
 
@@ -299,7 +296,9 @@ static func vault_door(parent: Node3D, pos: Vector3) -> void:
 	root.global_position = pos
 	var body := StaticBody3D.new()
 	root.add_child(body)
-	var m := Models.place(root, "outlands/vault_gate", Vector3.ZERO, 0.0, 1.0, {"glyph_stone": Color(0.55, 0.62, 0.72), "copper_dome": Color(0.36, 0.62, 0.72), "glow_cool": Color(0.5, 0.82, 1.0), "glow_cool:energy": 2.4})
+	var m := Models.place(root, "outlands/vault_gate", Vector3.ZERO, 0.0, 1.0,
+		{"glyph_stone": Color(0.55, 0.62, 0.72), "copper_dome": Color(0.36, 0.62, 0.72), "glow_cool": Color(0.5, 0.82, 1.0),
+		"glow_cool:energy": 2.4})
 	Turning.on(Models.part(m, "ring_a"), Vector3.BACK, 0.16)
 	Turning.on(Models.part(m, "ring_b"), Vector3.BACK, -0.24)
 	for side in [-1, 1]:

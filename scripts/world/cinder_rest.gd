@@ -5,7 +5,8 @@ extends RefCounted
 ## are metres from the gauge.
 
 const WALKS := [
-	[Vector2(-4.6, -4.6), Vector2(-9.6, -9.8)], [Vector2(5.6, -3.4), Vector2(11.8, -7.4)], [Vector2(-6.2, 2.4), Vector2(-15.8, 6.4)], [Vector2(4.0, 5.2), Vector2(8.6, 11.8)],
+	[Vector2(-4.6, -4.6), Vector2(-9.6, -9.8)], [Vector2(5.6, -3.4), Vector2(11.8, -7.4)], [Vector2(-6.2, 2.4), Vector2(-15.8, 6.4)],
+	[Vector2(4.0, 5.2), Vector2(8.6, 11.8)],
 	[Vector2(-1.2, 6.5), Vector2(-3.2, 18.0)], [Vector2(6.5, 1.0), Vector2(17.8, 3.2)], [Vector2(-1.0, -6.4), Vector2(-2.4, -18.4)],
 ]
 
@@ -35,12 +36,22 @@ static func dress(w: Node3D) -> void:
 	_smelter(w)
 	_pipes(w)
 	_awnings(w)
-	for g in [["props/prop_stall", 7.8, -9.6, 312.0, 1.05, Vector3(3.8, 2.6, 1.8)], ["props/prop_stall", -9.4, 9.4, 130.0, 1.05, Vector3(3.8, 2.6, 1.8)], ["dress/hover_truck", 22.4, -14.6, 60.0, 1.15, Vector3(2.4, 1.7, 3.4)],
-		["dress/cable_reel", 11.4, -15.0, 20.0, 1.1, Vector3(1.4, 1.4, 1.4)], ["dress/generator", -22.4, -10.4, 80.0, 1.2, Vector3(2.0, 1.4, 1.2)], ["dress/pipe_stack", 5.4, -25.6, 100.0, 1.1, Vector3(2.8, 1.5, 3.8)],
-		["krell/tank", 25.6, 11.4, 120.0, 0.48, Vector3(3.1, 3.9, 3.1)], ["krell/tank", -26.2, 0.6, 20.0, 0.48, Vector3(3.1, 3.9, 3.1)], ["dress/cart", -11.8, 15.6, 60.0, 1.1, Vector3(1.8, 1.3, 3.0)],
-		["props/prop_barrel", -8.0, -17.8, 0.0, 1.0, Vector3(0.9, 1.2, 0.9)], ["props/prop_barrel", -7.0, -18.6, 40.0, 1.0, Vector3(0.9, 1.2, 0.9)], ["props/prop_barrel", 17.6, 12.6, 0.0, 1.0, Vector3(0.9, 1.2, 0.9)],
-		["dress/pots", 4.4, 13.8, 200.0, 1.0, Vector3.ZERO], ["dress/pots", -14.8, 11.6, 40.0, 1.0, Vector3.ZERO], ["dress/terminal", 3.6, -4.8, 330.0, 1.0, Vector3(0.7, 1.4, 0.7)], ["dress/vending", 17.8, 17.8, 220.0, 1.0, Vector3(1.4, 2.2, 1.0)]]:
-		_thing(w, g[0], g[1], g[2], g[3], g[4], g[5], {"paint_krell": Color(0.75, 0.4, 0.25), "plates_steel": Color(0.55, 0.42, 0.36)} if g[0] == "krell/tank" else {})
+	for g in [["props/prop_stall", 7.8, -9.6, 312.0, 1.05, Vector3(3.8, 2.6, 1.8)],
+		["props/prop_stall", -9.4, 9.4, 130.0, 1.05, Vector3(3.8, 2.6, 1.8)],
+		["dress/hover_truck", 22.4, -14.6, 60.0, 1.15, Vector3(2.4, 1.7, 3.4)],
+		["dress/cable_reel", 11.4, -15.0, 20.0, 1.1, Vector3(1.4, 1.4, 1.4)],
+		["dress/generator", -22.4, -10.4, 80.0, 1.2, Vector3(2.0, 1.4, 1.2)],
+		["dress/pipe_stack", 5.4, -25.6, 100.0, 1.1, Vector3(2.8, 1.5, 3.8)],
+		["krell/tank", 25.6, 11.4, 120.0, 0.48, Vector3(3.1, 3.9, 3.1)], ["krell/tank", -26.2, 0.6, 20.0, 0.48, Vector3(3.1, 3.9, 3.1)],
+		["dress/cart", -11.8, 15.6, 60.0, 1.1, Vector3(1.8, 1.3, 3.0)],
+		["props/prop_barrel", -8.0, -17.8, 0.0, 1.0, Vector3(0.9, 1.2, 0.9)],
+		["props/prop_barrel", -7.0, -18.6, 40.0, 1.0, Vector3(0.9, 1.2, 0.9)],
+		["props/prop_barrel", 17.6, 12.6, 0.0, 1.0, Vector3(0.9, 1.2, 0.9)],
+		["dress/pots", 4.4, 13.8, 200.0, 1.0, Vector3.ZERO], ["dress/pots", -14.8, 11.6, 40.0, 1.0, Vector3.ZERO],
+		["dress/terminal", 3.6, -4.8, 330.0, 1.0, Vector3(0.7, 1.4, 0.7)],
+		["dress/vending", 17.8, 17.8, 220.0, 1.0, Vector3(1.4, 2.2, 1.0)]]:
+		_thing(w, g[0], g[1], g[2], g[3], g[4], g[5], {"paint_krell": Color(0.75, 0.4, 0.25),
+			"plates_steel": Color(0.55, 0.42, 0.36)} if g[0] == "krell/tank" else {})
 	# The glass garden: crystals grown in boxes, because nothing else will grow
 	var tints := [Color(0.3, 0.95, 0.8), Color(1.0, 0.5, 0.4), Color(0.6, 0.5, 1.0), Color(1.0, 0.8, 0.35), Color(0.4, 0.75, 1.0)]
 	for k in 5:
@@ -71,7 +82,8 @@ static func _square(w: Node3D) -> void:
 		Props.bench(w, _at(sin(a) * 5.4, cos(a) * 5.4, 0.1), rad_to_deg(a) + 180.0)
 
 static func _smelter(w: Node3D) -> void:
-	Structures.stand(w, "outlands/smelter", _at(-2.4, -24.6), Vector3(6.0, 7.0, 6.0), 1.0, {"bricks_red": Color(0.46, 0.26, 0.22), "glow_warm": Color(1.0, 0.45, 0.12), "glow_warm:energy": 3.2}, 0.0)
+	Structures.stand(w, "outlands/smelter", _at(-2.4, -24.6), Vector3(6.0, 7.0, 6.0), 1.0,
+		{"bricks_red": Color(0.46, 0.26, 0.22), "glow_warm": Color(1.0, 0.45, 0.12), "glow_warm:energy": 3.2}, 0.0)
 	Build.light(w, _at(-2.4, -20.4, 1.8), Color(1.0, 0.5, 0.18), 4.0, 13.0)
 	# The ore line, and three carts on it
 	var a := _at(26.0, -19.0, 0.1)
@@ -95,12 +107,16 @@ static func _smelter(w: Node3D) -> void:
 	for k in [0.2, 0.31, 0.62]:
 		var q := a.lerp(b, k)
 		q.y = Ashlands.height_at(q.x, q.z) + 0.24
-		Structures.stand(w, "outlands/ore_cart", q, Vector3(1.8, 1.7, 2.7), 1.0, {"rust_pipe": Color(0.5, 0.29, 0.19), "glow_warm": Color(1.0, 0.45, 0.12)}, rad_to_deg(atan2(f.x, f.z)))
+		Structures.stand(w, "outlands/ore_cart", q, Vector3(1.8, 1.7, 2.7), 1.0,
+			{"rust_pipe": Color(0.5, 0.29, 0.19), "glow_warm": Color(1.0, 0.45, 0.12)}, rad_to_deg(atan2(f.x, f.z)))
 
 ## Heat for the houses, from the smelter by way of the gauge.
 static func _pipes(w: Node3D) -> void:
 	var rust := Build.mat(Color(0.5, 0.3, 0.2), 0.7, 0.4, 0.0, "rust")
-	var runs := [[Vector3(-2.4, 6.6, -23.0), Vector3(-2.4, 6.6, -12.0), Vector3(-0.6, 6.6, -1.4)], [Vector3(-2.4, 6.6, -12.0), Vector3(-12.0, 5.9, -13.0)], [Vector3(0.8, 6.2, -0.4), Vector3(8.0, 6.2, -6.0), Vector3(15.0, 5.3, -9.6)], [Vector3(-0.8, 6.2, 0.4), Vector3(-10.0, 6.0, 5.0), Vector3(-18.4, 4.9, 7.6)], [Vector3(0.6, 6.2, 0.8), Vector3(6.0, 6.0, 9.4), Vector3(11.0, 5.0, 14.4)]]
+	var runs := [[Vector3(-2.4, 6.6, -23.0), Vector3(-2.4, 6.6, -12.0), Vector3(-0.6, 6.6, -1.4)],
+		[Vector3(-2.4, 6.6, -12.0), Vector3(-12.0, 5.9, -13.0)], [Vector3(0.8, 6.2, -0.4), Vector3(8.0, 6.2, -6.0),
+		Vector3(15.0, 5.3, -9.6)], [Vector3(-0.8, 6.2, 0.4), Vector3(-10.0, 6.0, 5.0), Vector3(-18.4, 4.9, 7.6)],
+		[Vector3(0.6, 6.2, 0.8), Vector3(6.0, 6.0, 9.4), Vector3(11.0, 5.0, 14.4)]]
 	var spots := []
 	for r in runs:
 		for i in (r as Array).size() - 1:
@@ -123,7 +139,8 @@ static func _pipes(w: Node3D) -> void:
 
 ## Cloth against the falling ash, over the places where people stand about.
 static func _awnings(w: Node3D) -> void:
-	for t in [[8.6, 6.8, 40.0, Color(0.8, 0.36, 0.26)], [-10.6, -3.4, 285.0, Color(0.9, 0.62, 0.28)], [-7.8, 12.4, 165.0, Color(0.32, 0.5, 0.52)], [12.6, -3.8, 100.0, Color(0.62, 0.32, 0.45)]]:
+	for t in [[8.6, 6.8, 40.0, Color(0.8, 0.36, 0.26)], [-10.6, -3.4, 285.0, Color(0.9, 0.62, 0.28)],
+			[-7.8, 12.4, 165.0, Color(0.32, 0.5, 0.52)], [12.6, -3.8, 100.0, Color(0.62, 0.32, 0.45)]]:
 		if Ashlands.path_distance(Ashlands.OUTPOST + Vector2(t[0], t[1])) < 3.0:
 			continue
 		var n := Node3D.new()

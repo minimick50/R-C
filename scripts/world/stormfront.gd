@@ -204,9 +204,6 @@ static func m_builder() -> Material:
 static func m_syndicate() -> Material:
 	return Build.mat(Color(0.55, 0.12, 0.14), 0.55, 0.3)
 
-static func m_canvas() -> Material:
-	return Build.mat(Color(0.86, 0.8, 0.66), 0.85)
-
 static func m_steel() -> Material:
 	return Build.mat(Color(0.42, 0.44, 0.47), 0.4, 0.75)
 
@@ -321,7 +318,8 @@ static func stormwell(parent: Node3D, pos: Vector3) -> Array[MeshInstance3D]:
 	for k in 8:
 		var a := k * TAU / 8.0
 		Build.box(parent, Vector3(0.6, 0.6, 2.6), m_builder(), pos + Vector3(cos(a) * 4.6, 0.3, sin(a) * 4.6), Vector3(0, -rad_to_deg(a) + 90.0, 0))
-		var g := Build.box(parent, Vector3(0.3, 0.2, 2.0), Build.mat(Color(0.2, 0.25, 0.3), 0.5), pos + Vector3(cos(a) * 4.6, 0.65, sin(a) * 4.6), Vector3(0, -rad_to_deg(a) + 90.0, 0))
+		var g := Build.box(parent, Vector3(0.3, 0.2, 2.0), Build.mat(Color(0.2, 0.25, 0.3), 0.5),
+			pos + Vector3(cos(a) * 4.6, 0.65, sin(a) * 4.6), Vector3(0, -rad_to_deg(a) + 90.0, 0))
 		g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		glows.append(g)
 	var core := Build.sphere(parent, 1.4, Build.mat(Color(0.2, 0.25, 0.3), 0.5), pos + Vector3.UP * 0.6, Vector3(1, 0.5, 1), 14)

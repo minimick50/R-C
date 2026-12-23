@@ -148,7 +148,8 @@ func _build_beams() -> void:
 		var n := Build.pivot(self, Vector3.ZERO)
 		n.global_position = arena_center + Vector3(0, 0.95 if i == 0 else 4.6, 0)
 		for side in [-1.0, 1.0]:
-			var b := Build.cyl(n, 0.2, arena_radius - 5.0, Build.glow(Color(1.0, 0.35, 0.6) if i == 0 else Color(0.4, 0.9, 1.0), 5.0), Vector3(0, 0, side * (arena_radius + 5.0) * 0.5), Vector3(90, 0, 0), -1.0, 10)
+			var b := Build.cyl(n, 0.2, arena_radius - 5.0, Build.glow(Color(1.0, 0.35, 0.6) if i == 0 else Color(0.4, 0.9, 1.0), 5.0),
+				Vector3(0, 0, side * (arena_radius + 5.0) * 0.5), Vector3(90, 0, 0), -1.0, 10)
 			b.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		n.visible = false
 		_beams.append(n)
@@ -272,7 +273,8 @@ func _jackpot() -> void:
 	for b in _bells:
 		_ring(b, false)
 	Sfx.play("crowd_cheer", -2.0)
-	Game.say("Dandy Fairweather", ["No. No no no. That's not... it NEVER lands on that!", "Who's been touching my brake?!", "Fixed! It's fixed! I should know, I FIXED it!"][phase - 1])
+	Game.say("Dandy Fairweather", ["No. No no no. That's not... it NEVER lands on that!", "Who's been touching my brake?!",
+		"Fixed! It's fixed! I should know, I FIXED it!"][phase - 1])
 
 func _close() -> void:
 	shield = 1.0
@@ -280,7 +282,8 @@ func _close() -> void:
 
 func _ring(b: Dictionary, on: bool) -> void:
 	b["rung"] = on
-	(b["node"].get_node("Bell/Lamp") as MeshInstance3D).material_override = Build.glow(Color(1.0, 0.75, 0.25), 5.0) if on else Build.glow(Color(0.4, 0.42, 0.5), 0.6)
+	(b["node"].get_node("Bell/Lamp") as MeshInstance3D).material_override = Build.glow(Color(1.0, 0.75, 0.25),
+		5.0) if on else Build.glow(Color(0.4, 0.42, 0.5), 0.6)
 
 func _run_bells(delta: float) -> void:
 	if _jam or _state == "jackpot":
@@ -320,7 +323,8 @@ func _floor_point(p: Vector3) -> Vector3:
 func _firework(i: int) -> void:
 	var from := _rig.global_position + Vector3.UP * (HUB + 9.0)
 	var spread := 0.0 if i % 3 == 0 else 7.0
-	var at := _floor_point(_player.global_position + Vector3(_player.velocity.x, 0, _player.velocity.z) * 0.7 + Vector3(randf_range(-spread, spread), 0, randf_range(-spread, spread)))
+	var at := _floor_point(_player.global_position + Vector3(_player.velocity.x, 0,
+		_player.velocity.z) * 0.7 + Vector3(randf_range(-spread, spread), 0, randf_range(-spread, spread)))
 	var t := 1.5
 	var tint: Color = Fairground.TINTS[i % 5].lightened(0.2)
 	var warn := Build.cyl(get_parent(), 2.7, 0.05, Build.glow(Color(tint, 0.5), 1.8), at, Vector3.ZERO, -1.0, 28)

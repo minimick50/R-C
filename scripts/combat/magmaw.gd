@@ -455,7 +455,8 @@ func _free_serpent() -> void:
 	t.tween_property(_head, "global_position", _rest_point() + Vector3(0, 5, 0), 1.4).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	t.tween_callback(func(): Sfx.play_at("engine", _head.global_position, 4.0, 0.3))
 	t.tween_interval(1.2)
-	t.tween_property(_head, "global_position", arena_center + Vector3(0, floor_y - arena_center.y - 12.0, 0), 2.0).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	t.tween_property(_head, "global_position", arena_center + Vector3(0, floor_y - arena_center.y - 12.0, 0),
+		2.0).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	t.tween_callback(func():
 		FX.explosion(Vector3(arena_center.x, floor_y, arena_center.z), 5.0, Color(1.0, 0.5, 0.15))
 		visible = false

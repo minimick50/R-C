@@ -1,30 +1,15 @@
-extends Node3D
+extends EpisodeWorld
 ## Embrys: a volcanic forge world at the end of Veil lane seven. Episode 5's hub and missions:
 ## the mining co-op of Cinder Rest, a lava river that has to be frozen over, Vance's starglass
 ## refinery with its prisoner cages, and Magmaw, the collared lava serpent of the caldera,
 ## plus two side jobs (starglass shards for Neeko and the Slagjaw bounty).
 
-const QuestData := preload("res://scripts/quests.gd")
-
-var player: Player
-var pip: Pip
-var hud: HUD
-var dialogue: DialogueUI
-var menus: GameMenus
-var sun: DirectionalLight3D
-
-var ship_root: Node3D
-var npcs := {}
-var markers := {}
 var doors := {}
-var triggers: Array = []      # [centre, radius, callable]
 var vents: Array[ChargeNode] = []
 var cages: Array = []         # dicts: root, door
 var shards: Array[Node3D] = []
 var barriers := {}
 var magmaw: Magmaw
-var checkpoint := Vector3.ZERO
-var checkpoint_yaw := 0.0
 
 var _river_mat: ShaderMaterial
 var _river_lights: Array[OmniLight3D] = []
@@ -32,11 +17,7 @@ var _embers: CPUParticles3D
 var _gauge: MeshInstance3D
 var _gauge_light: OmniLight3D
 var _moon: Node3D
-var _marker_t := 0.0
-var _save_t := 0.0
-var _ui_cooldown := 0.0
 var _burn_cd := 0.0
-var _launching := false
 var _respawning := false
 var _fight := false
 var _area := ""
@@ -44,6 +25,7 @@ var _refinery_alive: Array = []
 var _reinforcements: Array = []
 
 func _ready() -> void:
+	checkpoint_key = "checkpoint_e"
 	Game.in_menu = false
 	Game.location = "embrys"
 	Game.markers = markers
@@ -78,9 +60,6 @@ func _ready() -> void:
 		_intro()
 	else:
 		hud.show_area("EMBRYS")
-
-func _exit_tree() -> void:
-	Terrain.reset_world()
 
 # ================================================================== environment
 func _build_environment() -> void:
@@ -243,7 +222,8 @@ func _build_lava() -> void:
 		var x2 := -180.0 + i * 40.0
 		_river_lights.append(Build.light(self, Vector3(x2, Ashlands.LAVA_Y + 3.0, Ashlands.river_z(x2)), Color(1.0, 0.45, 0.15), 2.5, 22.0))
 	# The caldera lake
-	var lake := Build.cyl(self, Ashlands.LAKE_R + 0.6, 0.1, Ashlands.m_lava(), Vector3(Ashlands.CALDERA.x, Ashlands.LAKE_Y, Ashlands.CALDERA.y), Vector3.ZERO, -1.0, 40)
+	var lake := Build.cyl(self, Ashlands.LAKE_R + 0.6, 0.1, Ashlands.m_lava(),
+		Vector3(Ashlands.CALDERA.x, Ashlands.LAKE_Y, Ashlands.CALDERA.y), Vector3.ZERO, -1.0, 40)
 	lake.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	(lake.material_override as ShaderMaterial).set_shader_parameter("flow", Vector2(0.25, 0.15))
 	Build.light(self, Vector3(Ashlands.CALDERA.x, Ashlands.LAKE_Y + 3.0, Ashlands.CALDERA.y), Color(1.0, 0.45, 0.15), 3.0, 26.0)
@@ -275,7 +255,8 @@ func _build_scenery() -> void:
 	var moon := Build.sphere(_moon, 70.0, Build.glow(Color(0.55, 0.45, 0.6), 0.4), Vector3.ZERO, Vector3.ONE, 28)
 	moon.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	for k in 5:
-		var crack := Build.box(_moon, Vector3(3.0, 60.0, 3.0), Build.glow(Color(1.0, 0.5, 0.2), 1.5), Vector3(0, 0, 0), Vector3(rng.randf() * 180.0, rng.randf() * 180.0, rng.randf() * 180.0))
+		var crack := Build.box(_moon, Vector3(3.0, 60.0, 3.0), Build.glow(Color(1.0, 0.5, 0.2), 1.5), Vector3(0, 0, 0),
+			Vector3(rng.randf() * 180.0, rng.randf() * 180.0, rng.randf() * 180.0))
 		crack.position = crack.basis * Vector3(0, 0, 66.0)
 		crack.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	# Rising embers that follow the camera
@@ -358,7 +339,7 @@ func _build_scenery() -> void:
 		var z3 := rng.randf_range(-180, 180)
 		if not _clear_ground(x3, z3, 3.0, 3.0):
 			continue
-		Ashlands.crystal_cluster(self, Ashlands.point(x3, z3, -0.2), rng.randf_range(0.6, 1.2), rng)
+		Carve.crystals(self, Ashlands.point(x3, z3, -0.2), rng.randf_range(0.6, 1.2), rng)
 
 func _clear_ground(x: float, z: float, zone_margin: float, path_margin: float) -> bool:
 	var p := Vector2(x, z)
@@ -373,13 +354,6 @@ func _clear_ground(x: float, z: float, zone_margin: float, path_margin: float) -
 		if p.distance_to(s) < 6.0:
 			return false
 	return Ashlands.height_at(x, z) < 16.0
-
-func _marker(id: String, pos: Vector3) -> Node3D:
-	var m := Node3D.new()
-	add_child(m)
-	m.global_position = pos
-	markers[id] = m
-	return m
 
 # ================================================================== places
 func _build_landing() -> void:
@@ -428,7 +402,8 @@ func _build_outpost() -> void:
 	var tower := StaticBody3D.new()
 	add_child(tower)
 	tower.global_position = g
-	var clock := Models.place(tower, "outlands/gauge_tower", Vector3.ZERO, 0.0, 1.0, {"iron_cast": Color(0.34, 0.31, 0.32), "rust_pipe": Color(0.56, 0.34, 0.22)})
+	var clock := Models.place(tower, "outlands/gauge_tower", Vector3.ZERO, 0.0, 1.0,
+		{"iron_cast": Color(0.34, 0.31, 0.32), "rust_pipe": Color(0.56, 0.34, 0.22)})
 	_gauge = clock.find_child("needle", true, false) as MeshInstance3D
 	_gauge_light = Build.light(tower, Vector3(0, 11.0, 1.5), Color(1.0, 0.4, 0.15), 1.5, 14.0)
 	Build.collider_cyl(tower, 1.6, 10.0, Vector3(0, 5.0, 0))
@@ -463,11 +438,14 @@ func _build_river() -> void:
 	var bx := -40.0
 	var bz := Ashlands.river_z(bx)
 	for side in [-1, 1]:
-		var stump := Build.solid_box(self, Vector3(6.0, 3.0, 3.0), Ashlands.m_steel(), Vector3(bx, Ashlands.SHELF_H - 0.5, bz + side * (Ashlands.RIVER_HALF + 3.0)))
+		var stump := Build.solid_box(self, Vector3(6.0, 3.0, 3.0), Ashlands.m_steel(),
+			Vector3(bx, Ashlands.SHELF_H - 0.5, bz + side * (Ashlands.RIVER_HALF + 3.0)))
 		Build.box(stump, Vector3(6.1, 0.3, 3.1), Ashlands.m_krell(), Vector3(0, 1.5, 0))
 		for k in 2:
-			Build.box(self, Vector3(0.4, 0.4, 3.5), Ashlands.m_rust(), Vector3(bx - 2.0 + k * 4.0, Ashlands.SHELF_H, bz + side * (Ashlands.RIVER_HALF + 0.5)), Vector3(-25 * side, 0, 0))
-	Build.label(self, "BRIDGE OUT  -  BY ORDER OF KRELL CONSOLIDATED", Vector3(bx, Ashlands.SHELF_H + 4.0, bz + Ashlands.RIVER_HALF + 4.0), Color(1.0, 0.8, 0.3), 40)
+			Build.box(self, Vector3(0.4, 0.4, 3.5), Ashlands.m_rust(),
+				Vector3(bx - 2.0 + k * 4.0, Ashlands.SHELF_H, bz + side * (Ashlands.RIVER_HALF + 0.5)), Vector3(-25 * side, 0, 0))
+	Build.label(self, "BRIDGE OUT  -  BY ORDER OF KRELL CONSOLIDATED", Vector3(bx, Ashlands.SHELF_H + 4.0, bz + Ashlands.RIVER_HALF + 4.0),
+		Color(1.0, 0.8, 0.3), 40)
 	_marker("river", Vector3(bx, Ashlands.SHELF_H + 1.0, bz + Ashlands.RIVER_HALF + 4.0))
 	# The three magma vents along the north bank
 	for i in 3:
@@ -494,7 +472,7 @@ func _build_fields() -> void:
 		var p := Ashlands.FIELDS + Vector2(rng.randf_range(-48, 48), rng.randf_range(-40, 40))
 		if Ashlands.river_distance(p) < Ashlands.RIVER_HALF + 6.0 or Ashlands.path_distance(p) < 3.0:
 			continue
-		Ashlands.crystal_cluster(self, Ashlands.point(p.x, p.y, -0.2), rng.randf_range(1.0, 2.0), rng)
+		Carve.crystals(self, Ashlands.point(p.x, p.y, -0.2), rng.randf_range(1.0, 2.0), rng)
 	for i in Ashlands.SHARDS.size():
 		var s2: Vector2 = Ashlands.SHARDS[i]
 		var root := Node3D.new()
@@ -511,7 +489,8 @@ func _build_fields() -> void:
 	CinderOrgan.add_to(self)
 	# Smashed ore carts along the fields trail
 	for p2 in [Vector2(70, 102), Vector2(86, 104), Vector2(100, 112)]:
-		Build.solid_box(self, Vector3(2.0, 1.0, 1.4), Ashlands.m_rust(), Ashlands.point(p2.x, p2.y, 0.4), Vector3(rng.randf_range(-30, 30), rng.randf() * 90.0, rng.randf_range(40, 100)))
+		Build.solid_box(self, Vector3(2.0, 1.0, 1.4), Ashlands.m_rust(), Ashlands.point(p2.x, p2.y, 0.4),
+			Vector3(rng.randf_range(-30, 30), rng.randf() * 90.0, rng.randf_range(40, 100)))
 
 func _rf(dx: float, dz: float, lift := 0.0) -> Vector3:
 	return Ashlands.point(Ashlands.REFINERY.x + dx, Ashlands.REFINERY.y + dz, lift)
@@ -575,7 +554,9 @@ func _build_refinery() -> void:
 			var ring := Build.torus(self, 0.62, 0.92, dark, Vector3(c.x, y, c.y), Vector3(90, rad_to_deg(atan2(b.x - a.x, b.y - a.y)), 0))
 			ring.scale.y = 1.3
 	# Walls round the yard, with a gate on the north
-	for w in [[Vector3(-14, 0, 2), Vector3(1.2, 4.0, 30)], [Vector3(30, 0, 2), Vector3(1.2, 4.0, 30)], [Vector3(8, 0, 17), Vector3(12, 4.0, 1.2)], [Vector3(-8, 0, 17), Vector3(10, 4.0, 1.2)], [Vector3(26, 0, 17), Vector3(8, 4.0, 1.2)]]:
+	for w in [[Vector3(-14, 0, 2), Vector3(1.2, 4.0, 30)], [Vector3(30, 0, 2), Vector3(1.2, 4.0, 30)],
+			[Vector3(8, 0, 17), Vector3(12, 4.0, 1.2)], [Vector3(-8, 0, 17), Vector3(10, 4.0, 1.2)],
+			[Vector3(26, 0, 17), Vector3(8, 4.0, 1.2)]]:
 		var wp: Vector3 = w[0]
 		var ws: Vector3 = w[1]
 		var wall := StaticBody3D.new()
@@ -587,7 +568,8 @@ func _build_refinery() -> void:
 		var n := maxi(1, roundi(length / 6.0))
 		for k in n:
 			var off := (float(k) + 0.5) * length / n - length * 0.5
-			Models.place(wall, "krell/yard_wall", Vector3(0, -0.1, off) if along else Vector3(off, -0.1, 0), 90.0 if along else 0.0, Vector3(length / n / 6.0, 1.0, 1.0))
+			Models.place(wall, "krell/yard_wall", Vector3(0, -0.1, off) if along else Vector3(off, -0.1, 0), 90.0 if along else 0.0,
+				Vector3(length / n / 6.0, 1.0, 1.0))
 	for side in [-1, 1]:
 		Glacier.floodlight(self, _rf(18.0 + side * 3.5, 18.5), PI)
 	_marker("refinery_gate", Ashlands.point(Ashlands.REFINERY_GATE.x, Ashlands.REFINERY_GATE.y, 1.0))
@@ -631,7 +613,9 @@ func _build_caldera() -> void:
 	var c := _cp()
 	Build.torus(self, Ashlands.ARENA_R - 0.6, Ashlands.ARENA_R, Build.glow(Color(1.0, 0.5, 0.2), 1.6), c + Vector3(0, 0.08, 0))
 	Build.torus(self, Ashlands.LAKE_R, Ashlands.LAKE_R + 0.5, Ashlands.m_basalt_light(), c + Vector3(0, -0.2, 0))
-	StarFloor.arena(self, c, Ashlands.ARENA_R - 0.6, Build.mat(Color(0.4, 0.35, 0.37), 0.8, 0.0, 0.0, "stone"), Build.mat(Color(0.09, 0.08, 0.1), 0.6, 0.1, 0.0, "stone"), Build.mat(Color(0.62, 0.55, 0.5), 0.5, 0.4), Color(0.45, 0.9, 1.0), {"inner": Ashlands.LAKE_R + 0.8, "bands": 2.2, "salt": 13})
+	StarFloor.arena(self, c, Ashlands.ARENA_R - 0.6, Build.mat(Color(0.4, 0.35, 0.37), 0.8, 0.0, 0.0, "stone"),
+		Build.mat(Color(0.09, 0.08, 0.1), 0.6, 0.1, 0.0, "stone"), Build.mat(Color(0.62, 0.55, 0.5), 0.5, 0.4), Color(0.45, 0.9, 1.0),
+		{"inner": Ashlands.LAKE_R + 0.8, "bands": 2.2, "salt": 13})
 	# Krell pumps sunk into the lake, with chains to the rim
 	for i in 3:
 		var a := PI * 0.5 + i * TAU / 3.0 + 0.6
@@ -640,7 +624,8 @@ func _build_caldera() -> void:
 		Build.box(pump, Vector3(2.7, 0.5, 2.7), Ashlands.m_krell(), Vector3(0, 1.0, 0))
 		Build.sphere(pump, 0.25, Build.glow(Color(1.0, 0.3, 0.2), 4.0), Vector3(0, 1.8, 0), Vector3.ONE, 8)
 		var mid := pp.lerp(c, 0.5)
-		Build.cyl(self, 0.35, pp.distance_to(c) - Ashlands.LAKE_R + 2.0, Ashlands.m_rust(), Vector3(mid.x, Ashlands.ARENA_H + 0.4, mid.z), Vector3(90, rad_to_deg(atan2(c.x - pp.x, c.z - pp.z)), 0), -1.0, 8)
+		Build.cyl(self, 0.35, pp.distance_to(c) - Ashlands.LAKE_R + 2.0, Ashlands.m_rust(), Vector3(mid.x, Ashlands.ARENA_H + 0.4, mid.z),
+			Vector3(90, rad_to_deg(atan2(c.x - pp.x, c.z - pp.z)), 0), -1.0, 8)
 	# The gate: a force wall the Krell put up, opened from the refinery
 	var gp := Ashlands.point(Ashlands.CALDERA_GATE.x, Ashlands.CALDERA_GATE.y)
 	for side in [-1, 1]:
@@ -661,11 +646,6 @@ func _set_barrier(k: String, closed: bool) -> void:
 	b.collision_layer = 1 if closed else 0
 
 # ================================================================== people
-func _style(skin: Color, hair: Color, hair_style: String, top: Color, top2: Color, pants: Color, extra := {}) -> Dictionary:
-	var d := {"skin": skin, "hair": hair, "hair_style": hair_style, "top": top, "top2": top2, "pants": pants}
-	d.merge(extra, true)
-	return d
-
 func _door_npc(key: String, side := 2.2) -> Array:
 	var door: Vector3 = doors[key]
 	var c := _op(0, 0)
@@ -676,22 +656,23 @@ func _door_npc(key: String, side := 2.2) -> Array:
 	p.y = Ashlands.height_at(p.x, p.z)
 	return [p, rad_to_deg(atan2(out.x, out.z))]
 
-func _korr_style() -> Dictionary:
-	return _style(Color(0.72, 0.55, 0.45), Color(0.6, 0.6, 0.62), "short", Color(0.16, 0.17, 0.2), Color(0.08, 0.08, 0.1), Color(0.14, 0.15, 0.18), {"pauldrons": true, "plate": Color(0.95, 0.72, 0.15), "stubble": true, "scale": 1.2})
-
 func _build_npcs() -> void:
 	var at: Array
 	at = _door_npc("otto", 2.8)
 	npcs["otto"] = NPC.create(self, "otto", "Otto Brask", "Foreman, Cinder Rest", at[0], at[1],
-		_style(Color(0.62, 0.45, 0.35), Color(0.35, 0.22, 0.15), "bald", Color(0.2, 0.55, 0.55), Color(0.95, 0.6, 0.2), Color(0.25, 0.25, 0.28), {"beard": true, "hat": "helmet", "gloves": Color(0.3, 0.22, 0.15), "scale": 1.15}), _talk_otto)
+		_style(Color(0.62, 0.45, 0.35), Color(0.35, 0.22, 0.15), "bald", Color(0.2, 0.55, 0.55), Color(0.95, 0.6, 0.2),
+		Color(0.25, 0.25, 0.28), {"beard": true, "hat": "helmet", "gloves": Color(0.3, 0.22, 0.15), "scale": 1.15}), _talk_otto)
 	at = _door_npc("neeko", 2.3)
 	npcs["neeko"] = NPC.create(self, "neeko", "Neeko", "Mechanic (age 13 and a half)", at[0], at[1],
-		_style(Color(0.85, 0.68, 0.55), Color(0.85, 0.35, 0.15), "short", Color(0.95, 0.55, 0.2), Color(0.3, 0.3, 0.32), Color(0.3, 0.28, 0.35), {"hat": "goggles", "gloves": Color(0.25, 0.2, 0.15), "scale": 0.78}), _talk_neeko)
+		_style(Color(0.85, 0.68, 0.55), Color(0.85, 0.35, 0.15), "short", Color(0.95, 0.55, 0.2), Color(0.3, 0.3, 0.32),
+		Color(0.3, 0.28, 0.35), {"hat": "goggles", "gloves": Color(0.25, 0.2, 0.15), "scale": 0.78}), _talk_neeko)
 	at = _door_npc("bex", 2.3)
 	npcs["bex"] = NPC.create(self, "bex", "Bex Ardent", "Deputy", at[0], at[1],
-		_style(Color(0.45, 0.31, 0.24), Color(0.1, 0.08, 0.07), "bun", Color(0.75, 0.25, 0.25), Color(0.25, 0.22, 0.2), Color(0.3, 0.28, 0.25), {"hat": "ranger"}), _talk_bex)
+		_style(Color(0.45, 0.31, 0.24), Color(0.1, 0.08, 0.07), "bun", Color(0.75, 0.25, 0.25), Color(0.25, 0.22, 0.2),
+		Color(0.3, 0.28, 0.25), {"hat": "ranger"}), _talk_bex)
 	npcs["ilsa"] = NPC.create(self, "ilsa", "Dr. Ilsa Varn", "Archaeologist", ship_root.global_position + Vector3(4, 0, -6), 180.0,
-		_style(Color(0.88, 0.7, 0.58), Color(0.55, 0.35, 0.18), "long", Color(0.75, 0.6, 0.4), Color(0.45, 0.35, 0.25), Color(0.3, 0.28, 0.25), {"hat": "goggles"}), _talk_ilsa)
+		_style(Color(0.88, 0.7, 0.58), Color(0.55, 0.35, 0.18), "long", Color(0.75, 0.6, 0.4), Color(0.45, 0.35, 0.25),
+		Color(0.3, 0.28, 0.25), {"hat": "goggles"}), _talk_ilsa)
 	npcs["korr"] = NPC.create(self, "korr", "Silas Korr", "Ex-Krell, current prisoner", cages[2]["root"].global_position, 90.0, _korr_style(), _talk_korr)
 	var miner_cols := [Color(0.3, 0.5, 0.75), Color(0.75, 0.45, 0.25)]
 	var miner_names := ["Harl", "Mags"]
@@ -699,7 +680,8 @@ func _build_npcs() -> void:
 		var id: String = miner_names[i].to_lower()
 		var idx := i
 		npcs[id] = NPC.create(self, id, miner_names[i], "Miner", cages[i]["root"].global_position, 90.0,
-			_style([Color(0.55, 0.4, 0.3), Color(0.88, 0.7, 0.58)][i], Color(0.2, 0.15, 0.1), ["short", "long"][i], miner_cols[i], Color(0.95, 0.6, 0.2), Color(0.3, 0.3, 0.32), {"hat": "helmet", "stubble": i == 0}), func(): _talk_miner(idx))
+			_style([Color(0.55, 0.4, 0.3), Color(0.88, 0.7, 0.58)][i], Color(0.2, 0.15, 0.1), ["short", "long"][i], miner_cols[i],
+			Color(0.95, 0.6, 0.2), Color(0.3, 0.3, 0.32), {"hat": "helmet", "stubble": i == 0}), func(): _talk_miner(idx))
 	for id in ["otto", "neeko", "bex", "ilsa", "korr"]:
 		markers["npc_" + id] = npcs[id]
 	npcs["otto"].marker_check = func(): return "!" if Game.at_stage("lane_seven", 1) or Game.at_stage("cold_feet", 2) else ""
@@ -715,26 +697,22 @@ func _build_npcs() -> void:
 	npcs["ilsa"].marker_check = func(): return "!" if Game.at_stage("heart_of_forge", 1) else ""
 	npcs["korr"].marker_check = func(): return "!" if Game.at_stage("refinery_run", 2) else ""
 	var folk := [
-		["Dima", Color(0.45, 0.31, 0.24), Color(0.2, 0.55, 0.55), -8.0, 12.0, "Krell says the Heartfire's 'renewable'. My gran says it's the reason this planet's still warm. I trust gran."],
-		["Ruth", Color(0.82, 0.64, 0.5), Color(0.85, 0.35, 0.3), 8.0, -4.0, "We mine starglass by hand. Slow, careful, polite. Vance boils it out of the ground with the planet's own blood."],
-		["Tobias", Color(0.6, 0.44, 0.34), Color(0.55, 0.6, 0.3), 10.0, 6.0, "The big serpent in the caldera? Magmaw. Kept the vents steady since before we came. Now the Krell have it on a leash."],
+		["Dima", Color(0.45, 0.31, 0.24), Color(0.2, 0.55, 0.55), -8.0, 12.0,
+		"Krell says the Heartfire's 'renewable'. My gran says it's the reason this planet's still warm. I trust gran."],
+		["Ruth", Color(0.82, 0.64, 0.5), Color(0.85, 0.35, 0.3), 8.0, -4.0,
+		"We mine starglass by hand. Slow, careful, polite. Vance boils it out of the ground with the planet's own blood."],
+		["Tobias", Color(0.6, 0.44, 0.34), Color(0.55, 0.6, 0.3), 10.0, 6.0,
+		"The big serpent in the caldera? Magmaw. Kept the vents steady since before we came. Now the Krell have it on a leash."],
 		["Pim", Color(0.9, 0.74, 0.62), Color(0.7, 0.35, 0.65), -12.0, -2.0, "Don't step in the river. I know that sounds obvious. You'd be amazed."],
 	]
 	for f in folk:
 		var nm: String = f[0]
 		var line: String = f[5]
-		var style := _style(f[1], Color(0.12, 0.09, 0.07), ["short", "long", "bun"][randi() % 3], f[2], Color(0.95, 0.6, 0.2), Color(0.3, 0.3, 0.32), {"hat": ["helmet", "", "cap"][randi() % 3]})
+		var style := _style(f[1], Color(0.12, 0.09, 0.07), ["short", "long", "bun"][randi() % 3], f[2], Color(0.95, 0.6, 0.2),
+			Color(0.3, 0.3, 0.32), {"hat": ["helmet", "", "cap"][randi() % 3]})
 		var npc := NPC.create(self, nm.to_lower(), nm, "", _op(f[3], f[4]), randf() * 360.0, style, func():
 			_talk([[nm, line]]))
 		npc.wander = true
-
-func _move_npc(id: String, p: Vector3, yaw_deg: float) -> void:
-	var n: NPC = npcs[id]
-	n.position = p
-	n._home = p
-	n._target = p
-	n._base_yaw = deg_to_rad(yaw_deg)
-	n.model.rotation.y = n._base_yaw
 
 func _ilsa_at_outpost() -> void:
 	var at := _door_npc("otto", -2.8)
@@ -897,7 +875,8 @@ func _build_triggers() -> void:
 
 # ================================================================== map hooks
 func map_info() -> Dictionary:
-	var places := [["Landing site", Ashlands.LANDING], ["Cinder Rest", Ashlands.OUTPOST], ["Cinder Fields", Ashlands.FIELDS], ["Lava river", Vector2(-40, Ashlands.river_z(-40))],
+	var places := [["Landing site", Ashlands.LANDING], ["Cinder Rest", Ashlands.OUTPOST], ["Cinder Fields", Ashlands.FIELDS],
+		["Lava river", Vector2(-40, Ashlands.river_z(-40))],
 		["Krell refinery", Ashlands.REFINERY], ["Forge ruins", Ashlands.RUINS], ["The Caldera", Ashlands.CALDERA]]
 	return {"title": "EMBRYS  -  THE FORGE", "half": Ashlands.HALF, "places": places}
 
@@ -950,11 +929,6 @@ func _set_gauge(healthy: bool) -> void:
 	_gauge.material_override = Build.glow(Color(0.2, 0.75, 0.4), 1.2) if healthy else Build.glow(Color(1.0, 0.2, 0.08), 2.0)
 	create_tween().tween_property(_gauge, "rotation:z", 0.0 if healthy else deg_to_rad(-118.0), 2.5).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
 	_gauge_light.light_color = Color(0.4, 1.0, 0.6) if healthy else Color(1.0, 0.4, 0.15)
-
-func _set_checkpoint(pos: Vector3, yaw: float) -> void:
-	checkpoint = pos
-	checkpoint_yaw = yaw
-	Game.flags["checkpoint_e"] = [pos.x, pos.y, pos.z, yaw]
 
 # ================================================================== frame
 func _process(delta: float) -> void:
@@ -1014,29 +988,6 @@ func _check_lava(delta: float) -> void:
 		Game.flags["lava_hint"] = true
 		Game.say("Pip", "That's lava, Jax! We're not crossing that until it's crusted over.")
 
-func _unhandled_input(event: InputEvent) -> void:
-	if dialogue.active or _launching or menus.is_open():
-		return
-	if event.is_action_pressed("pause"):
-		menus.open("pause")
-	elif event.is_action_pressed("journal"):
-		menus.open("journal")
-	elif event.is_action_pressed("map"):
-		menus.open("map")
-	elif event is InputEventMouseButton and event.pressed and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
-		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-
-func _notification(what: int) -> void:
-	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and menus and not menus.is_open() and not dialogue.active and not _launching:
-		menus.open("pause")
-
-func _check_triggers() -> void:
-	var p := player.global_position
-	for t in triggers:
-		var c: Vector3 = t[0]
-		if Vector2(p.x - c.x, p.z - c.z).length() < t[1] and abs(p.y - c.y) < 8.0:
-			t[2].call()
-
 func _check_area() -> void:
 	var p := player.global_position
 	var p2 := Vector2(p.x, p.z)
@@ -1081,13 +1032,6 @@ func _update_dynamic_markers() -> void:
 		markers["magmaw"].global_position = magmaw.head_position() + Vector3.UP * 2.5
 
 # ================================================================== dialogue helpers
-func _talk(lines: Array, on_done := Callable()) -> void:
-	player.velocity = Vector3(0, player.velocity.y, 0)
-	dialogue.start(lines, on_done)
-
-func _choice(options: Array) -> Dictionary:
-	return {"choices": options}
-
 # ================================================================== arrival
 func _intro() -> void:
 	Game.flags["embrys_intro"] = true
@@ -1137,30 +1081,13 @@ func _on_ship_hatch() -> void:
 	opts.append(["Fly back to Port Halcyon.", func(): _travel("halcyon")])
 	opts.append(["Not yet.", func(): pass])
 	_talk([
-		["Pip", "Where to, captain?" if not Game.at_stage("heart_of_forge", 2) else "Korr's ship is fuelled and following. The deep lane's plotted. Ready when you are."],
+		["Pip", "Where to, captain?" if not Game.at_stage("heart_of_forge",
+		2) else "Korr's ship is fuelled and following. The deep lane's plotted. Ready when you are."],
 		_choice(opts),
 	])
 
-func _on_ship_rest() -> void:
-	Game.heal(Game.max_health)
-	Game.bolts = Game.max_bolts
-	Game.stats_changed.emit()
-	_set_checkpoint(Ashlands.point(Ashlands.LANDING.x, Ashlands.LANDING.y - 11.0, 0.5), PI)
-	Game.player_position = player.global_position
-	Game.has_position = true
-	if Game.save_game():
-		Game.notify.emit("Game saved. Health and bolts restored.", Color(0.5, 1.0, 0.6))
-	Sfx.play("pickup", -2.0, 0.7)
-
-func _travel(world: String) -> void:
-	_launching = true
-	player.controls_enabled = false
-	Game.location = world
-	Game.has_position = false
-	Game.save_game()
-	await hud.fade_to(1.0, 1.0).finished
-	Sfx.start_ambience("")
-	get_tree().change_scene_to_file("res://scenes/%s.tscn" % world)
+func _rest_point() -> Vector3:
+	return Ashlands.point(Ashlands.LANDING.x, Ashlands.LANDING.y - 11.0, 0.5)
 
 func _launch_embrys() -> void:
 	_launching = true
@@ -1237,9 +1164,14 @@ func _talk_otto() -> void:
 		_talk([["Otto", "One vent west along the river, one right by the old bridge, one east. Follow the glow. And don't touch the river."]])
 		return
 	if Game.is_quest_done("heart_of_forge") or Game.quest_stage("heart_of_forge") >= 1:
-		_talk([["Otto", ["Gauge is back in the green. The Heartfire's beating again. You did that.", "Magmaw came up out of the lake this morning, looked at the town, and went back down. I think that was a thank you.", "Cinder Rest pays its debts. If you ever need starglass, it's on the house. Within reason. Within lots of reason."].pick_random()]])
+		_talk([["Otto", ["Gauge is back in the green. The Heartfire's beating again. You did that.",
+			"Magmaw came up out of the lake this morning, looked at the town, and went back down. I think that was a thank you.",
+			"Cinder Rest pays its debts. If you ever need starglass, it's on the house. Within reason. Within lots of reason."].pick_random()]])
 		return
-	_talk([["Otto", ["Keep an eye on the gauge. When it goes dark, the planet's cooling. That takes a long time. Vance is making it take less.", "Harl, Mags and Dima are good people. Krell had no right.", "If you see Neeko eating anything from the garage, stop her. It's probably a fuse."].pick_random()]])
+	_talk([["Otto",
+		["Keep an eye on the gauge. When it goes dark, the planet's cooling. That takes a long time. Vance is making it take less.",
+		"Harl, Mags and Dima are good people. Krell had no right.",
+		"If you see Neeko eating anything from the garage, stop her. It's probably a fuse."].pick_random()]])
 
 # ================================================================== Cold Feet
 func _talk_neeko() -> void:
@@ -1292,7 +1224,9 @@ func _talk_neeko() -> void:
 			Game.notify.emit("Frost Lance upgraded: Deep Chill rank %d" % Game.upgrades["frost"], Color(0.55, 0.88, 1.0)))
 		return
 	_talk([
-		["Neeko", ["Welcome to Neeko's Garage! Everything's for sale except the cat.", "Krell parts are great. They label everything. 'Do not touch.' 'Danger.' 'Property of Krell.' Very helpful.", "The Frost Lance loves magmites. Well. Magmites don't love it."].pick_random()],
+		["Neeko", ["Welcome to Neeko's Garage! Everything's for sale except the cat.",
+		"Krell parts are great. They label everything. 'Do not touch.' 'Danger.' 'Property of Krell.' Very helpful.",
+		"The Frost Lance loves magmites. Well. Magmites don't love it."].pick_random()],
 		_choice([
 			["Show me what you've got.", func(): menus.open("shop")],
 			["Just browsing.", func(): pass],
@@ -1365,7 +1299,9 @@ func _open_cage(i: int) -> void:
 			have += 1
 	Game.notify.emit("Cage opened  (%d / 3)" % have, Color(1.0, 0.8, 0.4))
 	if i < 2:
-		Game.say(["Harl", "Mags"][i], ["About time! Dima got moved to the mess crew weeks ago - she's back in town. Tell Otto we're coming home.", "Oh, sweet air. I'm walking home. Over the lava if I have to."][i])
+		Game.say(["Harl", "Mags"][i],
+			["About time! Dima got moved to the mess crew weeks ago - she's back in town. Tell Otto we're coming home.",
+			"Oh, sweet air. I'm walking home. Over the lava if I have to."][i])
 	else:
 		_korr_free_at("refinery")
 		Game.say("Korr", "Vega. Of course it's you. Get over here, before I change my mind about being grateful.")
@@ -1380,9 +1316,11 @@ func _cage_open_visual(i: int) -> void:
 
 func _talk_miner(i: int) -> void:
 	if not Game.flags.has("cage_%d" % i):
-		_talk([[["Harl", "Mags"][i], ["Krell lock. Pick it, smash it, whatever. Just get it open.", "Please tell me you're here to get us out and not to sell us coffee."][i]]])
+		_talk([[["Harl", "Mags"][i], ["Krell lock. Pick it, smash it, whatever. Just get it open.",
+			"Please tell me you're here to get us out and not to sell us coffee."][i]]])
 		return
-	_talk([[["Harl", "Mags"][i], ["Free air tastes like sulphur and it's the best thing I've ever had.", "Otto cried when we walked in. Don't tell him I told you."][i]]])
+	_talk([[["Harl", "Mags"][i], ["Free air tastes like sulphur and it's the best thing I've ever had.",
+		"Otto cried when we walked in. Don't tell him I told you."][i]]])
 
 func _talk_korr() -> void:
 	if not Game.flags.has("cage_2"):
@@ -1407,9 +1345,13 @@ func _talk_korr() -> void:
 			Sfx.play("shield", 0.0, 0.5))
 		return
 	if Game.at_stage("heart_of_forge", 0):
-		_talk([["Korr", ["Head down, spikes out. Hit them hard. It isn't the serpent's fault.", "Watch its spit - you'll see where it lands before it does.", "When it rears up high, it's going to slam. Move."].pick_random()]])
+		_talk([["Korr", ["Head down, spikes out. Hit them hard. It isn't the serpent's fault.",
+			"Watch its spit - you'll see where it lands before it does.",
+			"When it rears up high, it's going to slam. Move."].pick_random()]])
 		return
-	_talk([["Korr", ["My ship's in the refinery hangar. It'll follow the Kestrel. Don't make it weird.", "Vance has a head start. Doesn't matter. He always underestimates people who are angry.", "You're a better soldier than anyone I ever commanded, Vega. Don't let it go to your head."].pick_random()]])
+	_talk([["Korr", ["My ship's in the refinery hangar. It'll follow the Kestrel. Don't make it weird.",
+		"Vance has a head start. Doesn't matter. He always underestimates people who are angry.",
+		"You're a better soldier than anyone I ever commanded, Vega. Don't let it go to your head."].pick_random()]])
 
 # ================================================================== Heart of the Forge
 func _on_enter_caldera() -> void:
@@ -1445,7 +1387,8 @@ func _start_fight() -> void:
 		magmaw.active = true
 		if magmaw._state == "submerged":
 			magmaw.activate()
-	Game.notify.emit("Break the collar spikes when its head is down. Freeze its head with the Frost Lance to pin it. Jump the lava rings.", Color(1.0, 0.7, 0.35))
+	Game.notify.emit("Break the collar spikes when its head is down. Freeze its head with the Frost Lance to pin it. Jump the lava rings.",
+		Color(1.0, 0.7, 0.35))
 
 func _on_magmaw_phase(phase: int) -> void:
 	if phase == 2:
@@ -1506,7 +1449,9 @@ func _talk_ilsa() -> void:
 	if Game.at_stage("lane_seven", 0):
 		_talk([["Ilsa", "The settlement's just east, past the lamps. Let's go and meet the neighbours."]])
 		return
-	_talk([["Ilsa", ["Those cyan crystals are starglass. Raw. Vance is boiling it out of the planet when it grows here on its own.", "The forge ruins south of the river - the Veil-builders made things here. I'd give anything for a week with them.", "Neeko asked me if the Veil-builders had skateboards. I said probably. She's now building one."].pick_random()]])
+	_talk([["Ilsa", ["Those cyan crystals are starglass. Raw. Vance is boiling it out of the planet when it grows here on its own.",
+		"The forge ruins south of the river - the Veil-builders made things here. I'd give anything for a week with them.",
+		"Neeko asked me if the Veil-builders had skateboards. I said probably. She's now building one."].pick_random()]])
 
 # ================================================================== side jobs
 func _talk_bex() -> void:
@@ -1533,7 +1478,9 @@ func _talk_bex() -> void:
 	if Game.at_stage("slagjaw", 0):
 		_talk([["Bex", "Cinder Fields, north-east. Big, angry, glowing. Can't miss it."]])
 		return
-	_talk([["Bex", ["Quiet day. I like quiet days. I've had about four.", "Krell left their parking tickets all over town. I'm using them as kindling.", "Neeko asked if she could be a deputy. I said when she's fourteen. She's counting down."].pick_random()]])
+	_talk([["Bex", ["Quiet day. I like quiet days. I've had about four.",
+		"Krell left their parking tickets all over town. I'm using them as kindling.",
+		"Neeko asked if she could be a deputy. I said when she's fourteen. She's counting down."].pick_random()]])
 
 func _on_slagjaw_down(_e: Enemy) -> void:
 	Game.flags["slagjaw_dead"] = true
@@ -1553,11 +1500,6 @@ func _take_shard(i: int) -> void:
 		if Game.flags.has("shard_%d" % k):
 			have += 1
 	Game.notify.emit("Starglass shard  (%d / %d)" % [have, Ashlands.SHARDS.size()], Color(0.5, 1.0, 1.0))
-
-func _on_datapad(p: Pickup) -> void:
-	var pad: Array = QuestData.DATAPADS.get(p.uid, ["Datapad", ""])
-	Game.notify.emit("Record found: %s  (J to read)" % pad[0], Color(0.4, 0.9, 1.0))
-	Game.add_xp(20)
 
 # ================================================================== death
 func _on_player_died() -> void:

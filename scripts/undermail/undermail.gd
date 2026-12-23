@@ -8,25 +8,53 @@ const DEPTH := 700.0             # it is really up here, out of everybody's way
 
 ## Where each kiosk stands: [x, z, the way its mouth faces in degrees]. On the sky worlds, a height as well.
 const KIOSKS := {
-	"verdance": [13.0, -44.0, -150.0], "halcyon": [16.0, 13.0, 22.0, 22.0], "tessaly": [7.0, 58.0, 15.0], "solenne": [-14.0, 79.0, 180.0], "embrys": [-29.0, 82.0, 0.0],
-	"oriel": [-32.0, 88.0, -135.0], "kaldra": [-32.0, 106.0, -135.0], "meridian": [-32.0, 88.0, -165.0], "seren": [58.0, 28.0, -135.0, 10.0], "haven": [-14.0, 10.0, -90.0],
+	"verdance": [13.0, -44.0, -150.0], "halcyon": [16.0, 13.0, 22.0, 22.0], "tessaly": [7.0, 58.0, 15.0], "solenne": [-14.0, 79.0, 180.0],
+	"embrys": [-29.0, 82.0, 0.0],
+	"oriel": [-32.0, 88.0, -135.0], "kaldra": [-32.0, 106.0, -135.0], "meridian": [-32.0, 88.0, -165.0],
+	"seren": [58.0, 28.0, -135.0, 10.0], "haven": [-14.0, 10.0, -90.0],
 	"vesper": [-17.0, 109.0, -45.0], "farthing": [-14.0, 94.0, -75.0], "jubilee": [-41.0, 97.0, -120.0],
 }
 
 const LOOKS := {
-	"verdance": {"dado": Color(0.1, 0.27, 0.36), "wall": Color(0.88, 0.84, 0.7), "floor": Color(0.62, 0.6, 0.52), "light": Color(1.0, 0.82, 0.54), "pit": "water", "pit_tint": Color(0.05, 0.22, 0.17), "pit_light": Color(0.35, 0.95, 0.65), "growth": "green", "day": Color(0.95, 1.0, 0.8)},
-	"halcyon": {"dado": Color(0.12, 0.24, 0.42), "wall": Color(0.86, 0.88, 0.9), "floor": Color(0.6, 0.64, 0.7), "light": Color(1.0, 0.88, 0.68), "pit": "works", "pit_tint": Color(0.1, 0.12, 0.16), "pit_light": Color(1.0, 0.6, 0.3), "day": Color(0.8, 0.95, 1.0)},
-	"tessaly": {"dado": Color(0.14, 0.3, 0.46), "wall": Color(0.82, 0.89, 0.95), "floor": Color(0.66, 0.74, 0.82), "light": Color(1.0, 0.86, 0.64), "pit": "ice", "pit_tint": Color(0.5, 0.72, 0.9), "pit_light": Color(0.45, 0.8, 1.0), "growth": "ice", "day": Color(0.85, 0.95, 1.0)},
-	"solenne": {"dado": Color(0.14, 0.38, 0.5), "wall": Color(0.93, 0.8, 0.6), "floor": Color(0.76, 0.62, 0.45), "light": Color(1.0, 0.8, 0.5), "pit": "sand", "pit_tint": Color(0.85, 0.66, 0.42), "pit_light": Color(1.0, 0.7, 0.35), "growth": "sand", "day": Color(1.0, 0.9, 0.65)},
-	"embrys": {"dado": Color(0.32, 0.13, 0.11), "wall": Color(0.72, 0.62, 0.54), "floor": Color(0.42, 0.37, 0.36), "light": Color(1.0, 0.7, 0.4), "pit": "lava", "pit_tint": Color(0.3, 0.1, 0.05), "pit_light": Color(1.0, 0.36, 0.1), "pit_power": 3.4, "steam": Color(1.0, 0.45, 0.15), "day": Color(1.0, 0.7, 0.5), "machine": Color(0.85, 0.5, 0.15)},
-	"oriel": {"dado": Color(0.08, 0.32, 0.38), "wall": Color(0.9, 0.86, 0.82), "floor": Color(0.62, 0.62, 0.6), "light": Color(1.0, 0.82, 0.6), "pit": "water", "pit_tint": Color(0.03, 0.2, 0.3), "pit_light": Color(0.2, 0.85, 1.0), "growth": "crystal", "day": Color(0.8, 1.0, 1.0)},
-	"kaldra": {"dado": Color(0.32, 0.18, 0.2), "wall": Color(0.76, 0.66, 0.56), "floor": Color(0.5, 0.42, 0.38), "light": Color(1.0, 0.76, 0.46), "pit": "works", "pit_tint": Color(0.1, 0.1, 0.12), "pit_light": Color(0.7, 0.5, 1.0), "growth": "crystal", "light_feet": true, "day": Color(1.0, 0.8, 0.65)},
-	"meridian": {"dado": Color(0.2, 0.16, 0.38), "wall": Color(0.76, 0.7, 0.72), "floor": Color(0.5, 0.45, 0.5), "light": Color(1.0, 0.74, 0.46), "pit": "works", "pit_tint": Color(0.08, 0.07, 0.14), "pit_light": Color(1.0, 0.55, 0.35), "day": Color(1.0, 0.75, 0.6)},
-	"seren": {"dado": Color(0.12, 0.34, 0.3), "wall": Color(0.95, 0.92, 0.88), "floor": Color(0.74, 0.74, 0.7), "light": Color(1.0, 0.88, 0.68), "pit": "water", "pit_tint": Color(0.1, 0.3, 0.36), "pit_light": Color(0.7, 1.0, 0.85), "growth": "green", "day": Color(1.0, 0.98, 0.9)},
-	"haven": {"dado": Color(0.4, 0.13, 0.13), "wall": Color(0.92, 0.86, 0.72), "floor": Color(0.64, 0.56, 0.46), "light": Color(1.0, 0.82, 0.54), "pit": "water", "pit_tint": Color(0.06, 0.2, 0.26), "pit_light": Color(0.4, 0.85, 1.0), "growth": "green", "day": Color(1.0, 0.95, 0.8), "machine": Color(0.12, 0.3, 0.5)},
-	"vesper": {"dado": Color(0.15, 0.2, 0.32), "wall": Color(0.66, 0.68, 0.74), "floor": Color(0.44, 0.45, 0.5), "light": Color(1.0, 0.82, 0.58), "pit": "water", "pit_tint": Color(0.04, 0.08, 0.16), "pit_light": Color(0.4, 0.55, 1.0), "pit_power": 2.2, "day": Color(0.75, 0.85, 1.0)},
-	"farthing": {"dado": Color(0.46, 0.14, 0.12), "wall": Color(0.94, 0.88, 0.74), "floor": Color(0.62, 0.52, 0.4), "light": Color(1.0, 0.84, 0.56), "pit": "works", "pit_tint": Color(0.14, 0.1, 0.08), "pit_light": Color(1.0, 0.66, 0.3), "day": Color(1.0, 0.92, 0.72), "machine": Color(0.1, 0.34, 0.42)},
-	"jubilee": {"dado": Color(0.42, 0.12, 0.34), "wall": Color(0.98, 0.88, 0.8), "floor": Color(0.66, 0.52, 0.6), "light": Color(1.0, 0.8, 0.6), "pit": "works", "pit_tint": Color(0.14, 0.06, 0.14), "pit_light": Color(1.0, 0.45, 0.8), "day": Color(1.0, 0.75, 0.85), "machine": Color(0.95, 0.65, 0.2)},
+	"verdance": {"dado": Color(0.1, 0.27, 0.36), "wall": Color(0.88, 0.84, 0.7), "floor": Color(0.62, 0.6, 0.52),
+	"light": Color(1.0, 0.82, 0.54), "pit": "water", "pit_tint": Color(0.05, 0.22, 0.17), "pit_light": Color(0.35, 0.95, 0.65),
+	"growth": "green", "day": Color(0.95, 1.0, 0.8)},
+	"halcyon": {"dado": Color(0.12, 0.24, 0.42), "wall": Color(0.86, 0.88, 0.9), "floor": Color(0.6, 0.64, 0.7),
+	"light": Color(1.0, 0.88, 0.68), "pit": "works", "pit_tint": Color(0.1, 0.12, 0.16), "pit_light": Color(1.0, 0.6, 0.3),
+	"day": Color(0.8, 0.95, 1.0)},
+	"tessaly": {"dado": Color(0.14, 0.3, 0.46), "wall": Color(0.82, 0.89, 0.95), "floor": Color(0.66, 0.74, 0.82),
+	"light": Color(1.0, 0.86, 0.64), "pit": "ice", "pit_tint": Color(0.5, 0.72, 0.9), "pit_light": Color(0.45, 0.8, 1.0), "growth": "ice",
+	"day": Color(0.85, 0.95, 1.0)},
+	"solenne": {"dado": Color(0.14, 0.38, 0.5), "wall": Color(0.93, 0.8, 0.6), "floor": Color(0.76, 0.62, 0.45),
+	"light": Color(1.0, 0.8, 0.5), "pit": "sand", "pit_tint": Color(0.85, 0.66, 0.42), "pit_light": Color(1.0, 0.7, 0.35), "growth": "sand",
+	"day": Color(1.0, 0.9, 0.65)},
+	"embrys": {"dado": Color(0.32, 0.13, 0.11), "wall": Color(0.72, 0.62, 0.54), "floor": Color(0.42, 0.37, 0.36),
+	"light": Color(1.0, 0.7, 0.4), "pit": "lava", "pit_tint": Color(0.3, 0.1, 0.05), "pit_light": Color(1.0, 0.36, 0.1), "pit_power": 3.4,
+	"steam": Color(1.0, 0.45, 0.15), "day": Color(1.0, 0.7, 0.5), "machine": Color(0.85, 0.5, 0.15)},
+	"oriel": {"dado": Color(0.08, 0.32, 0.38), "wall": Color(0.9, 0.86, 0.82), "floor": Color(0.62, 0.62, 0.6),
+	"light": Color(1.0, 0.82, 0.6), "pit": "water", "pit_tint": Color(0.03, 0.2, 0.3), "pit_light": Color(0.2, 0.85, 1.0),
+	"growth": "crystal", "day": Color(0.8, 1.0, 1.0)},
+	"kaldra": {"dado": Color(0.32, 0.18, 0.2), "wall": Color(0.76, 0.66, 0.56), "floor": Color(0.5, 0.42, 0.38),
+	"light": Color(1.0, 0.76, 0.46), "pit": "works", "pit_tint": Color(0.1, 0.1, 0.12), "pit_light": Color(0.7, 0.5, 1.0),
+	"growth": "crystal", "light_feet": true, "day": Color(1.0, 0.8, 0.65)},
+	"meridian": {"dado": Color(0.2, 0.16, 0.38), "wall": Color(0.76, 0.7, 0.72), "floor": Color(0.5, 0.45, 0.5),
+	"light": Color(1.0, 0.74, 0.46), "pit": "works", "pit_tint": Color(0.08, 0.07, 0.14), "pit_light": Color(1.0, 0.55, 0.35),
+	"day": Color(1.0, 0.75, 0.6)},
+	"seren": {"dado": Color(0.12, 0.34, 0.3), "wall": Color(0.95, 0.92, 0.88), "floor": Color(0.74, 0.74, 0.7),
+	"light": Color(1.0, 0.88, 0.68), "pit": "water", "pit_tint": Color(0.1, 0.3, 0.36), "pit_light": Color(0.7, 1.0, 0.85),
+	"growth": "green", "day": Color(1.0, 0.98, 0.9)},
+	"haven": {"dado": Color(0.4, 0.13, 0.13), "wall": Color(0.92, 0.86, 0.72), "floor": Color(0.64, 0.56, 0.46),
+	"light": Color(1.0, 0.82, 0.54), "pit": "water", "pit_tint": Color(0.06, 0.2, 0.26), "pit_light": Color(0.4, 0.85, 1.0),
+	"growth": "green", "day": Color(1.0, 0.95, 0.8), "machine": Color(0.12, 0.3, 0.5)},
+	"vesper": {"dado": Color(0.15, 0.2, 0.32), "wall": Color(0.66, 0.68, 0.74), "floor": Color(0.44, 0.45, 0.5),
+	"light": Color(1.0, 0.82, 0.58), "pit": "water", "pit_tint": Color(0.04, 0.08, 0.16), "pit_light": Color(0.4, 0.55, 1.0),
+	"pit_power": 2.2, "day": Color(0.75, 0.85, 1.0)},
+	"farthing": {"dado": Color(0.46, 0.14, 0.12), "wall": Color(0.94, 0.88, 0.74), "floor": Color(0.62, 0.52, 0.4),
+	"light": Color(1.0, 0.84, 0.56), "pit": "works", "pit_tint": Color(0.14, 0.1, 0.08), "pit_light": Color(1.0, 0.66, 0.3),
+	"day": Color(1.0, 0.92, 0.72), "machine": Color(0.1, 0.34, 0.42)},
+	"jubilee": {"dado": Color(0.42, 0.12, 0.34), "wall": Color(0.98, 0.88, 0.8), "floor": Color(0.66, 0.52, 0.6),
+	"light": Color(1.0, 0.8, 0.6), "pit": "works", "pit_tint": Color(0.14, 0.06, 0.14), "pit_light": Color(1.0, 0.45, 0.8),
+	"day": Color(1.0, 0.75, 0.85), "machine": Color(0.95, 0.65, 0.2)},
 }
 
 var w: Node3D
@@ -294,10 +322,15 @@ func _clerk() -> void:
 		return
 	var who: String = about["clerk"]
 	if Game.quest_stage("um_" + world) >= 1:
-		w._talk([[who, ["Still here. Still open. Nobody has said otherwise.", "Has it arrived? Do tell me it has arrived.", "I have re-stamped everything. Twice. It passes the time."].pick_random()] if Express.rank(world) > 0 or on_express() else [who, "Do you know, we used to run an Express? From the stair to this counter, against the clock. The old master's times are still painted on the machine."], w._choice([["Clock me in.", express], ["Just passing.", func(): pass]])])
+		w._talk([[who, ["Still here. Still open. Nobody has said otherwise.", "Has it arrived? Do tell me it has arrived.",
+			"I have re-stamped everything. Twice. It passes the time."].pick_random()] if Express.rank(world) > 0 or on_express() else [who,
+			"Do you know, we used to run an Express? From the stair to this counter, against the clock. The old master's times are still painted on the machine."],
+			w._choice([["Clock me in.", express], ["Just passing.", func(): pass]])])
 		return
 	var got := Post.collected()
-	var lines := Post.line(who, [about["hello"], ["Jax", "Jax Vega. Courier. Your machines nearly posted me."]] if got > 0 else [about["hello"], ["Jax", "Jax Vega. Courier. ...How long have you been down here?"]])
+	var lines := Post.line(who,
+		[about["hello"], ["Jax", "Jax Vega. Courier. Your machines nearly posted me."]] if got > 0 else [about["hello"],
+		["Jax", "Jax Vega. Courier. ...How long have you been down here?"]])
 	lines += Post.line(who, Post.NIGHT[mini(got, Post.NIGHT.size() - 1)])
 	lines += [[who, "The address says: '" + about["address"] + "'. You will need to sign for it."], func():
 		vault.letter.visible = false

@@ -94,7 +94,8 @@ func _build_well() -> void:
 	hit_radius = 1.2
 
 func _build_vent() -> void:
-	var m := _device("vent", ["hot"], Build.glow(Color(1.0, 0.45, 0.1), 3.5), {"rock_basalt": Color(0.085, 0.066, 0.068), "stone_block": Color(0.14, 0.15, 0.18)})
+	var m := _device("vent", ["hot"], Build.glow(Color(1.0, 0.45, 0.1), 3.5),
+		{"rock_basalt": Color(0.085, 0.066, 0.068), "stone_block": Color(0.14, 0.15, 0.18)})
 	_crust = m.find_child("crust", true, false)
 	(m.find_child("frost", true, false) as MeshInstance3D).material_override = Build.mat(Color(0.7, 0.88, 1.0, 0.7), 0.05, 0.2)
 	_crust.visible = false

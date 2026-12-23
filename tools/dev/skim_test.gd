@@ -45,7 +45,7 @@ func run(L) -> void:
 				when = 99.0
 			await L.get_tree().process_frame
 			t += 1.0 / 60.0
-		print("SKIM %s: wound to %.2f, %d skips (%d clean), %.0f m, '%s'" % [g[0], s.wind, s.skips, s._clean, s._to.x - s.X, s._words.text.replace("\n", " ")])
+		print("SKIM %s: wound to %.2f, %d skips, %.0f m, '%s'" % [g[0], s.wind, s.skips, s._to.x - s.X, s._words.text.replace("\n", " ")])
 		t = 0.0
 		while s.busy and t < 6.0:
 			await L.get_tree().process_frame

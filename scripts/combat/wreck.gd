@@ -44,7 +44,8 @@ static func burst(level: Node, model: Node3D, away: Vector3, power := 6.0) -> bo
 		var box := m.get_aabb().size * at.basis.get_scale().abs()
 		var big := clampf(box.length(), 0.3, 3.0)
 		w._bits.append({"n": hold, "v": (out * power * randf_range(0.6, 1.0) + away * power * 0.7) / (0.7 + big * 0.35) + Vector3.UP * randf_range(4.5, 7.5),
-			"s": Vector3(randf_range(-1, 1), randf_range(-1, 1), randf_range(-1, 1)) * 13.0 / (0.6 + big * 0.5), "r": clampf(minf(box.x, minf(box.y, box.z)) * 0.42, 0.06, 0.8), "f": -INF, "hits": 0})
+			"s": Vector3(randf_range(-1, 1), randf_range(-1, 1), randf_range(-1, 1)) * 13.0 / (0.6 + big * 0.5),
+			"r": clampf(minf(box.x, minf(box.y, box.z)) * 0.42, 0.06, 0.8), "f": -INF, "hits": 0})
 	if w._bits.is_empty():
 		w.queue_free()
 		return false

@@ -1,4 +1,4 @@
-extends Node3D
+extends EpisodeWorld
 ## Farthing, the Dead Letter World: Episode 12. The Builders made one world to hold every parcel their lanes could not
 ## deliver, and a machine to look after it, the Grand Sorter. It slept for eleven thousand years. When the storm broke over
 ## Vesper the lanes woke up, and so did it, and now it is collecting things that were never lost: Rina's drones, half the
@@ -9,23 +9,12 @@ extends Node3D
 ## Postmaster itself, and nobody has ever delivered it.
 ## Two side jobs: Clementine's lost postcards, and Korr's bounty on the Stamp Collector.
 
-const QuestData := preload("res://scripts/quests.gd")
 const YARD_HIGH := 9.0
 const NAMES := ["FRAGILE", "PERISHABLE", "OVERDUE"]
 const TINTS := [Color(0.35, 0.8, 1.0), Color(0.5, 1.0, 0.6), Color(1.0, 0.65, 0.25)]
 
-var player: Player
-var pip: Pip
-var hud: HUD
-var dialogue: DialogueUI
-var menus: GameMenus
-var sun: DirectionalLight3D
 var env: Environment
 
-var ship_root: Node3D
-var npcs := {}
-var markers := {}
-var triggers: Array = []
 var yards: Array = []          # one dictionary per sorting yard, and the practice bay last
 var chutes: Array = []         # [position, landing, flight time, enabled callable, node]
 var belts: Array = []
@@ -39,13 +28,7 @@ var arena_seal: StaticBody3D
 var sorter: GrandSorter
 var verdict: Node3D
 var stream: Array[MultiMeshInstance3D] = []
-var checkpoint := Vector3.ZERO
-var checkpoint_yaw := 0.0
 
-var _marker_t := 0.0
-var _save_t := 0.0
-var _ui_cooldown := 0.0
-var _launching := false
 var _respawning := false
 var _fight := false
 var _area := ""
@@ -59,6 +42,9 @@ var _stream_dir := 1.0
 var _inside_bar := -1
 
 func _ready() -> void:
+	checkpoint_key = "checkpoint_fa"
+	trigger_height = 12.0
+	flown_first = true
 	Game.in_menu = false
 	Game.location = "farthing"
 	Game.markers = markers
@@ -96,9 +82,6 @@ func _ready() -> void:
 		_intro()
 	else:
 		hud.show_area("FARTHING\nThe Dead Letter World")
-
-func _exit_tree() -> void:
-	Terrain.reset_world()
 
 # ================================================================== environment
 func _build_environment() -> void:
@@ -148,10 +131,12 @@ func _build_environment() -> void:
 	add_child(sun)
 	# Farthing's moon, franked with a postmark
 	var moon := Build.pivot(self, Vector3(-420, 330, -520))
-	Build.sphere(moon, 70.0, Build.plain(Color(0.96, 0.9, 0.78), 0.9), Vector3.ZERO, Vector3.ONE, 40).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	Build.sphere(moon, 70.0, Build.plain(Color(0.96, 0.9, 0.78), 0.9), Vector3.ZERO, Vector3.ONE,
+		40).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	moon.look_at(Vector3.ZERO, Vector3.UP)
 	for r in [[44.0, 47.0], [31.0, 33.0]]:
-		Build.torus(moon, r[0], r[1], Build.glow(Color(0.85, 0.35, 0.28), 0.6), Vector3(0, 0, -57.0), Vector3(90, 0, 0)).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		Build.torus(moon, r[0], r[1], Build.glow(Color(0.85, 0.35, 0.28), 0.6), Vector3(0, 0, -57.0),
+			Vector3(90, 0, 0)).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	# Heaps of undelivered post on the horizon
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 99
@@ -162,8 +147,10 @@ func _build_environment() -> void:
 		var y := 0.0
 		for k in rng.randi_range(2, 4):
 			var h := w * rng.randf_range(0.5, 0.8)
-			var tint := Color(0.78, 0.57, 0.35).lerp([Color(0.85, 0.3, 0.24), Color(0.25, 0.42, 0.6), Color(0.95, 0.85, 0.62)][rng.randi() % 3], rng.randf_range(0.0, 0.55))
-			Models.place(self, "post/parcel", Vector3(sin(a) * d, y + h * 0.5, cos(a) * d), rng.randf() * 90.0, Vector3(w, h, w * 0.9), {"canvas_card": tint}, {"shadow": false, "bump": 0.0})
+			var tint := Color(0.78, 0.57, 0.35).lerp([Color(0.85, 0.3, 0.24), Color(0.25, 0.42, 0.6),
+				Color(0.95, 0.85, 0.62)][rng.randi() % 3], rng.randf_range(0.0, 0.55))
+			Models.place(self, "post/parcel", Vector3(sin(a) * d, y + h * 0.5, cos(a) * d), rng.randf() * 90.0, Vector3(w, h, w * 0.9),
+				{"canvas_card": tint}, {"shadow": false, "bump": 0.0})
 			y += h
 			w *= rng.randf_range(0.6, 0.8)
 
@@ -297,7 +284,9 @@ func _build_foliage() -> void:
 			Build.collider_box(b, Vector3(2.0, 1.6, 1.8), Vector3(0, 0.8, 0))
 			Build.collider_box(b, Vector3(1.4, 1.0, 1.3), Vector3(-0.2, 2.1, 0))
 		else:
-			Postlands.parcel(self, _sp(x, z, -0.25), Vector3(s * 1.2, s, s) * rng.randf_range(0.8, 1.5), yaw, Color(0.78, 0.57, 0.35).lerp([Color(0.85, 0.32, 0.25), Color(0.3, 0.45, 0.62), Color(0.95, 0.86, 0.66)][i % 3], rng.randf_range(0.0, 0.6)))
+			Postlands.parcel(self, _sp(x, z, -0.25), Vector3(s * 1.2, s, s) * rng.randf_range(0.8, 1.5), yaw,
+				Color(0.78, 0.57, 0.35).lerp([Color(0.85, 0.32, 0.25), Color(0.3, 0.45, 0.62), Color(0.95, 0.86, 0.66)][i % 3],
+				rng.randf_range(0.0, 0.6)))
 	# Pillar boxes and lamps along the roads
 	for path in Postlands.PATHS:
 		for k in range(path.size() - 1):
@@ -313,13 +302,6 @@ func _build_foliage() -> void:
 					Build.collider_cyl(solid, 0.5, 2.0, _sp(q.x, q.y, 1.0))
 				else:
 					Postlands.lamp(self, _sp(q.x, q.y, -0.05))
-
-func _marker(id: String, pos: Vector3) -> Node3D:
-	var m := Node3D.new()
-	add_child(m)
-	m.global_position = pos
-	markers[id] = m
-	return m
 
 func _sp(x: float, z: float, lift := 0.0) -> Vector3:
 	return Postlands.point(x, z, lift)
@@ -371,8 +353,10 @@ func _build_yards() -> void:
 		var out: Vector2 = [Vector2(-1, 0), Vector2(-1, 0), Vector2(-1, 0)][i]
 		var o3 := Vector3(out.x, 0, out.y)
 		var idx := i
-		_add_chute(c + o3 * (Postlands.YARD_HALF + 6.0), c + o3 * (Postlands.YARD_HALF - 5.0) + Vector3.UP * 0.2, 2.25, TINTS[i], func(): return yards[idx]["state"] != "lifted")
-		_add_chute(c + o3 * (Postlands.YARD_HALF - 3.0) + Vector3(0, 0, 10.0), c + o3 * (Postlands.YARD_HALF + 9.0) + Vector3(0, 0.2, 5.0), 2.3, Color(0.6, 1.0, 0.6), func(): return yards[idx]["state"] != "lifted")
+		_add_chute(c + o3 * (Postlands.YARD_HALF + 6.0), c + o3 * (Postlands.YARD_HALF - 5.0) + Vector3.UP * 0.2, 2.25, TINTS[i],
+			func(): return yards[idx]["state"] != "lifted")
+		_add_chute(c + o3 * (Postlands.YARD_HALF - 3.0) + Vector3(0, 0, 10.0), c + o3 * (Postlands.YARD_HALF + 9.0) + Vector3(0, 0.2, 5.0),
+			2.3, Color(0.6, 1.0, 0.6), func(): return yards[idx]["state"] != "lifted")
 		y["entry"] = c + o3 * (Postlands.YARD_HALF + 9.0)
 	_fill_fragile(yards[0])
 	_fill_perishable(yards[1])
@@ -405,16 +389,20 @@ func _seal_use(i: int, at: Vector3, prompt: String) -> void:
 func _fill_fragile(y: Dictionary) -> void:
 	# A climb up stacked parcels, over glass that does not like being stood on
 	var c: Vector3 = y["c"]
-	for s in [[Vector3(-9, 0, -8), Vector3(5, 1.6, 5), 8.0], [Vector3(-9.5, 0, -14), Vector3(4.5, 3.4, 4.5), -6.0], [Vector3(10.5, 0, -12), Vector3(6, 5.4, 6), 4.0], [Vector3(13.0, 0, 3), Vector3(4.5, 3.8, 4.5), 12.0],
-			[Vector3(11.5, 5.4, -13.0), Vector3(1.6, 1.0, 1.6), 30.0], [Vector3(2, 0, 9), Vector3(4, 2.2, 3.4), 24.0], [Vector3(-3, 0, 13), Vector3(3, 1.4, 3), -14.0]]:
+	for s in [[Vector3(-9, 0, -8), Vector3(5, 1.6, 5), 8.0], [Vector3(-9.5, 0, -14), Vector3(4.5, 3.4, 4.5), -6.0],
+		[Vector3(10.5, 0, -12), Vector3(6, 5.4, 6), 4.0], [Vector3(13.0, 0, 3), Vector3(4.5, 3.8, 4.5), 12.0],
+			[Vector3(11.5, 5.4, -13.0), Vector3(1.6, 1.0, 1.6), 30.0], [Vector3(2, 0, 9), Vector3(4, 2.2, 3.4), 24.0],
+			[Vector3(-3, 0, 13), Vector3(3, 1.4, 3), -14.0]]:
 		Postlands.parcel(self, c + s[0], s[1], s[2], Color(0.78, 0.57, 0.35).lerp(Color(0.35, 0.6, 0.8), 0.3))
 	for g in [Vector3(-4.6, 4.0, -13.6), Vector3(-0.6, 4.5, -13.0), Vector3(3.4, 5.0, -12.6)]:
 		var b := StaticBody3D.new()
 		add_child(b)
 		b.global_position = c + g
 		Build.box(b, Vector3(2.7, 0.22, 2.7), Build.mat(Color(0.6, 0.9, 1.0, 0.5), 0.06, 0.1))
-		Build.box(b, Vector3(2.8, 0.1, 0.12), Build.glow(Color(0.5, 0.9, 1.0), 1.5), Vector3(0, 0, 1.35)).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		Build.box(b, Vector3(2.8, 0.1, 0.12), Build.glow(Color(0.5, 0.9, 1.0), 1.5), Vector3(0, 0, -1.35)).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		Build.box(b, Vector3(2.8, 0.1, 0.12), Build.glow(Color(0.5, 0.9, 1.0), 1.5),
+			Vector3(0, 0, 1.35)).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		Build.box(b, Vector3(2.8, 0.1, 0.12), Build.glow(Color(0.5, 0.9, 1.0), 1.5),
+			Vector3(0, 0, -1.35)).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		Build.collider_box(b, Vector3(2.7, 0.22, 2.7), Vector3.ZERO)
 		glass.append([b, b.global_position, -1.0])
 	_place_seal(0, c + Vector3(9.4, 5.4, -11.0))
@@ -427,7 +415,8 @@ func _fill_perishable(y: Dictionary) -> void:
 		Build.solid_box(self, Vector3(23.0, 6.0, 12.0), frost, c + Vector3(5.5, 3.0, sz * 11.0))
 		for k in 4:
 			Build.box(self, Vector3(3.0, 3.6, 0.2), Build.mat(Color(0.4, 0.6, 0.72), 0.4, 0.4, 0.0, "corrugated"), c + Vector3(-2.5 + k * 5.4, 2.4, sz * 4.95))
-			Build.box(self, Vector3(1.6, 0.35, 0.12), Build.glow(Color(0.5, 1.0, 0.65), 1.4), c + Vector3(-2.5 + k * 5.4, 4.7, sz * 4.95)).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			Build.box(self, Vector3(1.6, 0.35, 0.12), Build.glow(Color(0.5, 1.0, 0.65), 1.4),
+				c + Vector3(-2.5 + k * 5.4, 4.7, sz * 4.95)).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	belts.append(Postlands.conveyor(self, c + Vector3(3.0, 0, 0), 19.0, 5.6, -90.0, 4.4))
 	for k in 3:
 		var p := Models.place(self, "sorting_press", c + Vector3(-3.0 + k * 6.0, 0.1, 0), 90.0, 1.32)
@@ -465,7 +454,8 @@ func _build_archive() -> void:
 	Build.label(self, "THE ARCHIVE", c + Vector3(0, 18.4, 0), Color(1.0, 0.93, 0.76), 72)
 	Postlands.pedestal(self, c + Vector3(0, 0.1, 0))
 	oldest = _oldest_parcel(self, c + Vector3(0, 1.5, 0))
-	Interactable.create(self, c + Vector3(0, 1.2, 0), "Take the oldest parcel in the galaxy", _take_oldest, 2.8, func(): return Game.at_stage("special_delivery", 0))
+	Interactable.create(self, c + Vector3(0, 1.2, 0), "Take the oldest parcel in the galaxy", _take_oldest, 2.8,
+		func(): return Game.at_stage("special_delivery", 0))
 	_marker("oldest", c + Vector3(0, 3.6, 0))
 	for q in [Vector2(13, 5), Vector2(-12, 7), Vector2(5, -14)]:
 		Models.place(self, "parcel_stack", _vp(Postlands.ARCHIVE + q, -0.1), q.x * 11.0, 1.1)
@@ -493,7 +483,8 @@ func _build_hall() -> void:
 		var high := 11.0 + (k % 3) * 1.6
 		Build.solid_box(self, Vector3(8.0, high, 2.4), Postlands.m_brick(), at + Vector3(0, high * 0.5 - 0.3, 0), Vector3(0, yaw, 0))
 		Build.box(self, Vector3(8.4, 0.5, 2.9), Postlands.m_cream(), at + Vector3(0, high - 0.2, 0), Vector3(0, yaw, 0))
-		bays.append(Transform3D(Basis(Vector3.UP, deg_to_rad(yaw + 180.0)) * Basis.from_scale(Vector3(1.0, high / 11.3, 1.0)), at + d * 1.1 + Vector3(0, -0.4, 0)))
+		bays.append(Transform3D(Basis(Vector3.UP, deg_to_rad(yaw + 180.0)) * Basis.from_scale(Vector3(1.0, high / 11.3, 1.0)),
+			at + d * 1.1 + Vector3(0, -0.4, 0)))
 		shelves.append(Transform3D(Basis(Vector3.UP, deg_to_rad(yaw)) * Basis.from_scale(Vector3(0.98, high / 11.6, 1.0)), at - d * 1.2 + Vector3(0, -0.2, 0)))
 	Models.many(self, "post/bay", bays)
 	Models.many(self, "post/cubbies", shelves)
@@ -522,7 +513,8 @@ func _build_hall() -> void:
 		for r in 4:
 			Build.box(door, Vector3(5.2, 0.3, 0.9), Postlands.m_brass(), Vector3(-sx * 2.7, 1.4 + r * 2.4, 0))
 		gates.append(door)
-		Build.solid_box(self, Vector3(1.8, 13.0, 2.6), Postlands.m_cream(), gp + gate_body.basis * Vector3(sx * 6.3, 6.0, 0), Vector3(0, rad_to_deg(gate_body.rotation.y), 0))
+		Build.solid_box(self, Vector3(1.8, 13.0, 2.6), Postlands.m_cream(), gp + gate_body.basis * Vector3(sx * 6.3, 6.0, 0),
+			Vector3(0, rad_to_deg(gate_body.rotation.y), 0))
 	Build.box(gate_body, Vector3(14.6, 1.8, 2.8), Postlands.m_cream(), Vector3(0, 13.0, 0))
 	Build.label(gate_body, "GREAT SORTING HALL", Vector3(0, 13.0, 1.5), Color(0.75, 0.2, 0.16), 300, false)
 	for i in 3:
@@ -533,11 +525,13 @@ func _build_hall() -> void:
 	add_child(arena_seal)
 	arena_seal.global_position = gp
 	arena_seal.rotation.y = gate_body.rotation.y
-	Build.box(arena_seal, Vector3(11.0, 10.0, 0.3), Build.glow(Color(1.0, 0.4, 0.3, 0.35), 1.5), Vector3(0, 5.0, 0)).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	Build.box(arena_seal, Vector3(11.0, 10.0, 0.3), Build.glow(Color(1.0, 0.4, 0.3, 0.35), 1.5),
+		Vector3(0, 5.0, 0)).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	Build.collider_box(arena_seal, Vector3(11.0, 11.0, 1.2), Vector3(0, 5.5, 0))
 	_set_seal(false)
 	_marker("gate", gp + Vector3(e.x, 0, e.y) * 6.0 + Vector3.UP * 2.0)
-	Interactable.create(self, gp + Vector3(e.x, 0, e.y) * 3.0 + Vector3.UP, "Set the three seals in the gate", _open_gate, 4.5, func(): return Game.at_stage("special_delivery", 1))
+	Interactable.create(self, gp + Vector3(e.x, 0, e.y) * 3.0 + Vector3.UP, "Set the three seals in the gate", _open_gate, 4.5,
+		func(): return Game.at_stage("special_delivery", 1))
 
 func _set_seal(on: bool) -> void:
 	arena_seal.visible = on
@@ -551,11 +545,14 @@ func _build_camp() -> void:
 		Models.place(self, "parcel_stack", _vp(c + q, -0.1), q.y * 25.0, 1.0)
 
 func _build_cards() -> void:
-	var at := [_vp(Postlands.DESK + Vector2(13, -13), 0.0) + Vector3(-5.2, 0.6, 0), _vp(Vector2(-60, 50) + Vector2(5, 4), 0.7), _vp(Postlands.ARCHIVE + Vector2(-13, -8), 0.7), _vp(Vector2(80, -10) + Vector2(6, 3), 0.7), _vp(Vector2(-76, -80) + Vector2(-7, 2), 0.7)]
+	var at := [_vp(Postlands.DESK + Vector2(13, -13), 0.0) + Vector3(-5.2, 0.6, 0), _vp(Vector2(-60, 50) + Vector2(5, 4), 0.7),
+		_vp(Postlands.ARCHIVE + Vector2(-13, -8), 0.7), _vp(Vector2(80, -10) + Vector2(6, 3), 0.7),
+		_vp(Vector2(-76, -80) + Vector2(-7, 2), 0.7)]
 	for i in 5:
 		var n := Build.pivot(self, at[i])
 		Build.box(n, Vector3(0.75, 0.5, 0.04), Build.mat(Color(0.98, 0.95, 0.86), 0.8), Vector3(0, 0.4, 0))
-		Build.box(n, Vector3(0.66, 0.4, 0.05), Build.mat([Color(0.3, 0.7, 0.85), Color(0.9, 0.5, 0.3), Color(0.5, 0.75, 0.4), Color(0.75, 0.5, 0.85), Color(0.95, 0.75, 0.3)][i], 0.6), Vector3(0, 0.4, 0.005))
+		Build.box(n, Vector3(0.66, 0.4, 0.05), Build.mat([Color(0.3, 0.7, 0.85), Color(0.9, 0.5, 0.3), Color(0.5, 0.75, 0.4),
+			Color(0.75, 0.5, 0.85), Color(0.95, 0.75, 0.3)][i], 0.6), Vector3(0, 0.4, 0.005))
 		Build.light(n, Vector3(0, 0.6, 0), Color(1.0, 0.9, 0.7), 0.8, 3.5)
 		cards.append(n)
 		var idx := i
@@ -589,18 +586,11 @@ func _run_stream() -> void:
 		stream[i % 3].multimesh.set_instance_transform(i / 3, Transform3D(Basis.from_euler(Vector3(_t * 0.7 + i, _t * 0.5 + i * 2.0, 0)).scaled_local(size), p))
 
 # ================================================================== people
-func _style(skin: Color, hair: Color, hair_style: String, top: Color, top2: Color, pants: Color, extra := {}) -> Dictionary:
-	var d := {"skin": skin, "hair": hair, "hair_style": hair_style, "top": top, "top2": top2, "pants": pants}
-	d.merge(extra, true)
-	return d
-
-func _korr_style() -> Dictionary:
-	return _style(Color(0.72, 0.55, 0.45), Color(0.6, 0.6, 0.62), "short", Color(0.16, 0.17, 0.2), Color(0.08, 0.08, 0.1), Color(0.14, 0.15, 0.18), {"pauldrons": true, "plate": Color(0.95, 0.72, 0.15), "stubble": true, "scale": 1.2})
-
 func _build_npcs() -> void:
 	var d := Postlands.DESK
 	npcs["clem"] = NPC.create(self, "clem", "Clementine Postle", "Nine Worlds Express (retired hurt)", _vp(d + Vector2(2, -2.6)), 0.0,
-		_style(Color(0.5, 0.34, 0.26), Color(0.16, 0.1, 0.1), "bun", Color(0.12, 0.42, 0.42), Color(0.95, 0.75, 0.25), Color(0.3, 0.24, 0.2), {"hat": "cap", "backpack": true, "scale": 1.0}), _talk_clem)
+		_style(Color(0.5, 0.34, 0.26), Color(0.16, 0.1, 0.1), "bun", Color(0.12, 0.42, 0.42), Color(0.95, 0.75, 0.25),
+		Color(0.3, 0.24, 0.2), {"hat": "cap", "backpack": true, "scale": 1.0}), _talk_clem)
 	npcs["korr"] = NPC.create(self, "korr", "Silas Korr", "Bounty Hunter", _vp(d + Vector2(-9, 5)), 60.0, _korr_style(), _talk_korr)
 	npcs["korr"].visible = false
 	for id in ["clem", "korr"]:
@@ -615,15 +605,20 @@ func _build_npcs() -> void:
 		if Game.at_stage("stamp_collector", 1): return "?"
 		return ""
 	var folk := [
-		["Mr Fitch", Color(0.86, 0.68, 0.56), Vector2(-6, 2), "I fell asleep in a mail sack on Kaldra. One nap! I've been filed under F for two years. They're very organised."],
-		["Marguerite", Color(0.62, 0.45, 0.34), Vector2(7, 4), "I leaned on a parcel shelf in Port Halcyon and somebody put a stamp on me. The stamp was valid. Legally, I'm a packet."],
-		["Oban", Color(0.35, 0.25, 0.2), Vector2(-3, 9), "See that river of boxes in the sky? A month ago it was one sad parcel a week. Now it's everything, all day long."],
+		["Mr Fitch", Color(0.86, 0.68, 0.56), Vector2(-6, 2),
+		"I fell asleep in a mail sack on Kaldra. One nap! I've been filed under F for two years. They're very organised."],
+		["Marguerite", Color(0.62, 0.45, 0.34), Vector2(7, 4),
+		"I leaned on a parcel shelf in Port Halcyon and somebody put a stamp on me. The stamp was valid. Legally, I'm a packet."],
+		["Oban", Color(0.35, 0.25, 0.2), Vector2(-3, 9),
+		"See that river of boxes in the sky? A month ago it was one sad parcel a week. Now it's everything, all day long."],
 	]
 	for f in folk:
 		var nm: String = f[0]
 		var line: String = f[3]
 		var npc := NPC.create(self, nm.to_lower().replace(" ", "_"), nm, "Undeliverable", _vp(d + f[2]), randf() * 360.0,
-			_style(f[1], Color(0.3, 0.22, 0.16), ["short", "bun", "short"][folk.find(f)], [Color(0.6, 0.3, 0.25), Color(0.45, 0.4, 0.65), Color(0.35, 0.5, 0.35)][folk.find(f)], Color(0.9, 0.8, 0.55), Color(0.3, 0.28, 0.26)), func():
+			_style(f[1], Color(0.3, 0.22, 0.16), ["short", "bun", "short"][folk.find(f)],
+			[Color(0.6, 0.3, 0.25), Color(0.45, 0.4, 0.65), Color(0.35, 0.5, 0.35)][folk.find(f)], Color(0.9, 0.8, 0.55),
+			Color(0.3, 0.28, 0.26)), func():
 			_talk([[nm, line]]))
 		npc.wander = true
 
@@ -635,19 +630,25 @@ func _spawn(kind: String, at: Vector3, range_ := 16.0, elite := false, title := 
 	return e
 
 func _build_enemies() -> void:
-	for s in [["boxer", Vector2(-40, 100)], ["boxer", Vector2(-34, 106)], ["paperwing", Vector2(-24, 88)], ["paperwing", Vector2(-20, 84)], ["paperwing", Vector2(-28, 82)],
-			["stamper", Vector2(-56, 40)], ["boxer", Vector2(-48, 32)], ["boxer", Vector2(-64, 34)], ["stamper", Vector2(34, 66)], ["paperwing", Vector2(44, 60)], ["paperwing", Vector2(48, 56)],
-			["boxer", Vector2(74, 34)], ["boxer", Vector2(80, 46)], ["stamper", Vector2(78, 4)], ["paperwing", Vector2(70, -4)], ["paperwing", Vector2(84, -8)], ["boxer", Vector2(-84, -14)], ["stamper", Vector2(-96, -34)],
-			["stamper", Vector2(-6, -56)], ["boxer", Vector2(2, -62)], ["paperwing", Vector2(12, -64)], ["paperwing", Vector2(18, -60)], ["boxer", Vector2(-78, -70)], ["stamper", Vector2(-72, -96)]]:
+	for s in [["boxer", Vector2(-40, 100)], ["boxer", Vector2(-34, 106)], ["paperwing", Vector2(-24, 88)], ["paperwing", Vector2(-20, 84)],
+		["paperwing", Vector2(-28, 82)],
+			["stamper", Vector2(-56, 40)], ["boxer", Vector2(-48, 32)], ["boxer", Vector2(-64, 34)], ["stamper", Vector2(34, 66)],
+			["paperwing", Vector2(44, 60)], ["paperwing", Vector2(48, 56)],
+			["boxer", Vector2(74, 34)], ["boxer", Vector2(80, 46)], ["stamper", Vector2(78, 4)], ["paperwing", Vector2(70, -4)],
+			["paperwing", Vector2(84, -8)], ["boxer", Vector2(-84, -14)], ["stamper", Vector2(-96, -34)],
+			["stamper", Vector2(-6, -56)], ["boxer", Vector2(2, -62)], ["paperwing", Vector2(12, -64)], ["paperwing", Vector2(18, -60)],
+			["boxer", Vector2(-78, -70)], ["stamper", Vector2(-72, -96)]]:
 		_spawn(s[0], _vp(s[1]))
 	for i in 3:
 		if Game.flags.has("seal_%d" % i):
 			continue
 		var c: Vector3 = yards[i]["c"]
 		var crew: Array = [
-			[["paperwing", Vector3(2, 0, -4)], ["paperwing", Vector3(6, 0, 0)], ["paperwing", Vector3(0, 0, 4)], ["boxer", Vector3(4, 0, -4)], ["boxer", Vector3(6, 0, 12)]],
+			[["paperwing", Vector3(2, 0, -4)], ["paperwing", Vector3(6, 0, 0)], ["paperwing", Vector3(0, 0, 4)],
+			["boxer", Vector3(4, 0, -4)], ["boxer", Vector3(6, 0, 12)]],
 			[["stamper", Vector3(-10, 0, -8)], ["boxer", Vector3(-9, 0, 9)], ["boxer", Vector3(13.5, 0, -3.5)]],
-			[["boxer", Vector3(-9.6, 0, -9)], ["boxer", Vector3(-2.4, 0, -3)], ["boxer", Vector3(-2.6, 0, 9)], ["boxer", Vector3(4.6, 0, 4)], ["stamper", Vector3(12, 0, -8)], ["stamper", Vector3(12, 0, 9)]],
+			[["boxer", Vector3(-9.6, 0, -9)], ["boxer", Vector3(-2.4, 0, -3)], ["boxer", Vector3(-2.6, 0, 9)],
+			["boxer", Vector3(4.6, 0, 4)], ["stamper", Vector3(12, 0, -8)], ["stamper", Vector3(12, 0, 9)]],
 		][i]
 		for g in crew:
 			_spawn(g[0], c + g[1], 15.0)
@@ -695,7 +696,8 @@ func _build_pickups() -> void:
 		var c: Vector3 = yards[i]["c"]
 		Pickup.place(self, c + Vector3(-13, 0.6, -5), "health", 25)
 		Pickup.place(self, c + Vector3(-13, 0.6, 5), "bolts", 4)
-	for s in [Vector2(-52, 98), Vector2(-60, 48), Vector2(-26, 68), Vector2(32, 62), Vector2(72, 38), Vector2(80, -12), Vector2(62, -52), Vector2(-12, -50), Vector2(30, -72), Vector2(-78, -24), Vector2(-76, -78)]:
+	for s in [Vector2(-52, 98), Vector2(-60, 48), Vector2(-26, 68), Vector2(32, 62), Vector2(72, 38), Vector2(80, -12), Vector2(62, -52),
+			Vector2(-12, -50), Vector2(30, -72), Vector2(-78, -24), Vector2(-76, -78)]:
 		var health := int(s.x + s.y) % 3 == 0
 		Pickup.place(self, _vp(s, 0.6), "health" if health else "bolts", 25 if health else 4)
 	for k in 6:
@@ -741,7 +743,8 @@ func _build_ui() -> void:
 
 func _build_triggers() -> void:
 	triggers = [
-		[_vp(Vector2(-80, -20)), 11.0, func(): _ambush(0, [["boxer", Vector2(-5, 4)], ["boxer", Vector2(5, 4)], ["paperwing", Vector2(0, -8)], ["paperwing", Vector2(4, -9)]])],
+		[_vp(Vector2(-80, -20)), 11.0,
+		func(): _ambush(0, [["boxer", Vector2(-5, 4)], ["boxer", Vector2(5, 4)], ["paperwing", Vector2(0, -8)], ["paperwing", Vector2(4, -9)]])],
 		[_vp(Vector2(-10, -50)), 11.0, func(): _ambush(1, [["stamper", Vector2(8, -5)], ["stamper", Vector2(8, 6)], ["boxer", Vector2(-6, 7)]])],
 		[_vp(Postlands.HALL_ENTRY), 13.0, func(): _ambush(2, [["stamper", Vector2(7, -6)], ["boxer", Vector2(-6, -4)], ["boxer", Vector2(5, 7)], ["paperwing", Vector2(-3, 8)], ["paperwing", Vector2(0, 9)]])],
 		[_vp(Postlands.HALL), 21.0, _on_enter_arena],
@@ -749,7 +752,8 @@ func _build_triggers() -> void:
 
 # ================================================================== map hooks
 func map_info() -> Dictionary:
-	return {"title": "FARTHING  -  THE DEAD LETTER WORLD", "half": Postlands.HALF, "places": [["Returns Desk", Postlands.DESK], ["Fragile Yard", Postlands.FRAGILE], ["Perishable Yard", Postlands.PERISHABLE],
+	return {"title": "FARTHING  -  THE DEAD LETTER WORLD", "half": Postlands.HALF,
+		"places": [["Returns Desk", Postlands.DESK], ["Fragile Yard", Postlands.FRAGILE], ["Perishable Yard", Postlands.PERISHABLE],
 		["Overdue Yard", Postlands.OVERDUE], ["The Archive", Postlands.ARCHIVE], ["Great Sorting Hall", Postlands.HALL], ["Collector's Camp", Postlands.CAMP]]}
 
 func map_color(x: float, z: float) -> Color:
@@ -785,14 +789,10 @@ func _restore_state() -> void:
 		_korr_arrives(false)
 	if Game.at_stage("the_last_post", 0) and Game.flags.has("sorter_done"):
 		Game.advance_quest("the_last_post")
-	Interactable.create(self, sorter.throat_position() + sorter.forward() * 3.0 - Vector3.UP * 3.0, "Deliver the oldest parcel in the galaxy", _deliver, 6.5, func(): return Game.at_stage("the_last_post", 1))
+	Interactable.create(self, sorter.throat_position() + sorter.forward() * 3.0 - Vector3.UP * 3.0,
+		"Deliver the oldest parcel in the galaxy", _deliver, 6.5, func(): return Game.at_stage("the_last_post", 1))
 	_marker("postmaster", sorter.throat_position())
 	player.equip("disc" if Game.weapons.has("disc") else "blaster")
-
-func _set_checkpoint(pos: Vector3, yaw: float) -> void:
-	checkpoint = pos
-	checkpoint_yaw = yaw
-	Game.flags["checkpoint_fa"] = [pos.x, pos.y, pos.z, yaw]
 
 # ================================================================== frame
 func _process(delta: float) -> void:
@@ -908,12 +908,14 @@ func _lift(i: int) -> void:
 	Sfx.play("shield", -2.0, 0.6)
 	player.shake(0.4)
 	if i == 3:
-		Game.notify.emit("The shutters are down. Press T (d-pad right) to snap back to your postmark." if player.postmark != null else "No postmark set! The bay has let you out this time.", Color(1.0, 0.7, 0.5))
+		Game.notify.emit("The shutters are down. Press T (d-pad right) to snap back to your postmark." if player.postmark != null else "No postmark set! The bay has let you out this time.",
+			Color(1.0, 0.7, 0.5))
 		if player.postmark == null:
 			_reset_yard(3)
 		return
 	Sfx.set_music("battle")
-	Game.notify.emit("ALARM! Snap back to your postmark (T)" if player.postmark != null else "ALARM! No postmark: beat everything the yard sends to raise the shutters", Color(1.0, 0.5, 0.4))
+	Game.notify.emit("ALARM! Snap back to your postmark (T)" if player.postmark != null else "ALARM! No postmark: beat everything the yard sends to raise the shutters",
+		Color(1.0, 0.5, 0.4))
 	if player.postmark == null:
 		Game.say("Pip", "You didn't stamp outside first! Right. We do this the loud way.")
 	var kinds: Array = [["paperwing", "paperwing", "boxer", "paperwing"], ["stamper", "boxer", "boxer"], ["stamper", "stamper", "boxer", "paperwing"]][i]
@@ -954,7 +956,8 @@ func _run_yards() -> void:
 			Postlands.set_lid(y, false)
 			var c: Vector3 = y["c"]
 			Game.notify.emit("The shutters are up. The green chute will post you out.", Color(0.6, 1.0, 0.6))
-			chutes.append([c + Vector3(-Postlands.YARD_HALF + 3.0, 0, -4.0), y["entry"], 2.3, func(): return yards[i]["state"] == "lifted", Postlands.chute(self, c + Vector3(-Postlands.YARD_HALF + 3.0, 0, -4.0), Color(0.5, 1.0, 0.6))])
+			chutes.append([c + Vector3(-Postlands.YARD_HALF + 3.0, 0, -4.0), y["entry"], 2.3, func(): return yards[i]["state"] == "lifted",
+				Postlands.chute(self, c + Vector3(-Postlands.YARD_HALF + 3.0, 0, -4.0), Color(0.5, 1.0, 0.6))])
 
 func _seal_out(i: int) -> void:
 	var y: Dictionary = yards[i]
@@ -989,35 +992,16 @@ func _sync_counters() -> void:
 		else:
 			Game.quest_updated.emit("three_seals")
 
-func _unhandled_input(event: InputEvent) -> void:
-	if dialogue.active or _launching or menus.is_open() or _end_panel != null:
-		return
-	if event.is_action_pressed("pause"):
-		menus.open("pause")
-	elif event.is_action_pressed("journal"):
-		menus.open("journal")
-	elif event.is_action_pressed("map"):
-		menus.open("map")
-	elif event is InputEventMouseButton and event.pressed and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
-		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-
-func _notification(what: int) -> void:
-	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and menus and not menus.is_open() and not dialogue.active and not _launching and _end_panel == null:
-		menus.open("pause")
-
-func _check_triggers() -> void:
-	var p := player.global_position
-	for t in triggers:
-		var c: Vector3 = t[0]
-		if Vector2(p.x - c.x, p.z - c.z).length() < t[1] and absf(p.y - c.y) < 12.0:
-			t[2].call()
+func _busy() -> bool:
+	return super() or _end_panel != null
 
 func _region(p: Vector3) -> String:
 	var f := Vector2(p.x, p.z)
 	var y := _yard_at(p)
 	if y >= 0 and y < 3:
 		return NAMES[y].to_lower()
-	for r in [["desk", Postlands.DESK, 24.0], ["archive", Postlands.ARCHIVE, 16.0], ["hall", Postlands.HALL, Postlands.ARENA_R + 2.0], ["camp", Postlands.CAMP, 15.0]]:
+	for r in [["desk", Postlands.DESK, 24.0], ["archive", Postlands.ARCHIVE, 16.0], ["hall", Postlands.HALL, Postlands.ARENA_R + 2.0],
+			["camp", Postlands.CAMP, 15.0]]:
 		if f.distance_to(r[1]) < r[2]:
 			return r[0]
 	return "meadows"
@@ -1031,7 +1015,9 @@ func _check_area() -> void:
 			_set_checkpoint(p + Vector3.UP * 0.3, player._facing)
 	if id != _area:
 		_area = id
-		var names := {"desk": "THE RETURNS DESK\nFarthing", "archive": "THE ARCHIVE", "hall": "GREAT SORTING HALL", "camp": "THE STAMP COLLECTOR'S CAMP", "fragile": "FRAGILE YARD\nSorting yard", "perishable": "PERISHABLE YARD\nSorting yard", "overdue": "OVERDUE YARD\nSorting yard", "meadows": "THE POSTAL MEADOWS"}
+		var names := {"desk": "THE RETURNS DESK\nFarthing", "archive": "THE ARCHIVE", "hall": "GREAT SORTING HALL",
+			"camp": "THE STAMP COLLECTOR'S CAMP", "fragile": "FRAGILE YARD\nSorting yard", "perishable": "PERISHABLE YARD\nSorting yard",
+			"overdue": "OVERDUE YARD\nSorting yard", "meadows": "THE POSTAL MEADOWS"}
 		if not _fight and names.has(id) and p.y < 100.0:
 			hud.show_area(names[id])
 		if id in ["fragile", "perishable", "overdue"] and Game.flags.has("postmark") and player.postmark == null and not Game.flags.has("seal_%d" % NAMES.find(id.to_upper())):
@@ -1057,13 +1043,6 @@ func _update_dynamic_markers() -> void:
 			Game.notify.emit("Sorting in %d..." % left, Color(1.0, 0.6, 0.4))
 
 # ================================================================== dialogue helpers
-func _talk(lines: Array, on_done := Callable()) -> void:
-	player.velocity = Vector3(0, player.velocity.y, 0)
-	dialogue.start(lines, on_done)
-
-func _choice(options: Array) -> Dictionary:
-	return {"choices": options}
-
 # ================================================================== arrival
 func _intro() -> void:
 	Game.flags["farthing_intro"] = true
@@ -1093,39 +1072,19 @@ func _on_ship_hatch() -> void:
 	if Game.flags.has("farthing_done") and not Game.quests.has("golden_ticket"):
 		Game.start_quest("golden_ticket")
 	if Game.quests.has("golden_ticket"):
-		opts.append(["Fly to Jubilee.", func(): _travel("jubilee", "jubilee")])
-	for w in [["Vesper", "vesper", "vesper"], ["Haven Falls (Verdance)", "haven", "haven"], ["Mossgate (Verdance)", "jungle", "verdance"], ["Seren", "seren", "seren"], ["Meridian", "meridian", "meridian"], ["Kaldra", "kaldra", "kaldra"], ["Oriel", "oriel", "oriel"], ["Embrys", "embrys", "embrys"], ["Solenne", "solenne", "solenne"], ["Tessaly", "tessaly", "tessaly"], ["Port Halcyon", "halcyon", "halcyon"]]:
-		var scene: String = w[1]
-		var loc: String = w[2]
-		opts.append(["Fly to %s." % w[0], func(): _travel(scene, loc)])
+		opts.append(["Fly to Jubilee.", func(): _travel("jubilee")])
+	for w in [["Vesper", "vesper"], ["Haven Falls (Verdance)", "haven"], ["Mossgate (Verdance)", "verdance"], ["Seren", "seren"],
+			["Meridian", "meridian"], ["Kaldra", "kaldra"], ["Oriel", "oriel"], ["Embrys", "embrys"], ["Solenne", "solenne"],
+			["Tessaly", "tessaly"], ["Port Halcyon", "halcyon"]]:
+		opts.append(["Fly to %s." % w[0], _travel.bind(w[1])])
 	opts.append(["Not yet.", func(): pass])
 	_talk([
 		["Pip", "Everything's flying home. We could too! Where first?" if Game.flags.has("farthing_free") else "Leaving? I'd check your jacket for stamps first."],
 		_choice(opts),
 	])
 
-func _on_ship_rest() -> void:
-	Game.heal(Game.max_health)
-	Game.bolts = Game.max_bolts
-	Game.stats_changed.emit()
-	_set_checkpoint(ship_root.global_position + Vector3(0, 0.5, -11.0), PI)
-	Game.player_position = player.global_position
-	Game.has_position = true
-	if Game.save_game():
-		Game.notify.emit("Game saved. Health and bolts restored.", Color(0.5, 1.0, 0.6))
-	Sfx.play("pickup", -2.0, 0.7)
-
-func _travel(scene: String, location: String) -> void:
-	_launching = true
-	player.controls_enabled = false
-	Game.location = location
-	Game.has_position = false
-	Game.save_game()
-	await hud.fade_to(1.0, 1.0).finished
-	Sfx.start_ambience("")
-	if SpaceFlight.divert(get_tree(), location):
-		return
-	get_tree().change_scene_to_file("res://scenes/%s.tscn" % scene)
+func _rest_point() -> Vector3:
+	return ship_root.global_position + Vector3(0, 0.5, -11.0)
 
 # ================================================================== Window One
 func _talk_clem() -> void:
@@ -1153,7 +1112,8 @@ func _talk_clem() -> void:
 			["Clementine", "(she opens it) ...It's a sock. It's ONE sock."],
 			["Pip", "Somewhere in the galaxy there's a person with a very cold foot."],
 			["Clementine", "Right. Three yards. Fragile is east along the road: it's a climb, and mind the glass. Perishable is past that: a belt that runs the wrong way, and presses. Overdue's in the middle of the map, and half of what's in there isn't a parcel at all."],
-			["Clementine", "Stamp OUTSIDE. Use the chute to get in. Lift the seal, press the button, gone. And if you forget to stamp, there's always the loud way."],
+			["Clementine",
+			"Stamp OUTSIDE. Use the chute to get in. Lift the seal, press the button, gone. And if you forget to stamp, there's always the loud way."],
 		], func(): Game.advance_quest("returns_desk"))
 		return
 	if Game.at_stage("three_seals", 1):
@@ -1188,9 +1148,13 @@ func _talk_clem() -> void:
 			Game.start_quest("wish_you_were_here")
 			Game.notify.emit("Clementine also keeps a shop: talk to her again.", Color(1.0, 0.85, 0.55)))
 		return
-	var line: String = ["Stamp outside, chute in, seal, button. In that order. I cannot stress the order enough.", "If a parcel's sitting on its own in the middle of nowhere, don't trust it.", "The hopping ones telegraph. Watch the red ring and don't be in it."].pick_random()
+	var line: String = ["Stamp outside, chute in, seal, button. In that order. I cannot stress the order enough.",
+		"If a parcel's sitting on its own in the middle of nowhere, don't trust it.",
+		"The hopping ones telegraph. Watch the red ring and don't be in it."].pick_random()
 	if Game.flags.has("farthing_done"):
-		line = ["Postmistress Postle. I've had it put on a badge.", "The Sorter does mornings now. Three hours, then it sits in the sun. It's never been happier.", "Sock's still unclaimed. I'm keeping the window open."].pick_random()
+		line = ["Postmistress Postle. I've had it put on a badge.",
+			"The Sorter does mornings now. Three hours, then it sits in the sun. It's never been happier.",
+			"Sock's still unclaimed. I'm keeping the window open."].pick_random()
 	_talk([
 		["Clementine", line],
 		_choice([["Show me your supplies.", func(): menus.open("shop")], ["Back to the round.", func(): pass]]),
@@ -1277,7 +1241,8 @@ func _start_fight() -> void:
 	Sfx.set_music("sorter")
 	if not sorter.active:
 		sorter.activate()
-	Game.notify.emit("Its casing is solid. Shoot its throat while it breathes in, or stamp a postmark (T), let it swallow you, wreck the core and snap back out.", Color(1.0, 0.75, 0.5))
+	Game.notify.emit("Its casing is solid. Shoot its throat while it breathes in, or stamp a postmark (T), let it swallow you, wreck the core and snap back out.",
+		Color(1.0, 0.75, 0.5))
 
 func _on_sorter_phase(phase: int) -> void:
 	Game.say("The Postmaster", "PLEASE FORM AN ORDERLY QUEUE. PLEASE. PLEASE." if phase == 2 else "I CANNOT CLOSE THE WINDOW. THERE IS STILL SOMEONE WAITING. THERE IS ALWAYS SOMEONE WAITING.")
@@ -1297,7 +1262,8 @@ func _on_sorter_reinforcements() -> void:
 func _on_swallowed() -> void:
 	_inside_bar = -1
 	hud.show_area("INSIDE THE SORTER")
-	Game.notify.emit("Wreck the core, then snap back (T)!" if player.postmark != null else "Wreck the core! With no postmark, you'll be thrown out when it finishes sorting you.", Color(1.0, 0.75, 0.5))
+	Game.notify.emit("Wreck the core, then snap back (T)!" if player.postmark != null else "Wreck the core! With no postmark, you'll be thrown out when it finishes sorting you.",
+		Color(1.0, 0.75, 0.5))
 
 func _on_released(by_postmark: bool) -> void:
 	if by_postmark:
@@ -1350,7 +1316,8 @@ func _send_home() -> void:
 			b.collision_layer = 0
 			FX.ring(p, Color(1.0, 0.8, 0.5), 2.0, 0.4)
 			var tw := b.create_tween().set_parallel(true)
-			tw.tween_property(b, "global_position", p + Vector3(randf_range(-60, 60), 140, randf_range(-60, 60)), 5.0).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
+			tw.tween_property(b, "global_position", p + Vector3(randf_range(-60, 60), 140, randf_range(-60, 60)),
+				5.0).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
 			tw.tween_property(b, "rotation", Vector3(randf() * 9.0, randf() * 9.0, 0), 5.0)
 			tw.chain().tween_callback(b.queue_free))
 	Game.save_game()
@@ -1378,13 +1345,6 @@ func _final_talk() -> void:
 		Game.start_quest("golden_ticket")
 		Game.save_game()
 		_show_end_panel())
-
-func _sides_done() -> int:
-	var n := 0
-	for q in QuestData.SIDE_QUESTS:
-		if Game.is_quest_done(q):
-			n += 1
-	return n
 
 func _show_end_panel() -> void:
 	player.controls_enabled = false
@@ -1416,7 +1376,9 @@ func _show_end_panel() -> void:
 	var vb := VBoxContainer.new()
 	vb.add_theme_constant_override("separation", 12)
 	panel.add_child(vb)
-	var played := "Time played: %d:%02d" % [int(Game.play_time / 3600.0), int(Game.play_time / 60.0) % 60] if Game.play_time >= 3600.0 else "Time played: %d:%02d" % [int(Game.play_time / 60.0), int(Game.play_time) % 60]
+	var played := "Time played: %d:%02d" % [int(Game.play_time / 3600.0),
+		int(Game.play_time / 60.0) % 60] if Game.play_time >= 3600.0 else "Time played: %d:%02d" % [int(Game.play_time / 60.0),
+		int(Game.play_time) % 60]
 	var lines := [
 		["EPISODE 12 COMPLETE", 38, Color(0.55, 0.9, 1.0)],
 		["DEAD LETTERS", 22, Color(1.0, 0.7, 0.35)],
@@ -1496,9 +1458,12 @@ func _talk_korr() -> void:
 				Game.advance_quest("stamp_collector"))
 		return
 	if Game.at_stage("stamp_collector", 1):
-		_talk([["Korr", "Forty thousand stolen stamps, all in little books. Alphabetical. I almost felt bad. Here's your money."]], func(): Game.advance_quest("stamp_collector"))
+		_talk([["Korr", "Forty thousand stolen stamps, all in little books. Alphabetical. I almost felt bad. Here's your money."]],
+			func(): Game.advance_quest("stamp_collector"))
 		return
-	_talk([["Korr", ["My number is four hundred and nine. They're serving two.", "Mr Fitch says I'm filed under K. I didn't ask to be filed.", "That gadget of yours. Stamp, fight, vanish. I'd have given a lot for one of those on Kaldra."].pick_random()]])
+	_talk([["Korr", ["My number is four hundred and nine. They're serving two.",
+		"Mr Fitch says I'm filed under K. I didn't ask to be filed.",
+		"That gadget of yours. Stamp, fight, vanish. I'd have given a lot for one of those on Kaldra."].pick_random()]])
 
 func _on_collector_down(_e: Enemy) -> void:
 	Game.flags["collector_dead"] = true
@@ -1506,11 +1471,6 @@ func _on_collector_down(_e: Enemy) -> void:
 	if Game.at_stage("stamp_collector", 0):
 		Game.advance_quest("stamp_collector")
 		Game.say("Pip", "The Stamp Collector's been cancelled! ...Get it? Cancelled? Korr will want to know.")
-
-func _on_datapad(p: Pickup) -> void:
-	var pad: Array = QuestData.DATAPADS.get(p.uid, ["Datapad", ""])
-	Game.notify.emit("Record found: %s  (J to read)" % pad[0], Color(0.4, 0.9, 1.0))
-	Game.add_xp(20)
 
 # ================================================================== death
 func _on_player_died() -> void:

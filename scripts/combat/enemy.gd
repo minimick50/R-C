@@ -59,11 +59,13 @@ var last_hit := -100.0
 ## How each weapon shoves: [push m/s, lift m/s, stagger seconds]
 const SHOVE := {
 	"blaster": [0.9, 0.0, 0.0], "frost": [0.3, 0.0, 0.0], "phaser": [0.0, 0.0, 0.0], "pellet": [1.7, 0.35, 0.12], "bolt": [7.0, 1.0, 0.35],
-	"wrench": [6.0, 1.2, 0.35], "wrench_heavy": [11.0, 8.0, 0.9], "wrench_slam": [7.0, 7.0, 0.8], "arc": [0.0, 0.0, 0.18], "seeker": [4.0, 2.0, 0.2], "prism": [3.0, 0.0, 0.15],
+	"wrench": [6.0, 1.2, 0.35], "wrench_heavy": [11.0, 8.0, 0.9], "wrench_slam": [7.0, 7.0, 0.8], "arc": [0.0, 0.0, 0.18],
+	"seeker": [4.0, 2.0, 0.2], "prism": [3.0, 0.0, 0.15],
 	"prism_full": [8.0, 2.0, 0.4], "disc": [3.0, 0.5, 0.2], "grav": [5.0, 3.0, 0.4], "tether": [0.0, 0.0, 0.0],
 }
 const HORNET_AIM := 0.42        # how long a hornet takes aim, in seconds
-const WEIGHT := {"scrapper": 0.8, "hornet": 0.8, "duskhound": 0.8, "paperwing": 0.6, "stamper": 2.2, "bulwark": 1.5, "duneborer": 1.5, "rimeback": 1.5, "bruiser": 3.0, "golem": 3.0}
+const WEIGHT := {"scrapper": 0.8, "hornet": 0.8, "duskhound": 0.8, "paperwing": 0.6, "stamper": 2.2, "bulwark": 1.5, "duneborer": 1.5,
+	"rimeback": 1.5, "bruiser": 3.0, "golem": 3.0}
 static var _corpses := 0
 var _impulse := Vector3.ZERO
 var _gait := randf() * TAU
@@ -159,7 +161,8 @@ func _ready() -> void:
 		"paperwing": _use("enemy_paperwing", {"plain_white": Color(1.0, 0.85, 0.5)} if elite else {})
 	if elite:
 		_model.scale *= 1.15
-	_ice_shell = Build.sphere(self, 1.0, Build.mat(Color(0.7, 0.9, 1.0, 0.55), 0.05, 0.3), Vector3(0, cfg["height"] * 0.5, 0), Vector3(cfg["radius"] * 1.6, cfg["height"] * 0.75, cfg["radius"] * 1.6), 10)
+	_ice_shell = Build.sphere(self, 1.0, Build.mat(Color(0.7, 0.9, 1.0, 0.55), 0.05, 0.3), Vector3(0, cfg["height"] * 0.5, 0),
+		Vector3(cfg["radius"] * 1.6, cfg["height"] * 0.75, cfg["radius"] * 1.6), 10)
 	_ice_shell.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_ice_shell.visible = false
 	_wander_target = home
@@ -171,7 +174,8 @@ func _ready() -> void:
 func _use(id: String, palette := {}) -> Node3D:
 	var m := Models.make(id, palette)
 	_model.add_child(m)
-	var names := {"body": "body", "head": "head", "arm-1": "arm_l", "arm1": "arm_r", "leg-1": "leg_l", "leg1": "leg_r", "rotor-1": "rotor_l", "rotor1": "rotor_r", "glove-1": "glove_l", "glove1": "glove_r"}
+	var names := {"body": "body", "head": "head", "arm-1": "arm_l", "arm1": "arm_r", "leg-1": "leg_l", "leg1": "leg_r",
+		"rotor-1": "rotor_l", "rotor1": "rotor_r", "glove-1": "glove_l", "glove1": "glove_r"}
 	for k in names:
 		var n := m.find_child(names[k], true, false) as Node3D
 		if n:
@@ -187,7 +191,8 @@ func _build_hornet() -> void:
 
 func _build_bruiser() -> void:
 	# Named heavies get a livery of their own, so that no two mini-bosses look alike
-	var paints := [Color(0.24, 0.3, 0.42), Color(0.2, 0.42, 0.38), Color(0.45, 0.25, 0.5), Color(0.8, 0.52, 0.12), Color(0.3, 0.32, 0.34), Color(0.62, 0.16, 0.22)]
+	var paints := [Color(0.24, 0.3, 0.42), Color(0.2, 0.42, 0.38), Color(0.45, 0.25, 0.5), Color(0.8, 0.52, 0.12), Color(0.3, 0.32, 0.34),
+		Color(0.62, 0.16, 0.22)]
 	_use("enemy_bruiser", {"paint_red": paints[absi(hash(display_name)) % paints.size()], "glow_eye": Color(1.0, 0.3, 0.2)} if elite else {})
 
 func _build_golem() -> void:
@@ -212,7 +217,8 @@ func _build_trooper() -> void:
 	_parts["body"] = _humanoid.torso
 
 func _build_aegis_shield() -> void:
-	var shield := Models.make("shield_aegis", {"glass_pane": Color(0.5, 0.92, 1.0, 0.4), "paint_body": Color(0.85, 0.25, 0.2) if elite else Color(0.95, 0.72, 0.15)})
+	var shield := Models.make("shield_aegis", {"glass_pane": Color(0.5, 0.92, 1.0, 0.4),
+		"paint_body": Color(0.85, 0.25, 0.2) if elite else Color(0.95, 0.72, 0.15)})
 	_humanoid.torso.add_child(shield)
 	shield.position = Vector3(-0.12, 0.25, 0.62)
 	_parts["shield"] = shield
@@ -439,9 +445,11 @@ func _jack(delta: float, to_player: Vector3, dist: float) -> void:
 	if _jack_up >= 1.0 and _attack_cd <= 0.0:
 		_attack_cd = 0.85 if not elite else 0.55
 		var from: Vector3 = _parts["head"].global_position + Vector3.UP * 0.9
-		var target := _player.global_position + Vector3(_player.velocity.x, 0, _player.velocity.z) * 0.6 + Vector3(randf_range(-1.6, 1.6), 0, randf_range(-1.6, 1.6))
+		var target := _player.global_position + Vector3(_player.velocity.x, 0, _player.velocity.z) * 0.6 + Vector3(randf_range(-1.6, 1.6),
+			0, randf_range(-1.6, 1.6))
 		var t := 1.15
-		var p := Projectile.spawn(get_parent(), from, (target - from) / t + Vector3.UP * 0.5 * 14.0 * t, cfg["damage"], "mortar", "enemy", [Color(1.0, 0.4, 0.4), Color(0.4, 0.9, 1.0), Color(1.0, 0.8, 0.3)][randi() % 3])
+		var p := Projectile.spawn(get_parent(), from, (target - from) / t + Vector3.UP * 0.5 * 14.0 * t, cfg["damage"], "mortar", "enemy",
+			[Color(1.0, 0.4, 0.4), Color(0.4, 0.9, 1.0), Color(1.0, 0.8, 0.3)][randi() % 3])
 		p.gravity = 14.0
 		p.explode_radius = 2.0
 		p.exclude = [get_rid()]
@@ -1057,7 +1065,9 @@ func _menace(k: float) -> void:
 func _animate(delta: float) -> void:
 	var body: Node3D = _parts.get("body")
 	if frozen_t <= 0.0:
-		_menace(snappedf(clampf(_state_t / (0.75 if type in ["bruiser", "golem"] else 0.4), 0.0, 1.0) * 0.8, 0.1) if _state == "windup" else (snappedf(clampf(1.0 - _burst_t / HORNET_AIM, 0.0, 1.0) * 0.8, 0.1) if type == "hornet" and _burst > 0 else 0.0))
+		_menace(snappedf(clampf(_state_t / (0.75 if type in ["bruiser", "golem"] else 0.4), 0.0, 1.0) * 0.8,
+			0.1) if _state == "windup" else (snappedf(clampf(1.0 - _burst_t / HORNET_AIM, 0.0, 1.0) * 0.8,
+			0.1) if type == "hornet" and _burst > 0 else 0.0))
 	var hv := Vector3(velocity.x, 0, velocity.z).length()
 	if type == "hornet":
 		for k in ["rotor-1", "rotor1"]:
@@ -1071,7 +1081,8 @@ func _animate(delta: float) -> void:
 		# It hops, and it wobbles, and it never quite falls over
 		body.position.y = 0.12 + absf(sin(_gait)) * 0.22 * clampf(hv / 2.0, 0.0, 1.0)
 		body.rotation.z = sin(_gait) * 0.2 * clampf(hv / 2.0, 0.15, 1.0)
-		body.rotation.x = -0.4 * clampf(_state_t / 0.4, 0.0, 1.0) if _state == "windup" else (lerpf(0.7, 0.0, clampf(_state_t / 0.4, 0.0, 1.0)) if _state == "recover" else 0.0)
+		body.rotation.x = -0.4 * clampf(_state_t / 0.4, 0.0, 1.0) if _state == "windup" else (lerpf(0.7, 0.0,
+			clampf(_state_t / 0.4, 0.0, 1.0)) if _state == "recover" else 0.0)
 		return
 	if type == "boxer":
 		var bob := absf(sin(_gait * 1.5))
@@ -1195,7 +1206,8 @@ func take_damage(amount: float, from: Vector3, kind := "") -> void:
 	_last_kind = kind
 	_last_from = from
 	var beast := type in ["rimeback", "duneborer", "duskhound"]
-	Sfx.play_at("imp_beast" if beast else ("imp_stone" if type in ["golem", "magmite"] else "imp_robot"), global_position, -6.0 if kind in ["phaser", "frost", "pellet"] else -3.0)
+	Sfx.play_at("imp_beast" if beast else ("imp_stone" if type in ["golem", "magmite"] else "imp_robot"), global_position,
+		-6.0 if kind in ["phaser", "frost", "pellet"] else -3.0)
 	var push := global_position - from
 	push.y = 0
 	push = push.normalized()
@@ -1241,7 +1253,8 @@ func _play_death() -> void:
 		Sfx.play_at("crystal_break", mid, 0.0)
 		return
 	var trooper := type in ["trooper", "aegis", "bulwark"]
-	Sfx.play_at("en_recall" if trooper else ("en_voice_" + type if type in ["rimeback", "duneborer", "duskhound", "magmite", "golem"] else "en_die_robot"), mid, 0.0)
+	Sfx.play_at("en_recall" if trooper else ("en_voice_" + type if type in ["rimeback", "duneborer", "duskhound", "magmite",
+		"golem"] else "en_die_robot"), mid, 0.0)
 	if _corpses >= 8 or level == null or not is_inside_tree():
 		_burst_fx(mid)
 		return
@@ -1269,7 +1282,6 @@ func _play_death() -> void:
 		Enemy._corpses -= 1
 		if is_instance_valid(m):
 			m.queue_free()
-	var dissolve := func(v: float, c: Color): Surf.fx(m, "dissolve", v, c)
 	var blue := Color(0.4, 0.8, 1.0)
 	if _last_kind == "wrench_heavy" and kind_of not in ["bruiser", "golem"]:
 		# Home run
@@ -1307,7 +1319,8 @@ func _play_death() -> void:
 		var axis := Vector3.UP.cross(away).normalized()
 		var from_q := Quaternion(at.basis.orthonormalized())
 		var sc := at.basis.get_scale()
-		t.tween_method(func(k: float): m.global_basis = Basis(Quaternion(axis, k * 1.45) * from_q).scaled_local(sc), 0.0, 1.0, 0.75).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_CUBIC)
+		t.tween_method(func(k: float): m.global_basis = Basis(Quaternion(axis, k * 1.45) * from_q).scaled_local(sc), 0.0, 1.0,
+			0.75).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_CUBIC)
 		t.tween_callback(func():
 			FX.dust(at.origin + away * h * 0.6, 12, 1.2, Color(0.75, 0.7, 0.62, 0.6), 4.0)
 			FX.shake_near(at.origin, 0.5)
@@ -1327,7 +1340,8 @@ func _play_death() -> void:
 			Wreck.burst(level, m, away, 6.0))
 	else:
 		# Beasts are never killed: beaten, they dive into the ground and away
-		var dc: Color = {"rimeback": Color(0.9, 0.95, 1.0), "duneborer": Color(0.92, 0.75, 0.5), "duskhound": Color(0.7, 0.45, 1.0), "magmite": Color(1.0, 0.5, 0.15)}.get(kind_of, Color(0.8, 0.8, 0.8))
+		var dc: Color = {"rimeback": Color(0.9, 0.95, 1.0), "duneborer": Color(0.92, 0.75, 0.5), "duskhound": Color(0.7, 0.45, 1.0),
+			"magmite": Color(1.0, 0.5, 0.15)}.get(kind_of, Color(0.8, 0.8, 0.8))
 		FX.flash(mid, dc, 1.0, 0.25)
 		t.tween_property(m, "global_position", at.origin + Vector3.UP * 0.7 + away * 0.8, 0.18).set_ease(Tween.EASE_OUT)
 		t.parallel().tween_property(m, "rotation:x", -0.7, 0.18)

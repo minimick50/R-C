@@ -29,62 +29,91 @@ const TOWNS := {
 ## What there is to say. "now" while the trouble lasts, "after" once it is over, "letter" once the town's lost letter has come.
 const TALK := {
 	"verdance": {
-		"now": ["Mind the moss. It minds you.", "The diggers start at six. In the MORNING.", "You're the courier! You're shorter than your ship.", "My roof was over there yesterday.", "If it's yellow and it's humming, run."],
-		"after": ["Quiet, isn't it? I keep waking up to check.", "They left a digger behind. The kids have named it Susan.", "I can hear frogs again. I'd forgotten I don't like frogs."],
+		"now": ["Mind the moss. It minds you.", "The diggers start at six. In the MORNING.",
+		"You're the courier! You're shorter than your ship.", "My roof was over there yesterday.", "If it's yellow and it's humming, run."],
+		"after": ["Quiet, isn't it? I keep waking up to check.", "They left a digger behind. The kids have named it Susan.",
+		"I can hear frogs again. I'd forgotten I don't like frogs."],
 		"letter": ["The Marshal kicked the gate on the left. It OPENED.", "Fen waved at the lamp last night. Waved!"],
 		"kid": ["Is he a bat or a robot?", "I can jump nearly as high as you.", "Do the spinny thing!"]},
 	"halcyon": {
-		"now": ["Mind the edge. There's rather a lot of it.", "Docking fee's gone up. While you were docking.", "I came for a day. That was the spring before last.", "The security's all in yellow now. It suits nobody.", "Don't look down. Look at the hats! Lovely hats."],
-		"after": ["The Archive's OPEN. I went in and read a book about bread.", "Yellow's gone out of fashion overnight. Funny, that.", "I leaned on a railing today. Just to celebrate."],
+		"now": ["Mind the edge. There's rather a lot of it.", "Docking fee's gone up. While you were docking.",
+		"I came for a day. That was the spring before last.", "The security's all in yellow now. It suits nobody.",
+		"Don't look down. Look at the hats! Lovely hats."],
+		"after": ["The Archive's OPEN. I went in and read a book about bread.", "Yellow's gone out of fashion overnight. Funny, that.",
+		"I leaned on a railing today. Just to celebrate."],
 		"letter": ["Read the sign over Mags's till. Go on. Very quietly.", "NO REFUNDS. I've had it put on a mug."],
-		"kid": ["I dropped a grape off the edge. It's STILL FALLING.", "Can your ship do a loop? Mum says no. Can it?", "I'm going to live in the clouds. I mean, lower clouds."]},
+		"kid": ["I dropped a grape off the edge. It's STILL FALLING.", "Can your ship do a loop? Mum says no. Can it?",
+		"I'm going to live in the clouds. I mean, lower clouds."]},
 	"tessaly": {
-		"now": ["Can't stop. If I stop I freeze.", "Hat. HAT. Where is your hat?", "The boiler's making the noise again.", "Soup's at noon. It's always the same soup.", "Something's been knocking under the ice."],
-		"after": ["Warm toes. Both of them. Both FEET, I mean.", "The knocking stopped. I sort of miss it.", "It's nearly above freezing. I might take off a scarf."],
+		"now": ["Can't stop. If I stop I freeze.", "Hat. HAT. Where is your hat?", "The boiler's making the noise again.",
+		"Soup's at noon. It's always the same soup.", "Something's been knocking under the ice."],
+		"after": ["Warm toes. Both of them. Both FEET, I mean.", "The knocking stopped. I sort of miss it.",
+		"It's nearly above freezing. I might take off a scarf."],
 		"letter": ["Tove's talking to the boiler. The boiler's never been better.", "The fourth bolt! Of course it was the fourth bolt."],
 		"kid": ["I built a snow Pip. It fell over. It was very like him.", "Do your ears get cold? Do you HAVE ears?", "Race you to the generator!"]},
 	"solenne": {
-		"now": ["Shade's free. Everything else, ask.", "Three caravans late. That's not weather.", "Drink something. You look like a raisin.", "The sand gets in the bread. We call it seasoning.", "They told us the sky ended there."],
-		"after": ["A caravan came in singing! Badly, but singing.", "The radio works. It's mostly my cousin.", "New people every week now. I've run out of cups."],
+		"now": ["Shade's free. Everything else, ask.", "Three caravans late. That's not weather.",
+		"Drink something. You look like a raisin.", "The sand gets in the bread. We call it seasoning.",
+		"They told us the sky ended there."],
+		"after": ["A caravan came in singing! Badly, but singing.", "The radio works. It's mostly my cousin.",
+		"New people every week now. I've run out of cups."],
 		"letter": ["There's water behind the well house. You didn't hear it from me.", "The Elder's been humming. The Elder does not hum."],
 		"kid": ["My camel can beat your ship.", "Is space hot or cold? Mum says both.", "Can I hold the wrench? I'll be careful. I won't be."]},
 	"embrys": {
-		"now": ["Don't sit there. Don't sit anywhere, really.", "It's not smoke, it's atmosphere.", "Eyebrows? Haven't had any since spring.", "That's lava. That's also lava.", "The refinery never sleeps, so nor do we."],
-		"after": ["The serpent went by last night. Didn't eat anyone. Lovely.", "Shift ends at five now. I don't know what to DO at five.", "You can smell the glass cooling. Like rain, but expensive."],
+		"now": ["Don't sit there. Don't sit anywhere, really.", "It's not smoke, it's atmosphere.",
+		"Eyebrows? Haven't had any since spring.", "That's lava. That's also lava.", "The refinery never sleeps, so nor do we."],
+		"after": ["The serpent went by last night. Didn't eat anyone. Lovely.", "Shift ends at five now. I don't know what to DO at five.",
+		"You can smell the glass cooling. Like rain, but expensive."],
 		"letter": ["There's a peg with the lad's name on it. Don't tell Otto we've seen.", "Otto smiled. We all went and checked the gauges."],
-		"kid": ["I'm allowed in the forge when I'm twelve. I'm nine and three quarters.", "I found a rock and it was a different rock INSIDE.", "Your robot's hot. I mean his casing."]},
+		"kid": ["I'm allowed in the forge when I'm twelve. I'm nine and three quarters.",
+		"I found a rock and it was a different rock INSIDE.", "Your robot's hot. I mean his casing."]},
 	"oriel": {
-		"now": ["Tide's in. Or out. One of the two.", "Careful, the path shines when it's wet.", "Ships in the north bay, and not one of them waves.", "I dreamt about the deep place again.", "Fresh kelp! It's better than it sounds. It isn't."],
-		"after": ["The causeway's lit all night. I go and stand on it.", "No more grey ships. The fish have come back to look.", "I took the boards off my windows. There's a VIEW."],
+		"now": ["Tide's in. Or out. One of the two.", "Careful, the path shines when it's wet.",
+		"Ships in the north bay, and not one of them waves.", "I dreamt about the deep place again.",
+		"Fresh kelp! It's better than it sounds. It isn't."],
+		"after": ["The causeway's lit all night. I go and stand on it.", "No more grey ships. The fish have come back to look.",
+		"I took the boards off my windows. There's a VIEW."],
 		"letter": ["Who hung the red lamp outside the end house? It's lovely.", "Miss Perla's got visitors. Miss PERLA."],
-		"kid": ["I caught a crab and it caught me back.", "Do you like swimming? You look like you like swimming.", "If you listen to that shell it's just a shell."]},
+		"kid": ["I caught a crab and it caught me back.", "Do you like swimming? You look like you like swimming.",
+		"If you listen to that shell it's just a shell."]},
 	"kaldra": {
-		"now": ["Mind your head. Everything here's a girder.", "They're cutting up the mountain and calling it progress.", "I had a hammer. Somebody's borrowed my hammer.", "Third shift. Or first. What day is it?", "Hear that? That's a bearing going."],
-		"after": ["The Titan nodded at me. I nodded back. What else can you do?", "The harvesters make very good sheds.", "Quietest it's been in years, and it's still deafening."],
+		"now": ["Mind your head. Everything here's a girder.", "They're cutting up the mountain and calling it progress.",
+		"I had a hammer. Somebody's borrowed my hammer.", "Third shift. Or first. What day is it?", "Hear that? That's a bearing going."],
+		"after": ["The Titan nodded at me. I nodded back. What else can you do?", "The harvesters make very good sheds.",
+		"Quietest it's been in years, and it's still deafening."],
 		"letter": ["The big spoon's back on the anvil where it belongs.", "There's a very tidy hole in the canteen now. We put a plant in it."],
 		"kid": ["When I grow up I'm going to be a crane.", "My dad can lift a truck. A SMALL truck.", "Clang clang clang! That's my name in hammer."]},
 	"meridian": {
-		"now": ["Morning. Or evening. It's always both.", "Forty credits for a road! It's a ROAD.", "The woollies don't like the drones.", "Sit, sit. The kettle's older than the road.", "Walk on the warm side."],
-		"after": ["The Lantern's lit. You can see it from under a blanket.", "No toll, no tollman. We held a small feast.", "I might walk all the way this time. I say that every time."],
+		"now": ["Morning. Or evening. It's always both.", "Forty credits for a road! It's a ROAD.", "The woollies don't like the drones.",
+		"Sit, sit. The kettle's older than the road.", "Walk on the warm side."],
+		"after": ["The Lantern's lit. You can see it from under a blanket.", "No toll, no tollman. We held a small feast.",
+		"I might walk all the way this time. I say that every time."],
 		"letter": ["Everybody's singing the last verse. Nobody knows how to stop.", "It HAD an ending! All these years it had an ending."],
 		"kid": ["That woolly's called Gerald. So's that one.", "Are we nearly there? Is anybody?", "I've never seen night. I've seen it from here."]},
 	"haven": {
-		"now": ["Jax! You still owe me a window. I have kept count.", "They took my kettle. A KETTLE. It had a tag on it.", "Look at the size of you. Look at the HAIR.", "Read before you sign, that's all I'm saying.", "The field's humming. Fields shouldn't."],
-		"after": ["Kettle's back! It's got a tag on it. I'm keeping the tag.", "First harvest we've owned in a year.", "You'll stay for supper. That wasn't a question."],
+		"now": ["Jax! You still owe me a window. I have kept count.", "They took my kettle. A KETTLE. It had a tag on it.",
+		"Look at the size of you. Look at the HAIR.", "Read before you sign, that's all I'm saying.",
+		"The field's humming. Fields shouldn't."],
+		"after": ["Kettle's back! It's got a tag on it. I'm keeping the tag.", "First harvest we've owned in a year.",
+		"You'll stay for supper. That wasn't a question."],
 		"letter": ["Three chicks! Left of the falls. Ask Kito. Actually don't, you'll be there all day.", "The Ranger's sharpened a new pencil. It's serious."],
 		"kid": ["You used to live HERE? That's so normal.", "My gran says you broke that fence.", "When I'm a courier I'm having TWO robots."]},
 	"vesper": {
-		"now": ["Gust of ninety. Write it down.", "Hold on to something. Not me.", "The Syndicate came again. We wrote that down too.", "If your hair stands up, lie down.", "Tea? It's horizontal, but it's hot."],
+		"now": ["Gust of ninety. Write it down.", "Hold on to something. Not me.", "The Syndicate came again. We wrote that down too.",
+		"If your hair stands up, lie down.", "Tea? It's horizontal, but it's hot."],
 		"after": ["Calm. Force two. I don't trust it.", "I hung washing OUT. It was still there!", "We've had to invent a word for 'nice day'."],
 		"letter": ["Hollis was on the roof till morning. Just looking up.", "Best reading we've ever logged, that. 'Stars.'"],
 		"kid": ["I've been struck twice! Nearly.", "I'm holding on to the railing. It's a GAME.", "Can he fly in this? Can he? Can he?"]},
 	"farthing": {
-		"now": ["I'm not lost. I'm misfiled.", "Mind the drones. They're very thorough.", "Whatever you do, don't stand still near tape.", "I've been here so long I've got a shelf.", "Is that your handwriting? It explains a lot."],
-		"after": ["I'm going home! First class!", "It says 'thank you' now, the big one. After every parcel.", "They're delivering again. I got a birthday card. It's from when I was six."],
+		"now": ["I'm not lost. I'm misfiled.", "Mind the drones. They're very thorough.", "Whatever you do, don't stand still near tape.",
+		"I've been here so long I've got a shelf.", "Is that your handwriting? It explains a lot."],
+		"after": ["I'm going home! First class!", "It says 'thank you' now, the big one. After every parcel.",
+		"They're delivering again. I got a birthday card. It's from when I was six."],
 		"letter": ["Clementine sat down. For a whole afternoon. We tiptoed.", "Somebody's put a cushion on the Returns Desk chair."],
 		"kid": ["I posted myself! It WORKED!", "I've got eleven stamps on. That one's a dinosaur.", "Do you know the way to anywhere?"]},
 	"jubilee": {
-		"now": ["Free entry! I can't find the exit.", "I've won nothing nine times. I'm due.", "That duck looked at me.", "Don't play the wheel. I've still got one shoe.", "The candyfloss is the only honest thing here."],
+		"now": ["Free entry! I can't find the exit.", "I've won nothing nine times. I'm due.", "That duck looked at me.",
+		"Don't play the wheel. I've still got one shoe.", "The candyfloss is the only honest thing here."],
 		"after": ["I won a bear! An actual BEAR! The toy sort!", "The way out's open. I'm staying for one more go.", "It's much more fun when you can win."],
 		"letter": ["Forty-one! Somebody finally called forty-one!", "Wren's been round with the prize three times. Everyone claps every time."],
 		"kid": ["I went on the Comet FOUR TIMES. I was sick TWICE.", "Can I have a go on your boots?", "That horse is the fast one. I've tested."]},
@@ -99,7 +128,6 @@ var _grid := AStarGrid2D.new()
 var _floor := {}                 # cell -> height of the ground there
 var _open: Array[Vector2i] = []
 var _people: Array[Walker] = []
-var _player: Player
 var _said: Array[String] = []
 var _names: Array[NPC] = []
 var _turn := 0.0                 # how long until another of them may speak up
@@ -184,7 +212,8 @@ func _survey() -> void:
 			if not parts.any(func(g): return (Vector2(c) * CELL).distance_to(g[0]) <= g[1]):
 				continue
 			var h := Terrain.height_at(p.x, p.y)
-			if minf(minf(Terrain.height_at(p.x + 1.6, p.y), Terrain.height_at(p.x - 1.6, p.y)), minf(Terrain.height_at(p.x, p.y + 1.6), Terrain.height_at(p.x, p.y - 1.6))) < h - 3.0:
+			if minf(minf(Terrain.height_at(p.x + 1.6, p.y), Terrain.height_at(p.x - 1.6, p.y)),
+					minf(Terrain.height_at(p.x, p.y + 1.6), Terrain.height_at(p.x, p.y - 1.6))) < h - 3.0:
 				continue
 			var ray := PhysicsRayQueryParameters3D.create(Vector3(p.x, h + 1.5, p.y), Vector3(p.x, h - 1.0, p.y))
 			var hit := space.intersect_ray(ray)
@@ -270,7 +299,8 @@ func floor_at(p: Vector3) -> float:
 	var t := f - Vector2(c)
 	var h := 0.0
 	var w := 0.0
-	for g in [[Vector2i(0, 0), (1.0 - t.x) * (1.0 - t.y)], [Vector2i(1, 0), t.x * (1.0 - t.y)], [Vector2i(0, 1), (1.0 - t.x) * t.y], [Vector2i(1, 1), t.x * t.y]]:
+	for g in [[Vector2i(0, 0), (1.0 - t.x) * (1.0 - t.y)], [Vector2i(1, 0), t.x * (1.0 - t.y)], [Vector2i(0, 1), (1.0 - t.x) * t.y],
+			[Vector2i(1, 1), t.x * t.y]]:
 		if _floor.has(c + g[0]):
 			h += _floor[c + g[0]] * g[1]
 			w += g[1]
@@ -376,8 +406,11 @@ class Walker extends Node3D:
 		t.add_child(w)
 		w.model = Humanoid.new()
 		w.add_child(w.model)
-		var skin: Color = [Color(0.86, 0.7, 0.58), Color(0.55, 0.38, 0.28), Color(0.72, 0.52, 0.4), Color(0.36, 0.25, 0.19), Color(0.92, 0.78, 0.68)][(i * 2 + hash(t.world)) % 5]
-		var style := {"skin": skin, "hair": [Color(0.12, 0.09, 0.07), Color(0.42, 0.26, 0.14), Color(0.68, 0.5, 0.28), Color(0.6, 0.6, 0.62)][(i + hash(t.world)) % 4], "top": wear, "accent": wear.lightened(0.35), "bottom": Color(0.28, 0.27, 0.3).lerp(wear, 0.2),
+		var skin: Color = [Color(0.86, 0.7, 0.58), Color(0.55, 0.38, 0.28), Color(0.72, 0.52, 0.4), Color(0.36, 0.25, 0.19),
+			Color(0.92, 0.78, 0.68)][(i * 2 + hash(t.world)) % 5]
+		var style := {"skin": skin, "hair": [Color(0.12, 0.09, 0.07), Color(0.42, 0.26, 0.14), Color(0.68, 0.5, 0.28),
+			Color(0.6, 0.6, 0.62)][(i + hash(t.world)) % 4], "top": wear, "accent": wear.lightened(0.35),
+			"bottom": Color(0.28, 0.27, 0.3).lerp(wear, 0.2),
 			"hair_style": ["short", "long", "bun"][i % 3], "hat": ["", "cap", "", "goggles", ""][i % 5]}
 		w.model.build(NPC._kindred("", "", style))
 		if p_kid:

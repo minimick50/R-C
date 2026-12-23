@@ -1,36 +1,17 @@
-extends Node3D
+extends EpisodeWorld
 ## Port Halcyon: a trade city on floating mesas above the cloud sea. Episode 2's hub and missions:
 ## the sealed Archive, Krell's depot and Commander Korr, the Gauntlet arena and the lost mail.
 
-const QuestData := preload("res://scripts/quests.gd")
-
-var player: Player
-var pip: Pip
-var hud: HUD
-var dialogue: DialogueUI
-var menus: GameMenus
-var sun: DirectionalLight3D
-
-var ship_root: Node3D
 var prom := {}
 var archive := {}
 var depot := {}
 var reactor := {}
 var arena := {}
-var npcs := {}
-var markers := {}
-var triggers: Array = []      # [centre, radius, callable]
 var korr: Korr
 var generators: Array[ShieldGenerator] = []
 var pads: Array = []          # [node, landing target]
 var skiffs: Array = []        # [pivot, speed]
-var checkpoint := Vector3.ZERO
-var checkpoint_yaw := 0.0
 
-var _marker_t := 0.0
-var _save_t := 0.0
-var _ui_cooldown := 0.0
-var _launching := false
 var _korr_fight := false
 var _recovering := false
 var _safe_pos := Vector3.ZERO
@@ -48,6 +29,8 @@ const AREA_NAMES := {
 }
 
 func _ready() -> void:
+	checkpoint_key = "checkpoint_h"
+	trigger_height = 6.0
 	Game.in_menu = false
 	Game.location = "halcyon"
 	Game.markers = markers
@@ -74,9 +57,6 @@ func _ready() -> void:
 		_intro()
 	else:
 		hud.show_area("PORT HALCYON")
-
-func _exit_tree() -> void:
-	Terrain.reset_world()
 
 # ================================================================== environment
 func _build_environment() -> void:
@@ -183,7 +163,8 @@ func _build_sky_scenery() -> void:
 			var size := Vector3(rng.randf_range(5, 12), hh / 4.0, rng.randf_range(5, 12))
 			towers[k % 2].append(Transform3D(Basis(Vector3.UP, a + k * 0.8) * Basis.from_scale(size * Vector3(1.15, 1.25, 1.15)), base + off))
 	for k in 2:
-		Models.many(self, "town/sky_tower", towers[k], {"plates_steel": [Color(0.92, 0.88, 0.86), Color(0.78, 0.68, 0.74)][k], "glow_cool": [Color(1.0, 0.7, 0.4), Color(0.4, 0.9, 1.0)][k]}, {"shadow": false, "bump": 0.0})
+		Models.many(self, "town/sky_tower", towers[k], {"plates_steel": [Color(0.92, 0.88, 0.86), Color(0.78, 0.68, 0.74)][k],
+			"glow_cool": [Color(1.0, 0.7, 0.4), Color(0.4, 0.9, 1.0)][k]}, {"shadow": false, "bump": 0.0})
 	# A ringed giant low on the horizon
 	var planet := MeshInstance3D.new()
 	var psm := SphereMesh.new()
@@ -327,44 +308,39 @@ func _build_world() -> void:
 	for id in ["isle_n", "isle_w", "isle_e", "isle_sw", "isle_far"]:
 		Skyport.lamp(self, Skyport.centre(id) + Vector3(3.5, 0, 0), Color(0.4, 0.9, 1.0))
 
-func _marker(id: String, pos: Vector3) -> Node3D:
-	var m := Node3D.new()
-	add_child(m)
-	m.global_position = pos
-	markers[id] = m
-	return m
-
-func _style(skin: Color, hair: Color, hair_style: String, top: Color, top2: Color, pants: Color, extra := {}) -> Dictionary:
-	var d := {"skin": skin, "hair": hair, "hair_style": hair_style, "top": top, "top2": top2, "pants": pants}
-	d.merge(extra, true)
-	return d
-
 func _build_npcs() -> void:
 	var c := Skyport.centre("prom")
 	var at := func(deg: float, r: float) -> Vector3:
 		var a := deg_to_rad(deg)
 		return c + Vector3(sin(a), 0, cos(a)) * r
 	npcs["rook"] = NPC.create(self, "rook", "Rook Adeyemi", "Harbourmaster", at.call(35.0, 25.0), 35.0 + 180.0,
-		_style(Color(0.35, 0.24, 0.18), Color(0.85, 0.85, 0.85), "short", Color(0.2, 0.3, 0.5), Color(0.9, 0.75, 0.3), Color(0.2, 0.22, 0.3), {"hat": "cap", "beard": true, "scale": 1.05}), _talk_rook)
+		_style(Color(0.35, 0.24, 0.18), Color(0.85, 0.85, 0.85), "short", Color(0.2, 0.3, 0.5), Color(0.9, 0.75, 0.3),
+		Color(0.2, 0.22, 0.3), {"hat": "cap", "beard": true, "scale": 1.05}), _talk_rook)
 	npcs["pell"] = NPC.create(self, "pell", "Pell", "Postmaster", at.call(80.0, 25.0), 80.0 + 180.0,
-		_style(Color(0.9, 0.75, 0.65), Color(0.75, 0.75, 0.78), "bald", Color(0.25, 0.35, 0.6), Color(0.95, 0.5, 0.15), Color(0.3, 0.3, 0.35), {"beard": true, "scale": 0.95}), _talk_pell)
+		_style(Color(0.9, 0.75, 0.65), Color(0.75, 0.75, 0.78), "bald", Color(0.25, 0.35, 0.6), Color(0.95, 0.5, 0.15),
+		Color(0.3, 0.3, 0.35), {"beard": true, "scale": 0.95}), _talk_pell)
 	npcs["juno"] = NPC.create(self, "juno", "Juno", "Bartender", at.call(175.0, 25.5), 175.0 + 180.0,
 		_style(Color(0.55, 0.38, 0.3), Color(0.9, 0.35, 0.55), "bun", Color(0.15, 0.15, 0.18), Color(0.95, 0.75, 0.3), Color(0.15, 0.15, 0.18)), _talk_juno)
 	npcs["mags"] = NPC.create(self, "mags", "Mags", "Armourer", at.call(-92.0, 25.0), -92.0 + 180.0,
-		_style(Color(0.85, 0.65, 0.52), Color(0.95, 0.85, 0.5), "short", Color(0.3, 0.3, 0.33), Color(0.9, 0.25, 0.4), Color(0.25, 0.25, 0.28), {"hat": "goggles", "gloves": Color(0.2, 0.2, 0.22)}), _talk_mags)
+		_style(Color(0.85, 0.65, 0.52), Color(0.95, 0.85, 0.5), "short", Color(0.3, 0.3, 0.33), Color(0.9, 0.25, 0.4),
+		Color(0.25, 0.25, 0.28), {"hat": "goggles", "gloves": Color(0.2, 0.2, 0.22)}), _talk_mags)
 	var gp: Vector3 = archive["gate_point"]
 	var ac := Skyport.centre("archive")
 	var side := (gp - ac).cross(Vector3.UP).normalized()
 	var face := rad_to_deg(atan2(gp.x - ac.x, gp.z - ac.z))
 	npcs["sefa"] = NPC.create(self, "sefa", "Sefa Ondine", "Archivist", gp + side * 2.2, face,
-		_style(Color(0.4, 0.28, 0.22), Color(0.1, 0.08, 0.08), "long", Color(0.35, 0.3, 0.6), Color(0.9, 0.75, 0.35), Color(0.3, 0.25, 0.45), {"hat": ""}), _talk_sefa)
+		_style(Color(0.4, 0.28, 0.22), Color(0.1, 0.08, 0.08), "long", Color(0.35, 0.3, 0.6), Color(0.9, 0.75, 0.35),
+		Color(0.3, 0.25, 0.45), {"hat": ""}), _talk_sefa)
 	npcs["ilsa"] = NPC.create(self, "ilsa", "Dr. Ilsa Varn", "Archaeologist", gp - side * 2.2, face,
-		_style(Color(0.88, 0.7, 0.58), Color(0.55, 0.35, 0.18), "long", Color(0.75, 0.6, 0.4), Color(0.45, 0.35, 0.25), Color(0.3, 0.28, 0.25), {"hat": "goggles"}), _talk_ilsa)
+		_style(Color(0.88, 0.7, 0.58), Color(0.55, 0.35, 0.18), "long", Color(0.75, 0.6, 0.4), Color(0.45, 0.35, 0.25),
+		Color(0.3, 0.28, 0.25), {"hat": "goggles"}), _talk_ilsa)
 	var arc := Skyport.centre("arena")
 	var abr: Vector2 = Skyport.BRIDGES[3][1]
 	var to_bridge := (Vector3(abr.x, arc.y, abr.y) - arc).normalized()
-	npcs["vexa"] = NPC.create(self, "vexa", "Vexa", "Gauntlet promoter", arc + to_bridge * 15.0 + to_bridge.cross(Vector3.UP) * 3.0, rad_to_deg(atan2(-to_bridge.x, -to_bridge.z)),
-		_style(Color(0.75, 0.55, 0.45), Color(0.85, 0.2, 0.6), "long", Color(0.95, 0.85, 0.95), Color(0.85, 0.2, 0.6), Color(0.2, 0.15, 0.25), {"scale": 1.04}), _talk_vexa)
+	npcs["vexa"] = NPC.create(self, "vexa", "Vexa", "Gauntlet promoter", arc + to_bridge * 15.0 + to_bridge.cross(Vector3.UP) * 3.0,
+		rad_to_deg(atan2(-to_bridge.x, -to_bridge.z)),
+		_style(Color(0.75, 0.55, 0.45), Color(0.85, 0.2, 0.6), "long", Color(0.95, 0.85, 0.95), Color(0.85, 0.2, 0.6),
+		Color(0.2, 0.15, 0.25), {"scale": 1.04}), _talk_vexa)
 	for id in ["rook", "pell", "mags", "sefa", "ilsa", "vexa"]:
 		markers["npc_" + id] = npcs[id]
 	npcs["rook"].marker_check = func(): return "!" if Game.at_stage("port_of_call", 1) else ""
@@ -381,17 +357,24 @@ func _build_npcs() -> void:
 		return ""
 	# Promenade crowd
 	var folk := [
-		["Tamsin", Color(0.9, 0.75, 0.62), Color(0.3, 0.55, 0.75), "", 20.0, 14.0, "Don't lean on the railings. My cousin leaned on the railings. He's fine, he just lives on a lower mesa now."],
-		["Dov", Color(0.55, 0.4, 0.3), Color(0.85, 0.55, 0.25), "cap", 120.0, 16.0, "Krell doubled the docking fees. Then they doubled them again. I'm starting to think they're bad at maths on purpose."],
-		["Ines", Color(0.72, 0.52, 0.4), Color(0.65, 0.35, 0.55), "", -60.0, 15.0, "The Archive's been here longer than the city. They built Halcyon around it, not the other way round."],
-		["Brannoc", Color(0.82, 0.66, 0.55), Color(0.4, 0.45, 0.35), "goggles", -120.0, 18.0, "Jump pads are perfectly safe. Statistically. Mostly. Bring a friend to point and laugh."],
-		["Lio", Color(0.6, 0.45, 0.38), Color(0.9, 0.85, 0.8), "", 100.0, 12.0, "I saw a man in Krell armour shouting at a vending machine yesterday. The machine won."],
-		["Wren", Color(0.88, 0.7, 0.6), Color(0.35, 0.65, 0.6), "cap", 230.0, 14.0, "The Gauntlet's on tonight. Vexa says the robots are 'mostly' decommissioned. She says that every night."],
+		["Tamsin", Color(0.9, 0.75, 0.62), Color(0.3, 0.55, 0.75), "", 20.0, 14.0,
+		"Don't lean on the railings. My cousin leaned on the railings. He's fine, he just lives on a lower mesa now."],
+		["Dov", Color(0.55, 0.4, 0.3), Color(0.85, 0.55, 0.25), "cap", 120.0, 16.0,
+		"Krell doubled the docking fees. Then they doubled them again. I'm starting to think they're bad at maths on purpose."],
+		["Ines", Color(0.72, 0.52, 0.4), Color(0.65, 0.35, 0.55), "", -60.0, 15.0,
+		"The Archive's been here longer than the city. They built Halcyon around it, not the other way round."],
+		["Brannoc", Color(0.82, 0.66, 0.55), Color(0.4, 0.45, 0.35), "goggles", -120.0, 18.0,
+		"Jump pads are perfectly safe. Statistically. Mostly. Bring a friend to point and laugh."],
+		["Lio", Color(0.6, 0.45, 0.38), Color(0.9, 0.85, 0.8), "", 100.0, 12.0,
+		"I saw a man in Krell armour shouting at a vending machine yesterday. The machine won."],
+		["Wren", Color(0.88, 0.7, 0.6), Color(0.35, 0.65, 0.6), "cap", 230.0, 14.0,
+		"The Gauntlet's on tonight. Vexa says the robots are 'mostly' decommissioned. She says that every night."],
 	]
 	for f in folk:
 		var nm: String = f[0]
 		var line: String = f[6]
-		var style := _style(f[1], Color(0.15, 0.1, 0.07), ["short", "long", "bun"][randi() % 3], f[2], f[2].darkened(0.3), Color(0.28, 0.27, 0.3), {"hat": f[3]})
+		var style := _style(f[1], Color(0.15, 0.1, 0.07), ["short", "long", "bun"][randi() % 3], f[2], f[2].darkened(0.3),
+			Color(0.28, 0.27, 0.3), {"hat": f[3]})
 		var npc := NPC.create(self, nm.to_lower(), nm, "", at.call(f[4], f[5]), randf() * 360.0, style, func():
 			_talk([[nm, line]]))
 		npc.wander = true
@@ -444,7 +427,8 @@ func _build_pickups() -> void:
 			p2.collected.connect(_on_parcel)
 	var first_parcel: Vector3 = Skyport.centre("isle_n", 1.0)
 	_marker("parcel", first_parcel)
-	for s in [[Vector2(70, -28), "health"], [Vector2(98, -14), "bolts"], [Vector2(80, -100), "health"], [Vector2(96, -100), "bolts"], [Vector2(-70, 70), "health"]]:
+	for s in [[Vector2(70, -28), "health"], [Vector2(98, -14), "bolts"], [Vector2(80, -100), "health"], [Vector2(96, -100), "bolts"],
+			[Vector2(-70, 70), "health"]]:
 		Pickup.place(self, Skyport.point(s[0].x, s[0].y, 0.6), s[1], 25 if s[1] == "health" else 4)
 
 func _build_player() -> void:
@@ -497,7 +481,9 @@ func _build_triggers() -> void:
 # ================================================================== map hooks
 func map_info() -> Dictionary:
 	var places := []
-	for p in [["Landing pad", "pad"], ["The Promenade", "prom"], ["The Archive", "archive"], ["The Court", "court"], ["Krell depot", "depot"], ["Reactor deck", "reactor"], ["The Gauntlet", "arena"], ["The Cloudwharf", "wharf"], ["The nets", "nets"], ["The lookout", "lookout"]]:
+	for p in [["Landing pad", "pad"], ["The Promenade", "prom"], ["The Archive", "archive"], ["The Court", "court"],
+			["Krell depot", "depot"], ["Reactor deck", "reactor"], ["The Gauntlet", "arena"], ["The Cloudwharf", "wharf"],
+			["The nets", "nets"], ["The lookout", "lookout"]]:
 		places.append([p[0], Skyport.MESAS[p[1]][0]])
 	return {"title": "PORT HALCYON  -  HARBOUR CHART", "half": Skyport.HALF, "places": places}
 
@@ -557,11 +543,6 @@ func _move_archivists_inside() -> void:
 		n._target = p
 		n._base_yaw = deg_to_rad(face)
 		n.model.rotation.y = n._base_yaw
-
-func _set_checkpoint(pos: Vector3, yaw: float) -> void:
-	checkpoint = pos
-	checkpoint_yaw = yaw
-	Game.flags["checkpoint_h"] = [pos.x, pos.y, pos.z, yaw]
 
 # ================================================================== frame
 func _process(delta: float) -> void:
@@ -657,7 +638,8 @@ func _fall_recover() -> void:
 	_recovering = false
 	player.take_damage(10.0, player.global_position, "fall")
 	if not player.dead:
-		Game.say("Pip", ["Caught you. The emergency tether is not a toy.", "That's a long way down. Let's not.", "Tether engaged. You're welcome."].pick_random())
+		Game.say("Pip", ["Caught you. The emergency tether is not a toy.", "That's a long way down. Let's not.",
+			"Tether engaged. You're welcome."].pick_random())
 
 func _update_jump_pads(delta: float) -> void:
 	_pad_cd -= delta
@@ -675,29 +657,6 @@ func _update_jump_pads(delta: float) -> void:
 			Sfx.play("boost", 0.0, 0.8)
 			FX.ring(n.global_position + Vector3.UP * 0.3, Color(0.3, 0.95, 1.0), 3.0, 0.4)
 			return
-
-func _unhandled_input(event: InputEvent) -> void:
-	if dialogue.active or _launching or menus.is_open():
-		return
-	if event.is_action_pressed("pause"):
-		menus.open("pause")
-	elif event.is_action_pressed("journal"):
-		menus.open("journal")
-	elif event.is_action_pressed("map"):
-		menus.open("map")
-	elif event is InputEventMouseButton and event.pressed and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
-		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-
-func _notification(what: int) -> void:
-	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and menus and not menus.is_open() and not dialogue.active and not _launching:
-		menus.open("pause")
-
-func _check_triggers() -> void:
-	var p := player.global_position
-	for t in triggers:
-		var c: Vector3 = t[0]
-		if Vector2(p.x - c.x, p.z - c.z).length() < t[1] and abs(p.y - c.y) < 6.0:
-			t[2].call()
 
 func _check_area() -> void:
 	var p := player.global_position
@@ -728,13 +687,6 @@ func _update_dynamic_markers() -> void:
 		markers["parcel"].global_position = best.global_position
 
 # ================================================================== dialogue helpers
-func _talk(lines: Array, on_done := Callable()) -> void:
-	player.velocity = Vector3(0, player.velocity.y, 0)
-	dialogue.start(lines, on_done)
-
-func _choice(options: Array) -> Dictionary:
-	return {"choices": options}
-
 # ================================================================== arrival
 func _intro() -> void:
 	Game.flags["halcyon_intro"] = true
@@ -766,152 +718,34 @@ func _on_ship_hatch() -> void:
 	if Game.at_stage("the_archive", 3) or Game.is_quest_done("the_archive"):
 		opts.append(["Launch for Tessaly.", _launch_tessaly])
 	if Game.quests.has("far_side"):
-		opts.append(["Fly to Solenne.", _travel_solenne])
+		opts.append(["Fly to Solenne.", _travel.bind("solenne")])
 	if Game.quests.has("lane_seven"):
-		opts.append(["Fly to Embrys.", _travel_embrys])
+		opts.append(["Fly to Embrys.", _travel.bind("embrys")])
 	if Game.quests.has("deep_water"):
-		opts.append(["Fly to Oriel.", _travel_oriel])
+		opts.append(["Fly to Oriel.", _travel.bind("oriel")])
 	if Game.quests.has("foundry_fall"):
-		opts.append(["Fly to Kaldra.", _travel_kaldra])
+		opts.append(["Fly to Kaldra.", _travel.bind("kaldra")])
 	if Game.quests.has("off_the_edge"):
-		opts.append(["Fly to Meridian.", _travel_meridian])
+		opts.append(["Fly to Meridian.", _travel.bind("meridian")])
 	if Game.quests.has("the_garden"):
-		opts.append(["Fly to Seren.", _travel_seren])
+		opts.append(["Fly to Seren.", _travel.bind("seren")])
 		if Game.quests.has("homecoming"):
-			opts.append(["Fly home to Haven Falls (Verdance).", _travel_haven])
+			opts.append(["Fly home to Haven Falls (Verdance).", _travel.bind("haven")])
 			if Game.quests.has("return_to_sender"):
-				opts.append(["Fly to Vesper.", _travel_vesper])
+				opts.append(["Fly to Vesper.", _travel.bind("vesper")])
 				if Game.quests.has("returns_desk") or Game.at_stage("dead_letters", 1):
-					opts.append(["Fly to Farthing.", _travel_farthing])
+					opts.append(["Fly to Farthing.", _travel.bind("farthing")])
 					if Game.quests.has("golden_ticket"):
-						opts.append(["Fly to Jubilee.", _travel_jubilee])
-	opts.append(["Fly back to Verdance.", _travel_verdance])
+						opts.append(["Fly to Jubilee.", _travel.bind("jubilee")])
+	opts.append(["Fly back to Verdance.", _travel.bind("verdance")])
 	opts.append(["Not yet.", func(): pass])
 	_talk([
 		["Pip", "Where to, captain?" if not Game.at_stage("the_archive", 3) else "Coordinates for Tessaly are locked in. Ilsa's aboard."],
 		_choice(opts),
 	])
 
-func _on_ship_rest() -> void:
-	Game.heal(Game.max_health)
-	Game.bolts = Game.max_bolts
-	Game.stats_changed.emit()
-	_set_checkpoint(Skyport.centre("pad", 0.5) + Vector3(0, 0, -11.0), PI)
-	Game.player_position = player.global_position
-	Game.has_position = true
-	if Game.save_game():
-		Game.notify.emit("Game saved. Health and bolts restored.", Color(0.5, 1.0, 0.6))
-	Sfx.play("pickup", -2.0, 0.7)
-
-func _travel_verdance() -> void:
-	_launching = true
-	player.controls_enabled = false
-	Game.location = "verdance"
-	Game.has_position = false
-	Game.save_game()
-	await hud.fade_to(1.0, 1.0).finished
-	Sfx.start_ambience("")
-	get_tree().change_scene_to_file("res://scenes/jungle.tscn")
-
-func _travel_solenne() -> void:
-	_launching = true
-	player.controls_enabled = false
-	Game.location = "solenne"
-	Game.has_position = false
-	Game.save_game()
-	await hud.fade_to(1.0, 1.0).finished
-	Sfx.start_ambience("")
-	get_tree().change_scene_to_file("res://scenes/solenne.tscn")
-
-func _travel_meridian() -> void:
-	_launching = true
-	player.controls_enabled = false
-	Game.location = "meridian"
-	Game.has_position = false
-	Game.save_game()
-	await hud.fade_to(1.0, 1.0).finished
-	Sfx.start_ambience("")
-	get_tree().change_scene_to_file("res://scenes/meridian.tscn")
-
-func _travel_vesper() -> void:
-	_launching = true
-	player.controls_enabled = false
-	Game.location = "vesper"
-	Game.has_position = false
-	Game.save_game()
-	await hud.fade_to(1.0, 1.0).finished
-	Sfx.start_ambience("")
-	get_tree().change_scene_to_file("res://scenes/vesper.tscn")
-
-func _travel_farthing() -> void:
-	_launching = true
-	player.controls_enabled = false
-	Game.location = "farthing"
-	Game.has_position = false
-	Game.save_game()
-	await hud.fade_to(1.0, 1.0).finished
-	Sfx.start_ambience("")
-	get_tree().change_scene_to_file("res://scenes/farthing.tscn")
-
-func _travel_jubilee() -> void:
-	_launching = true
-	player.controls_enabled = false
-	Game.location = "jubilee"
-	Game.has_position = false
-	Game.save_game()
-	await hud.fade_to(1.0, 1.0).finished
-	Sfx.start_ambience("")
-	get_tree().change_scene_to_file("res://scenes/jubilee.tscn")
-
-func _travel_haven() -> void:
-	_launching = true
-	player.controls_enabled = false
-	Game.location = "haven"
-	Game.has_position = false
-	Game.save_game()
-	await hud.fade_to(1.0, 1.0).finished
-	Sfx.start_ambience("")
-	get_tree().change_scene_to_file("res://scenes/haven.tscn")
-
-func _travel_seren() -> void:
-	_launching = true
-	player.controls_enabled = false
-	Game.location = "seren"
-	Game.has_position = false
-	Game.save_game()
-	await hud.fade_to(1.0, 1.0).finished
-	Sfx.start_ambience("")
-	get_tree().change_scene_to_file("res://scenes/seren.tscn")
-
-func _travel_kaldra() -> void:
-	_launching = true
-	player.controls_enabled = false
-	Game.location = "kaldra"
-	Game.has_position = false
-	Game.save_game()
-	await hud.fade_to(1.0, 1.0).finished
-	Sfx.start_ambience("")
-	get_tree().change_scene_to_file("res://scenes/kaldra.tscn")
-
-func _travel_oriel() -> void:
-	_launching = true
-	player.controls_enabled = false
-	Game.location = "oriel"
-	Game.has_position = false
-	Game.save_game()
-	await hud.fade_to(1.0, 1.0).finished
-	Sfx.start_ambience("")
-	get_tree().change_scene_to_file("res://scenes/oriel.tscn")
-
-func _travel_embrys() -> void:
-	_launching = true
-	player.controls_enabled = false
-	Game.location = "embrys"
-	Game.has_position = false
-	Game.save_game()
-	await hud.fade_to(1.0, 1.0).finished
-	Sfx.start_ambience("")
-	get_tree().change_scene_to_file("res://scenes/embrys.tscn")
+func _rest_point() -> Vector3:
+	return Skyport.centre("pad", 0.5) + Vector3(0, 0, -11.0)
 
 func _launch_tessaly() -> void:
 	_launching = true
@@ -986,7 +820,9 @@ func _talk_rook() -> void:
 		_talk([["Rook", "Barrier's down. Cross the east bridge and give Krell my regards. Loudly."]])
 		return
 	_talk([
-		["Rook", ["Halcyon's been a free port for three centuries. Krell won't change that on my watch.", "Pad Seven is yours as long as you need it. No docking fees for friends.", "The jump pads were my idea. The safety tether was my wife's."].pick_random()],
+		["Rook", ["Halcyon's been a free port for three centuries. Krell won't change that on my watch.",
+		"Pad Seven is yours as long as you need it. No docking fees for friends.",
+		"The jump pads were my idea. The safety tether was my wife's."].pick_random()],
 	])
 
 func _talk_mags() -> void:
@@ -1009,7 +845,8 @@ func _talk_mags() -> void:
 				Game.say("Rook", "Barrier on the east bridge is down. Good hunting, courier.")))
 		return
 	_talk([
-		["Mags", ["Back for more? Good. Customers who come back are customers who survived.", "Everything in here is either loaded or about to be.", "If it shoots, I can make it shoot harder."].pick_random()],
+		["Mags", ["Back for more? Good. Customers who come back are customers who survived.",
+		"Everything in here is either loaded or about to be.", "If it shoots, I can make it shoot harder."].pick_random()],
 		_choice([
 			["Let's see the upgrades.", func(): menus.open("shop")],
 			["Just browsing.", func(): pass],
@@ -1145,9 +982,12 @@ func _talk_sefa() -> void:
 			_move_archivists_inside())
 		return
 	if Game.quests.has("the_archive"):
-		_talk([["Sefa", ["Mind the stacks. Some of those records are older than the city.", "Two hundred years I've waited to see those projectors turn. Well - the Archive has. I've only waited forty.", "Every chart in here was copied by hand from the Veil-builders' originals."].pick_random()]])
+		_talk([["Sefa", ["Mind the stacks. Some of those records are older than the city.",
+			"Two hundred years I've waited to see those projectors turn. Well - the Archive has. I've only waited forty.",
+			"Every chart in here was copied by hand from the Veil-builders' originals."].pick_random()]])
 		return
-	if Game.at_stage("hostile_takeover", 0) or Game.at_stage("hostile_takeover", 1) or Game.at_stage("hostile_takeover", 2) or Game.at_stage("hostile_takeover", 3):
+	if Game.at_stage("hostile_takeover", 0) or Game.at_stage("hostile_takeover", 1) or Game.at_stage("hostile_takeover",
+			2) or Game.at_stage("hostile_takeover", 3):
 		_talk([["Sefa", "The override key is somewhere in the Krell depot. Please be careful - Korr is not a reasonable man."]])
 		return
 	_talk([["Sefa", "Rook is on the Promenade, by the harbour office. Tell him Sefa sent you."]])
@@ -1176,7 +1016,8 @@ func _talk_ilsa() -> void:
 	if Game.at_stage("the_archive", 3) or Game.is_quest_done("the_archive"):
 		_talk([["Ilsa", "Tessaly's waiting. Whenever you're ready, captain."]])
 		return
-	_talk([["Ilsa", ["Sefa and I studied together. She was always the clever one. Don't tell her I said that.", "Korr wants the lens. He's not getting it.", "The Archive was here before the city. Before most cities."].pick_random()]])
+	_talk([["Ilsa", ["Sefa and I studied together. She was always the clever one. Don't tell her I said that.",
+		"Korr wants the lens. He's not getting it.", "The Archive was here before the city. Before most cities."].pick_random()]])
 
 # ================================================================== The Archive
 func _on_enter_archive() -> void:
@@ -1198,7 +1039,8 @@ func _align_projector(i: int) -> void:
 		Sfx.play("levelup", -2.0, 0.8)
 		Game.say("Pip", "Oh. Oh, that's beautiful. Ilsa - you need to see this.")
 	else:
-		Game.say("Pip", ["One down. The light's bending toward the centre.", "Two! The lens is humming. I didn't know lenses could hum."][min(Game.quests["the_archive"]["counter"], 1)])
+		Game.say("Pip", ["One down. The light's bending toward the centre.",
+			"Two! The lens is humming. I didn't know lenses could hum."][min(Game.quests["the_archive"]["counter"], 1)])
 
 func _light_projector(i: int) -> void:
 	var head: Node3D = archive["projectors"][i]
@@ -1217,7 +1059,9 @@ func _light_projector(i: int) -> void:
 # ================================================================== side jobs
 func _talk_juno() -> void:
 	_talk([
-		["Juno", ["Welcome to the Gilded Comet. Best view in the city, worst coffee in the sector.", "Korr's troopers drink here. They tip in Krell scrip. It's worth nothing, so they tip a lot.", "Vexa's Gauntlet is on the west mesa. Win it once and you'll never buy your own drink in here again."].pick_random()],
+		["Juno", ["Welcome to the Gilded Comet. Best view in the city, worst coffee in the sector.",
+		"Korr's troopers drink here. They tip in Krell scrip. It's worth nothing, so they tip a lot.",
+		"Vexa's Gauntlet is on the west mesa. Win it once and you'll never buy your own drink in here again."].pick_random()],
 		_choice([
 			["What's the word on Korr?", func():
 				dialogue.replace_remaining([
@@ -1226,7 +1070,8 @@ func _talk_juno() -> void:
 				])],
 			["Tell me about the Veil.", func():
 				dialogue.replace_remaining([
-					["Juno", "The Veil's the nebula out past the trade lanes. Ships go in, ships mostly come out, nobody's quite sure what's on the other side."],
+					["Juno",
+					"The Veil's the nebula out past the trade lanes. Ships go in, ships mostly come out, nobody's quite sure what's on the other side."],
 					["Juno", "The people who built the Archive came from there. Or went there. Depends who's telling it."],
 				])],
 			["Just looking around.", func(): pass],
@@ -1258,7 +1103,9 @@ func _talk_pell() -> void:
 			["Pell", "Here - your delivery fee, plus a little extra for the jump pads."],
 		], func(): Game.advance_quest("lost_mail"))
 		return
-	_talk([["Pell", ["Halcyon Post: three hundred years without losing a parcel. Well. Until last week.", "If you ever want a steady job, the post is always hiring.", "Rook says you're the best thing to happen to this port in years. Rook doesn't say that sort of thing."].pick_random()]])
+	_talk([["Pell", ["Halcyon Post: three hundred years without losing a parcel. Well. Until last week.",
+		"If you ever want a steady job, the post is always hiring.",
+		"Rook says you're the best thing to happen to this port in years. Rook doesn't say that sort of thing."].pick_random()]])
 
 func _on_parcel(_p: Pickup) -> void:
 	var have := 0
@@ -1270,11 +1117,6 @@ func _on_parcel(_p: Pickup) -> void:
 		Game.add_quest_counter("lost_mail")
 	elif not Game.quests.has("lost_mail") and have == 1:
 		Game.say("Pip", "This parcel's addressed to Halcyon Post. Somebody on the Promenade is missing their mail.")
-
-func _on_datapad(p: Pickup) -> void:
-	var pad: Array = QuestData.DATAPADS.get(p.uid, ["Datapad", ""])
-	Game.notify.emit("Record found: %s  (J to read)" % pad[0], Color(0.4, 0.9, 1.0))
-	Game.add_xp(20)
 
 # ================================================================== the Gauntlet
 func _talk_vexa() -> void:

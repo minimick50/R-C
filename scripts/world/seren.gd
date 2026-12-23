@@ -1,11 +1,9 @@
-extends Node3D
+extends EpisodeWorld
 ## Seren: the Makers' garden, Episode 9's hub and missions. Floating islands above a sea of cloud, tended
 ## by porcelain Keepers. Keeper-Warden Lio gives Jax the Lumen Tether; three Bloom Spires must be freed of
 ## Board siphon clamps to grow the Living Bridge to the Yard, where the Board has landed a harvest ark.
 ## Past the Yard, the Petal Way of hanging anchors leads to the Heart Garden, where Crane waits in the
 ## Liquidator. Two side jobs: Bramble's drifting Maker seeds, and Korr's bounty on the Underwriter.
-
-const QuestData := preload("res://scripts/quests.gd")
 
 class Clamp extends Node3D:
 	## A Board siphon clamp on a Bloom Spire. The tether rips it off.
@@ -36,19 +34,8 @@ class Clamp extends Node3D:
 		Sfx.play_at("clang", from, 2.0, 0.7)
 		level.call("_on_clamp_off", spire, index)
 
-var player: Player
-var pip: Pip
-var hud: HUD
-var dialogue: DialogueUI
-var menus: GameMenus
-var sun: DirectionalLight3D
-
-var ship_root: Node3D
 var korr_ship: Node3D
-var npcs := {}
-var markers := {}
 var doors := {}
-var triggers: Array = []      # [centre, radius, callable]
 var spires: Array = []        # Garden.bloom_spire dictionaries
 var clamps: Array = []        # [spire][index] -> Clamp
 var pylons: Array[ShieldGenerator] = []
@@ -60,19 +47,13 @@ var arena_seal: StaticBody3D
 var heart: Dictionary
 var liquidator: Liquidator
 var crane_npc: NPC
-var checkpoint := Vector3.ZERO
-var checkpoint_yaw := 0.0
 
 var _motes: CPUParticles3D
 var _orb: MeshInstance3D
 var _clouds: Array[MeshInstance3D] = []
-var _marker_t := 0.0
-var _save_t := 0.0
 var _safe_t := 0.0
 var _safe_pos := Vector3.ZERO
 var _recovering := false
-var _ui_cooldown := 0.0
-var _launching := false
 var _respawning := false
 var _fight := false
 var _area := ""
@@ -82,6 +63,7 @@ var _t := 0.0
 var _seen_isles := {}
 
 func _ready() -> void:
+	checkpoint_key = "checkpoint_g"
 	Game.in_menu = false
 	Game.location = "seren"
 	Game.markers = markers
@@ -120,9 +102,6 @@ func _ready() -> void:
 		_intro()
 	else:
 		hud.show_area("SEREN")
-
-func _exit_tree() -> void:
-	Terrain.reset_world()
 
 # ================================================================== environment
 func _build_environment() -> void:
@@ -294,12 +273,14 @@ func _build_scenery() -> void:
 		var rad := rng.randf_range(10.0, 30.0)
 		# A peak hung upside down, a green top, and a few trees on it
 		var sy := rad * rng.randf_range(0.032, 0.05)
-		roots.append(Transform3D(Basis(Vector3.RIGHT, PI).rotated(Vector3.UP, rng.randf() * TAU).scaled(Vector3(rad / 20.0, sy, rad / 20.0)), base - Vector3(0, 5.2 * sy + 0.4, 0)))
+		roots.append(Transform3D(Basis(Vector3.RIGHT, PI).rotated(Vector3.UP,
+			rng.randf() * TAU).scaled(Vector3(rad / 20.0, sy, rad / 20.0)), base - Vector3(0, 5.2 * sy + 0.4, 0)))
 		var cap := Build.sphere(self, rad * 1.02, Build.mat(Color(0.3, 0.58, 0.4), 0.95, 0.0, 0.0, "leaf"), base, Vector3(1, 0.14, 1), 28)
 		cap.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		for k in rng.randi_range(4, 8):
 			var o := Vector2.from_angle(rng.randf() * TAU) * rng.randf_range(0.1, 0.72) * rad
-			trees.append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * rng.randf_range(0.7, 1.3)), base + Vector3(o.x, rad * 0.14 * sqrt(1.0 - pow(o.length() / rad, 2.0)) - 0.6, o.y)))
+			trees.append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * rng.randf_range(0.7, 1.3)),
+				base + Vector3(o.x, rad * 0.14 * sqrt(1.0 - pow(o.length() / rad, 2.0)) - 0.6, o.y)))
 	Foliage.scatter(self, Cliffs.model("peak"), roots, Cliffs.rock("seren", Color(0.66, 0.63, 0.74), "cliff"), [], false)
 	Foliage.scatter(self, Foliage.plant("canopy"), trees, Foliage.tinted(Color(0.7, 1.25, 1.15)), [], false)
 	for m in [[Vector3(-380, 260, -560), 46.0, Color(0.95, 0.95, 1.0)], [Vector3(300, 180, -620), 22.0, Color(0.95, 0.85, 0.9)]]:
@@ -310,7 +291,8 @@ func _build_scenery() -> void:
 	for isl in Garden.ISLES:
 		var c: Vector2 = isl[1]
 		var r3: float = isl[2]
-		unders.append(Transform3D(Basis(Vector3.RIGHT, PI).rotated(Vector3.UP, r3).scaled(Vector3(r3 * 0.85 / 20.0, 0.85, r3 * 0.85 / 20.0)), Vector3(c.x, -8.0, c.y)))
+		unders.append(Transform3D(Basis(Vector3.RIGHT, PI).rotated(Vector3.UP,
+			r3).scaled(Vector3(r3 * 0.85 / 20.0, 0.85, r3 * 0.85 / 20.0)), Vector3(c.x, -8.0, c.y)))
 	Foliage.scatter(self, Cliffs.model("peak"), unders, Cliffs.rock("seren", Color(0.62, 0.58, 0.68), "cliff"), [], false)
 	# Light-motes drifting up off the garden
 	_motes = CPUParticles3D.new()
@@ -361,7 +343,8 @@ func _build_scenery() -> void:
 			var s := rng.randf_range(0.5, 1.4)
 			Build.sphere(self, s, Garden.m_stone(), Garden.point(x, z, -s * 0.3), Vector3(1.3, 0.8, 1.0), 6)
 	# Waterfalls spilling off the big islands
-	for w in [["terrace", Vector2(-1, 1)], ["terrace", Vector2(-0.3, 1)], ["landing", Vector2(-1, 0.3)], ["heart", Vector2(-1, -0.4)], ["heart", Vector2(1, -0.6)], ["yard", Vector2(0.2, 1)]]:
+	for w in [["terrace", Vector2(-1, 1)], ["terrace", Vector2(-0.3, 1)], ["landing", Vector2(-1, 0.3)], ["heart", Vector2(-1, -0.4)],
+			["heart", Vector2(1, -0.6)], ["yard", Vector2(0.2, 1)]]:
 		var c2 := Garden.isle_centre(w[0])
 		var dir: Vector2 = (w[1] as Vector2).normalized()
 		var lip := c2 + dir * (Garden.isle_radius(w[0]) - 2.0)
@@ -395,13 +378,6 @@ func _near_route(p: Vector2) -> bool:
 				return true
 	return false
 
-func _marker(id: String, pos: Vector3) -> Node3D:
-	var m := Node3D.new()
-	add_child(m)
-	m.global_position = pos
-	markers[id] = m
-	return m
-
 func _gp(id: String, dx: float, dz: float, lift := 0.0) -> Vector3:
 	var c := Garden.isle_centre(id)
 	return Garden.point(c.x + dx, c.y + dz, lift)
@@ -416,7 +392,8 @@ func _build_landing() -> void:
 	var hatch := ship_root.global_position + Vector3(0, 0.5, -8.5)
 	_marker("ship_hatch", hatch)
 	Interactable.create(self, hatch, "Board the Kestrel", _on_ship_hatch, 3.5, func(): return not Game.flags.has("kestrel_heart"))
-	Interactable.create(self, hatch + Vector3(3.0, 0, 0), "Rest on the Kestrel (save, restore health)", _on_ship_rest, 3.0, func(): return not Game.flags.has("kestrel_heart"))
+	Interactable.create(self, hatch + Vector3(3.0, 0, 0), "Rest on the Kestrel (save, restore health)", _on_ship_rest, 3.0,
+		func(): return not Game.flags.has("kestrel_heart"))
 	# The Verdict hangs off the landing's edge on its thrusters
 	korr_ship = Tidelands.frigate(self, Vector3(-112.0, 9.0, 158.0), deg_to_rad(-30.0), 0.42)
 	Build.label(korr_ship, "THE VERDICT", Vector3(0, 13.0, 0), Color(0.95, 0.75, 0.3), 90)
@@ -555,7 +532,8 @@ func _build_spires() -> void:
 		var idx := i
 		Interactable.create(self, (sp["root"] as Node3D).global_position + Vector3(0, 0.8, 3.8), "Wake the Bloom Spire", func(): _wake_spire(idx, true), 3.2, func():
 			return Game.flags.has("tether") and not Game.flags.has("spire_%d" % idx) and _clamps_left(idx) == 0)
-		Build.label(self, ["EAST BLOOM SPIRE", "SOUTH BLOOM SPIRE", "WEST BLOOM SPIRE"][i], (sp["root"] as Node3D).global_position + Vector3(0, 19.5, 0), Color(0.7, 1.0, 0.9), 56)
+		Build.label(self, ["EAST BLOOM SPIRE", "SOUTH BLOOM SPIRE", "WEST BLOOM SPIRE"][i],
+			(sp["root"] as Node3D).global_position + Vector3(0, 19.5, 0), Color(0.7, 1.0, 0.9), 56)
 	_marker("spire", (spires[0]["root"] as Node3D).global_position + Vector3.UP * 17.0)
 
 func _clamps_left(i: int) -> int:
@@ -861,18 +839,11 @@ func _build_seeds() -> void:
 	_marker("maker_seed", seeds[0].global_position + Vector3.UP * 2.5)
 
 # ================================================================== people
-func _style(skin: Color, hair: Color, hair_style: String, top: Color, top2: Color, pants: Color, extra := {}) -> Dictionary:
-	var d := {"skin": skin, "hair": hair, "hair_style": hair_style, "top": top, "top2": top2, "pants": pants}
-	d.merge(extra, true)
-	return d
-
 func _keeper_style(accent: Color, s := 1.0) -> Dictionary:
 	var porcelain := Color(0.93, 0.92, 0.88)
 	return _style(porcelain, porcelain, "bald", porcelain, accent, Color(0.85, 0.84, 0.8),
-		{"hat": "helmet", "helmet_color": Color(0.35, 0.85, 0.75), "visor": Color(0.5, 1.0, 0.9), "boots": Color(0.85, 0.72, 0.4), "gloves": Color(0.9, 0.75, 0.45), "glow": true, "scale": s})
-
-func _korr_style() -> Dictionary:
-	return _style(Color(0.72, 0.55, 0.45), Color(0.6, 0.6, 0.62), "short", Color(0.16, 0.17, 0.2), Color(0.08, 0.08, 0.1), Color(0.14, 0.15, 0.18), {"pauldrons": true, "plate": Color(0.95, 0.72, 0.15), "stubble": true, "scale": 1.2})
+		{"hat": "helmet", "helmet_color": Color(0.35, 0.85, 0.75), "visor": Color(0.5, 1.0, 0.9), "boots": Color(0.85, 0.72, 0.4),
+		"gloves": Color(0.9, 0.75, 0.45), "glow": true, "scale": s})
 
 func _door_npc(key: String, side := 2.2) -> Array:
 	var door: Vector3 = doors[key]
@@ -891,7 +862,8 @@ func _build_npcs() -> void:
 	at = _door_npc("bramble", 2.4)
 	npcs["bramble"] = NPC.create(self, "bramble", "Bramble", "Keeper tinker", at[0], at[1], _keeper_style(Color(0.4, 0.8, 0.95), 0.92), _talk_bramble)
 	npcs["ilsa"] = NPC.create(self, "ilsa", "Dr. Ilsa Varn", "Archaeologist", ship_root.global_position + Vector3(4, 0, -6), 180.0,
-		_style(Color(0.88, 0.7, 0.58), Color(0.55, 0.35, 0.18), "long", Color(0.75, 0.6, 0.4), Color(0.45, 0.35, 0.25), Color(0.3, 0.28, 0.25), {"hat": "goggles"}), _talk_ilsa)
+		_style(Color(0.88, 0.7, 0.58), Color(0.55, 0.35, 0.18), "long", Color(0.75, 0.6, 0.4), Color(0.45, 0.35, 0.25),
+		Color(0.3, 0.28, 0.25), {"hat": "goggles"}), _talk_ilsa)
 	npcs["korr"] = NPC.create(self, "korr", "Silas Korr", "Ex-Krell", _gp("landing", 12.0, 14.0), 200.0, _korr_style(), _talk_korr)
 	for id in ["lio", "bramble", "ilsa", "korr"]:
 		markers["npc_" + id] = npcs[id]
@@ -910,10 +882,13 @@ func _build_npcs() -> void:
 		return ""
 	npcs["ilsa"].marker_check = func(): return "!" if Game.at_stage("the_heartseed", 2) else ""
 	var folk := [
-		["Keeper Ash", Color(0.85, 0.55, 0.65), -6.0, 8.0, "Three hundred thousand days we have tended the garden. You are the first visitor. Please, look at everything."],
-		["Keeper Fen", Color(0.55, 0.8, 0.55), 6.0, -6.0, "The Board men stepped on the south blooms. On purpose. I have replanted them. I will replant them again."],
+		["Keeper Ash", Color(0.85, 0.55, 0.65), -6.0, 8.0,
+		"Three hundred thousand days we have tended the garden. You are the first visitor. Please, look at everything."],
+		["Keeper Fen", Color(0.55, 0.8, 0.55), 6.0, -6.0,
+		"The Board men stepped on the south blooms. On purpose. I have replanted them. I will replant them again."],
 		["Keeper Rue", Color(0.7, 0.65, 0.95), 8.0, 6.0, "Do couriers need watering? I can water you. I am very good at it."],
-		["Keeper Sorrel", Color(0.95, 0.8, 0.45), -8.0, -5.0, "The Makers sleep in the Heartseed. We wind the spires so the light keeps them warm. That is the job. It is a good job."],
+		["Keeper Sorrel", Color(0.95, 0.8, 0.45), -8.0, -5.0,
+		"The Makers sleep in the Heartseed. We wind the spires so the light keeps them warm. That is the job. It is a good job."],
 	]
 	for f in folk:
 		var nm: String = f[0]
@@ -921,14 +896,6 @@ func _build_npcs() -> void:
 		var npc := NPC.create(self, nm.to_lower().replace(" ", "_"), nm, "Keeper", _tc(f[2], f[3]), randf() * 360.0, _keeper_style(f[1], 0.95), func():
 			_talk([[nm, line]]))
 		npc.wander = true
-
-func _move_npc(id: String, p: Vector3, yaw_deg: float) -> void:
-	var n: NPC = npcs[id]
-	n.position = p
-	n._home = p
-	n._target = p
-	n._base_yaw = deg_to_rad(yaw_deg)
-	n.model.rotation.y = n._base_yaw
 
 func _ilsa_at(where: String) -> void:
 	match where:
@@ -1022,7 +989,8 @@ func _spawn_liquidator(wrecked: bool) -> void:
 func _build_pickups() -> void:
 	var pads_at := {
 		"pad_g_landing": _gp("landing", -6.0, 8.0, 0.6), "pad_g_terrace": _tc(-4.0, 18.0, 0.6),
-		"pad_g_yard": _yd(-12.0, -6.0, 0.6), "pad_g_heart": Garden.point((heart["root"] as Node3D).global_position.x + 6.0, (heart["root"] as Node3D).global_position.z + 7.0, 0.6),
+		"pad_g_yard": _yd(-12.0, -6.0, 0.6), "pad_g_heart": Garden.point((heart["root"] as Node3D).global_position.x + 6.0,
+		(heart["root"] as Node3D).global_position.z + 7.0, 0.6),
 	}
 	for id in pads_at:
 		var p := Pickup.place(self, pads_at[id], "datapad", 1, id)
@@ -1031,7 +999,8 @@ func _build_pickups() -> void:
 	for id in Garden.SPIRES:
 		Pickup.place(self, _gp(id, -3.0, -3.0, 0.6), "health", 25)
 		Pickup.place(self, _gp(id, 3.0, -4.0, 0.6), "bolts", 4)
-	for s in [["terrace", Vector2(14, -14), "bolts"], ["terrace", Vector2(-24, 2), "health"], ["yard", Vector2(-20, 14), "health"], ["yard", Vector2(20, -18), "bolts"],
+	for s in [["terrace", Vector2(14, -14), "bolts"], ["terrace", Vector2(-24, 2), "health"], ["yard", Vector2(-20, 14), "health"],
+		["yard", Vector2(20, -18), "bolts"],
 			["yard", Vector2(-26, -4), "health"], ["underwriter", Vector2(6, -6), "health"], ["landing", Vector2(10, 10), "bolts"]]:
 		var off: Vector2 = s[1]
 		Pickup.place(self, _gp(s[0], off.x, off.y, 0.6), s[2], 25 if s[2] == "health" else 4)
@@ -1089,9 +1058,12 @@ func _build_triggers() -> void:
 
 # ================================================================== map hooks
 func map_info() -> Dictionary:
-	var places := [["Landing stone", Garden.isle_centre("landing")], ["Keepers' Terrace", Garden.isle_centre("terrace")], ["East Spire", Garden.isle_centre("spire_east")],
+	var places := [["Landing stone", Garden.isle_centre("landing")], ["Keepers' Terrace", Garden.isle_centre("terrace")],
+		["East Spire", Garden.isle_centre("spire_east")],
 		["South Spire", Garden.isle_centre("spire_south")], ["West Spire", Garden.isle_centre("spire_west")], ["The Yard", Garden.isle_centre("yard")],
-		["Underwriter's isle", Garden.isle_centre("underwriter")], ["The Heart Garden", Garden.isle_centre("heart")], ["The Choir", Garden.isle_centre("choir")], ["The Bower", Garden.isle_centre("chime_d")], ["The Singing Flowers", Garden.isle_centre("chime_bells")]]
+		["Underwriter's isle", Garden.isle_centre("underwriter")], ["The Heart Garden", Garden.isle_centre("heart")],
+		["The Choir", Garden.isle_centre("choir")], ["The Bower", Garden.isle_centre("chime_d")],
+		["The Singing Flowers", Garden.isle_centre("chime_bells")]]
 	return {"title": "SEREN  -  THE MAKERS' GARDEN", "half": Garden.HALF, "places": places}
 
 func map_color(x: float, z: float) -> Color:
@@ -1137,11 +1109,6 @@ func _restore_state() -> void:
 		_move_kestrel_to_heart()
 	var w := "disc" if Game.weapons.has("disc") else ("grav" if Game.weapons.has("grav") else ("prism" if Game.weapons.has("prism") else ""))
 	player.equip(w)
-
-func _set_checkpoint(pos: Vector3, yaw: float) -> void:
-	checkpoint = pos
-	checkpoint_yaw = yaw
-	Game.flags["checkpoint_g"] = [pos.x, pos.y, pos.z, yaw]
 
 # ================================================================== frame
 func _process(delta: float) -> void:
@@ -1203,30 +1170,8 @@ func _fall_recover() -> void:
 	_recovering = false
 	player.take_damage(10.0, player.global_position, "fall")
 	if not player.dead:
-		Game.say("Pip", ["Caught you. Clouds are not floors, Jax.", "That's a long way down. Let's not.", "Emergency tether! You're welcome. Again.", "Aim for the glowing rings, not the sky."].pick_random())
-
-func _unhandled_input(event: InputEvent) -> void:
-	if dialogue.active or _launching or menus.is_open():
-		return
-	if event.is_action_pressed("pause"):
-		menus.open("pause")
-	elif event.is_action_pressed("journal"):
-		menus.open("journal")
-	elif event.is_action_pressed("map"):
-		menus.open("map")
-	elif event is InputEventMouseButton and event.pressed and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
-		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-
-func _notification(what: int) -> void:
-	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and menus and not menus.is_open() and not dialogue.active and not _launching:
-		menus.open("pause")
-
-func _check_triggers() -> void:
-	var p := player.global_position
-	for t in triggers:
-		var c: Vector3 = t[0]
-		if Vector2(p.x - c.x, p.z - c.z).length() < t[1] and absf(p.y - c.y) < 8.0:
-			t[2].call()
+		Game.say("Pip", ["Caught you. Clouds are not floors, Jax.", "That's a long way down. Let's not.",
+			"Emergency tether! You're welcome. Again.", "Aim for the glowing rings, not the sky."].pick_random())
 
 func _check_area() -> void:
 	var p := player.global_position
@@ -1240,7 +1185,8 @@ func _check_area() -> void:
 				_set_checkpoint(p + Vector3.UP * 0.3, player._facing)
 	if id != _area:
 		_area = id
-		var names := {"landing": "THE LANDING STONE\nSeren", "terrace": "THE KEEPERS' TERRACE", "spire_east": "THE EAST SPIRE", "spire_south": "THE SOUTH SPIRE",
+		var names := {"landing": "THE LANDING STONE\nSeren", "terrace": "THE KEEPERS' TERRACE", "spire_east": "THE EAST SPIRE",
+			"spire_south": "THE SOUTH SPIRE",
 			"spire_west": "THE WEST SPIRE", "yard": "THE YARD\nKrell Board harvest site", "underwriter": "THE UNDERWRITER'S ISLE", "heart": "THE HEART GARDEN"}
 		if not _fight and names.has(id):
 			hud.show_area(names[id])
@@ -1267,13 +1213,6 @@ func _update_dynamic_markers() -> void:
 			markers["liquidator"].global_position = pl[0] + Vector3.DOWN * 1.0
 
 # ================================================================== dialogue helpers
-func _talk(lines: Array, on_done := Callable()) -> void:
-	player.velocity = Vector3(0, player.velocity.y, 0)
-	dialogue.start(lines, on_done)
-
-func _choice(options: Array) -> Dictionary:
-	return {"choices": options}
-
 # ================================================================== arrival
 func _intro() -> void:
 	Game.flags["seren_intro"] = true
@@ -1316,23 +1255,13 @@ func _on_ship_hatch() -> void:
 	opts.append(["Fly back to Port Halcyon.", func(): _travel("halcyon")])
 	opts.append(["Not yet.", func(): pass])
 	_talk([
-		["Pip", "Where to, captain?" if not Game.at_stage("the_heartseed", 3) else "Crane's in Korr's brig, the Heartseed's lit, and the Makers gave us a heading. Home. Ready when you are."],
+		["Pip", "Where to, captain?" if not Game.at_stage("the_heartseed",
+		3) else "Crane's in Korr's brig, the Heartseed's lit, and the Makers gave us a heading. Home. Ready when you are."],
 		_choice(opts),
 	])
 
-func _on_ship_rest() -> void:
-	Game.heal(Game.max_health)
-	Game.bolts = Game.max_bolts
-	Game.stats_changed.emit()
-	var at := _gp("landing", 0.0, -11.0, 0.5)
-	if Game.flags.has("kestrel_heart"):
-		at = _heart_pad() + Vector3(0, 0.5, 9.0)
-	_set_checkpoint(at, PI)
-	Game.player_position = player.global_position
-	Game.has_position = true
-	if Game.save_game():
-		Game.notify.emit("Game saved. Health and bolts restored.", Color(0.5, 1.0, 0.6))
-	Sfx.play("pickup", -2.0, 0.7)
+func _rest_point() -> Vector3:
+	return _heart_pad() + Vector3(0, 0.5, 9.0) if Game.flags.has("kestrel_heart") else _gp("landing", 0.0, -11.0, 0.5)
 
 func _move_kestrel_to_heart() -> void:
 	var pad := _heart_pad()
@@ -1343,17 +1272,8 @@ func _move_kestrel_to_heart() -> void:
 func _build_heart_hatch() -> void:
 	var hatch := _heart_pad() + Vector3(0, 0.5, 2.0 - 8.5)
 	Interactable.create(self, hatch, "Board the Kestrel", _on_ship_hatch, 3.5, func(): return Game.flags.has("kestrel_heart"))
-	Interactable.create(self, hatch + Vector3(3.0, 0, 0), "Rest on the Kestrel (save, restore health)", _on_ship_rest, 3.0, func(): return Game.flags.has("kestrel_heart"))
-
-func _travel(world: String) -> void:
-	_launching = true
-	player.controls_enabled = false
-	Game.location = world
-	Game.has_position = false
-	Game.save_game()
-	await hud.fade_to(1.0, 1.0).finished
-	Sfx.start_ambience("")
-	get_tree().change_scene_to_file("res://scenes/%s.tscn" % world)
+	Interactable.create(self, hatch + Vector3(3.0, 0, 0), "Rest on the Kestrel (save, restore health)", _on_ship_rest, 3.0,
+		func(): return Game.flags.has("kestrel_heart"))
 
 func _launch_seren() -> void:
 	_launching = true
@@ -1420,7 +1340,8 @@ func _talk_lio() -> void:
 		], func():
 			Game.flags["tether"] = true
 			Sfx.play("pickup")
-			Game.notify.emit("Got the Lumen Tether  (G)  -  look at a glowing ring and press G to zip to it, or to rip off clamps and shields", Color(0.5, 1.0, 0.85))
+			Game.notify.emit("Got the Lumen Tether  (G)  -  look at a glowing ring and press G to zip to it, or to rip off clamps and shields",
+				Color(0.5, 1.0, 0.85))
 			Game.advance_quest("the_garden")
 			var have := 0
 			for k in 3:
@@ -1440,9 +1361,13 @@ func _talk_lio() -> void:
 		], func(): Game.advance_quest("bloom_spires"))
 		return
 	if Game.at_stage("the_heartseed", 3) or Game.is_quest_done("the_heartseed"):
-		_talk([["Lio", ["The Makers are awake. They asked about you. I said you were very tall and broke things nicely.", "We will tend the garden forever. It is much nicer with visitors.", "Come back, courier. The blooms open every hundred days. You should see it."].pick_random()]])
+		_talk([["Lio", ["The Makers are awake. They asked about you. I said you were very tall and broke things nicely.",
+			"We will tend the garden forever. It is much nicer with visitors.",
+			"Come back, courier. The blooms open every hundred days. You should see it."].pick_random()]])
 		return
-	_talk([["Lio", ["Rings on the spires, rings on the clamps. Look for the teal glow.", "The floating rings are petal-anchors. They hold you for a few breaths. Do not dawdle.", "If you fall, your little robot catches you. I have watched. It complains a great deal."].pick_random()]])
+	_talk([["Lio", ["Rings on the spires, rings on the clamps. Look for the teal glow.",
+		"The floating rings are petal-anchors. They hold you for a few breaths. Do not dawdle.",
+		"If you fall, your little robot catches you. I have watched. It complains a great deal."].pick_random()]])
 
 func _on_clamp_off(spire: int, index: int) -> void:
 	Game.flags["clamp_%d_%d" % [spire, index]] = true
@@ -1480,7 +1405,9 @@ func _talk_bramble() -> void:
 			Game.notify.emit("Lumen Tether upgraded: Long Reach rank %d" % Game.upgrades["tether"], Color(0.5, 1.0, 0.85)))
 		return
 	_talk([
-		["Bramble", ["I tinker. Mostly tethers. Occasionally the fountain, when it sulks.", "I made your little robot a hat once. In my head. It was a lovely hat.", "Board machines are badly made. I could fix them. I won't."].pick_random()],
+		["Bramble", ["I tinker. Mostly tethers. Occasionally the fountain, when it sulks.",
+		"I made your little robot a hat once. In my head. It was a lovely hat.",
+		"Board machines are badly made. I could fix them. I won't."].pick_random()],
 		_choice([
 			["Show me what you've got.", func(): menus.open("shop")],
 			["Just passing.", func(): pass],
@@ -1566,12 +1493,17 @@ func _talk_korr() -> void:
 		], func(): Game.advance_quest("underwriter"))
 		return
 	if Game.quests.has("the_heartseed") and Game.quest_stage("the_heartseed") < 2 and not Game.is_quest_done("the_heartseed"):
-		_talk([["Korr", ["Three plates. Rip them fast; they grow back.", "When she starts a bombing run, get off the line of markers. Don't be brave.", "The floor laser comes all the way round. Jump it."].pick_random()]])
+		_talk([["Korr", ["Three plates. Rip them fast; they grow back.",
+			"When she starts a bombing run, get off the line of markers. Don't be brave.",
+			"The floor laser comes all the way round. Jump it."].pick_random()]])
 		return
 	if Game.quest_stage("the_heartseed") >= 2 or Game.is_quest_done("the_heartseed"):
-		_talk([["Korr", ["Crane's in my brig. In Vance's old cell, next to Vance. They're not speaking.", "Three times she ran. The fourth time she had nowhere to go.", "The Keepers gave me flowers. I don't know what to do with flowers, Vega."].pick_random()]])
+		_talk([["Korr", ["Crane's in my brig. In Vance's old cell, next to Vance. They're not speaking.",
+			"Three times she ran. The fourth time she had nowhere to go.",
+			"The Keepers gave me flowers. I don't know what to do with flowers, Vega."].pick_random()]])
 		return
-	_talk([["Korr", ["The Verdict's fuelled. Say the word.", "Islands. In the sky. My old Board instructors would've had a stroke.", "Stay off the edges. I'm not fishing you out of the clouds."].pick_random()]])
+	_talk([["Korr", ["The Verdict's fuelled. Say the word.", "Islands. In the sky. My old Board instructors would've had a stroke.",
+		"Stay off the edges. I'm not fishing you out of the clouds."].pick_random()]])
 
 # ================================================================== The Heartseed
 func _on_reach_heart() -> void:
@@ -1617,7 +1549,8 @@ func _start_fight() -> void:
 	Sfx.set_music("liquidator")
 	if not liquidator.active:
 		liquidator.activate()
-	Game.notify.emit("Look up at the barge's armour plates and press G to tether them off. With all three gone, shoot the glowing reactor. Leave the marker lines; jump the floor laser.", Color(1.0, 0.8, 0.4))
+	Game.notify.emit("Look up at the barge's armour plates and press G to tether them off. With all three gone, shoot the glowing reactor. Leave the marker lines; jump the floor laser.",
+		Color(1.0, 0.8, 0.4))
 
 func _on_liquidator_phase(phase: int) -> void:
 	if phase == 2:
@@ -1657,7 +1590,8 @@ func _on_liquidator_defeated() -> void:
 	var cp := w + to_player.normalized() * 8.0
 	cp.y = Garden.height_at(cp.x, cp.z)
 	crane_npc = NPC.create(self, "crane", "Chairwoman Odette Crane", "Krell Board", cp, rad_to_deg(atan2(to_player.x, to_player.z)),
-		_style(Color(0.86, 0.68, 0.58), Color(0.78, 0.78, 0.8), "bun", Color(0.92, 0.92, 0.94), Color(0.95, 0.72, 0.15), Color(0.2, 0.2, 0.22), {"boots": Color(0.12, 0.12, 0.14)}), func(): pass)
+		_style(Color(0.86, 0.68, 0.58), Color(0.78, 0.78, 0.8), "bun", Color(0.92, 0.92, 0.94), Color(0.95, 0.72, 0.15),
+		Color(0.2, 0.2, 0.22), {"boots": Color(0.12, 0.12, 0.14)}), func(): pass)
 	FX.flash(cp + Vector3.UP, Color(1.0, 0.8, 0.4), 1.4, 0.3)
 	_korr_at("heart")
 	_ilsa_at("heart")
@@ -1706,12 +1640,16 @@ func _talk_ilsa() -> void:
 			Game.say("Pip", "The Kestrel's on the pad on the south lawn. Whenever you're ready, Jax."))
 		return
 	if Game.at_stage("the_heartseed", 3) or Game.is_quest_done("the_heartseed"):
-		_talk([["Ilsa", ["I'm staying a while, after. Just to listen. They've got a thousand years of stories.", "'Travelling is for finding home.' I'm going to carve that over my door.", "The Choir asked if Pip was a Maker. Pip has not stopped glowing since."].pick_random()]])
+		_talk([["Ilsa", ["I'm staying a while, after. Just to listen. They've got a thousand years of stories.",
+			"'Travelling is for finding home.' I'm going to carve that over my door.",
+			"The Choir asked if Pip was a Maker. Pip has not stopped glowing since."].pick_random()]])
 		return
 	if Game.at_stage("the_garden", 0):
 		_talk([["Ilsa", "The terrace is across the bridge, east. Go on - I'm right behind you. I just need a minute to look."]])
 		return
-	_talk([["Ilsa", ["The Keepers are three hundred thousand days old. They've kept a diary every day. I want to read all of it.", "This is it, Jax. The end of the road. The Builders' last home.", "Everything here has a ring on it. Lio says it's so nothing is ever out of reach."].pick_random()]])
+	_talk([["Ilsa", ["The Keepers are three hundred thousand days old. They've kept a diary every day. I want to read all of it.",
+		"This is it, Jax. The end of the road. The Builders' last home.",
+		"Everything here has a ring on it. Lio says it's so nothing is ever out of reach."].pick_random()]])
 
 # ================================================================== side jobs
 func _take_seed(i: int) -> void:
@@ -1732,11 +1670,6 @@ func _on_underwriter_down(_e: Enemy) -> void:
 	if Game.at_stage("underwriter", 0):
 		Game.advance_quest("underwriter")
 		Game.say("Pip", "The Underwriter's been written off. Korr will want to hear it.")
-
-func _on_datapad(p: Pickup) -> void:
-	var pad: Array = QuestData.DATAPADS.get(p.uid, ["Datapad", ""])
-	Game.notify.emit("Record found: %s  (J to read)" % pad[0], Color(0.4, 0.9, 1.0))
-	Game.add_xp(20)
 
 # ================================================================== death
 func _on_player_died() -> void:

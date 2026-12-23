@@ -151,7 +151,9 @@ func _cup(done: bool) -> void:
 	Build.label(flag, str(number), Vector3(0, 5.0, 0), Color(1.0, 0.95, 0.8), 90)
 
 func _ball() -> void:
-	ball = GolfBall.make(self, pts[0] + Vector3.UP * (GolfBall.R + 0.02), pts[-1], [Color(0.97, 0.96, 0.92), Color(1.0, 0.55, 0.4), Color(0.5, 0.8, 1.0), Color(1.0, 0.85, 0.35), Color(0.7, 0.95, 0.55), Color(0.95, 0.6, 0.9)][(number - 1) % 6])
+	ball = GolfBall.make(self, pts[0] + Vector3.UP * (GolfBall.R + 0.02), pts[-1],
+		[Color(0.97, 0.96, 0.92), Color(1.0, 0.55, 0.4), Color(0.5, 0.8, 1.0), Color(1.0, 0.85, 0.35), Color(0.7, 0.95, 0.55),
+		Color(0.95, 0.6, 0.9)][(number - 1) % 6])
 	ball.on_course = on_felt
 	ball.struck.connect(func(): Game.notify.emit("Hole %d: %s   (par %d)" % [number, "1 stroke" if ball.strokes == 1 else "%d strokes" % ball.strokes, par], Color(1.0, 0.95, 0.75)))
 	ball.holed.connect(func():

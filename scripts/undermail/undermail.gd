@@ -38,6 +38,7 @@ var _gate: Node3D
 var _busy := false
 var _in := Indoors.new()
 var _told := false
+var _thanked := false
 var _calm := 0.0                 # how long nothing has been going on, with every letter delivered and the last one unread
 var _tracked := ""
 
@@ -85,12 +86,16 @@ func _meet() -> void:
 	if n == null or n.interact_point == null:
 		return
 	var was: Callable = n.interact_point.action
+	var mark: Callable = n.marker_check
 	n.interact_point.action = func():
 		if Game.at_stage("um_" + world, 1) and not w.dialogue.active:
 			_deliver(n)
+		elif Game.is_quest_done("um_" + world) and not _thanked and not w.dialogue.active and (not mark.is_valid() or mark.call() == ""):
+			# Once a visit, and never in the way of an errand
+			_thanked = true
+			w.dialogue.start([[_first_name(n), about["after"]]])
 		else:
 			was.call()
-	var mark: Callable = n.marker_check
 	n.marker_check = func():
 		if Game.at_stage("um_" + world, 1):
 			return "?"
@@ -268,16 +273,18 @@ func _clerk() -> void:
 		Game.advance_quest("um_" + world, 1)
 		Game.say("Pip", "The big glass tube goes straight back up. I would like it noted that I am nervous about it."))
 
-func _deliver(n: NPC) -> void:
+static func _first_name(n: NPC) -> String:
 	var who := n.display_name.split(" ")[0]
-	for alias in {"Marshal": "Juno", "Elder": "Sefa", "Keeper-Warden": "Lio"}.keys():
-		if who == alias:
-			who = {"Marshal": "Juno", "Elder": "Sefa", "Keeper-Warden": "Lio"}[alias]
+	return {"Marshal": "Juno", "Elder": "Sefa", "Keeper-Warden": "Lio"}.get(who, who)
+
+func _deliver(n: NPC) -> void:
+	var who := _first_name(n)
 	var lines := [["Jax", "Letter for you. It's forty-one years late. Sorry about that."]]
 	lines += Post.line("The letter", about["letter"])
 	lines += Post.line(who, about["reply"])
 	w.dialogue.start(lines, func():
 		Game.complete_quest("um_" + world)
+		_thanked = true
 		var got := Post.delivered()
 		Game.notify.emit("Lost letters delivered: %d of %d" % [got, Post.STATIONS.size()], UI.GOLD)
 		Game.save_game())

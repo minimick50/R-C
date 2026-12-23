@@ -102,14 +102,18 @@ func _ready() -> void:
 		_horizon(k[2], k[0], k[1])
 
 func _near(p: Vector3, r: float) -> bool:
-	if not Terrain.height_override.is_valid() and LogRun.beside(p):
-		return true
 	for q in _keep:
 		if Vector2(p.x - q.x, p.z - q.z).length_squared() < r * r:
 			return true
 	return false
 
+## The banks of Verdance's log run stay clear. The rock is still counted as placed, so that no other rock moves because of it.
+func _spared(p: Vector3) -> bool:
+	return world == "verdance" and LogRun.beside(p)
+
 func _put(spots: Dictionary, id: String, t: Transform3D) -> void:
+	if _spared(t.origin):
+		return
 	if not spots.has(id):
 		spots[id] = []
 	spots[id].append(t)
@@ -223,7 +227,8 @@ func _slopes(rng: RandomNumberGenerator, spots: Dictionary, body: StaticBody3D, 
 		if steep > 0.6 and c < crags:
 			var s := rng.randf_range(0.7, 1.7)
 			_put(spots, "crag", Transform3D(Basis(Vector3.UP, face).scaled(Vector3(s, s * rng.randf_range(0.8, 1.3), s)), p - Vector3(0, 0.9 * s, 0)))
-			Build.collider_cyl(body, 1.7 * s, 5.0 * s, p + Vector3(0, 1.4 * s, 0))
+			if not _spared(p):
+				Build.collider_cyl(body, 1.7 * s, 5.0 * s, p + Vector3(0, 1.4 * s, 0))
 			c += 1
 			made.append(p)
 		elif steep <= 0.6 and sl < 70:

@@ -78,6 +78,14 @@ Sounds were repacked without loss by OptiVorbis (tools/dev/ovrun; each checked t
 Surface textures use the strongest lossless squeeze (project setting basis_universal/zstd_supercompression_level), 0.46 MB saved.
 Plain scenery on the horizon is swapped for simple copies up to 420 m out (cliffs.gd). The zip is packed with 7-Zip's slowest deflate, about 1 MB smaller for the same contents.
 
+A pastime for every world (23 December, afternoon). All of them extend scripts/world/pastime.gd (words and clock on the screen, holding Jax still, best scores in
+Game.flags "best_<id>" and "won_<id>", first prize and later prizes): big_magnet (Kaldra), skimming (Haven), storm_jars (Vesper), dune_dig (Solenne), starfall (Meridian),
+log_run (Verdance), keep_up (Halcyon, a new mesa "court" in Skyport.MESAS), tall_order (Farthing), singing (Seren, a new isle "chime_bells" in Garden.ISLES), whack (Jubilee);
+stones, cinder_organ and the clams were there before. Landing.pastime(id) is the one place that says what a world's pastime is called, how far he has got and what people say
+of it: the notice board, the port hands and the pennants in the Kestrel (Cabin._pennants) all read it. Each has a player in tools/dev (magnet, skim, jars, dig, starfall,
+logs, ball, tall, song, whack _test.gd) that plays it with key presses. Two lessons: Jax cannot walk up a step of more than a few centimetres, so give stairs and stepping
+stones one sloping collider; and a test must press a key straight after "await process_frame" or is_action_just_pressed never sees it.
+
 Still to do, best first:
 1. Somebody should play it: difficulty curve, contract par times, how the music and sounds actually sound, speed on a real Windows PC.
 2. More halls for the Undermail, best times for its stations.

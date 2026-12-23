@@ -1967,3 +1967,96 @@ if want("ring_block"):
         x, y, z = np.abs(Q[:, 0]), Q[:, 1], np.abs(Q[:, 2])
         return np.minimum(np.maximum(np.maximum(x - 1.7, z - 0.7), np.abs(y + 1.38) - 0.08), np.maximum(np.maximum(np.abs(np.hypot(Q[:, 0], y)) - 0.2, np.abs(z - 2.84) - 0.1), -9))
     go("ring_block", [["body", (0, 0, 0), [piece("glyph_stone", stone, 520, 0.09, 0.34), piece("brass_gold", brass, 900, 0.06, 0.22), piece("glow_cool", glow, 120, 0.06, 0.22)]]], ((0, 0, 0), 14.0, -34), 1.0)
+
+# ------------------------------------------------------------------ Solenne: Saltreach
+if want("salt_belfry"):
+    # the well house in Saltreach's square: four horseshoe arches over the water, the Wayfarer's bell above, a tiled dome.
+    # 7.4 across, 13.6 high.  The bell is a part
+    span((-4.2, -0.4, -4.2), (4.2, 14.4, 4.2))
+
+    def horseshoe(u, y, w, top):
+        return np.where(y > top, np.hypot(u, y - top) - w, np.abs(u) - np.interp(y, [top - 0.9, top], [w * 0.86, w]))
+
+    def walls(Q):
+        t = fold(Q, 4)
+        x, y, z = np.abs(t[:, 0]), Q[:, 1], t[:, 2]
+        half = np.maximum(np.abs(Q[:, 0]), np.abs(Q[:, 2]))
+        d = np.maximum(half - np.interp(y, [0.0, 0.3, 5.3], [3.05, 3.0, 2.85]), np.maximum(-0.4 - y, y - 5.4))
+        d = np.maximum(d, 2.25 - half)
+        d = np.maximum(d, -np.maximum(horseshoe(t[:, 0], y, 1.55, 2.6), 0.9 - y))
+        corn = np.maximum(np.abs(half - 2.8) - 0.42, np.abs(y - 5.5) - 0.2)
+        m = np.maximum(np.maximum(half - 3.15, 2.75 - half), np.maximum(np.abs(np.abs(((t[:, 0] + 0.45) / 0.9) % 1.0 - 0.5) * 0.9) - 0.26, np.abs(y - 5.95) - 0.32))
+        up = np.maximum(np.maximum(half - 1.55, 1.15 - half), np.maximum(5.4 - y, y - 9.0))
+        up = np.maximum(up, -np.maximum(horseshoe(t[:, 0], y, 0.82, 7.7), 6.4 - y))
+        deck = np.maximum(half - 2.6, np.abs(y - 5.5) - 0.16)
+        cap_ = np.maximum(half - 1.8, np.abs(y - 9.05) - 0.16)
+        basin = np.maximum(np.abs(polar(Q)[0] - 1.95) - 0.2, np.maximum(-0.4 - y, y - 0.82))
+        return least(d, corn, m, up, deck, cap_, basin) + 0.012 * noise(Q, 0.6)
+
+    def tiles(Q):
+        t = fold(Q, 4)
+        y = Q[:, 1]
+        r, a = polar(Q)
+        dome = np.maximum(r - np.interp(y, [9.2, 9.5, 10.1, 10.8, 11.5, 12.1, 12.7, 13.1], [1.35, 1.42, 1.62, 1.55, 1.15, 0.62, 0.2, 0.05]) * (1 + 0.045 * np.abs(np.sin(a * 8))), np.maximum(9.2 - y, y - 13.1)) * 0.75
+        ring = np.maximum(np.maximum(np.abs(np.where(y > 2.6, np.hypot(t[:, 0], y - 2.6), np.abs(t[:, 0]) / np.interp(y, [1.7, 2.6], [0.86, 1.0])) - 1.7) - 0.13, 0.9 - y), np.abs(t[:, 2] - 2.92) - 0.1)
+        band = np.maximum(np.abs(np.maximum(np.abs(Q[:, 0]), np.abs(Q[:, 2])) - 2.88) - 0.08, np.abs(y - 4.95) - 0.17)
+        star = np.maximum(np.minimum(np.maximum(np.abs(t[:, 0] ** 1), np.abs(y - 6.0)) * 1.0, 9) * 0 + np.minimum(np.maximum(np.abs(np.abs(t[:, 0]) - 2.2), np.abs(y - 3.9)), (np.abs(np.abs(t[:, 0]) - 2.2) + np.abs(y - 3.9)) * 0.72) - 0.3, np.abs(t[:, 2] - 2.92) - 0.07)
+        rim = np.maximum(np.abs(r - 1.95) - 0.3, np.abs(y - 0.86) - 0.09)
+        return least(dome, ring, band, star, rim)
+
+    def gold(Q):
+        y = Q[:, 1]
+        fin = least(cap(Q, (0, 13.0, 0), (0, 14.1, 0), 0.06, 0.02), ball(Q, (0, 13.35, 0), 0.17), ball(Q, (0, 13.7, 0), 0.1))
+        beam = cap(Q, (-1.3, 8.7, 0), (1.3, 8.7, 0), 0.09)
+        return np.minimum(fin, beam)
+
+    def bell_(Q):
+        r = polar(Q)[0]
+        y = Q[:, 1]
+        o = np.maximum(r - np.interp(y, [7.0, 7.08, 7.3, 7.9, 8.2, 8.35], [0.66, 0.64, 0.5, 0.38, 0.3, 0.08]), np.maximum(7.0 - y, y - 8.4))
+        i = np.maximum(r - np.interp(y, [7.0, 7.3, 7.9, 8.15], [0.56, 0.42, 0.3, 0.1]), y - 8.15)
+        return least(np.maximum(o, -i), cap(Q, (0, 8.3, 0), (0, 8.7, 0), 0.06), cap(Q, (0, 8.1, 0), (0, 7.0, 0), 0.03), ball(Q, (0, 6.95, 0), 0.12))
+    paint(tile_blue=((0.16, 0.45, 0.62), 0.3, 0.1), adobe_sand=((0.86, 0.66, 0.44), 0.9, 0))
+    go("salt_belfry", [["body", (0, 0, 0), [piece("adobe_sand", walls, 5200, 0.06, 0.22), piece("tile_blue", tiles, 5200, 0.05, 0.18), piece("brass_gold", gold, 300, 0.04, 0.14), piece("glow_cool", lambda Q: np.maximum(polar(Q)[0] - 1.8, np.abs(Q[:, 1] - 0.6) - 0.05), 80, 0.07, 0.25)]],
+                       ["bell", (0, 8.7, 0), [piece("brass_gold", bell_, 900, 0.035, 0.12)]]], ((0, 6.6, 0), 25.0, -30), 1.4)
+
+if want("souk"):
+    # a covered market lane: 5.6 wide between its posts, 9 long (Z), 4.6 high, cloth sagging between the beams, rugs and lamps hung on it
+    span((-3.4, -0.3, -5.0), (3.4, 5.2, 5.0))
+
+    def wood(Q):
+        m = np.stack([np.abs(Q[:, 0]), Q[:, 1], Q[:, 2]], axis=1)
+        out = []
+        for z in (-4.4, -1.47, 1.47, 4.4):
+            out += [cap(m, (2.9, -0.3, z), (2.85, 3.5, z), 0.12, 0.1), cap(m, (2.95, 3.4, z), (0, 4.5, z), 0.09), cap(m, (2.87, 2.7, z), (2.1, 3.65, z), 0.06)]
+        out += [cap(m, (2.9, 3.45, -4.8), (2.9, 3.45, 4.8), 0.09), cap(Q, (0, 4.5, -4.8), (0, 4.5, 4.8), 0.1)]
+        return least(*out)
+
+    def cloth_(shift):
+        def f(Q):
+            x = np.abs(Q[:, 0])
+            u = ((Q[:, 2] + 4.4) / 2.933)
+            bay = np.floor(np.clip(u, 0, 2.999))
+            v = u - bay
+            h = 4.62 - x * 0.375 - 0.42 * np.sin(np.pi * np.clip(v, 0, 1)) * (0.45 + 0.55 * np.sin(np.pi * np.clip(x / 2.95, 0, 1)))
+            stripe = np.floor((np.abs(Q[:, 0]) * 1.0 + 0.0) / 0.74) + bay
+            sheet = np.maximum(np.abs(Q[:, 1] - h) * 0.8 - 0.045, np.maximum(x - 3.15, np.abs(Q[:, 2]) - 4.4))
+            hem = np.maximum(np.abs(x - 3.13) - 0.045, np.maximum(np.abs(Q[:, 1] - 3.2 - 0.09 * np.sin(Q[:, 2] * 7.0)) - 0.24, np.abs(Q[:, 2]) - 4.4))
+            d = np.minimum(sheet, hem)
+            sel = np.where((np.floor((Q[:, 2] + 4.4) / 0.733) % 2) == shift, -9.0, 9.0)
+            edge = 0.3665 - np.abs(((Q[:, 2] + 4.4) / 0.733) % 1.0 - 0.5) * 0.733
+            return np.maximum(d, np.where(sel < 0, -edge, edge))
+        return f
+
+    def lamps(Q):
+        out = []
+        for z, x in ((-3.0, 0.8), (0.0, -0.9), (3.0, 0.6)):
+            out.append(ell(Q, (x, 3.05, z), (0.2, 0.28, 0.2)))
+        return least(*out)
+
+    def metal(Q):
+        out = []
+        for z, x in ((-3.0, 0.8), (0.0, -0.9), (3.0, 0.6)):
+            out += [cap(Q, (x, 3.3, z), (x, 3.95, z), 0.02), np.maximum(np.hypot(Q[:, 0] - x, Q[:, 2] - z) - np.interp(Q[:, 1], [3.24, 3.5], [0.22, 0.03]), np.maximum(3.24 - Q[:, 1], Q[:, 1] - 3.5)), np.maximum(np.hypot(Q[:, 0] - x, Q[:, 2] - z) - 0.13, np.abs(Q[:, 1] - 2.77) - 0.05)]
+        return least(*out)
+    go("souk", [["body", (0, 0, 0), [piece("planks_wood", wood, 1500, 0.045, 0.17), piece("cloth_red", cloth_(0), 2400, 0.045, 0.16), piece("canvas_sail", cloth_(1), 2400, 0.045, 0.16), piece("glow_warm", lamps, 300, 0.045, 0.15), piece("brass_gold", metal, 500, 0.03, 0.10)]]], ((0, 2.4, 0), 17.0, -40), 1.2)

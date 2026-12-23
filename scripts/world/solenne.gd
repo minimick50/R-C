@@ -178,7 +178,7 @@ func _build_terrain() -> void:
 	var mat := ShaderMaterial.new()
 	mat.shader = preload("res://shaders/ground.gdshader")
 	Surf.ground(mat, "solenne")
-	GroundCover.add_to(self, "solenne", Dunes.path_distance)
+	GroundCover.add_to(self, "solenne", Saltreach.bare)
 	var noise_tex := NoiseTexture2D.new()
 	noise_tex.width = 256
 	noise_tex.height = 256
@@ -451,20 +451,8 @@ func _build_town() -> void:
 		var dx: float = h[1]
 		var dz: float = h[2]
 		doors[h[0]] = Dunes.house(self, _town_point(dx, dz), atan2(-dx, -dz), h[3], h[4], h[5])
-	# The town square: a well fed from the oasis, and the Wayfarer's bell
 	var c := _town_point(0, 0)
-	var well := StaticBody3D.new()
-	add_child(well)
-	well.global_position = c
-	Build.cyl(well, 2.4, 0.9, Dunes.m_sandstone(), Vector3(0, 0.45, 0), Vector3.ZERO, -1.0, 20)
-	Build.cyl(well, 2.0, 0.05, Build.mat(Color(0.25, 0.6, 0.65, 0.8), 0.05, 0.2), Vector3(0, 0.88, 0), Vector3.ZERO, -1.0, 20)
-	Build.collider_cyl(well, 2.4, 0.9, Vector3(0, 0.45, 0))
-	for side in [-1, 1]:
-		Build.box(well, Vector3(0.25, 3.6, 0.25), Dunes.m_wood(), Vector3(1.9 * side, 1.8, 0))
-	Build.box(well, Vector3(4.2, 0.3, 0.4), Dunes.m_wood(), Vector3(0, 3.6, 0))
-	var bell := Build.cyl(well, 0.55, 0.8, Build.mat(Color(0.75, 0.55, 0.3), 0.3, 0.9), Vector3(0, 3.0, 0), Vector3.ZERO, 0.25, 14)
-	bell.name = "Bell"
-	Build.label(well, "SALTREACH", Vector3(0, 5.0, 0), Color(1.0, 0.85, 0.55), 64)
+	Saltreach.dress(self)
 	_marker("town_square", c + Vector3.UP)
 	# Market stalls
 	var stall_root := Node3D.new()
@@ -493,7 +481,7 @@ func _build_town() -> void:
 		for k in doors:
 			if cp.distance_to(doors[k]) < 5.0:
 				near = true
-		if near or Dunes.path_distance(Vector2(cp.x, cp.z)) < 3.0:
+		if near or Saltreach.bare(Vector2(cp.x, cp.z)) < 1.4:
 			continue
 		Dunes.crate(self, cp, rng.randf() * 90.0, false)
 	_marker("town_gate", Dunes.point(-32, 94, 1.0))

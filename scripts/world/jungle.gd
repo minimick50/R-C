@@ -189,7 +189,7 @@ func _build_terrain() -> void:
 	var mat := ShaderMaterial.new()
 	mat.shader = preload("res://shaders/ground.gdshader")
 	Surf.ground(mat, "verdance")
-	GroundCover.add_to(self, "verdance", func(p: Vector2): return 0.0 if p.distance_to(Terrain.TOWN) < 12.0 else Terrain.path_distance(p))
+	GroundCover.add_to(self, "verdance", Mossgate.bare)
 	var noise_tex := NoiseTexture2D.new()
 	noise_tex.width = 256
 	noise_tex.height = 256

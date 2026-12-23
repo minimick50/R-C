@@ -124,26 +124,16 @@ static func town(parent: Node3D, c: Vector3) -> Dictionary:
 	var wood := m_wood()
 	var wood_d := m_wood_dark()
 	var metal := m_metal()
-	# Plaza
-	var plaza := Build.cyl(root, 11.0, 0.3, Build.mat(Color(0.55, 0.5, 0.42), 0.9), Vector3(0, 0.05, 0), Vector3.ZERO, -1.0, 32)
-	plaza.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	Build.torus(root, 10.6, 11.2, Build.mat(Color(0.4, 0.38, 0.32), 0.9), Vector3(0, 0.2, 0))
-	# Comms tower in the middle
+	Mossgate.square(root)
+	# The comms mast in the middle
 	var tower := StaticBody3D.new()
 	root.add_child(tower)
-	Build.cyl(tower, 1.4, 0.8, Structures.m_stone(), Vector3(0, 0.4, 0))
-	for i in 4:
-		var a := i * TAU / 4.0 + PI / 4.0
-		Build.box(tower, Vector3(0.18, 14.0, 0.18), metal, Vector3(cos(a) * 0.9, 7.2, sin(a) * 0.9), Vector3(sin(a) * 3.0, 0, -cos(a) * 3.0))
-	for y in [3.0, 6.0, 9.0, 12.0]:
-		Build.torus(tower, 0.6, 0.78 - y * 0.012, metal, Vector3(0, y, 0))
-	Build.cyl(tower, 0.12, 3.0, metal, Vector3(0, 15.5, 0))
-	var dish := Build.sphere(tower, 1.4, Build.mat(Color(0.9, 0.9, 0.88), 0.4, 0.3), Vector3(0.6, 13.6, 0), Vector3(0.4, 1.0, 1.0))
-	dish.rotation_degrees.z = 30
-	var beacon := Build.sphere(tower, 0.25, Build.glow(Color(1.0, 0.3, 0.2), 5.0), Vector3(0, 17.1, 0))
+	Models.place(tower, "outlands/town_mast", Vector3(0, 0.15, 0), 45.0, 1.0, {"glyph_stone": Color(0.62, 0.62, 0.56)})
+	var beacon := Build.sphere(tower, 0.2, Build.glow(Color(1.0, 0.3, 0.2), 5.0), Vector3(0, 14.7, 0))
 	beacon.name = "Beacon"
-	Build.light(tower, Vector3(0, 17.0, 0), Color(1.0, 0.4, 0.3), 3.0, 12.0)
-	Build.collider_cyl(tower, 1.4, 17.0, Vector3(0, 8.5, 0))
+	Build.light(tower, Vector3(0, 14.7, 0), Color(1.0, 0.4, 0.3), 3.0, 12.0)
+	Build.light(tower, Vector3(0, 8.0, 0), Color(1.0, 0.78, 0.48), 2.0, 13.0)
+	Build.collider_cyl(tower, 1.9, 14.0, Vector3(0, 7.0, 0))
 	out["beacon"] = beacon
 
 	# Walls with four gates
@@ -172,24 +162,7 @@ static func town(parent: Node3D, c: Vector3) -> Dictionary:
 			size.y += 1.6
 			Build.collider_box(wall, size, pos)
 			palisade(wall, pos, size)
-		# Gate posts with lamps
-		for s in [-1, 1]:
-			var gp: Vector3
-			gp = [Vector3(4.3 * s, 0, -half), Vector3(4.3 * s, 0, half), Vector3(-half, 0, 4.3 * s), Vector3(half, 0, 4.3 * s)][side]
-			Build.box(wall, Vector3(1.0, 6.5, 1.0), wood_d, gp + Vector3(0, 2.5, 0))
-			Build.collider_box(wall, Vector3(1.0, 6.5, 1.0), gp + Vector3(0, 2.5, 0))
-			Build.sphere(wall, 0.3, Build.glow(Color(1.0, 0.75, 0.4), 3.0), gp + Vector3(0, 6.0, 0))
-		var arch_pos: Vector3
-		var arch_rot := Vector3.ZERO
-		arch_pos = [Vector3(0, 5.6, -half), Vector3(0, 5.6, half), Vector3(-half, 5.6, 0), Vector3(half, 5.6, 0)][side]
-		if side >= 2:
-			arch_rot = Vector3(0, 90, 0)
-		Build.box(wall, Vector3(9.6, 0.8, 0.8), wood_d, arch_pos, arch_rot)
-		var sign_l := Build.label(wall, "MOSSGATE", arch_pos + Vector3(0, 0, 0) + (Vector3(0, 0, 0.45) if side < 2 else Vector3(0.45, 0, 0)) * (1.0 if side % 2 == 1 else -1.0), Color(1.0, 0.85, 0.5), 110, false)
-		sign_l.rotation_degrees = Vector3(0, [180, 0, -90, 90][side], 0)
-	for gp2 in [Vector3(-4.3, 6, -half), Vector3(4.3, 6, half), Vector3(-half, 6, 4.3), Vector3(half, 6, -4.3)]:
-		Build.light(root, gp2 + Vector3(0, 0.2, 0), Color(1.0, 0.7, 0.4), 2.0, 9.0)
-
+		Mossgate.gate(wall, [Vector3(0, 0, -half), Vector3(0, 0, half), Vector3(-half, 0, 0), Vector3(half, 0, 0)][side], 0.0 if side < 2 else 90.0)
 	# Buildings: [position, size, roof colour, type, yaw]
 	var buildings := [
 		[Vector3(-18, 0, -16), Vector3(9, 5, 7), Color(0.3, 0.55, 0.45), "command", 0],
@@ -211,12 +184,8 @@ static func town(parent: Node3D, c: Vector3) -> Dictionary:
 		var hut := StaticBody3D.new()
 		hut.position = d[0]
 		root.add_child(hut)
-		var dome := Build.sphere(hut, 3.2, Build.mat(d[1], 0.6), Vector3(0, 0, 0), Vector3(1, 0.85, 1), 20)
-		dome.position.y = 0.2
-		Models.place(hut, "town/door_forge", Vector3(0, 0.1, 2.75), 0.0, 0.9, {"paint_accent": Color(0.85, 0.45, 0.15)})
-		Build.torus(hut, 3.0, 3.3, Structures.m_orange(), Vector3(0, 0.3, 0))
-		for w in [55.0, -55.0, 125.0, -125.0]:
-			Models.place(hut, "town/window_forge", Vector3(sin(deg_to_rad(w)), 0, cos(deg_to_rad(w))) * 2.95 + Vector3(0, 1.3, 0), w, 0.95)
+		var at: Vector3 = d[0]
+		Models.place(hut, "outlands/burrow", Vector3.ZERO, rad_to_deg(atan2(-at.x, -at.z)), 0.95, {"plaster_cream": d[1], "planks_wood": Color(0.5, 0.34, 0.2), "moss_green": Mossgate.MOSS})
 		Build.collider_cyl(hut, 3.0, 3.0, Vector3(0, 1.5, 0))
 	# Market stalls with awnings
 	var stall_cols := [Color(0.95, 0.5, 0.2), Color(0.3, 0.7, 0.75), Color(0.85, 0.3, 0.35)]
@@ -233,6 +202,7 @@ static func town(parent: Node3D, c: Vector3) -> Dictionary:
 		Props.bench(root, p + Vector3(0, 0.2, 0), rad_to_deg(atan2(-p.x, -p.z)))
 	for p in [Vector3(-9, 0, -9), Vector3(9, 0, 9), Vector3(-9, 0, 9), Vector3(9, 0, -9), Vector3(-12, 0, 14), Vector3(13, 0, -14)]:
 		_lamp(root, p)
+	Mossgate.dress(root)
 	# Bounty board
 	var board := StaticBody3D.new()
 	board.position = Vector3(-10, 0, -6)

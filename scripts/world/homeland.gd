@@ -257,6 +257,13 @@ static func parcel(parent: Node3D, pos: Vector3) -> Node3D:
 ## A string of festival lanterns between two points.
 static func lantern_string(parent: Node3D, a: Vector3, b: Vector3, count: int) -> Array:
 	var out := []
+	var wire := []
+	for k in 10:
+		var t0 := k / 10.0
+		var t1 := (k + 1) / 10.0
+		wire.append(Timber._between(a.lerp(b, t0) + Vector3.DOWN * (sin(PI * t0) * 0.9 - 0.24), a.lerp(b, t1) + Vector3.DOWN * (sin(PI * t1) * 0.9 - 0.24), 0.03))
+	Timber._shapes()
+	Timber._batch(parent, Timber._stick, wire, Build.mat(Color(0.12, 0.12, 0.13), 0.8), 60.0)
 	for k in count:
 		var t := (k + 0.5) / count
 		var p := a.lerp(b, t) + Vector3.DOWN * sin(PI * t) * 0.9

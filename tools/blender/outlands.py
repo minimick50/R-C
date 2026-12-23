@@ -1537,3 +1537,145 @@ if want("pearl_fountain"):
     def pearl(Q):
         return ball(Q, (0, 8.0, 0), 1.42)
     go("pearl_fountain", [["body", (0, 0, 0), [piece("plaster_cream", bowl, 2600, 0.08, 0.3), piece("coral_pink", coral, 4600, 0.07, 0.26), piece("brass_gold", gold, 1500, 0.045, 0.16)]], ["pearl", (0, 8.0, 0), [piece("glow_cool", pearl, 500, 0.12, 0.4)]]], ((0, 4.8, 0), 22.0, -30), 1.3)
+
+# ------------------------------------------------------------------ Verdance: Mossgate
+if want("moss_gate"):
+    # the old stone gate the town is named after, with a way through 7.4 wide and 5.2 high (along Z); 13 wide, 9.6 high in all
+    span((-7.2, -1.4, -1.9), (7.2, 10.2, 1.9))
+
+    def stone(Q):
+        x, y, z = np.abs(Q[:, 0]), Q[:, 1], np.abs(Q[:, 2])
+        post = np.maximum(np.maximum(np.abs(x - 5.0) - np.interp(y, [0, 0.9, 1.0, 6.4], [1.4, 1.35, 1.12, 0.98]), z - np.interp(y, [0, 0.9, 1.0, 6.4], [1.3, 1.25, 1.05, 0.92])), np.maximum(-1.3 - y, y - 6.4))
+        post = groove(post, np.abs((y / 1.35) % 1.0 - 0.5) * 1.35, 0.06, 0.1)
+        beam = np.maximum(np.maximum(x - np.interp(y, [6.2, 7.0, 8.0], [6.7, 6.9, 5.6]), z - 1.15), np.maximum(6.2 - y, y - 7.9))
+        top = np.maximum(np.maximum(x - np.interp(y, [7.8, 8.6, 9.6], [3.0, 2.2, 0.7]), z - 0.95), np.maximum(7.8 - y, y - 9.5))
+        chip = ell(Q, (5.6, 8.0, 0.4), (1.4, 0.8, 1.6)) + 0.3 * noise(Q, 0.8)
+        d = np.maximum(least(post, beam, top), -chip)
+        return d + 0.06 * noise(Q, 0.9)
+
+    def rune(Q):
+        x, y, z = np.abs(Q[:, 0]), Q[:, 1], np.abs(Q[:, 2])
+        out = []
+        for h, s in ((2.3, 0), (3.7, 1), (5.0, 2)):
+            u, v = x - 5.0, y - h
+            if s == 0:
+                g = np.abs(np.hypot(u, v) - 0.38) - 0.08
+            elif s == 1:
+                g = np.minimum(np.maximum(np.abs(u) - 0.08, np.abs(v) - 0.45), np.maximum(np.abs(v - 0.2) - 0.08, np.abs(u) - 0.36))
+            else:
+                g = np.maximum(np.abs(np.maximum(np.abs(u) * 0.86 + v * 0.5, -v) - 0.3) - 0.07, -9)
+            out.append(np.maximum(g, np.abs(z - 1.0) - 0.1))
+        eye = np.maximum(np.minimum(np.abs(np.hypot(Q[:, 0], y - 8.35) - 0.5) - 0.09, np.hypot(Q[:, 0], y - 8.35) - 0.2), np.abs(z - 0.95) - 0.1)
+        return least(eye, *out)
+
+    def moss(Q):
+        d = stone(Q)
+        n = noise(Q, 0.5) + 0.6 * noise(Q, 1.3)
+        up = np.minimum(np.abs(Q[:, 1] - 7.6) - 0.9 - n * 1.3, np.minimum(np.abs(Q[:, 1] - 9.2) - 0.5 - n * 0.5, Q[:, 1] - 0.7 - n * 0.9))
+        d = np.maximum(d - 0.17, up)
+        rng = np.random.default_rng(9)
+        for k in range(15):
+            x = rng.uniform(-6.4, 6.4)
+            l = rng.uniform(0.7, 2.6) if abs(x) < 4 else rng.uniform(0.6, 1.4)
+            s = rng.choice([-1, 1])
+            d = smin(d, cap(Q, (x, 7.0, 1.15 * s), (x + rng.uniform(-0.2, 0.2), 6.9 - l, 1.28 * s), 0.2, 0.05), 0.14)
+        return d * 0.8
+    paint(moss_green=((0.33, 0.5, 0.22), 0.95, 0))
+    go("moss_gate", [["body", (0, 0, 0), [piece("glyph_stone", stone, 2600, 0.10, 0.4), piece("moss_green", moss, 4200, 0.09, 0.34), piece("glow_cool", rune, 1200, 0.045, 0.17)]]], ((0, 4.4, 0), 25.0, -26), 1.3)
+
+if want("burrow"):
+    # a round house with its garden on its roof: 7.4 across, 4.6 high with the chimney.  Door towards +Z
+    span((-4.2, -0.8, -4.2), (4.2, 5.6, 4.6))
+
+    def wall(Q):
+        r = polar(Q)[0]
+        y = Q[:, 1]
+        d = np.maximum(r - np.interp(y, [-0.6, 0, 1.6, 2.2], [3.3, 3.25, 3.15, 3.0]), np.maximum(-0.6 - y, y - 2.3))
+        porch = np.maximum(np.hypot(Q[:, 0], np.maximum(y - 1.15, 0) * 1.0) - 1.45, np.maximum(np.abs(Q[:, 2] - 3.0) - 0.75, np.maximum(-0.6 - y, y - 2.7)))
+        d = smin(d, porch, 0.12)
+        door = np.maximum(np.hypot(Q[:, 0], y - 1.15) - 1.02, 3.35 - Q[:, 2])
+        return np.maximum(d, -door)
+
+    def roof(Q):
+        r = polar(Q)[0]
+        d = ell(Q, (0, 1.75, 0), (3.85, 2.15, 3.85))
+        d = np.maximum(d, 1.75 + 0.08 * np.sin(polar(Q)[1] * 9) - Q[:, 1])
+        brow = np.maximum(np.abs(np.hypot(Q[:, 0], Q[:, 1] - 1.15) - 1.75) - 0.24, np.maximum(np.abs(Q[:, 2] - 3.25) - 0.72, 1.0 - Q[:, 1]))
+        return smin(d, brow, 0.3) + 0.09 * noise(Q, 1.1)
+
+    def wood(Q):
+        y = Q[:, 1]
+        r = np.hypot(Q[:, 0], y - 1.15)
+        door = np.maximum(r - 0.98, np.abs(Q[:, 2] - 3.42) - 0.07)
+        door = groove(door, np.abs((Q[:, 0] / 0.32) % 1.0 - 0.5) * 0.32, 0.025, 0.05)
+        frame = np.maximum(np.abs(r - 1.12) - 0.13, np.abs(Q[:, 2] - 3.72) - 0.12)
+        frame = np.maximum(frame, -0.1 - y)
+        wins = []
+        for a in (0.95, -0.95, 2.2, -2.2):
+            c = V(math.sin(a) * 3.12, 1.2, math.cos(a) * 3.12)
+            n_ = V(math.sin(a), 0, math.cos(a))
+            P = Q - c
+            u, v, w = P[:, 0] * n_[2] - P[:, 2] * n_[0], P[:, 1], P @ n_
+            wins.append(np.maximum(np.minimum(np.abs(np.hypot(u, v) - 0.52) - 0.09, np.maximum(np.minimum(np.abs(u), np.abs(v)) - 0.035, np.hypot(u, v) - 0.5)), np.abs(w) - 0.13))
+        step = np.maximum(np.maximum(np.abs(Q[:, 0]) - 1.0, np.abs(y - 0.02) - 0.13), np.abs(Q[:, 2] - 4.05) - 0.4)
+        return least(door, frame, step, *wins)
+
+    def pane(Q):
+        out = []
+        for a in (0.95, -0.95, 2.2, -2.2):
+            P = Q - V(math.sin(a) * 3.12, 1.2, math.cos(a) * 3.12)
+            u, w = P[:, 0] * math.cos(a) - P[:, 2] * math.sin(a), P[:, 0] * math.sin(a) + P[:, 2] * math.cos(a)
+            out.append(np.maximum(np.hypot(u, P[:, 1]) - 0.5, np.abs(w) - 0.06))
+        return least(ball(Q, (0.68, 1.12, 3.55), 0.08) + 0.02, *out)
+
+    def chim(Q):
+        r = np.hypot(Q[:, 0] + 1.5, Q[:, 2] + 0.9)
+        return np.maximum(np.minimum(r - 0.36, np.maximum(r - 0.46, np.abs(Q[:, 1] - 4.7) - 0.13)), np.maximum(2.6 - Q[:, 1], np.maximum(Q[:, 1] - 4.85, -(np.maximum(r - 0.24, 4.4 - Q[:, 1])))))
+    paint(moss_green=((0.33, 0.5, 0.22), 0.95, 0))
+    go("burrow", [["body", (0, 0, 0), [piece("plaster_cream", wall, 1500, 0.07, 0.26), piece("moss_green", roof, 2000, 0.08, 0.3), piece("planks_wood", wood, 2600, 0.035, 0.12), piece("glow_warm", pane, 300, 0.05, 0.17), piece("bricks_red", chim, 400, 0.05, 0.18)]]], ((0, 2.0, 0), 13.5, -28), 1.1)
+
+if want("town_mast"):
+    # the comms mast in Mossgate's square: a timber tower 13 high with a crow's nest, a dish and lanterns
+    span((-2.6, -0.3, -2.6), (2.6, 14.6, 2.6))
+
+    def timber_(Q):
+        m = np.stack([np.abs(Q[:, 0]), Q[:, 1], np.abs(Q[:, 2])], axis=1)
+        y = Q[:, 1]
+        w = lambda h: np.interp(h, [0, 9.4], [1.55, 0.72])
+        legs = cap(m, (1.55, 0, 1.55), (0.72, 9.4, 0.72), 0.15, 0.12)
+        out = [legs]
+        for i, h in enumerate((0.9, 3.1, 5.2, 7.2)):
+            out.append(np.maximum(np.abs(np.maximum(m[:, 0], m[:, 2]) - w(h)) - 0.08, np.abs(y - h) - 0.09))
+            a, b = w(h), w(h + 2.0)
+            out.append(cap(m, (0.0, h, a), (b, h + 2.0, b), 0.065))
+            out.append(cap(m, (a, h, 0.0), (b, h + 2.0, b), 0.065))
+        nest = np.maximum(polar(fold(Q, 8))[0] * 0 + fold(Q, 8)[:, 2] - 1.75, np.abs(y - 9.5) - 0.1)
+        rail = np.maximum(np.abs(fold(Q, 8)[:, 2] - 1.68) - 0.06, np.minimum(np.abs(y - 10.3) - 0.06, np.abs(y - 9.95) - 0.04))
+        posts = cap(fold(Q, 8, math.pi / 8), (0, 9.5, 1.78), (0, 10.4, 1.78), 0.07)
+        roofp = cap(fold(Q, 4, math.pi / 4), (0, 9.5, 1.1), (0, 11.7, 1.1), 0.08)
+        return least(nest, rail, posts, roofp, *out)
+
+    def roof(Q):
+        t = fold(Q, 8)
+        y = Q[:, 1]
+        return np.maximum(t[:, 2] - np.interp(y, [11.5, 11.6, 13.0], [1.95, 1.9, 0.12]), np.maximum(11.5 - y, y - 13.0)) * 0.8
+
+    def metal(Q):
+        spike = np.minimum(cap(Q, (0, 12.9, 0), (0, 14.4, 0), 0.06, 0.02), ball(Q, (0, 13.4, 0), 0.14))
+        P = Q - V(1.5, 8.2, 1.2)
+        n = V(0.72, 0.35, 0.6) / np.linalg.norm([0.72, 0.35, 0.6])
+        s = P @ n
+        r = np.linalg.norm(P - np.outer(s, n), axis=1)
+        dish = np.maximum(np.abs(s - 0.25 * r * r) - 0.05, r - 0.95)
+        horn = np.minimum(cap(Q, tuple(V(1.5, 8.2, 1.2)), tuple(V(1.5, 8.2, 1.2) + n * 0.75), 0.05), ball(Q, tuple(V(1.5, 8.2, 1.2) + n * 0.75), 0.11))
+        arm = cap(Q, (0.75, 8.0, 0.6), (1.5, 8.2, 1.2), 0.07)
+        cages = least(*[np.minimum(cap(Q, (x, 9.4, z), (x, 8.95, z), 0.03), np.maximum(np.abs(np.maximum(np.abs(Q[:, 0] - x), np.abs(Q[:, 2] - z)) - 0.17) - 0.03, np.minimum(np.abs(Q[:, 1] - 8.95) - 0.04, np.abs(Q[:, 1] - 8.45) - 0.04))) for x, z in ((-1.7, 0), (0, -1.7), (0, 1.7))])
+        return least(spike, dish, horn, arm, cages)
+
+    def lamps(Q):
+        return least(*[ell(Q, (x, 8.7, z), (0.15, 0.2, 0.15)) for x, z in ((-1.7, 0), (0, -1.7), (0, 1.7))])
+
+    def foot(Q):
+        t = fold(Q, 8)
+        return np.maximum(t[:, 2] - np.interp(Q[:, 1], [0, 0.45, 0.5], [2.35, 2.3, 2.1]), np.maximum(-0.3 - Q[:, 1], Q[:, 1] - 0.5))
+    go("town_mast", [["body", (0, 0, 0), [piece("planks_wood", timber_, 6200, 0.05, 0.19), piece("thatch_straw", roof, 500, 0.08, 0.3), piece("steel_part", metal, 2600, 0.035, 0.13), piece("glow_warm", lamps, 240, 0.04, 0.13), piece("glyph_stone", foot, 400, 0.09, 0.34)]]], ((0, 7.2, 0), 25.0, -32), 1.3)

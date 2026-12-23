@@ -61,6 +61,7 @@ func _ready() -> void:
 	_build_outskirts()
 	_build_ruins()
 	_build_plaza()
+	DuneDig.add_to(self)
 	_build_npcs()
 	_build_enemies()
 	_build_pickups()
@@ -368,6 +369,8 @@ func _hoodoo(base: Vector3, rng: RandomNumberGenerator) -> void:
 	Build.collider_cyl(body, r, h, Vector3(0, h * 0.5, 0))
 
 func _clear_ground(x: float, z: float, zone_margin: float, path_margin: float) -> bool:
+	if DuneDig.on(Vector2(x, z)):
+		return false
 	var p := Vector2(x, z)
 	if Dunes.in_zone(p, zone_margin) or Dunes.path_distance(p) < path_margin:
 		return false

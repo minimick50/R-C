@@ -68,6 +68,7 @@ func _ready() -> void:
 	_build_beacons()
 	_build_collector_camp()
 	_build_plaza()
+	Starfall.add_to(self)
 	_build_npcs()
 	_build_enemies()
 	_build_pickups()
@@ -305,6 +306,8 @@ func _build_scenery() -> void:
 		Twilight.pylon(self, Twilight.point(rp.x + 4.5, rp.y))
 
 func _clear_ground(x: float, z: float, zone_margin: float, path_margin: float) -> bool:
+	if Vector2(x, z).distance_to(Starfall.SPOT) < 26.0:
+		return false
 	var p := Vector2(x, z)
 	if Twilight.in_zone(p, zone_margin) or Twilight.path_distance(p) < path_margin:
 		return false

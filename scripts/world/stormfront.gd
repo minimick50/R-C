@@ -269,16 +269,14 @@ static func storm_anchor(parent: Node3D, pos: Vector3) -> Dictionary:
 	var root := StaticBody3D.new()
 	parent.add_child(root)
 	root.global_position = pos
-	Build.cyl(root, 3.2, 1.2, Structures.m_stone(), Vector3(0, 0.6, 0), Vector3.ZERO, 2.6, 8)
-	Build.cyl(root, 0.7, 15.0, m_brass(), Vector3(0, 8.6, 0), Vector3.ZERO, 0.25, 10)
+	Models.place(root, "devices/storm")
 	var glows: Array[MeshInstance3D] = []
 	for k in 4:
 		var y := 4.0 + k * 3.0
-		Build.torus(root, 1.3 - k * 0.15, 1.55 - k * 0.15, m_builder(), Vector3(0, y, 0))
-		var g := Build.torus(root, 1.1 - k * 0.15, 1.3 - k * 0.15, Build.mat(Color(0.2, 0.25, 0.3), 0.5), Vector3(0, y, 0))
+		var g := Build.torus(root, 1.26 - k * 0.15, 1.52 - k * 0.15, Build.mat(Color(0.2, 0.25, 0.3), 0.5), Vector3(0, y, 0))
 		g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		glows.append(g)
-	var tip := Build.sphere(root, 0.5, Build.mat(Color(0.2, 0.25, 0.3), 0.5), Vector3(0, 16.4, 0), Vector3.ONE, 10)
+	var tip := Build.sphere(root, 0.42, Build.mat(Color(0.2, 0.25, 0.3), 0.5), Vector3(0, 16.4, 0))
 	glows.append(tip)
 	Build.collider_cyl(root, 3.2, 1.2, Vector3(0, 0.6, 0))
 	Build.collider_cyl(root, 0.8, 16.0, Vector3(0, 8.0, 0))
@@ -291,29 +289,11 @@ static func airship(parent: Node3D, pos: Vector3, yaw: float, s := 1.0) -> Node3
 	root.global_position = pos
 	root.rotation.y = yaw
 	root.scale = Vector3.ONE * s
-	var env := Build.sphere(root, 7.0, Build.mat(Color(0.7, 0.66, 0.58), 0.85), Vector3(0, 6.0, 0), Vector3(1.0, 0.8, 2.6), 18)
-	env.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
-	for k in 5:
-		var band := Build.torus(root, 5.55, 5.75, m_syndicate(), Vector3(0, 6.0, -11.0 + k * 5.5), Vector3(90, 0, 0))
-		band.scale = Vector3(1.0, 1.0, 0.8)
-	for side in [-1, 1]:
-		Build.box(root, Vector3(0.3, 5.0, 4.0), m_syndicate(), Vector3(side * 2.5, 7.5, -17.0), Vector3(0, 0, 20 * side))
-	Build.box(root, Vector3(0.3, 5.0, 4.0), m_syndicate(), Vector3(0, 10.5, -17.0))
-	var gondola := Build.box(root, Vector3(4.0, 2.6, 16.0), Structures.m_wood_dark(), Vector3(0, -1.6, 0))
-	gondola.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
-	Build.box(root, Vector3(4.2, 0.3, 16.2), m_syndicate(), Vector3(0, -0.2, 0))
-	for k in 6:
-		var w := Build.box(root, Vector3(4.1, 0.6, 1.0), Build.glow(Color(1.0, 0.7, 0.4), 1.4), Vector3(0, -1.3, -6.0 + k * 2.4))
-		w.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	for k in 4:
-		var z := -6.0 + k * 4.0
-		for side in [-1, 1]:
-			Build.box(root, Vector3(0.08, 5.0, 0.08), Structures.m_dark(), Vector3(side * 1.8, 1.6, z), Vector3(0, 0, -16 * side))
-	for side in [-1, 1]:
-		var prop := Build.pivot(root, Vector3(side * 3.6, -1.0, -7.5))
-		Build.cyl(prop, 0.6, 1.4, m_steel(), Vector3.ZERO, Vector3(90, 0, 0), 0.5, 10)
-		Build.box(prop, Vector3(0.3, 3.4, 0.12), Structures.m_dark(), Vector3(0, 0, -0.8))
-		prop.name = "Prop%d" % (side + 1)
+	var m := Models.place(root, "devices/airship")
+	for side in ["l", "r"]:
+		var prop := m.find_child("prop_" + side, true, false) as Node3D
+		var spin := prop.create_tween().set_loops()
+		spin.tween_property(prop, "rotation:z", TAU, 0.9).from(0.0)
 	Build.label(root, "SQUALL QUEEN", Vector3(0, 13.0, 0), Color(1.0, 0.5, 0.4), 96)
 	return root
 

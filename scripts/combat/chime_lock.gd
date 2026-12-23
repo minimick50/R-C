@@ -28,26 +28,20 @@ class Chime extends Node3D:
 			lock._chime_hit(self, kind)
 
 func _ready() -> void:
-	var basalt := Build.mat(Color(0.18, 0.16, 0.22), 0.8, 0.1)
 	var brass := Build.mat(Color(0.82, 0.6, 0.3), 0.3, 0.85)
 	var body := StaticBody3D.new()
 	add_child(body)
 	body.add_to_group("disc_pass")
-	Build.cyl(self, 1.8, 0.5, basalt, Vector3(0, 0.25, 0), Vector3.ZERO, 2.0, 8)
-	Build.box(self, Vector3(1.4, 5.0, 1.4), basalt, Vector3(0, 2.9, 0))
-	Build.prism(self, Vector3(1.5, 1.2, 1.5), basalt, Vector3(0, 6.0, 0))
-	for k in 2:
-		Build.box(self, Vector3(1.5, 0.2, 1.5), brass, Vector3(0, 1.6 + k * 2.6, 0))
+	Models.place(self, "devices/chime", Vector3.ZERO, 0.0, 1.0, {"stone_block": Color(0.12, 0.105, 0.155)})
 	for side in 4:
-		var g := Build.box(self, Vector3(0.3, 2.0, 0.06), Build.mat(Color(0.3, 0.28, 0.36), 0.6), Vector3(0, 3.0, 0.72).rotated(Vector3.UP, side * PI * 0.5), Vector3(0, side * 90.0, 0))
+		var g := Build.box(self, Vector3(0.46, 2.2, 0.06), Build.mat(Color(0.3, 0.28, 0.36), 0.6), Vector3(0, 3.0, 0.655).rotated(Vector3.UP, side * PI * 0.5), Vector3(0, side * 90.0, 0))
 		g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		_glyphs.append(g)
 	Build.collider_box(body, Vector3(1.4, 6.0, 1.4), Vector3(0, 3.0, 0))
 	for i in 3:
 		var a := i * TAU / 3.0 + PI / 6.0
 		var at := Vector3(cos(a) * 3.4, 0, sin(a) * 3.4)
-		Build.cyl(self, 0.09, 3.4, brass, at + Vector3(0, 1.7, 0), Vector3.ZERO, 0.06, 6)
-		Build.box(self, Vector3(0.9, 0.08, 0.08), brass, at + Vector3(0, 3.35, 0) - at.normalized() * 0.4, Vector3(0, -rad_to_deg(a) + 90.0, 0))
+		Models.place(self, "devices/chime_post", at, rad_to_deg(atan2(-at.x, -at.z)))
 		var c := Chime.new()
 		c.lock = self
 		add_child(c)

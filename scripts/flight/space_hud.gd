@@ -188,7 +188,7 @@ func _draw_targets(s: Vector2) -> void:
 	# Missile locks
 	for o in space.locks_on:
 		var p := _on_screen(space._lock_pos(o))
-		if p != Vector2.INF:
+		if p != Vector2.INF and canvas.get_rect().grow(80.0).has_point(p):
 			var r := 20.0 + space.locks_on.count(o) * 3.0
 			canvas.draw_colored_polygon(PackedVector2Array([p + Vector2(0, -r - 9), p + Vector2(-7, -r - 20), p + Vector2(7, -r - 20)]), Color(0.5, 0.98, 1.0))
 			canvas.draw_arc(p, r, 0, TAU, 28, Color(0.5, 0.98, 1.0), 2.5, true)

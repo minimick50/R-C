@@ -28,28 +28,16 @@ class Plating extends StaticBody3D:
 
 func _ready() -> void:
 	add_to_group("hackable")
-	var dark := Build.mat(Color(0.2, 0.21, 0.24), 0.4, 0.8)
-	var krell := Build.mat(Color(0.95, 0.72, 0.15), 0.45, 0.4)
 	_body = Plating.new()
 	_body.tower = self
 	_body.collision_layer = 1 | 8
 	_body.collision_mask = 0
 	add_child(_body)
 	_body.add_to_group("damageable")
-	Build.cyl(self, 1.6, 0.6, dark, Vector3(0, 0.3, 0), Vector3.ZERO, 1.4, 8)
-	Build.cyl(self, 0.7, 6.0, dark, Vector3(0, 3.6, 0), Vector3.ZERO, 0.5, 8)
-	for k in 3:
-		var a := k * TAU / 3.0
-		Build.box(self, Vector3(0.3, 4.0, 0.9), krell, Vector3(cos(a) * 0.75, 2.2, sin(a) * 0.75), Vector3(0, -rad_to_deg(a), 8))
-	Build.torus(self, 0.8, 1.0, krell, Vector3(0, 5.2, 0))
-	_head = Build.pivot(self, Vector3(0, 7.0, 0))
-	Build.box(_head, Vector3(1.8, 1.2, 1.8), dark, Vector3.ZERO)
-	Build.box(_head, Vector3(1.85, 0.2, 1.85), krell, Vector3(0, 0.5, 0))
-	for side in [-1, 1]:
-		Build.cyl(_head, 0.14, 1.6, dark, Vector3(0.4 * side, -0.1, 1.4), Vector3(90, 0, 0), -1.0, 8)
-	_eye = Build.box(_head, Vector3(1.0, 0.3, 0.1), Build.glow(Color(1.0, 0.3, 0.2), 3.5), Vector3(0, 0.15, 0.92))
+	_head = Models.place(self, "devices/lien").find_child("head", true, false)
+	_eye = Build.box(_head, Vector3(1.04, 0.34, 0.1), Build.glow(Color(1.0, 0.3, 0.2), 3.5), Vector3(0, 0.15, 0.74))
 	_eye.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	var port := Build.torus(_head, 0.22, 0.32, Build.glow(Color(1.0, 0.6, 0.25), 2.5), Vector3(0, 0, -0.95), Vector3(90, 0, 0))
+	var port := Build.torus(_head, 0.22, 0.32, Build.glow(Color(1.0, 0.6, 0.25), 2.5), Vector3(0, 0, -0.88), Vector3(90, 0, 0))
 	port.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_light = Build.light(self, Vector3(0, 7.4, 0), Color(1.0, 0.35, 0.2), 1.6, 9.0)
 	Build.collider_cyl(_body, 1.2, 7.8, Vector3(0, 3.9, 0))

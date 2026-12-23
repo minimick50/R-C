@@ -10,6 +10,8 @@ signal charged(node: ChargeNode)
 
 var style := "valve"       # "valve", "well", "vent", "prism" or "grav"
 var _block: Node3D
+var _wheel: Node3D
+var _dead: Material          # what its lamps look like before it is charged
 var cool := 0.0
 var cool_needed := 9.0
 var _fire: CPUParticles3D
@@ -40,26 +42,22 @@ func _ready() -> void:
 	else:
 		_build_well()
 
+## Puts the sculpted machine in place. The parts named in `lamps` are the ones that change when it is charged.
+func _device(id: String, lamps: Array, dead: Material = null, palette := {}) -> Node3D:
+	_dead = dead
+	var m := Models.place(self, "devices/" + id, Vector3.ZERO, 0.0, 1.0, palette)
+	for n in lamps:
+		var g := m.find_child(n, true, false) as MeshInstance3D
+		if dead:
+			g.material_override = dead
+		_glow_parts.append(g)
+	return m
+
 func _build_valve() -> void:
-	var pipe := Build.mat(Color(0.45, 0.32, 0.25), 0.5, 0.6)
-	var dark := Build.mat(Color(0.18, 0.19, 0.22), 0.5, 0.7)
-	var paint := Build.mat(Color(0.85, 0.3, 0.2), 0.5, 0.3)
-	Build.box(self, Vector3(2.6, 0.5, 2.0), dark, Vector3(0, 0.25, 0))
-	Build.cyl(self, 0.45, 2.2, pipe, Vector3(0, 1.4, 0))
-	Build.cyl(self, 0.35, 4.0, pipe, Vector3(0, 0.6, 0), Vector3(90, 0, 0))
-	Build.cyl(self, 0.6, 0.4, dark, Vector3(0, 2.6, 0))
-	var wheel := Build.torus(self, 0.55, 0.7, paint, Vector3(0, 1.5, 0.55), Vector3(90, 0, 0))
-	wheel.name = "Wheel"
-	Build.box(self, Vector3(1.2, 0.1, 0.1), paint, Vector3(0, 1.5, 0.55))
-	Build.box(self, Vector3(0.1, 1.2, 0.1), paint, Vector3(0, 1.5, 0.55))
-	var lamp := Build.sphere(self, 0.18, Build.glow(Color(1.0, 0.3, 0.2), 3.0), Vector3(0, 2.95, 0))
-	_glow_parts.append(lamp)
-	_ice = Node3D.new()
-	add_child(_ice)
-	var ice := Build.mat(Color(0.7, 0.88, 1.0, 0.55), 0.05, 0.2)
-	Build.sphere(_ice, 1.2, ice, Vector3(0, 1.4, 0.1), Vector3(1.1, 1.5, 1.0), 8)
-	Build.sphere(_ice, 0.7, ice, Vector3(0.7, 0.6, 0.6), Vector3(1, 0.8, 1), 6)
-	Build.sphere(_ice, 0.6, ice, Vector3(-0.8, 0.5, -0.4), Vector3(1, 0.8, 1), 6)
+	var m := _device("valve", ["lamp"])
+	_wheel = m.find_child("wheel", true, false)
+	_ice = m.find_child("ice", true, false)
+	(_ice as MeshInstance3D).material_override = Build.mat(Color(0.7, 0.88, 1.0, 0.55), 0.05, 0.2)
 	_steam = CPUParticles3D.new()
 	_steam.amount = 24
 	_steam.lifetime = 2.2
@@ -87,14 +85,7 @@ func _build_valve() -> void:
 	hit_radius = 1.3
 
 func _build_well() -> void:
-	var stone := Build.mat(Color(0.32, 0.34, 0.42), 0.6, 0.2)
-	var trim := Build.mat(Color(0.75, 0.68, 0.45), 0.3, 0.7)
-	Build.cyl(self, 1.6, 0.6, stone, Vector3(0, 0.3, 0), Vector3.ZERO, 1.8, 8)
-	Build.torus(self, 1.15, 1.3, trim, Vector3(0, 0.62, 0))
-	var crystal := Build.cyl(self, 0.55, 3.2, Build.mat(Color(0.55, 0.62, 0.8, 0.8), 0.1, 0.3), Vector3(0, 2.4, 0), Vector3.ZERO, 0.0, 6)
-	_glow_parts.append(crystal)
-	var base := Build.cyl(self, 0.55, 0.8, Build.mat(Color(0.55, 0.62, 0.8, 0.8), 0.1, 0.3), Vector3(0, 0.4 + 0.4, 0), Vector3.ZERO, 0.55, 6)
-	_glow_parts.append(base)
+	_device("well", ["crystal", "shards"], Build.mat(Color(0.55, 0.62, 0.8, 0.8), 0.1, 0.3), {"stone_block": Color(0.2, 0.22, 0.29)})
 	_beam = Build.cyl(self, 0.18, 14.0, Build.glow(Color(0.6, 0.85, 1.0, 0.5), 3.0), Vector3(0, 11.0, 0))
 	_beam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_beam.visible = false
@@ -103,21 +94,9 @@ func _build_well() -> void:
 	hit_radius = 1.2
 
 func _build_vent() -> void:
-	var rock := Build.mat(Color(0.16, 0.13, 0.13), 0.95)
-	var hot := Build.glow(Color(1.0, 0.45, 0.1), 3.5)
-	Build.cyl(self, 2.4, 1.2, rock, Vector3(0, 0.6, 0), Vector3.ZERO, 1.5, 9)
-	Build.cyl(self, 1.5, 1.4, rock, Vector3(0, 1.6, 0), Vector3.ZERO, 0.95, 9)
-	var pool := Build.cyl(self, 0.9, 0.2, hot, Vector3(0, 2.25, 0), Vector3.ZERO, 0.9, 10)
-	_glow_parts.append(pool)
-	for k in 5:
-		var a := TAU * k / 5.0
-		var crack := Build.box(self, Vector3(0.12, 1.2, 0.12), hot, Vector3(cos(a) * 1.45, 1.2, sin(a) * 1.45), Vector3(0, -rad_to_deg(a), 18))
-		_glow_parts.append(crack)
-	_crust = Node3D.new()
-	add_child(_crust)
-	var dark := Build.mat(Color(0.3, 0.33, 0.38), 0.7, 0.1)
-	Build.cyl(_crust, 1.0, 0.35, dark, Vector3(0, 2.35, 0), Vector3.ZERO, 0.7, 10)
-	Build.sphere(_crust, 0.5, Build.mat(Color(0.7, 0.88, 1.0, 0.7), 0.05, 0.2), Vector3(0.2, 2.6, 0.1), Vector3(1.4, 0.6, 1.0), 6)
+	var m := _device("vent", ["hot"], Build.glow(Color(1.0, 0.45, 0.1), 3.5), {"rock_basalt": Color(0.085, 0.066, 0.068), "stone_block": Color(0.14, 0.15, 0.18)})
+	_crust = m.find_child("crust", true, false)
+	(m.find_child("frost", true, false) as MeshInstance3D).material_override = Build.mat(Color(0.7, 0.88, 1.0, 0.7), 0.05, 0.2)
 	_crust.visible = false
 	_fire = CPUParticles3D.new()
 	_fire.amount = 40
@@ -147,19 +126,7 @@ func _build_vent() -> void:
 func _build_prism() -> void:
 	## An Oriel light beacon: a white coral spire holding a dead prism. A full-charge
 	## Prism Cannon shot wakes it, and it throws a beam of light into the sky.
-	var coral := Build.mat(Color(0.93, 0.9, 0.84), 0.6, 0.05)
-	var gold := Build.mat(Color(0.88, 0.7, 0.3), 0.3, 0.8)
-	Build.cyl(self, 2.2, 0.8, coral, Vector3(0, 0.4, 0), Vector3.ZERO, 1.8, 10)
-	Build.cyl(self, 0.8, 5.0, coral, Vector3(0, 3.3, 0), Vector3.ZERO, 0.45, 8)
-	for k in 3:
-		var a := TAU * k / 3.0
-		Build.box(self, Vector3(0.2, 4.0, 0.2), gold, Vector3(cos(a) * 0.7, 3.0, sin(a) * 0.7), Vector3(0, -rad_to_deg(a), 6))
-	Build.torus(self, 0.7, 0.9, gold, Vector3(0, 5.9, 0))
-	var crystal := Build.cyl(self, 0.75, 1.8, Build.mat(Color(0.55, 0.5, 0.62, 0.85), 0.1, 0.3), Vector3(0, 7.0, 0), Vector3.ZERO, 0.0, 3)
-	_glow_parts.append(crystal)
-	var under := Build.cyl(self, 0.75, 0.6, Build.mat(Color(0.55, 0.5, 0.62, 0.85), 0.1, 0.3), Vector3(0, 5.85, 0), Vector3.ZERO, 0.75, 3)
-	under.rotation_degrees = Vector3(180, 0, 0)
-	_glow_parts.append(under)
+	_device("beacon", ["crystal", "shards"], Build.mat(Color(0.55, 0.5, 0.62, 0.85), 0.1, 0.3))
 	_beam = Build.cyl(self, 0.35, 60.0, Build.glow(Color(1.0, 0.85, 0.95, 0.45), 3.0), Vector3(0, 38.0, 0), Vector3.ZERO, -1.0, 10)
 	_beam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_beam.visible = false
@@ -171,22 +138,11 @@ func _build_prism() -> void:
 func _build_grav() -> void:
 	## A Kaldra gravity anchor: a brass cradle holding a sunken stone block. A grav-well pulse
 	## lifts the block off its seat and it hangs there, turning, holding the sky-road up.
-	var bronze := Build.mat(Color(0.55, 0.4, 0.25), 0.35, 0.8)
-	var stone := Build.mat(Color(0.3, 0.27, 0.28), 0.85, 0.1)
-	Build.cyl(self, 2.6, 0.7, stone, Vector3(0, 0.35, 0), Vector3.ZERO, 2.9, 8)
-	Build.torus(self, 2.0, 2.3, bronze, Vector3(0, 0.75, 0))
-	for k in 4:
-		var a := TAU * k / 4.0 + PI * 0.25
-		Build.box(self, Vector3(0.35, 3.2, 0.35), bronze, Vector3(cos(a) * 2.0, 2.0, sin(a) * 2.0), Vector3(0, -rad_to_deg(a), -10))
-	_block = Node3D.new()
-	add_child(_block)
-	_block.position = Vector3(0, 1.4, 0)
+	var tone := {"stone_block": Color(0.17, 0.145, 0.15), "brass_gold": Color(0.62, 0.42, 0.24)}
+	Models.place(self, "devices/anchor", Vector3.ZERO, 0.0, 1.0, tone)
+	_block = _device("anchor_block", ["runes"], Build.mat(Color(0.3, 0.25, 0.35), 0.5), tone)
+	_block.position = Vector3(0, 1.75, 0)
 	_block.rotation_degrees = Vector3(12, 30, 8)
-	Build.box(_block, Vector3(1.8, 1.8, 1.8), stone, Vector3.ZERO)
-	var runes := Build.box(_block, Vector3(1.85, 0.25, 1.85), Build.mat(Color(0.3, 0.25, 0.35), 0.5), Vector3.ZERO)
-	_glow_parts.append(runes)
-	var runes2 := Build.box(_block, Vector3(0.25, 1.85, 1.85), Build.mat(Color(0.3, 0.25, 0.35), 0.5), Vector3.ZERO)
-	_glow_parts.append(runes2)
 	_beam = Build.cyl(self, 0.3, 50.0, Build.glow(Color(0.72, 0.55, 1.0, 0.45), 3.0), Vector3(0, 30.0, 0), Vector3.ZERO, -1.0, 10)
 	_beam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_beam.visible = false
@@ -199,8 +155,7 @@ func _process(delta: float) -> void:
 	_t += delta
 	_hint_t -= delta
 	if style == "valve" and lit:
-		var w: Node3D = get_node("Wheel")
-		w.rotation.y += delta * 2.0
+		_wheel.rotation.z += delta * 2.0
 	if style == "prism":
 		var spin: Node3D = _glow_parts[0]
 		spin.rotation.y += delta * (1.6 if lit else 0.15)
@@ -211,7 +166,7 @@ func _process(delta: float) -> void:
 			_block.rotation.y += delta * 0.8
 			_block.rotation.x = lerpf(_block.rotation.x, 0.0, clampf(delta * 2.0, 0.0, 1.0))
 		else:
-			_block.position.y = 1.4 + sin(_t * 0.7) * 0.03
+			_block.position.y = 1.75 + sin(_t * 0.7) * 0.03
 	if (style == "well" or style == "prism" or style == "grav") and lit:
 		_beam.scale = Vector3(1.0 + sin(_t * 3.0) * 0.15, 1, 1.0 + sin(_t * 3.0) * 0.15)
 
@@ -305,7 +260,7 @@ func set_lit(on: bool) -> void:
 		return
 	if style == "grav":
 		for g in _glow_parts:
-			g.material_override = Build.glow(Color(0.75, 0.55, 1.0, 0.95), 3.0) if on else null
+			g.material_override = Build.glow(Color(0.75, 0.55, 1.0, 0.95), 3.0) if on else _dead
 		_beam.visible = on
 		_light.light_energy = 3.0 if on else 0.4
 		if on and not is_inside_tree():
@@ -316,7 +271,7 @@ func set_lit(on: bool) -> void:
 		return
 	if style == "prism":
 		for g in _glow_parts:
-			g.material_override = Build.glow(Color(1.0, 0.85, 0.97, 0.9), 3.5) if on else null
+			g.material_override = Build.glow(Color(1.0, 0.85, 0.97, 0.9), 3.5) if on else _dead
 		_beam.visible = on
 		_light.light_energy = 3.0 if on else 0.5
 		if on and is_inside_tree():
@@ -333,7 +288,7 @@ func set_lit(on: bool) -> void:
 			FX.ring(global_position + Vector3.UP * 0.3, Color(0.75, 0.6, 1.0), 3.0, 0.4)
 	else:
 		for g in _glow_parts:
-			g.material_override = Build.glow(Color(0.55, 0.9, 1.0, 0.9), 3.0) if on else null
+			g.material_override = Build.glow(Color(0.55, 0.9, 1.0, 0.9), 3.0) if on else _dead
 		_beam.visible = on
 		_light.light_energy = 3.0 if on else 0.6
 		if on and is_inside_tree():

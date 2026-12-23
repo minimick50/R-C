@@ -292,16 +292,16 @@ static func lantern_tower(parent: Node3D, pos: Vector3) -> MeshInstance3D:
 	root.global_position = pos
 	var body := StaticBody3D.new()
 	root.add_child(body)
-	Build.cyl(root, 11.0, 4.0, m_basalt(), Vector3(0, 2.0, 0), Vector3.ZERO, 12.0, 12)
-	var t := Build.cyl(root, 4.0, 60.0, m_stone(), Vector3(0, 34.0, 0), Vector3.ZERO, 7.5, 12)
-	t.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
-	for k in 5:
-		Build.torus(root, 7.6 - k * 0.75, 8.4 - k * 0.75, m_brass(), Vector3(0, 8.0 + k * 11.0, 0))
-	Build.cyl(root, 5.4, 1.2, m_brass(), Vector3(0, 64.6, 0))
-	var lamp := Build.sphere(root, 4.6, Build.mat(Color(0.5, 0.48, 0.6, 0.7), 0.05, 0.4), Vector3(0, 69.0, 0), Vector3(1, 1.1, 1), 18)
+	Models.place(root, "lantern", Vector3.ZERO, 0.0, 1.0, {"glow_rune": Color(0.5, 0.42, 0.7), "glow_rune:energy": 0.35}).name = "Tower"
+	var lamp := Build.sphere(root, 4.5, Build.mat(Color(0.5, 0.48, 0.6, 0.7), 0.05, 0.4), Vector3(0, 69.6, 0), Vector3(1, 1.1, 1), 32)
 	lamp.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	Build.prism(root, Vector3(4.0, 6.0, 4.0), m_brass(), Vector3(0, 76.5, 0))
-	Build.box(root, Vector3(5.0, 8.0, 0.6), m_dark(), Vector3(0, 6.0, 7.0))
 	Build.collider_cyl(body, 11.0, 4.0, Vector3(0, 2.0, 0))
 	Build.collider_cyl(body, 7.0, 60.0, Vector3(0, 34.0, 0))
 	return lamp
+
+## The lamp burns again, and every window down the tower with it.
+static func light_tower(lamp: MeshInstance3D) -> void:
+	lamp.material_override = Build.glow(Color(1.0, 0.85, 0.5), 4.0)
+	var root := lamp.get_parent() as Node3D
+	root.get_node("Tower").free()
+	Models.place(root, "lantern", Vector3.ZERO, 0.0, 1.0, {"glow_rune": Color(1.0, 0.8, 0.45), "glow_rune:energy": 2.6}).name = "Tower"

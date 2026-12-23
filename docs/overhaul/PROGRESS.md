@@ -38,9 +38,15 @@ the walls of Tessaly's Vault, which is kept at x = 600. Wreck takes beaten robot
 Packaging: copy the project, run tools/dev/slim.py on the copy (drops UVs that only repeat the position, about 5 MB), import, run tools/dev/repack.py there, export.
 Photo mode (scripts/ui/photo_mode.gd, pause menu): looks and the lens blur live in photo.gdshader. The blur reads a second hidden view that holds distances (distance.gdshader), because Camera attributes' depth of field ignored
 distance here. capital.py makes the Ledger, critters.py the wildlife, roadside.py the hover truck and crashed pod.
-Rare crash seen once in a sped-up test run: Godot's own sound mixer frees finished sounds once a frame, and --fixed-fps runs frames far faster than real time.
+Rare crash, seen twice in several hundred sped-up test runs (Kaldra, flight): Godot's own mixer thread copies a sound's volume record while the main thread throws it away. Never seen at normal speed and not reproduced on
+purpose. Sfx._level keeps fades from making new records every frame.
+
+Ninth run, machines and menus: krell.py (dropship, flak gun, control tower, refinery hall, chimney, tank, yard wall), devices.py (everything a quest makes you charge, hack, freeze or ring; lamps, wheels and ice are parts of their
+own that the scripts find by name) and lantern.py. Ward (ward.gd, shield.gdshader) is every energy shield: Ward.bubble / struck / up / down. Rogues (rogues.gd) counts what is beaten in Game.flags["beat_*"] and holds the gallery's
+text; its pictures come from tools/dev/portraits.gd and portraits.py. Pace (pace.gd) lowers the 3D resolution while the frame rate suffers. Enemies warn before they hit: Enemy._telegraph, FX.danger.
+tools/audio/level_sfx.py evens out the takes of each sound; run it after adding any. Check test logs for lines that start with ERROR as well as SCRIPT ERROR: the engine's own complaints are easy to miss.
 
 Still to do, best first:
 1. Somebody should play it: difficulty curve, contract par times, how the music and sounds actually sound, speed on a real Windows PC.
-2. Art: bridges and gates, boss arenas on the older worlds.
+2. Art: Halcyon's depot and reactor, Solenne's Sun Engine wall and mirrors, Verdance's observatory dome.
 3. Zip size: GitHub refuses files over 104,857,600 bytes so check dist/ before publishing. New art needs something else trimmed (jax.glb is the biggest model, at 4.4 MB imported).

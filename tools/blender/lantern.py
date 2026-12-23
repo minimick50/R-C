@@ -50,9 +50,9 @@ def stone(Q):
     for c in np.arange(6.5, 62.0, 3.7):
         d = groove(d, y - c, 0.10, 0.14)
     for k in LEVELS:
-        d = smax(d, -slot(t, k, 0.85, 3.1, R(np.float64(k)), 1.0), 0.12)
+        d = smax(d, -slot(t, k, 0.85, 3.1, R(y), 1.0), 0.12)
     steps = np.min(np.stack([np.maximum(t[:, 2] - r, y - h) for r, h in ((11.8, 1.2), (10.9, 2.5), (10.0, 3.9))]), axis=0)
-    steps = np.maximum(steps, -0.8 - y) + 0.05 * noise(Q * 0.8)
+    steps = np.maximum(steps, -0.8 - y) + 0.05 * noise(Q, 1.2)
     b = fold(Q, 8, math.pi / 8)
     grow = 3.4 * np.clip(1 - (y - 3.5) / 19.0, 0, 1) ** 1.6
     butt = smax(np.maximum(np.abs(b[:, 0]) - (0.62 + 0.05 * grow), b[:, 2] - R(y) * 1.05 - grow), np.maximum(y - 22.5, 2.0 - y), 0.15) * 0.85
@@ -93,7 +93,7 @@ def brass(Q):
 
 def rune(Q):
     t = fold(Q, 8)
-    w = np.min(np.stack([slot(t, k, 0.80, 3.0, R(np.float64(k)) - 1.15, 0.14) for k in LEVELS]), axis=0)
+    w = np.min(np.stack([slot(t, k, 0.86, 3.1, R(Q[:, 1]) - 0.70, 0.16) for k in LEVELS]), axis=0)
     seam = np.maximum(np.abs(np.abs(Q[:, 0]) - 0.75) - 0.09, np.maximum(np.abs(Q[:, 1] - 6.1) - 1.5, np.abs(Q[:, 2] - 6.17) - 0.06))
     return np.minimum(w, seam)
 

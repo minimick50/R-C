@@ -17,13 +17,7 @@ func _ready() -> void:
 	collision_layer = 8
 	collision_mask = 0
 	add_to_group("damageable")
-	var dark := Build.mat(Color(0.18, 0.19, 0.22), 0.4, 0.8)
-	var paint := Build.mat(Color(0.95, 0.72, 0.15), 0.45, 0.4)
-	Build.cyl(self, 1.0, 0.4, dark, Vector3(0, 0.2, 0))
-	Build.cyl(self, 0.7, 1.6, paint, Vector3(0, 1.2, 0), Vector3.ZERO, 0.5)
-	for i in 4:
-		var a := i * TAU / 4.0
-		Build.box(self, Vector3(0.15, 2.2, 0.15), dark, Vector3(cos(a) * 0.75, 1.3, sin(a) * 0.75))
+	Models.place(self, "devices/node")
 	_core = Build.sphere(self, 0.45, Build.glow(Color(0.4, 0.85, 1.0), 4.0), Vector3(0, 2.4, 0))
 	_ring = Build.torus(self, 0.6, 0.72, Build.glow(Color(1.0, 0.6, 0.2), 2.5), Vector3(0, 2.4, 0))
 	_light = Build.light(self, Vector3(0, 2.6, 0), Color(0.4, 0.85, 1.0), 2.0, 7.0)

@@ -565,7 +565,7 @@ func _set_seal(on: bool) -> void:
 	plaza_seal.collision_layer = 1 if on else 0
 
 func _light_lantern(animate: bool) -> void:
-	lantern_lamp.material_override = Build.glow(Color(1.0, 0.85, 0.5), 4.0)
+	Twilight.light_tower(lantern_lamp)
 	lantern_beam.visible = true
 	if animate:
 		lantern_beam.scale = Vector3(1, 0.01, 1)

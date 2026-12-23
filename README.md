@@ -44,6 +44,10 @@ The Blender models are made by Python scripts in `tools/blender/` (`jax.py` make
 | Journal / Map | J or Tab / M | Back / D-pad up |
 | Pause | Esc or P | Start |
 
+**Rogues' gallery** (pause menu): a portrait of everything you have beaten, how many times, and what works on it. Page Up / Page Down or LB / RB turn the pages of the menu.
+
+**Keep it smooth** (Settings, on by default): if the game runs slowly it draws the 3D picture a little smaller until it runs well again. The writing stays sharp.
+
 **Photo mode** is in the pause menu, on foot and in space: fly the camera about, pose and turn Jax, zoom, blur the background and pick a look. Pictures go to `Pictures/Cosmic Courier`.
 
 ## Episode 1 missions

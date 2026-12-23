@@ -374,6 +374,8 @@ func _land() -> void:
 	Game.add_credits(pay)
 	if first:
 		Game.add_xp(20 * int(fish[7]))
+	if record:
+		Game.save_game()
 	_plop(1.6)
 	_float.visible = false
 	_string.visible = false

@@ -11,6 +11,7 @@ var wander := false
 var _home := Vector3.ZERO
 var _target := Vector3.ZERO
 var _wait := 0.0
+var _path := PackedVector3Array()
 var _base_yaw := 0.0
 var _marker: Label3D
 var _name_label: Label3D
@@ -87,12 +88,19 @@ func _process(delta: float) -> void:
 		tw.y = 0
 		if tw.length() > 0.3:
 			position += tw.normalized() * 1.4 * delta
-			position.y = Terrain.height_at(position.x, position.z)
+			position.y = lerpf(position.y, Townsfolk.here.floor_at(position), clampf(delta * 12.0, 0.0, 1.0)) if Townsfolk.here else Terrain.height_at(position.x, position.z)
 			model.rotation.y = lerp_angle(model.rotation.y, atan2(tw.x, tw.z), clamp(delta * 6.0, 0.0, 1.0))
 			moving = true
+		elif not _path.is_empty():
+			_target = _path[0]
+			_path.remove_at(0)
 		elif _wait <= 0.0:
 			_wait = randf_range(2.0, 6.0)
-			_target = _home + Vector3(randf_range(-6, 6), 0, randf_range(-6, 6))
+			if Townsfolk.here:
+				_path = Townsfolk.here.way(position, Townsfolk.here.somewhere(_home, 0.0, 9.0))
+				_wait += _path.size() * 1.5 + 3.0
+			else:
+				_target = _home + Vector3(randf_range(-6, 6), 0, randf_range(-6, 6))
 	if not moving:
 		var face := _base_yaw
 		if d < 7.0:

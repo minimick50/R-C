@@ -12,7 +12,7 @@ static var _shared_clips := {}
 
 var _skip := 0
 var _owed := 0.0
-var _shade_level := 0
+var _shadow: MeshInstance3D
 
 func build(style: Dictionary, h: Humanoid) -> void:
 	root = BODY.instantiate()
@@ -118,23 +118,16 @@ func _dress(style: Dictionary) -> void:
 			var k := m.find_blend_shape_by_name(sh)
 			if k >= 0:
 				m.set_blend_shape_value(k, shapes[sh])
+	var parts: Array[MeshInstance3D] = []
+	for mi in root.find_children("*", "MeshInstance3D", true, false):
+		if mi.visible and not mi.has_meta("no_shade"):
+			parts.append(mi)
+	_shadow = OneShadow.of_figure(parts, {"stout": shapes["stout"], "slim": shapes["slim"]})
 
 func _recolour(part: String, mat: Material) -> void:
 	var m := root.find_child(part, true, false) as MeshInstance3D
 	if m:
 		m.material_override = mat
-
-## Close by, every piece casts a shadow. Further off the coat, legs and head are enough, and far away nothing is.
-func _shade(level: int) -> void:
-	if level == _shade_level:
-		return
-	_shade_level = level
-	for mi in root.find_children("*", "MeshInstance3D", true, false):
-		var m := mi as MeshInstance3D
-		if m.has_meta("no_shade"):
-			continue
-		var big := String(m.name).begins_with("O_") or String(m.name) in ["B_legs", "P_head", "T_helmet", "T_ranger"]
-		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if level == 0 or (level == 1 and big) else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 ## Crowds are cheap: people far away or behind the camera move in coarser steps.
 func update(delta: float, h: Humanoid) -> void:
@@ -143,7 +136,8 @@ func update(delta: float, h: Humanoid) -> void:
 	var every := 1
 	if cam:
 		var d := cam.global_position.distance_to(global_position)
-		_shade(0 if d < 24.0 else (1 if d < 65.0 else 2))
+		if _shadow:
+			_shadow.visible = d < 65.0
 		if cam.is_position_behind(global_position) and d > 4.0:
 			every = 10
 		elif d > 70.0:

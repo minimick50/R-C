@@ -66,6 +66,8 @@ Jubilee a station for the Comet, and Haven's yard the real things its labels nam
 Traffic (scripts/world/traffic.gd): trucks, a mail coach, a snowcat and woolly-drawn wagons go up and down a stretch of road on eleven worlds, stop for Jax and can be ridden on. A road for one needs a turning circle at each end:
 run tools/dev/traffic_test.gd on the world and it lists anything solid in the way.
 Farthing's three yards are furnished by scripts/world/yards.gd, and scripts/world/star_floor.gd lays the paved star chart under Meridian's Lantern (any round arena can have one: it is built in code and adds nothing to the download).
+Townsfolk (scripts/npc/townsfolk.gd): on eleven worlds the town is surveyed on arrival into a grid of footholds, and people (one a child who tags along behind Jax) walk it, chat, and speak up as he passes; what they say changes when the story there ends and when the town's lost letter comes. The named folk who wander use the same ways and have more to say too.
+Test with tools/dev/townsfolk_test.gd. Everybody made by PersonRig casts one joined shadow (OneShadow.of_figure), which took about 400 draw calls out of a busy town.
 Being inside: scripts/undermail/indoors.gd does the hiding, stopping and putting back for the stations and for the Kestrel (cabin.gd, one room built when Jax steps in; test tools/dev/cabin_test.gd, models tools/blender/cabin.py).
 Houses cast one combined shadow each (one_shadow.gd: put a node in the "house" group). After adding models run tools/dev/noshade.py: it stops Godot storing a shadow shape for models the game gives its own. A piece that ends with far more triangles than it asked for is usually made of thin scraps: make it solid, or several pieces.
 Sounds were repacked without loss by OptiVorbis (tools/dev/ovrun; each checked to decode to the very same samples), 0.88 MB saved: do the same for any new one.
@@ -74,5 +76,5 @@ Plain scenery on the horizon is swapped for simple copies up to 420 m out (cliff
 
 Still to do, best first:
 1. Somebody should play it: difficulty curve, contract par times, how the music and sounds actually sound, speed on a real Windows PC.
-2. More halls for the Undermail, best times for its stations, and the people of each town with something new to say once their letter has come.
+2. More halls for the Undermail, best times for its stations.
 3. Zip size: GitHub refuses files over 104,857,600 bytes so check dist/ before publishing. New art needs something else trimmed (jax.glb is the biggest model, at 4.4 MB imported).

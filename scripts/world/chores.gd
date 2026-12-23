@@ -8,7 +8,7 @@ extends RefCounted
 ##     if Chores.due(): await get_tree().process_frame; Chores.begin()
 
 const SHARE := 4500              # microseconds of each frame, for all of them together
-const EARLY := 9000              # the same while the picture is still fading in
+const EARLY := 6500              # the same while the picture is still fading in
 
 static var _frame := -1
 static var _used := 0

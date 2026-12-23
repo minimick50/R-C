@@ -90,6 +90,19 @@ func _ready() -> void:
 				var far := {"drift": 85.0, "shards": 130.0, "cactus": 130.0, "bare_tree": 170.0}.get(g[0], 0.0) as float
 				Foliage.scatter(self, Carve.get_mesh(g[0], k), spots[k], stuff(g[5], world), [], g[0] != "drift", far)
 
+## Ground that a pastime needs open, though there may be nothing to see on it.
+func _spoken_for(p: Vector2, r: float) -> bool:
+	match world:
+		"solenne":
+			if DuneDig.on(p):
+				return true
+			var dig := get_parent().get_node_or_null("DuneDig") as DuneDig
+			return dig != null and dig.sites.any(func(s): return Vector2(s.x, s.z).distance_to(p) < r + 4.0)
+		"farthing": return TallOrder.on(p, r + 2.0)
+		"verdance": return LogRun.beside(Vector3(p.x, 0, p.y))
+		"kaldra": return p.distance_to(BigMagnet.SPOT) < r + 15.0
+	return false
+
 func _slope(p: Vector2) -> Vector3:
 	var e := 1.6
 	return Vector3(Terrain.height_at(p.x - e, p.y) - Terrain.height_at(p.x + e, p.y), 2.0 * e, Terrain.height_at(p.x, p.y - e) - Terrain.height_at(p.x, p.y + e)).normalized()
@@ -98,6 +111,8 @@ func _slope(p: Vector2) -> Vector3:
 func _room(d: Dressing, p: Vector2, r: float, kind: String, plan) -> Vector3:
 	var h := Terrain.height_at(p.x, p.y)
 	if h < -40.0 or Terrain.water_level > -50.0 and h < Terrain.water_level + 0.7:
+		return Vector3.INF
+	if _spoken_for(p, r):
 		return Vector3.INF
 	var off: float = d._path.call(p)
 	if off < r + (4.5 if kind != "drift" else 1.5) or (plan and Frontier.in_pass(p.x, p.y, 20.0)):

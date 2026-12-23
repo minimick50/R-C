@@ -37,17 +37,22 @@ static func add_to(parent: Node3D, p_world: String, p_path := Callable(), p_mid 
 	parent.add_child(g)
 	Meadow.add_to.call_deferred(parent, p_world, p_path, land)
 
+var _rng := RandomNumberGenerator.new()
+var _mats := {}
+var _jobs: Array = []            # [corner of the patch, which plant], nearest first
+var _next := 0
+var _tries := 0                  # how far into the job in hand
+var _spots: Array = []
+var _tints: Array = []
+var _wait := 3
+
 func _ready() -> void:
-	for i in 3:
-		await get_tree().physics_frame
-	var rng := RandomNumberGenerator.new()
-	rng.seed = hash(world) + int(mid.x)
-	var space := get_world_3d().direct_space_state
-	var mats := {}
+	_rng.seed = hash(world) + int(mid.x)
 	for e in MIX[world]:
-		mats[e[0]] = Foliage.make_material(0.7 if e[0] == "duskbulb" else 0.0, 0.0 if e[0] in ["pebbles", "coral"] else 0.5, 0.0 if e[0] in ["pebbles", "coral"] else 1.1)
-	var thin: float = [0.35, 0.7, 1.0][Game.quality]
-	# Nearest patches first, a few each frame, so it is never noticed
+		_mats[e[0]] = Foliage.make_material(0.7 if e[0] == "duskbulb" else 0.0, 0.0 if e[0] in ["pebbles", "coral"] else 0.5, 0.0 if e[0] in ["pebbles", "coral"] else 1.1)
+
+## Nearest patches first.
+func _plan() -> void:
 	var centre := Vector3.ZERO
 	var pl := get_tree().get_first_node_in_group("player") as Node3D
 	if pl:
@@ -58,32 +63,48 @@ func _ready() -> void:
 		for z in n:
 			patches.append(mid + Vector2(-half + x * PATCH, -half + z * PATCH))
 	patches.sort_custom(func(a, b): return a.distance_squared_to(Vector2(centre.x, centre.z)) < b.distance_squared_to(Vector2(centre.x, centre.z)))
-	Chores.begin()
 	for p in patches:
 		for e in MIX[world]:
-			var spots := []
-			var tints := []
-			for i in int(ceil(e[1] * thin)):
-				if i % 4 == 0 and Chores.due():
-					await get_tree().process_frame
-					if not is_inside_tree():
-						return
-					space = get_world_3d().direct_space_state
-					Chores.begin()
-				var x: float = p.x + rng.randf() * PATCH
-				var z: float = p.y + rng.randf() * PATCH
-				if path_distance.is_valid() and float(path_distance.call(Vector2(x, z))) < 1.9 or StarFloor.covers(Vector2(x, z)):
-					continue
-				var h := Terrain.height_at(x, z)
-				if h < Terrain.water_level + 0.25 and Terrain.water_level > -50.0 or h < -40.0:
-					continue
-				var q := PhysicsRayQueryParameters3D.create(Vector3(x, h + 30.0, z), Vector3(x, h - 1.0, z), 1)
-				var hit := space.intersect_ray(q)
-				if hit.is_empty() or absf(hit.position.y - h) > 0.3 or hit.normal.y < e[4]:
-					continue
-				var s := rng.randf_range(e[2], e[3])
-				var b := Basis(Quaternion(Vector3.UP, (hit.normal as Vector3).lerp(Vector3.UP, 0.5).normalized())) * Basis(Vector3.UP, rng.randf() * TAU)
-				spots.append(Transform3D(b.scaled_local(Vector3(s, s * rng.randf_range(0.85, 1.2), s)), hit.position - Vector3(0, 0.03, 0)))
-				tints.append((e[5][rng.randi() % e[5].size()] as Color) * rng.randf_range(0.9, 1.1))
-			if not spots.is_empty():
-				Foliage.scatter(self, Foliage.plant(e[0]), spots, mats[e[0]], tints, false, 62.0 if e[0] != "coral" else 90.0)
+			_jobs.append([p, e])
+
+## A little every frame, out of the allowance that everything behind the scenes shares, so it is never noticed.
+func _process(_delta: float) -> void:
+	if _wait > 0:
+		_wait -= 1
+		if _wait == 0:
+			_plan()
+		return
+	var thin: float = [0.35, 0.7, 1.0][Game.quality]
+	var space := get_world_3d().direct_space_state
+	Chores.begin()
+	while _next < _jobs.size():
+		var p: Vector2 = _jobs[_next][0]
+		var e: Array = _jobs[_next][1]
+		while _tries < int(ceil(e[1] * thin)):
+			if _tries % 4 == 0 and Chores.due():
+				return
+			_tries += 1
+			_try(space, p, e)
+		if not _spots.is_empty():
+			Foliage.scatter(self, Foliage.plant(e[0]), _spots, _mats[e[0]], _tints, false, 62.0 if e[0] != "coral" else 90.0)
+		_spots = []
+		_tints = []
+		_tries = 0
+		_next += 1
+	set_process(false)
+
+func _try(space: PhysicsDirectSpaceState3D, p: Vector2, e: Array) -> void:
+	var x: float = p.x + _rng.randf() * PATCH
+	var z: float = p.y + _rng.randf() * PATCH
+	if path_distance.is_valid() and float(path_distance.call(Vector2(x, z))) < 1.9 or StarFloor.covers(Vector2(x, z)):
+		return
+	var h := Terrain.height_at(x, z)
+	if h < Terrain.water_level + 0.25 and Terrain.water_level > -50.0 or h < -40.0:
+		return
+	var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(x, h + 30.0, z), Vector3(x, h - 1.0, z), 1))
+	if hit.is_empty() or absf(hit.position.y - h) > 0.3 or hit.normal.y < e[4]:
+		return
+	var s := _rng.randf_range(e[2], e[3])
+	var b := Basis(Quaternion(Vector3.UP, (hit.normal as Vector3).lerp(Vector3.UP, 0.5).normalized())) * Basis(Vector3.UP, _rng.randf() * TAU)
+	_spots.append(Transform3D(b.scaled_local(Vector3(s, s * _rng.randf_range(0.85, 1.2), s)), hit.position - Vector3(0, 0.03, 0)))
+	_tints.append((e[5][_rng.randi() % e[5].size()] as Color) * _rng.randf_range(0.9, 1.1))

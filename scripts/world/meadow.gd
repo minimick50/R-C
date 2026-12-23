@@ -30,6 +30,10 @@ var _rings: Array[MultiMeshInstance3D] = []
 var _half := 200.0
 var _grow: Image
 var _tex: ImageTexture
+var _tiles: Array = []
+var _tile := 0                   # which one is being mapped, and how far down it
+var _row := 0                    # -1 when the whole map is done
+var _wait := 3
 
 static func add_to(parent: Node3D, w: String, path := Callable(), land: MeshInstance3D = null) -> void:
 	if not KINDS.has(w):
@@ -136,10 +140,11 @@ func _ready() -> void:
 		mi.material_override = m
 		add_child(mi)
 		_rings.append(mi)
-	await _map(half)
 
 ## Two lands, one player: only the grass he is near needs drawing.
 func _process(_delta: float) -> void:
+	if _grow and _row >= 0:
+		_map()
 	var cam := get_viewport().get_camera_3d()
 	if cam == null or Engine.get_process_frames() % 12 != 0:
 		return
@@ -155,52 +160,54 @@ func _find_land() -> MeshInstance3D:
 	return null
 
 ## Where grass may grow: open ground, not too steep, off the paths, out of the water, and not under anything built.
-func _map(half: float) -> void:
-	for i in 3:
-		await get_tree().physics_frame
-		if not is_inside_tree():
-			return
-	var tile := 16
-	var tiles := []
-	for x in MAP / tile:
-		for z in MAP / tile:
-			tiles.append(Vector2i(x, z))
-	var pl := get_tree().get_first_node_in_group("player") as Node3D
-	var c := (pl.global_position if pl else Vector3.ZERO) - Vector3(mid.x, 0, mid.y)
+const TILE := 16
+
+func _map() -> void:
+	if _wait > 0:
+		_wait -= 1
+		return
+	var half := _half
 	var px := half * 2.0 / MAP
-	tiles.sort_custom(func(a: Vector2i, b: Vector2i): return Vector2(a.x + 0.5, a.y + 0.5).distance_squared_to(Vector2(c.x + half, c.z + half) / (px * tile)) < Vector2(b.x + 0.5, b.y + 0.5).distance_squared_to(Vector2(c.x + half, c.z + half) / (px * tile)))
-	var done := 0
+	if _tiles.is_empty():
+		var tile := TILE
+		var tiles := []
+		for x in MAP / tile:
+			for z in MAP / tile:
+				tiles.append(Vector2i(x, z))
+		var pl := get_tree().get_first_node_in_group("player") as Node3D
+		var c := (pl.global_position if pl else Vector3.ZERO) - Vector3(mid.x, 0, mid.y)
+		tiles.sort_custom(func(a: Vector2i, b: Vector2i): return Vector2(a.x + 0.5, a.y + 0.5).distance_squared_to(Vector2(c.x + half, c.z + half) / (px * tile)) < Vector2(b.x + 0.5, b.y + 0.5).distance_squared_to(Vector2(c.x + half, c.z + half) / (px * tile)))
+		_tiles = tiles
 	var q := PhysicsRayQueryParameters3D.new()
 	q.collision_mask = 1
 	var space := get_world_3d().direct_space_state
 	Chores.begin()
-	for t in tiles:
-		for x in tile:
+	while _tile < _tiles.size():
+		var t: Vector2i = _tiles[_tile]
+		while _row < TILE:
 			if Chores.due():
-				if done < 12 or done % 8 == 0:
-					_tex.update(_grow)
-				await get_tree().process_frame
-				if not is_inside_tree():
-					return
-				space = get_world_3d().direct_space_state
-				Chores.begin()
-			for z in tile:
-				var ix: int = t.x * tile + x
-				var iz: int = t.y * tile + z
-				var wx := mid.x - half + (ix + 0.5) * px
-				var wz := mid.y - half + (iz + 0.5) * px
-				var pd: float = path_distance.call(Vector2(wx, wz)) if path_distance.is_valid() else 9.0
-				if pd < 1.2 or StarFloor.covers(Vector2(wx, wz)):
-					continue
-				q.from = Vector3(wx, 140.0, wz)
-				q.to = Vector3(wx, -40.0, wz)
-				var hit := space.intersect_ray(q)
-				if hit.is_empty() or hit.normal.y < 0.74 or (Terrain.water_level > -50.0 and hit.position.y < Terrain.water_level + 0.12):
-					continue
-				if absf(hit.position.y - Terrain.height_at(wx, wz)) > 0.45:
-					continue
-				_grow.set_pixel(ix, iz, Color(clampf((pd - 1.0) / 1.6, 0.0, 1.0) * clampf((hit.normal.y - 0.74) / 0.1, 0.0, 1.0), 0, 0))
-		done += 1
-		if done % 8 == 0 or done < 12:
+				return
+			for z in TILE:
+				_dot(space, q, t.x * TILE + _row, t.y * TILE + z, half, px)
+			_row += 1
+		_row = 0
+		_tile += 1
+		if _tile % 8 == 0 or _tile < 12:
 			_tex.update(_grow)
 	_tex.update(_grow)
+	_row = -1
+
+func _dot(space: PhysicsDirectSpaceState3D, q: PhysicsRayQueryParameters3D, ix: int, iz: int, half: float, px: float) -> void:
+	var wx := mid.x - half + (ix + 0.5) * px
+	var wz := mid.y - half + (iz + 0.5) * px
+	var pd: float = path_distance.call(Vector2(wx, wz)) if path_distance.is_valid() else 9.0
+	if pd < 1.2 or StarFloor.covers(Vector2(wx, wz)):
+		return
+	q.from = Vector3(wx, 140.0, wz)
+	q.to = Vector3(wx, -40.0, wz)
+	var hit := space.intersect_ray(q)
+	if hit.is_empty() or hit.normal.y < 0.74 or (Terrain.water_level > -50.0 and hit.position.y < Terrain.water_level + 0.12):
+		return
+	if absf(hit.position.y - Terrain.height_at(wx, wz)) > 0.45:
+		return
+	_grow.set_pixel(ix, iz, Color(clampf((pd - 1.0) / 1.6, 0.0, 1.0) * clampf((hit.normal.y - 0.74) / 0.1, 0.0, 1.0), 0, 0))

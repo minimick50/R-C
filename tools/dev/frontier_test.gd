@@ -61,7 +61,11 @@ func smash(what, kind := "blaster") -> void:
 	for i in 60:
 		if not is_instance_valid(what) or ("broken" in what and what.broken) or ("_dead" in what and what._dead):
 			break
-		what.take_damage(99999.0, w.player.global_position, kind)
+		# First from here, then from the far side of him, where a shield does not reach
+		var from: Vector3 = w.player.global_position
+		if i % 2 == 1 and what is Node3D:
+			from = what.global_position * 2.0 - from
+		what.take_damage(99999.0, from, kind)
 		await L.get_tree().physics_frame
 
 func at_stage(q: String, s: int) -> void:

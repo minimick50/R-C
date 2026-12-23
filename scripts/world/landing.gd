@@ -358,6 +358,9 @@ static func todo(id: String) -> Array:
 	var past := pastime(id)
 	if not past.is_empty():
 		out.append(["pastime", past[0], past[1]])
+	if QuarterPlans.PLANS.has(id):
+		var key := PostRound.key(id)
+		out.append(["round", "The post round, %s" % QuarterPlans.PLANS[id]["name"], 2 if Pastime.won(key) else 0])
 	var f := Fish.count(id)
 	out.append(["fish", "Fish, %d of %d kinds" % [f, Fish.KINDS[id].size()], 2 if f >= Fish.KINDS[id].size() else (1 if f > 0 else 0)])
 	var gold := 0
@@ -403,9 +406,10 @@ func _notice_board(p: Vector3, d: Array) -> void:
 	var items := todo(world)
 	var paper := [Color(0.97, 0.94, 0.86), Color(0.92, 0.95, 0.98), Color(1.0, 0.92, 0.72), Color(0.98, 0.86, 0.82)]
 	for i in items.size():
-		var row := i / 5
-		var x := -1.28 + (i % 5) * 0.64 + (0.0 if row == 0 else 0.1)
+		var row := i / 6
+		var x := -1.32 + (i % 6) * 0.53 + (0.0 if row == 0 else 0.06)
 		var n := Build.pivot(b, Vector3(x, 1.98 - row * 0.82, 0.07), Vector3(0, 0, [3.0, -4.0, 2.0, -2.0, 5.0][(i * 3) % 5]))
+		n.scale = Vector3.ONE * 0.9
 		Build.box(n, Vector3(0.5, 0.64, 0.015), Build.mat(paper[(i * 7) % 4], 0.9), Vector3.ZERO).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		var ink := Build.mat(Color(0.22, 0.2, 0.26), 0.8)
 		for k in 3:
@@ -430,7 +434,7 @@ func _read() -> void:
 	for k in ["story", "town", "away"]:
 		if says.has(k):
 			lines.append("%s: %s." % [names[k], ", ".join(says[k])])
-	lines.append("ALSO: %s." % ". ".join(says["letter"] + says["caches"] + says.get("pastime", []) + says["fish"] + says["contracts"]))
+	lines.append("ALSO: %s." % ". ".join(says["letter"] + says["caches"] + says.get("pastime", []) + says.get("round", []) + says["fish"] + says["contracts"]))
 	if todo(world).all(func(t): return t[2] == 2):
 		lines = ["Every notice on the board has a tick on it. Across the bottom, in pencil, somebody has written: THANK YOU, COURIER."]
 	w._talk(lines.map(func(s): return ["Notice board", s]))

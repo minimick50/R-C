@@ -8,6 +8,7 @@ extends Node3D
 
 const CELL := 1.0
 const REACH := 32.0
+const MORE := 4                  # how many live in the new quarter, one of them a child
 
 ## [middle of town, how many people, the quest that ends the story here, colours they wear]
 const TOWNS := {
@@ -122,7 +123,11 @@ func _ready() -> void:
 	ready_to_walk = true
 	var wears: Array = TOWNS[world][3]
 	for i in TOWNS[world][1]:
-		_people.append(Walker.make(self, i, i == 0, wears[i % wears.size()]))
+		_people.append(Walker.make(self, i, i == 0, wears[i % wears.size()], mid))
+	var site := Quarter.site(world)
+	if not site.is_empty():
+		for i in MORE:
+			_people.append(Walker.make(self, i + 5, i == 0, (wears[(i + 1) % wears.size()] as Color).lightened(0.12), site["at"]))
 	for n in get_tree().get_nodes_in_group("npc"):
 		var who := n as NPC
 		if who:
@@ -146,11 +151,25 @@ func _exit_tree() -> void:
 
 ## Tries every foothold: is there a floor near the ground, and room for a person on it?
 func _survey() -> void:
-	var n := int(ceil(REACH / CELL))
-	_grid.region = Rect2i(-n, -n, n * 2 + 1, n * 2 + 1)
+	# The old town, the new quarter, and the road from one to the other
+	var parts := [[Vector2.ZERO, REACH]]
+	var s := Quarter.site(world)
+	if not s.is_empty():
+		parts.append([(s["at"] as Vector2) - mid, Quarter.R + 1.0])
+		var road: Array = s["road"]
+		for i in road.size() - 1:
+			for k in 5:
+				parts.append([(road[i] as Vector2).lerp(road[i + 1], k / 4.0) - mid, 4.0])
+	var box := Rect2()
+	for g in parts:
+		box = box.merge(Rect2((g[0] as Vector2) - Vector2.ONE * float(g[1]), Vector2.ONE * float(g[1]) * 2.0))
+	var low := Vector2i((box.position / CELL).floor())
+	var high := Vector2i((box.end / CELL).ceil())
+	_grid.region = Rect2i(low, high - low + Vector2i.ONE)
 	_grid.cell_size = Vector2.ONE
 	_grid.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
 	_grid.update()
+	_grid.fill_solid_region(_grid.region, true)
 	var space := get_world_3d().direct_space_state
 	var room := PhysicsShapeQueryParameters3D.new()
 	var ball := CapsuleShape3D.new()
@@ -158,12 +177,11 @@ func _survey() -> void:
 	ball.height = 1.5
 	room.shape = ball
 	var done := 0
-	for x in range(-n, n + 1):
-		for z in range(-n, n + 1):
+	for x in range(low.x, high.x + 1):
+		for z in range(low.y, high.y + 1):
 			var c := Vector2i(x, z)
 			var p := mid + Vector2(c) * CELL
-			_grid.set_point_solid(c, true)
-			if Vector2(c).length() * CELL > REACH:
+			if not parts.any(func(g): return (Vector2(c) * CELL).distance_to(g[0]) <= g[1]):
 				continue
 			var h := Terrain.height_at(p.x, p.y)
 			if minf(minf(Terrain.height_at(p.x + 1.6, p.y), Terrain.height_at(p.x - 1.6, p.y)), minf(Terrain.height_at(p.x, p.y + 1.6), Terrain.height_at(p.x, p.y - 1.6))) < h - 3.0:
@@ -225,6 +243,9 @@ func _off_road(c: Vector2i) -> float:
 		"kaldra": return Anvilhome.bare(p)
 		"meridian": return Twilight.path_distance(p)
 		"haven": return HavenTown.bare(p)
+		"vesper": return Stormfront.path_distance(p)
+		"farthing": return Postlands.path_distance(p)
+		"jubilee": return Fairground.path_distance(p)
 	return 1.0
 
 func _cell(p: Vector3) -> Vector2i:
@@ -348,7 +369,7 @@ class Walker extends Node3D:
 	var _tag := 0.0
 	var _v := 0.0
 
-	static func make(t: Townsfolk, i: int, p_kid: bool, wear: Color) -> Walker:
+	static func make(t: Townsfolk, i: int, p_kid: bool, wear: Color, near: Vector2) -> Walker:
 		var w := Walker.new()
 		w.town = t
 		w.kid = p_kid
@@ -366,7 +387,7 @@ class Walker extends Node3D:
 		w._bubble.width = 620
 		w._bubble.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
 		w._bubble.visible = false
-		w.global_position = t.somewhere(Vector3(t.mid.x, 0, t.mid.y), 4.0, 26.0)
+		w.global_position = t.somewhere(Vector3(near.x, 0, near.y), 4.0, 24.0)
 		w._wait = randf() * 6.0
 		w._face = randf() * TAU
 		return w

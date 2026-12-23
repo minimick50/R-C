@@ -365,6 +365,9 @@ func _build_pastimes() -> void:
 		room.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		vb.add_child(room)
 		_text("Fish: %d of %d kinds" % [Fish.count(id), Fish.KINDS[id].size()], 15, UI.CYAN if Fish.count(id) >= Fish.KINDS[id].size() else UI.MUTED, vb).custom_minimum_size = Vector2(176, 0)
+		if QuarterPlans.PLANS.has(id):
+			var spare := Pastime.best(PostRound.key(id))
+			_text("Post round: %s" % ("%d s to spare" % int(spare) if spare > 0.0 else "not yet"), 15, UI.CYAN if spare > 0.0 else UI.MUTED, vb).custom_minimum_size = Vector2(176, 0)
 		var ex := Express.best(id)
 		if ex > 0.0:
 			_text("Express: %s%s" % [Contracts._clock(ex), "  (%s)" % Express.RANKS[Express.rank(id)].capitalize() if Express.rank(id) > 0 else ""], 15, Contracts.RANK_COLORS[Express.rank(id)], vb).custom_minimum_size = Vector2(176, 0)
@@ -825,6 +828,8 @@ func _map_info() -> Dictionary:
 	elif f:
 		var g := f.p.out * 172.0 + f.p.side.abs() * f.p.gate_mid(172.0)
 		info["places"] = info["places"] + [[f.p.title, g]]
+	if QuarterPlans.PLANS.has(Game.location) and not _map_out:
+		info["places"] = info["places"] + [[QuarterPlans.PLANS[Game.location]["name"], QuarterPlans.PLANS[Game.location]["at"]]]
 	if Undermail.KIOSKS.has(Game.location) and not _map_out:
 		var k: Array = Undermail.KIOSKS[Game.location]
 		info["places"] = info["places"] + [["The Undermail", Vector2(k[0], k[1])]]

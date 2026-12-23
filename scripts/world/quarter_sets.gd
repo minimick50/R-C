@@ -297,7 +297,7 @@ static func _tessaly(q: Quarter) -> void:
 		Foliage.single(q, "rock_bare", _polar(a, 5.3, 0.1), big, k * 2.1, Color(0.86, 0.94, 1.05))
 		Build.collider_cyl(b, big * 0.8, 1.4, _polar(a, 5.3, 0.5))
 	for k in 16:
-		Build.box(q, Vector3(2.4, 0.1, 0.5), plank, _polar(k * 22.5 + 11.0, 7.4, 0.1), Vector3(0, k * 22.5 + 11.0 + 90.0, 0)).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		Build.box(q, Vector3(2.4, 0.1, 0.5), plank, _polar(k * 22.5 + 11.0, 7.4, 0.1), Vector3(0, k * 22.5 + 11.0, 0)).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	for g in [Vector3(-2.2, 0.7, 1.4), Vector3(1.8, 0.7, -2.0), Vector3(2.6, 0.7, 1.8), Vector3(-1.4, 0.7, -2.6), Vector3(0.2, 0.7, 0.2)]:
 		Cottage._smoke(q, g)
 	Build.light(q, Vector3(0, 1.4, 0), Color(0.4, 0.9, 1.0), 2.2, 11.0)
@@ -310,7 +310,7 @@ static func _tessaly(q: Quarter) -> void:
 	q.person("spring_2", "Mrs Lund", "Also in the spring", Vector3(2.4, -0.36, -1.6), 320.0, {"skin": Color(0.86, 0.66, 0.56), "hair": Color(0.6, 0.4, 0.24), "hair_style": "bun", "outfit": "vest", "top": Color(0.24, 0.44, 0.62)},
 		["He snores. In WATER. It bubbles.", "The trick is never to stand up. The air's still out there.", "Pass me that towel. No, the dry one. There isn't a dry one."])
 	for p in [[2.6, 24.2], [-2.6, 13.4], [9.6, 4.4], [-9.6, 4.4], [6.4, -8.4], [-6.4, -8.4]]:
-		Glacier.lamp(q, q.to_global(Vector3(p[0], 0, p[1])), Color(1.0, 0.8, 0.5))
+		Glacier.lamp(q, Vector3(p[0], 0, p[1]), Color(1.0, 0.8, 0.5))
 	q.lamps([_polar(46.0, 13.4, 4.4), Vector3(0, 4.6, 8.6), _polar(314.0, 13.4, 4.4)])
 	q.lamps([_polar(136.0, 13.4, 4.4), Vector3(0, 4.4, -9.0), _polar(224.0, 13.4, 4.4)], Color(0.6, 0.9, 1.0))
 	_lay(q, [["props/prop_bench", 7.2, 7.4, 225.0, 1.0, Vector3(1.9, 0.9, 0.6)], ["props/prop_bench", -7.2, 7.4, 135.0, 1.0, Vector3(1.9, 0.9, 0.6)], ["dress/sled", -13.4, 6.0, 20.0, 1.1, Vector3(1.0, 1.0, 3.2)], ["dress/sled", 14.6, 5.4, 340.0, 1.1, Vector3(1.0, 1.0, 3.2)],
@@ -338,9 +338,9 @@ static func _solenne(q: Quarter) -> void:
 	for k in 6:
 		var at := Vector3(-3.9 + (k % 3) * 3.9, 0, 1.0 if k < 3 else -4.4)
 		var b := _solid(q, at)
-		Build.cyl(b, 1.62, 1.0, clay, Vector3(0, 0.5, 0), Vector3.ZERO, 1.5, 32)
-		Build.torus(b, 1.32, 1.6, rim, Vector3(0, 1.0, 0))
-		_pool(b, Vector3(0, 0.92, 0), 1.36, dyes[k], 0.12)
+		Build.cyl(b, 1.62, 0.84, clay, Vector3(0, 0.42, 0), Vector3.ZERO, 1.52, 32)
+		Build.torus(b, 1.3, 1.62, rim, Vector3(0, 0.92, 0))
+		_pool(b, Vector3(0, 0.92, 0), 1.4, dyes[k], 0.16)
 		Build.collider_cyl(b, 1.58, 1.05, Vector3(0, 0.52, 0))
 		_rod(b, Vector3(0.5, 0.7, 0.3), Vector3(-0.9, 2.1, -0.7), 0.05, wood)
 	# Long lengths of it hung overhead, roof to roof and pole to pole
@@ -362,7 +362,7 @@ static func _solenne(q: Quarter) -> void:
 	for t in [[-6.4, 21.6, 0.8], [7.4, 25.4, 0.9], [-21.8, 13.0, 0.9], [22.6, -1.0, 0.85], [-15.0, -14.6, 0.8], [5.6, -13.0, 0.75]]:
 		_tree(q, "palm", t[0], t[1], t[2])
 	for p in [[2.8, 24.6], [-2.8, 14.4], [12.2, 1.0], [-12.2, 1.0], [6.0, -11.6], [-5.6, -11.8]]:
-		Dunes.lamp(q, q.to_global(Vector3(p[0], 0, p[1])), Color(1.0, 0.78, 0.42))
+		Dunes.lamp(q, Vector3(p[0], 0, p[1]), Color(1.0, 0.78, 0.42))
 	_lay(q, [["dress/pots", -12.4, 9.8, 60.0, 1.0, Vector3.ZERO], ["dress/pots", 6.2, -14.2, 200.0, 1.0, Vector3.ZERO], ["dress/cart", 5.6, 14.8, 200.0, 1.0, Vector3(1.6, 1.2, 2.6)], ["props/prop_barrel", -5.6, 13.4, 0.0, 0.85, Vector3(0.8, 1.0, 0.8)]])
 	q.person("dyer", "Samira Vat", "Up to the elbows in it", Vector3(-1.9, 0.0, -1.8), 20.0, {"skin": Color(0.62, 0.42, 0.3), "hair": Color(0.14, 0.1, 0.08), "hair_style": "bun", "outfit": "vest", "top": Color(0.72, 0.16, 0.2), "top2": Color(0.94, 0.66, 0.16), "gloves": Color(0.2, 0.3, 0.7)},
 		["Don't fall in the red. We'd never see you again. We'd never see you at all, against that jacket.", "Six vats. Six colours. Two arms. You should see my bath.", "That sail on the ferry? Mine. That tent? Mine. That camel? ...That was an accident."])
@@ -396,7 +396,7 @@ static func _embrys(q: Quarter) -> void:
 		var z := 20.6 - k * 5.0
 		q.lamps([Vector3(-6.0, 4.6, z), Vector3(6.0, 4.6, z - 2.6)], tints[k], 1.7)
 	for p in [[3.4, 25.0], [-3.4, 10.8], [3.4, 0.4], [-9.4, -14.6], [9.4, -14.6]]:
-		Ashlands.lamp(q, q.to_global(Vector3(p[0], 0, p[1])), Color(1.0, 0.62, 0.3))
+		Ashlands.lamp(q, Vector3(p[0], 0, p[1]), Color(1.0, 0.62, 0.3))
 	_lay(q, [["outlands/ore_cart", -4.4, 0.0, 10.0, 0.7, Vector3(1.8, 1.6, 2.6)], ["props/prop_barrel", 5.2, 13.4, 0.0, 0.85, Vector3(0.8, 1.0, 0.8)], ["props/prop_barrel", 5.9, 12.6, 0.0, 0.85, Vector3(0.8, 1.0, 0.8)], ["dress/pipe_stack", -5.4, 11.0, 90.0, 0.8, Vector3(1.6, 1.0, 2.4)],
 		["props/prop_bench", -4.4, -5.4, 150.0, 1.0, Vector3(1.9, 0.9, 0.6)], ["props/prop_bench", 4.4, -5.4, 210.0, 1.0, Vector3(1.9, 0.9, 0.6)], ["props/prop_crate", -6.0, 22.8, 15.0, 0.6, Vector3(1.1, 1.0, 1.1)]])
 	# A heap of broken glass, for melting down again
@@ -457,7 +457,7 @@ static func _oriel(q: Quarter) -> void:
 	for t in [[-6.6, 22.4, 0.9], [6.4, 25.6, 1.0], [22.8, 2.0, 0.95], [-22.4, -4.0, 0.9], [0.0, -23.6, 1.0]]:
 		_tree(q, "palm", t[0], t[1], t[2])
 	for p in [[2.8, 24.2], [-2.8, 14.2], [11.8, -3.6], [-11.8, -3.6], [0.0, -12.6]]:
-		Tidelands.lamp(q, q.to_global(Vector3(p[0], 0, p[1])))
+		Tidelands.lamp(q, Vector3(p[0], 0, p[1]))
 	q.lamps([_polar(40.0, 14.4, 4.4), Vector3(0.0, 4.2, 9.6), _polar(320.0, 14.4, 4.4)], Color(1.0, 0.76, 0.62))
 	_lay(q, [["dress/fish_traps", -11.8, -14.4, 200.0, 1.0, Vector3(1.8, 1.0, 1.1)], ["dress/rowboat", -14.6, -17.2, 40.0, 1.0, Vector3(1.7, 0.8, 3.6)], ["props/prop_stall", 3.8, -13.6, 0.0, 0.9, Vector3(3.4, 2.4, 1.7), {"canvas_main": Color(0.96, 0.6, 0.66)}]])
 	q.washing(14.0, 11.0, 10.6, 13.8, [[Color(0.96, 0.94, 0.9), Color(0.94, 0.4, 0.36)], [Color(0.96, 0.94, 0.9), Color(0.26, 0.6, 0.72)], Color(0.98, 0.8, 0.4)], 2.4)
@@ -551,7 +551,7 @@ static func _kaldra(q: Quarter) -> void:
 			Swaying.on(lamp, 0.06, 1.1)
 		Build.light(q, Vector3(0, 4.0, z), Color(1.0, 0.74, 0.42), 1.4, 9.0)
 	for p in [[-9.0, -14.8], [9.0, -14.8], [3.6, 25.6]]:
-		Foundry.lamp(q, q.to_global(Vector3(p[0], 0, p[1])))
+		Foundry.lamp(q, Vector3(p[0], 0, p[1]))
 	_lay(q, [["dress/cable_reel", 5.8, 22.6, 20.0, 0.9, Vector3(1.6, 1.6, 1.2)], ["dress/pipe_stack", -5.6, 11.6, 90.0, 0.8, Vector3(1.6, 1.0, 2.4)], ["props/prop_barrel", 5.6, 10.6, 0.0, 0.85, Vector3(0.8, 1.0, 0.8)], ["props/prop_crate_wood", -5.8, -1.4, 20.0, 0.8, Vector3(1.1, 1.0, 1.1)],
 		["props/prop_bench", -5.4, -8.0, 120.0, 1.0, Vector3(1.9, 0.9, 0.6)], ["props/prop_bench", 5.4, -8.0, 240.0, 1.0, Vector3(1.9, 0.9, 0.6)], ["dress/generator", 5.8, 0.2, 270.0, 1.0, Vector3(1.5, 1.5, 2.6)], ["dress/ac_unit", -12.8, -15.6, 40.0, 1.0, Vector3(1.4, 1.4, 1.2)]])
 	# Old gears leant against things, too good to melt
@@ -613,7 +613,7 @@ static func _meridian(q: Quarter) -> void:
 	for k in 4:
 		q.lamps([_polar(k * 90.0 + 60.0, 11.2, 5.2), _polar(k * 90.0 + 105.0, 11.2, 5.2)], Color(1.0, 0.76, 0.44), 1.2)
 	for p in [[2.4, 24.0], [-2.4, 13.6]]:
-		Twilight.lantern_post(q, q.to_global(Vector3(p[0], 0, p[1])))
+		Twilight.lantern_post(q, Vector3(p[0], 0, p[1]))
 	# Woollies, parked
 	for g in [[-7.2, 19.6, 40.0, 0.95], [-9.8, 21.4, 110.0, 0.8], [21.6, -9.6, 300.0, 1.0]]:
 		q.put("outlands/woolly", g[0], g[1], g[2], g[3], Vector3(1.5, 1.8, 2.2))

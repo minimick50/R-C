@@ -187,7 +187,16 @@ static func _simplify(piece: ImporterMesh, src: ArrayMesh) -> void:
 	piece.generate_lods(60.0, 25.0, [])
 	_shade_ready.call_deferred(piece, src)
 
+## The engine will not close while work it was given is unfinished and nobody has asked for the result.
+static func finish() -> void:
+	for t in _tasks.values():
+		WorkerThreadPool.wait_for_task_completion(t)
+	_tasks.clear()
+	_waiting.clear()
+
 static func _shade_ready(piece: ImporterMesh, src: ArrayMesh) -> void:
+	if not _tasks.has(src):
+		return
 	WorkerThreadPool.wait_for_task_completion(_tasks[src])
 	_tasks.erase(src)
 	_shades[src] = piece.get_mesh()

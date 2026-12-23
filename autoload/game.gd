@@ -109,6 +109,9 @@ func _clouds() -> void:
 		OneShadow.run(get_tree().current_scene)
 		Weld.run(get_tree().current_scene)
 
+func _exit_tree() -> void:
+	Models.finish()
+
 func _trim(n: WorldEnvironment) -> void:
 	if not is_instance_valid(n) or n.environment == null:
 		return

@@ -150,7 +150,7 @@ const SILL := {"adobe": 0.0, "module": 0.0, "cabin": 0.6, "shed": 0.4}
 
 static func _make(q: Quarter, kind: String, at: Vector3, face: float, size: Vector3, c: Color, words: String, flat: bool) -> void:
 	var p := q.to_global(at)
-	var yaw := q.rotation.y + deg_to_rad(face)
+	var yaw := deg_to_rad(face)
 	match kind:
 		"adobe": Dunes.house(q, p, yaw, size, c, words, flat)
 		"module": Glacier.module(q, p, yaw, size, c, words, flat)
@@ -234,12 +234,12 @@ static func burrow(q: Quarter, at: Vector3, face: float, s: float, o: Dictionary
 
 # ------------------------------------------------------------------ Lumen Reach
 static func dome(q: Quarter, at: Vector3, face: float, r: float, o: Dictionary) -> Array:
-	Tidelands.dome(q, q.to_global(at), q.rotation.y + deg_to_rad(face), r, o.get("door", Color(0.9, 0.6, 0.6)), o.get("shop", ""))
+	Tidelands.dome(q, q.to_global(at), deg_to_rad(face), r, o.get("door", Color(0.9, 0.6, 0.6)), o.get("shop", ""))
 	return [null, _step(at, face, 0, r * 0.95 + 1.5)]
 
 # ------------------------------------------------------------------ the Wayfarers
 static func tent(q: Quarter, at: Vector3, face: float, r: float, o: Dictionary) -> Array:
-	Twilight.tent(q, q.to_global(at), q.rotation.y + deg_to_rad(face), r, o.get("door", Color(0.7, 0.4, 0.3)), "")
+	Twilight.tent(q, q.to_global(at), deg_to_rad(face), r, o.get("door", Color(0.7, 0.4, 0.3)), "")
 	return [null, _step(at, face, 0, r + 1.3)]
 
 ## A bow-topped wagon that has not gone anywhere for a while: chocks, steps down at the back, an awning on poles and a rug under it.

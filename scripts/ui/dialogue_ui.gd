@@ -200,7 +200,8 @@ func _unhandled_input(event: InputEvent) -> void:
 func _show_face(who: String, model: Humanoid) -> void:
 	for k in _faces:
 		_faces[k].visible = false
-	var live := model != null or who == "Pip"
+	var thing := Post.portrait(who) if model == null else ""
+	var live := model != null or who == "Pip" or thing != ""
 	_view.get_parent().visible = live
 	_radio.visible = not live
 	_view.render_target_update_mode = SubViewport.UPDATE_WHEN_VISIBLE if live and visible else SubViewport.UPDATE_DISABLED
@@ -214,6 +215,8 @@ func _show_face(who: String, model: Humanoid) -> void:
 			pip.set_process(false)
 			pip.set_physics_process(false)
 			_faces[who] = pip
+		elif thing != "":
+			_faces[who] = Models.place(_view, thing)
 		else:
 			var h := Humanoid.new()
 			_view.add_child(h)
@@ -227,6 +230,9 @@ func _show_face(who: String, model: Humanoid) -> void:
 		(f as Humanoid).talking = true
 		var k := f.scale.y
 		_cam.look_at_from_position(Vector3(0, 1.93, 1.95) * k, Vector3(0, 1.86, 0) * k)
+	elif thing != "":
+		var y := 2.2 if thing.ends_with("clerk") else 0.0
+		_cam.look_at_from_position(Vector3(0, y + 0.05, 2.4), Vector3(0, y, 0))
 	else:
 		_cam.look_at_from_position(Vector3(0, 0.0, 1.3), Vector3(0, 0.0, 0))
 

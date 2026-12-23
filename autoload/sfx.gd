@@ -270,6 +270,10 @@ func set_music(kind: String) -> void:
 	music.volume_db = -60.0
 	music.play()
 
+## The tune that is playing.
+func tune() -> String:
+	return _music_kind
+
 ## A short piece for a big moment ("mission", "victory", "area", "item", "death"). The music dips under it.
 func sting(id: String) -> void:
 	var path := MUSIC_DIR + "st_" + id + ".ogg"

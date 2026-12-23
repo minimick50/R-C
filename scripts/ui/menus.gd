@@ -222,12 +222,12 @@ func _build_pause() -> void:
 	_button("Settings", func(): open("settings"), left)
 	_button("Save Game", func():
 		if player:
-			Game.player_position = player.global_position
+			Game.player_position = Undermail.spot(player)
 			Game.has_position = true
 		Game.notify.emit("Game saved." if Game.save_game() else "Save failed.", Color(0.6, 1.0, 0.7)), left)
 	_button("Save and Quit to Title", func():
 		if player:
-			Game.player_position = player.global_position
+			Game.player_position = Undermail.spot(player)
 			Game.has_position = true
 		Game.save_game()
 		quit_to_menu.emit(), left)
@@ -305,10 +305,10 @@ func _build_stamps() -> void:
 	_content.add_child(row)
 	for i in Contracts.JACKETS.size():
 		var j: Array = Contracts.JACKETS[i]
-		var open_: bool = Contracts.rating() >= int(j[1])
+		var open_: bool = Contracts.owns(j)
 		var b := Button.new()
-		b.custom_minimum_size = Vector2(148, 50)
-		b.text = j[0] if open_ else "Rating %d" % j[1]
+		b.custom_minimum_size = Vector2(134, 50)
+		b.text = j[0] if open_ else ("Rating %d" % j[1] if int(j[1]) < 1000 else "13 lost letters")
 		b.disabled = not open_
 		b.add_theme_font_size_override("font_size", 17)
 		var st := UI.box(j[2] if open_ else Color(0.12, 0.16, 0.23), 12, Vector2(8, 6))

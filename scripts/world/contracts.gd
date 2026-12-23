@@ -26,6 +26,7 @@ const RANK_COLORS := [Color(0.5, 0.55, 0.6), Color(0.85, 0.55, 0.32), Color(0.8,
 const JACKETS := [
 	["Vega Red", 0, Color(0.66, 0.17, 0.12), Color(0.55, 0.15, 0.12)], ["Midnight Post", 4, Color(0.12, 0.18, 0.36), Color(0.1, 0.13, 0.24)], ["Verdance Green", 10, Color(0.16, 0.42, 0.22), Color(0.3, 0.26, 0.16)],
 	["Hi-Vis", 18, Color(0.98, 0.5, 0.06), Color(0.16, 0.17, 0.2)], ["Keeper Pearl", 28, Color(0.88, 0.9, 0.9), Color(0.16, 0.5, 0.5)], ["Storm Violet", 42, Color(0.38, 0.2, 0.56), Color(0.2, 0.16, 0.32)], ["Gold Class", 60, Color(0.86, 0.62, 0.16), Color(0.14, 0.12, 0.14)],
+	["Tube Post Blue", 1000, Color(0.1, 0.24, 0.46), Color(0.72, 0.54, 0.24)],
 ]
 
 var level: Node
@@ -97,6 +98,10 @@ static func golds() -> int:
 			if rank_of(w, j) == 3:
 				n += 1
 	return n
+
+## The blue one is not for a rating: it is for delivering every lost letter in the Undermail.
+static func owns(j: Array) -> bool:
+	return rating() >= int(j[1]) or (int(j[1]) >= 1000 and Game.flags.has("undermail_all"))
 
 static func jacket() -> int:
 	return clampi(int(Game.flags.get("jacket", 0)), 0, JACKETS.size() - 1)

@@ -92,6 +92,27 @@ Every world has a second land. On the eleven ground worlds a pass runs through t
 | Farthing | The Night Mail Line | A train to ride, with mailbags to catch from its roof |
 | Jubilee | The Crazy Green | Six holes of golf, played with the wrench |
 
+## The Undermail
+Under every world there is a sorting station of the old Tube Post, shut for forty-one years and still running by itself. A blue kiosk with a winged letter on it marks the way down. Inside are three halls of machinery to get past (four on Jubilee), a clerk who never went home, and one letter that was never delivered. Take it to whoever it was meant for. A fall puts you back at the start of the hall you are in, and you can come up again whenever you like.
+
+| World | Kiosk | Halls |
+|---|---|---|
+| Verdance | Outside Mossgate's north gate | Parcel trays, sorting arms, the long belt |
+| Halcyon | On the Promenade | Postmarking hammers, the paternoster, squatters |
+| Tessaly | East of Frostline Station | Loose tiles, burst pipes, the bells |
+| Solenne | Between Saltreach and the oasis | The long belt, the shaft, squatters |
+| Embrys | East of Cinder Rest | Burst pipes, hammers over a belt, parcel trays |
+| Oriel | East of Lumen Reach | The bells, the paternoster, postmarking hammers |
+| Kaldra | East of Anvilhome | The shaft (where you weigh very little), squatters, loose tiles |
+| Meridian | East of Wayfarers' Rest | The letter line, sorting arms, parcel trays |
+| Seren | On the terraces | Two paternosters, the bells, burst pipes |
+| Haven | On the road south of the falls | Hammers over a belt, sorting arms, squatters |
+| Vesper | On the canyon floor, east of Stormwatch | The shaft, postmarking hammers, the letter line |
+| Farthing | On the road east of the Returns Desk | The long belt, hammers over a belt, the bells |
+| Jubilee | On the way from the gate to the Comet | Sorting arms, the letter line, loose tiles, two paternosters |
+
+Deliver all thirteen and there is one more to open.
+
 ## Lost caches
 Four lost courier caches are hidden on every world. Pip beeps faster as you get closer; walk up to one to open it.
 

@@ -63,6 +63,7 @@ func _process(delta: float) -> void:
 		p.y = maxf(p.y, Terrain.height_at(p.x, p.z)) + 0.5
 		var e := Enemy.create(String(kind).trim_prefix("*"), p + Vector3.UP * (4.0 if kind in ["hornet", "paperwing"] else 0.0), big)
 		get_parent().add_child(e)
+		e.global_position = e.home
 		e.active = true
 		e.aggro_range = 90.0
 		FX.flash(p + Vector3.UP, Color(1.0, 0.6, 0.3), 1.2, 0.25)

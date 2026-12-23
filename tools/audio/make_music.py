@@ -425,8 +425,23 @@ def st_death():
     return once(96, 57, "minor", 4.0, f, -18.0)
 
 
+def undermail():    # The Undermail: clockwork that has kept its own company for forty years, and what it was humming
+    s = Song(96, 50, "minor", [1, 1, 4, 1, 6, 4, 5, 5], room=2.8, wet=0.3)
+    s.bass(round_bass, ALL, [(0, 0.7, 0), (1.5, 0.35, 0), (2, 0.7, 2)], -1, 0.42)
+    s.arp(guitar, ALL, [None, 2, 3, 2, None, 2, 4, 2], 0.5, 1, 0.2, 0.4, 0.4)
+    s.arp(kalimba, range(4, 16), [3, None, None, 4, None, 5, None, None], 0.25, 1, 0.13, 0.4, 0.6)
+    s.pad(warm, ALL, 0, 0.1)
+    s.beat16(ALL, tick="x...x...x...x...", tock="..x...x...x...x.", soft="x.......x.......", shaker="....x.......x..x")
+    s.beat16(range(8, 16), anvil="............x...")
+    s.melody("5:1.5 1':.5 7 5 | 3:3 r | 4:1.5 6:.5 5 4 | 5:4 | 1':1.5 7:.5 6 4 | 6:1.5 5:.5 4:2 | 2 4 7 6 | 5:4", box, 0, 1, 0.34, -0.15, 0.3)
+    s.melody(THEME, box, 8, 1, 0.3, 0.2, 0.25)
+    s.melody(THEME, lead_flute, 8, 1, 0.2, -0.1)
+    return s
+
+
 TRACKS = [explore, city, ice, desert, forge, tide, foundry, meridian, seren, haven, home, vesper, battle, finale, titan, executor, liquidator, receiver, thunderhead, farthing, sorter, jubilee, wheel]
 STINGS = [st_mission, st_victory, st_area, st_item, st_death]
+LATER = [undermail]             # after the rest, so that the dice of the older tunes stay as they were
 
 
 def save(x, path, loop):
@@ -441,7 +456,7 @@ def save(x, path, loop):
 
 if __name__ == "__main__":
     out, only = sys.argv[1], sys.argv[2:]
-    for i, fn in enumerate(TRACKS + STINGS):
+    for i, fn in enumerate(TRACKS + STINGS + LATER):
         if only and fn.__name__ not in only:
             continue
         synth.rng = globals()["rng"] = np.random.default_rng(100 + i)

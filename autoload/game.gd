@@ -86,6 +86,7 @@ func _clouds() -> void:
 	if get_tree().current_scene:
 		Frontier.add_to(get_tree().current_scene)
 		Skyland.add_sky(get_tree().current_scene)
+		Undermail.add_to(get_tree().current_scene)
 		CloudDome.add_to(get_tree().current_scene)
 		Grade.apply(get_tree().current_scene)
 		Detailer.run(get_tree().current_scene)
@@ -279,7 +280,7 @@ func heal(amount: float) -> void:
 
 # ------------------------------------------------------------------ quests
 func quest_def(id: String) -> Dictionary:
-	return QuestData.QUESTS.get(id, FrontierQuests.QUESTS.get(id, {}))
+	return QuestData.QUESTS.get(id, FrontierQuests.QUESTS.get(id, {})) if not id.begins_with("um_") else Post.quest(id)
 
 func start_quest(id: String, announce := true) -> void:
 	if quests.has(id):

@@ -12,6 +12,7 @@ const STAMPS := {
 	"clean_sweep": ["Handle With Care", "Finish a Clear-Out without a scratch", "shield", Color(0.36, 0.6, 0.72)], "inside_job": ["Inside Job", "Snap out of the Grand Sorter", "stamp", Color(0.7, 0.3, 0.5)], "arsenal": ["Fully Loaded", "Own every weapon", "crosshair", Color(0.5, 0.5, 0.56)],
 	"scrap": ["Scrap Merchant", "Defeat 300 robots", "robot", Color(0.6, 0.48, 0.32)], "favours": ["Good Neighbour", "Finish every side job", "star", Color(0.3, 0.66, 0.42)], "reader": ["Well Read", "Find 30 records", "book-open", Color(0.44, 0.4, 0.74)],
 	"beacon": ["Lost Property", "Open 12 lost courier caches", "package", Color(0.8, 0.36, 0.26)], "beacons": ["Nothing Left Behind", "Open every lost courier cache", "map-trifold", Color(0.3, 0.6, 0.66)],
+	"tube": ["Going Underground", "Bring a letter up out of the Undermail", "package", Color(0.16, 0.34, 0.58)], "letters": ["Not One Lost", "Deliver all thirteen lost letters", "heart", Color(0.84, 0.62, 0.24)],
 	"wings": ["Ace Courier", "Shoot down 100 ships in the Kestrel", "airplane-tilt", Color(0.36, 0.5, 0.8)],
 	"photo": ["Wish You Were Here", "Take a picture in photo mode", "star", Color(0.95, 0.62, 0.42)],
 	"gallery": ["Most Wanted", "Fill the rogues' gallery", "robot", Color(0.62, 0.3, 0.34)],
@@ -58,6 +59,8 @@ static func _earned(id: String) -> bool:
 			return n >= 30
 		"beacon": return Dressing.cache_count() >= 12
 		"beacons": return Dressing.cache_count() >= Dressing.WORLDS.size() * Dressing.CACHES
+		"tube": return Post.collected() >= 1
+		"letters": return Post.delivered() >= Post.STATIONS.size()
 		"wings": return int(Game.flags.get("ships_downed", 0)) >= 100
 		"evolved", "arsenal2":
 			var k := 0

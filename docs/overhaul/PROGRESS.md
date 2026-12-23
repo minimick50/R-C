@@ -53,7 +53,16 @@ Pieces to build with: Mover (lifts, ferries, whales), Train, WindStream, FloatFi
 frontier_quests.gd. Models: tools/blender/outlands.py. Test: tools/dev/frontier_test.gd plays each land with real input; CC_WORLD names the scene. A Mover needs clear ground round its stops, or Jax ends up standing on the bank instead.
 Halcyon's railings were a quarter turn out from the day they were built; they now run along the rim.
 
+Eleventh run, the old places brought up to the standard of the new lands, and the Undermail.
+Rebuilt: Halcyon's depot and reactor, Solenne's Sun Engine, Verdance's observatory, and every town. Each town has a script of its own (Mossgate, HavenTown, FrostStation, Saltreach, CinderRest, LumenReach, Anvilhome, Wayfarers,
+Stormwatch) with the same few parts: LANES, `bare(p)` (grass, rocks and random dressing keep off it), `_thing` (skips anything on a road) and `dress`. Small helpers: Turning (keeps something going round), Swaying, Homeland.lantern_string.
+The Undermail: scripts/undermail/. post.gd is everything written down (stations, letters, and NIGHT, the story told a piece at a time by how many letters have been collected). undermail.gd is the kiosk, going down, coming up and
+delivering; KIOSKS says where, LOOKS what each is like. While Jax is down there the world above is hidden and stopped (process_mode), Terrain.height_override is the station's floor, the environment is swapped, and Undermail.spot is where a
+save puts him. vault.gd builds the shell, doors and dressing of a hall; station.gd has the thirteen kinds of hall, each a function that lays one out along +Z. To add a kind: write `_hall_name(side)`, call `_begin`, `_slab` and so on, call
+`finish(r)` when the way should open (or leave `locked` false), and add `_name` to tools/dev/undermail_test.gd, which plays all of it with real input. Stations stand at a height of 700. Models: tools/blender/undermail.py.
+Plain scenery on the horizon is swapped for simple copies up to 420 m out (cliffs.gd). The zip is packed with 7-Zip's slowest deflate, about 1 MB smaller for the same contents.
+
 Still to do, best first:
 1. Somebody should play it: difficulty curve, contract par times, how the music and sounds actually sound, speed on a real Windows PC.
-2. Art: Halcyon's depot and reactor, Solenne's Sun Engine wall and mirrors, Verdance's observatory dome.
+2. More halls for the Undermail, best times for its stations, and the people of each town with something new to say once their letter has come.
 3. Zip size: GitHub refuses files over 104,857,600 bytes so check dist/ before publishing. New art needs something else trimmed (jax.glb is the biggest model, at 4.4 MB imported).

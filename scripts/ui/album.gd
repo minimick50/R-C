@@ -14,6 +14,7 @@ const STAMPS := {
 	"beacon": ["Lost Property", "Open 12 lost courier caches", "package", Color(0.8, 0.36, 0.26)], "beacons": ["Nothing Left Behind", "Open every lost courier cache", "map-trifold", Color(0.3, 0.6, 0.66)],
 	"tube": ["Going Underground", "Bring a letter up out of the Undermail", "package", Color(0.16, 0.34, 0.58)], "letters": ["Not One Lost", "Deliver all thirteen lost letters", "heart", Color(0.84, 0.62, 0.24)],
 	"sport": ["Good Sport", "Win three pastimes", "trophy", Color(0.3, 0.6, 0.5)], "champion": ["Champion", "Win the pastime on every world", "crown", Color(0.9, 0.62, 0.16)],
+	"express": ["Express Post", "Earn gold on five Express rounds in the Undermail", "rocket-launch", Color(0.2, 0.42, 0.62)],
 	"wings": ["Ace Courier", "Shoot down 100 ships in the Kestrel", "airplane-tilt", Color(0.36, 0.5, 0.8)],
 	"photo": ["Wish You Were Here", "Take a picture in photo mode", "star", Color(0.95, 0.62, 0.42)],
 	"gallery": ["Most Wanted", "Fill the rogues' gallery", "robot", Color(0.62, 0.3, 0.34)],
@@ -61,6 +62,7 @@ static func _earned(id: String) -> bool:
 		"beacon": return Dressing.cache_count() >= 12
 		"beacons": return Dressing.cache_count() >= Dressing.WORLDS.size() * Dressing.CACHES
 		"sport": return Pastime.wins() >= 3
+		"express": return Express.golds() >= 5
 		"champion": return Pastime.wins() >= Game.WORLD_ORDER.size()
 		"tube": return Post.collected() >= 1
 		"letters": return Post.delivered() >= Post.STATIONS.size()

@@ -115,32 +115,10 @@ func enter() -> void:
 	_gate.create_tween().tween_property(_gate, "position:y", 3.4, 0.7).set_trans(Tween.TRANS_CUBIC)
 	await get_tree().create_timer(0.35).timeout
 	await w.hud.fade_to(1.0, 0.5).finished
-	vault = Station.new()
-	vault.name = "Station"
-	w.add_child(vault)
-	vault.global_position = Vector3(0, DEPTH, 0)
-	var look: Dictionary = LOOKS[world].duplicate()
-	look["name"] = about["name"]
-	var tier := maxi(0, Game.WORLD_ORDER.find(world))
-	var s := 1 if tier % 2 == 0 else -1
-	vault.build(look, tier / 12.0, about["halls"], [s, -s, s, -s, s], about["foes"], hash("undermail" + world))
+	_raise()
 	_in.go_in(w, [vault, self], kiosk.to_global(Vector3(0, 0.6, 4.6)), vault.height, _air())
 	kiosk.visible = false
-	vault.player = w.player
-	vault.clerk.set_meta("name", about["clerk"])
-	Interactable.create(vault.rooms[0]["node"], Vector3(0, 1.2, 1.6), "Go back up to the surface", leave, 2.4)
-	Interactable.create(vault.office, Vector3(0, 1.4, 11.4), "Talk to the clerk", _clerk, 3.0)
-	Interactable.create(vault.office, Vector3(-5.6, 1.2, 15.4), "Take the tube back up to the surface", leave, 2.8)
-	if Game.quest_stage("um_" + world) >= 1:
-		vault.letter.visible = false
-		(vault.office.get_node("Halo") as OmniLight3D).visible = false
-	var goal := Node3D.new()
-	vault.office.add_child(goal)
-	goal.position = Vector3(0, 2.6, 12.6)
-	w.markers["um_office"] = goal
-	Game.markers["um_office"] = goal
-	w.player.recover_from_fall(vault.rooms[0]["spot"], vault.rooms[0]["yaw"])
-	_in.restart_at(vault.rooms[0]["spot"], vault.rooms[0]["yaw"])
+	_furnish()
 	Sfx.set_music("undermail")
 	Sfx.loop("undermail", "amb_machine_room", true, -14.0)
 	await get_tree().create_timer(0.35).timeout
@@ -156,6 +134,63 @@ func enter() -> void:
 	if not Game.flags.has("undermail_intro"):
 		Game.flags["undermail_intro"] = true
 		Game.say("Pip", "Jax. The lights are on, the belts are running, and nobody has been down here for forty-one years.")
+
+## The station itself.
+func _raise() -> void:
+	vault = Station.new()
+	vault.name = "Station"
+	w.add_child(vault)
+	vault.global_position = Vector3(0, DEPTH, 0)
+	var look: Dictionary = LOOKS[world].duplicate()
+	look["name"] = about["name"]
+	var tier := maxi(0, Game.WORLD_ORDER.find(world))
+	var s := 1 if tier % 2 == 0 else -1
+	vault.build(look, tier / 12.0, about["halls"], [s, -s, s, -s, s], about["foes"], hash("undermail" + world))
+
+## What there is to do in it, and Jax at the foot of the stair.
+func _furnish() -> void:
+	vault.player = w.player
+	vault.clerk.set_meta("name", about["clerk"])
+	Interactable.create(vault.rooms[0]["node"], Vector3(0, 1.2, 1.6), "Go back up to the surface", leave, 2.4)
+	Interactable.create(vault.office, Vector3(0, 1.4, 11.4), "Talk to the clerk", _clerk, 3.0)
+	Express.machine(self)
+	Interactable.create(vault.office, Vector3(-5.6, 1.2, 15.4), "Take the tube back up to the surface", leave, 2.8)
+	if Game.quest_stage("um_" + world) >= 1:
+		vault.letter.visible = false
+		(vault.office.get_node("Halo") as OmniLight3D).visible = false
+	var goal := Node3D.new()
+	vault.office.add_child(goal)
+	goal.position = Vector3(0, 2.6, 12.6)
+	w.markers["um_office"] = goal
+	Game.markers["um_office"] = goal
+	w.player.recover_from_fall(vault.rooms[0]["spot"], vault.rooms[0]["yaw"])
+	_in.restart_at(vault.rooms[0]["spot"], vault.rooms[0]["yaw"])
+
+func on_express() -> bool:
+	return vault != null and vault.has_node("Express") and (vault.get_node("Express") as Express).state != "done"
+
+## Round again, against the clock, in a station with all its doors shut and its machines wound back.
+func express() -> void:
+	if _busy or vault == null or on_express():
+		return
+	_busy = true
+	w.player.controls_enabled = false
+	Sfx.play_at("ui", w.player.global_position, 2.0, 0.7)
+	await w.hud.fade_to(1.0, 0.4).finished
+	vault.queue_free()
+	for n in w.get_children():
+		if n is Pickup and (n as Node3D).global_position.y > DEPTH * 0.5:
+			n.queue_free()
+	_raise()
+	Terrain.height_override = vault.height
+	_furnish()
+	var e := Express.new()
+	e.name = "Express"
+	e.u = self
+	vault.add_child(e)
+	await get_tree().create_timer(0.3).timeout
+	w.hud.fade_to(0.0, 0.4)
+	_busy = false
 
 func leave() -> void:
 	if _busy or vault == null:
@@ -259,7 +294,7 @@ func _clerk() -> void:
 		return
 	var who: String = about["clerk"]
 	if Game.quest_stage("um_" + world) >= 1:
-		w.dialogue.start([[who, ["Still here. Still open. Nobody has said otherwise.", "Has it arrived? Do tell me it has arrived.", "I have re-stamped everything. Twice. It passes the time."].pick_random()]])
+		w._talk([[who, ["Still here. Still open. Nobody has said otherwise.", "Has it arrived? Do tell me it has arrived.", "I have re-stamped everything. Twice. It passes the time."].pick_random()] if Express.rank(world) > 0 or on_express() else [who, "Do you know, we used to run an Express? From the stair to this counter, against the clock. The old master's times are still painted on the machine."], w._choice([["Clock me in.", express], ["Just passing.", func(): pass]])])
 		return
 	var got := Post.collected()
 	var lines := Post.line(who, [about["hello"], ["Jax", "Jax Vega. Courier. Your machines nearly posted me."]] if got > 0 else [about["hello"], ["Jax", "Jax Vega. Courier. ...How long have you been down here?"]])

@@ -89,8 +89,11 @@ stones one sloping collider; and a test must press a key straight after "await p
 The menu has a PASTIMES page (menus.gd _build_pastimes), two stamps ("sport", "champion") and a jacket ("Champion Gold", flag pastimes_all). Pastime.settle() hands them
 out: call it wherever a pastime is won without going through Pastime.prize.
 
+Express rounds (scripts/undermail/express.gd): Undermail.express() puts up a fresh station and times it. Flags um_time_<world> and um_rank_<world>. The times painted on the
+machine are the sum of Express.HALL, one figure for each kind of hall, taken from what tools/dev/express_test.gd needs for it (it walks, a person can sprint).
+
 Still to do, best first:
 1. Somebody should play it: difficulty curve, contract par times, how the music and sounds actually sound, speed on a real Windows PC.
-2. More halls for the Undermail, best times for its stations.
+2. More halls for the Undermail.
 3. Zip size: GitHub refuses files over 104,857,600 bytes. After the export run tools/dev/squeeze_scripts.py on the exe: it packs the scripts harder, in place and losslessly, and gives back about 0.49 MB. Tried and not worth it: packing the models harder (nothing left), and OptiVorbis on the sounds (0.19 MB, but a quarter of them no longer decode to exactly the same samples).
 4. Known and harmless in the tests: Haven's boss knocks a player who stands still about at random, and one time in five to the rim, where its shockwave does not reach (STOMP, JUMP and SWEEP lines missing together).

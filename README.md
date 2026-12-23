@@ -123,6 +123,8 @@ Step inside from any landing site: the prompt is to the left of the ramp as you 
 ## The Undermail
 Under every world there is a sorting station of the old Tube Post, shut for forty-one years and still running by itself. A blue kiosk with a winged letter on it marks the way down. Inside are three halls of machinery to get past (four on Jubilee), a clerk who never went home, and one letter that was never delivered. Take it to whoever it was meant for. A fall puts you back at the start of the hall you are in, and you can come up again whenever you like.
 
+Once you have the letter out of a station you can run its **Express round**: clock in at the machine by the stair, or ask the clerk. From the stair to the counter against the clock, for bronze, silver or gold, with all the doors shut and the machines wound back.
+
 | World | Kiosk | Halls |
 |---|---|---|
 | Verdance | Outside Mossgate's north gate | Parcel trays, sorting arms, the long belt |

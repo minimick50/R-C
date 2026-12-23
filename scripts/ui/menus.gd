@@ -365,6 +365,9 @@ func _build_pastimes() -> void:
 		room.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		vb.add_child(room)
 		_text("Fish: %d of %d kinds" % [Fish.count(id), Fish.KINDS[id].size()], 15, UI.CYAN if Fish.count(id) >= Fish.KINDS[id].size() else UI.MUTED, vb).custom_minimum_size = Vector2(176, 0)
+		var ex := Express.best(id)
+		if ex > 0.0:
+			_text("Express: %s%s" % [Contracts._clock(ex), "  (%s)" % Express.RANKS[Express.rank(id)].capitalize() if Express.rank(id) > 0 else ""], 15, Contracts.RANK_COLORS[Express.rank(id)], vb).custom_minimum_size = Vector2(176, 0)
 		card.mouse_filter = Control.MOUSE_FILTER_STOP
 		card.mouse_entered.connect(func(): hint.text = past[2])
 	_content.add_child(hint)

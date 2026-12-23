@@ -346,6 +346,47 @@ func talk_through() -> void:
 		await L.skip()
 		await tick()
 
+## From the stair to the counter: every hall, and out through its door. Says how many could not be done.
+func halls() -> int:
+	var bad := 0
+	for i in v.rooms.size() - 1:
+		var r: Dictionary = v.rooms[i]
+		var ok := false
+		var tries := 0
+		var began := Game.clock
+		var hurt := Game.health
+		while tries < 6 and not ok:
+			tries += 1
+			await until(func(): return p.is_on_floor() and not v._falling, 3.0)
+			ok = true if r["kind"] == "lobby" else await call("_" + String(r["kind"]), r)
+			stop()
+			if not ok:
+				await until(func(): return not v._falling and p.is_on_floor(), 3.0)
+				await L.wait(0.3)
+				if loc(r).z > 2.6 or absf(loc(r).x) > 6.0:
+					p.recover_from_fall(r["spot"], r["yaw"])
+					await L.wait(0.2)
+		var took := Game.clock - began
+		# Out through the door in the side wall
+		var gate := Vector3((v.W - 1.6) * r["side"], r["rise"], r["len"] - v.DOOR) if r["side"] != 0 else Vector3(0, r["rise"], r["len"] - 1.6)
+		var through := false
+		if ok:
+			await go(out(r, Vector3(0, r["rise"], r["len"] - v.DOOR)), 0.8, 6.0, false, (func(): return _dodge(r)) if r.has("arms") else Callable())
+			await go(out(r, gate), 0.7, 5.0)
+			await L.wait(0.6)
+			var nx: Dictionary = v.rooms[i + 1]
+			through = await go(out(nx, Vector3(0, 0, 2.2)), 0.7, 5.0)
+			await L.wait(0.2)
+		print("%s hall %d %s: %s in %.1f s, tries %d, hurt %.0f%%, next door %s" % ["STORY" if ok and through else "WALK STUCK", i, r["kind"], "done" if ok else "NOT DONE", took, tries, (hurt - Game.health) / 10.0, through])
+		Game.health = 1000.0
+		if not ok or not through:
+			bad += 1
+			v.finish(r)
+			var nx: Dictionary = v.rooms[i + 1]
+			p.recover_from_fall(nx["spot"], nx["yaw"])
+			await L.wait(0.3)
+	return bad
+
 func run(_L) -> void:
 	L = _L
 	var id := OS.get_environment("CC_WORLD")
@@ -378,43 +419,7 @@ func run(_L) -> void:
 	await L.wait(2.4)
 	v = u.vault
 	print("STORY down: quest stage %d, in hall %d of %d" % [Game.quest_stage("um_" + u.world), v.here, v.rooms.size()])
-	var bad := 0
-	for i in v.rooms.size() - 1:
-		var r: Dictionary = v.rooms[i]
-		var ok := false
-		var tries := 0
-		var began := Game.clock
-		var hurt := Game.health
-		while tries < 6 and not ok:
-			tries += 1
-			await until(func(): return p.is_on_floor() and not v._falling, 3.0)
-			ok = true if r["kind"] == "lobby" else await call("_" + String(r["kind"]), r)
-			stop()
-			if not ok:
-				await until(func(): return not v._falling and p.is_on_floor(), 3.0)
-				await L.wait(0.3)
-				if loc(r).z > 2.6 or absf(loc(r).x) > 6.0:
-					p.recover_from_fall(r["spot"], r["yaw"])
-					await L.wait(0.2)
-		var took := Game.clock - began
-		# Out through the door in the side wall
-		var gate := Vector3((v.W - 1.6) * r["side"], r["rise"], r["len"] - v.DOOR) if r["side"] != 0 else Vector3(0, r["rise"], r["len"] - 1.6)
-		var through := false
-		if ok:
-			await go(out(r, Vector3(0, r["rise"], r["len"] - v.DOOR)), 0.8, 6.0, false, (func(): return _dodge(r)) if r.has("arms") else Callable())
-			await go(out(r, gate), 0.7, 5.0)
-			await L.wait(0.6)
-			var nx: Dictionary = v.rooms[i + 1]
-			through = await go(out(nx, Vector3(0, 0, 2.2)), 0.7, 5.0)
-			await L.wait(0.2)
-		print("%s hall %d %s: %s in %.0f s, tries %d, hurt %.0f%%, next door %s" % ["STORY" if ok and through else "WALK STUCK", i, r["kind"], "done" if ok else "NOT DONE", took, tries, (hurt - Game.health) / 10.0, through])
-		Game.health = 1000.0
-		if not ok or not through:
-			bad += 1
-			v.finish(r)
-			var nx: Dictionary = v.rooms[i + 1]
-			p.recover_from_fall(nx["spot"], nx["yaw"])
-			await L.wait(0.3)
+	var bad: int = await halls()
 	# The clerk, the letter and the way up
 	await go(out(v.rooms[-1], Vector3(0, 0, 9.4)), 0.6, 6.0)
 	u._clerk()

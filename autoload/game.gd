@@ -84,6 +84,7 @@ func _on_node_added(n: Node) -> void:
 
 func _clouds() -> void:
 	if get_tree().current_scene:
+		Frontier.add_to(get_tree().current_scene)
 		CloudDome.add_to(get_tree().current_scene)
 		Grade.apply(get_tree().current_scene)
 		Detailer.run(get_tree().current_scene)
@@ -277,7 +278,7 @@ func heal(amount: float) -> void:
 
 # ------------------------------------------------------------------ quests
 func quest_def(id: String) -> Dictionary:
-	return QuestData.QUESTS.get(id, {})
+	return QuestData.QUESTS.get(id, FrontierQuests.QUESTS.get(id, {}))
 
 func start_quest(id: String, announce := true) -> void:
 	if quests.has(id):
@@ -397,7 +398,7 @@ func tracked_marker_node() -> Node3D:
 	var node = markers.get(id)
 	if node == null or not is_instance_valid(node):
 		return null
-	return node
+	return Frontier.here.way_to(node) if Frontier.here else node
 
 func say(speaker: String, text: String) -> void:
 	subtitle.emit(speaker, text)

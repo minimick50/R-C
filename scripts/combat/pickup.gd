@@ -54,6 +54,10 @@ func _ready() -> void:
 			Build.sphere(_visual, 0.22, Build.glow(Color(0.4, 0.75, 1.0), 2.0), Vector3.ZERO, Vector3(1, 1.15, 1), 12)
 			Build.cyl(_visual, 0.02, 0.15, Build.mat(Color(0.3, 0.5, 0.2)), Vector3(0, 0.27, 0))
 			Build.light(_visual, Vector3.ZERO, Color(0.4, 0.75, 1.0), 1.0, 3.0)
+		"letter":
+			var sheet := Build.box(_visual, Vector3(0.52, 0.34, 0.05), Build.mat(Color(0.97, 0.94, 0.86), 0.8))
+			Build.box(sheet, Vector3(0.13, 0.13, 0.03), Build.glow(Color(1.0, 0.35, 0.3), 1.4), Vector3(0, 0, 0.03), Vector3(0, 0, 45))
+			_halo(Color(1.0, 0.85, 0.5))
 		"parcel":
 			var box := Build.box(_visual, Vector3(0.5, 0.36, 0.4), Build.mat(Color(0.78, 0.6, 0.38), 0.85))
 			Build.box(box, Vector3(0.52, 0.06, 0.42), Build.mat(Color(0.95, 0.5, 0.15), 0.6))

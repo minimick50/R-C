@@ -92,6 +92,10 @@ func _ready() -> void:
 	add_child(body)
 	_rim(rng, spots, body)
 	_slopes(rng, spots, body, k[4], k[3])
+	var more := Frontier.plan(world)
+	if more:
+		_ring(rng, spots, body, more)
+		_slopes(rng, spots, body, k[4] / 2, k[3] / 2, more.mid, more.half * 0.78)
 	for id in spots:
 		Foliage.scatter(self, model(id), spots[id], mat)
 	if k[2] != "":
@@ -122,6 +126,8 @@ func _rim(rng: RandomNumberGenerator, spots: Dictionary, body: StaticBody3D) -> 
 				t += rng.randf_range(10.5, 13.5) * (1.0 if row == 0 else 1.3)
 				var y := Terrain.height_at(clampf(p.x, -199, 199), clampf(p.z, -199, 199))
 				var front := p - out * 5.0
+				if Frontier.in_pass(p.x, p.z, 17.0):
+					continue
 				if row == 0 and (_near(p, 15.0) or float(_path.call(Vector2(front.x, front.z))) < 9.0):
 					continue
 				if Terrain.water_level > -50.0 and y < Terrain.water_level + 0.6:
@@ -136,14 +142,40 @@ func _rim(rng: RandomNumberGenerator, spots: Dictionary, body: StaticBody3D) -> 
 				if row == 0:
 					Build.collider_box(body, Vector3(15.0 * s, 30.0, 6.0 * s), at + Vector3(0, 12.0, 0) + Vector3(sin(face), 0, cos(face)) * -2.6, Vector3(0, rad_to_deg(face), 0))
 
-func _slopes(rng: RandomNumberGenerator, spots: Dictionary, body: StaticBody3D, crags: int, pillars: int) -> void:
+## The same two rows round the land beyond the pass, which is a rounded square.
+func _ring(rng: RandomNumberGenerator, spots: Dictionary, body: StaticBody3D, more: Frontier.Plan) -> void:
+	for row in 2:
+		var share: float = [0.90, 0.985][row]
+		var t := 0.0
+		while t < TAU:
+			var s := rng.randf_range(0.85, 1.25) * (1.0 if row == 0 else 1.45)
+			var c := cos(t)
+			var d := sin(t)
+			var r := more.half * share / pow(c * c * c * c + d * d * d * d, 0.25)
+			t += rng.randf_range(10.5, 13.5) * (1.0 if row == 0 else 1.3) / r
+			var q := more.world_at(c * r, d * r)
+			var way := (more.mid - q).normalized()
+			q += way * rng.randf_range(-3.0, 2.5)
+			var front := q + way * 5.0
+			if Frontier.in_pass(q.x, q.y, 17.0) or (row == 0 and (_near(Vector3(q.x, 0, q.y), 13.0) or float(_path.call(front)) < 8.0)):
+				continue
+			var y := Terrain.height_at(q.x, q.y)
+			if Terrain.water_level > -50.0 and y < Terrain.water_level + 0.6:
+				continue
+			var face := atan2(way.x, way.y) + rng.randf_range(-0.28, 0.28)
+			var at := Vector3(q.x, minf(y, Terrain.height_at(front.x, front.y) + 3.0) - 1.6, q.y)
+			_put(spots, ["wall_a", "wall_b", "wall_c"][rng.randi() % 3], Transform3D(Basis(Vector3.UP, face).scaled(Vector3(s, s * rng.randf_range(0.85, 1.25), s)), at))
+			if row == 0:
+				Build.collider_box(body, Vector3(15.0 * s, 30.0, 6.0 * s), at + Vector3(0, 12.0, 0) + Vector3(sin(face), 0, cos(face)) * -2.6, Vector3(0, rad_to_deg(face), 0))
+
+func _slopes(rng: RandomNumberGenerator, spots: Dictionary, body: StaticBody3D, crags: int, pillars: int, mid := Vector2.ZERO, half := 168.0) -> void:
 	var made := []
 	var c := 0
 	var sl := 0
 	var w := 0
 	# Sheer drops first, in order, so that none is left as a bare bank
-	for gx in range(-168, 169, 8):
-		for gz in range(-168, 169, 8):
+	for gx in range(int(mid.x - half), int(mid.x + half) + 1, 8):
+		for gz in range(int(mid.y - half), int(mid.y + half) + 1, 8):
 			if w >= 70:
 				break
 			var gy := Terrain.height_at(gx, gz)
@@ -151,6 +183,8 @@ func _slopes(rng: RandomNumberGenerator, spots: Dictionary, body: StaticBody3D, 
 				continue
 			var gg := Vector2(Terrain.height_at(gx + 2.0, gz) - Terrain.height_at(gx - 2.0, gz), Terrain.height_at(gx, gz + 2.0) - Terrain.height_at(gx, gz - 2.0)) / 4.0
 			var gp := Vector3(gx, gy, gz)
+			if Frontier.in_pass(gx, gz, 11.0):
+				continue
 			if gg.length() < 1.35 or float(_path.call(Vector2(gx, gz))) < 6.5 or _near(gp, 8.0):
 				continue
 			_face(spots, rng, gx, gz, gg)
@@ -160,8 +194,8 @@ func _slopes(rng: RandomNumberGenerator, spots: Dictionary, body: StaticBody3D, 
 	for i in 5200:
 		if c >= crags and sl >= 70:
 			break
-		var x := rng.randf_range(-170, 170)
-		var z := rng.randf_range(-170, 170)
+		var x := mid.x + rng.randf_range(-half, half)
+		var z := mid.y + rng.randf_range(-half, half)
 		var y := Terrain.height_at(x, z)
 		if y < -40.0 or (Terrain.water_level > -50.0 and y < Terrain.water_level + 0.8):
 			continue
@@ -176,7 +210,7 @@ func _slopes(rng: RandomNumberGenerator, spots: Dictionary, body: StaticBody3D, 
 			if p.distance_to(q) < 7.0:
 				close = true
 				break
-		if close or pd < 7.5 or _near(p, 9.0):
+		if close or pd < 7.5 or _near(p, 9.0) or Frontier.in_pass(x, z, 11.0):
 			continue
 		var face := atan2(-g.x, -g.y) + rng.randf_range(-0.5, 0.5)
 		if steep > 1.0 and w < spare:
@@ -199,8 +233,8 @@ func _slopes(rng: RandomNumberGenerator, spots: Dictionary, body: StaticBody3D, 
 	for i in 400:
 		if pillars <= 0:
 			break
-		var x := rng.randf_range(-160, 160)
-		var z := rng.randf_range(-160, 160)
+		var x := mid.x + rng.randf_range(-half, half) * 0.95
+		var z := mid.y + rng.randf_range(-half, half) * 0.95
 		var y := Terrain.height_at(x, z)
 		var p := Vector3(x, y, z)
 		if y < -40.0 or (Terrain.water_level > -50.0 and y < Terrain.water_level + 0.5) or float(_path.call(Vector2(x, z))) < 13.0 or _near(p, 22.0):
@@ -227,7 +261,7 @@ func _horizon(shape: String, kind: String, tint: Color) -> void:
 	var todo: Array = get_parent().get_children()
 	while not todo.is_empty():
 		var n: Node = todo.pop_back()
-		if n == self or n is CanvasLayer or n is Player:
+		if n == self or n is CanvasLayer or n is Player or n is Frontier:
 			continue
 		var mi := n as MeshInstance3D
 		if mi and mi.visible and mi.mesh and not (mi.mesh is SphereMesh and mi.scale.y > mi.scale.x * 0.6 or mi.mesh is TorusMesh or mi.mesh is QuadMesh or mi.mesh is PlaneMesh) and mi.name != "Dome":
@@ -261,6 +295,9 @@ func _horizon(shape: String, kind: String, tint: Color) -> void:
 		var b: AABB = f[1]
 		for piece in f[0]:
 			(piece as MeshInstance3D).visible = false
+		# Not where the new land is: a mountain would stand in the middle of it
+		if Frontier.inside(b.get_center().x, b.get_center().z, 1.12):
+			continue
 		var wide := maxf(b.size.x, b.size.z) * 1.12
 		var s := Vector3(wide / own.size.x, b.size.y * rng.randf_range(0.95, 1.2) / own.size.y, wide / own.size.z * 0.85)
 		var at := b.get_center()

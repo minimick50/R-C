@@ -65,7 +65,7 @@ static func height_at(x: float, z: float) -> float:
 			h = lerpf(f[2], h, smoothstep(f[1], f[1] + 16.0, d))
 	var side := maxf(absf(x), absf(z))
 	h += pow(maxf(0.0, side - 170.0) / 30.0, 1.5) * 40.0
-	return h
+	return Frontier.blend("jubilee", x, z, h)
 
 static func path_distance(p: Vector2) -> float:
 	var best := 1e9
@@ -75,7 +75,7 @@ static func path_distance(p: Vector2) -> float:
 			var ab: Vector2 = path[i + 1] - a
 			var t: float = clampf((p - a).dot(ab) / ab.length_squared(), 0.0, 1.0)
 			best = minf(best, p.distance_to(a + ab * t))
-	return best
+	return Frontier.near_road("jubilee", p, best)
 
 static func bare_distance(p: Vector2) -> float:
 	if p.distance_to(BIGTOP) < ARENA_R + 3.0 or p.distance_to(GATE) < 17.0 or p.distance_to(COMET) < 11.0 or p.distance_to(GALLERY) < 14.0 or p.distance_to(HELTER) < 17.0 or p.distance_to(PRACTICE) < 4.0:

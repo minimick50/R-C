@@ -69,7 +69,7 @@ static func height_at(x: float, z: float) -> float:
 			h = lerpf(f[2], h, smoothstep(f[1], f[1] + 16.0, d))
 	var side := maxf(absf(x), absf(z))
 	h += pow(maxf(0.0, side - 170.0) / 30.0, 1.4) * 44.0
-	return h
+	return Frontier.blend("farthing", x, z, h)
 
 static func path_distance(p: Vector2) -> float:
 	var best := 1e9
@@ -79,7 +79,7 @@ static func path_distance(p: Vector2) -> float:
 			var ab: Vector2 = path[i + 1] - a
 			var t: float = clampf((p - a).dot(ab) / ab.length_squared(), 0.0, 1.0)
 			best = minf(best, p.distance_to(a + ab * t))
-	return best
+	return Frontier.near_road("farthing", p, best)
 
 ## Distance to the nearest road or paved yard: nothing grows closer than about two metres.
 static func bare_distance(p: Vector2) -> float:

@@ -13,6 +13,8 @@ var color := Color(0.35, 0.9, 1.0)
 var blocks: Array = []        # [distance along, node, still standing]
 var landing := Vector3.INF    # where the end of the rail throws you, if anywhere
 var enabled := true
+var free := false             # anyone can ride it: a vine or a rope, no rail boots needed
+static var free_ones := 0
 
 ## points are in world space. opts: loop, speed, color, track (sleepers and side rails, like a coaster), posts, landing.
 static func make(parent: Node3D, points: Array, opts := {}) -> GrindRail:
@@ -23,6 +25,10 @@ static func make(parent: Node3D, points: Array, opts := {}) -> GrindRail:
 	r.speed = opts.get("speed", 18.0)
 	r.color = opts.get("color", r.color)
 	r.landing = opts.get("landing", Vector3.INF)
+	r.free = opts.get("free", false)
+	if r.free:
+		free_ones += 1
+		r.tree_exited.connect(func(): free_ones -= 1)
 	r.add_to_group("grind_rail")
 	var n := points.size()
 	r.curve.bake_interval = 0.4
@@ -113,7 +119,7 @@ func _mesh(mat: Material, tubes: Array) -> MeshInstance3D:
 	return mi
 
 func _build(opts: Dictionary) -> void:
-	var steel := Build.mat(Color(0.86, 0.88, 0.95), 0.32, 0.35)
+	var steel := Build.mat(opts.get("bar", Color(0.86, 0.88, 0.95)), 0.32 if not free else 0.9, 0.35 if not free else 0.0)
 	_mesh(steel, [[Vector2(0, -0.13), BAR]])
 	var g := _mesh(Build.glow(color, 2.2), [[Vector2(0, -0.31), 0.045]])
 	g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

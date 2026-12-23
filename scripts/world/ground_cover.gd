@@ -24,19 +24,24 @@ const MIX := {
 var world := ""
 var path_distance := Callable()
 var half := 188.0
+var mid := Vector2.ZERO
 
-static func add_to(parent: Node3D, p_world: String, p_path := Callable()) -> void:
+static func add_to(parent: Node3D, p_world: String, p_path := Callable(), p_mid := Vector2.ZERO, p_half := 188.0, land: MeshInstance3D = null) -> void:
+	if not MIX.has(p_world):
+		return
 	var g := GroundCover.new()
+	g.mid = p_mid
+	g.half = p_half
 	g.world = p_world
 	g.path_distance = p_path
 	parent.add_child(g)
-	Meadow.add_to.call_deferred(parent, p_world, p_path)
+	Meadow.add_to.call_deferred(parent, p_world, p_path, land)
 
 func _ready() -> void:
 	for i in 3:
 		await get_tree().physics_frame
 	var rng := RandomNumberGenerator.new()
-	rng.seed = hash(world)
+	rng.seed = hash(world) + int(mid.x)
 	var space := get_world_3d().direct_space_state
 	var mats := {}
 	for e in MIX[world]:
@@ -51,7 +56,7 @@ func _ready() -> void:
 	var n := int(half * 2.0 / PATCH)
 	for x in n:
 		for z in n:
-			patches.append(Vector2(-half + x * PATCH, -half + z * PATCH))
+			patches.append(mid + Vector2(-half + x * PATCH, -half + z * PATCH))
 	patches.sort_custom(func(a, b): return a.distance_squared_to(Vector2(centre.x, centre.z)) < b.distance_squared_to(Vector2(centre.x, centre.z)))
 	var done := 0
 	for p in patches:

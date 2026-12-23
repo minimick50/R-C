@@ -55,6 +55,11 @@ func is_open() -> bool:
 	return visible
 
 func open(kind: String) -> void:
+	if kind == "map" and Frontier.here and player:
+		var out := Frontier.inside(player.global_position.x, player.global_position.z, 1.0)
+		if out != _map_out:
+			_map_out = out
+			map_texture = null
 	current = kind
 	visible = true
 	get_tree().paused = true
@@ -244,9 +249,9 @@ func _build_pause() -> void:
 
 ## How the whole journey is going, as label and value.
 func _tally() -> Array:
-	var pads := Game.collected.keys().filter(func(k): return QuestData.DATAPADS.has(k)).size()
+	var pads := Game.collected.keys().filter(func(k): return (QuestData.DATAPADS.has(k) or FrontierQuests.PADS.has(k))).size()
 	return [["Level", "%d   (%d / %d XP)" % [Game.level, Game.xp, Game.xp_for_next()]], ["Credits", str(Game.credits)], ["Robots defeated", str(Game.enemies_defeated)],
-		["Rogues' gallery", "%d / %d" % [Rogues.count(), Rogues.LIST.size()]], ["Stamps", "%d / %d" % [Album.count(), Album.STAMPS.size()]], ["Records", "%d / %d" % [pads, QuestData.DATAPADS.size()]], ["Time on the road", _time(Game.play_time)]]
+		["Rogues' gallery", "%d / %d" % [Rogues.count(), Rogues.LIST.size()]], ["Stamps", "%d / %d" % [Album.count(), Album.STAMPS.size()]], ["Records", "%d / %d" % [pads, QuestData.DATAPADS.size() + FrontierQuests.PADS.size()]], ["Time on the road", _time(Game.play_time)]]
 
 func _row(parent: Control, what: String, value: String) -> void:
 	var hb := HBoxContainer.new()
@@ -607,10 +612,10 @@ func _build_journal() -> void:
 		_row(sums, row[0], row[1])
 	_text("RECORDS", 20, UI.GOLD, right)
 	var found := 0
-	for pid in QuestData.DATAPADS:
+	for pid in QuestData.DATAPADS.keys() + FrontierQuests.PADS.keys():
 		if Game.collected.has(pid):
 			found += 1
-			var pad: Array = QuestData.DATAPADS[pid]
+			var pad: Array = QuestData.DATAPADS.get(pid, FrontierQuests.PADS.get(pid))
 			var c := _card(right, Color(0.25, 0.34, 0.46))
 			_text(pad[0], 17, UI.CYAN, c)
 			_text(pad[1], 14, Color(0.8, 0.85, 0.88), c)
@@ -723,6 +728,13 @@ func _build_map() -> void:
 	sheet.material = m
 	_map_canvas.add_child(sheet)
 	_map_canvas.add_child(_map_notes())
+	if Frontier.here:
+		var b := _button("Show %s" % ("the way back" if _map_out else Frontier.here.p.title), func():
+			_map_out = not _map_out
+			map_texture = null
+			_rebuild(), _map_canvas)
+		b.position = Vector2(MAP_SIDE + 30, MAP_SIDE - 52)
+		b.custom_minimum_size = Vector2(300, 46)
 
 ## The column beside the chart: a compass, what is being tracked and how far off it is, and what the signs mean.
 func _map_notes() -> Control:
@@ -754,7 +766,23 @@ func _map_notes() -> Control:
 	_text("Orange diamond: where to go next\nBlue arrow: you\nM or Esc to close", 15, Color(0.6, 0.7, 0.75), col)
 	return col
 
+var _map_out := false        # showing the land beyond the pass instead of the old map
+
 func _map_info() -> Dictionary:
+	var info := _old_map()
+	info["mid"] = Vector2.ZERO
+	var f := Frontier.here
+	if f and _map_out:
+		info["title"] = f.p.title.to_upper()
+		info["half"] = f.p.half
+		info["mid"] = f.p.mid
+		info["places"] = f.places()
+	elif f:
+		var g := f.p.out * 172.0 + f.p.side.abs() * f.p.gate_mid(172.0)
+		info["places"] = info["places"] + [[f.p.title, g]]
+	return info
+
+func _old_map() -> Dictionary:
 	var w := get_parent()
 	if w and w.has_method("map_info"):
 		return w.map_info()
@@ -768,6 +796,7 @@ func _survey() -> void:
 	var w := get_parent()
 	var painted: bool = w != null and w.has_method("map_color")
 	var half: float = _map_info()["half"]
+	var mid: Vector2 = _map_info()["mid"]
 	var n := 200
 	var tint := Image.create(n, n, false, Image.FORMAT_RGB8)
 	var relief := Image.create(n, n, false, Image.FORMAT_RF)
@@ -775,13 +804,17 @@ func _survey() -> void:
 	var high := -INF
 	for y in n:
 		for x in n:
-			var wx := -half + (x + 0.5) * half * 2.0 / n
-			var wz := -half + (y + 0.5) * half * 2.0 / n
+			var wx := mid.x - half + (x + 0.5) * half * 2.0 / n
+			var wz := mid.y - half + (y + 0.5) * half * 2.0 / n
 			var h := maxf(Terrain.height_at(wx, wz), -110.0)
 			relief.set_pixel(x, y, Color(h, 0, 0))
 			if h > -50.0 and h > Terrain.water_level:
 				low = minf(low, h)
 				high = maxf(high, h)
+			if _map_out:
+				var road := Frontier.here.road_distance(Vector2(wx, wz))
+				tint.set_pixel(x, y, Frontier.here.map_tint(wx, wz, h, road))
+				continue
 			if painted:
 				tint.set_pixel(x, y, w.map_color(wx, wz))
 				continue
@@ -796,8 +829,9 @@ func _draw_map() -> void:
 	var c := _map_canvas
 	var info := _map_info()
 	var half: float = info["half"]
+	var mid: Vector2 = info["mid"]
 	var to_map := func(p: Vector3) -> Vector2:
-		return (Vector2((p.x + half) / (half * 2.0), (p.z + half) / (half * 2.0)) * side).clamp(Vector2(8, 8), Vector2(side - 8, side - 8))
+		return (Vector2((p.x - mid.x + half) / (half * 2.0), (p.z - mid.y + half) / (half * 2.0)) * side).clamp(Vector2(8, 8), Vector2(side - 8, side - 8))
 	var ink := Color(0.16, 0.1, 0.08)
 	var font := UI.bold_font
 	c.draw_rect(Rect2(0, 0, side, side), ink, false, 3.0)

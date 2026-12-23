@@ -54,6 +54,30 @@ static func glow_flower(petal: Color) -> Mesh: return plant("flower", petal)
 static func mushroom() -> Mesh: return plant("mushroom")
 static func rock() -> Mesh: return plant("rock")
 
+## Only the leafy top of a tree, everything above `from`, set down so that it starts at 0: for planting on the boughs of giants.
+static func crown(id: String, from: float) -> Mesh:
+	var key := "%s crown %.1f" % [id, from]
+	if not _plants.has(key):
+		var src := plant(id)
+		var out := ArrayMesh.new()
+		for k in src.get_surface_count():
+			var arr := src.surface_get_arrays(k)
+			var v: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+			var idx: PackedInt32Array = arr[Mesh.ARRAY_INDEX]
+			var keep := PackedInt32Array()
+			for i in range(0, idx.size(), 3):
+				if minf(v[idx[i]].y, minf(v[idx[i + 1]].y, v[idx[i + 2]].y)) > from:
+					keep.append_array([idx[i], idx[i + 1], idx[i + 2]])
+			for i in v.size():
+				v[i].y -= from
+			arr[Mesh.ARRAY_VERTEX] = v
+			arr[Mesh.ARRAY_INDEX] = keep
+			if not keep.is_empty():
+				out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+				out.surface_set_material(out.get_surface_count() - 1, src.surface_get_material(k))
+		_plants[key] = out
+	return _plants[key]
+
 ## One plant on its own.
 static func single(parent: Node3D, id: String, pos: Vector3, s: float, yaw := 0.0, tint := Color.WHITE, sway := 0.1) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()

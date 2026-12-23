@@ -143,6 +143,10 @@ func _ready() -> void:
 	else:
 		await _dress_roads(w["road"])
 		await _dress_wild(w["wild"])
+		var more := Frontier.plan(world)
+		if more and is_inside_tree():
+			await _dress_roads(w["road"], more.roads.slice(1))
+			await _dress_wild(w["wild"], more)
 	if is_inside_tree():
 		await _hide_caches()
 	finished = is_inside_tree()
@@ -183,7 +187,7 @@ func _ground(x: float, z: float) -> Dictionary:
 
 ## Whether a scene of radius r fits at x, z. Returns its height, or -999.
 func _fits(x: float, z: float, r: float, gap: float) -> float:
-	if absf(x) > REACH or absf(z) > REACH:
+	if (absf(x) > REACH or absf(z) > REACH) and not Frontier.inside(x, z, 0.8):
 		return -999.0
 	if _path.is_valid() and float(_path.call(Vector2(x, z))) < r + gap:
 		return -999.0
@@ -213,13 +217,15 @@ func _breathe() -> bool:
 	_space = get_world_3d().direct_space_state
 	return true
 
-func _dress_roads(names: Array) -> void:
+func _dress_roads(names: Array, roads := []) -> void:
 	if names.is_empty():
 		return
 	var turn := 0
 	var n := 0
 	var step: float = [44.0, 30.0, 24.0][Game.quality]
-	for road in {"seren": Garden.PATHS, "vesper": Stormfront.PATHS}.get(world, Contracts.roads(world)):
+	if roads.is_empty():
+		roads = {"seren": Garden.PATHS, "vesper": Stormfront.PATHS}.get(world, Contracts.roads(world))
+	for road in roads:
 		var left := 9.0
 		for i in (road as Array).size() - 1:
 			var a: Vector2 = road[i]
@@ -247,15 +253,18 @@ func _dress_roads(names: Array) -> void:
 					return
 			left = maxf(6.0, at - a.distance_to(b))
 
-func _dress_wild(list: Dictionary) -> void:
+func _dress_wild(list: Dictionary, more: Frontier.Plan = null) -> void:
 	var thin: float = [0.5, 0.8, 1.0][Game.quality]
 	var n := 0
 	for id in list:
 		var r: float = SCENES[id][0]
-		for i in int(ceil(int(list[id]) * thin)):
+		for i in int(ceil(int(list[id]) * thin * (0.5 if more else 1.0))):
 			for k in 40:
 				var x := _rng.randf_range(-REACH, REACH)
 				var z := _rng.randf_range(-REACH, REACH)
+				if more:
+					x = more.mid.x + _rng.randf_range(-0.8, 0.8) * more.half
+					z = more.mid.y + _rng.randf_range(-0.8, 0.8) * more.half
 				n += 1
 				if n % 14 == 0 and not await _breathe():
 					return

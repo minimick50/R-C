@@ -103,7 +103,7 @@ static func height_at(x: float, z: float) -> float:
 		var off: float = abs(x - cx)
 		if off > 20.0 and off < 70.0 and p.distance_to(Vector2(126, -16)) > 30.0 and p.distance_to(Vector2(-122, -2)) > 30.0:
 			h += smoothstep(20.0, 30.0, off) * (1.0 - smoothstep(55.0, 70.0, off)) * 14.0
-	return h
+	return Frontier.blend("solenne", x, z, h)
 
 static func path_distance(p: Vector2) -> float:
 	var best := 1e9
@@ -114,7 +114,7 @@ static func path_distance(p: Vector2) -> float:
 			var ab := b - a
 			var t: float = clamp((p - a).dot(ab) / ab.length_squared(), 0.0, 1.0)
 			best = min(best, p.distance_to(a + ab * t))
-	return best
+	return Frontier.near_road("solenne", p, best)
 
 static func in_zone(p: Vector2, margin := 0.0) -> bool:
 	for zone in ZONES:

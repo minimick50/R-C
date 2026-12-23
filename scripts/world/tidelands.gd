@@ -128,7 +128,7 @@ static func height_at(x: float, z: float) -> float:
 		h = lerpf(h, maxf(h, LEDGE_H), 1.0 - smoothstep(RIFT_HALF + 4.0, RIFT_HALF + 10.0, rd))
 		if rd < RIFT_HALF + 1.0:
 			h = lerpf(RIFT_FLOOR, h, smoothstep(RIFT_HALF - 1.0, RIFT_HALF + 1.0, rd))
-	return h
+	return Frontier.blend("oriel", x, z, h)
 
 static func path_distance(p: Vector2) -> float:
 	var best := 1e9
@@ -139,7 +139,7 @@ static func path_distance(p: Vector2) -> float:
 			var ab := b - a
 			var t: float = clampf((p - a).dot(ab) / ab.length_squared(), 0.0, 1.0)
 			best = minf(best, p.distance_to(a + ab * t))
-	return best
+	return Frontier.near_road("oriel", p, best)
 
 static func in_zone(p: Vector2, margin := 0.0) -> bool:
 	for zone in ZONES:

@@ -24,16 +24,21 @@ static var _far_tuft: ArrayMesh
 
 var world := ""
 var path_distance := Callable()
+var land_of: MeshInstance3D      # the ground it grows on: the level's own unless told otherwise
+var mid := Vector2.ZERO
+var _rings: Array[MultiMeshInstance3D] = []
+var _half := 200.0
 var _grow: Image
 var _tex: ImageTexture
 
-static func add_to(parent: Node3D, w: String, path := Callable()) -> void:
+static func add_to(parent: Node3D, w: String, path := Callable(), land: MeshInstance3D = null) -> void:
 	if not KINDS.has(w):
 		return
 	var m := Meadow.new()
 	m.name = "Meadow"
 	m.world = w
 	m.path_distance = path
+	m.land_of = land
 	parent.add_child(m)
 
 ## A tuft of curved blades. rows: how many pieces each blade has.
@@ -62,7 +67,7 @@ static func _make_tuft(blades: int, rows: int, spread: float, wide: float) -> Ar
 	return st.commit()
 
 func _ready() -> void:
-	var land := _find_land()
+	var land := land_of if land_of else _find_land()
 	if land == null:
 		queue_free()
 		return
@@ -86,7 +91,9 @@ func _ready() -> void:
 		cb[i * 3] = int(clampf(cols[i].r, 0, 1) * 255.0)
 		cb[i * 3 + 1] = int(clampf(cols[i].g, 0, 1) * 255.0)
 		cb[i * 3 + 2] = int(clampf(cols[i].b, 0, 1) * 255.0)
-	var half := absf(verts[0].x)
+	var half := (verts[n - 1].x - verts[0].x) * 0.5
+	mid = Vector2(verts[0].x + half, verts[0].z + half)
+	_half = half
 	var height_tex := ImageTexture.create_from_image(Image.create_from_data(n, n, false, Image.FORMAT_RF, hs.to_byte_array()))
 	var color_tex := ImageTexture.create_from_image(Image.create_from_data(n, n, false, Image.FORMAT_RGB8, cb))
 	_grow = Image.create(MAP, MAP, false, Image.FORMAT_L8)
@@ -116,10 +123,10 @@ func _ready() -> void:
 		var mi := MultiMeshInstance3D.new()
 		mi.multimesh = mm
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		mi.custom_aabb = AABB(Vector3(-half, -100, -half), Vector3(half * 2, 300, half * 2))
+		mi.custom_aabb = AABB(Vector3(mid.x - half, -100, mid.y - half), Vector3(half * 2, 300, half * 2))
 		var m := ShaderMaterial.new()
 		m.shader = preload("res://shaders/meadow.gdshader")
-		for e in [["height_map", height_tex], ["color_map", color_tex], ["grow_map", _tex], ["detail_noise", ground.get_shader_parameter("detail_noise")], ["half_size", half], ["grid", float(n)], ["reach", r[1]], ["inner", r[2]], ["cell", step],
+		for e in [["height_map", height_tex], ["color_map", color_tex], ["grow_map", _tex], ["detail_noise", ground.get_shader_parameter("detail_noise")], ["half_size", half], ["middle", mid], ["grid", float(n)], ["reach", r[1]], ["inner", r[2]], ["cell", step],
 				["tall", k[0] * float(r[4])], ["wide", k[1]], ["patchy", k[2]], ["tip", k[3]], ["tip_mix", k[4]]]:
 			m.set_shader_parameter(e[0], e[1])
 		for u in ["saturation", "brightness"]:
@@ -128,7 +135,17 @@ func _ready() -> void:
 				m.set_shader_parameter(u, v)
 		mi.material_override = m
 		add_child(mi)
+		_rings.append(mi)
 	await _map(half)
+
+## Two lands, one player: only the grass he is near needs drawing.
+func _process(_delta: float) -> void:
+	var cam := get_viewport().get_camera_3d()
+	if cam == null or Engine.get_process_frames() % 12 != 0:
+		return
+	var near := absf(cam.global_position.x - mid.x) < _half + 60.0 and absf(cam.global_position.z - mid.y) < _half + 60.0
+	for r in _rings:
+		r.visible = near
 
 func _find_land() -> MeshInstance3D:
 	for c in get_parent().get_children():
@@ -149,7 +166,7 @@ func _map(half: float) -> void:
 		for z in MAP / tile:
 			tiles.append(Vector2i(x, z))
 	var pl := get_tree().get_first_node_in_group("player") as Node3D
-	var c := pl.global_position if pl else Vector3.ZERO
+	var c := (pl.global_position if pl else Vector3.ZERO) - Vector3(mid.x, 0, mid.y)
 	var px := half * 2.0 / MAP
 	tiles.sort_custom(func(a: Vector2i, b: Vector2i): return Vector2(a.x + 0.5, a.y + 0.5).distance_squared_to(Vector2(c.x + half, c.z + half) / (px * tile)) < Vector2(b.x + 0.5, b.y + 0.5).distance_squared_to(Vector2(c.x + half, c.z + half) / (px * tile)))
 	var done := 0
@@ -161,8 +178,8 @@ func _map(half: float) -> void:
 			for z in tile:
 				var ix: int = t.x * tile + x
 				var iz: int = t.y * tile + z
-				var wx := -half + (ix + 0.5) * px
-				var wz := -half + (iz + 0.5) * px
+				var wx := mid.x - half + (ix + 0.5) * px
+				var wz := mid.y - half + (iz + 0.5) * px
 				var pd: float = path_distance.call(Vector2(wx, wz)) if path_distance.is_valid() else 9.0
 				if pd < 1.2:
 					continue

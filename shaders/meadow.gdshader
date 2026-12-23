@@ -9,6 +9,7 @@ uniform sampler2D color_map : filter_linear, repeat_disable;
 uniform sampler2D grow_map : filter_linear, repeat_disable;
 uniform sampler2D detail_noise : filter_linear_mipmap, repeat_enable;
 uniform float half_size = 200.0;
+uniform vec2 middle = vec2(0.0);      // where the middle of that land is
 uniform float grid = 171.0;
 uniform float reach = 20.0;          // half the width of this ring of grass
 uniform float inner = 0.0;           // where this ring begins (an inner ring covers the rest)
@@ -34,7 +35,7 @@ float hash(vec2 p) {
 }
 
 float land(vec2 p) {
-	return texture(height_map, ((p + half_size) / (2.0 * half_size) * (grid - 1.0) + 0.5) / grid).r;
+	return texture(height_map, ((p - middle + half_size) / (2.0 * half_size) * (grid - 1.0) + 0.5) / grid).r;
 }
 
 void vertex() {
@@ -45,7 +46,7 @@ void vertex() {
 	float r2 = hash(id + 71.3);
 	float r3 = hash(id + 193.7);
 	at += (vec2(r1, r2) - 0.5) * cell * 1.3;
-	vec2 uv = (at + half_size) / (2.0 * half_size);
+	vec2 uv = (at - middle + half_size) / (2.0 * half_size);
 	float d = distance(at, player_pos.xz);
 	float macro = textureLod(detail_noise, at * 0.011, 0.0).r;
 	float mid = textureLod(detail_noise, at * 0.053 + 0.31, 0.0).r;
@@ -70,7 +71,7 @@ void vertex() {
 	float e = 1.2;
 	ground_n = normalize(vec3(land(at - vec2(e, 0.0)) - land(at + vec2(e, 0.0)), 2.0 * e, land(at - vec2(0.0, e)) - land(at + vec2(0.0, e))));
 	NORMAL = normalize(ground_n + vec3(v.x, 0.0, v.z) * 0.6);
-	vec3 c = texture(color_map, ((at + half_size) / (2.0 * half_size) * (grid - 1.0) + 0.5) / grid).rgb;
+	vec3 c = texture(color_map, ((at - middle + half_size) / (2.0 * half_size) * (grid - 1.0) + 0.5) / grid).rgb;
 	float grey = dot(c, vec3(0.299, 0.587, 0.114));
 	c = mix(vec3(grey), c, saturation * mix(0.9, 1.12, mid)) * brightness * mix(0.86, 1.14, macro) * mix(0.93, 1.07, mid);
 	vec3 top = mix(c, tip.rgb * brightness, tip_mix) * mix(0.85, 1.3, r2);

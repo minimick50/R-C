@@ -134,7 +134,7 @@ static func height_at(x: float, z: float) -> float:
 	# Cliffs round the edge of the map
 	var side := maxf(absf(x), absf(z))
 	h += pow(maxf(0.0, side - 168.0) / 32.0, 1.4) * 48.0
-	return h
+	return Frontier.blend("vesper", x, z, h)
 
 static func path_distance(p: Vector2) -> float:
 	var best := 1e9
@@ -145,7 +145,7 @@ static func path_distance(p: Vector2) -> float:
 			var ab := b - a
 			var t: float = clampf((p - a).dot(ab) / ab.length_squared(), 0.0, 1.0)
 			best = minf(best, p.distance_to(a + ab * t))
-	return best
+	return Frontier.near_road("vesper", p, best)
 
 ## Inside a mesa's cliffs (or close to them), on a ramp, or inside the Eye.
 static func in_zone(p: Vector2, margin := 0.0) -> bool:

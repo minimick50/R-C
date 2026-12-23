@@ -130,7 +130,7 @@ static func height_at(x: float, z: float) -> float:
 		var d := p.distance_to(zone[0])
 		var w := 1.0 - smoothstep(zone[1], zone[1] + zone[3], d)
 		h = lerpf(h, zone[2], w)
-	return h
+	return Frontier.blend("kaldra", x, z, h)
 
 static func path_distance(p: Vector2) -> float:
 	var best := 1e9
@@ -141,7 +141,7 @@ static func path_distance(p: Vector2) -> float:
 			var ab := b - a
 			var t: float = clampf((p - a).dot(ab) / ab.length_squared(), 0.0, 1.0)
 			best = minf(best, p.distance_to(a + ab * t))
-	return best
+	return Frontier.near_road("kaldra", p, best)
 
 static func in_zone(p: Vector2, margin := 0.0) -> bool:
 	for zone in ZONES:

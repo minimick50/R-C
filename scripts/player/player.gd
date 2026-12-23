@@ -604,7 +604,7 @@ func _step(delta: float) -> void:
 	if slamming and is_on_floor():
 		_slam_land()
 	_check_landing()
-	if Game.flags.has("rail_boots") and not is_on_floor() and _launch_t < 0.4:
+	if (GrindRail.free_ones > 0 or Game.flags.has("rail_boots")) and not is_on_floor() and _launch_t < 0.4:
 		_rail_catch()
 
 	# Facing
@@ -1602,6 +1602,18 @@ func take_damage(amount: float, from: Vector3, kind := "") -> void:
 		died.emit()
 
 ## Fires Jax along a ballistic arc that lands on `to` after `time` seconds (jump pads).
+## Thrown straight up by something springy. Coming down on it with a slam throws him higher.
+func bounce(v: Vector3) -> void:
+	leave_rail()
+	velocity = Vector3(velocity.x + v.x, v.y * (1.22 if slamming else 1.0), velocity.z + v.z)
+	slamming = false
+	_coyote = 0.0
+	_air_jumps = 1
+	_air_dash = true
+	_jump_cut_ok = false
+	_fall_v = 0.0
+	model.flip_t = 0.0
+
 func launch_to(to: Vector3, time := 1.4) -> void:
 	leave_rail()
 	var from := global_position
@@ -1664,7 +1676,7 @@ func _rail_catch() -> void:
 		return
 	for r in get_tree().get_nodes_in_group("grind_rail"):
 		var g := r as GrindRail
-		if not g.enabled or (g == _rail_off and _rail_cd > 0.0):
+		if not g.enabled or (g == _rail_off and _rail_cd > 0.0) or not (g.free or Game.flags.has("rail_boots")):
 			continue
 		var s := g.nearest(global_position)
 		var p := g.at(s)
@@ -1677,6 +1689,9 @@ func _rail_catch() -> void:
 				flow = 1.0
 			elif not g.loop and s > g.length - 2.0:
 				flow = -1.0
+			# A vine only goes one way: down
+			if g.free and absf(g.at(0.0).y - g.at(g.length).y) > 3.0:
+				flow = signf(g.at(0.0).y - g.at(g.length).y)
 			_mount(g, s, signf(flow) if flow != 0.0 else 1.0)
 			return
 

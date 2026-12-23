@@ -82,7 +82,7 @@ static func height_at(x: float, z: float) -> float:
 	if z < WALL_Z:
 		var k: float = clamp((WALL_Z - z) / 7.0, 0.0, 1.0)
 		h += k * k * 30.0 + max(0.0, WALL_Z - 7.0 - z) * 0.6
-	return h
+	return Frontier.blend("tessaly", x, z, h)
 
 static func path_distance(p: Vector2) -> float:
 	var best := 1e9
@@ -93,7 +93,7 @@ static func path_distance(p: Vector2) -> float:
 			var ab := b - a
 			var t: float = clamp((p - a).dot(ab) / ab.length_squared(), 0.0, 1.0)
 			best = min(best, p.distance_to(a + ab * t))
-	return best
+	return Frontier.near_road("tessaly", p, best)
 
 static func in_zone(p: Vector2, margin := 0.0) -> bool:
 	for zone in ZONES:

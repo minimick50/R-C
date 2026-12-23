@@ -30,6 +30,7 @@ const LOOKS := {
 }
 
 static var outside := Vector3.INF      # where Jax went in, while he is down there: saves put him back here
+static var surface := Callable()       # and how high the ground is up there
 
 var w: Node3D
 var world := ""
@@ -41,7 +42,6 @@ var _busy := false
 var _cool := 0.0
 var _kept: Array = []
 var _env: Environment
-var _height := Callable()
 var _check := [Vector3.ZERO, 0.0]
 var _told := false
 var _calm := 0.0                 # how long nothing has been going on, with every letter delivered and the last one unread
@@ -210,7 +210,7 @@ func _world(on: bool) -> void:
 				(n as Node3D).visible = false
 				n.process_mode = Node.PROCESS_MODE_DISABLED
 		kiosk.visible = false
-		_height = Terrain.height_override
+		surface = Terrain.height_override
 		Terrain.height_override = vault.height
 	else:
 		for k in _kept:
@@ -219,7 +219,7 @@ func _world(on: bool) -> void:
 				k[0].process_mode = k[2]
 		_kept.clear()
 		kiosk.visible = true
-		Terrain.height_override = _height
+		Terrain.height_override = surface
 	w.set_process(on)
 	w.set_physics_process(on)
 	for e in get_tree().get_nodes_in_group("_env"):

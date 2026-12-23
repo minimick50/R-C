@@ -780,6 +780,9 @@ func _map_info() -> Dictionary:
 	elif f:
 		var g := f.p.out * 172.0 + f.p.side.abs() * f.p.gate_mid(172.0)
 		info["places"] = info["places"] + [[f.p.title, g]]
+	if Undermail.KIOSKS.has(Game.location) and not _map_out:
+		var k: Array = Undermail.KIOSKS[Game.location]
+		info["places"] = info["places"] + [["The Undermail", Vector2(k[0], k[1])]]
 	return info
 
 func _old_map() -> Dictionary:
@@ -797,6 +800,10 @@ func _survey() -> void:
 	var painted: bool = w != null and w.has_method("map_color")
 	var half: float = _map_info()["half"]
 	var mid: Vector2 = _map_info()["mid"]
+	# Down in the Undermail the ground is a floor: the chart is still of the world above
+	var floor_ := Terrain.height_override
+	if Undermail.outside != Vector3.INF:
+		Terrain.height_override = Undermail.surface
 	var n := 200
 	var tint := Image.create(n, n, false, Image.FORMAT_RGB8)
 	var relief := Image.create(n, n, false, Image.FORMAT_RF)
@@ -820,6 +827,7 @@ func _survey() -> void:
 				continue
 			var pd := Terrain.path_distance(Vector2(wx, wz))
 			tint.set_pixel(x, y, Color(0.75, 0.6, 0.4) if pd < 2.5 else Terrain.ground_color(wx, wz, h, pd))
+	Terrain.height_override = floor_
 	map_texture = ImageTexture.create_from_image(tint)
 	_map_relief = ImageTexture.create_from_image(relief)
 	_map_rise = clampf((high - low) / 9.0, 1.5, 12.0) if high > low else 4.0
@@ -855,13 +863,13 @@ func _draw_map() -> void:
 		c.draw_rect(best, ink, false, 1.2)
 		c.draw_string(font, best.position + Vector2(7, 16), pl[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 15, ink)
 	var target := Game.tracked_marker_node()
-	if target:
+	if target and Undermail.outside == Vector3.INF:
 		var tp: Vector2 = to_map.call(target.global_position)
 		for r in [[14.0, ink], [11.0, Color(1.0, 0.55, 0.12)], [4.5, Color(1.0, 0.92, 0.7)]]:
 			var k: float = r[0]
 			c.draw_colored_polygon(PackedVector2Array([tp + Vector2(0, -k), tp + Vector2(k, 0), tp + Vector2(0, k), tp + Vector2(-k, 0)]), r[1])
 	if player:
-		var pp: Vector2 = to_map.call(player.global_position)
+		var pp: Vector2 = to_map.call(Undermail.spot(player))
 		var fwd := Vector2(-sin(player.yaw), -cos(player.yaw))
 		var right := Vector2(-fwd.y, fwd.x)
 		for r in [[1.35, ink], [1.0, Color(0.25, 0.85, 1.0)]]:

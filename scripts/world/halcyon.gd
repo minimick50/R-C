@@ -234,7 +234,7 @@ func _build_world() -> void:
 	for b in Skyport.BRIDGES:
 		Skyport.bridge(self, b)
 	# Railings, with openings for bridges and outgoing jump pads
-	for id in ["pad", "prom", "archive", "depot"]:
+	for id in ["pad", "prom", "archive", "depot", "court"]:
 		var gaps := Skyport.bridge_angles(id)
 		for jp in Skyport.JUMP_PADS:
 			if Skyport.mesa_of(jp[0].x, jp[0].y) == id and Skyport.mesa_of(jp[1].x, jp[1].y) != id:
@@ -246,6 +246,7 @@ func _build_world() -> void:
 		var to: Vector2 = jp[1]
 		var node := Skyport.jump_pad(self, Skyport.point(from.x, from.y))
 		pads.append([node, Skyport.point(to.x, to.y, 0.1)])
+	KeepUp.add_to(self)
 	# Landing pad and the Kestrel
 	Skyport.landing_pad(self)
 	var pc := Skyport.centre("pad")
@@ -489,7 +490,7 @@ func _build_triggers() -> void:
 # ================================================================== map hooks
 func map_info() -> Dictionary:
 	var places := []
-	for p in [["Landing pad", "pad"], ["The Promenade", "prom"], ["The Archive", "archive"], ["Krell depot", "depot"], ["Reactor deck", "reactor"], ["The Gauntlet", "arena"], ["The Cloudwharf", "wharf"], ["The nets", "nets"], ["The lookout", "lookout"]]:
+	for p in [["Landing pad", "pad"], ["The Promenade", "prom"], ["The Archive", "archive"], ["The Court", "court"], ["Krell depot", "depot"], ["Reactor deck", "reactor"], ["The Gauntlet", "arena"], ["The Cloudwharf", "wharf"], ["The nets", "nets"], ["The lookout", "lookout"]]:
 		places.append([p[0], Skyport.MESAS[p[1]][0]])
 	return {"title": "PORT HALCYON  -  HARBOUR CHART", "half": Skyport.HALF, "places": places}
 

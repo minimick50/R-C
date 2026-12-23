@@ -108,6 +108,9 @@ Every landing place has a notice board that lists what is still to be done on th
 - **The Dune Sea** (Solenne, east of the oasis): Zeb lends Pip a detector. He ticks faster the nearer you are to something buried. Eight finds, a stranded ship and most of a giant.
 - **The big magnet** (Kaldra, the scrapfields): climb up to Hedda's cab, drive the crane, and drop copper, iron and brass in the right skips before the whistle.
 - **Starfall** (Meridian, north-east of Wayfarers' Rest): stand where each star is going to land. Jump, and catch it higher, for more. Catch enough and there is a new picture in the sky for good.
+- **Keep It Up** (Port Halcyon, the Court, west of the Promenade): a beach ball the size of a cow. Get under it. Jump into it for two. After a while there is another one.
+- **A Tall Order** (Farthing, the field below the Overdue yard): carry parcels over to Mrs Abernathy, stacked in your arms. They lean when you start, stop, swerve or jump, and there are two more of them every trip.
+- **The singing flowers** (Seren, over the stepping stones south of the terrace): they sing a tune, you walk it back to them, and they make it one note longer.
 - **Skimming stones** (Haven Falls, the little pier by the bridge): wind up, let go, and press again each time the stone touches the water. Bram has done eleven.
 - **Bottled lightning** (Vesper, the flats east of Stormwatch): run into the ring, set down a jar, and be somewhere else when it lands.
 

@@ -106,6 +106,7 @@ func _ready() -> void:
 	Closeup.seren(self)
 	Closeup.seren_rails(self)
 	_build_npcs()
+	Singing.add_to(self)
 	_build_enemies()
 	_build_pickups()
 	_build_player()
@@ -1090,7 +1091,7 @@ func _build_triggers() -> void:
 func map_info() -> Dictionary:
 	var places := [["Landing stone", Garden.isle_centre("landing")], ["Keepers' Terrace", Garden.isle_centre("terrace")], ["East Spire", Garden.isle_centre("spire_east")],
 		["South Spire", Garden.isle_centre("spire_south")], ["West Spire", Garden.isle_centre("spire_west")], ["The Yard", Garden.isle_centre("yard")],
-		["Underwriter's isle", Garden.isle_centre("underwriter")], ["The Heart Garden", Garden.isle_centre("heart")], ["The Choir", Garden.isle_centre("choir")], ["The Bower", Garden.isle_centre("chime_d")]]
+		["Underwriter's isle", Garden.isle_centre("underwriter")], ["The Heart Garden", Garden.isle_centre("heart")], ["The Choir", Garden.isle_centre("choir")], ["The Bower", Garden.isle_centre("chime_d")], ["The Singing Flowers", Garden.isle_centre("chime_bells")]]
 	return {"title": "SEREN  -  THE MAKERS' GARDEN", "half": Garden.HALF, "places": places}
 
 func map_color(x: float, z: float) -> Color:

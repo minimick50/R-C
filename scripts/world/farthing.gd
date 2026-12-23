@@ -82,6 +82,7 @@ func _ready() -> void:
 	_build_cards()
 	_build_stream()
 	_build_npcs()
+	TallOrder.add_to(self)
 	_build_enemies()
 	_build_pickups()
 	_build_player()
@@ -246,6 +247,8 @@ func _build_terrain() -> void:
 
 func _ok_for_plant(x: float, z: float, margin: float) -> bool:
 	var p := Vector2(x, z)
+	if TallOrder.on(p, margin):
+		return false
 	return absf(x) < 184.0 and absf(z) < 184.0 and Postlands.path_distance(p) > 2.6 + margin and not Postlands.in_zone(p, margin)
 
 func _build_foliage() -> void:

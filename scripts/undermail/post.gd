@@ -107,7 +107,7 @@ const NIGHT := [
 	[["Jax", "This apprentice. There must have been a name."], ["%s", "On the rota. On every rota. She took everybody's shifts. M. Vega."], ["Pip", "Jax?"], ["Jax", "...That's Mum."]],
 	[["Jax", "She never told us. She never said a word about any of this."], ["%s", "What did she say?"], ["Jax", "Never lose a parcel. Not once. Every single day. We thought it was just... a rule."]],
 	[["%s", "She sat in that chair and she cried. Thirteen letters she could not get to. Then she blew her nose, said 'Right', and asked me where a person might buy a second-hand ship."]],
-	[["%s", "She painted the name on it herself. VEGA COURIER CO. It was our paint. I did not report it."], ["Pip", "It is still our ship. It is still that paint. I have SCRUBBED that paint."]],
+	[["%s", "She painted the name on it herself. VEGA COURIER CO. It was our paint. I did not report it."], ["Pip", "That is the blue on the depot sign at home. Rina will not let anybody touch it. I thought she just liked blue."]],
 	[["%s", "She came back once, with a young fellow who carried the bag. He mended my left arm while she talked. It has not squeaked since."], ["Jax", "Dad couldn't sit still in a room with anything broken in it."]],
 	[["%s", "She tried again, you know, for the letters. She could not get past the machines. She was laughing. She said, 'Never mind. I'll just have to raise somebody who can jump.'"], ["Jax", "(laughs, and then has to look at the ceiling for a bit)"]],
 	[["%s", "Every midwinter we got a card. 'Still thirteen. Haven't forgotten.' Every year. And then one year we did not."], ["Jax", "No. ...No, you wouldn't have."], ["%s", "I am sorry, sir. She was the best of us."]],

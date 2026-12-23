@@ -361,7 +361,7 @@ func _fall() -> void:
 	_cone_pivot.visible = false
 	_release_vents()
 	Game.add_xp(2000)
-	Game.enemies_defeated += 1
+	Rogues.beat("thunderhead")
 	var land := Vector3(_rig.global_position.x, floor_y + 1.4, _rig.global_position.z)
 	var tw := create_tween()
 	tw.tween_callback(func():

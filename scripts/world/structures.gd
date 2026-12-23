@@ -419,10 +419,7 @@ static func ruins(parent: Node3D, c: Vector3) -> Dictionary:
 	var bm := BoxMesh.new()
 	bm.size = Vector3(0.3, 5.0, 8.5)
 	barrier.mesh = bm
-	var shield_mat := ShaderMaterial.new()
-	shield_mat.shader = preload("res://shaders/shield.gdshader")
-	shield_mat.set_shader_parameter("color", Color(1.0, 0.55, 0.2))
-	barrier.material_override = shield_mat
+	barrier.material_override = Ward.paint(Color(1.0, 0.55, 0.2), 0.7)
 	barrier.position.y = 2.5
 	barrier.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	gate.add_child(barrier)

@@ -80,15 +80,8 @@ func _build() -> void:
 	_gun.position = Vector3(0, -0.02, 0.02)
 	_model.hold = _gun.get_node("Hold")
 	# Kinetic barrier
-	_barrier = Build.sphere(self, 2.0, _barrier_material(), Vector3(0, 1.5, 0), Vector3(1, 1.15, 1), 24)
+	_barrier = Ward.bubble(self, 2.0, Color(1.0, 0.55, 0.2), Vector3(0, 1.5, 0), Vector3(1, 1.15, 1), 0.45)
 	_barrier.visible = false
-	_barrier.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-
-func _barrier_material() -> Material:
-	var sm := ShaderMaterial.new()
-	sm.shader = load("res://shaders/shield.gdshader")
-	sm.set_shader_parameter("color", Color(1.0, 0.55, 0.2, 1.0))
-	return sm
 
 func activate() -> void:
 	active = true
@@ -283,11 +276,12 @@ func take_damage(amount: float, from: Vector3, kind := "") -> void:
 	if shield > 0.0:
 		var mult := 3.0 if kind.begins_with("wrench") else 0.08
 		shield -= amount * mult
+		Ward.struck(_barrier, from)
 		get_tree().call_group("hud", "damage_number", head, amount * mult, mult > 1.0)
 		Sfx.play_at("shield" if mult < 1.0 else "clang", global_position, -2.0)
 		if shield <= 0.0:
 			shield = 0.0
-			_barrier.visible = false
+			Ward.down(_barrier)
 			_stun = 3.5
 			_burst = 0
 			FX.explosion(global_position + Vector3.UP * 1.5, 4.0, Color(1.0, 0.6, 0.2))
@@ -312,7 +306,7 @@ func take_damage(amount: float, from: Vector3, kind := "") -> void:
 
 func _raise_barrier() -> void:
 	shield = max_shield
-	_barrier.visible = true
+	Ward.up(_barrier)
 	_state = "idle"
 	_next_attack = 1.0
 	Sfx.play("shield", 0.0, 0.5)
@@ -328,7 +322,7 @@ func _beaten() -> void:
 	_barrier.visible = false
 	_set_jets(false)
 	Game.add_xp(400)
-	Game.enemies_defeated += 1
+	Rogues.beat("korr")
 	FX.explosion(global_position + Vector3.UP * 1.5, 3.0)
 	_model.aiming = false
 	_model.speed = 0.0

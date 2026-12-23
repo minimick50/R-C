@@ -1864,13 +1864,19 @@ func _toggle_pause() -> void:
 	vb.add_child(how)
 	GameMenus.build_settings_controls(vb)
 	var first: Button = null
+	var pairs := GridContainer.new()
+	pairs.columns = 2
+	pairs.add_theme_constant_override("h_separation", 12)
+	pairs.add_theme_constant_override("v_separation", 10)
+	vb.add_child(pairs)
 	for e in [["Resume", _toggle_pause], ["Photo mode", _photo], ["Let Pip fly this one (skip ahead)" if not data.has("patrol") else "Abandon the patrol", _skip], ["Title screen", _quit]]:
 		var b := Button.new()
 		b.text = e[0]
 		b.custom_minimum_size = Vector2(0, 46)
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.add_theme_font_size_override("font_size", 21)
 		b.pressed.connect(e[1])
-		vb.add_child(b)
+		pairs.add_child(b)
 		if first == null:
 			first = b
 	first.call_deferred("grab_focus")

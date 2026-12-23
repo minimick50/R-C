@@ -480,7 +480,7 @@ func _fall() -> void:
 	for p in _plates:
 		(p as Node3D).remove_from_group("tether_pull")
 	Game.add_xp(1500)
-	Game.enemies_defeated += 1
+	Rogues.beat("liquidator")
 	var land := _floor_point(_rig.global_position)
 	if _player:
 		# Crash clear of Jax: never on top of him

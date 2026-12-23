@@ -126,8 +126,7 @@ func _build() -> void:
 	_core = Build.sphere(_hull, 1.4, Build.glow(Color(1.0, 0.5, 0.2), 1.2), Vector3(0, -1.9, 0.5), Vector3.ONE, 14)
 	_core.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_core_light = Build.light(_hull, Vector3(0, -2.8, 0.5), Color(1.0, 0.5, 0.2), 1.0, 14.0)
-	_firewall = Build.sphere(_hull, 6.4, Build.glow(Color(1.0, 0.45, 0.2, 0.18), 1.2), Vector3(0, -0.4, 0.3), Vector3(1, 0.75, 1.05), 20)
-	_firewall.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_firewall = Ward.bubble(_hull, 6.4, Color(1.0, 0.42, 0.18), Vector3(0, -0.4, 0.3), Vector3(1, 0.75, 1.05), 1.2)
 	# Two data ports on the flanks, just outside the firewall, low enough to see from the floor
 	for side in [-1, 1]:
 		var p := Port.new()
@@ -226,7 +225,7 @@ func _expose() -> void:
 	_exposed_t = EXPOSED_TIME
 	_clear_beams()
 	_set_state("kneel")
-	_firewall.visible = false
+	Ward.down(_firewall)
 	_core.material_override = Build.glow(Color(1.0, 0.85, 0.5), 6.0)
 	_core_light.light_energy = 3.0
 	Sfx.play_at("shield", body_position(), 4.0, 0.5)
@@ -240,7 +239,7 @@ func _expose() -> void:
 func _close() -> void:
 	exposed = false
 	shield = 1.0
-	_firewall.visible = true
+	Ward.up(_firewall)
 	_core.material_override = null
 	_core_light.light_energy = 1.0
 	for p in _ports:
@@ -507,6 +506,7 @@ func take_damage(amount: float, from: Vector3, kind := "") -> void:
 	var at := core_position()
 	if not exposed:
 		get_tree().call_group("hud", "damage_number", at + Vector3.UP * 3.0, 0.0, false)
+		Ward.struck(_firewall, from)
 		FX.sparks(at + (from - at).normalized() * 5.0, Color(1.0, 0.6, 0.3), 4, 3.0)
 		Sfx.play_at("shield", at, -12.0, 1.6)
 		if _hint_t <= 0.0:
@@ -540,7 +540,7 @@ func _fall() -> void:
 	for p in _ports:
 		(p as Node3D).remove_from_group("hackable")
 	Game.add_xp(1800)
-	Game.enemies_defeated += 1
+	Rogues.beat("receiver")
 	var tw := create_tween()
 	tw.tween_callback(func():
 		FX.explosion(body_position(), 4.0, Color(1.0, 0.6, 0.25))

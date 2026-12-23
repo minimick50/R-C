@@ -90,18 +90,8 @@ func _arm(box: AABB) -> void:
 	for k in 3:
 		Build.torus(core.node, r * 0.72, r * 0.86, Build.mat(Color(0.3, 0.31, 0.35), 0.4, 0.8), Vector3.ZERO, Vector3(k * 60.0, k * 40.0, 0))
 	parts.append(core)
-	_bubble = MeshInstance3D.new()
-	var s := SphereMesh.new()
-	s.radius = 1.0
-	s.height = 2.0
-	_bubble.mesh = s
-	var m := ShaderMaterial.new()
-	m.shader = preload("res://shaders/shield.gdshader")
-	m.set_shader_parameter("strength", 0.3)
-	_bubble.material_override = m
-	_bubble.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	model.add_child(_bubble)
-	_bubble.position = c
+	_bubble = Ward.bubble(model, 1.0, Color(0.3, 0.8, 1.0), c, Vector3.ONE, maxf(box.size.x, box.size.z) * 0.035)
+	(_bubble.material_override as ShaderMaterial).set_shader_parameter("strength", 0.55)
 	_bubble.scale = Vector3(box.size.x * 0.74, box.size.y * 0.8, box.size.z * 0.62)
 	_bubble.visible = false
 

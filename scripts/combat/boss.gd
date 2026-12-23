@@ -71,18 +71,8 @@ func _build() -> void:
 		Models.skin(leg, "boss_excavator", "leg_%s_%s" % ["f" if sz > 0.0 else "b", "r" if sx > 0.0 else "l"])
 		_legs.append(leg)
 	# Phase shield (hidden until phase 2)
-	_shield_mesh = MeshInstance3D.new()
-	var sm := SphereMesh.new()
-	sm.radius = 4.2
-	sm.height = 7.0
-	_shield_mesh.mesh = sm
-	var mat := ShaderMaterial.new()
-	mat.shader = preload("res://shaders/shield.gdshader")
-	_shield_mesh.material_override = mat
-	_shield_mesh.position.y = 3.0
-	_shield_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_shield_mesh = Ward.bubble(self, 4.2, Color(0.3, 0.8, 1.0), Vector3(0, 3.0, 0), Vector3(1.0, 0.86, 1.0))
 	_shield_mesh.visible = false
-	add_child(_shield_mesh)
 
 func activate() -> void:
 	active = true
@@ -248,11 +238,12 @@ func take_damage(amount: float, from: Vector3, kind := "") -> void:
 	if shield > 0.0:
 		var mult := 4.0 if kind == "phaser" else 0.15
 		shield -= amount * mult
+		Ward.struck(_shield_mesh, from)
 		get_tree().call_group("hud", "damage_number", head, amount * mult, false)
 		Sfx.play_at("shield", global_position, -2.0)
 		if shield <= 0.0:
 			shield = 0.0
-			_shield_mesh.visible = false
+			Ward.down(_shield_mesh)
 			_stun = 4.0
 			FX.explosion(global_position + Vector3.UP * 3.0, 6.0, Color(0.4, 0.8, 1.0))
 			Game.say("Pip", "Shield's down and it's stunned! Hit it with everything!")
@@ -270,7 +261,7 @@ func take_damage(amount: float, from: Vector3, kind := "") -> void:
 
 func _raise_shield() -> void:
 	shield = max_shield
-	_shield_mesh.visible = true
+	Ward.up(_shield_mesh)
 	_state = "idle"
 	_next_attack = 1.5
 	Sfx.play("shield", 0.0, 0.6)
@@ -284,7 +275,7 @@ func _die() -> void:
 		get_tree().create_timer(i * 0.25, false).timeout.connect(func():
 			FX.explosion(global_position + Vector3(randf_range(-2, 2), randf_range(1, 5), randf_range(-2, 2)), 4.0))
 	Game.add_xp(300)
-	Game.enemies_defeated += 1
+	Rogues.beat("excavator")
 	var parent := get_parent()
 	get_tree().create_timer(1.6, false).timeout.connect(func():
 		for i in 6:

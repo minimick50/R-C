@@ -31,7 +31,6 @@ var exposed := false
 var _player: Player
 var _frame: Node3D
 var _barrier: MeshInstance3D
-var _barrier_mat: StandardMaterial3D
 var _body: StaticBody3D
 var _target_node: Node3D
 var _vance: Humanoid
@@ -96,12 +95,7 @@ func _build() -> void:
 	_vance.position = Vector3(0, -0.85, -0.1)
 	_vance.grounded = true
 	# The prism barrier
-	_barrier_mat = Build.plain(Color(1.0, 0.85, 0.97, 0.22), 0.05, 0.4)
-	_barrier_mat.emission_enabled = true
-	_barrier_mat.emission = Color(0.9, 0.7, 1.0)
-	_barrier_mat.emission_energy_multiplier = 0.5
-	_barrier = Build.sphere(_frame, 3.6, _barrier_mat, Vector3(0, 0.6, 0), Vector3(1.0, 0.9, 1.0), 24)
-	_barrier.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_barrier = Ward.bubble(_frame, 3.6, Color(0.95, 0.72, 1.0), Vector3(0, 0.6, 0), Vector3(1.0, 0.9, 1.0), 0.75)
 	_light = Build.light(_frame, Vector3(0, -1.5, 0.5), Color(0.6, 0.9, 1.0), 2.5, 16.0)
 	_body = StaticBody3D.new()
 	_body.collision_layer = 8
@@ -141,7 +135,6 @@ func _process(delta: float) -> void:
 		_blades[i].rotation.y = sin(_anim * 1.3 + i * 0.6) * 0.35
 	_core.scale = Vector3.ONE * (1.0 + sin(_anim * 6.0) * 0.12)
 	_barrier.rotation.y += delta * 0.6
-	_barrier_mat.emission_energy_multiplier = 0.4 + sin(_anim * 3.0) * 0.15
 	if _dead:
 		return
 	if exposed:
@@ -344,6 +337,7 @@ func take_damage(amount: float, from: Vector3, kind := "") -> void:
 			_hurt(amount, at, kind)
 			return
 		get_tree().call_group("hud", "damage_number", at + Vector3.UP * 2.0, 0.0, false)
+		Ward.struck(_barrier, from)
 		FX.sparks(at + (from - at).normalized() * 3.4, Color(1.0, 0.85, 0.97), 4, 3.0)
 		Sfx.play_at("shield", at, -6.0, 1.4)
 		if _hint_t <= 0.0:
@@ -379,7 +373,7 @@ func _break_barrier() -> void:
 	exposed = true
 	shield = 0.0
 	_exposed_t = EXPOSED_TIME
-	_barrier.visible = false
+	Ward.down(_barrier)
 	FX.sparks(_frame.global_position, Color(1.0, 0.85, 0.97), 40, 9.0)
 	FX.flash(_frame.global_position, Color(1.0, 0.9, 1.0), 3.0, 0.2)
 	FX.ring(_frame.global_position, Color(1.0, 0.8, 0.95), 6.0, 0.4)
@@ -396,7 +390,7 @@ func _break_barrier() -> void:
 func _restore_barrier() -> void:
 	exposed = false
 	shield = 1.0
-	_barrier.visible = true
+	Ward.up(_barrier)
 	_light.light_color = Color(0.6, 0.9, 1.0)
 	FX.ring(_frame.global_position, Color(1.0, 0.8, 0.95), 4.0, 0.3)
 	Sfx.play_at("shield", _frame.global_position, 0.0, 0.7)
@@ -411,7 +405,7 @@ func _fall() -> void:
 	_target_node.remove_from_group("damageable")
 	_body.collision_layer = 0
 	Game.add_xp(1000)
-	Game.enemies_defeated += 1
+	Rogues.beat("ascendant")
 	_barrier.visible = false
 	for w in _waves:
 		if is_instance_valid(w["node"]):

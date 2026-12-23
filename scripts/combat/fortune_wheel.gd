@@ -418,7 +418,7 @@ func _stop() -> void:
 	remove_from_group("boss")
 	_hub_hit.remove_from_group("damageable")
 	Game.add_xp(2600)
-	Game.enemies_defeated += 1
+	Rogues.beat("wheel")
 	var tw := create_tween()
 	for k in 5:
 		tw.tween_callback(func():

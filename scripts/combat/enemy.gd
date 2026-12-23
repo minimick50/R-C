@@ -1391,7 +1391,7 @@ func _die() -> void:
 				var push: Vector3 = (e.global_position - global_position).normalized()
 				e._impulse = push * 11.0
 				e.take_damage.call_deferred(max_hp * 0.55, global_position, _last_kind)
-	Game.enemies_defeated += 1
+	Rogues.beat(type)
 	Game.add_xp(cfg["xp"] * (2 if elite else 1))
 	Mastery.gain(_last_kind, cfg["xp"] * (2 if elite else 1) * 0.5)
 	if Mastery.rank("overkill") > 0 and _last_kind != "":

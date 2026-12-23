@@ -26,6 +26,7 @@ var drones: Array = []
 var _player: Player
 var _root: Node3D
 var _hull: Node3D
+var _bubble: MeshInstance3D    # what the drones hold up around it
 var _body: StaticBody3D
 var _legs: Array[Node3D] = []
 var _cannons: Array[Node3D] = []
@@ -49,6 +50,8 @@ func _build() -> void:
 	add_child(_root)
 	_hull = Build.pivot(_root, Vector3(0, 5.2, 0))
 	Models.skin(_hull, "boss_juggernaut", "hull")
+	_bubble = Ward.bubble(_hull, 5.6, Color(0.35, 0.85, 1.0), Vector3(0, 0.8, 0), Vector3(1.0, 0.72, 1.1), 1.1)
+	_bubble.visible = false
 	# Vance sits behind an open windscreen, where everyone can see him
 	_vance = Humanoid.new()
 	_hull.add_child(_vance)
@@ -104,6 +107,8 @@ func spawn_drones(count := 3) -> void:
 	for d in drones:
 		max_shield += d.max_hp
 	_update_shield()
+	if shield > 0.0:
+		Ward.up(_bubble)
 
 func _drone_spot(i: int, count: int) -> Vector3:
 	var a := _anim * 0.8 + i * TAU / count
@@ -114,6 +119,8 @@ func _update_shield() -> void:
 	for d in drones:
 		if is_instance_valid(d) and not d.broken:
 			shield += d.hp
+	if shield <= 0.0:
+		Ward.down(_bubble)
 	if shield <= 0.0 and phase == 1:
 		_set_phase(2)
 
@@ -308,7 +315,7 @@ func _update_waves(delta: float) -> void:
 			_player.take_damage(20.0, c, "shockwave")
 			_player.velocity += Vector3.UP * 7.0
 
-func take_damage(amount: float, _from: Vector3, kind := "") -> void:
+func take_damage(amount: float, from: Vector3, kind := "") -> void:
 	if _dead or not active:
 		return
 	var warded := shield > 0.0
@@ -318,6 +325,7 @@ func take_damage(amount: float, _from: Vector3, kind := "") -> void:
 	var head := shield_point() + Vector3.UP * 2.0
 	get_tree().call_group("hud", "damage_number", head, dealt, false)
 	if warded:
+		Ward.struck(_bubble, from)
 		Sfx.play_at("shield", head, -4.0, 1.2)
 	else:
 		Sfx.play_at("clang" if kind.begins_with("wrench") else "hit", head, -2.0, 0.6)
@@ -334,7 +342,7 @@ func _wreck() -> void:
 	remove_from_group("boss")
 	remove_from_group("damageable")
 	Game.add_xp(650)
-	Game.enemies_defeated += 1
+	Rogues.beat("juggernaut")
 	for d in drones:
 		if is_instance_valid(d):
 			d.queue_free()

@@ -232,6 +232,7 @@ func _button(text: String, cb: Callable) -> Button:
 
 func _main_buttons() -> void:
 	_clear()
+	panel.visible = true
 	var first: Button = null
 	if Game.has_save():
 		first = _button("  Continue", _continue)
@@ -270,8 +271,23 @@ func _continue() -> void:
 	get_tree().change_scene_to_file(path if ResourceLoader.exists(path) else "res://scenes/jungle.tscn")
 
 func _settings() -> void:
-	_clear()
-	GameMenus.build_settings_controls(panel)
-	_button("  Back", func():
+	# A sheet of its own over the logo: the list is too long to stand under it
+	var sheet := PanelContainer.new()
+	var sb := UI.box(Color(UI.NAVY, 0.94), 20, Vector2(38, 26))
+	sb.border_color = UI.ORANGE
+	sb.border_width_top = 7
+	sheet.add_theme_stylebox_override("panel", sb)
+	sheet.position = Vector2(60, 90)
+	panel.get_parent().add_child(sheet)
+	var vb := VBoxContainer.new()
+	vb.add_theme_constant_override("separation", 14)
+	sheet.add_child(vb)
+	vb.add_child(UI.label("SETTINGS", 38, UI.ORANGE, UI.title_font))
+	GameMenus.build_settings_controls(vb)
+	var back := _button("  Back", func():
 		Game.save_settings()
+		sheet.queue_free()
 		_main_buttons())
+	back.reparent(vb)
+	back.call_deferred("grab_focus")
+	panel.visible = false

@@ -469,10 +469,7 @@ static func depot(parent: Node3D, bridge_angle: float) -> Dictionary:
 	for side in [-1, 1]:
 		Build.box(barrier, Vector3(0.8, 4.0, 0.8), m_krell(), Vector3(3.8 * side, 2.0, 0))
 		Build.sphere(barrier, 0.3, Build.glow(Color(1.0, 0.4, 0.15), 3.0), Vector3(3.8 * side, 4.2, 0))
-	var wall_mat := ShaderMaterial.new()
-	wall_mat.shader = load("res://shaders/shield.gdshader")
-	wall_mat.set_shader_parameter("color", Color(1.0, 0.45, 0.15, 1.0))
-	var wall := Build.box(barrier, Vector3(7.0, 3.8, 0.1), wall_mat, Vector3(0, 1.9, 0))
+	var wall := Build.box(barrier, Vector3(7.0, 3.8, 0.1), Ward.paint(Color(1.0, 0.45, 0.15), 0.6), Vector3(0, 1.9, 0))
 	wall.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var wall_col := Build.collider_box(barrier, Vector3(7.0, 4.0, 0.6), Vector3(0, 2.0, 0))
 	out["barrier_mesh"] = wall

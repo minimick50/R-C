@@ -440,7 +440,7 @@ func _free_serpent() -> void:
 	_target_node.remove_from_group("damageable")
 	_head_body.collision_layer = 0
 	Game.add_xp(700)
-	Game.enemies_defeated += 1
+	Rogues.beat("magmaw")
 	_ice.visible = false
 	for w in _waves:
 		if is_instance_valid(w["node"]):

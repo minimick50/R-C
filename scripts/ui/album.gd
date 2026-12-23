@@ -14,6 +14,7 @@ const STAMPS := {
 	"beacon": ["Lost Property", "Open 12 lost courier caches", "package", Color(0.8, 0.36, 0.26)], "beacons": ["Nothing Left Behind", "Open every lost courier cache", "map-trifold", Color(0.3, 0.6, 0.66)],
 	"wings": ["Ace Courier", "Shoot down 100 ships in the Kestrel", "airplane-tilt", Color(0.36, 0.5, 0.8)],
 	"photo": ["Wish You Were Here", "Take a picture in photo mode", "star", Color(0.95, 0.62, 0.42)],
+	"gallery": ["Most Wanted", "Fill the rogues' gallery", "robot", Color(0.62, 0.3, 0.34)],
 	"evolved": ["Growing Up", "Evolve a weapon", "sword", Color(0.9, 0.5, 0.3)], "arsenal2": ["Arms Race", "Evolve five weapons", "crown", Color(0.7, 0.36, 0.66)], "scholar": ["Star Pupil", "Spend 15 training points", "book-open", Color(0.36, 0.62, 0.5)],
 	"savings": ["Nest Egg", "Hold 5,000 credits at once", "coins", Color(0.84, 0.64, 0.2)], "veteran": ["Old Hand", "Reach level 25", "trophy", Color(0.66, 0.4, 0.26)], "maxed": ["Perfectionist", "Upgrade anything to its last rank", "gear-six", Color(0.42, 0.62, 0.36)],
 }
@@ -43,6 +44,7 @@ static func _earned(id: String) -> bool:
 		"clean_sweep", "inside_job", "photo": return Game.flags.has(id)
 		"arsenal": return Game.weapons.size() >= 11
 		"scrap": return Game.enemies_defeated >= 300
+		"gallery": return Rogues.count() >= Rogues.LIST.size()
 		"favours":
 			for q in Game.QuestData.SIDE_QUESTS:
 				if not Game.is_quest_done(q):

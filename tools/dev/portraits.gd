@@ -21,6 +21,11 @@ func _boss(id: String) -> Node3D:
 		"sorter": return GrandSorter.new()
 	return FortuneWheel.new()
 
+## Barriers are left out: on a card they are only a murky ball in front of the face.
+func _shield(n: GeometryInstance3D) -> bool:
+	var m = n.material_override if n.material_override else (n.mesh.surface_get_material(0) if n is MeshInstance3D and n.mesh and n.mesh.get_surface_count() > 0 else null)
+	return m is ShaderMaterial and m.shader and m.shader.resource_path.get_file() == "shield.gdshader"
+
 func run(L) -> void:
 	RenderingServer.directional_shadow_atlas_set_size(2048, true)
 	L.get_window().size = Vector2i(900, 900)
@@ -40,6 +45,9 @@ func run(L) -> void:
 			b.velocity = Vector3.ZERO
 			if id == "duneborer":
 				b.burrowed = false
+				b._fin.visible = false
+				b._model.visible = true
+				b._model.position = Vector3.ZERO
 		else:
 			b = _boss(id)
 			b.arena_center = Vector3.ZERO
@@ -57,6 +65,8 @@ func run(L) -> void:
 		for n in s.find_children("*", "", true, false):
 			if before.has(n.get_instance_id()):
 				if n is GeometryInstance3D or n is CanvasLayer: n.visible = false
+			elif n is GeometryInstance3D and (_shield(n) or n.global_position.y > 60.0 or not (n is MeshInstance3D or b.is_ancestor_of(n)) or (id in FOES and not b.is_ancestor_of(n))):
+				n.visible = false
 			elif n is MeshInstance3D and n.is_visible_in_tree() and n.mesh:
 				var a: AABB = n.global_transform * n.get_aabb()
 				if a.size.length() < 60.0:

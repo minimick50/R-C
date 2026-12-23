@@ -549,7 +549,7 @@ func _fall() -> void:
 	_waves.clear()
 	_beam.visible = false
 	Game.add_xp(1100)
-	Game.enemies_defeated += 1
+	Rogues.beat("titan")
 	var tw := create_tween()
 	tw.tween_callback(func():
 		FX.explosion(core_position(), 4.0, Color(1.0, 0.7, 0.3))

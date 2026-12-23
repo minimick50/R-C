@@ -477,7 +477,7 @@ func _stop() -> void:
 		_player.velocity = Vector3.ZERO
 		_player._cam_target = _player.global_position + Vector3(0, 1.65, 0)
 	Game.add_xp(2200)
-	Game.enemies_defeated += 1
+	Rogues.beat("sorter")
 	var tw := create_tween()
 	for k in 4:
 		tw.tween_callback(func():

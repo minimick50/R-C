@@ -112,8 +112,7 @@ func _build() -> void:
 			var leg := Build.pivot(_rig, Vector3(3.2 * ix, 6.0, 3.2 * iz))
 			Models.skin(leg, "boss_executor", "leg_%s_%s" % ["f" if iz > 0 else "b", "r" if ix > 0 else "l"])
 			_legs.append(leg)
-	_bubble = Build.sphere(_rig, 7.2, Build.mat(Color(0.95, 0.8, 0.35, 0.16), 0.05, 0.3), Vector3(0, 6.5, 0), Vector3(1.0, 0.85, 1.0), 24)
-	_bubble.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_bubble = Ward.bubble(_rig, 7.2, Color(1.0, 0.78, 0.3), Vector3(0, 6.5, 0), Vector3(1.0, 0.85, 1.0), 1.3)
 	Build.label(_hull, "KRELL BOARD  -  EXECUTIVE", Vector3(0, 3.4, -3.6), Color(1.0, 0.8, 0.3), 48)
 	_light = Build.light(_rig, Vector3(0, 9.0, 5.0), Color(1.0, 0.8, 0.4), 2.4, 20.0)
 	_body = StaticBody3D.new()
@@ -214,7 +213,7 @@ func _drop_shield() -> void:
 	exposed = true
 	shield = 0.0
 	_exposed_t = EXPOSED_TIME
-	_bubble.visible = false
+	Ward.down(_bubble)
 	_clear_ram()
 	_set_state("stalled")
 	var tw := create_tween()
@@ -234,7 +233,7 @@ func _drop_shield() -> void:
 func _raise_shield() -> void:
 	exposed = false
 	shield = 1.0
-	_bubble.visible = true
+	Ward.up(_bubble)
 	_cockpit.material_override = null
 	for d in _drones:
 		(d as Drone).shorted_at = -100.0
@@ -444,6 +443,7 @@ func take_damage(amount: float, from: Vector3, kind := "") -> void:
 	var at := core_position()
 	if not exposed:
 		get_tree().call_group("hud", "damage_number", at + Vector3.UP * 2.0, 0.0, false)
+		Ward.struck(_bubble, from)
 		FX.sparks(at + (from - at).normalized() * 2.5, Color(1.0, 0.85, 0.4), 4, 3.0)
 		Sfx.play_at("shield", at, -10.0, 1.2)
 		if _hint_t <= 0.0:
@@ -486,7 +486,7 @@ func _fall() -> void:
 			(d as Node3D).visible = false)
 	_bubble.visible = false
 	Game.add_xp(1300)
-	Game.enemies_defeated += 1
+	Rogues.beat("executor")
 	var tw := create_tween()
 	tw.tween_callback(func():
 		FX.explosion(walker_position(), 4.0, Color(1.0, 0.7, 0.3))

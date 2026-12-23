@@ -305,7 +305,7 @@ func _shatter() -> void:
 	remove_from_group("boss")
 	remove_from_group("damageable")
 	Game.add_xp(500)
-	Game.enemies_defeated += 1
+	Rogues.beat("warden")
 	for h in hands:
 		if is_instance_valid(h):
 			h.queue_free()

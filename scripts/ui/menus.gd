@@ -1,6 +1,6 @@
 class_name GameMenus
 extends CanvasLayer
-## Pause menu with settings, mission journal, world map and Dez's upgrade shop.
+## Pause menu with settings, mission journal, world map, rogues' gallery and Dez's upgrade shop.
 
 signal closed
 signal quit_to_menu
@@ -14,6 +14,8 @@ var map_texture: ImageTexture
 var _content: VBoxContainer
 var _map_canvas: Control
 var shop_title := "DEZ'S TRADING POST"
+
+const TABS := [["pause", "PAUSED", "package"], ["journal", "JOURNAL", "book-open"], ["map", "MAP", "map-trifold"], ["training", "TRAINING", "lightning"], ["rogues", "ROGUES", "robot"], ["stamps", "STAMPS", "stamp"], ["settings", "SETTINGS", "gear-six"]]
 
 const SHOP := [
 	{"id": "blaster", "name": "Blaster: Focused Coils", "desc": "+30% blaster damage per rank", "cost": [40, 90, 160], "max": 3},
@@ -76,6 +78,21 @@ func _unhandled_input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 			open("training")
 		return
+	var turn := 0
+	if event is InputEventJoypadButton and event.pressed:
+		turn = int(event.button_index == JOY_BUTTON_RIGHT_SHOULDER) - int(event.button_index == JOY_BUTTON_LEFT_SHOULDER)
+	elif event is InputEventKey and event.pressed:
+		turn = int(event.keycode == KEY_PAGEDOWN) - int(event.keycode == KEY_PAGEUP)
+	if turn != 0 and current not in ["shop", "contracts"]:
+		get_viewport().set_input_as_handled()
+		if current == "settings":
+			Game.save_settings()
+		var here := 0
+		for i in TABS.size():
+			if TABS[i][0] == current:
+				here = i
+		open(TABS[posmod(here + turn, TABS.size())][0])
+		return
 	if event.is_action_pressed("training") and current == "training":
 		get_viewport().set_input_as_handled()
 		close()
@@ -97,15 +114,15 @@ func _rebuild() -> void:
 	dim.color = Color(0.02, 0.05, 0.1, 0.8)
 	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root.add_child(dim)
-	var wide: bool = current in ["journal", "map", "shop", "stamps", "contracts", "training"]
+	var wide: bool = current in ["journal", "map", "shop", "stamps", "contracts", "training", "rogues"]
 	var panel := PanelContainer.new()
 	var sb := UI.box(Color(UI.NAVY, 0.97), 20, Vector2(38, 28))
 	sb.border_color = UI.ORANGE
 	sb.border_width_top = 7
 	panel.add_theme_stylebox_override("panel", sb)
 	panel.set_anchors_preset(Control.PRESET_CENTER)
-	var w := 1180.0 if wide else 736.0
-	var h := 780.0 if wide else 620.0
+	var w := 1180.0 if wide else 880.0
+	var h := 780.0 if wide else (540.0 if current == "pause" else 620.0)
 	panel.custom_minimum_size = Vector2(w, h)
 	panel.position = Vector2(-w * 0.5, -h * 0.5 + (22 if wide else 0))
 	root.add_child(panel)
@@ -123,21 +140,22 @@ func _rebuild() -> void:
 		"stamps": _build_stamps()
 		"training": _build_training()
 		"contracts": _build_contracts()
+		"rogues": _build_rogues()
 
-## Folder tabs along the top, so every page is one click away.
+## Folder tabs along the top, so every page is one click away, or one press of a shoulder button.
 func _tabs(w: float, h: float, drop: float) -> void:
 	var hb := HBoxContainer.new()
 	hb.add_theme_constant_override("separation", 8)
 	hb.set_anchors_preset(Control.PRESET_CENTER)
 	hb.position = Vector2(-w * 0.5 + 20, -h * 0.5 + drop - 50)
 	root.add_child(hb)
-	for t in [["pause", "PAUSED", "package"], ["journal", "JOURNAL", "book-open"], ["map", "MAP", "map-trifold"], ["training", "TRAINING", "lightning"], ["stamps", "STAMPS", "stamp"], ["settings", "SETTINGS", "gear-six"]]:
+	for t in TABS:
 		var on: bool = t[0] == current
 		var b := Button.new()
 		b.text = t[1]
 		b.icon = UI.icon(t[2])
 		b.expand_icon = true
-		b.custom_minimum_size = Vector2(minf(132.0, (w - 40.0 - 8.0 * 5) / 6.0), 50)
+		b.custom_minimum_size = Vector2(minf(132.0, (w - 40.0 - 8.0 * (TABS.size() - 1)) / TABS.size()), 50)
 		b.focus_mode = Control.FOCUS_NONE
 		b.add_theme_font_size_override("font_size", 17 if w > 900.0 else 15)
 		b.add_theme_constant_override("icon_max_width", 22 if w > 900.0 else 17)
@@ -179,33 +197,83 @@ func _button(text: String, cb: Callable, parent: Control = null) -> Button:
 # ------------------------------------------------------------------ pause
 func _build_pause() -> void:
 	_title("PAUSED")
-	_text("Level %d   |   %d credits   |   Played %s" % [Game.level, Game.credits, _time(Game.play_time)], 18, Color(0.7, 0.85, 0.9))
-	var first := _button("Resume", close)
+	var hb := HBoxContainer.new()
+	hb.add_theme_constant_override("separation", 26)
+	_content.add_child(hb)
+	var left := VBoxContainer.new()
+	left.custom_minimum_size = Vector2(380, 0)
+	left.add_theme_constant_override("separation", 12)
+	hb.add_child(left)
+	var first := _button("Resume", close, left)
 	var job := Contracts.here()
 	if job and job.job != "":
 		_button("Give up this contract", func():
 			job.stop("Contract abandoned.")
-			close())
-	_button("Mission Journal", func(): open("journal"))
-	_button("Map", func(): open("map"))
-	_button("Training and weapons" + ("   (%d points to spend)" % Mastery.points() if Mastery.points() > 0 else ""), func(): open("training"))
-	_button("Stamps and jackets", func(): open("stamps"))
+			close(), left)
 	_button("Photo mode", func():
 		close()
-		PhotoMode.start(get_parent(), player))
-	_button("Settings", func(): open("settings"))
+		PhotoMode.start(get_parent(), player), left)
+	_button("Training" + ("   (%d to spend)" % Mastery.points() if Mastery.points() > 0 else ""), func(): open("training"), left)
+	_button("Settings", func(): open("settings"), left)
 	_button("Save Game", func():
 		if player:
 			Game.player_position = player.global_position
 			Game.has_position = true
-		Game.notify.emit("Game saved." if Game.save_game() else "Save failed.", Color(0.6, 1.0, 0.7)))
+		Game.notify.emit("Game saved." if Game.save_game() else "Save failed.", Color(0.6, 1.0, 0.7)), left)
 	_button("Save and Quit to Title", func():
 		if player:
 			Game.player_position = player.global_position
 			Game.has_position = true
 		Game.save_game()
-		quit_to_menu.emit())
+		quit_to_menu.emit(), left)
+	# The delivery note: where he is, what he is meant to be doing, and how it is going
+	var note := _card(hb, UI.ORANGE)
+	note.get_parent().size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	if Game.is_quest_active(Game.tracked_quest):
+		_text(Game.quest_def(Game.tracked_quest)["title"], 26, UI.GOLD, note).add_theme_font_override("font", UI.title_font)
+		_text(Game.objective_text(Game.tracked_quest), 18, UI.CYAN, note)
+		_pips(note, Game.tracked_quest)
+	else:
+		_text("No mission", 26, UI.GOLD, note).add_theme_font_override("font", UI.title_font)
+		_text("The galaxy map in the Kestrel shows where to go next.", 17, UI.CREAM, note)
+	note.add_child(HSeparator.new())
+	for row in _tally():
+		_row(note, row[0], row[1])
+	_text("%s   turn the page" % ("LB / RB" if UI.using_pad else "Page Up / Page Down"), 14, Color(0.5, 0.6, 0.65))
 	first.call_deferred("grab_focus")
+
+## How the whole journey is going, as label and value.
+func _tally() -> Array:
+	var pads := Game.collected.keys().filter(func(k): return QuestData.DATAPADS.has(k)).size()
+	return [["Level", "%d   (%d / %d XP)" % [Game.level, Game.xp, Game.xp_for_next()]], ["Credits", str(Game.credits)], ["Robots defeated", str(Game.enemies_defeated)],
+		["Rogues' gallery", "%d / %d" % [Rogues.count(), Rogues.LIST.size()]], ["Stamps", "%d / %d" % [Album.count(), Album.STAMPS.size()]], ["Records", "%d / %d" % [pads, QuestData.DATAPADS.size()]], ["Time on the road", _time(Game.play_time)]]
+
+func _row(parent: Control, what: String, value: String) -> void:
+	var hb := HBoxContainer.new()
+	parent.add_child(hb)
+	var a := UI.label(what, 18, UI.MUTED)
+	a.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	hb.add_child(a)
+	hb.add_child(UI.label(value, 18, UI.CREAM))
+
+## A panel with a stripe of colour down its left side; returns the column to fill.
+func _card(parent: Control, stripe: Color, bg := Color(0.1, 0.15, 0.23)) -> VBoxContainer:
+	var card := PanelContainer.new()
+	var st := UI.box(bg, 12, Vector2(20, 14))
+	st.border_width_left = 6
+	st.border_color = stripe
+	card.add_theme_stylebox_override("panel", st)
+	parent.add_child(card)
+	var vb := VBoxContainer.new()
+	vb.add_theme_constant_override("separation", 7)
+	card.add_child(vb)
+	return vb
+
+## One dot for each step of a mission, filled as they are done.
+func _pips(parent: Control, qid: String) -> void:
+	var steps: int = Game.quest_def(qid)["stages"].size()
+	var at: int = Game.quests[qid]["stage"]
+	parent.add_child(UI.label("\u25cf ".repeat(at) + "\u25cb ".repeat(steps - at) + "  %d of %d steps done" % [at, steps], 15, UI.MUTED))
 
 func _time(t: float) -> String:
 	return "%d:%02d" % [int(t / 60.0), int(t) % 60]
@@ -215,14 +283,14 @@ func _build_stamps() -> void:
 	_title("STAMP ALBUM   %d / %d" % [Album.count(), Album.STAMPS.size()])
 	var hint := UI.label("Point at a stamp to see how it is earned.", 18, UI.MUTED)
 	var grid := GridContainer.new()
-	grid.columns = 8
+	grid.columns = 9
 	grid.add_theme_constant_override("h_separation", 10)
 	grid.add_theme_constant_override("v_separation", 7)
 	_content.add_child(grid)
 	for id in Album.STAMPS:
 		var s := Album.Stamp.new()
 		s.id = id
-		s.custom_minimum_size = Vector2(128, 118)
+		s.custom_minimum_size = Vector2(113, 118)
 		s.mouse_entered.connect(func(): hint.text = "%s: %s%s" % [Album.STAMPS[id][0], Album.STAMPS[id][1], "  (earned)" if Album.has(id) else ""])
 		grid.add_child(s)
 	_content.add_child(hint)
@@ -400,10 +468,14 @@ func _build_settings() -> void:
 
 static func build_settings_controls(parent: Control) -> void:
 	var grid := GridContainer.new()
-	grid.columns = 2
+	grid.columns = 3
 	grid.add_theme_constant_override("h_separation", 24)
 	grid.add_theme_constant_override("v_separation", 14)
 	parent.add_child(grid)
+	var note := func(text: String):
+		var l := UI.label(text, 15, UI.MUTED)
+		l.add_theme_font_override("font", UI.body_font)
+		grid.add_child(l)
 	var add_slider := func(label: String, minv: float, maxv: float, value: float, cb: Callable):
 		var l := Label.new()
 		l.text = label
@@ -417,6 +489,7 @@ static func build_settings_controls(parent: Control) -> void:
 		s.custom_minimum_size = Vector2(260, 30)
 		s.value_changed.connect(cb)
 		grid.add_child(s)
+		note.call("")
 	add_slider.call("Mouse sensitivity", 0.2, 3.0, Game.mouse_sensitivity, func(v):
 		Game.mouse_sensitivity = v)
 	add_slider.call("Master volume", 0.0, 1.0, Game.master_volume, func(v):
@@ -446,6 +519,7 @@ static func build_settings_controls(parent: Control) -> void:
 		b.add_theme_font_size_override("font_size", 16)
 		b.pressed.connect(func(): Game.difficulty = q)
 		db.add_child(b)
+	note.call("How hard the robots hit")
 	grid.add_child(UI.label("Graphics quality", 20))
 	var qb := HBoxContainer.new()
 	qb.add_theme_constant_override("separation", 6)
@@ -462,7 +536,8 @@ static func build_settings_controls(parent: Control) -> void:
 			Game.quality = q
 			Game.apply_settings())
 		qb.add_child(b)
-	var add_switch := func(text: String, value: bool, cb: Callable):
+	note.call("Lower it if the game is slow")
+	var add_switch := func(text: String, value: bool, about: String, cb: Callable):
 		grid.add_child(UI.label(text, 20))
 		var b := Button.new()
 		b.toggle_mode = true
@@ -475,11 +550,12 @@ static func build_settings_controls(parent: Control) -> void:
 			b.text = "On" if v else "Off"
 			cb.call(v))
 		grid.add_child(b)
-	add_switch.call("Keep it smooth", Game.smooth, func(v):
+		note.call(about)
+	add_switch.call("Keep it smooth", Game.smooth, "Draws a slightly smaller picture when it has to", func(v):
 		Game.smooth = v
 		Game.apply_settings())
-	add_switch.call("Invert look", Game.invert_y, func(v): Game.invert_y = v)
-	add_switch.call("Fullscreen", Game.fullscreen, func(v):
+	add_switch.call("Invert look", Game.invert_y, "Push up to look down", func(v): Game.invert_y = v)
+	add_switch.call("Fullscreen", Game.fullscreen, "", func(v):
 		Game.fullscreen = v
 		Game.apply_settings())
 
@@ -487,66 +563,136 @@ static func build_settings_controls(parent: Control) -> void:
 func _build_journal() -> void:
 	_title("MISSION JOURNAL")
 	var hb := HBoxContainer.new()
-	hb.add_theme_constant_override("separation", 30)
+	hb.add_theme_constant_override("separation", 26)
 	hb.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_content.add_child(hb)
-	var left := VBoxContainer.new()
-	left.custom_minimum_size = Vector2(560, 0)
-	left.add_theme_constant_override("separation", 10)
-	hb.add_child(left)
-	var right := VBoxContainer.new()
-	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var scroll := ScrollContainer.new()
-	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	scroll.custom_minimum_size = Vector2(0, 600)
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	hb.add_child(scroll)
-	scroll.add_child(right)
-	var any := false
-	var finished := []
-	for qid in Game.quests:
-		if Game.quests[qid]["done"]:
-			finished.append(Game.quest_def(qid)["title"])
-	for done in [false]:
-		for qid in Game.quests:
-			if Game.quests[qid]["done"] != done:
-				continue
-			any = true
-			var def := Game.quest_def(qid)
-			var col := UI.GOLD if not done else Color(0.5, 0.6, 0.6)
-			var tracked: bool = qid == Game.tracked_quest
-			var t := _text(("> " if tracked else "") + def["title"] + ("   (complete)" if done else ""), 22, col, left)
-			if not done:
-				_text(def["summary"], 15, Color(0.75, 0.82, 0.86), left)
-				_text("Objective: " + Game.objective_text(qid), 17, UI.CYAN, left)
-				if not tracked:
-					var b := Button.new()
-					b.text = "Track this mission"
-					b.add_theme_font_size_override("font_size", 15)
-					b.pressed.connect(func():
-						Game.tracked_quest = qid
-						Game.quest_updated.emit(qid)
-						_rebuild())
-					left.add_child(b)
+	var left := _column(hb, 620)
+	var right := _column(hb, 0)
+	var order := Game.quests.keys().filter(func(q): return not Game.quests[q]["done"])
+	order.sort_custom(func(a, b): return int(a == Game.tracked_quest) > int(b == Game.tracked_quest))
+	for qid in order:
+		var def := Game.quest_def(qid)
+		var tracked: bool = qid == Game.tracked_quest
+		var c := _card(left, UI.ORANGE if tracked else Color(0.25, 0.34, 0.46), Color(0.13, 0.19, 0.29) if tracked else Color(0.1, 0.15, 0.23))
+		_text(def["title"], 24, UI.GOLD, c).add_theme_font_override("font", UI.title_font)
+		_text(def["summary"], 15, Color(0.75, 0.82, 0.86), c)
+		for i in int(Game.quests[qid]["stage"]):
+			_text("\u2022  " + def["stages"][i]["text"], 15, Color(0.46, 0.56, 0.62), c)
+		_text("\u25b6  " + Game.objective_text(qid), 18, UI.CYAN, c)
+		_pips(c, qid)
+		if not tracked:
+			var b := _button("Track this mission", func():
+				Game.tracked_quest = qid
+				Game.quest_updated.emit(qid)
+				_rebuild(), c)
+			b.custom_minimum_size = Vector2(200, 36)
+			b.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+			b.add_theme_font_size_override("font_size", 16)
+	if order.is_empty():
+		_text("Nothing outstanding. Enjoy it while it lasts.", 18, Color(0.7, 0.7, 0.7), left)
+	var finished := Game.quests.keys().filter(func(q): return Game.quests[q]["done"])
 	if not finished.is_empty():
-		any = true
-		_text("COMPLETED", 18, Color(0.5, 0.6, 0.6), left)
-		var done_label := _text(", ".join(finished), 14, Color(0.55, 0.62, 0.65), left)
-		done_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	if not any:
-		_text("No missions yet.", 18, Color(0.7, 0.7, 0.7), left)
-	_text("RECORDS", 22, UI.GOLD, right)
+		_text("DELIVERED   %d" % finished.size(), 20, UI.GOLD, left)
+		var flow := HFlowContainer.new()
+		flow.add_theme_constant_override("h_separation", 7)
+		flow.add_theme_constant_override("v_separation", 7)
+		left.add_child(flow)
+		for qid in finished:
+			var l := UI.label(Game.quest_def(qid)["title"], 15, Color(0.72, 0.84, 0.76))
+			l.add_theme_stylebox_override("normal", UI.box(Color(0.14, 0.3, 0.24), 8, Vector2(11, 5)))
+			flow.add_child(l)
+	_text("SO FAR", 20, UI.GOLD, right)
+	var sums := _card(right, UI.CYAN)
+	for row in _tally():
+		_row(sums, row[0], row[1])
+	_text("RECORDS", 20, UI.GOLD, right)
 	var found := 0
 	for pid in QuestData.DATAPADS:
 		if Game.collected.has(pid):
 			found += 1
 			var pad: Array = QuestData.DATAPADS[pid]
-			_text(pad[0], 17, UI.CYAN, right)
-			_text(pad[1], 14, Color(0.8, 0.85, 0.88), right)
+			var c := _card(right, Color(0.25, 0.34, 0.46))
+			_text(pad[0], 17, UI.CYAN, c)
+			_text(pad[1], 14, Color(0.8, 0.85, 0.88), c)
 	if found == 0:
 		_text("Datapads you find will appear here.", 15, Color(0.6, 0.65, 0.7), right)
-	_text("\nLevel %d  |  XP %d/%d  |  Robots defeated: %d" % [Game.level, Game.xp, Game.xp_for_next(), Game.enemies_defeated], 15, Color(0.7, 0.8, 0.85), right)
-	_text("J / Esc to close", 14, Color(0.5, 0.6, 0.65))
+	_text("%s / Esc to close" % UI.key("journal"), 14, Color(0.5, 0.6, 0.65))
+
+## A column that scrolls when there is too much in it. A width of 0 takes what is left.
+func _column(parent: Control, width: float) -> VBoxContainer:
+	var scroll := ScrollContainer.new()
+	scroll.custom_minimum_size = Vector2(width, 600)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	if width == 0.0:
+		scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	parent.add_child(scroll)
+	var room := MarginContainer.new()
+	room.add_theme_constant_override("margin_right", 14)
+	room.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(room)
+	var vb := VBoxContainer.new()
+	vb.add_theme_constant_override("separation", 12)
+	room.add_child(vb)
+	return vb
+
+# ------------------------------------------------------------------ rogues' gallery
+func _build_rogues() -> void:
+	_title("ROGUES' GALLERY   %d / %d" % [Rogues.count(), Rogues.LIST.size()])
+	var hb := HBoxContainer.new()
+	hb.add_theme_constant_override("separation", 24)
+	_content.add_child(hb)
+	var grid := GridContainer.new()
+	grid.columns = 6
+	grid.add_theme_constant_override("h_separation", 8)
+	grid.add_theme_constant_override("v_separation", 8)
+	hb.add_child(grid)
+	var side := _card(hb, UI.ORANGE)
+	side.get_parent().size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var pic := TextureRect.new()
+	pic.custom_minimum_size = Vector2(0, 320)
+	pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	side.add_child(pic)
+	var who := UI.label("", 28, UI.GOLD, UI.title_font)
+	who.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	side.add_child(who)
+	var place := UI.label("", 17, UI.MUTED)
+	place.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	side.add_child(place)
+	var about := _text("", 17, UI.CREAM, side)
+	var shadow := Color(0.03, 0.055, 0.1)
+	var show_ := func(id: String):
+		var met := Rogues.known(id)
+		pic.texture = Rogues.picture(id)
+		pic.modulate = Color.WHITE if met else shadow
+		who.text = Rogues.LIST[id][0] if met else "Not beaten yet"
+		place.text = Rogues.home(id) + ("   \u2022   beaten %s" % ["once" if Rogues.times(id) < 2 else "%d times" % Rogues.times(id)] if met else "")
+		about.text = Rogues.LIST[id][2] if met else ("Something big." if Rogues.is_boss(id) else "It is out there somewhere.")
+	var last: String = Game.flags.get("beat_last", "scrapper")
+	for id in Rogues.LIST:
+		var met := Rogues.known(id)
+		var b := Button.new()
+		b.custom_minimum_size = Vector2(106, 112)
+		b.icon = Rogues.picture(id)
+		b.expand_icon = true
+		b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		b.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		var tint := UI.ORANGE if Rogues.is_boss(id) else UI.CYAN
+		for k in ["normal", "hover", "pressed", "focus"]:
+			var st := UI.box(Color(tint, 0.16) if met else Color(0.1, 0.15, 0.23), 10, Vector2(6, 6))
+			if k != "normal":
+				st.set_border_width_all(3)
+				st.border_color = tint
+			b.add_theme_stylebox_override(k, st)
+		for k in ["icon_normal_color", "icon_hover_color", "icon_pressed_color", "icon_focus_color", "icon_hover_pressed_color"]:
+			b.add_theme_color_override(k, Color.WHITE if met else shadow)
+		b.mouse_entered.connect(func(): show_.call(id))
+		b.focus_entered.connect(func(): show_.call(id))
+		grid.add_child(b)
+		if id == last:
+			b.call_deferred("grab_focus")
+	show_.call(last)
+	_text("Everything you have beaten, with Pip's notes. Orange cards are the big ones.", 16, UI.MUTED)
 
 # ------------------------------------------------------------------ map
 const MAP_SIDE := 620.0

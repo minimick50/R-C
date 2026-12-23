@@ -531,9 +531,7 @@ func _pz(lift := 0.0) -> Vector3:
 
 func _build_plaza() -> void:
 	var c := _pz()
-	Build.torus(self, Twilight.ARENA_R - 0.6, Twilight.ARENA_R, Twilight.m_brass(), c + Vector3(0, 0.05, 0))
-	for k in 3:
-		Build.torus(self, 7.0 + k * 7.0, 7.3 + k * 7.0, Build.mat(Color(0.45, 0.4, 0.5), 0.6, 0.4), c + Vector3(0, 0.04, 0))
+	StarFloor.make(self, c, Twilight.ARENA_R, Build.mat(Color(0.66, 0.58, 0.62), 0.75, 0.0, 0.0, "stone"), Build.mat(Color(0.2, 0.18, 0.3), 0.55, 0.1, 0.0, "stone"), Build.mat(Color(0.95, 0.7, 0.34), 0.42, 0.25, 0.12), Color(1.0, 0.84, 0.5))
 	# Lamp pillars round the plaza
 	for i in 8:
 		var a := PI * 0.125 + i * TAU / 8.0

@@ -387,12 +387,7 @@ func point_markers() -> void:
 			break
 	if is_instance_valid(jack):
 		w.markers["timber_jack"] = jack
-	var best := INF
-	for l in get_tree().get_nodes_in_group("old_letter"):
-		var d: float = l.global_position.distance_to(w.player.global_position)
-		if d < best and not l.is_queued_for_deletion():
-			best = d
-			w.markers["old_letter"].global_position = l.global_position
+	_nearest("old_letter", 0.0)
 
 func places() -> Array:
 	return [["The landing", p.world_at(-72, -14)], ["Root Stair", p.world_at(-38, -8)], ["The Crown", p.world_at(-14, 23)], ["North giant", p.world_at(-22, -86)], ["East giant", p.world_at(86, -48)], ["South giant", p.world_at(-24, 90)], ["Way back", p.world_at(-108, -13)]]

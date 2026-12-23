@@ -125,7 +125,7 @@ void fragment() {
 
 	vec3 wn = (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz;
 	float top = smoothstep(0.42, 0.78, wn.y + (shade - 0.5) * 0.6) * biome_top.a * dressing;
-	float drift = (1.0 - smoothstep(0.4, 2.0 + wander * 1.8, v_foot + (shade - 0.5) * 1.6)) * 0.42 * dressing;
+	float drift = (1.0 - smoothstep(0.4, 2.0 + wander * 1.8, v_foot + (shade - 0.5) * 1.6)) * smoothstep(-1.6, -0.3, v_foot) * 0.3 * dressing;
 	c = mix(c, biome_top.rgb * mix(0.85, 1.15, shade), max(top, drift));
 	float wet = biome_wet * 0.8;
 	c *= 1.0 - 0.3 * wet;

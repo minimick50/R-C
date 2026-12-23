@@ -20,7 +20,7 @@ reset()
 paint(bark_old=((0.34, 0.25, 0.17), 0.95, 0), planks_wood=((0.42, 0.28, 0.16), 0.8, 0), thatch_straw=((0.62, 0.5, 0.26), 0.95, 0), glow_warm=((1.0, 0.78, 0.42), 0.3, 0, 1.8), iron_cast=((0.27, 0.28, 0.31), 0.5, 0.7), paint_krell=((0.95, 0.71, 0.15), 0.42, 0.2),
       steel_part=((0.7, 0.72, 0.76), 0.28, 0.9), rubber_dark=((0.07, 0.07, 0.08), 0.7, 0), glow_red=((1.0, 0.32, 0.2), 0.3, 0, 3.0), stone_block=((0.62, 0.56, 0.48), 0.85, 0), brass_gold=((0.84, 0.63, 0.3), 0.3, 0.9), glow_cool=((0.45, 0.88, 1.0), 0.3, 0, 1.8),
       plaster_cream=((0.93, 0.87, 0.74), 0.8, 0), paint_red=((0.78, 0.24, 0.18), 0.45, 0.1), paint_blue=((0.2, 0.42, 0.62), 0.45, 0.1), canvas_sail=((0.9, 0.85, 0.74), 0.9, 0), glass_green=((0.3, 0.75, 0.6), 0.1, 0.1), rock_basalt=((0.17, 0.14, 0.15), 0.95, 0),
-      ice_pale=((0.72, 0.86, 0.96), 0.2, 0), rust_pipe=((0.48, 0.27, 0.17), 0.75, 0.3), cloth_red=((0.62, 0.16, 0.16), 0.85, 0), glow_rune=((0.6, 0.45, 1.0), 0.3, 0, 1.4))
+      plates_steel=((0.42, 0.44, 0.48), 0.5, 0.5), ice_pale=((0.72, 0.86, 0.96), 0.2, 0), rust_pipe=((0.48, 0.27, 0.17), 0.75, 0.3), cloth_red=((0.62, 0.16, 0.16), 0.85, 0), glow_rune=((0.6, 0.45, 1.0), 0.3, 0, 1.4))
 
 
 def want(n):
@@ -183,3 +183,432 @@ if want("bell"):
             d = np.minimum(d, np.maximum(np.abs(r - np.interp(h, [1.15, 1.30, 1.55, 2.2, 2.65], [0.98, 0.90, 0.74, 0.60, 0.50])) - 0.05, np.abs(y - h) - 0.05))
         return np.minimum(d * 0.85, np.minimum(cap(Q, (0, 2.9, 0), (0, 3.35, 0), 0.10), np.minimum(cap(Q, (0, 2.7, 0), (0, 1.25, 0), 0.045), ball(Q, (0, 1.15, 0), 0.17))))
     go("bell", [["frame", (0, 0, 0), [piece("planks_wood", frame, 900, 0.035, 0.12)]], ["bell", (0, 3.35, 0), [piece("brass_gold", bell_, 1700, 0.03, 0.1)]]], ((0, 1.8, 0), 7.5, -30))
+
+# ------------------------------------------------------------------ Tessaly: the Iron Whale
+if want("icebreaker"):
+    # 72 long, bow to +Z, the ice at y = 0.  A torn side at x > 0 leads into the hold (floor 1.2), a ramp from there comes up
+    # through the hatch to the main deck (7.5), and an outside stair at x < 0 goes on to the bridge wings (12.5)
+    span((-11, -7, -38), (11, 26, 39))
+
+    def W(z, y):
+        w = np.interp(z, [-36, -33, -26, -8, 12, 24, 31, 36], [5.4, 6.6, 7.6, 8.0, 7.8, 5.6, 2.8, 0.2])
+        return w * np.interp(y, [-6.5, -5, -2, 2, 8], [0.25, 0.62, 0.9, 1.0, 1.05])
+
+    def outer(Q, grow=0.0):
+        x, y, z = np.abs(Q[:, 0]), Q[:, 1], Q[:, 2]
+        top = np.interp(z, [18, 22, 36], [7.5, 10.0, 11.4])
+        lean = np.where(z > 20, (y - 7.5) * 0.35, 0)
+        return np.maximum(np.maximum(x - W(z - lean, y) - grow, np.maximum(-6.4 - y, y - top)), np.maximum(-36 - z, z - 36.5 - np.maximum(y, 0) * 0.12))
+
+    def torn(Q):
+        return np.maximum(np.hypot((Q[:, 2] - 3.0) / 1.15, Q[:, 1] - 1.6) - 3.3 - 0.9 * noise(Q, 0.75) - 0.35 * noise(Q, 2.0), 4.0 - Q[:, 0])
+
+    def steel(Q):
+        x, y, z = Q[:, 0], Q[:, 1], Q[:, 2]
+        d = outer(Q) * 0.8
+        for k in (-28, -20, -12, -4, 4, 12, 20, 27):
+            d = groove(d, z - k, 0.07, 0.07)
+        d = groove(d, y - 3.4, 0.06, 0.07)
+        hold = np.maximum(np.maximum(np.abs(x) - W(z, y) + 0.55, np.maximum(1.2 - y, y - 6.9)), np.maximum(-9.5 - z, z - 19.5))
+        d = smax(d, -hold, 0.1)
+        hatch = box(Q, (-2.4, 7.5, 3.9), (2.4, 1.4, 4.2), 0.2)
+        d = smax(d, -hatch, 0.08)
+        d = smax(d, -torn(Q), 0.12)
+        well_ = np.maximum(np.maximum(np.abs(x) - W(z, y) + 0.3, 7.5 - y), np.maximum(-35.4 - z, z - 21.0))
+        d = np.maximum(d, -well_)
+        # bulwarks
+        bul = np.maximum(np.maximum(np.abs(np.abs(x) - W(z, np.full_like(y, 8.0)) + 0.14) - 0.14, np.abs(y - 8.1) - 0.7), np.maximum(-35.8 - z, z - 21.5))
+        ramp = np.maximum(np.maximum(np.abs(x + 2.6) - 1.5, np.abs(y - (1.2 + (z + 7.0) * 0.43)) - 0.22), np.maximum(-7.2 - z, z - 8.0))
+        return least(d, bul, ramp)
+
+    def house(Q):
+        x, y, z = Q[:, 0], Q[:, 1], Q[:, 2]
+        low = box(Q, (0, 10.0, -20), (5.0, 2.5, 7.4), 0.25)
+        low = smax(low, -np.maximum(np.maximum(np.abs(y - 10.4) - 0.45, np.abs((z / 2.4) % 1.0 - 0.5) * 2.4 - 0.45), np.maximum(4.7 - np.abs(x), np.abs(z + 20) - 6.4)), 0.04)
+        wing = box(Q, (0, 12.4, -20), (6.9, 0.18, 7.6), 0.08)
+        top = box(Q, (0, 14.2, -17.6), (4.0, 1.75, 3.0), 0.3)
+        top = smax(top, -np.maximum(np.maximum(np.abs(y - 14.7) - 0.6, np.abs((x / 1.5) % 1.0 - 0.5) * 1.5 - 0.6), np.maximum(-15.0 - z, np.abs(x) - 3.7)), 0.05)
+        cap_ = box(Q, (0, 16.1, -17.6), (4.5, 0.2, 3.5), 0.1)
+        stair = np.maximum(np.maximum(np.abs(x + 6.1) - 0.85, np.abs(y - (7.5 + (-8.0 - z) * 0.40)) - 0.2), np.maximum(-20.6 - z, z + 7.8))
+        return least(low, wing, top, cap_, stair)
+
+    def red(Q):
+        x, y, z = Q[:, 0], Q[:, 1], Q[:, 2]
+        band = smax(np.abs(outer(Q)) - 0.2, np.maximum(y + 0.2, -6.3 - y), 0.03) * 0.8
+        band = smax(band, -torn(Q), 0.1)
+        fun = smax(np.maximum(np.hypot(x, (z + 25.0) / 1.25) - 1.75, np.abs(y - 16.0) - 3.8), -np.maximum(np.hypot(x, (z + 25.0) / 1.25) - 1.4, 17.5 - y), 0.05)
+        return np.minimum(band, fun)
+
+    def iron(Q):
+        m = sym(Q)
+        x, y, z = Q[:, 0], Q[:, 1], Q[:, 2]
+        mast = np.minimum(cap(Q, (0, 7.5, 15.5), (0, 23.5, 15.5), 0.34, 0.20), np.minimum(cap(Q, (0, 10.0, 15.5), (-3.4, 19.5, 7.0), 0.20, 0.13), cap(Q, (-3.2, 19.5, 15.5), (3.2, 19.5, 15.5), 0.14)))
+        stays = least(cap(m, (0, 22.5, 15.5), (5.6, 8.4, 20.5), 0.05), cap(m, (0, 22.5, 15.5), (7.2, 8.4, 8.0), 0.05), cap(Q, (0, 23.0, 15.5), (0, 11.6, 34.0), 0.05), cap(Q, (0, 22.8, 15.5), (0, 16.4, -15.0), 0.05))
+        bands = least(*[smax(np.abs(np.hypot(x, (z + 25.0) / 1.25) - 1.8) - 0.12, np.abs(y - h) - 0.16, 0.04) for h in (13.0, 19.4)])
+        rail = np.minimum(np.maximum(np.maximum(np.abs(np.maximum(np.abs(x) - 6.8, np.abs(z + 20) - 7.5)) - 0.06, np.abs(y - 13.5) - 0.06), -np.maximum(np.abs(x + 6.1) - 0.9, np.abs(z + 20.4) - 9)), least(*[cap(m, (6.8, 12.4, k), (6.8, 13.5, k), 0.05) for k in (-27.4, -24.4, -21.4, -18.4, -15.4, -12.6)]))
+        winch = np.minimum(groove(disc(sym(Q), (0.9, 8.5, 19.0), X, 0.85, 0.75, 0.1), m[:, 0] - 0.9, 0.08, 0.15), box(Q, (0, 7.9, 19.0), (2.0, 0.4, 1.0), 0.1))
+        anc = np.minimum(np.minimum(cap(m, (3.7, 6.8, 29.6), (3.5, 3.8, 30.2), 0.22), chain(m, [(2.9, 4.6, 31.6), (3.5, 3.6, 30.3), (4.2, 4.6, 28.8)], [0.12, 0.26, 0.12], 0.08)), hoop(m, (3.75, 7.0, 29.5), X, 0.34, 0.09))
+        vents = least(*[np.minimum(cap(Q, (sx, 7.5, kz), (sx, 9.4, kz), 0.38), ell(Q, (sx, 9.6, kz + 0.35), (0.6, 0.55, 0.7))) for sx, kz in ((5.2, -6.0), (-5.2, 14.0), (5.2, 13.0))])
+        return least(mast, stays, bands, rail, winch, anc, vents)
+
+    def lit(Q):
+        x, y, z = Q[:, 0], Q[:, 1], Q[:, 2]
+        a = np.maximum(np.maximum(np.abs(y - 10.4) - 0.43, np.abs((z / 2.4) % 1.0 - 0.5) * 2.4 - 0.43), np.maximum(np.abs(np.abs(x) - 4.62) - 0.06, np.abs(z + 20) - 6.4))
+        b = np.maximum(np.maximum(np.abs(y - 14.7) - 0.58, np.abs((x / 1.5) % 1.0 - 0.5) * 1.5 - 0.58), np.maximum(np.abs(z + 14.92) - 0.06, np.abs(x) - 3.7))
+        c = np.maximum(np.hypot(y - 5.2, (z / 4.0 % 1.0 - 0.5) * 4.0) - 0.32, np.maximum(np.abs(np.abs(x) - W(z, y) + 0.0) - 0.12, np.maximum(np.abs(z + 2) - 26, np.where((np.abs(z - 3) < 6) & (x > 0), 9.0, -9.0))))
+        return least(a, b, c)
+    go("icebreaker", [["body", (0, 0, 0), [piece("plates_steel", steel, 9000, 0.21, 0.8), piece("plaster_cream", house, 3600, 0.15, 0.5), piece("paint_red", red, 2600, 0.18, 0.6), piece("iron_cast", iron, 6000, 0.11, 0.35), piece("glow_warm", lit, 1200, 0.11, 0.35)]]], ((0, 6, 0), 92.0, -52), 5.0)
+
+if want("ice_block"):
+    span((-1.5, -0.2, -1.4), (1.5, 2.2, 1.4))
+
+    def ice_(Q):
+        d = box(Q, (0, 0.85, 0), (1.0, 0.85, 0.85), 0.12) + 0.10 * noise(Q, 1.7) + 0.04 * noise(Q, 4.5)
+        return smax(d, (Q[:, 0] * 0.5 + (Q[:, 1] - 0.85) * 0.8 + Q[:, 2] * 0.3) - 0.95, 0.05)
+    go("ice_block", [["body", (0, 0, 0), [piece("ice_pale", ice_, 900, 0.045, 0.14)]]], ((0, 0.8, 0), 5.5, -30))
+
+# ------------------------------------------------------------------ Solenne: the Drowned City
+if want("sun_temple"):
+    # three steps 34 wide at the foot; the stair climbs from z = 25 to a door at z = 9.5 on the second step (y = 6)
+    span((-18.5, -1.0, -18.5), (18.5, 22.5, 27))
+
+    def stone(Q):
+        x, y, z = np.abs(Q[:, 0]), Q[:, 1], Q[:, 2]
+        a = np.maximum(x, np.abs(z))
+        l1 = np.maximum(a - 17 + y * 0.10, np.maximum(-1 - y, y - 3.0))
+        l2 = np.maximum(a - 13 + (y - 3) * 0.10, np.maximum(2.5 - y, y - 6.0))
+        l3 = np.maximum(a - 9.6 + (y - 6) * 0.12, np.maximum(5.5 - y, y - 14.0))
+        l4 = np.maximum(a - 6.6 + (y - 14) * 0.12, np.maximum(13.5 - y, y - 16.6))
+        d = least(l1, l2, l3, l4)
+        for h in (1.5, 4.5, 8.0, 10.0, 12.0):
+            d = groove(d, y - h, 0.06, 0.09)
+        d = groove(d, np.where(y < 14, np.abs((np.where(x > np.abs(z), z, Q[:, 0]) / 2.6 + np.floor(y / 1.5) * 0.5) % 1.0 - 0.5) * 2.6, 9.0), 0.05, 0.07)
+        room = np.maximum(np.maximum(x - 7.2, np.abs(z) - 7.2), np.maximum(6.0 - y, y - 12.6))
+        door = np.maximum(np.maximum(x - 2.1, y - 11.2), np.maximum(6.0 - y, 6.0 - z))
+        d = smax(smax(d, -room, 0.1), -door, 0.08)
+        st = np.maximum(x - 3.6, np.maximum(y - np.floor((25.4 - z) / 0.62) * 0.257, np.maximum(9.0 - z, -1 - y)))
+        side = np.maximum(np.abs(x - 4.2) - 0.75, np.maximum(y - (25.6 - z) * 0.415 - 0.8, np.maximum(9.0 - z, np.maximum(z - 26.2, -1 - y))))
+        cols = cap(np.stack([x, y, z], axis=1), (5.4, 6, 11.2), (5.4, 12.4, 11.2), 0.72, 0.6)
+        lint = box(Q, (0, 12.9, 10.9), (6.8, 0.55, 1.4), 0.12)
+        return least(d, st * 0.8, side * 0.8, cols, lint)
+
+    def brass(Q):
+        x, y, z = np.abs(Q[:, 0]), Q[:, 1], Q[:, 2]
+        fr = np.maximum(np.maximum(np.abs(np.maximum(x - 2.1, y - 11.2)) - 0.22, 6.0 - y), np.abs(z - 9.35) - 0.3)
+        P = Q - V(0, 19.2, 3.0)
+        r, a = np.hypot(P[:, 0], P[:, 1]), np.arctan2(P[:, 0], P[:, 1])
+        ring = np.maximum(np.abs(r - 2.0) - 0.28, np.abs(P[:, 2]) - 0.3)
+        rays = np.maximum(np.maximum(np.abs(np.sin(a * 6)) * r - 0.42 * np.clip(1 - (r - 2.2) / 1.6, 0.05, 1), np.abs(r - 2.8) - 0.75), np.abs(P[:, 2]) - 0.2)
+        stem = cap(Q, (0, 16.5, 3.0), (0, 17.2, 3.0), 0.5)
+        caps = least(*[np.maximum(np.hypot(x - 5.4, z - 11.2) - 0.95, np.abs(y - h) - 0.2) for h in (6.3, 12.1)])
+        trim = np.maximum(np.abs(np.maximum(x, np.abs(z)) - 8.72) - 0.16, np.abs(y - 13.4) - 0.3)
+        return least(fr, ring, rays, stem, caps, trim)
+    go("sun_temple", [["body", (0, 0, 0), [piece("stone_block", stone, 8000, 0.17, 0.6), piece("brass_gold", brass, 3200, 0.11, 0.35)]], ["lens", (0, 19.2, 3.0), [piece("glow_warm", lambda Q: ell(Q, (0, 19.2, 3.0), (1.72, 1.72, 0.4)), 300, 0.12, 0.4)]],
+                      ["door", (0, 6, 8.6), [piece("brass_gold", lambda Q: groove(groove(box(Q, (0, 8.6, 8.6), (2.08, 2.6, 0.3), 0.06), Q[:, 0], 0.05, 0.12), np.abs(np.hypot(Q[:, 0], Q[:, 1] - 8.6) - 1.3), 0.07, 0.12), 900, 0.07, 0.25)]]], ((0, 8.5, 3), 58.0, -30), 3.0)
+
+if want("sun_mirror"):
+    # a two-sided mirror on a turning head; the beam passes at y = 2.2
+    span((-1.9, -0.1, -1.9), (1.9, 4.2, 1.9))
+
+    def stone(Q):
+        t = fold(Q, 8)
+        d = np.maximum(t[:, 2] - np.interp(Q[:, 1], [0, 0.25, 0.3, 0.55, 0.6, 0.95], [1.35, 1.3, 1.05, 1.0, 0.72, 0.62]), np.maximum(-Q[:, 1], Q[:, 1] - 0.95))
+        return d
+
+    def brass(Q):
+        P = Q - V(0, 2.2, 0)
+        r = np.hypot(P[:, 0], P[:, 1])
+        ring = np.maximum(np.abs(r - 1.36) - 0.12, np.abs(P[:, 2]) - 0.13)
+        fork = np.minimum(chain(sym(Q), [(0, 1.0, 0), (0.9, 1.05, 0), (1.62, 1.6, 0), (1.62, 2.2, 0)], [0.16, 0.14, 0.12, 0.12], 0.06), disc(sym(Q), (1.6, 2.2, 0), X, 0.24, 0.16, 0.03))
+        a = np.arctan2(P[:, 0], P[:, 1])
+        rays = np.maximum(np.maximum(np.abs(np.sin(a * 4)) * r - 0.12, np.abs(r - 1.62) - 0.18), np.maximum(np.abs(P[:, 2]) - 0.07, np.where(P[:, 1] < 0.4, 9.0, -9.0)))
+        return least(ring, fork, rays, disc(Q, (0, 1.0, 0), Y, 0.5, 0.1, 0.03))
+    go("sun_mirror", [["body", (0, 0, 0), [piece("stone_block", stone, 700, 0.045, 0.15)]], ["mirror", (0, 1.0, 0), [piece("brass_gold", brass, 2400, 0.03, 0.1), piece("steel_part", lambda Q: ell(Q, (0, 2.2, 0), (1.28, 1.28, 0.07)), 400, 0.035, 0.12)]]], ((0, 1.9, 0), 8.0, -30))
+
+# ------------------------------------------------------------------ Embrys: the Glassworks
+if want("glass_furnace"):
+    # a beehive kiln 11 high; its mouth looks to +Z, bellows at -X
+    span((-9.0, -0.3, -6.6), (6.8, 15.5, 7.4))
+
+    def brick(Q):
+        r, a = polar(Q)
+        y = Q[:, 1]
+        R = np.interp(y, [0, 1.0, 3.5, 6.0, 8.0, 9.4, 10.2], [5.7, 5.6, 5.3, 4.4, 3.0, 1.9, 1.7])
+        d = np.maximum(r - R - 0.05 * np.sin(a * 34 + np.floor(y / 0.5) * 3.1), np.maximum(-y, y - 14.2))
+        R2 = np.where(y > 9.6, 1.7 - (y - 9.6) * 0.05, R)
+        d = np.maximum(r - R2 - 0.05 * np.sin(a * 34 + np.floor(y / 0.5) * 3.1), np.maximum(-y, y - 14.2))
+        for h in np.arange(0.5, 14, 0.5):
+            d = groove(d, y - h, 0.03, 0.04)
+        mouth = np.maximum(np.maximum(np.abs(Q[:, 0]) - 1.7, np.hypot(Q[:, 0], np.maximum(y - 2.2, 0)) - 1.7), np.maximum(0.7 - y, 2.0 - Q[:, 2]))
+        ports = np.where(np.abs(a) > 0.7, np.maximum(np.hypot(fold(Q, 6)[:, 0], y - 2.6) - 0.62, 3.6 - fold(Q, 6)[:, 2]), 9.0)
+        d = smax(smax(d, -mouth, 0.08), -ports, 0.05)
+        return smax(d, -np.maximum(r - 1.1, 11.5 - y), 0.05) * 0.85
+
+    def iron(Q):
+        r, a = polar(Q)
+        y = Q[:, 1]
+        hoops = least(*[smax(np.abs(r - q) - 0.24, np.abs(y - h) - 0.26, 0.07) for h, q in ((1.6, 5.62), (4.6, 4.98), (9.7, 1.86), (13.8, 1.6))])
+        arch = np.maximum(np.abs(np.maximum(np.abs(Q[:, 0]) - 1.7, np.hypot(Q[:, 0], np.maximum(y - 2.2, 0)) - 1.7) - 0.18) - 0.2, np.maximum(np.abs(Q[:, 2] - 5.4) - 0.45, 0.2 - y))
+        shelf = box(Q, (0, 0.62, 6.0), (2.4, 0.14, 1.0), 0.05)
+        noz = cap(Q, (-6.4, 1.6, 0.4), (-5.0, 1.6, 0.2), 0.22, 0.34)
+        fr = least(cap(Q, (-8.4, 0, -1.4), (-8.4, 4.4, -1.4), 0.16), cap(Q, (-8.4, 0, 2.2), (-8.4, 4.4, 2.2), 0.16), cap(Q, (-8.4, 4.3, -1.6), (-8.4, 4.3, 2.4), 0.15), cap(Q, (-8.4, 4.3, 0.4), (-6.6, 3.2, 0.4), 0.10))
+        return least(hoops, arch, shelf, noz, fr)
+
+    def bellows(Q):
+        P = Q - V(-7.4, 1.8, 0.4)
+        k = np.clip((P[:, 0] + 1.3) / 2.6, 0, 1)
+        w = 1.5 - 1.15 * k
+        folds = 0.09 * np.abs(np.sin(P[:, 0] * 7))
+        return np.maximum(np.maximum(np.abs(P[:, 2]) - w, np.abs(P[:, 1]) - w * 0.85 + folds), np.abs(P[:, 0]) - 1.3) * 0.7
+    go("glass_furnace", [["body", (0, 0, 0), [piece("rust_pipe", brick, 5200, 0.10, 0.34), piece("iron_cast", iron, 5000, 0.075, 0.25), piece("cloth_red", bellows, 700, 0.06, 0.2)]], ["fire", (0, 0, 0), [piece("glow_warm", lambda Q: np.minimum(np.maximum(np.hypot(Q[:, 0], np.maximum(Q[:, 1] - 2.2, 0)) - 1.68, np.maximum(np.abs(Q[:, 2] - 3.2) - 0.15, np.maximum(0.7 - Q[:, 1], np.abs(Q[:, 0]) - 1.68))),
+                         np.where(np.abs(polar(Q)[1]) > 0.7, np.maximum(np.hypot(fold(Q, 6)[:, 0], Q[:, 1] - 2.6) - 0.6, np.abs(fold(Q, 6)[:, 2] - 4.6) - 0.08), 9.0)), 500, 0.08, 0.25)]]], ((0, 6, 0), 30.0, -28), 1.8)
+
+if want("slag_bucket"):
+    # a cable bucket with a steel lid to ride on: the lid is at y = 0, the wheels run on a cable at y = 5.4
+    span((-2.6, -2.6, -2.6), (2.6, 6.2, 2.6))
+
+    def iron(Q):
+        r, a = polar(Q)
+        y = Q[:, 1]
+        tub = np.maximum(r - np.interp(y, [-2.3, -1.9, -0.3, 0.0], [1.1, 1.45, 1.95, 2.0]), np.maximum(-2.3 - y, y))
+        tub = groove(tub, y + 0.9, 0.04, 0.06)
+        yoke = np.minimum(chain(sym(Q), [(2.05, -0.5, 0), (2.15, 1.5, 0), (1.5, 3.6, 0), (0.0, 4.7, 0)], [0.17, 0.15, 0.14, 0.15], 0.06), disc(sym(Q), (2.05, -0.5, 0), X, 0.36, 0.14, 0.04))
+        whl = np.minimum(least(*[groove(disc(Q, (0, 5.4, k), X, 0.42, 0.16, 0.04), Q[:, 0], 0.05, 0.1) for k in (-0.7, 0.7)]), box(Q, (0, 5.05, 0), (0.12, 0.4, 0.95), 0.05))
+        return least(tub, yoke, whl)
+    go("slag_bucket", [["body", (0, 0, 0), [piece("iron_cast", iron, 2400, 0.045, 0.15), piece("paint_krell", lambda Q: np.maximum(np.abs(polar(Q)[0] - 1.98) - 0.09, np.abs(Q[:, 1] + 0.16) - 0.18), 400, 0.045, 0.15), piece("glow_warm", lambda Q: np.where(np.abs(np.sin(polar(Q)[1] * 4)) < 0.9, np.maximum(np.abs(polar(Q)[0] - 1.72) - 0.10, np.abs(Q[:, 1] + 1.3) - 0.2), 9.0), 300, 0.045, 0.15)]]], ((0, 1.2, 0), 11.5, -30))
+
+if want("phoenix"):
+    # a bird of glass seven metres high with its wings up, on a stone foot
+    span((-6.6, -0.2, -3.6), (6.6, 9.4, 3.6))
+
+    def glass(Q):
+        m = sym(Q)
+        body = smin(ell(Q, (0, 3.6, 0), (0.95, 1.6, 0.85)), chain(Q, [(0, 4.8, 0.1), (0, 5.9, 0.35), (0, 6.5, 0.75)], [0.6, 0.38, 0.36], 0.3), 0.4)
+        beak, _ = blade(Q, [(0, 6.5, 0.95), (0, 6.4, 1.5), (0, 6.2, 1.8)], [0.18, 0.11, 0.02], [0.14, 0.08, 0.02], (0, 1, 0))
+        out = [body, beak]
+        for k in range(7):
+            a = 0.35 + k * 0.17
+            L = 5.6 - abs(k - 3) * 0.45
+            b, _ = blade(m, [(0.6, 4.4 - k * 0.12, -0.1), (0.6 + math.sin(a) * L * 0.55, 4.4 + math.cos(a) * L * 0.62, -0.35), (0.6 + math.sin(a) * L, 4.2 + math.cos(a) * L * 0.92, -0.2)], [0.42, 0.46, 0.05], [0.13, 0.11, 0.04], (0, 0.2, 1))
+            out.append(b)
+        for k in range(5):
+            x = (k - 2) * 0.42
+            b, _ = blade(Q, [(x * 0.5, 2.6, -0.4), (x * 1.6, 1.4, -1.6), (x * 2.6, 0.75, -3.1)], [0.26, 0.32, 0.05], [0.11, 0.10, 0.04], (0, 1, 0.3))
+            out.append(b)
+        for k in range(3):
+            b, _ = blade(Q, [(0, 6.75, 0.4), (0, 7.3 + k * 0.2, -0.1 - k * 0.25), (0, 7.7 + k * 0.15, -0.7 - k * 0.4)], [0.12, 0.14, 0.03], [0.06, 0.05, 0.02], (1, 0, 0))
+            out.append(b)
+        return least(*out)
+    go("phoenix", [["foot", (0, 0, 0), [piece("rock_basalt", lambda Q: np.minimum(np.maximum(fold(Q, 7)[:, 2] - np.interp(Q[:, 1], [0, 0.6, 0.65, 1.3], [1.9, 1.7, 1.3, 1.1]), np.maximum(-Q[:, 1], Q[:, 1] - 1.3)), cap(sym(Q), (0.35, 1.2, 0), (0.4, 2.4, 0), 0.16)), 700, 0.06, 0.2)]], ["glass", (0, 0, 0), [piece("glow_red", glass, 4200, 0.055, 0.18)]]], ((0, 4.4, 0), 17.0, -25))
+
+# ------------------------------------------------------------------ Oriel: the Shoals
+if want("lighthouse"):
+    # 26 high, 5 across at the gallery (y = 19); the stair winds round the outside and is laid by the game
+    span((-5.6, -1.0, -5.6), (5.6, 28.5, 5.6))
+
+    def Rl(y):
+        return np.interp(y, [-1, 0, 1.4, 1.5, 18.4], [4.6, 4.5, 4.2, 3.7, 2.35])
+
+    def white(Q):
+        r, a = polar(Q)
+        y = Q[:, 1]
+        d = np.maximum(r - Rl(y), np.maximum(-1 - y, y - 18.5))
+        for h in np.arange(1.5, 18, 2.4):
+            d = groove(d, y - h, 0.04, 0.05)
+        for k, h in ((0.0, 4.0), (2.1, 8.0), (4.2, 12.0), (0.9, 15.4)):
+            t = np.stack([Q[:, 0] * math.cos(k) - Q[:, 2] * math.sin(k), Q[:, 1], Q[:, 0] * math.sin(k) + Q[:, 2] * math.cos(k)], axis=1)
+            d = smax(d, -np.maximum(np.maximum(np.abs(t[:, 0]) - 0.42, np.abs(y - h) - 0.75), Rl(np.float64(h)) - 0.35 - t[:, 2]), 0.03)
+        return d
+
+    def red(Q):
+        r, a = polar(Q)
+        y = Q[:, 1]
+        bands = least(*[np.maximum(np.abs(r - Rl(y) + 0.08) - 0.2, np.abs(y - h) - 1.15) for h in (5.2, 10.0, 14.8)])
+        dome = np.maximum(r - np.interp(y, [23.3, 23.6, 24.6, 25.4, 25.8], [2.85, 2.6, 1.8, 0.8, 0.2]), np.maximum(23.2 - y, y - 25.8)) * 0.8
+        return np.minimum(bands, dome)
+
+    def iron(Q):
+        r, a = polar(Q)
+        y = Q[:, 1]
+        deck = np.maximum(r - np.interp(y, [18.3, 18.7, 19.0], [2.5, 3.7, 3.9]), np.maximum(18.3 - y, y - 19.0))
+        t = fold(Q, 12)
+        rail = np.minimum(np.maximum(np.abs(r - 3.75) - 0.05, np.abs(np.abs(y - 19.75) - 0.35) - 0.05), cap(t, (0, 19, 3.75), (0, 20.15, 3.75), 0.05))
+        bars = np.minimum(cap(fold(Q, 8), (0, 19, 2.1), (0, 23.5, 2.1), 0.09), np.maximum(np.abs(r - 2.1) - 0.07, np.abs(y - 21.2) - 0.07))
+        top = np.minimum(cap(Q, (0, 25.7, 0), (0, 27.8, 0), 0.10, 0.03), ball(Q, (0, 26.2, 0), 0.28))
+        base = np.maximum(r - 2.3, np.abs(y - 19.3) - 0.35)
+        return least(deck, rail, bars, top, base)
+    go("lighthouse", [["body", (0, 0, 0), [piece("plaster_cream", white, 2600, 0.09, 0.3), piece("paint_red", red, 3000, 0.08, 0.28), piece("iron_cast", iron, 4200, 0.055, 0.18), piece("glow_warm", lambda Q: least(*[np.maximum(np.maximum(np.abs(Q[:, 0] * math.cos(k) - Q[:, 2] * math.sin(k)) - 0.4, np.abs(Q[:, 1] - h) - 0.72), np.abs(Q[:, 0] * math.sin(k) + Q[:, 2] * math.cos(k) - float(Rl(np.float64(h))) + 0.28) - 0.06) for k, h in ((0.0, 4.0), (2.1, 8.0), (4.2, 12.0), (0.9, 15.4))]), 200, 0.08, 0.25)]],
+                      ["lamp", (0, 21.4, 0), [piece("glass_green", lambda Q: np.maximum(np.hypot(Q[:, 0], Q[:, 2]) - 1.05 - 0.12 * np.abs(np.sin((Q[:, 1] - 21.4) * 6)), np.abs(Q[:, 1] - 21.4) - 1.5), 700, 0.07, 0.22)]]], ((0, 12.5, 0), 44.0, -25), 2.0)
+
+if want("shipwreck"):
+    # the ribs and half the planks of a wooden ship 30 long, lying over on its side; the hold opens to +X
+    span((-8.5, -3.2, -17), (8.5, 12.5, 18))
+    T = math.radians(24)
+
+    def lay(Q):
+        return np.stack([Q[:, 0] * math.cos(T) + Q[:, 1] * math.sin(T), -Q[:, 0] * math.sin(T) + Q[:, 1] * math.cos(T), Q[:, 2]], axis=1)
+
+    def hull_(P):
+        z, y, x = P[:, 2], P[:, 1], np.abs(P[:, 0])
+        w = np.interp(z, [-15.5, -12, -4, 6, 12, 16], [2.6, 3.9, 4.6, 4.3, 2.6, 0.1])
+        low = np.interp(z, [-15.5, -10, 8, 16], [-0.6, -2.0, -2.0, 1.6])
+        k = np.clip((y - low) / 5.4, 0, 1)
+        return np.maximum(np.maximum(x - w * k ** 0.45, low - y), np.maximum(np.abs(z) - 16, y - np.interp(z, [-16, -10, 6, 16], [6.6, 4.4, 4.2, 6.0])))
+
+    def planks(Q):
+        P = lay(Q)
+        d = hull_(P)
+        s = np.maximum(d, -(d + 0.26))
+        gone = np.maximum(np.hypot((P[:, 2] - 1.5) / 5.0, (P[:, 1] - 1.6) / 2.6) - 1.0 - 0.25 * noise(Q, 0.7), 1.2 - P[:, 0])
+        gone2 = np.maximum(np.hypot((P[:, 2] - 7.0) / 3.0, (P[:, 1] - 2.6) / 1.6) - 1.0 - 0.3 * noise(Q, 0.9), P[:, 0] + 1.2)
+        s = np.maximum(np.maximum(s, -gone * 2.0), -gone2 * 1.2)
+        s = groove(s, np.abs((P[:, 1] / 0.6) % 1.0 - 0.5) * 0.6, 0.03, 0.05)
+        deck = np.maximum(np.maximum(d + 0.2, np.abs(P[:, 1] - 3.4) - 0.12), -np.maximum(np.abs(P[:, 2] - 2.0) - 4.4, 0.4 - P[:, 0]))
+        return np.minimum(s, deck) * 0.85
+
+    def ribs(Q):
+        P = lay(Q)
+        d = hull_(P)
+        r = np.maximum(np.maximum(np.abs(d + 0.35) - 0.2, np.abs((P[:, 2] / 2.0) % 1.0 - 0.5) * 2.0 - 0.17), np.abs(P[:, 2]) - 15)
+        keel = np.maximum(np.maximum(np.abs(P[:, 0]) - 0.24, np.abs(P[:, 1] - np.interp(P[:, 2], [-15.5, -10, 8, 16.5], [-0.6, -2.0, -2.0, 1.8])) - 0.36), np.abs(P[:, 2]) - 16.6)
+        mast = cap(P, (0, -1.8, 4.0), (0.3, 11.2, 3.2), 0.36, 0.26)
+        yard = cap(P, (-3.6, 8.6, 3.6), (3.2, 9.4, 3.2), 0.17, 0.12)
+        spr = cap(P, (0, 5.4, 14.6), (0, 7.4, 19.0), 0.24, 0.12)
+        return least(r, keel, mast, yard, spr)
+    go("shipwreck", [["body", (0, 0, 0), [piece("planks_wood", planks, 6500, 0.11, 0.4), piece("bark_old", ribs, 4200, 0.10, 0.32)]]], ((0, 3, 0), 42.0, -62), 2.0)
+
+if want("giant_shell"):
+    span((-3.4, -0.6, -3.6), (3.4, 5.6, 3.6))
+
+    def shell_(Q):
+        P = Q - V(0, 2.0, -0.4)
+        out = []
+        for k in range(26):
+            t = k / 25.0
+            a = t * 2.6 * math.tau
+            r = 2.3 * (1 - t) ** 1.25 + 0.05
+            y = 2.9 * t ** 0.9 - 0.7
+            c = V(math.cos(a) * r * 0.62, y, math.sin(a) * r * 0.62)
+            out.append(ball(P, c, r * 0.86))
+        d = out[0]
+        for o in out[1:]:
+            d = smin(d, o, 0.22)
+        a = np.arctan2(P[:, 2], P[:, 0])
+        d = d + 0.05 * np.sin(a * 22 + P[:, 1] * 6)
+        return smax(d, -ell(P, (2.5, -0.9, 0.6), (1.7, 1.15, 1.5)), 0.1)
+    go("giant_shell", [["body", (0, 0, 0), [piece("plaster_cream", shell_, 3000, 0.06, 0.2)]]], ((0, 2.0, 0), 12.5, -40))
+
+# ------------------------------------------------------------------ Kaldra: the Boneyard
+if want("builder_ring"):
+    # a ring 52 across, standing up in the XY plane about its own middle; runes are a part of their own
+    span((-28.5, -28.5, -3.4), (28.5, 28.5, 3.4))
+
+    def polar2(Q):
+        return np.hypot(Q[:, 0], Q[:, 1]), np.arctan2(Q[:, 0], Q[:, 1])
+
+    def stone(Q):
+        r, a = polar2(Q)
+        z = Q[:, 2]
+        d = smax(np.abs(r - 24.0) - 2.3, np.abs(z) - 1.9, 0.25)
+        k = (a * 24 / math.tau) % 1.0 - 0.5
+        d = groove(d, k * math.tau / 24 * r, 0.12, 0.22)
+        d = smax(d, -np.maximum(np.maximum(np.abs(k) * math.tau / 24 * r - 1.7, np.abs(r - 24.0) - 1.1), 1.72 - np.abs(z)), 0.06)
+        big = (a * 8 / math.tau) % 1.0 - 0.5
+        blk = smax(np.maximum(np.abs(big) * math.tau / 8 * r - 1.6, np.abs(r - 24.2) - 3.1), np.abs(z) - 2.5, 0.2)
+        return np.minimum(d, blk)
+
+    def brass(Q):
+        r, a = polar2(Q)
+        z = Q[:, 2]
+        inner = np.maximum(np.abs(r - 21.55) - 0.32, np.abs(z) - 1.5)
+        outer_ = np.maximum(np.abs(r - 26.4) - 0.28, np.abs(z) - 1.2)
+        big = (a * 8 / math.tau) % 1.0 - 0.5
+        caps = np.maximum(np.maximum(np.abs(big) * math.tau / 8 * r - 0.9, np.abs(np.abs(r - 24.2) - 3.1) - 0.35), np.abs(z) - 1.7)
+        return least(inner, outer_, caps)
+
+    def runes(Q):
+        r, a = polar2(Q)
+        z = np.abs(Q[:, 2])
+        k = (a * 24 / math.tau) % 1.0 - 0.5
+        u = np.abs(k) * math.tau / 24 * r
+        g = least(np.maximum(np.abs(np.hypot(u, r - 24.0) - 0.72) - 0.12, np.abs(z - 1.76) - 0.08), np.maximum(np.maximum(u - 0.12, np.abs(r - 24.0) - 0.98), np.abs(z - 1.76) - 0.08))
+        return g
+    go("builder_ring", [["body", (0, 0, 0), [piece("stone_block", stone, 6000, 0.26, 0.9), piece("brass_gold", brass, 3200, 0.2, 0.7)]], ["runes", (0, 0, 0), [piece("glow_rune", runes, 2600, 0.10, 0.4)]]], ((0, 0, 0), 78.0, -30), 4.0)
+
+# ------------------------------------------------------------------ Meridian: Moth Hollow
+if want("great_moth"):
+    # 7 long, wings 9 out to each side; stands with its feet at y = 0 and looks to +Z.  Its back (y = 3) is wide enough to ride
+    span((-11.5, -0.2, -5.4), (11.5, 6.6, 6.4))
+
+    def fur(Q):
+        body = smin(ell(Q, (0, 2.0, 0.2), (1.35, 1.15, 1.7)), chain(Q, [(0, 1.9, -1.0), (0, 1.7, -2.6), (0, 1.3, -4.3)], [1.05, 0.92, 0.4], 0.4), 0.5)
+        head = ell(Q, (0, 2.35, 2.3), (0.85, 0.78, 0.8))
+        ruff = ell(Q, (0, 2.3, 1.35), (1.45, 1.2, 0.75))
+        d = smin(smin(body, head, 0.25), ruff, 0.3)
+        rings = 0.05 * np.sin(Q[:, 2] * 7.0) * (Q[:, 2] < -0.8)
+        return d + rings + 0.05 * noise(Q, 3.4) + 0.03 * noise(Q, 8.0)
+
+    def legs(Q):
+        m = sym(Q)
+        out = [chain(m, [(0.8, 1.5, z), (1.7, 1.4, z + s * 0.4), (2.1, 0.08, z + s * 0.9)], [0.17, 0.12, 0.08], 0.06) for z, s in ((1.2, 1), (0.3, 0), (-0.6, -1))]
+        for k in range(9):
+            t = k / 8.0
+            c = V(0.35 + t * 1.5, 2.9 + t * 1.3 - t * t * 0.4, 2.7 + t * 1.5)
+            out.append(cap(m, tuple(c), tuple(c + V(0.42, 0.30, -0.30) * (1.1 - t)), 0.045))
+        out.append(chain(m, [(0.35, 2.9, 2.7), (1.1, 3.5, 3.5), (1.85, 3.8, 4.2)], [0.08, 0.06, 0.03], 0.03))
+        return least(*out)
+
+    def wing(Q, s):
+        x = Q[:, 0] * s
+        z = Q[:, 2]
+        fore = np.maximum(np.hypot((x - 5.4) / 5.6, (z - 1.7 - (x - 1.0) * 0.22) / np.interp(x, [0.9, 3, 7, 10.5], [0.7, 2.0, 2.9, 1.6])) - 1.0, 0.85 - x)
+        hind = np.maximum(np.hypot((x - 3.6) / 3.7, (z + 2.0 + (x - 1.0) * 0.12) / np.interp(x, [0.9, 3, 6], [0.6, 1.9, 1.9])) - 1.0, 0.85 - x)
+        flat = np.minimum(fore, hind)
+        y = 2.65 + 0.05 * np.sin(x * 1.3) + 0.03 * x
+        return np.maximum(flat * 1.4, np.abs(Q[:, 1] - y) - 0.07 - 0.05 * np.clip(1 - x / 9.0, 0, 1)), y, x, z
+
+    def wing_fur(Q, s):
+        return wing(Q, s)[0] * 0.7
+
+    def wing_eye(Q, s):
+        d, y, x, z = wing(Q, s)
+        e = np.minimum(np.abs(np.hypot(x - 6.6, z - 3.2) - 0.95) - 0.17, np.hypot(x - 6.6, z - 3.2) - 0.42)
+        e = np.minimum(e, np.minimum(np.abs(np.hypot(x - 4.0, z + 2.5) - 0.7) - 0.14, np.hypot(x - 4.0, z + 2.5) - 0.28))
+        veins = np.minimum(np.abs(z - 1.6 - (x - 1.0) * 0.30) - 0.07, np.abs(z - 1.0 - (x - 1.0) * 0.02) - 0.06)
+        return np.maximum(np.maximum(np.minimum(e, veins), np.abs(Q[:, 1] - y) - 0.17), d - 0.05)
+    parts_ = [["body", (0, 0, 0), [piece("canvas_sail", fur, 3000, 0.07, 0.24), piece("bark_old", legs, 1800, 0.045, 0.15), piece("glow_cool", lambda Q: ell(sym(Q), (0.55, 2.55, 2.85), (0.34, 0.38, 0.30)), 240, 0.05, 0.16)]]]
+    for n, s in (("wing_l", -1), ("wing_r", 1)):
+        parts_.append([n, (0.9 * s, 2.7, 0.2), [piece("cloth_red", lambda Q, s=s: wing_fur(Q, s), 1500, 0.07, 0.24), piece("glow_rune", lambda Q, s=s: wing_eye(Q, s), 1200, 0.06, 0.2)]])
+    go("great_moth", parts_, ((0, 2.4, 0), 25.0, -32), 1.2)
+
+if want("cocoon"):
+    # hung between two stones; it opens when the moth wakes (the two halves are parts)
+    span((-3.6, -0.3, -3.4), (3.6, 9.2, 3.4))
+
+    def silk(Q):
+        d = ell(Q, (0, 4.4, 0), (2.1, 3.6, 2.0))
+        a = np.arctan2(Q[:, 2], Q[:, 0])
+        d = d + 0.09 * np.sin(Q[:, 1] * 8 + a * 3) + 0.05 * np.sin(Q[:, 1] * 13 - a * 5) + 0.08 * noise(Q, 1.6)
+        return d * 0.8
+
+    def threads(Q):
+        out = []
+        for k in range(9):
+            a = k * 2.4
+            out.append(chain(Q, [(math.cos(a) * 1.5, 5.8 - (k % 3) * 1.6, math.sin(a) * 1.5), (math.cos(a) * 2.5, 6.5 - (k % 4), math.sin(a) * 2.5), (math.cos(a) * 3.3, 8.6 if k % 2 else 0.0, math.sin(a) * 3.1)], [0.13, 0.08, 0.10], 0.06))
+        return least(*out)
+    go("cocoon", [["silk", (0, 0, 0), [piece("plaster_cream", silk, 2200, 0.07, 0.24)]], ["threads", (0, 0, 0), [piece("canvas_sail", threads, 1400, 0.05, 0.17)]]], ((0, 4.4, 0), 17.0, -30))
+
+if want("moth_lamp"):
+    span((-1.7, -0.1, -1.4), (1.7, 5.0, 1.9))
+
+    def iron(Q):
+        t = fold(Q, 6)
+        base = np.maximum(t[:, 2] - np.interp(Q[:, 1], [0, 0.3, 0.35, 0.8], [0.72, 0.66, 0.42, 0.24]), np.maximum(-Q[:, 1], Q[:, 1] - 0.8))
+        post = chain(Q, [(0, 0.6, 0), (0, 2.6, -0.12), (0, 4.0, 0.0), (0, 4.6, 0.5), (0, 4.35, 0.95)], [0.13, 0.10, 0.09, 0.08, 0.05], 0.06)
+        leaf, _ = blade(sym(Q), [(0.05, 2.2, -0.1), (0.7, 2.75, -0.05), (1.25, 2.6, 0.05)], [0.16, 0.26, 0.03], [0.05, 0.05, 0.02], (0, 0.3, 1))
+        P = Q - V(0, 3.45, 0.95)
+        r = np.hypot(P[:, 0], P[:, 2])
+        cage = least(cap(np.stack([fold(P, 5)[:, 0], P[:, 1], fold(P, 5)[:, 2]], axis=1), (0, -0.5, 0.40), (0, 0.5, 0.34), 0.035), np.maximum(np.abs(r - 0.42) - 0.05, np.abs(P[:, 1] + 0.5) - 0.05), np.maximum(r - np.interp(P[:, 1], [0.48, 0.55, 0.9], [0.52, 0.48, 0.05]), np.maximum(0.48 - P[:, 1], P[:, 1] - 0.9)))
+        return least(base, post, leaf, cage)
+    go("moth_lamp", [["body", (0, 0, 0), [piece("brass_gold", iron, 2600, 0.028, 0.09)]], ["flame", (0, 3.45, 0.95), [piece("glow_warm", lambda Q: ell(Q, (0, 3.42, 0.95), (0.27, 0.38, 0.27)), 200, 0.03, 0.1)]]], ((0, 2.4, 0.3), 8.5, -40))

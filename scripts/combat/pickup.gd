@@ -54,6 +54,45 @@ func _ready() -> void:
 			Build.sphere(_visual, 0.22, Build.glow(Color(0.4, 0.75, 1.0), 2.0), Vector3.ZERO, Vector3(1, 1.15, 1), 12)
 			Build.cyl(_visual, 0.02, 0.15, Build.mat(Color(0.3, 0.5, 0.2)), Vector3(0, 0.27, 0))
 			Build.light(_visual, Vector3.ZERO, Color(0.4, 0.75, 1.0), 1.0, 3.0)
+		"tablet":
+			Build.box(_visual, Vector3(0.5, 0.7, 0.12), Build.mat(Color(0.78, 0.62, 0.42), 0.85, 0.0, 0.0, "glyph"))
+			_halo(Color(1.0, 0.8, 0.45))
+		"sand_0", "sand_1", "sand_2", "sand_3":
+			var hue: Color = [Color(0.25, 0.55, 1.0), Color(0.3, 1.0, 0.5), Color(0.75, 0.4, 1.0), Color(1.0, 0.3, 0.2)][int(kind.right(1))]
+			Build.sphere(_visual, 0.34, Build.mat(Color(0.85, 0.93, 1.0, 0.35), 0.05, 0.1), Vector3.ZERO)
+			Build.sphere(_visual, 0.25, Build.glow(hue, 2.4), Vector3(0, -0.05, 0), Vector3(1, 0.8, 1))
+			Build.cyl(_visual, 0.13, 0.12, Build.mat(Color(0.45, 0.3, 0.18), 0.8), Vector3(0, 0.36, 0))
+			_halo(hue)
+			Build.light(_visual, Vector3.UP * 0.4, hue, 1.4, 4.0)
+		"lens_bit":
+			Build.sphere(_visual, 0.42, Build.mat(Color(0.5, 0.95, 0.8, 0.6), 0.05, 0.2), Vector3.ZERO, Vector3(1, 1, 0.3))
+			Build.torus(_visual, 0.38, 0.48, Build.mat(Color(0.84, 0.63, 0.3), 0.3, 0.9), Vector3.ZERO, Vector3(90, 0, 0))
+			_halo(Color(0.5, 1.0, 0.85))
+			Build.light(_visual, Vector3.UP * 0.4, Color(0.5, 1.0, 0.85), 1.6, 5.0)
+		"sea_glass":
+			var tint: Color = [Color(0.4, 0.9, 0.75), Color(0.45, 0.7, 1.0), Color(0.8, 0.5, 1.0), Color(0.6, 0.95, 0.5)][absi(hash(uid)) % 4]
+			Build.sphere(_visual, 0.24, Build.glow(tint, 1.5), Vector3.ZERO, Vector3(1.2, 0.55, 0.9), 8)
+			_halo(tint)
+		"gear":
+			var brass := Build.mat(Color(0.82, 0.58, 0.28), 0.3, 0.9)
+			Build.torus(_visual, 0.22, 0.38, brass, Vector3.ZERO, Vector3(90, 0, 0))
+			for k in 8:
+				Build.box(_visual, Vector3(0.13, 0.13, 0.13), brass, Vector3(cos(k * TAU / 8.0), sin(k * TAU / 8.0), 0) * 0.42, Vector3(0, 0, k * 45.0))
+			Build.box(_visual, Vector3(0.5, 0.08, 0.08), brass)
+			_halo(Color(1.0, 0.75, 0.4))
+		"lamp_fly":
+			Build.sphere(_visual, 0.14, Build.glow(Color(1.0, 0.85, 0.45), 4.0), Vector3.ZERO)
+			for side in [-1.0, 1.0]:
+				Build.sphere(_visual, 0.16, Build.mat(Color(0.9, 0.95, 1.0, 0.5), 0.1), Vector3(0.18 * side, 0.1, 0), Vector3(1.1, 0.1, 0.6))
+			_halo(Color(1.0, 0.85, 0.5))
+			Build.light(_visual, Vector3.ZERO, Color(1.0, 0.8, 0.45), 2.0, 6.0)
+		"glass_bird":
+			var g := Build.glow(Color(1.0, 0.62, 0.35), 1.8)
+			Build.sphere(_visual, 0.2, g, Vector3.ZERO, Vector3(0.8, 0.9, 1.3))
+			Build.sphere(_visual, 0.12, g, Vector3(0, 0.2, 0.2))
+			for side in [-1.0, 1.0]:
+				Build.prism(_visual, Vector3(0.3, 0.45, 0.05), g, Vector3(0.2 * side, 0.2, -0.05), Vector3(0, 90, -35 * side))
+			_halo(Color(1.0, 0.7, 0.4))
 		"letter":
 			var sheet := Build.box(_visual, Vector3(0.52, 0.34, 0.05), Build.mat(Color(0.97, 0.94, 0.86), 0.8))
 			Build.box(sheet, Vector3(0.13, 0.13, 0.03), Build.glow(Color(1.0, 0.35, 0.3), 1.4), Vector3(0, 0, 0.03), Vector3(0, 0, 45))

@@ -8,7 +8,7 @@ extends Node3D
 ## its positions are given as (a, b): a metres further out and b metres to the side of its middle, so it can be moved as a whole.
 
 const LANDS := {
-	"verdance": "canopy",
+	"verdance": "canopy", "tessaly": "whale", "solenne": "drowned", "embrys": "glassworks", "oriel": "shoals", "kaldra": "boneyard", "meridian": "hollow",
 }
 const CELLS := 108
 
@@ -184,6 +184,7 @@ var _rng := RandomNumberGenerator.new()
 func _ready() -> void:
 	_rng.seed = hash("frontier" + p.world)
 	var t0 := Time.get_ticks_msec()
+	_clear_away()
 	_lay_ground()
 	_fence()
 	_gateway()
@@ -205,6 +206,16 @@ func restore() -> void:
 func tick(_delta: float) -> void:
 	pass
 
+## Places where nothing may grow and no rocks may lie: a court, a frozen lake.
+func bare(_a: float, _b: float) -> bool:
+	return false
+
+func is_bare(x: float, z: float) -> bool:
+	if not inside(x, z):
+		return false
+	var l := p.local(x, z)
+	return bare(l.x, l.y)
+
 ## Two and a half times a second: where the quest markers point.
 func point_markers() -> void:
 	pass
@@ -225,6 +236,24 @@ func _colour(x: float, z: float, h: float) -> Color:
 ## The colour of a place on the map page.
 func map_tint(x: float, z: float, h: float, road: float) -> Color:
 	return Color(0.82, 0.7, 0.5) if road < 2.5 else _colour(x, z, h)
+
+## The old worlds have mesas and mountains standing about beyond their walls. Those that stood where this land is have to go.
+func _clear_away() -> void:
+	var todo: Array = w.get_children()
+	while not todo.is_empty():
+		var n: Node = todo.pop_back()
+		if n == self or n is CanvasLayer or n is Player or n is WorldEnvironment:
+			continue
+		var mi := n as MeshInstance3D
+		if mi and mi.mesh:
+			var box := mi.global_transform * mi.get_aabb()
+			var c := box.get_center()
+			if box.size.y > 8.0 and maxf(box.size.x, box.size.z) < 300.0 and inside(c.x, c.z, 1.16):
+				mi.queue_free()
+				continue
+		for k in n.get_children():
+			if k is Node3D:
+				todo.append(k)
 
 func _find_land() -> MeshInstance3D:
 	for c in w.get_children():
@@ -426,6 +455,40 @@ func prop(id: String, pos: Vector3, yaw := 0.0, s: Variant = 1.0, solid := Vecto
 	Build.collider_box(b, solid, Vector3(0, solid.y * 0.5, 0))
 	return b
 
+## Moves the marker of that name to whichever thing of the group of the same name is closest to Jax.
+func _nearest(group: String, lift := 1.5) -> void:
+	var best := INF
+	for n in get_tree().get_nodes_in_group(group):
+		var d: float = n.global_position.distance_to(w.player.global_position)
+		if d < best and not n.is_queued_for_deletion():
+			best = d
+			w.markers[group].global_position = n.global_position + Vector3.UP * lift
+
+## A model with every nook of it solid, for things that can be walked about on.
+func solid(id: String, pos: Vector3, yaw := 0.0, s: Variant = 1.0, palette := {}) -> StaticBody3D:
+	var b := StaticBody3D.new()
+	add_child(b)
+	b.position = pos
+	b.rotation_degrees.y = yaw
+	var m := Models.place(b, id, Vector3.ZERO, 0.0, s, palette)
+	for n in m.find_children("*", "MeshInstance3D", true, false):
+		if n.name == "door" or n.get_parent() is MeshInstance3D:
+			continue
+		var cs := CollisionShape3D.new()
+		cs.shape = (n as MeshInstance3D).mesh.create_trimesh_shape()
+		b.add_child(cs)
+		cs.transform = b.global_transform.affine_inverse() * (n as MeshInstance3D).global_transform
+	return b
+
+## Anything below this height is lava here: it burns, and throws him back up out of it.
+func burn_below(level: float) -> void:
+	var j: Player = w.player
+	if j == null or j.dead or j.global_position.y > level or not inside(j.global_position.x, j.global_position.z):
+		return
+	j.take_damage(14.0, j.global_position, "lava")
+	j.bounce(Vector3(0, 13.0, 0))
+	FX.explosion(j.global_position, 1.6)
+
 func treasure(pos: Vector3, kind: String, amount: int, uid := "") -> void:
 	if uid == "" or not Game.collected.has(uid):
 		Pickup.place(self, pos + Vector3.UP * 0.8, kind, amount, uid)
@@ -463,7 +526,7 @@ func plant(id: String, count: int, low: float, high: float, opts := {}) -> void:
 		if p.rim(a, b) > float(opts.get("within", 0.82)):
 			continue
 		var q := p.world_at(a, b)
-		if in_pass(q.x, q.y, 11.0) or road_distance(q) < float(opts.get("clear", 3.0)):
+		if bare(a, b) or in_pass(q.x, q.y, 11.0) or road_distance(q) < float(opts.get("clear", 3.0)):
 			continue
 		var bad := false
 		for k in p.zones:

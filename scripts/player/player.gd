@@ -56,6 +56,7 @@ var _facing := 0.0
 var _last_facing := 0.0
 var _face_aim_t := 0.0
 var swimming := false
+var weight := 1.0                # less than 1 inside a FloatField, which sets it afresh every step
 var _launch_t := 0.0
 var _pad_brake := 0.0
 
@@ -473,7 +474,8 @@ func _step(delta: float) -> void:
 				g = 13.0
 			else:
 				g = 31.0
-		velocity.y = maxf(velocity.y - g * delta, -30.0)
+		velocity.y = maxf(velocity.y - g * weight * delta, -30.0 * weight)
+		weight = 1.0
 	if slamming:
 		_slam_step(delta)
 	if controls_enabled and not dead and Input.is_action_just_pressed("jump"):

@@ -197,7 +197,7 @@ func _slopes(rng: RandomNumberGenerator, spots: Dictionary, body: StaticBody3D, 
 		var x := mid.x + rng.randf_range(-half, half)
 		var z := mid.y + rng.randf_range(-half, half)
 		var y := Terrain.height_at(x, z)
-		if y < -40.0 or (Terrain.water_level > -50.0 and y < Terrain.water_level + 0.8):
+		if y < -40.0 or (Terrain.water_level > -50.0 and y < Terrain.water_level + 0.8) or (Frontier.here and Frontier.here.is_bare(x, z)):
 			continue
 		var g := Vector2(Terrain.height_at(x + 2.0, z) - Terrain.height_at(x - 2.0, z), Terrain.height_at(x, z + 2.0) - Terrain.height_at(x, z - 2.0)) / 4.0
 		var steep := g.length()
@@ -237,7 +237,7 @@ func _slopes(rng: RandomNumberGenerator, spots: Dictionary, body: StaticBody3D, 
 		var z := mid.y + rng.randf_range(-half, half) * 0.95
 		var y := Terrain.height_at(x, z)
 		var p := Vector3(x, y, z)
-		if y < -40.0 or (Terrain.water_level > -50.0 and y < Terrain.water_level + 0.5) or float(_path.call(Vector2(x, z))) < 13.0 or _near(p, 22.0):
+		if y < -40.0 or (Terrain.water_level > -50.0 and y < Terrain.water_level + 0.5) or float(_path.call(Vector2(x, z))) < 13.0 or _near(p, 22.0) or (Frontier.here and Frontier.here.is_bare(x, z)):
 			continue
 		var s := rng.randf_range(0.6, 1.25)
 		_put(spots, "pillar", Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(s, s, s)), p - Vector3(0, 0.8, 0)))

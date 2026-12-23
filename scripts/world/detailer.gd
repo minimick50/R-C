@@ -36,7 +36,7 @@ static func run(scene: Node) -> void:
 static func _busy(mi: Node, scene: Node) -> bool:
 	var p := mi.get_parent()
 	while p != null and p != scene:
-		if p.has_meta("detailed") or p is CharacterBody3D or p.is_in_group("boss") or p.is_in_group("enemy") or p.is_in_group("damageable"):
+		if p.has_meta("detailed") or p is Frontier or p is CharacterBody3D or p.is_in_group("boss") or p.is_in_group("enemy") or p.is_in_group("damageable"):
 			return true
 		p = p.get_parent()
 	return false

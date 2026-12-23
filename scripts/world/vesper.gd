@@ -413,6 +413,7 @@ func _build_stormwatch() -> void:
 	for k in 4:
 		var a := k * TAU / 4.0 + 0.4
 		Tidelands.lamp(self, _vp(Stormfront.STATION + Vector2(cos(a), sin(a)) * 11.0), Color(1.0, 0.85, 0.6))
+	Stormwatch.dress(self)
 	Build.label(self, "STORMWATCH STATION  -  VESPER", _vp(Stormfront.STORMWATCH, 16.0), Color(0.75, 0.9, 1.0), 80)
 
 func _build_vents() -> void:
@@ -473,6 +474,7 @@ func _build_corsair() -> void:
 	Twilight.prefab(self, _cl(-10, -8), deg_to_rad(30.0), Vector3(8, 4.5, 6), "SYNDICATE STORES")
 	Twilight.prefab(self, _cl(-4, 12), deg_to_rad(-15.0), Vector3(6, 4, 5), "")
 	Foundry.pad(self, _cl(-14, 6), 6.0)
+	Stormwatch.corsair(self)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 1115
 	for i in 9:

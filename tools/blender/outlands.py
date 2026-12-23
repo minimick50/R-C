@@ -1762,3 +1762,63 @@ if want("bow_wagon"):
         steps = least(*[box(Q, (0, 0.95 - k * 0.32, 2.75 + k * 0.3), (0.46, 0.04, 0.16), 0.01) for k in range(3)])
         return least(frame, steps, *out)
     go("bow_wagon", [["body", (0, 0, 0), [piece("canvas_sail", top, 1500, 0.045, 0.16), piece("paint_red", body, 1600, 0.04, 0.14), piece("brass_gold", gold, 2600, 0.03, 0.11), piece("planks_wood", wheels, 4200, 0.03, 0.11), piece("glow_warm", lambda Q: least(ell(Q, (0.78, 2.9, 2.75), (0.12, 0.17, 0.12)), np.maximum(np.maximum(np.abs(Q[:, 0]) - 0.28, np.abs(Q[:, 1] - 2.75) - 0.24), np.abs(Q[:, 2] + 2.58) - 0.06)), 160, 0.035, 0.11)]]], ((0, 1.9, 0.4), 11.5, -38), 1.1)
+
+# ------------------------------------------------------------------ Vesper: Stormwatch
+if want("storm_tower"):
+    # the keeper's tower: 9 across the foot, 25 to the tip of the rod, a lamp room at 14.  The wind cups on top are a part
+    span((-5.4, -0.8, -5.4), (5.4, 26.0, 5.4))
+
+    def oct_(Q, off=math.pi / 8):
+        return fold(Q, 8, off)
+
+    def stone(Q):
+        t = oct_(Q)
+        y = Q[:, 1]
+        d = np.maximum(t[:, 2] - np.interp(y, [-0.8, 0, 1.0, 1.1, 5.0, 5.05, 5.6], [4.7, 4.5, 4.1, 3.7, 3.3, 3.6, 3.7]), np.maximum(-0.8 - y, y - 5.6))
+        d = groove(d, np.abs((y / 0.8) % 1.0 - 0.5) * 0.8, 0.05, 0.08)
+        door = np.maximum(np.maximum(np.abs(Q[:, 0]) - 0.85, np.where(y > 2.1, np.hypot(Q[:, 0], y - 2.1) - 0.85, -9)), 3.0 - Q[:, 2])
+        return np.maximum(d, -np.maximum(door, -0.1 - y))
+
+    def wood(Q):
+        t = oct_(Q)
+        y = Q[:, 1]
+        shaft = np.maximum(t[:, 2] - np.interp(y, [5.4, 13.2], [3.1, 2.35]), np.maximum(5.4 - y, y - 13.2))
+        shaft = groove(shaft, np.abs((t[:, 0] / 0.5) % 1.0 - 0.5) * 0.5, 0.03, 0.06)
+        gal = np.maximum(t[:, 2] - np.interp(y, [12.6, 13.2, 13.5], [2.6, 3.9, 4.0]), np.maximum(12.6 - y, y - 13.5))
+        rail = np.maximum(np.abs(t[:, 2] - 3.85) - 0.07, np.minimum(np.abs(y - 14.4) - 0.07, np.abs(y - 13.95) - 0.04))
+        c = fold(Q, 8, 0.0)
+        posts = cap(c, (0, 13.4, 4.12), (0, 14.5, 4.12), 0.09)
+        brace = cap(c, (0, 10.8, 2.75), (0, 12.9, 3.9), 0.12)
+        doorp = np.maximum(np.maximum(np.abs(Q[:, 0]) - 0.82, np.where(y > 2.1, np.hypot(Q[:, 0], y - 2.1) - 0.82, -9)), np.maximum(np.abs(Q[:, 2] - 3.3) - 0.08, -0.05 - y))
+        return least(shaft, gal, rail, posts, brace, doorp)
+
+    def iron(Q):
+        t = oct_(Q)
+        c = fold(Q, 8, 0.0)
+        y = Q[:, 1]
+        mull = cap(c, (0, 13.4, 2.75), (0, 17.0, 2.75), 0.13)
+        sill = np.maximum(np.abs(t[:, 2] - 2.52) - 0.13, np.minimum(np.abs(y - 13.9) - 0.4, np.abs(y - 16.9) - 0.16))
+        corner = cap(c, (0, 5.5, 3.36), (0, 13.0, 2.56), 0.13)
+        rod = np.minimum(cap(Q, (0, 19.6, 0), (0, 25.4, 0), 0.12, 0.03), least(*[np.maximum(np.abs(np.hypot(polar(Q)[0] - w, y - h)) - 0.11, -9) for h, w in ((20.6, 1.15), (21.25, 0.95), (21.85, 0.72), (22.35, 0.5))]))
+        stays = cap(c, (0, 20.5, 1.1), (0, 19.0, 1.4), 0.06)
+        lad = np.minimum(cap(np.stack([np.abs(Q[:, 0] - 0.0), y, Q[:, 2]], axis=1), (0.3, 5.6, -3.4), (0.3, 13.2, -2.75), 0.05), np.maximum(np.maximum(np.abs(Q[:, 0]) - 0.3, np.abs((y / 0.42) % 1.0 - 0.5) * 0.42 - 0.035), np.maximum(np.abs(Q[:, 2] + np.interp(y, [5.6, 13.2], [3.4, 2.75])) - 0.04, np.maximum(5.6 - y, y - 13.2))))
+        return least(mull, sill, corner, rod, stays, lad)
+
+    def copper(Q):
+        t = oct_(Q)
+        y = Q[:, 1]
+        d = np.maximum(t[:, 2] - np.interp(y, [16.9, 17.1, 17.3, 18.6, 19.4, 20.0], [3.4, 3.45, 3.1, 1.9, 0.75, 0.3]), np.maximum(16.9 - y, y - 20.0)) * 0.85
+        return groove(d, np.abs(t[:, 0]) * 1.0 + 0.0, 0.03, 0.05)
+
+    def cups(Q):
+        out = [np.maximum(polar(Q)[0] - 0.16, np.abs(Q[:, 1] - 23.4) - 0.22)]
+        for k in range(3):
+            a = k * math.tau / 3
+            e = V(math.sin(a) * 1.35, 23.4, math.cos(a) * 1.35)
+            out.append(cap(Q, (0, 23.4, 0), tuple(e), 0.05))
+            n_ = V(math.cos(a), 0, -math.sin(a))
+            s = (Q - e) @ n_
+            out.append(np.maximum(np.abs(np.linalg.norm(Q - e, axis=1) - 0.36) - 0.05, -s))
+        return least(*out)
+    go("storm_tower", [["body", (0, 0, 0), [piece("glyph_stone", stone, 1800, 0.11, 0.42), piece("planks_wood", wood, 5200, 0.075, 0.28), piece("iron_cast", iron, 5600, 0.06, 0.22), piece("copper_dome", copper, 1100, 0.10, 0.38), piece("glow_warm", lambda Q: np.maximum(oct_(Q)[:, 2] - 2.42, np.maximum(14.2 - Q[:, 1], Q[:, 1] - 16.8)), 300, 0.14, 0.5)]],
+                       ["cups", (0, 23.4, 0), [piece("paint_red", cups, 900, 0.045, 0.16)]]], ((0, 12.4, 0), 44.0, -30), 1.8)

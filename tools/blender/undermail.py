@@ -292,7 +292,7 @@ if want("sweeper"):
     go("sweeper", [["body", (0, 0, 0), [piece("enamel_blue", drum, 500, 0.055, 0.2), piece("brass_gold", lambda Q: least(arm(Q)[0], ball(Q, (0, 2.2, 0), 0.26), np.maximum(np.abs(polar(Q)[0] - 1.02) - 0.08, np.abs(Q[:, 1] - 0.7) - 0.09)), 700, 0.045, 0.16), piece("paint_red", lambda Q: arm(Q)[1], 900, 0.045, 0.12), piece("enamel_cream", lambda Q: arm(Q)[2], 900, 0.045, 0.12)]]], ((0, 1.0, 0), 15.0, -24), 1.0)
 
 if want("desk_bell"):
-    # a counter bell for somebody with a wrench: 1.7 across, 1.5 high.  The button on top is a part
+    # a counter bell for somebody with a hammer: 1.7 across, 1.5 high.  The button on top is a part
     span((-1.0, -0.1, -1.0), (1.0, 1.8, 1.0))
 
     def base(Q):

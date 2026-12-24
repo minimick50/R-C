@@ -2,7 +2,7 @@ class_name Postlands
 extends RefCounted
 ## Layout, ground height and builders for Farthing, the Dead Letter World (Episode 12). The Builders made one world to hold
 ## every parcel the lanes could not deliver: golden meadows, brick sorting yards, and heaps of post the size of houses.
-## Places: the Returns Desk (where the Kestrel lands), three walled sorting yards (Fragile, Perishable and Overdue), the
+## Places: the Returns Desk (where the Tuppence lands), three walled sorting yards (Fragile, Perishable and Overdue), the
 ## Archive, the Great Sorting Hall in the north-east, and the Stamp Collector's camp in the north-west.
 
 const HALF := 200.0

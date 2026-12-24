@@ -1,4 +1,4 @@
-# Cosmic Courier: sound and music audit, and a full redesign
+# Jax and Pip Adventures: sound and music audit, and a full redesign
 
 Scope: `autoload/sfx.gd` read completely (776 lines); every `Sfx.` call in the project listed and mapped (391 `play`/`play_at`, 59 `set_music`, 51 `start_ambience`; `_test.gd` and `_check.gd` make none); player, hero_rig, humanoid, enemy, projectile, fx, pickup, pip, menus, dialogue, game and terrain read in full; bosses, flight, HUD and levels read around every sound, state change and phase.
 
@@ -123,9 +123,9 @@ Sites = call sites with that literal id (ternaries counted once per id). Judgeme
 | blaster | square, meant 900 to 300 Hz | 0.16 | 17 | Jax's blaster, scattergun, prism shot, frost lance, ship guns, every enemy and boss gun, lava spit, lobs | 8-bit "pew" whose end bends back up (A3). No click, no weight, no tail. At pitch 0.35 it is a rude buzz. |
 | phaser | 1400 Hz sine, 60 Hz FM | 0.12 | 11 | phaser beam (every 0.1 s), prism charge hum (every 0.14 s), arc caster, grav throw, ascendant and warden volleys, titan beam, enemy ship bolts | A cheap ringtone. Used as a loop by retriggering, so the beam is a 10 Hz stutter. |
 | crossbow | noise snap + 180 Hz sine | 0.22 | 5 | Thornbow, disc throw, seeker launch, mortar, grenades | One of the better ones; peaks at 0.85, far above its neighbours. No string, no travel, no thud. |
-| wrench | white noise fade | 0.20 | 3 | swing, enemy claw, duneborer bite | Hiss. No pitch movement, so no sense of a swing. |
+| hammer | white noise fade | 0.20 | 3 | swing, enemy claw, duneborer bite | Hiss. No pitch movement, so no sense of a swing. |
 | hit | 220 Hz square + noise | 0.10 | 12 | every bullet hit on every enemy and boss | Radio click. No difference between metal, stone, fur, crystal or a crit. |
-| clang | sines 523/1310/2093 | 0.35 | 34 | wrench hits, armour pings, shield rips, plate drops, doors, cage, pump, drones | A dinner bell. Linear fade, no strike noise; at pitch 0.45 a doorbell. |
+| clang | sines 523/1310/2093 | 0.35 | 34 | hammer hits, armour pings, shield rips, plate drops, doors, cage, pump, drones | A dinner bell. Linear fade, no strike noise; at pitch 0.45 a doorbell. |
 | explode | white noise, 40 Hz tremble | 0.90 | 54 | all explosions, slams, stomps, phase changes, thunder, stone doors | Hiss. 1.6% of its energy is below 200 Hz. |
 | hurt | square, meant 300 to 120 | 0.25 | 20 | Jax hurt, death, ship damage, lava, beasts beaten, race lost | A quiz-show wrong answer. The hero, a lava lizard and a spaceship all make the same noise. |
 | jump | sine, really 250 to 950 | 0.18 | 2 | jump | Slide whistle. |
@@ -368,7 +368,7 @@ Until a site is moved, route old id + pitch in `_resolve` (first match wins; the
 | Old id | pitch < 0.45 | 0.45 to 0.75 | 0.75 to 1.15 | > 1.15 |
 |---|---|---|---|---|
 | explode | exp_boss_final | slam_heavy | exp_medium | exp_small |
-| clang | clamp_tear | en_shield_rip | wpn_wrench_hit | imp_armour_ping |
+| clang | clamp_tear | en_shield_rip | wpn_hammer_hit | imp_armour_ping |
 | shield | mach_barrier_off | boss_shield_up | imp_shield | imp_shield |
 | crystal | mag_wake_big | mag_wake | mag_wake | mag_chime |
 | alarm | tell_growl | tell_slam | tell_charge | tell_sweep |
@@ -380,7 +380,7 @@ Until a site is moved, route old id + pitch in `_resolve` (first match wins; the
 | pickup | stg_rest | stg_rest | pick_item | pick_quest |
 | ui | ui_denied | ui_denied | ui_click | wpn_prism_ready |
 
-The other ids map one to one at any pitch: hit imp_robot, talk voice_babble, jump jax_jump, coin pick_coin, crossbow wpn_crossbow, wrench wpn_wrench_swing, objective stg_objective, quest stg_quest_new, complete stg_quest_done, levelup stg_levelup.
+The other ids map one to one at any pitch: hit imp_robot, talk voice_babble, jump jax_jump, coin pick_coin, crossbow wpn_crossbow, hammer wpn_hammer_swing, objective stg_objective, quest stg_quest_new, complete stg_quest_done, levelup stg_levelup.
 
 ### 5.10 Which surface is under Jax
 Nothing in the project marks materials. Cheapest reliable route:
@@ -515,7 +515,7 @@ Form for all: A (8 bars, theme), A' (new colour), B (8 bars, other chords), C (t
 ### 7.5 Bosses (4 stems: p1, p2, p3, open)
 | Track, boss | Tempo, bars, length | Key | Identity | p2 adds | p3 adds | open |
 |---|---|---|---|---|---|---|
-| excavator (Verdance) | 140, 24 bars, 41 s | D minor | diesel engine as a bass, wrench clanks, clumsy tuba: big, dumb, funny | drill ratchet, strings | brass panic (below 25% hp) | theme on trumpets, 8 bars, a bit scrappy |
+| excavator (Verdance) | 140, 24 bars, 41 s | D minor | diesel engine as a bass, hammer clanks, clumsy tuba: big, dumb, funny | drill ratchet, strings | brass panic (below 25% hp) | theme on trumpets, 8 bars, a bit scrappy |
 | korr (Halcyon) | 132, 28, 50.9 s | C minor | duel: snare rolls, twangy guitar, whistle | hornet-like tremolo strings | half-time stomp for the barrier | guitar plays the theme |
 | warden (Tessaly) | 108, 24, 53.3 s | E Phrygian | huge slow taiko, glass arpeggio, Builder fifths with one note bent flat | choir, faster glass | beam pulse in 8ths: you jump on the beat | fifths come into tune, horns |
 | juggernaut (Solenne) | 126, 28, 53.3 s | B minor | Vance's tango with tank drums | full brass, frame drums from the desert track | siren-like clarinets, reinforcements snare | theme over the tango |
@@ -553,8 +553,8 @@ Tuned so they sit on any planet: open fifths plus one colour note. `stg_quest_ne
 | wpn_phaser_start, _loop L, _end | 1 each | beam ignition; warm blue hum; fall-off |
 | wpn_phaser_tick | 3 | only for unmigrated code |
 | wpn_phaser_sizzle L | 1 | at the contact point |
-| wpn_wrench_swing | 6 | heavy whoosh, 3 light and 3 for the finisher |
-| wpn_wrench_hit | 6 | big satisfying clank with 80 Hz thump; heavy version x2 |
+| wpn_hammer_swing | 6 | heavy whoosh, 3 light and 3 for the finisher |
+| wpn_hammer_hit | 6 | big satisfying clank with 80 Hz thump; heavy version x2 |
 | wpn_switch, wpn_dry | 3, 2 | holster and click; empty clack |
 | imp_robot | 8 | metal tick with rattle |
 | imp_robot_crit | 3 | brighter, with a ping |
@@ -570,7 +570,7 @@ Tuned so they sit on any planet: open fifths plus one colour note. `stg_quest_ne
 | en_die_robot | 5 | power-down, spark, parts dropping |
 | en_recall | 3 | trooper beams out: rising sparkle and pop |
 | pick_coin | 6 | bright brass coin, no pitch jitter, rises a scale step in a run |
-| pick_health, pick_bolts, pick_item, pick_quest | 2 each (8) | warm bloom; wooden rattle; pop and sparkle; paper parcel with chime |
+| pick_health, pick_thorns, pick_item, pick_quest | 2 each (8) | warm bloom; wooden rattle; pop and sparkle; paper parcel with chime |
 | pick_quest_sparkle, race_ring | 2, 1 | glassy shimmer over a quest item; one tuned bell, pitch set by code, no jitter |
 | ui_hover, ui_click, ui_back, ui_open, ui_close, ui_denied, ui_tick, ui_buy | 3,2,2,1,1,2,3,2 (16) | soft wooden and brass clicks; no beeps |
 | voice_{frog,pip,low,mid,high,suit,pirate,porcelain,machine,giant} | 8 each (80) | syllables, section 5.7 |
@@ -609,7 +609,7 @@ Tuned so they sit on any planet: open fifths plus one colour note. `stg_quest_ne
 | clamp_lock, clamp_tear, port_open, port_relock | 2 each (8) | |
 | mag_chime | 5 | one per Builder note, no jitter |
 | mag_wake, mag_wake_big, mag_chime_solved, mag_align, mag_grow, mag_shatter_big, mag_anchor | 1 to 2 each (11) S | Builder machinery waking |
-| mach_door_stone, mach_barrier_on, _off, mach_rumble_big, mach_shutdown, mach_cage, mach_ratchet, mach_lift, mach_jumppad, en_teleport_in, arena_horn | 1 to 2 each (16) | |
+| mach_door_stone, mach_barrier_on, _off, mach_rumble_big, mach_shutdown, mach_cage, mach_crank, mach_lift, mach_jumppad, en_teleport_in, arena_horn | 1 to 2 each (16) | |
 | wx_thunder_far, wx_lightning_near | 5, 3 S | rolling thunder; crack with sizzle |
 | ship_launch, ship_jump, ship_guns, ship_bolt_in, ship_hurt, ship_shield, ship_engine L, raider_pass, rock_pass | 1,1,5,3,3,1,1,4,3 | flight |
 | 8 remaining planet tracks, 11 boss tracks, 8 remaining beds | S L | sections 7.3, 7.5, 5.5 |
@@ -658,7 +658,7 @@ emitter loops from section 5.5 (about 30, mono, 6 to 20 s); random one-shots fro
 | `stg_rest` | embrys:1146 _on_ship_rest [pickup]; halcyon:760 _on_ship_rest [pickup]; haven:1064 _on_ship_rest [pickup]; jungle:769 _on_ship_rest [pickup]; kaldra:1103 _on_ship_rest [pickup]; meridian:1027 _on_ship_rest [pickup]; oriel:1192 _on_ship_rest [pickup]; seren:1287 _on_ship_rest [pickup]; solenne:1109 _on_ship_rest [pickup]; tessaly:1097 _on_ship_rest [pickup]; vesper:1009 _on_ship_rest [pickup] |
 | `pick_coin` | pickup:108 _collect [coin] |
 | `pick_health` | pickup:111 _collect [pickup] |
-| `pick_bolts` | pickup:115 _collect [pickup] |
+| `pick_thorns` | pickup:115 _collect [pickup] |
 | `pick_item` | pickup:117 _collect [pickup] |
 | `pick_quest` | haven:1594 _take_parcel [pickup]; kaldra:1501 _take_cog [pickup]; meridian:1401 _take_lantern [pickup]; seren:1670 _take_seed [pickup]; vesper:1102 _take_sonde [pickup]; embrys:1539 _take_shard [pickup]; oriel:1618 _take_pearl [pickup] |
 | `pick_quest_sparkle` | embrys:1540 _take_shard [crystal]; meridian:1402 _take_lantern [crystal]; seren:1671 _take_seed [crystal]; oriel:1619 _take_pearl [crystal]; kaldra:1502 _take_cog [clang] |
@@ -690,8 +690,8 @@ emitter loops from section 5.5 (about 30, mono, 6 to 20 s); random one-shots fro
 | `wpn_seeker` | player:815 _seeker_fire [crossbow]; player:816 _seeker_fire [engine] |
 | `wpn_arc` | player:874 _arc_fire [phaser]; player:875 _arc_fire [shield] |
 | `wpn_phaser_loop` | player:917 _phaser [phaser] |
-| `wpn_wrench_swing` | player:932 _melee [wrench] |
-| `wpn_wrench_hit` | player:975 _melee_hit [clang] |
+| `wpn_hammer_swing` | player:932 _melee [hammer] |
+| `wpn_hammer_hit` | player:975 _melee_hit [clang] |
 | `wpn_tether_fire` | player:1111 _tether_fire [boost]; player:1112 _tether_fire [crystal] |
 | `wpn_tether_latch` | player:1150 _tether_move [pickup] |
 | `wpn_uplink_send` | pip:126 start_hack [boost] |
@@ -752,7 +752,7 @@ emitter loops from section 5.5 (about 30, mono, 6 to 20 s); random one-shots fro
 | `en_trooper_shot` | enemy:399 _trooper_shot [blaster]; lien_tower:137 _process [blaster] |
 | `en_hornet_shot` | enemy:912 _shoot [blaster]; juggernaut_drone:59 _process [blaster] |
 | `en_magma_lob` | enemy:902 _lob [blaster] |
-| `en_claw` | enemy:932 _do_melee [wrench]; enemy:624 _duneborer [wrench] |
+| `en_claw` | enemy:932 _do_melee [hammer]; enemy:624 _duneborer [hammer] |
 | `en_shield_break` | enemy:326 _shatter_shield [crystal]; executor:209 _drone_hit [crystal] |
 | `en_shield_rip` | enemy:307 _rip_shield [clang]; liquidator:216 _pull_plate [clang]; seren:36 tether_pull [clang] |
 | `en_plate_drop` | enemy:303 _rip_shield [clang]; liquidator:212 _pull_plate [clang] |
@@ -779,7 +779,7 @@ emitter loops from section 5.5 (about 30, mono, 6 to 20 s); random one-shots fro
 | `mach_rumble_big` | kaldra:1456 _on_titan_defeated [engine]; oriel:1542 _on_vance_defeated [engine] |
 | `mach_shutdown` | tessaly:1312 _shut_down_drill [engine]; tessaly:1313 _shut_down_drill [alarm] |
 | `mach_cage` | embrys:1350 _open_cage [clang] |
-| `mach_ratchet` | solenne:1484 _fix_pump [clang] |
+| `mach_crank` | solenne:1484 _fix_pump [clang] |
 | `mach_lift` | halcyon:981 _ride_lift [engine] |
 | `mach_jumppad` | halcyon:635 _update_jump_pads [boost] |
 | `en_teleport_in` | tessaly:1334 _spawn_reinforcements [shield] |

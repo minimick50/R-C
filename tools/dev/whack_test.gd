@@ -6,8 +6,8 @@ func run(L) -> void:
 	await L.skip()
 	for e in L.get_tree().get_nodes_in_group("enemy"):
 		e.queue_free()
-	if not Game.weapons.has("wrench"):
-		Game.weapons.append("wrench")
+	if not Game.weapons.has("hammer"):
+		Game.weapons.append("hammer")
 	var s = w.get_node("WhackABoard")
 	var p = w.player
 	p.respawn(s._c + Vector3(1.9, 0.5, 1.2), 0.0)

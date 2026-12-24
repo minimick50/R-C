@@ -375,8 +375,8 @@ func _build_stormwatch() -> void:
 		smoke.queue_free()
 	var hatch := ship_root.global_position + Vector3(0, 0.5, -8.5)
 	_marker("ship_hatch", hatch)
-	Interactable.create(self, hatch, "Board the Kestrel", _on_ship_hatch, 3.5)
-	Interactable.create(self, hatch + Vector3(3.0, 0, 0), "Rest on the Kestrel (save, restore health)", _on_ship_rest, 3.0)
+	Interactable.create(self, hatch, "Board the Tuppence", _on_ship_hatch, 3.5)
+	Interactable.create(self, hatch + Vector3(3.0, 0, 0), "Rest on the Tuppence (save, restore health)", _on_ship_rest, 3.0)
 	var st := Stormfront.station(self, _vp(Stormfront.STATION, -0.1), PI * 0.75)
 	spinner = st["spinner"]
 	_marker("station", st["door"] + Vector3.UP)
@@ -911,14 +911,14 @@ func _intro() -> void:
 		["Pip", "Vesper. Moon of a storm giant. Weather report: storm. Weather report for the last three hundred years: storm."],
 		["Jax", "And somebody here posted us a parcel with no sender. A Builder key and a note: 'If found, deliver to whoever can still fly.'"],
 		["Pip", "The postmark's this mesa. Stormwatch station. Somebody down there wanted a courier very badly."],
-		["Hollis", "(over the station radio, crackling) Kestrel, this is Stormwatch. You're Vega Courier? You actually came. ...Come down to the station. Mind the lightning. And the pirates."],
+		["Hollis", "(over the station radio, crackling) Tuppence, this is Stormwatch. You're Vega Courier? You actually came. ...Come down to the station. Mind the lightning. And the pirates."],
 		["Jax", "Pirates. Of course there are pirates."],
 	], func():
 		Game.quest_updated.emit("stormwatch")
 		Game.notify.emit("Stormwatch station is just down the mesa.", Color(0.6, 0.9, 1.0))
 		Game.save_game())
 
-# ================================================================== the Kestrel
+# ================================================================== the Tuppence
 func _on_ship_hatch() -> void:
 	var opts := []
 	if Game.quests.has("returns_desk") or Game.at_stage("dead_letters", 1):
@@ -937,7 +937,7 @@ func _on_ship_hatch() -> void:
 	opts.append(["Fly to Port Halcyon.", func(): _travel("halcyon")])
 	opts.append(["Not yet.", func(): pass])
 	_talk([
-		["Pip", "Clear skies over Vesper! I never thought I'd say that. Where to?" if Game.flags.has("stormbreak") else "The storm's still up, Jax. But the Kestrel's ready if you need her."],
+		["Pip", "Clear skies over Vesper! I never thought I'd say that. Where to?" if Game.flags.has("stormbreak") else "The storm's still up, Jax. But the Tuppence's ready if you need her."],
 		_choice(opts),
 	])
 
@@ -1404,7 +1404,7 @@ func close_end_panel() -> void:
 	Game.player_position = player.global_position
 	Game.has_position = true
 	Game.save_game()
-	Game.notify.emit("Vesper's sky is clear. The Kestrel can take you anywhere you've been.", Color(0.55, 0.9, 1.0))
+	Game.notify.emit("Vesper's sky is clear. The Tuppence can take you anywhere you've been.", Color(0.55, 0.9, 1.0))
 	_call_from_rina()
 
 ## Episode 12 begins with a call from home.

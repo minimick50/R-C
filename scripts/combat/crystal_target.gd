@@ -1,6 +1,6 @@
 class_name CrystalTarget
 extends StaticBody3D
-## A resonance crystal on top of a pylon. Rings and lights up when struck by a crossbow bolt.
+## A resonance crystal on top of a pylon. Rings and lights up when struck by a thorn.
 
 var index := 0
 var lit := false
@@ -54,7 +54,7 @@ func take_damage(_amount: float, _from: Vector3, kind := "") -> void:
 	if kind != "bolt":
 		Sfx.play_at("clang", global_position, -6.0, 1.6)
 		get_tree().call_group("hud", "damage_number", global_position + Vector3.UP, 0.0, false)
-		Game.say("Pip", "Energy just bounces off. It needs a solid impact - try a crossbow bolt.")
+		Game.say("Pip", "Energy just bounces off. It needs a solid impact - try a thorn from the crossbow.")
 		return
 	set_lit(true)
 	Sfx.play("crystal", 0.0)

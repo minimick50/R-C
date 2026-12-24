@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://pm6yxd8uk0m2"
-path="res://.godot/imported/kestrel.glb-0d074bb13ec1d08cac8dd0dad2e551d8.scn"
+uid="uid://1jbjg6ecrk7j"
+path="res://.godot/imported/giant_crag.glb-d2e9558c8d744e77bd1052f6d17f6121.scn"
 
 [deps]
 
-source_file="res://assets/models/kestrel.glb"
-dest_files=["res://.godot/imported/kestrel.glb-0d074bb13ec1d08cac8dd0dad2e551d8.scn"]
+source_file="res://assets/models/space/giant_crag.glb"
+dest_files=["res://.godot/imported/giant_crag.glb-d2e9558c8d744e77bd1052f6d17f6121.scn"]
 
 [params]
 

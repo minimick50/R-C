@@ -252,7 +252,7 @@ func take_damage(amount: float, from: Vector3, kind := "") -> void:
 	hp -= amount * mult2
 	FX.hit_flash(self)
 	get_tree().call_group("hud", "damage_number", head, amount * mult2, mult2 > 1.0)
-	Sfx.play_at("clang" if kind.begins_with("wrench") else "hit", global_position, -2.0)
+	Sfx.play_at("clang" if kind.begins_with("hammer") else "hit", global_position, -2.0)
 	if phase == 1 and hp <= max_hp * 0.5:
 		phase = 2
 		_raise_shield()

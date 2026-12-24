@@ -19,7 +19,7 @@ const QUESTS := {
 	"vesper": ["return_to_sender", "stormwatch", "lightning_rods", "boarding_party", "eye_of_the_storm", "stray_sondes", "quartermaster"],
 }
 const WEAPONS := {
-	"jungle": ["blaster", "wrench"], "halcyon": ["crossbow", "phaser"], "tessaly": ["scattergun"], "solenne": ["arc"], "embrys": ["seeker"],
+	"jungle": ["blaster", "hammer"], "halcyon": ["crossbow", "phaser"], "tessaly": ["scattergun"], "solenne": ["arc"], "embrys": ["seeker"],
 	"oriel": ["frost"], "kaldra": ["prism"], "meridian": ["grav"], "seren": ["disc"], "haven": [], "vesper": [], "farthing": [],
 }
 
@@ -219,7 +219,7 @@ func arena(player_pos := Vector3(0, 0, 8), night := false) -> Node3D:
 	var s := await _blank(night, true)
 	Game.max_health = 9999.0
 	Game.health = 9999.0
-	for wpn in ["blaster", "wrench", "crossbow", "phaser", "scattergun", "arc", "seeker", "frost", "prism", "grav", "disc"]:
+	for wpn in ["blaster", "hammer", "crossbow", "phaser", "scattergun", "arc", "seeker", "frost", "prism", "grav", "disc"]:
 		Game.give_weapon(wpn)
 	var p := Player.new()
 	s.add_child(p)

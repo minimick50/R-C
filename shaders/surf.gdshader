@@ -8,10 +8,11 @@ render_mode cull_back, diffuse_burley, specular_schlick_ggx;
 //           not (UV2.y = 0, see tools/dev/slim.py) the model is rigid and the point itself will do.
 //   mode 2  many of the first kind welded into one (scripts/world/weld.gd): where each corner was on its own piece is in CUSTOM0,
 //           and which way it faced in CUSTOM1.
-//           Vertex colour: R = baked ambient occlusion, G = convex edges (wear), B = second-colour mask.
+//           Vertex colour: R = baked ambient occlusion, G = convex edges (wear), B = second-colour mask, A = 1 less the blush.
 
 uniform vec4 tint : source_color = vec4(1.0);
 uniform vec4 tint2 : source_color = vec4(1.0);
+uniform vec4 blush : source_color = vec4(1.0, 0.4, 0.35, 0.0);        // lips, cheeks and ears
 uniform vec4 spots : source_color = vec4(0.0, 0.0, 0.0, 0.0);
 uniform float rough : hint_range(0.0, 1.0) = 0.7;
 uniform float metal : hint_range(0.0, 1.0) = 0.0;
@@ -119,6 +120,7 @@ void fragment() {
 	if (mode == 1) {
 		ao = clamp(COLOR.r, 0.0, 1.0);
 		c = mix(c, tint2.rgb, clamp(COLOR.b, 0.0, 1.0) * tint2.a);
+		c = mix(c, blush.rgb, (1.0 - clamp(COLOR.a, 0.0, 1.0)) * blush.a);
 		edge = smoothstep(0.42, 0.75, COLOR.g + (shade - 0.5) * 0.9);
 	} else if (v_face.z > 0.0) {
 		float d = min(v_face.z - abs(v_face.x), v_face.w - abs(v_face.y));

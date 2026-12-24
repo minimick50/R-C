@@ -425,8 +425,8 @@ func _build_landing() -> void:
 		smoke.queue_free()
 	var hatch := ship_root.global_position + Vector3(0, 0.5, -8.5)
 	_marker("ship_hatch", hatch)
-	Interactable.create(self, hatch, "Board the Kestrel", _on_ship_hatch, 3.5)
-	Interactable.create(self, hatch + Vector3(3.0, 0, 0), "Rest on the Kestrel (save, restore health)", _on_ship_rest, 3.0)
+	Interactable.create(self, hatch, "Board the Tuppence", _on_ship_hatch, 3.5)
+	Interactable.create(self, hatch + Vector3(3.0, 0, 0), "Rest on the Tuppence (save, restore health)", _on_ship_rest, 3.0)
 	# Korr's ship, the Verdict: a decommissioned Krell gunship with the logos burned off
 	korr_ship = Tidelands.frigate(self, Tidelands.point(Tidelands.LANDING.x + 18.0, Tidelands.LANDING.y + 6.0, -1.2), deg_to_rad(-20.0), 0.42)
 	Build.label(korr_ship, "THE VERDICT", Vector3(0, 13.0, 0), Color(0.95, 0.75, 0.3), 90)
@@ -873,14 +873,14 @@ func _build_pickups() -> void:
 	for i in 3:
 		var b: Vector2 = Tidelands.BEACONS[i]
 		Pickup.place(self, Tidelands.point(b.x + 5.0, b.y + 4.0, 0.6), "health", 25)
-	for s in [[Vector2(-70, 70), "bolts"], [Vector2(0, 40), "health"], [Vector2(40, 40), "bolts"], [Vector2(110, 96), "health"],
-			[Vector2(28, -28), "health"], [Vector2(48, -50), "bolts"], [Vector2(22, -96), "health"], [Vector2(-10, -102), "bolts"],
+	for s in [[Vector2(-70, 70), "thorns"], [Vector2(0, 40), "health"], [Vector2(40, 40), "thorns"], [Vector2(110, 96), "health"],
+			[Vector2(28, -28), "health"], [Vector2(48, -50), "thorns"], [Vector2(22, -96), "health"], [Vector2(-10, -102), "thorns"],
 			[Vector2(128, -34), "health"]]:
 		Pickup.place(self, Tidelands.point(s[0].x, s[0].y, 0.6), s[1], 25 if s[1] == "health" else 4)
 	for k in 4:
 		var a := k * TAU / 4.0
 		var r := Tidelands.ARENA_R - 4.0
-		Pickup.place(self, _cp(0.6) + Vector3(sin(a) * r, 0, cos(a) * r), "health" if k % 2 == 0 else "bolts", 25 if k % 2 == 0 else 4)
+		Pickup.place(self, _cp(0.6) + Vector3(sin(a) * r, 0, cos(a) * r), "health" if k % 2 == 0 else "thorns", 25 if k % 2 == 0 else 4)
 
 func _build_player() -> void:
 	player = Player.new()
@@ -1092,7 +1092,7 @@ func _intro() -> void:
 		Game.notify.emit("Krell aegis troopers carry starglass shields: flank them, or crack the shield.", Color(0.6, 0.95, 1.0))
 		Game.save_game())
 
-# ================================================================== the Kestrel
+# ================================================================== the Tuppence
 func _on_ship_hatch() -> void:
 	var opts := []
 	if Game.quests.has("off_the_edge"):
@@ -1199,7 +1199,7 @@ func _talk_aster() -> void:
 			["Jax", "Is that a job offer?"],
 			["Aster", "It is the oldest job there is."],
 			["Korr", "Vance is in my brig. I'll fly escort. Somebody has to keep you out of trouble, Vega."],
-			["Jax", "Back to the Kestrel, then. Pip - we've got deliveries."],
+			["Jax", "Back to the Tuppence, then. Pip - we've got deliveries."],
 		], func():
 			Game.advance_quest("ascendant")
 			_ilsa_at("ship")

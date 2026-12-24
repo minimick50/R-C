@@ -235,7 +235,7 @@ func _build_world() -> void:
 		var node := Skyport.jump_pad(self, Skyport.point(from.x, from.y))
 		pads.append([node, Skyport.point(to.x, to.y, 0.1)])
 	KeepUp.add_to(self)
-	# Landing pad and the Kestrel
+	# Landing pad and the Tuppence
 	Skyport.landing_pad(self)
 	var pc := Skyport.centre("pad")
 	ship_root = Structures.ship(self, pc + Vector3(0, 0, 2.0), 0.0)
@@ -244,8 +244,8 @@ func _build_world() -> void:
 		smoke.queue_free()
 	var hatch := ship_root.global_position + Vector3(0, 0.5, -8.5)
 	_marker("ship_hatch", hatch)
-	Interactable.create(self, hatch, "Board the Kestrel", _on_ship_hatch, 3.5)
-	Interactable.create(self, hatch + Vector3(3.0, 0, 0), "Rest on the Kestrel (save, restore health)", _on_ship_rest, 3.0)
+	Interactable.create(self, hatch, "Board the Tuppence", _on_ship_hatch, 3.5)
+	Interactable.create(self, hatch + Vector3(3.0, 0, 0), "Rest on the Tuppence (save, restore health)", _on_ship_rest, 3.0)
 	# The Promenade
 	prom = Skyport.promenade(self, rng)
 	var c := Skyport.centre("prom")
@@ -427,7 +427,7 @@ func _build_pickups() -> void:
 			p2.collected.connect(_on_parcel)
 	var first_parcel: Vector3 = Skyport.centre("isle_n", 1.0)
 	_marker("parcel", first_parcel)
-	for s in [[Vector2(70, -28), "health"], [Vector2(98, -14), "bolts"], [Vector2(80, -100), "health"], [Vector2(96, -100), "bolts"],
+	for s in [[Vector2(70, -28), "health"], [Vector2(98, -14), "thorns"], [Vector2(80, -100), "health"], [Vector2(96, -100), "thorns"],
 			[Vector2(-70, 70), "health"]]:
 		Pickup.place(self, Skyport.point(s[0].x, s[0].y, 0.6), s[1], 25 if s[1] == "health" else 4)
 
@@ -712,7 +712,7 @@ func _intro() -> void:
 		Game.notify.emit("Jump pads launch you between mesas. Fall off and Pip's tether pulls you back (it stings).", Color(0.85, 0.9, 0.95))
 		Game.save_game())
 
-# ================================================================== the Kestrel
+# ================================================================== the Tuppence
 func _on_ship_hatch() -> void:
 	var opts := []
 	if Game.at_stage("the_archive", 3) or Game.is_quest_done("the_archive"):
@@ -931,7 +931,7 @@ func _on_korr_phase(phase: int) -> void:
 	if phase == 2:
 		Game.say("Korr", "Drones! Pin him down!")
 	elif phase == 3:
-		Game.say("Pip", "Kinetic barrier! Bullets just bounce off it - get in close and crack it with the wrench!")
+		Game.say("Pip", "Kinetic barrier! Bullets just bounce off it - get in close and crack it with the hammer!")
 
 func _spawn_drones(count: int) -> void:
 	for i in count:
@@ -1001,7 +1001,7 @@ func _talk_ilsa() -> void:
 			["Jax", "And Korr already knows about it. He'll have a head start."],
 			["Ilsa", "Jax, I can't pay you much. The university pays me in 'prestige', and that doesn't buy fuel -"],
 			["Jax", "You had me at 'nobody's been there'. Besides, I don't like being threatened by people in matching jackets."],
-			["Ilsa", "Then let's go. I'll meet you at the Kestrel."],
+			["Ilsa", "Then let's go. I'll meet you at the Tuppence."],
 		], func():
 			Game.advance_quest("the_archive")
 			var pc := Skyport.centre("pad")

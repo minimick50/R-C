@@ -138,7 +138,7 @@ func _lake() -> void:
 		n.add_child(body)
 		Build.collider_box(body, Vector3(2.0, 1.7, 1.7), Vector3(0, 0.85, 0))
 		var idx := i
-		Knock.make(n, pos + Vector3.UP * 0.9, 1.3, func(): _free_parcel(idx, n), {"only": "wrench", "hint": "That's solid ice. Give it the wrench."})
+		Knock.make(n, pos + Vector3.UP * 0.9, 1.3, func(): _free_parcel(idx, n), {"only": "hammer", "hint": "That's solid ice. Give it the hammer."})
 	marker("ice_parcel", at(spots[0].x, spots[0].y, 2.0))
 	for k in 26:
 		var a := _rng.randf() * TAU
@@ -162,7 +162,7 @@ func _wilds() -> void:
 			["hornet", -30, -66], ["trooper", 14, -84], ["scrapper", 20, -80], ["bruiser", 58, -60], ["trooper", 66, -52],
 			["hornet", 0, -30], ["rimeback", 40, 10]]:
 		foe(q[0], at(q[1], q[2]))
-	for q in [[-30, -74, "health"], [62, 44, "bolts"], [64, -60, "health"], [-10, 84, "bolts"]]:
+	for q in [[-30, -74, "health"], [62, 44, "thorns"], [64, -60, "health"], [-10, 84, "thorns"]]:
 		Pickup.place(self, at(q[0], q[1], 0.7), q[2], 25 if q[2] == "health" else 6)
 	treasure(at(70, 48), "credits", 80, "fr_whale_den")
 	prop("dress/skeleton", at(74, 42), 60.0, 1.5)

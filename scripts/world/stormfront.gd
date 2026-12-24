@@ -5,7 +5,7 @@ extends RefCounted
 ## storm is held in check by three Builder storm anchors on the high mesas and the Stormwell, a Builder
 ## machine in a crater called the Eye. Vents in the rock throw up columns of rising air: with the Gust
 ## Glider, Jax rides them up onto the mesas.
-## Places: Stormwatch (the weather station mesa where the Kestrel lands), the three anchor mesas (the
+## Places: Stormwatch (the weather station mesa where the Tuppence lands), the three anchor mesas (the
 ## Needle, the Anvil and the Spindle), Corsair Rock (the Gale Syndicate's sky-dock, reached by a ramp),
 ## Gallows Mesa (the Quartermaster's), three small pinnacles, and the Eye.
 

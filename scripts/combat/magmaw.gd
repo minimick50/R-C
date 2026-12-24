@@ -309,7 +309,7 @@ func _impact() -> void:
 	_set_exposed(true)
 	if _hint_t <= 0.0:
 		_hint_t = 14.0
-		Game.say("Pip", "Its head's down! Hit the collar spikes - wrench, guns, anything!")
+		Game.say("Pip", "Its head's down! Hit the collar spikes - hammer, guns, anything!")
 
 func _set_exposed(on: bool) -> void:
 	exposed = on
@@ -377,7 +377,7 @@ func take_damage(amount: float, from: Vector3, kind := "") -> void:
 	var sp := _spikes[best].global_position
 	get_tree().call_group("hud", "damage_number", sp + Vector3.UP * 0.6, dealt, false)
 	FX.sparks(sp, Color(1.0, 0.8, 0.3), 6, 4.0)
-	Sfx.play_at("clang" if kind.begins_with("wrench") else "hit", sp, -2.0, 0.8)
+	Sfx.play_at("clang" if kind.begins_with("hammer") else "hit", sp, -2.0, 0.8)
 	if _spike_hp[best] <= 0.0:
 		_break_spike(best)
 

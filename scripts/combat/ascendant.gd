@@ -357,7 +357,7 @@ func _hurt(amount: float, at: Vector3, kind: String) -> void:
 	FX.hit_flash(self)
 	get_tree().call_group("hud", "damage_number", at + Vector3.UP * 1.6, amount, false)
 	FX.sparks(at, Color(1.0, 0.8, 0.4), 6, 4.0)
-	Sfx.play_at("clang" if kind.begins_with("wrench") else "hit", at, -2.0, 0.8)
+	Sfx.play_at("clang" if kind.begins_with("hammer") else "hit", at, -2.0, 0.8)
 	if hp <= 0.0:
 		_fall()
 		return

@@ -1,4 +1,4 @@
-"""Inside the Kestrel (assets/models/cabin/*.glb): the hull runs along +Z from the ramp to the canopy, its floor at y = 0 (Godot axes).
+"""Inside the Tuppence (assets/models/cabin/*.glb): the hull runs along +Z from the ramp to the canopy, its floor at y = 0 (Godot axes).
 
 Run:  python cabin.py <out_dir> [preview_dir] [name ...]      (needs bpy, numpy and scikit-image)
 """

@@ -1,5 +1,5 @@
 extends Frontier
-## Jubilee, west: the Crazy Green. Six holes of golf for people with a wrench. The Krell left a goose in charge of it.
+## Jubilee, west: the Crazy Green. Six holes of golf for people with a hammer. The Krell left a goose in charge of it.
 
 const PLAN := {
 	"title": "The Crazy Green", "out": Vector2(-1, 0), "res": 170, "row": 0, "gate": -80.0, "gate_h": [2.6, 4.4], "from": Vector2(-76, -80),
@@ -230,7 +230,7 @@ func _foes() -> void:
 			["goose", 54, -30], ["jack", 86, -14], ["skittle", 96, -8], ["goose", 92, 44], ["jack", 72, 50], ["goose", 18, 58],
 			["skittle", 12, 64], ["skittle", 6, 60], ["goose", -60, 48], ["jack", -52, 40]]:
 		foe(q[0], at(q[1], q[2]))
-	for q in [[-44, -34, "health"], [44, -84, "health"], [100, 26, "health"], [24, 86, "health"], [-24, -4, "bolts"]]:
+	for q in [[-44, -34, "health"], [44, -84, "health"], [100, 26, "health"], [24, 86, "health"], [-24, -4, "thorns"]]:
 		Pickup.place(self, at(q[0], q[1], 0.7), q[2], 25 if q[2] == "health" else 6)
 
 # ------------------------------------------------------------------ the story
@@ -289,7 +289,7 @@ func _talk_mull() -> void:
 		say([["Mulligan", ["Welcome to the Crazy Green! Six holes! No waiting! Nobody's waiting because nobody's come!",
 			"It's the goose. The Krell put a goose in charge, and nobody's allowed to finish. It says there's rules. There's only one rule: ball goes in hole."]],
 			["Jax", "I haven't got a club."],
-			["Mulligan", ["What's that on your back? That's a club. Stand behind the ball, face where you want it, and WALLOP.", "For the little ones, give it a tap with a shot from your blaster. Drive with the wrench, putt with the gun. That's what my mum taught me."]]], func():
+			["Mulligan", ["What's that on your back? That's a club. Stand behind the ball, face where you want it, and WALLOP.", "For the little ones, give it a tap with a shot from your blaster. Drive with the hammer, putt with the gun. That's what my mum taught me."]]], func():
 				Game.advance_quest("crazy_green")
 				for i in 6:
 					if Game.flags.has("golf_%d" % i) and Game.at_stage("crazy_green", 1):

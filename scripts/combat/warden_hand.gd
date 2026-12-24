@@ -1,6 +1,6 @@
 class_name WardenHand
 extends StaticBody3D
-## One of the Warden's crystal fists. Breakable by any weapon; the wrench hits it extra hard.
+## One of the Warden's crystal fists. Breakable by any weapon; the hammer hits it extra hard.
 
 var warden: Warden
 var side := 1
@@ -20,7 +20,7 @@ func _ready() -> void:
 func take_damage(amount: float, _from: Vector3, kind := "") -> void:
 	if broken or warden == null or not warden.active:
 		return
-	var dealt := amount * (2.0 if kind.begins_with("wrench") else 1.0)
+	var dealt := amount * (2.0 if kind.begins_with("hammer") else 1.0)
 	hp -= dealt
 	get_tree().call_group("hud", "damage_number", global_position + Vector3.UP * 1.4, dealt, dealt > amount)
 	Sfx.play_at("clang", global_position, -6.0, 1.3)

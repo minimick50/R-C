@@ -1,4 +1,4 @@
-"""Builds the Kestrel (Jax's ship) and the Krell frigate. Run: python ships.py <out_dir> [preview_dir] [name ...]"""
+"""Builds the Tuppence (Jax's ship) and the Krell frigate. Run: python ships.py <out_dir> [preview_dir] [name ...]"""
 import sys, os, math
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import *  # noqa: E402,F403
@@ -47,8 +47,8 @@ def wing(keys, mat, tipmat, tipx, n=28):
     return skinf(v, f, lambda x, y, z: tipmat if abs(x) > tipx else mat)
 
 
-if want("kestrel"):
-    t = Thing("kestrel")
+if want("tuppence"):
+    t = Thing("tuppence")
     span((-8.2, -0.2, -6.2), (8.2, 8.2, 10.4))
     KZ = [-4.62, -3.6, -1.0, 2.0, 4.4, 6.2, 7.8, 8.8, 9.35]
     KY = [3.50, 3.52, 3.52, 3.50, 3.40, 3.24, 3.04, 2.90, 2.84]

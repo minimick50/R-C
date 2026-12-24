@@ -357,8 +357,8 @@ func _build_landing() -> void:
 		smoke.queue_free()
 	var hatch := ship_root.global_position + Vector3(0, 0.5, -8.5)
 	_marker("ship_hatch", hatch)
-	Interactable.create(self, hatch, "Board the Kestrel", _on_ship_hatch, 3.5)
-	Interactable.create(self, hatch + Vector3(3.0, 0, 0), "Rest on the Kestrel (save, restore health)", _on_ship_rest, 3.0)
+	Interactable.create(self, hatch, "Board the Tuppence", _on_ship_hatch, 3.5)
+	Interactable.create(self, hatch + Vector3(3.0, 0, 0), "Rest on the Tuppence (save, restore health)", _on_ship_rest, 3.0)
 	korr_ship = Tidelands.frigate(self, Foundry.point(Foundry.LANDING.x + 20.0, Foundry.LANDING.y + 6.0, -1.0), deg_to_rad(-20.0), 0.42)
 	Build.label(korr_ship, "THE VERDICT", Vector3(0, 13.0, 0), Color(0.95, 0.75, 0.3), 90)
 	for i in 4:
@@ -500,7 +500,7 @@ func _build_yard() -> void:
 	_marker("yard_pad", _yd(0, -10, 0.5))
 	var tower := Structures.stand(self, "krell/tower", _yd(-18, 8), Vector3(7, 12, 7))
 	Cottage.board(tower, "LANE EXTRACTION, KALDRA", Vector3(0, 10.6, 3.05), Color(0.1, 0.11, 0.13), "metal", Color(1.0, 0.78, 0.25), 9.0)
-	# The flak guns that keep the Kestrel out of the sky
+	# The flak guns that keep the Tuppence out of the sky
 	for k in 3:
 		Structures.stand(self, "krell/flak", _yd(10.0 + k * 7.0, 10.0), Vector3(3.2, 3.0, 3.2), 1.0, {}, 180.0 + 20.0 * k)
 	Build.label(self, "FLAK BATTERY", _yd(17, 10, 7.0), Color(1.0, 0.8, 0.3), 48)
@@ -761,9 +761,9 @@ func _build_pickups() -> void:
 	for i in 3:
 		var a: Vector2 = Foundry.ANCHORS[i]
 		Pickup.place(self, Foundry.point(a.x + 5.0, a.y + 4.0, 0.6), "health", 25)
-	for s in [[Vector2(-70, 70), "bolts"], [Vector2(-10, 80), "health"], [Vector2(40, 96), "bolts"], [Vector2(110, 70), "health"],
-			[Vector2(60, 14), "health"], [Vector2(-6, -40), "health"], [Vector2(40, -70), "bolts"], [Vector2(96, -100), "health"],
-			[Vector2(-40, -78), "bolts"], [Vector2(140, -40), "health"]]:
+	for s in [[Vector2(-70, 70), "thorns"], [Vector2(-10, 80), "health"], [Vector2(40, 96), "thorns"], [Vector2(110, 70), "health"],
+			[Vector2(60, 14), "health"], [Vector2(-6, -40), "health"], [Vector2(40, -70), "thorns"], [Vector2(96, -100), "health"],
+			[Vector2(-40, -78), "thorns"], [Vector2(140, -40), "health"]]:
 		Pickup.place(self, Foundry.point(s[0].x, s[0].y, 0.6), s[1], 25 if s[1] == "health" else 4)
 	for k in 4:
 		var a2 := PI * 0.25 + k * TAU / 4.0
@@ -771,7 +771,7 @@ func _build_pickups() -> void:
 		var pp := _fp(0.6) + Vector3(sin(a2) * r, 0, cos(a2) * r)
 		if pp.z < Foundry.FORGE.y - Foundry.ARENA_R + 14.0:
 			continue
-		Pickup.place(self, pp, "health" if k % 2 == 0 else "bolts", 25 if k % 2 == 0 else 4)
+		Pickup.place(self, pp, "health" if k % 2 == 0 else "thorns", 25 if k % 2 == 0 else 4)
 
 func _build_player() -> void:
 	player = Player.new()
@@ -982,7 +982,7 @@ func _intro() -> void:
 		Game.notify.emit("Foundry golems are stone-hided: lift them off their feet first, then hit them.", Color(1.0, 0.7, 0.45))
 		Game.save_game())
 
-# ================================================================== the Kestrel
+# ================================================================== the Tuppence
 func _on_ship_hatch() -> void:
 	var opts := []
 	if Game.at_stage("great_forge", 3) or Game.is_quest_done("great_forge"):
@@ -1396,7 +1396,7 @@ func _talk_ilsa() -> void:
 			["Ilsa", "These three - here, here, and here. They don't end at a world. They just keep going. Off the edge of the map."],
 			["Jax", "That's where the Builders went."],
 			["Ilsa", "That's where the Builders went. And the Board knows the map exists now. They'll want it."],
-			["Jax", "Then we'd better use it before they do. Back to the Kestrel."],
+			["Jax", "Then we'd better use it before they do. Back to the Tuppence."],
 			["Pip", "New delivery! Recipient: unknown. Address: off the edge of the map. I love this job."],
 		], func():
 			Game.advance_quest("great_forge")

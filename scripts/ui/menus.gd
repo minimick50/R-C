@@ -10,7 +10,6 @@ const QuestData := preload("res://scripts/quests.gd")
 var root: Control
 var current := ""
 var player: Player
-var map_texture: ImageTexture
 var _content: VBoxContainer
 var _map_canvas: Control
 var shop_title := "DEZ'S TRADING POST"
@@ -21,11 +20,11 @@ const TABS := [["pause", "PAUSED", "package"], ["journal", "JOURNAL", "book-open
 
 const SHOP := [
 	{"id": "blaster", "name": "Blaster: Focused Coils", "desc": "+30% blaster damage per rank", "cost": [40, 90, 160], "max": 3},
-	{"id": "crossbow", "name": "Thornbow: Tension Limbs", "desc": "+30% bolt damage. Rank 2: explosive bolt tips", "cost": [50, 120], "max": 2},
+	{"id": "crossbow", "name": "Thornbow: Tension Limbs", "desc": "+30% thorn damage. Rank 2: thorns with explosive tips", "cost": [50, 120], "max": 2},
 	{"id": "phaser", "name": "Phaser: Beam Lens", "desc": "+30% phaser damage per rank", "cost": [70, 140], "max": 2},
 	{"id": "scattergun", "name": "Scattergun: Choke Rails", "desc": "+30% scattergun damage per rank", "cost": [80, 150, 220], "max": 3},
 	{"id": "arc", "name": "Arc Caster: Capacitor Bank", "desc": "+30% arc damage per rank", "cost": [100, 180, 260], "max": 3},
-	{"id": "seeker", "name": "Seeker Swarm: Hot Warheads", "desc": "+30% rocket damage per rank", "cost": [120, 210, 300], "max": 3},
+	{"id": "seeker", "name": "Airmail: Express Rate", "desc": "+30% dart damage per rank", "cost": [120, 210, 300], "max": 3},
 	{"id": "frost", "name": "Frost Lance: Deep Chill", "desc": "+30% frost damage per rank (freezes faster)", "cost": [130, 220, 320], "max": 3},
 	{"id": "prism", "name": "Prism Cannon: Focus Lattice", "desc": "+30% beam damage per rank, charges faster", "cost": [150, 240, 340], "max": 3},
 	{"id": "grav", "name": "Grav Sling: Deep Well", "desc": "+30% well damage per rank, wider and longer wells", "cost": [170, 260, 360], "max": 3},
@@ -41,14 +40,14 @@ const SHOP := [
 	"desc": "When robots crowd in, Pip throws a popper that stops them in their tracks, longer per rank", "cost": [90, 180, 280], "max": 3},
 	{"id": "glider", "name": "Gust Glider: Wide Wings", "desc": "Glide faster and sink slower per rank", "cost": [240, 340, 460], "max": 3},
 	{"id": "postmark", "name": "Postmark: Fresh Ink", "desc": "Postmarks last 15 s longer and land 30% harder per rank", "cost": [260, 360, 480], "max": 3},
-	{"id": "ship_guns", "name": "Kestrel: Twin Cannons", "desc": "+25% cannon damage in space per rank", "cost": [150, 260, 380], "max": 3},
-	{"id": "ship_shield", "name": "Kestrel: Deflector", "desc": "+35 shield in space per rank", "cost": [150, 260, 380], "max": 3},
-	{"id": "ship_engine", "name": "Kestrel: Afterburners", "desc": "Flies 12% faster per rank", "cost": [130, 230, 340], "max": 3},
-	{"id": "ship_missiles", "name": "Kestrel: Missile Rack", "desc": "+2 missiles, and each hits 25% harder, per rank", "cost": [170, 280, 400], "max": 3},
-	{"id": "wrench", "name": "Wrench: Impact Core", "desc": "+35% melee damage per rank", "cost": [35, 80, 140], "max": 3},
+	{"id": "ship_guns", "name": "Tuppence: Twin Cannons", "desc": "+25% cannon damage in space per rank", "cost": [150, 260, 380], "max": 3},
+	{"id": "ship_shield", "name": "Tuppence: Deflector", "desc": "+35 shield in space per rank", "cost": [150, 260, 380], "max": 3},
+	{"id": "ship_engine", "name": "Tuppence: Afterburners", "desc": "Flies 12% faster per rank", "cost": [130, 230, 340], "max": 3},
+	{"id": "ship_missiles", "name": "Tuppence: Missile Rack", "desc": "+2 missiles, and each hits 25% harder, per rank", "cost": [170, 280, 400], "max": 3},
+	{"id": "hammer", "name": "Hammer: Impact Core", "desc": "+35% melee damage per rank", "cost": [35, 80, 140], "max": 3},
 	{"id": "armor", "name": "Courier Jacket Plating", "desc": "Take 12% less damage per rank", "cost": [60, 130], "max": 2},
-	{"id": "quiver", "name": "Bigger Quiver", "desc": "+6 maximum bolts", "cost": [30, 60], "max": 2},
-	{"id": "refill", "name": "Bolt Bundle", "desc": "Refill crossbow bolts", "cost": [10], "max": 99},
+	{"id": "quiver", "name": "Bigger Quiver", "desc": "Carry 6 more thorns", "cost": [30, 60], "max": 2},
+	{"id": "refill", "name": "Bundle of Thorns", "desc": "Refill the Thornbow", "cost": [10], "max": 99},
 	{"id": "medkit", "name": "Field Medkit", "desc": "Restore full health", "cost": [15], "max": 99},
 ]
 
@@ -64,11 +63,6 @@ func is_open() -> bool:
 	return visible
 
 func open(kind: String) -> void:
-	if kind == "map" and Frontier.here and player:
-		var out := Frontier.inside(player.global_position.x, player.global_position.z, 1.0)
-		if out != _map_out:
-			_map_out = out
-			map_texture = null
 	current = kind
 	visible = true
 	get_tree().paused = true
@@ -250,7 +244,7 @@ func _build_pause() -> void:
 		_pips(note, Game.tracked_quest)
 	else:
 		_text("No mission", 26, UI.GOLD, note).add_theme_font_override("font", UI.title_font)
-		_text("The galaxy map in the Kestrel shows where to go next.", 17, UI.CREAM, note)
+		_text("The galaxy map in the Tuppence shows where to go next.", 17, UI.CREAM, note)
 	note.add_child(HSeparator.new())
 	for row in _tally():
 		_row(note, row[0], row[1])
@@ -767,37 +761,33 @@ func _build_rogues() -> void:
 
 # ------------------------------------------------------------------ map
 const MAP_SIDE := 620.0
-var _map_relief: ImageTexture
-var _map_rise := 4.0
 
 func _build_map() -> void:
 	_title(_map_info()["title"])
-	if map_texture == null:
-		_survey()
+	var chart := _chart()
 	_map_canvas = Control.new()
 	_map_canvas.custom_minimum_size = Vector2(1028, MAP_SIDE)
 	_map_canvas.draw.connect(_draw_map)
 	_content.add_child(_map_canvas)
 	var sheet := TextureRect.new()
-	sheet.texture = map_texture
+	sheet.texture = chart[0]
 	sheet.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	sheet.size = Vector2.ONE * MAP_SIDE
 	sheet.show_behind_parent = true
 	sheet.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var m := ShaderMaterial.new()
 	m.shader = preload("res://shaders/chart.gdshader")
-	m.set_shader_parameter("tint", map_texture)
-	m.set_shader_parameter("relief", _map_relief)
+	m.set_shader_parameter("tint", chart[0])
+	m.set_shader_parameter("relief", chart[1])
 	m.set_shader_parameter("water", Terrain.water_level)
 	m.set_shader_parameter("span", float(_map_info()["half"]) * 2.0)
-	m.set_shader_parameter("rise", _map_rise)
+	m.set_shader_parameter("rise", chart[2])
 	sheet.material = m
 	_map_canvas.add_child(sheet)
 	_map_canvas.add_child(_map_notes())
 	if Frontier.here:
-		var b := _button("Show %s" % ("the way back" if _map_out else Frontier.here.p.title), func():
-			_map_out = not _map_out
-			map_texture = null
+		var b := _button("Show the whole world" if _map_near else "A closer look", func():
+			_map_near = not _map_near
 			_rebuild(), _map_canvas)
 		b.position = Vector2(MAP_SIDE + 30, MAP_SIDE - 52)
 		b.custom_minimum_size = Vector2(300, 46)
@@ -832,25 +822,35 @@ func _map_notes() -> Control:
 	_text("Orange diamond: where to go next\nBlue arrow: you\nM or Esc to close", 15, Color(0.6, 0.7, 0.75), col)
 	return col
 
-var _map_out := false        # showing the land beyond the pass instead of the old map
+var _map_near := false        # only the part Jax is in, instead of everything
+const OLD_LAND := 194.0       # how far the first land of a world reaches from its middle
 
+## What the chart shows. Where there is a second land beyond the pass, both are on one sheet, each where it really is.
 func _map_info() -> Dictionary:
 	var info := _old_map()
 	info["mid"] = Vector2.ZERO
-	var f := Frontier.here
-	if f and _map_out:
-		info["title"] = f.p.title.to_upper()
-		info["half"] = f.p.half
-		info["mid"] = f.p.mid
-		info["places"] = f.places()
-	elif f:
-		var g := f.p.out * 172.0 + f.p.side.abs() * f.p.gate_mid(172.0)
-		info["places"] = info["places"] + [[f.p.title, g]]
-	if QuarterPlans.PLANS.has(Game.location) and not _map_out:
-		info["places"] = info["places"] + [[QuarterPlans.PLANS[Game.location]["name"], QuarterPlans.PLANS[Game.location]["at"]]]
-	if Undermail.KIOSKS.has(Game.location) and not _map_out:
+	var places: Array = info["places"]
+	if QuarterPlans.PLANS.has(Game.location):
+		places = places + [[QuarterPlans.PLANS[Game.location]["name"], QuarterPlans.PLANS[Game.location]["at"]]]
+	if Undermail.KIOSKS.has(Game.location):
 		var k: Array = Undermail.KIOSKS[Game.location]
-		info["places"] = info["places"] + [["The Undermail", Vector2(k[0], k[1])]]
+		places = places + [["The Undermail", Vector2(k[0], k[1])]]
+	var f := Frontier.here
+	if f:
+		var there := f.places()
+		if not _map_near:
+			var all := Rect2(-OLD_LAND, -OLD_LAND, OLD_LAND * 2.0, OLD_LAND * 2.0).merge(Rect2(f.p.mid - Vector2.ONE * f.p.half, Vector2.ONE * f.p.half * 2.0))
+			info["mid"] = all.get_center()
+			info["half"] = maxf(all.size.x, all.size.y) * 0.5 + 6.0
+			places = places + there.filter(func(q): return q[0] != "Way back")
+		elif player and Frontier.inside(Indoors.spot(player).x, Indoors.spot(player).z, 1.0):
+			info["title"] = f.p.title.to_upper()
+			info["half"] = f.p.half
+			info["mid"] = f.p.mid
+			places = there
+		else:
+			places = places + [[f.p.title, f.p.out * 172.0 + f.p.side.abs() * f.p.gate_mid(172.0)]]
+	info["places"] = places
 	return info
 
 func _old_map() -> Dictionary:
@@ -863,43 +863,94 @@ func _old_map() -> Dictionary:
 		["Sunken Observatory", Terrain.RUINS], ["East grove", Terrain.GROVE], ["Western gully", Terrain.GULLY]],
 	}
 
-## Walks the world once and notes the colour and height of the ground: the chart is drawn from that.
-func _survey() -> void:
+# The charts drawn so far, by what they show: [colours, heights, metres between contour lines]
+var _charts := {}
+var _sheet := {}             # the one on the drawing board
+
+func _chart_key() -> String:
+	if Frontier.here == null or not _map_near:
+		return "all"
+	var at := Indoors.spot(player) if player else Vector3.ZERO
+	return "new" if Frontier.inside(at.x, at.z, 1.0) else "old"
+
+func _lay_sheet(key: String) -> void:
+	var info := _map_info()
+	var n := 250 if key == "all" and Frontier.here else 200
+	_sheet = {"key": key, "n": n, "i": 0, "half": float(info["half"]), "mid": info["mid"], "low": INF, "high": -INF,
+		"tint": Image.create(n, n, false, Image.FORMAT_RGB8), "relief": Image.create(n, n, false, Image.FORMAT_RF)}
+
+## Walks the world and notes the colour and height of the ground: the chart is drawn from that. It goes on for as long as it is
+## given, in millionths of a second, and carries on from there the next time.
+func _survey(time: int) -> void:
 	var w := get_parent()
 	var painted: bool = w != null and w.has_method("map_color")
-	var half: float = _map_info()["half"]
-	var mid: Vector2 = _map_info()["mid"]
 	# Down in the Undermail the ground is a floor: the chart is still of the world above
 	var floor_ := Terrain.height_override
 	if Indoors.outside != Vector3.INF:
 		Terrain.height_override = Indoors.surface
-	var n := 200
-	var tint := Image.create(n, n, false, Image.FORMAT_RGB8)
-	var relief := Image.create(n, n, false, Image.FORMAT_RF)
-	var low := INF
-	var high := -INF
-	for y in n:
-		for x in n:
-			var wx := mid.x - half + (x + 0.5) * half * 2.0 / n
-			var wz := mid.y - half + (y + 0.5) * half * 2.0 / n
-			var h := maxf(Terrain.height_at(wx, wz), -110.0)
-			relief.set_pixel(x, y, Color(h, 0, 0))
-			if h > -50.0 and h > Terrain.water_level:
-				low = minf(low, h)
-				high = maxf(high, h)
-			if _map_out:
-				var road := Frontier.here.road_distance(Vector2(wx, wz))
-				tint.set_pixel(x, y, Frontier.here.map_tint(wx, wz, h, road))
+	var land := Frontier.here
+	var n: int = _sheet["n"]
+	var half: float = _sheet["half"]
+	var mid: Vector2 = _sheet["mid"]
+	var tint: Image = _sheet["tint"]
+	var relief: Image = _sheet["relief"]
+	var i: int = _sheet["i"]
+	var until := Time.get_ticks_usec() + time
+	while i < n * n and (i % 24 != 0 or Time.get_ticks_usec() < until):
+		var x := i % n
+		var y := i / n
+		i += 1
+		var wx := mid.x - half + (x + 0.5) * half * 2.0 / n
+		var wz := mid.y - half + (y + 0.5) * half * 2.0 / n
+		var beyond := land != null and wx * land.p.out.x + wz * land.p.out.y > 200.0
+		if land:
+			var l := land.p.local(wx, wz)
+			if land.p.rim(l.x, l.y) > 1.02 if beyond else maxf(absf(wx), absf(wz)) > OLD_LAND + 6.5:
+				# Bare paper round the edge of what has been surveyed
+				relief.set_pixel(x, y, Color(-400.0, 0, 0))
+				tint.set_pixel(x, y, Color(0.93, 0.85, 0.68))
 				continue
-			if painted:
-				tint.set_pixel(x, y, w.map_color(wx, wz))
-				continue
+		var h := maxf(Terrain.height_at(wx, wz), -110.0)
+		relief.set_pixel(x, y, Color(h, 0, 0))
+		if h > -50.0 and h > Terrain.water_level:
+			_sheet["low"] = minf(_sheet["low"], h)
+			_sheet["high"] = maxf(_sheet["high"], h)
+		if beyond:
+			tint.set_pixel(x, y, land.map_tint(wx, wz, h, land.road_distance(Vector2(wx, wz))))
+		elif painted:
+			tint.set_pixel(x, y, w.map_color(wx, wz))
+		else:
 			var pd := Terrain.path_distance(Vector2(wx, wz))
 			tint.set_pixel(x, y, Color(0.75, 0.6, 0.4) if pd < 2.5 else Terrain.ground_color(wx, wz, h, pd))
 	Terrain.height_override = floor_
-	map_texture = ImageTexture.create_from_image(tint)
-	_map_relief = ImageTexture.create_from_image(relief)
-	_map_rise = clampf((high - low) / 9.0, 1.5, 12.0) if high > low else 4.0
+	_sheet["i"] = i
+	if i >= n * n:
+		var low: float = _sheet["low"]
+		var high: float = _sheet["high"]
+		_charts[_sheet["key"]] = [ImageTexture.create_from_image(tint), ImageTexture.create_from_image(relief),
+			clampf((high - low) / 9.0, 1.5, 12.0) if high > low else 4.0]
+		_sheet = {}
+
+## The big chart is drawn a little at a time once a level is up, so that it is there when it is wanted.
+func _process(delta: float) -> void:
+	if visible or _charts.has("all") or player == null:
+		return
+	_chart_wait -= delta
+	if _chart_wait > 0.0:
+		return
+	if _sheet.is_empty():
+		_lay_sheet("all")
+	_survey(1400)
+
+var _chart_wait := 5.0
+
+func _chart() -> Array:
+	var key := _chart_key()
+	if not _charts.has(key):
+		if _sheet.get("key", "") != key:
+			_lay_sheet(key)
+		_survey(1 << 40)
+	return _charts[key]
 
 func _draw_map() -> void:
 	var side := MAP_SIDE
@@ -911,26 +962,31 @@ func _draw_map() -> void:
 		return (Vector2((p.x - mid.x + half) / (half * 2.0), (p.z - mid.y + half) / (half * 2.0)) * side).clamp(Vector2(8, 8), Vector2(side - 8, side - 8))
 	var ink := Color(0.16, 0.1, 0.08)
 	var font := UI.bold_font
+	var type := 13 if info["places"].size() > 11 else 15
+	var tag := type + 7.0
 	c.draw_rect(Rect2(0, 0, side, side), ink, false, 3.0)
 	c.draw_rect(Rect2(7, 7, side - 14, side - 14), Color(ink, 0.55), false, 1.0)
 	# Place names on little paper flags, kept clear of each other and of the edges
 	var taken: Array[Rect2] = []
 	for pl in info["places"]:
 		var mp: Vector2 = to_map.call(Vector3(pl[1].x, 0, pl[1].y))
-		var wide := font.get_string_size(pl[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x + 14.0
-		var best := Rect2(mp + Vector2(11, -11), Vector2(wide, 22))
-		for off in [Vector2(11, -11), Vector2(-11 - wide, -11), Vector2(-wide * 0.5, 11), Vector2(-wide * 0.5, -33), Vector2(11, 12), Vector2(11, -34)]:
-			var r := Rect2(mp + off, Vector2(wide, 22))
+		var wide := font.get_string_size(pl[0], HORIZONTAL_ALIGNMENT_LEFT, -1, type).x + 14.0
+		var best := Rect2(mp + Vector2(11, -11), Vector2(wide, tag))
+		best.position = best.position.clamp(Vector2(9, 9), Vector2(side - 9 - wide, side - 9 - tag))
+		for off in [Vector2(11, -11), Vector2(-11 - wide, -11), Vector2(-wide * 0.5, 11), Vector2(-wide * 0.5, -33), Vector2(11, 12), Vector2(11, -34),
+				Vector2(-11 - wide, 12), Vector2(-11 - wide, -34), Vector2(24, -11), Vector2(-24 - wide, -11), Vector2(-wide * 0.5, 30),
+				Vector2(-wide * 0.5, -52)]:
+			var r := Rect2(mp + off, Vector2(wide, tag))
 			if r.position.x > 8 and r.end.x < side - 8 and r.position.y > 8 and r.end.y < side - 8 and not taken.any(func(o: Rect2) -> bool: return o.intersects(r)):
 				best = r
 				break
 		taken.append(best)
-		c.draw_circle(mp, 6.5, ink)
-		c.draw_circle(mp, 4.0, Color(0.98, 0.9, 0.7))
+		c.draw_circle(mp, 6.5 if type > 13 else 5.5, ink)
+		c.draw_circle(mp, 4.0 if type > 13 else 3.3, Color(0.98, 0.9, 0.7))
 		c.draw_rect(Rect2(best.position + Vector2(2, 2), best.size), Color(0, 0, 0, 0.3))
 		c.draw_rect(best, Color(0.97, 0.91, 0.76, 0.94))
 		c.draw_rect(best, ink, false, 1.2)
-		c.draw_string(font, best.position + Vector2(7, 16), pl[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 15, ink)
+		c.draw_string(font, best.position + Vector2(7, type + 1.0), pl[0], HORIZONTAL_ALIGNMENT_LEFT, -1, type, ink)
 	var target := Game.tracked_marker_node()
 	if target and Indoors.outside == Vector3.INF:
 		var tp: Vector2 = to_map.call(target.global_position)
@@ -1032,7 +1088,7 @@ func _build_shop() -> void:
 
 func _rank(id: String) -> int:
 	match id:
-		"quiver": return int((Game.max_bolts - 12) / 6)
+		"quiver": return int((Game.max_thorns - 12) / 6)
 		"refill", "medkit": return 0
 	return Game.upgrades.get(id, 0)
 
@@ -1042,10 +1098,10 @@ func _buy(item: Dictionary, cost: int) -> void:
 	Game.credits -= cost
 	match item["id"]:
 		"quiver":
-			Game.max_bolts += 6
-			Game.bolts += 6
+			Game.max_thorns += 6
+			Game.thorns += 6
 		"refill":
-			Game.bolts = Game.max_bolts
+			Game.thorns = Game.max_thorns
 		"medkit":
 			Game.health = Game.max_health
 		_:

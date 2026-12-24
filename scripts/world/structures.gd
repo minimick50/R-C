@@ -1,6 +1,6 @@
 class_name Structures
 extends RefCounted
-## Builders for the Kestrel, Mossgate, the bridge, Varn's camp and the Sunken Observatory.
+## Builders for the Tuppence, Mossgate, the bridge, Varn's camp and the Sunken Observatory.
 
 # ------------------------------------------------------------------ materials
 static var _stake: ArrayMesh
@@ -60,7 +60,7 @@ static func m_wood_dark() -> Material: return Build.mat(Color(0.32, 0.22, 0.14),
 static func m_stone() -> Material: return Build.mat(Color(0.55, 0.56, 0.5), 0.9, 0.0, 0.0, "masonry")
 static func m_stone_dark() -> Material: return Build.mat(Color(0.4, 0.43, 0.38), 0.95, 0.0, 0.0, "masonry")
 
-# ------------------------------------------------------------------ the Kestrel
+# ------------------------------------------------------------------ the Tuppence
 ## Jax's courier ship. Faces +Z (nose). Returns the ship root; its cargo ramp is at the back (-Z).
 static func ship(parent: Node3D, pos: Vector3, yaw_deg: float) -> Node3D:
 	var root := Node3D.new()
@@ -70,11 +70,11 @@ static func ship(parent: Node3D, pos: Vector3, yaw_deg: float) -> Node3D:
 	var body := StaticBody3D.new()
 	root.add_child(body)
 	var y0 := 2.2
-	var model := Models.make("kestrel", {"glass_canopy": Color(0.3, 0.65, 0.9, 0.4)})
+	var model := Models.make("tuppence", {"glass_canopy": Color(0.3, 0.65, 0.9, 0.4)})
 	body.add_child(model)
 	root.set_meta("model", model)
 	Models.part(model, "tail_door").visible = false
-	var name_l := Build.label(body, "KESTREL", Vector3(2.3, y0 + 1.75, 2.75), Color(0.15, 0.2, 0.3), 110, false)
+	var name_l := Build.label(body, "TUPPENCE", Vector3(2.3, y0 + 1.75, 2.75), Color(0.15, 0.2, 0.3), 110, false)
 	name_l.rotation_degrees.y = 90
 	name_l.outline_size = 0
 	var co_l := Build.label(body, "STARLINE COURIERS", Vector3(-2.3, y0 + 1.75, 2.75), Color(0.95, 0.5, 0.15), 60, false)

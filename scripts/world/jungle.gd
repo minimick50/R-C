@@ -318,16 +318,16 @@ func _marker(id: String, pos: Vector3) -> Node3D:
 	return n
 
 func _build_places() -> void:
-	# The Kestrel at the landing clearing: nose to the south cliffs, cargo ramp facing the trail north
+	# The Tuppence at the landing clearing: nose to the south cliffs, cargo ramp facing the trail north
 	var sp := Terrain.SHIP
 	ship_root = Structures.ship(self, Vector3(sp.x, Terrain.height_at(sp.x, sp.y), sp.y), 0.0)
 	var hatch := ship_root.global_position + Vector3(0, 0.5, -8.5)
 	_marker("ship_hatch", hatch)
 	Interactable.create(self, hatch, "Open cargo hatch", _on_ship_hatch, 3.5, func():
 		return Game.at_stage("touchdown", 0))
-	Interactable.create(self, hatch + Vector3(0, 0.01, 0), "Board the Kestrel and launch", _on_ship_hatch, 3.5, func():
+	Interactable.create(self, hatch + Vector3(0, 0.01, 0), "Board the Tuppence and launch", _on_ship_hatch, 3.5, func():
 		return Game.at_stage("liftoff", 1) or Game.is_quest_done("liftoff"))
-	Interactable.create(self, hatch + Vector3(3.0, 0, 0), "Rest on the Kestrel (save, restore health)", _on_ship_rest, 3.0, func():
+	Interactable.create(self, hatch + Vector3(3.0, 0, 0), "Rest on the Tuppence (save, restore health)", _on_ship_rest, 3.0, func():
 		return not Game.at_stage("touchdown", 0) and not Game.at_stage("liftoff", 1))
 	# Mossgate
 	town = Structures.town(self, Vector3(0, 4.0, 0))
@@ -460,7 +460,7 @@ func _build_npcs() -> void:
 	var folk_lines := {
 		"Tomas": "I only ate the leaves once. People need to let it go.",
 		"Neve": "Freighters used to stop here every week. Since Krell showed up, it's more like every month.",
-		"Arjun": "If you're heading out, take bolts. Krell plating shrugs off a lot, but not a good bolt.",
+		"Arjun": "If you're heading out, take thorns. Krell plating shrugs off a lot, but not a good thorn.",
 		"Lia": "Ilsa taught my kids to read the old observatory glyphs. She'd better come back.",
 		"Old Fen": "Forty years on Verdance. The jungle's never been the problem. It's the people who come to dig it up.",
 	}
@@ -533,8 +533,8 @@ func _build_pickups() -> void:
 		if f:
 			f.collected.connect(_on_glowfruit)
 	# Supplies along the way
-	for s in [[Vector2(-2, 100), "health"], [Vector2(20, -64), "bolts"], [Vector2(48, -96), "health"], [Vector2(10, -118), "bolts"],
-			[Vector2(-14, -108), "health"], [Vector2(-76, 8), "health"], [Vector2(-12, -138), "bolts"]]:
+	for s in [[Vector2(-2, 100), "health"], [Vector2(20, -64), "thorns"], [Vector2(48, -96), "health"], [Vector2(10, -118), "thorns"],
+			[Vector2(-14, -108), "health"], [Vector2(-76, 8), "health"], [Vector2(-12, -138), "thorns"]]:
 		Pickup.place(self, _ground(s[0].x, s[0].y, 0.6), s[1], 25 if s[1] == "health" else 4)
 
 func _build_player() -> void:
@@ -679,15 +679,15 @@ func _on_ship_hatch() -> void:
 	if Game.at_stage("touchdown", 0):
 		Sfx.play("pickup")
 		Game.give_weapon("blaster")
-		Game.give_weapon("wrench")
+		Game.give_weapon("hammer")
 		player.equip("blaster")
 		player._update_weapon_visibility()
 		_talk([
-			["Jax", "Courier blaster, Impact Wrench, and one parcel addressed to Dr. Ilsa Varn, Mossgate. Let's get paid."],
-			["Pip", "Reminder: left mouse fires, right mouse aims, F swings the wrench. The blaster overheats if you hold the trigger like you hold opinions."],
+			["Jax", "Courier blaster, Stamp Hammer, and one parcel addressed to Dr. Ilsa Varn, Mossgate. Let's get paid."],
+			["Pip", "Reminder: left mouse fires, right mouse aims, F swings the hammer. The blaster overheats if you hold the trigger like you hold opinions."],
 		], func():
-			Game.notify.emit("Got the Courier Blaster and the Impact Wrench", Color(1.0, 0.8, 0.4))
-			Game.notify.emit("Left mouse fire  |  Right mouse aim  |  F wrench (press repeatedly for a combo)", Color(0.85, 0.9, 0.95))
+			Game.notify.emit("Got the Courier Blaster and the Stamp Hammer", Color(1.0, 0.8, 0.4))
+			Game.notify.emit("Left mouse fire  |  Right mouse aim  |  F hammer (press repeatedly for a combo)", Color(0.85, 0.9, 0.95))
 			Game.advance_quest("touchdown"))
 	elif Game.at_stage("liftoff", 1) or Game.is_quest_done("liftoff"):
 		var opts := [["Launch for Port Halcyon", _launch]]
@@ -735,7 +735,7 @@ func _talk_dez() -> void:
 		], func(): Game.advance_quest("signed_for"))
 		return
 	_talk([
-		["Dez", ["Dez's Trading Post. Upgrades, bolts, medkits. Credits only.",
+		["Dez", ["Dez's Trading Post. Upgrades, thorns, medkits. Credits only.",
 		"Krell parts sell well. Bring me some and I'll make you an offer.",
 		"That jacket's seen better days. I can plate it for you."].pick_random()],
 		_choice([
@@ -796,11 +796,11 @@ func _talk_kito() -> void:
 		_talk([
 			["Kito", "So you're Oona's courier. You any good with something quieter than that blaster?"],
 			["Jax", "I deliver parcels. I'm adaptable."],
-			["Kito", "This is a Thornbow. Bolts hit hard, fly a bit slower, and drop over distance. Krell plating hates them."],
+			["Kito", "This is a Thornbow. It shoots thorns, long as your arm. They hit hard, fly a bit slower, and drop over distance. Krell plating hates them."],
 			["Kito", "Three targets downrange. Knock them all down. Press 2 to switch to it."],
 			func():
 				Game.give_weapon("crossbow")
-				Game.bolts = Game.max_bolts
+				Game.thorns = Game.max_thorns
 				player.equip("crossbow")
 				Game.notify.emit("Got the Thornbow Crossbow  (2)", Color(0.5, 1.0, 0.4)),
 		], func(): Game.advance_quest("off_the_map"))
@@ -812,18 +812,18 @@ func _talk_kito() -> void:
 			_talk([["Kito", "Three targets, courier. Aim a little high on the far ones."]])
 		return
 	_talk([["Kito", ["The jungle's quiet when Krell isn't stomping through it.", "Bring Ilsa home.",
-		"Low on bolts? Dez sells them, and Krell bots drop them."].pick_random()]])
-	if Game.weapons.has("crossbow") and Game.bolts < Game.max_bolts:
-		Game.bolts = Game.max_bolts
+		"Low on thorns? Dez sells them, and Krell bots drop them."].pick_random()]])
+	if Game.weapons.has("crossbow") and Game.thorns < Game.max_thorns:
+		Game.thorns = Game.max_thorns
 		Game.stats_changed.emit()
-		Game.notify.emit("Kito refilled your bolts.", Color(0.5, 1.0, 0.4))
+		Game.notify.emit("Kito refilled your thorns.", Color(0.5, 1.0, 0.4))
 
 func _kito_done() -> void:
 	_talk([
 		["Kito", "Not bad. Keep the Thornbow - you'll need it more than I will."],
 		["Kito", "Ilsa's camp is northeast along the trail. One more thing: the observatory crystals ring when something hits them hard. Ilsa always said that place was built to listen."],
 		func():
-			Game.bolts = Game.max_bolts
+			Game.thorns = Game.max_thorns
 			Game.stats_changed.emit(),
 	], func(): Game.advance_quest("off_the_map", 2))
 
@@ -836,8 +836,8 @@ func _on_target_hit(index: int) -> void:
 	# Counter completion moves the quest to stage 2 automatically; let Kito comment.
 	if Game.quest_stage("off_the_map") == 2 and not Game.flags.has("kito_praised"):
 		Game.flags["kito_praised"] = true
-		Game.say("Kito", "Nice shooting! Ilsa's camp is up the north trail. Take bolts from the crate if you need them.")
-		Game.bolts = Game.max_bolts
+		Game.say("Kito", "Nice shooting! Ilsa's camp is up the north trail. Take thorns from the crate if you need them.")
+		Game.thorns = Game.max_thorns
 		Game.stats_changed.emit()
 
 func _on_reach_camp() -> void:
@@ -870,7 +870,7 @@ func _clue_case() -> void:
 	camp["case_node"].visible = true
 	_talk([
 		["Jax", "A Varn-pattern phaser. Ilsa left this behind?"],
-		["Pip", "There's a note: 'For phase-locked shields. Do not point at your feet.' Krell machines use phase shields. Blasters and bolts barely scratch them."],
+		["Pip", "There's a note: 'For phase-locked shields. Do not point at your feet.' Krell machines use phase shields. Blasters and thorns barely scratch them."],
 		func():
 			Game.give_weapon("phaser")
 			Game.notify.emit("Got the Varn Phaser  (3)  -  hold fire for a continuous beam", Color(0.4, 0.8, 1.0)),
@@ -881,7 +881,7 @@ func _on_reach_ruins() -> void:
 		_set_checkpoint(Vector3(Terrain.RUINS.x + 34, Terrain.height_at(Terrain.RUINS.x + 34, Terrain.RUINS.y) + 0.5, Terrain.RUINS.y), -PI * 0.5)
 		hud.show_area("THE SUNKEN OBSERVATORY")
 		Game.advance_quest("off_the_map")
-		Game.say("Pip", "Three pylons, three crystals, one gate. A crossbow bolt should wake them up.")
+		Game.say("Pip", "Three pylons, three crystals, one gate. A thorn from the crossbow should wake them up.")
 
 func _on_crystal_hit(index: int) -> void:
 	Game.flags["pylon_%d" % index] = true
@@ -932,7 +932,7 @@ func _on_boss_defeated() -> void:
 	_set_gate(true)
 	ruins["dome_door_mesh"].material_override = Build.glow(Color(0.35, 0.95, 1.0), 1.5)
 	Game.say("Pip", "Excavator down! Ilsa's life signs are inside the dome - the door's unlocked.")
-	Pickup.drop(self, boss.global_position + Vector3.UP * 3.0, "bolts", 6)
+	Pickup.drop(self, boss.global_position + Vector3.UP * 3.0, "thorns", 6)
 
 func _on_dome_door() -> void:
 	_talk([
@@ -945,7 +945,7 @@ func _on_dome_door() -> void:
 		["Jax", "And you need a ride."],
 		["Ilsa", "I need a pilot. I can pay. Better than Krell, anyway."],
 		_choice([
-			["Pack your things. The Kestrel leaves when you're ready.", func():
+			["Pack your things. The Tuppence leaves when you're ready.", func():
 				dialogue.replace_remaining([["Ilsa", "Then I'll meet you in Mossgate. Oona will want to hear about this."]])],
 			["Depends. How much better?", func():
 				dialogue.replace_remaining([
@@ -963,7 +963,7 @@ func _on_dome_door() -> void:
 
 func _talk_ilsa() -> void:
 	if Game.is_quest_done("liftoff") or Game.at_stage("liftoff", 1):
-		_talk([["Ilsa", "My things are aboard the Kestrel. Whenever you're ready, pilot."]])
+		_talk([["Ilsa", "My things are aboard the Tuppence. Whenever you're ready, pilot."]])
 	else:
 		_talk([["Ilsa", "Talk to Oona first. Then let's get off this planet before Krell sends another machine."]])
 

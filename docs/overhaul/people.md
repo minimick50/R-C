@@ -1,8 +1,8 @@
-# People of Cosmic Courier: characters, styles, touch points, load, design brief
+# People of Jax and Pip Adventures: characters, styles, touch points, load, design brief
 
-Source of truth: /home/user/CosmicCourier (read only). Line numbers are for the files as of this read.
+Source of truth: /home/user/JaxAndPipAdventures (read only). Line numbers are for the files as of this read.
 Colours are Godot `Color(r,g,b)` floats. Godot space: Y up, characters face +Z.
-**Sides are mirrored in the names.** `arm_r`, `hand_r`, `leg_r` and every `_r` bone sit at +X, but a figure facing +Z has its anatomical LEFT at +X. So "right-hand" guns and the wrench are in the character's left hand, and the aegis and bulwark shields are on the anatomical right arm. Jax's stowed wrench (torso x +0.3) does appear on his left in captures. In this report `_r` always means +X. Keep the names; place asymmetric details by X sign, not by the word left or right. Related: the shoulder camera sits on Jax's anatomical right (player.gd:225, x +0.65), so his gun is on the far side of his body when aiming. Mirroring the figure would fix that but touches the glb, clips, wrench stow and gauntlet, so decide it before modelling people.
+**Sides are mirrored in the names.** `arm_r`, `hand_r`, `leg_r` and every `_r` bone sit at +X, but a figure facing +Z has its anatomical LEFT at +X. So "right-hand" guns and the hammer are in the character's left hand, and the aegis and bulwark shields are on the anatomical right arm. Jax's stowed hammer (torso x +0.3) does appear on his left in captures. In this report `_r` always means +X. Keep the names; place asymmetric details by X sign, not by the word left or right. Related: the shoulder camera sits on Jax's anatomical right (player.gd:225, x +0.65), so his gun is on the far side of his body when aiming. Mirroring the figure would fix that but touches the glb, clips, hammer stow and gauntlet, so decide it before modelling people.
 Blender space (tools/blender): Z up, faces -Y, `_r` is +X there too.
 
 ## 0. Things to know first
@@ -57,7 +57,7 @@ Style shorthand below lists the complete dictionary passed to `build()`. When a 
 | Dr. Anwen Saar (`saar`) | Meteorologist | tessaly.gd:713 | Weather Eyes side quest | In love with terrible weather | skin (0.45,0.32,0.25), hair (0.12,0.1,0.1), hair_style "long", top (0.92,0.92,0.95), top2 (0.35,0.5,0.9), pants (0.25,0.28,0.4), hat "goggles" |
 | Kasimir (`kasimir`) | Hunter | tessaly.gd:716 | Frostjaw bounty | Gentle old hunter who feeds the beasts | skin (0.78,0.6,0.48), hair (0.4,0.38,0.36), hair_style "long", top (0.45,0.35,0.25), top2 (0.85,0.82,0.75), pants (0.3,0.25,0.2), beard true, hat "cap", scale 1.1 |
 | Neve Oduya (`oduya`) | Elder of Saltreach | solenne.gd:704 | Leader of Saltreach; main quest | Oldest and loudest, warm, sharp memory | skin (0.42,0.29,0.22), hair (0.88,0.88,0.86), hair_style "bun", top (0.25,0.5,0.75), top2 (0.95,0.85,0.6), pants (0.3,0.28,0.3), scale 1 |
-| Zara Okafor (`zara`) | Tinkerer | solenne.gd:707 | Gives the Seeker Swarm; shop | Light-fingered genius, a bit frightening | skin (0.5,0.34,0.25), hair (0.1,0.08,0.07), hair_style "short", top (0.9,0.5,0.2), top2 (0.25,0.25,0.28), pants (0.3,0.3,0.32), hat "goggles", gloves (0.25,0.2,0.15) |
+| Zara Okafor (`zara`) | Tinkerer | solenne.gd:707 | Gives the Airmail; shop | Light-fingered genius, a bit frightening | skin (0.5,0.34,0.25), hair (0.1,0.08,0.07), hair_style "short", top (0.9,0.5,0.2), top2 (0.25,0.25,0.28), pants (0.3,0.3,0.32), hat "goggles", gloves (0.25,0.2,0.15) |
 | Tamsin Hale (`tamsin`) | Farmer | solenne.gd:710 | Wind pumps side quest | Plain, grateful, stubborn farmer | skin (0.88,0.7,0.55), hair (0.75,0.42,0.2), hair_style "long", top (0.4,0.6,0.3), top2 (0.85,0.8,0.65), pants (0.4,0.32,0.22), hat "ranger" |
 | Matteo Reyes (`matteo`) | Mail Rider | solenne.gd:713 | Courier race side quest | Boastful, sunny, terrible liar | skin (0.75,0.55,0.42), hair (0.2,0.14,0.1), hair_style "short", top (0.78,0.25,0.3), top2 (0.9,0.85,0.75), pants (0.28,0.3,0.4), hat "cap", stubble true |
 | Wren (`wren`) | Lookout | solenne.gd:719 | Receives Matteo's parcel (a cake) | Amused, sharp-eyed | skin (0.66,0.48,0.38), hair (0.3,0.2,0.12), hair_style "bun", top (0.6,0.45,0.3), top2 (0.85,0.3,0.25), pants (0.35,0.3,0.25), hat "goggles" |
@@ -245,8 +245,8 @@ Hand node convention: with the arm hanging, hand -Y points along the fingers (do
 | Where | Parent | What | Local transform |
 |---|---|---|---|
 | player.gd:134-137 | hand_r | 10 guns from `Gear.*`, one visible | pos (0,-0.02,0.02), rot (-90,0,0) deg |
-| player.gd:140, 198-202 | torso | wrench stowed | pos (0.3,0.05,-0.38), rot (0,0,150) |
-| player.gd:205-208 | hand_r | wrench drawn, via `reparent(node, false)` | pos 0, rot (90,0,0). Head of the wrench is at +Y 0.7 |
+| player.gd:140, 198-202 | torso | hammer stowed | pos (0.3,0.05,-0.38), rot (0,0,150) |
+| player.gd:205-208 | hand_r | hammer drawn, via `reparent(node, false)` | pos 0, rot (90,0,0). Head of the hammer is at +Y 0.7 |
 | player.gd:156 | torso | glider.glb | identity; scale tweened (0.15,0.6,0.6) to 1 at 391-393. The mesh was fitted to the Jax glide pose and torso origin 0.95 |
 | enemy.gd:228-232 | hand_r | `Gear.blaster()`, stored as `_parts["gun"]` | pos (0,-0.02,0.02), rot (-90,0,0) |
 | enemy.gd:233 | torso | `_parts["body"] = torso` | stored only; nothing uses it for trooper types because `_animate` and `_shoot` are not reached |

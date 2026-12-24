@@ -1,7 +1,7 @@
 class_name JuggernautDrone
 extends StaticBody3D
 ## An aegis drone circling Vance's Juggernaut. While any drone flies, the walker's shield holds.
-## Seeker Swarm rockets lock onto them.
+## Airmail locks onto them.
 
 var boss: Juggernaut
 var index := 0

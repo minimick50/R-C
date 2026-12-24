@@ -90,7 +90,7 @@ func _works() -> void:
 	Build.light(self, furnace.to_global(Vector3(0, 3.0, 7.5)), Color(1.0, 0.6, 0.25), 3.4, 15.0)
 	var bel := furnace.to_global(Vector3(-7.6, 2.0, 0.4))
 	marker("bellows", bel + Vector3.UP * 3.2)
-	Knock.make(self, bel, 1.9, _puff, {"only": "wrench", "once": false, "hint": "That's the bellows. It wants a good thump with the wrench."})
+	Knock.make(self, bel, 1.9, _puff, {"only": "hammer", "once": false, "hint": "That's the bellows. It wants a good thump with the hammer."})
 	phoenix = prop("outlands/phoenix", _isle(-8, 13), turn(150.0), 1.0, Vector3(2.6, 2.4, 2.6))
 	_bird = phoenix.find_child("glass", true, false)
 	marker("glass_bird", phoenix.global_position + Vector3.UP * 5.0)
@@ -246,7 +246,7 @@ func _foes() -> void:
 			["hornet", 60, -66], ["magmite", 80, -34], ["trooper", 86, 24], ["trooper", 96, 28], ["hornet", 84, 38], ["magmite", 50, 78],
 			["scrapper", -34, 82], ["scrapper", -6, 84], ["hornet", 10, 88]]:
 		foe(q[0], at(q[1], q[2]))
-	for q in [[-70, -28, "health"], [20, -88, "bolts"], [88, -20, "health"], [30, 88, "bolts"]]:
+	for q in [[-70, -28, "health"], [20, -88, "thorns"], [88, -20, "health"], [30, 88, "thorns"]]:
 		Pickup.place(self, at(q[0], q[1], 0.7), q[2], 25 if q[2] == "health" else 6)
 	Pickup.place(self, _isle(-14, -14, 0.7), "health", 25)
 

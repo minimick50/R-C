@@ -52,7 +52,8 @@ void fragment() {
 	vec2 slope = vec2(soft(relief, uv + e.xy).r - soft(relief, uv - e.xy).r, soft(relief, uv + e.yx).r - soft(relief, uv - e.yx).r) / metre;
 	slope = clamp(slope, -2.5, 2.5);
 	float light = dot(normalize(vec3(-slope * 1.5, 1.0)), normalize(vec3(-0.6, -0.7, 0.75)));
-	bool sky = h < -50.0;
+	bool blank = h < -150.0;          // never surveyed: bare paper
+	bool sky = h < -50.0 && !blank;
 	bool sea = !sky && h < water;
 	float grey = dot(land, vec3(0.3, 0.59, 0.11));
 	vec3 paper = vec3(0.93, 0.85, 0.68);
@@ -60,7 +61,17 @@ void fragment() {
 	col = mix(col, paper, 0.20);
 	vec3 ink = vec3(0.16, 0.11, 0.10);
 	float px = max(fwidth(h), 0.0001);
-	if (sky) {
+	if (blank) {
+		// Little hills in ink, as people used to draw where they had not been
+		vec2 q = uv * vec2(22.0, 26.0);
+		q.x += step(0.5, fract(floor(q.y) * 0.5)) * 0.5;
+		vec2 cell = floor(q);
+		vec2 p = fract(q) - vec2(0.5, 0.62);
+		float hill = line(abs(p.y + 0.26 - 0.9 * abs(p.x + (hash(cell) - 0.5) * 0.1)) / fwidth(q.y), 1.2) * step(abs(p.x), 0.26 + hash(cell + 3.0) * 0.08) * step(-0.27, p.y);
+		float shade = step(0.0, p.x) * step(0.9 * p.x, p.y + 0.26) * step(p.y, 0.02) * step(p.x, 0.26) * step(0.5, fract((p.x - p.y) * 9.0));
+		col = paper * mix(0.90, 1.02, grain(uv * 60.0));
+		col = mix(col, ink, (hill * 0.42 + shade * 0.16) * step(0.42, hash(cell + 7.0)) * step(h, -390.0));
+	} else if (sky) {
 		// Open sky: rows of cloud
 		vec2 q = uv * vec2(16.0, 26.0);
 		float row = floor(q.y);
@@ -84,7 +95,7 @@ void fragment() {
 		col = mix(col, ink, c * mix(0.22, 0.42, major) * (1.0 - smoothstep(0.25, 0.6, steep)));
 	}
 	// The edge of the land
-	float coast = max(line(abs(h - water) / px, 2.0), line(abs(h + 50.0) / px, 2.2));
+	float coast = max(line(abs(h - water) / px, 2.0), line(abs(h + (h < -115.0 || water < -900.0 && px > 8.0 ? 150.0 : 50.0)) / px, 2.2));
 	col = mix(col, ink, coast * 0.85);
 	// Survey grid, paper and worn edges
 	vec2 g = abs(fract(UV * 8.0) - 0.5);

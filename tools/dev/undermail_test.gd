@@ -392,8 +392,8 @@ func run(_L) -> void:
 	var id := OS.get_environment("CC_WORLD")
 	w = await L.level(id, {"wait": 0.8, "flags": [id + "_intro", "intro_done", "undermail_intro"]})
 	await L.skip()
-	if not Game.weapons.has("wrench"):
-		Game.weapons.append("wrench")
+	if not Game.weapons.has("hammer"):
+		Game.weapons.append("hammer")
 	Game.max_health = 1000.0
 	Game.health = 1000.0
 	for e in L.get_tree().get_nodes_in_group("enemy"):

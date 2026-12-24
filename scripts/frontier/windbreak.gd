@@ -122,7 +122,7 @@ func _stacks() -> void:
 		var lever := Build.box(self, Vector3(0.18, 1.5, 0.18), Build.mat(Color(0.85, 0.25, 0.2), 0.4, 0.3), at_ + Vector3.UP * 1.7, Vector3(0, 0, 38))
 		var idx := k
 		Knock.make(self, at_ + Vector3.UP * 1.5, 1.2, func(): _free(idx),
-			{"only": "wrench", "hint": "It's a brake lever. It wants the wrench. Everything wants the wrench."})
+			{"only": "hammer", "hint": "It's a brake lever. It wants the hammer. Everything wants the hammer."})
 		turbines.append([body, false, 0.0, lever, at_ + Vector3.UP * 1.6])
 		Pickup.place(self, c - f * 5.0 + Vector3.UP * 0.7, "health", 25)
 		treasure(c - f * 6.0 + f.cross(Vector3.UP) * 3.0, "credits", 60, "fr_wind_top_%d" % k)
@@ -290,7 +290,7 @@ func _foes() -> void:
 		var c := top(i)
 		foe("hornet", c + Vector3(3.0, 1.0, -3.0))
 		foe("trooper" if i != 2 else "aegis", c + Vector3(-3.5, 0.2, -3.0))
-	for q in [[-30, -40, "health"], [8, 46, "health"], [64, -10, "health"], [20, 2, "bolts"], [-40, 8, "bolts"]]:
+	for q in [[-30, -40, "health"], [8, 46, "health"], [64, -10, "health"], [20, 2, "thorns"], [-40, 8, "thorns"]]:
 		Pickup.place(self, at(q[0], q[1], 0.7), q[2], 25 if q[2] == "health" else 6)
 
 # ------------------------------------------------------------------ the story

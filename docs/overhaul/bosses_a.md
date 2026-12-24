@@ -158,7 +158,7 @@ Warden (Node3D, arena centre floor)
 Phase 1 pattern slam, volley, slam, slam. The ward multiplies damage by 0.1 until both fists break. Phase 3 at 40% health. HP 1800.
 Dead branches: slams never happen after phase 1, so the 0.2 s hang (193) is unused.
 
-**Existing mismatch:** the `damageable` node is the root on the floor at the arena centre, not the core. In phases 2-3 the wrench, disc, grav pulse and arc auto-aim all measure to the arena centre while the crystal is up to 6 m away. Bullets, hitting `_body`, are fine. Adding a `forwarder` target node under `_core` (as Ascendant does) fixes it; it would change what the wrench can hit, so it is the lead's call.
+**Existing mismatch:** the `damageable` node is the root on the floor at the arena centre, not the core. In phases 2-3 the hammer, disc, grav pulse and arc auto-aim all measure to the arena centre while the crystal is up to 6 m away. Bullets, hitting `_body`, are fine. Adding a `forwarder` target node under `_core` (as Ascendant does) fixes it; it would change what the hammer can hit, so it is the lead's call.
 
 **Outside use:** tessaly.gd:814-822: `arena_center`, **`warden._core.global_position`** (818), `spawn_hands()`, `markers["warden"] = warden._core` (822); 1406 `activate()`; 1587 loops `hands`. `_test.gd:672-693`: `hp, shield, phase, hands, _next_attack, _attack_i`.
 
@@ -170,7 +170,7 @@ Dead branches: slams never happen after phase 1, so the 0.2 s hang (193) is unus
 
 ### 2b. Warden fists - `scripts/combat/warden_hand.gd` (StaticBody3D, two)
 **Look now:** glass box palm, four stub fingers, thumb, glowing band. **Colours:** shell (0.82,0.90,1.0, a .8) .1 .3; band (0.45,0.85,1.0) 2.5; wrist orb (0.7,0.95,1.0) 4.
-**Size:** about 1.8 wide, 1.75 tall, 1.8 deep. Mesh y -1.12 to +0.6. **Collision:** the node itself, box 1.7 x 1.9 x 1.6 at (0,-0.3,0.1), layer 8. `hit_radius` 1.2. HP 260; wrench x2.
+**Size:** about 1.8 wide, 1.75 tall, 1.8 deep. Mesh y -1.12 to +0.6. **Collision:** the node itself, box 1.7 x 1.9 x 1.6 at (0,-0.3,0.1), layer 8. `hit_radius` 1.2. HP 260; hammer x2.
 **Origin:** palm centre. Knuckles down (-Y), forward +Z, wrist at z -0.7. Fist centre stops 0.9 m above ground on a slam, so keep the lowest point within about 1.1 m below origin.
 **Rest place:** core centre + right*3.6*side + fwd*0.8 + (0, -1.6 +-0.3, 0) (warden.gd:92). Thumb sits at local x `0.85*-side`, which with the side flip is the OUTER edge on both fists. A natural closed-fist pair has thumbs inward; mirror it if you want that.
 **Runtime:** `global_position` tweened by the Warden; `rotation.y` copies the core only when not `busy`; whole node scales 1.08 to 1 in 0.1 s on hit (35-37); on break `visible = false`, layer 0, explosion (38-44). **Never free a fist on break:** the slam tween belongs to the fist (warden.gd:191) and clears `_busy`; freeing it mid-slam would stop the Warden attacking for good.

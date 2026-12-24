@@ -1,6 +1,6 @@
 class_name FishTank
 extends Node3D
-## The tank aboard the Kestrel. One of every kind of fish Jax has caught lives in it, and Pip has decorated.
+## The tank aboard the Tuppence. One of every kind of fish Jax has caught lives in it, and Pip has decorated.
 
 const LONG := 2.3
 const HIGH := 1.05

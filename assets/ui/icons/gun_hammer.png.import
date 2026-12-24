@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://da0hvxh32pvsg"
-path="res://.godot/imported/gun_wrench.png-0ff152f0b1b1f0aaf9ac7803f654a7bc.ctex"
+path="res://.godot/imported/gun_hammer.png-e1940bc2a100bfb82756988cf5402195.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/icons/gun_wrench.png"
-dest_files=["res://.godot/imported/gun_wrench.png-0ff152f0b1b1f0aaf9ac7803f654a7bc.ctex"]
+source_file="res://assets/ui/icons/gun_hammer.png"
+dest_files=["res://.godot/imported/gun_hammer.png-e1940bc2a100bfb82756988cf5402195.ctex"]
 
 [params]
 

@@ -481,7 +481,7 @@ P.key(4, l1, {"hips": (0, -0.22, 0)})
 P.key(11, base_pose(), {"hips": (0, -0.015, 0)})
 P.finish()
 
-# melee: three swings of the wrench
+# melee: three swings of the hammer
 P.new_action("swing0", loop=False)
 s1 = arms(P_(), -150, 22, 10, -30, -50, -30)
 s1["chest"] = (-6, 26, 0)

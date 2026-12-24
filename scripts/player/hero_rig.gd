@@ -1,7 +1,7 @@
 class_name HeroRig
 extends Node3D
 ## Jax's people, built in Blender (tools/blender/jax.py -> assets/models/jax.glb): one skinned body with a
-## skeleton and keyed clips (idle, walk, run, jump, fall, glide, land, three wrench swings, hurt, talk, aim, cheer).
+## skeleton and keyed clips (idle, walk, run, jump, fall, glide, land, three hammer swings, hurt, talk, aim, cheer).
 ## Each frame the clips are mixed from the Humanoid's state, then aim pitch, blinks, the talking mouth and
 ## springy fins and backpack are layered on top.
 

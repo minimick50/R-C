@@ -1,6 +1,6 @@
 # Levels 5 to 8: Embrys, Oriel, Kaldra, Meridian - world building report
 
-Everything below was read from source. Paths are relative to /home/user/CosmicCourier. Godot was not run. I also looked at screenshots that already existed in /tmp/claude-0/s/798204228421/scratchpad/shots (e*, o*, k*, m*), and I say so where they confirm something. Counts marked ~ are estimates from a small script that repeats the placement rules without the noise-based height limits; all other counts are exact.
+Everything below was read from source. Paths are relative to /home/user/JaxAndPipAdventures. Godot was not run. I also looked at screenshots that already existed in /tmp/claude-0/s/798204228421/scratchpad/shots (e*, o*, k*, m*), and I say so where they confirm something. Counts marked ~ are estimates from a small script that repeats the placement rules without the noise-based height limits; all other counts are exact.
 
 Axes: Godot Y up. North = -Z, south = +Z, east = +X. Level X and Z both run -200..200. `Vector2(x, z)` everywhere in the layout files. A yaw `atan2(-dx, -dz)` turns a building's local +Z (its front) to the square. Blender models facing -Y arrive in Godot facing +Z, so a building modelled with its door on Blender -Y matches the helpers exactly.
 
@@ -92,11 +92,11 @@ Changing these visuals changes other planets too (good for consistency, but chec
 | `Twilight.prefab` (274) | Meridian, Seren, Haven, Vesper: size is a parameter, so model it as a kit or stretchable modules |
 | `Glacier.floodlight` (glacier.gd:286) | all four levels here |
 
-### 0.8 The Kestrel (`Structures.ship`), same use in all four
+### 0.8 The Tuppence (`Structures.ship`), same use in all four
 Nose +Z, ramp at -Z, returns root with meta "body". Always at LANDING + (0, 0, 2), yaw 0.
 - Overall about 13 m wide, 16 m long (z -7.3 to 9.9), top of fin about 6.5 m. Belly height y0 = 2.2.
 - Parts: fuselage 4.2 x 2.6 x 9.0; nose box 3.4 x 2.0 x 3.6 and prism; canopy sphere r 1.5; wings 5.0 x 0.35 x 3.6 at +-4.3 with orange tips at +-6.4; 2 engines r 0.9 x 3.6 at (+-2.6, 3.0, -3.6); 4 legs; ramp 2.6 x 0.2 x 3.4 at (0, 1.15, -5.9) pitched -36.
-- Colliders: hull, nose, wing slab 13.0 x 0.4 x 3.6 at y 3.3, ramp. Lights: red left tip, green right tip, warm ramp light. Labels KESTREL and STARLINE COURIERS (flat Label3D, 140 and 70 pt).
+- Colliders: hull, nose, wing slab 13.0 x 0.4 x 3.6 at y 3.3, ramp. Lights: red left tip, green right tip, warm ramp light. Labels TUPPENCE and STARLINE COURIERS (flat Label3D, 140 and 70 pt).
 - "Smoke" (CPUParticles3D under meta "body") is freed at load in all four levels.
 - Fixed interaction points: hatch at ship + (0, 0.5, -8.5), rest point 3 m to its +X, NPC spots at ship + (+-4, 0, -6), player start 11 m north of LANDING centre. Keep the ramp foot within about 3 m of the hatch point.
 - Launch cut-scene tweens `ship_root` position and rotation (embrys.gd:1183-1190, oriel.gd:1229-1238, kaldra.gd:1140-1149, meridian.gd:1064-1073), camera at ship + (18, 6, -14). In Oriel, Kaldra and Meridian `korr_ship` is tweened too. Keep both as plain Node3D roots. No landing-gear, ramp or engine animation exists yet: a good spot for one.
@@ -188,7 +188,7 @@ S static, A animated, T toggled by gameplay. Col = collision.
 | Distant volcanoes | `_build_scenery` 256-266 | r 50-90, h 50-130, 260-380 out | 18, 5 with orange caps | S | no |
 | Cracked moon `_moon` | 267-276 | r 70 at (380, 300, -560), 5 cracks | 1 | A (spin) | no |
 | Embers `_embers` | 278-300 | 180 quads 0.08, box 56 x 8 x 56 | 1 | A, follows player | no |
-| Kestrel | `_build_landing` 381-390 | see 0.8 | 1 | T launch | yes |
+| Tuppence | `_build_landing` 381-390 | see 0.8 | 1 | T launch | yes |
 | Lane Seven beacon obelisk | 392-400 | 2.4 base, 7.5 high, cyan strip | 1 | S | box 1.6 x 7.5 |
 | Street lamps `Ashlands.lamp` | ashlands 240-244 | 3.6 high | 4 cyan + 10 orange (ring r 28) | S | no |
 | Cabins `Ashlands.cabin` | ashlands 211-234; embrys 409-421 | office 12x5x9, garage 9x4.5x7, deputy 8x4x6, mess 10x4x7, homes 6x3.5x5 x2 | 6 | S | box, solid |
@@ -306,7 +306,7 @@ Runtime: pool, beacons, causeway, colossus materials. No omni light on the colos
 | Open sea box | 349-350 | 1400 x 0.1 x 1400, y -0.3 | 1 | S | no |
 | Ringed gas giant `_moon` | 352-358 | r 90 at (-420, 260, -620); ring r 120-165 tilted (70, 20, 0) | 1 | A spin | no |
 | Light motes `_motes` | 360-382 | 120 quads | 1 | A | no |
-| Kestrel; the Verdict `korr_ship` | 445-457 | frigate at 0.42 (about 10 x 4.6 x 14), LANDING + (18, 6), y -1.2, yaw -20 | 1 + 1 | T launch | yes |
+| Tuppence; the Verdict `korr_ship` | 445-457 | frigate at 0.42 (about 10 x 4.6 x 14), LANDING + (18, 6), y -1.2, yaw -20 | 1 + 1 | T launch | yes |
 | Pearl lamps | tidelands 252-256 | 3.5 high | 4 + 12 | S | no |
 | Domes `Tidelands.dome` | tidelands 229-249; 466-478 | r 6.0 hall, 4.8 lensworks, 4.2 Marisol, 3.6, 3.4, 3.4 | 6 | S | cyl |
 | Lens Pool | 479-492 | basin r 4.6, post 6 m, orb r 1.1 at y 7.2 | 1 | T `_pool_light` | cyls |
@@ -416,7 +416,7 @@ Runtime: anchors, stair glow, Titan. Sky ring turns 0.002 rad/s. After the final
 | Broken sky ring `_sky_ring` | 278-288 | 26 slots, 4 missing: 22 boxes 120 x 6 x 30 at r 620, tilt (62, 18, 0) | 1 | A | no |
 | Moon | 289 | r 60 at (-380, 320, -560) | 1 | S | no |
 | Embers `_embers` | 292-314 | 90 | 1 | A | no |
-| Kestrel; the Verdict | `_build_landing` 374-385 | LANDING + (20, 6), y -1.0 | 1 + 1 | T launch | yes |
+| Tuppence; the Verdict | `_build_landing` 374-385 | LANDING + (20, 6), y -1.0 | 1 + 1 | T launch | yes |
 | Lamps | foundry 265-269 | 3.4 high | 4 + 10 | S | no |
 | **Fallen ring arc** | 395; foundry 335-353 | r 44, spans 75 m, 19.8 m high in the middle, 3.2 thick, 6 deep, 22 segments, yaw 10 | 1 | S | lowest 3 segments each end |
 | Sheds `Foundry.shed` | foundry 240-262; 396-407 | 9x5x7, 7x4.5x6, 8x4x6, 5x3.5x5 x3 | 6 | S | box |
@@ -530,7 +530,7 @@ Runtime: campfire flicker; motes turn from gold (1, 0.85, 0.55) to violet (0.75,
 | Mesas | 224-232 | r 16-34, h 30-90 | 24 | S | no |
 | Motes `_motes` | 236-258 | 80 | 1 | A/T colour | no |
 | Road pylons `Twilight.pylon` | 295-300; twilight 230 | 0.6 x 3.6, lamp at 4.05 | 11 (z 66..12 and -19..-34; skipped inside the canyon) | S | box |
-| Kestrel; the Verdict | 321-332 | LANDING + (20, 6), y -1.0 | 1 + 1 | T launch | yes |
+| Tuppence; the Verdict | 321-332 | LANDING + (20, 6), y -1.0 | 1 + 1 | T launch | yes |
 | Lantern posts | twilight 223-227 | 3.2 | 4 + 8 | S | no |
 | Tents `Twilight.tent` | twilight 201-220; 341-354 | r 4.2, 3.6, 3.8, 2.8 x4; height 1.4r | 7 | S | cyl r 0.9r |
 | Fire circle "Flame" | 356-367 | stones r 1.8, flame r 0.8 | 1 | A light only | cyl |
@@ -594,7 +594,7 @@ Meridian should be the most emotional level: one road from gold into starlight. 
 3. One-line shape fixes: tents, Lantern, sea box, sun disc.
 4. Ground shader with triplanar cliffs, normal maps and MultiMesh ground cover (one shared `Ground` helper could replace four copies of `_build_terrain`).
 5. MultiMesh for coral, reeds, trees, crystals, scrap.
-6. Shared models first: Kestrel, frigate, dropship, prefab, crate, floodlight, pad (seen in many levels).
+6. Shared models first: Tuppence, frigate, dropship, prefab, crate, floodlight, pad (seen in many levels).
 7. Per-level landmarks in the ranked order.
 8. State payoffs that already have a hook: river crust tween, village lamps, causeway assembly, forge relight, road pylons and Lantern sky.
 

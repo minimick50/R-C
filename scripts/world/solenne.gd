@@ -403,8 +403,8 @@ func _build_landing() -> void:
 		smoke.queue_free()
 	var hatch := ship_root.global_position + Vector3(0, 0.5, -8.5)
 	_marker("ship_hatch", hatch)
-	Interactable.create(self, hatch, "Board the Kestrel", _on_ship_hatch, 3.5)
-	Interactable.create(self, hatch + Vector3(3.0, 0, 0), "Rest on the Kestrel (save, restore health)", _on_ship_rest, 3.0)
+	Interactable.create(self, hatch, "Board the Tuppence", _on_ship_hatch, 3.5)
+	Interactable.create(self, hatch + Vector3(3.0, 0, 0), "Rest on the Tuppence (save, restore health)", _on_ship_rest, 3.0)
 	# A half-buried hull plate from the colony ship, and marker cairns toward town
 	var plate := Build.box(self, Vector3(6.0, 3.0, 0.3), Build.mat(Color(0.6, 0.62, 0.66), 0.5, 0.7), Dunes.point(22, 140, 0.8), Vector3(-20, 35, 12))
 	Build.label(plate, "WAYFARER", Vector3(0, 0.3, 0.2), Color(0.2, 0.25, 0.3), 70, false)
@@ -828,11 +828,11 @@ func _build_pickups() -> void:
 			p.collected.connect(_on_datapad)
 	for j in Dunes.JAMMERS:
 		Pickup.place(self, Dunes.point(j.x - 4.0, j.y - 3.0, 0.6), "health", 25)
-	for s in [[Vector2(-30, 30), "bolts"], [Vector2(-8, -36), "health"], [Vector2(40, 52), "health"], [Vector2(92, 70), "bolts"],
-			[Vector2(-128, -70), "health"], [Vector2(-90, 120), "bolts"], [Vector2(8, -60), "health"], [Vector2(-6, -60), "bolts"]]:
+	for s in [[Vector2(-30, 30), "thorns"], [Vector2(-8, -36), "health"], [Vector2(40, 52), "health"], [Vector2(92, 70), "thorns"],
+			[Vector2(-128, -70), "health"], [Vector2(-90, 120), "thorns"], [Vector2(8, -60), "health"], [Vector2(-6, -60), "thorns"]]:
 		Pickup.place(self, Dunes.point(s[0].x, s[0].y, 0.6), s[1], 25 if s[1] == "health" else 4)
-	for s in [[_rp(-14, -110, 0.6), "health"], [_rp(14, -110, 0.6), "bolts"], [_rp(-14, -134, 0.6), "health"],
-			[_rp(14, -134, 0.6), "bolts"], [_rp(0, -96, 0.6), "health"]]:
+	for s in [[_rp(-14, -110, 0.6), "health"], [_rp(14, -110, 0.6), "thorns"], [_rp(-14, -134, 0.6), "health"],
+			[_rp(14, -134, 0.6), "thorns"], [_rp(0, -96, 0.6), "health"]]:
 		Pickup.place(self, s[0], s[1], 25 if s[1] == "health" else 4)
 
 func _build_player() -> void:
@@ -1035,7 +1035,7 @@ func _intro() -> void:
 		Game.notify.emit("Watch the sand: a duneborer's fin means it's hunting. Jump when the ground glows orange.", Color(1.0, 0.75, 0.4))
 		Game.save_game())
 
-# ================================================================== the Kestrel
+# ================================================================== the Tuppence
 func _on_ship_hatch() -> void:
 	var opts := []
 	if Game.quests.has("lane_seven"):
@@ -1164,7 +1164,7 @@ func _talk_zara() -> void:
 	if Game.at_stage("dead_air", 0):
 		_talk([
 			["Zara", "So you're the courier. Neve said you'd be taller. Doesn't matter. Hold out your hand."],
-			["Zara", "Seeker Swarm. Four smart rockets per pull. They lock onto anything that flies or hums - drones, hornets, jammers, the lot."],
+			["Zara", "I call it Airmail. Four paper planes a pull, with something nasty folded into the nose. They'll find anything that flies or hums - drones, hornets, jammers, the lot."],
 			["Jax", "Where'd you get the parts?"],
 			["Zara", "Krell supply crate fell off a truck. I helped it fall. Don't tell Neve."],
 			["Zara", "Three jammers. East out in the dune sea, south-east on the flats, west on the ridge. Blow them up good and loud."],
@@ -1173,7 +1173,7 @@ func _talk_zara() -> void:
 			player.equip("seeker")
 			player._update_weapon_visibility()
 			Sfx.play("pickup")
-			Game.notify.emit("Got the Seeker Swarm  (6)  -  four homing rockets per shot", Color(0.3, 1.0, 0.8))
+			Game.notify.emit("Got Airmail  (6)  -  four homing paper planes a shot", Color(0.3, 1.0, 0.8))
 			Game.advance_quest("dead_air")
 			var have := 0
 			for k in 3:
@@ -1187,7 +1187,7 @@ func _talk_zara() -> void:
 	_talk([
 		["Zara", ["Spark & Scrap. If it's broken, I fix it. If it isn't, I improve it until it is.",
 		"Those Krell jammers? Gorgeous engineering. Shame about the owners.",
-		"Seekers love anything with a power cell. Point them at the sky and let them choose."].pick_random()],
+		"Airmail loves anything with a power cell. Point it at the sky and let it choose."].pick_random()],
 		_choice([
 			["Show me what you've got.", func(): menus.open("shop")],
 			["Just browsing.", func(): pass],
@@ -1319,7 +1319,7 @@ func _start_fight() -> void:
 	hud.show_area("DIRECTOR VANCE")
 	Sfx.set_music("battle")
 	juggernaut.activate()
-	Game.notify.emit("Shoot down the aegis drones to drop its shield - the Seeker Swarm locks on. Jump the stomp shockwaves.", Color(1.0, 0.8, 0.4))
+	Game.notify.emit("Shoot down the aegis drones to drop its shield - the Airmail locks on. Jump the stomp shockwaves.", Color(1.0, 0.8, 0.4))
 
 func _on_juggernaut_phase(phase: int) -> void:
 	if phase == 2:
@@ -1397,13 +1397,13 @@ func _talk_ilsa() -> void:
 				["Pip", "Correction: forty-three lanes. And worlds at the end of most of them."],
 				["Ilsa", "And this one... the deepest lane. Something at the end of it is still running. Still awake."],
 				["Jax", "Then Vance will go there next."],
-				["Ilsa", "Then so do we. Back to the Kestrel."],
+				["Ilsa", "Then so do we. Back to the Tuppence."],
 			], func():
 				Game.advance_quest("hostile_director")
 				_ilsa_at_ship()))
 		return
 	if Game.at_stage("hostile_director", 2) or Game.is_quest_done("hostile_director"):
-		_talk([["Ilsa", "The lanes are loaded into the Kestrel. Forty-three of them. I may never sleep again."]])
+		_talk([["Ilsa", "The lanes are loaded into the Tuppence. Forty-three of them. I may never sleep again."]])
 		return
 	if Game.at_stage("far_side", 0):
 		_talk([["Ilsa", "The town's up the lamp trail. Let's go and meet the neighbours."]])

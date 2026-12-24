@@ -15,7 +15,7 @@ var max_hp := 2400.0
 var hp := 2400.0
 var shield := 0.0
 var max_shield := 1.0
-var shield_hint := "AEGIS SHIELD  -  shoot down the drones (Seeker Swarm locks on)"
+var shield_hint := "AEGIS SHIELD  -  shoot down the drones (Airmail locks on)"
 var hit_radius := 2.5
 var phase := 1
 var active := false
@@ -329,7 +329,7 @@ func take_damage(amount: float, from: Vector3, kind := "") -> void:
 		Ward.struck(_bubble, from)
 		Sfx.play_at("shield", head, -4.0, 1.2)
 	else:
-		Sfx.play_at("clang" if kind.begins_with("wrench") else "hit", head, -2.0, 0.6)
+		Sfx.play_at("clang" if kind.begins_with("hammer") else "hit", head, -2.0, 0.6)
 		FX.sparks(shield_point(), Color(1.0, 0.7, 0.3), 6, 4.0)
 	if phase == 2 and hp < max_hp * 0.4:
 		_set_phase(3)

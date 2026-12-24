@@ -9,23 +9,23 @@ const PER_LEVEL := 0.08                            # extra damage for each weapo
 ## id: [name, evolved name, level 3 trick, level 5 evolution, colour once evolved]
 const WEAPONS := {
 	"blaster": ["Blaster", "Sunspitter", "Runs a third cooler", "Shots burst on impact", Color(1.0, 0.75, 0.2)],
-	"crossbow": ["Thornbow", "Briarstorm", "Reloads a third faster", "Fires three bolts for the price of one", Color(0.5, 1.0, 0.35)],
+	"crossbow": ["Thornbow", "Briarstorm", "Reloads a third faster", "Fires three thorns for the price of one", Color(0.5, 1.0, 0.35)],
 	"phaser": ["Phaser", "Daybreak", "Beam lasts a third longer", "The beam leaps to a second target", Color(0.45, 0.8, 1.0)],
 	"scattergun": ["Scattergun", "Thunderclap", "Pellets fly half as far again", "Fourteen pellets a blast", Color(1.0, 0.4, 0.7)],
 	"arc": ["Arc Caster", "Stormcrown", "Leaps to two more targets", "Fires half as fast again", Color(0.8, 0.6, 1.0)],
-	"seeker": ["Seeker Swarm", "Hornet's Nest", "Six rockets a volley", "Bigger warheads", Color(0.3, 1.0, 0.8)],
+	"seeker": ["Airmail", "Bulk Mail", "Six darts a volley", "Each one lands with a bigger bang", Color(0.3, 1.0, 0.8)],
 	"frost": ["Frost Lance", "Absolute Zero", "Fires a third faster", "Shards burst and chill everything near", Color(0.6, 0.92, 1.0)],
 	"prism": ["Prism Cannon", "Kaleidoscope", "Charges a third faster", "A full charge hits half as hard again", Color(1.0, 0.7, 1.0)],
 	"grav": ["Grav Sling", "Event Horizon", "Wells hit a third harder", "Wells reach much further", Color(0.6, 0.4, 1.0)],
 	"disc": ["Ricochet Disc", "Twin Moons", "Two more bounces", "Four more bounces, and hits a third harder", Color(0.5, 1.0, 0.95)],
-	"wrench": ["Omni-Wrench", "Worldbreaker", "Longer reach", "The third swing shakes the ground all round", Color(1.0, 0.8, 0.35)],
+	"hammer": ["Stamp Hammer", "Special Delivery", "Longer reach", "The third swing shakes the ground all round", Color(1.0, 0.8, 0.35)],
 	"pip": ["Pip's Peashooter", "Big Pea", "Pip fires in bursts of three", "Every fourth burst starts with a pea that explodes", Color(0.6, 1.0, 0.5)],
 }
 const PIP_SHARE := 0.2                             # of what Jax's weapons learn, Pip picks up this much by watching
 
 ## What each kind of hit counts towards.
 const KIND := {"blaster": "blaster", "bolt": "crossbow", "phaser": "phaser", "pellet": "scattergun", "arc": "arc", "seeker": "seeker",
-	"frost": "frost", "disc": "disc", "wrench": "wrench", "wrench_heavy": "wrench", "wrench_slam": "wrench",
+	"frost": "frost", "disc": "disc", "hammer": "hammer", "hammer_heavy": "hammer", "hammer_slam": "hammer",
 	"pip": "pip", "pip_big": "pip"}
 
 ## id: [name, what one rank does, most ranks, points each, icon, branch]

@@ -1,5 +1,5 @@
 extends Node3D
-## Title screen: Jax and Pip in front of the Kestrel on a jungle hill at sunset, with the main menu.
+## Title screen: Jax and Pip in front of the Tuppence on a jungle hill at sunset, with the main menu.
 
 var cam: Camera3D
 var ship: Node3D
@@ -129,7 +129,7 @@ func _build_scene() -> void:
 	cam.far = 900.0
 	add_child(cam)
 
-## Jax stands at ease with his blaster out and the wrench on his back; Pip stands beside him.
+## Jax stands at ease with his blaster out and the hammer on his back; Pip stands beside him.
 func _build_heroes() -> void:
 	var spot := Vector3(1.55, -0.02, 5.0)
 	jax = Humanoid.new()
@@ -142,10 +142,10 @@ func _build_heroes() -> void:
 	jax.hand_r.add_child(gun)
 	gun.rotation_degrees = Vector3(90, 0, 0)
 	gun.position = Vector3(0, -0.02, 0.02)
-	var wrench := Gear.wrench()
-	jax.torso.add_child(wrench)
-	wrench.position = Vector3(0.3, 0.05, -0.38)
-	wrench.rotation_degrees = Vector3(0, 0, 150)
+	var hammer := Gear.hammer()
+	jax.torso.add_child(hammer)
+	hammer.position = Vector3(0.3, 0.05, -0.38)
+	hammer.rotation_degrees = Vector3(0, 0, 150)
 	pip = Pip.new()
 	add_child(pip)
 	pip.set_physics_process(false)
@@ -192,12 +192,15 @@ func _build_ui() -> void:
 	tag.position = Vector2(94, 84)
 	tag.add_child(UI.label("VEGA COURIER CO.   \u2022   ANYWHERE, EVENTUALLY", 18, UI.NAVY, UI.bold_font))
 	ui.add_child(tag)
-	var title := UI.label("COSMIC\nCOURIER", 118, UI.CREAM, UI.title_font)
-	title.add_theme_color_override("font_outline_color", UI.NAVY)
-	title.add_theme_constant_override("outline_size", 24)
-	title.add_theme_constant_override("line_spacing", -34)
+	var title := Control.new()
 	title.position = Vector2(90, 118)
 	ui.add_child(title)
+	for l in [["JAX AND PIP", 116, UI.CREAM, Vector2(0, -8)], ["ADVENTURES", 84, UI.ORANGE, Vector2(4, 108)]]:
+		var word := UI.label(l[0], l[1], l[2], UI.title_font)
+		word.add_theme_color_override("font_outline_color", UI.NAVY)
+		word.add_theme_constant_override("outline_size", 24)
+		word.position = l[3]
+		title.add_child(word)
 	title.pivot_offset = Vector2(0, 120)
 	title.rotation_degrees = -2.0
 	title.scale = Vector2.ONE * 0.9

@@ -3,7 +3,7 @@ extends EpisodeWorld
 ## off, and built this to spend it on. It went dark with the lanes. Now the lanes are lit, the fair has woken up, and a
 ## travelling showman of a robot called Dandy Fairweather has moved in, rigged every ride, and sent golden tickets to half
 ## the galaxy. Nobody who has come has managed to win enough to leave.
-## Rina came to see what was going on, and has got hold of the Builders' own Rail Boots, which stick to any rail. With them
+## Rina came to see what was going on, and has got hold of the Builders' own Spark Boots, which stick to any rail. With them
 ## Jax rides the Comet, out-shoots a crooked gallery and climbs the Helter-Skelter, taking back the three golden bulbs that
 ## run the fair. The bulbs open the Big Top, where Dandy keeps the Wheel of Fortune.
 ## Two side jobs: Wren's runaway prizes (they are alive, and quick), and Korr's bounty on the Juggler.
@@ -325,8 +325,8 @@ func _build_gate() -> void:
 		smoke.queue_free()
 	var hatch := ship_root.global_position + Vector3(0, 0.5, -8.5)
 	_marker("ship_hatch", hatch)
-	Interactable.create(self, hatch, "Board the Kestrel", _on_ship_hatch, 3.5)
-	Interactable.create(self, hatch + Vector3(3.0, 0, 0), "Rest on the Kestrel (save, restore health)", _on_ship_rest, 3.0)
+	Interactable.create(self, hatch, "Board the Tuppence", _on_ship_hatch, 3.5)
+	Interactable.create(self, hatch + Vector3(3.0, 0, 0), "Rest on the Tuppence (save, restore health)", _on_ship_rest, 3.0)
 	var g := Fairground.GATE
 	# The way in: two striped towers and a sign you can read from orbit
 	var road := Vector2(-134, 134) - g
@@ -381,7 +381,7 @@ func _build_gate() -> void:
 	var r := GrindRail.make(self, a, {"speed": 13.0, "color": Color(1.0, 0.75, 0.35), "gap": 7.0})
 	r.add_block(20.0)
 	r.name = "Practice"
-	Fairground.sign_board(self, _vp(p + Vector2(-15, -5), 5.2), -90.0, "RAIL BOOTS: TRY ME", 9.0, Color(1.0, 0.8, 0.4))
+	Fairground.sign_board(self, _vp(p + Vector2(-15, -5), 5.2), -90.0, "SPARK BOOTS: TRY ME", 9.0, Color(1.0, 0.8, 0.4))
 	for s in [-4.0, 4.0]:
 		Build.cyl(self, 0.14, 5.4, Fairground.m_navy(), _vp(p + Vector2(-15, -5 + s), 2.6))
 	_marker("practice", _vp(p + Vector2(-14, -5), 2.0))
@@ -904,11 +904,11 @@ func _build_pickups() -> void:
 	for s in [Vector2(-50, 98), Vector2(-62, 48), Vector2(-28, 62), Vector2(32, 52), Vector2(76, 42), Vector2(84, -12), Vector2(62, -52),
 			Vector2(-10, -48), Vector2(30, -72), Vector2(-78, -24), Vector2(-76, -78), Vector2(4, 120)]:
 		var health := int(absf(s.x + s.y)) % 3 != 1
-		Pickup.place(self, _vp(s, 0.6), "health" if health else "bolts", 25 if health else 4)
+		Pickup.place(self, _vp(s, 0.6), "health" if health else "thorns", 25 if health else 4)
 	var e := Fairground.entry_dir()
 	for k in 8:
 		var a := atan2(e.y, e.x) + (k + 0.5) * TAU / 8.0
-		Pickup.place(self, _vp(Fairground.BIGTOP, 0.6) + Vector3(cos(a), 0, sin(a)) * 30.0, "health" if k % 2 == 0 else "bolts", 25 if k % 2 == 0 else 4)
+		Pickup.place(self, _vp(Fairground.BIGTOP, 0.6) + Vector3(cos(a), 0, sin(a)) * 30.0, "health" if k % 2 == 0 else "thorns", 25 if k % 2 == 0 else 4)
 	# Coins along the big rides
 	for r in [comet_rail, get_node("HomeRun"), get_node("Slide")]:
 		var s := 24.0
@@ -1142,7 +1142,7 @@ func _intro() -> void:
 		Game.notify.emit("Find Rina at the Main Gate.", Color(1.0, 0.8, 0.55))
 		Game.save_game())
 
-# ================================================================== the Kestrel
+# ================================================================== the Tuppence
 func _on_ship_hatch() -> void:
 	var opts := []
 	for w in [["Farthing", "farthing"], ["Vesper", "vesper"], ["Haven Falls (Verdance)", "haven"], ["Mossgate (Verdance)", "verdance"],
@@ -1167,13 +1167,13 @@ func _talk_rina() -> void:
 			["Rina", "You came. Hug later. Listen: that robot has sent golden tickets to half the galaxy. It's free to come in, it costs four hundred to leave, and every game is rigged so nobody ever wins it."],
 			["Rina", "The rides aren't even his! The Builders made them. Three golden bulbs run the whole fair, and he's turned them into prizes that can't be won."],
 			["Jax", "So we win them."],
-			["Rina", "So we CHEAT. Look what I found in the staff hut. (she holds up a pair of soles with little wheels on) Rail Boots. The Builders wore them to grease the coaster. They'll stick to any rail there is."],
+			["Rina", "So we CHEAT. Look what I found in the staff hut. (she holds up a pair of soles with little wheels on) Spark Boots. The Builders wore them to grease the coaster. They'll stick to any rail there is."],
 			["Pip", "She found those in a cupboard marked DO NOT."],
 			["Rina", "Jump on a rail and they grab it. Jump again to hop what's in the way. There's a practice rail right by the gate. Try not to scream, it frightens the horses."],
 		], func():
 			Game.flags["rail_boots"] = true
 			Sfx.sting("item")
-			Game.notify.emit("RAIL BOOTS: jump onto any glowing rail to ride it", Color(1.0, 0.8, 0.4))
+			Game.notify.emit("SPARK BOOTS: jump onto any glowing rail to ride it", Color(1.0, 0.8, 0.4))
 			Game.advance_quest("roll_up")
 			Game.save_game())
 	elif Game.at_stage("roll_up", 1):
@@ -1423,7 +1423,7 @@ func close_end_panel() -> void:
 	Game.player_position = player.global_position
 	Game.has_position = true
 	Game.save_game()
-	Game.notify.emit("The fair is open. The Kestrel can take you anywhere you've been.", Color(0.55, 0.9, 1.0))
+	Game.notify.emit("The fair is open. The Tuppence can take you anywhere you've been.", Color(0.55, 0.9, 1.0))
 
 # ================================================================== side jobs
 func _talk_wren() -> void:

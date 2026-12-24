@@ -72,7 +72,7 @@ Layers: 1 world, 2 player, 4 enemy, 8 target (projectile.gd:5-8). Player body ma
 ### 0.6 Interfaces other code reads by name: do not rename
 - HUD boss bar (`hud.gd:454-468`): first node in group `boss`: `active, display_name, hp, max_hp, shield, max_shield, shield_hint`.
 - `player.gd:810-812`: seeker rockets read `target.boss._body` and exclude its RID. Keep `_body` a `StaticBody3D`.
-- `CoreTarget` inner classes: `boss, hit_radius, forwarder=true, take_damage, seeker_lockable, seeker_aim_point`, in group `damageable`. They have **no collider**; they serve wrench, seekers, disc, prism and grav pulse by distance. Bullets hit `_body`, and `FX.damage_target` walks up the parents to the first `take_damage`. So **`_body` must stay a descendant of the boss with no other `take_damage` node between**, and drone/chime hit boxes must stay children of their `Drone` / `Chime`.
+- `CoreTarget` inner classes: `boss, hit_radius, forwarder=true, take_damage, seeker_lockable, seeker_aim_point`, in group `damageable`. They have **no collider**; they serve hammer, seekers, disc, prism and grav pulse by distance. Bullets hit `_body`, and `FX.damage_target` walks up the parents to the first `take_damage`. So **`_body` must stay a descendant of the boss with no other `take_damage` node between**, and drone/chime hit boxes must stay children of their `Drone` / `Chime`.
 - `is_visible_in_tree()` is checked for tether, uplink, seeker, arc and prism targets. Hiding a parent disables targeting. (That is why `Plate` hides `mesh_root`, not itself.)
 - Whole fights are restarted by `queue_free()` and a fresh `_spawn_*()` on player death, so models must build cleanly more than once.
 
@@ -140,7 +140,7 @@ Because the legs hang from `_rig`, when the hull drops 2.1 m it sinks between fi
 Wreck leg pose (calc): front pads end 0.70 m under the floor, rear pads 2.17 m in the air. The new model needs an authored wreck pose.
 
 ### Gameplay points
-- Weak point: `_core_target`, world height 9.1 shielded, **6.35 stalled** (calc). From standing, the wrench cannot reach (needs under 5.1 m); a jump directly beside it can.
+- Weak point: `_core_target`, world height 9.1 shielded, **6.35 stalled** (calc). From standing, the hammer cannot reach (needs under 5.1 m); a jump directly beside it can.
 - Muzzle: cannon-local **(0,0,3.0)**, used alternately (339). Damage 9, speed 34.
 - Shield logic: a disc must strike all three drones within 2.6 s. Drones are 11.3 / 12.1 / 13.0 m apart; disc chain range is 16. Do not enlarge orbits.
 - Level marker: first drone + 1.5 m, or cockpit + 2.5 m when exposed.
@@ -201,7 +201,7 @@ Colours: hull (0.3,0.31,0.34) r0.45 m0.6; gold and dark as section 0.8; bridge g
 
 ### Runtime motion
 Hover bob ±0.3 `sin(t*1.3)`; roll ±0.03 `sin(t*0.9)`, plus 0.12 when exposed; engine pulse ±8 % at 20 rad/s; height lerp rate 2.0; turn rate 1.2; drift along an arc of ±0.9 rad round the arena, follow rate 0.9.
-Exposed 7.5 s: sags to 5.5, reactor world height 3.5, wrench reaches it. A pulled plate regrows after 8.0 s unless all three are off.
+Exposed 7.5 s: sags to 5.5, reactor world height 3.5, hammer reaches it. A pulled plate regrows after 8.0 s unless all three are off.
 Plate pull (189-216): `mesh_root` hidden, and a **hand-built copy** ("junk") arcs down: 0.3 s to a mid point, 0.4 s to landing, tumbling (2.0,1.0,0.8) over 0.7 s, explodes, lies 1.5 s, freed. **This copy must be swapped to the new plate mesh too.**
 Death: rig flies to a point at least 14 m from Jax at floor+1.6 in 1.6 s, hull rot (-0.08, 0, 0.22). Low corner ends 1.25 m under the floor (calc). `defeated` 1.2 s later. `rest_wrecked()` puts the same pose at home.
 
@@ -370,7 +370,7 @@ Colours: skin (0.72,0.55,0.45), hair (0.6,0.6,0.62), top (0.16,0.17,0.2), top2 (
 | charged (P2 on) | muzzle flash 0.5 s, shot at 0.55 s | plasma 22, blast 2.8 m |
 | dash | 0.45 s arc, 3 m high, jets on, landing ring r 3.5 | always chosen if Jax is within 4 m |
 | next attack | after a 0.5 s wind-up state, wait 1.6-2.4 s (P3 1.0-1.6) | |
-| barrier (P3) | 120 points, bullets x0.08, wrench x3 | breaks into 3.5 s stun, damage x1.5 |
+| barrier (P3) | 120 points, bullets x0.08, hammer x3 | breaks into 3.5 s stun, damage x1.5 |
 | 60 % / 30 % | two hornet drones each time | |
 
 ### Defects (by reading)
@@ -524,7 +524,7 @@ Recommendation: one shared model `Disc_blade`, scaled for both. Bank the disc to
 - Music ids: `executor, liquidator, receiver, thunderhead`; Korr uses `battle`.
 
 ## 16. Sound hooks now in use (for the sound pass)
-All from the shared synth set with pitch changes: walkers use `engine` (activate), `alarm` (every tell), `shield`, `explode`, `blaster`, `clang`, `boost`, `crystal`, `hit`. No boss has footsteps, servo, hover loop, engine loop or charge-up sound. `Sfx.play_at` is silent beyond 60 m from the camera and drops 0.35 dB per metre. Most wanted: footfalls (EX, RC), a hover drone with pitch by height (LQ, TH), cannon spin-up, plate wrench-off, port unlock ladder (1 of 2, 2 of 2), core-exposed swell, wreck settling.
+All from the shared synth set with pitch changes: walkers use `engine` (activate), `alarm` (every tell), `shield`, `explode`, `blaster`, `clang`, `boost`, `crystal`, `hit`. No boss has footsteps, servo, hover loop, engine loop or charge-up sound. `Sfx.play_at` is silent beyond 60 m from the camera and drops 0.35 dB per metre. Most wanted: footfalls (EX, RC), a hover drone with pitch by height (LQ, TH), cannon spin-up, plate hammer-off, port unlock ladder (1 of 2, 2 of 2), core-exposed swell, wreck settling.
 
 ## 17. Suggested order of work
 1. Code fixes that improve looks at once, before any model: `null` materials (0.3), ram lane width, Crane left in the wrecks, gust one-shot, valve wheel and tether ring spin axis, crystal reload state, Korr stun and kneel, arc bolt target.

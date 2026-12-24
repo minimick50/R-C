@@ -10,7 +10,7 @@ const QUESTS := {
 			{"text": "Take the east pass to the Canopy", "marker": "npc_burr"},
 			{"text": "Wreck the Krell saw rigs", "marker": "saw_rig", "count": 3},
 			{"text": "Climb the Root Stair and find Elder Nettle", "marker": "npc_nettle"},
-			{"text": "Ring the storm bell at the Crown with your wrench", "marker": "storm_bell"},
+			{"text": "Ring the storm bell at the Crown with your hammer", "marker": "storm_bell"},
 			{"text": "Defeat TIMBER JACK", "marker": "timber_jack"},
 			{"text": "Tell Elder Nettle the trees are safe", "marker": "npc_nettle"},
 		],
@@ -41,7 +41,7 @@ const QUESTS := {
 		"title": "Best Before",
 		"summary": "The ship was carrying the station's post when it froze in. The parcels are out on the lake, each in its own block of ice.",
 		"stages": [
-			{"text": "Break the frozen parcels out with your wrench", "marker": "ice_parcel", "count": 6},
+			{"text": "Break the frozen parcels out with your hammer", "marker": "ice_parcel", "count": 6},
 			{"text": "Take them to Bosun Nils", "marker": "npc_nils"},
 		],
 		"reward": {"xp": 180, "credits": 220},
@@ -73,7 +73,7 @@ const QUESTS := {
 		"stages": [
 			{"text": "Find the Glassworks past the eastern fields", "marker": "npc_sable"},
 			{"text": "Gather the four coloured sands", "marker": "glass_sand", "count": 4},
-			{"text": "Work the furnace bellows with your wrench", "marker": "bellows", "count": 4},
+			{"text": "Work the furnace bellows with your hammer", "marker": "bellows", "count": 4},
 			{"text": "Keep everything away from the glass while it cools", "marker": "glass_bird"},
 			{"text": "Show Sable the Phoenix", "marker": "npc_sable"},
 		],
@@ -114,7 +114,7 @@ const QUESTS := {
 		"summary": "A Builder ring fell out of the sky before there were people to see it. Dig thinks three old keystones are holding it to the ground. Dig is quite often right.",
 		"stages": [
 			{"text": "Find the scrap dealer in the Boneyard", "marker": "npc_dig"},
-			{"text": "Wake the three keystones with your wrench", "marker": "keystone", "count": 3},
+			{"text": "Wake the three keystones with your hammer", "marker": "keystone", "count": 3},
 			{"text": "Climb the floating stones to the Eye", "marker": "sky_eye"},
 			{"text": "Lay THE LAST GUARD to rest", "marker": "last_guard"},
 			{"text": "See what Dig makes of it", "marker": "npc_dig"},
@@ -214,7 +214,7 @@ const QUESTS := {
 	},
 	"crazy_green": {
 		"title": "Par for the Course",
-		"summary": "Six holes of crazy golf, one wrench, and a goose that says nobody is allowed to finish.",
+		"summary": "Six holes of crazy golf, one hammer, and a goose that says nobody is allowed to finish.",
 		"stages": [
 			{"text": "Find the greenkeeper", "marker": "npc_mulligan"},
 			{"text": "Finish all six holes", "marker": "golf", "count": 6},

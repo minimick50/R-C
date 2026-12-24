@@ -364,8 +364,8 @@ func _build_landing() -> void:
 		smoke.queue_free()
 	var hatch := ship_root.global_position + Vector3(0, 0.5, -8.5)
 	_marker("ship_hatch", hatch)
-	Interactable.create(self, hatch, "Board the Kestrel", _on_ship_hatch, 3.5)
-	Interactable.create(self, hatch + Vector3(3.0, 0, 0), "Rest on the Kestrel (save, restore health)", _on_ship_rest, 3.0)
+	Interactable.create(self, hatch, "Board the Tuppence", _on_ship_hatch, 3.5)
+	Interactable.create(self, hatch + Vector3(3.0, 0, 0), "Rest on the Tuppence (save, restore health)", _on_ship_rest, 3.0)
 	# The lane seven beacon: a Veil-builder obelisk with a slow pulse
 	var bp := Ashlands.point(-92, 150)
 	var beacon := StaticBody3D.new()
@@ -819,13 +819,13 @@ func _build_pickups() -> void:
 	for i in 3:
 		var v := Ashlands.vent_spot(i)
 		Pickup.place(self, Ashlands.point(v.x + 5.0, v.y + 4.0, 0.6), "health", 25)
-	for s in [[Vector2(-60, 70), "bolts"], [Vector2(-30, 2), "health"], [Vector2(10, -16), "bolts"], [Vector2(104, 100), "health"],
-			[Vector2(130, 116), "bolts"], [Vector2(-46, -58), "health"], [Vector2(-40, -92), "bolts"], [Vector2(36, -34), "health"]]:
+	for s in [[Vector2(-60, 70), "thorns"], [Vector2(-30, 2), "health"], [Vector2(10, -16), "thorns"], [Vector2(104, 100), "health"],
+			[Vector2(130, 116), "thorns"], [Vector2(-46, -58), "health"], [Vector2(-40, -92), "thorns"], [Vector2(36, -34), "health"]]:
 		Pickup.place(self, Ashlands.point(s[0].x, s[0].y, 0.6), s[1], 25 if s[1] == "health" else 4)
 	for k in 4:
 		var a := k * TAU / 4.0 + PI * 0.25
 		var r := Ashlands.ARENA_R - 4.0
-		Pickup.place(self, _cp(0.6) + Vector3(sin(a) * r, 0, cos(a) * r), "health" if k % 2 == 0 else "bolts", 25 if k % 2 == 0 else 4)
+		Pickup.place(self, _cp(0.6) + Vector3(sin(a) * r, 0, cos(a) * r), "health" if k % 2 == 0 else "thorns", 25 if k % 2 == 0 else 4)
 
 func _build_player() -> void:
 	player = Player.new()
@@ -1055,7 +1055,7 @@ func _intro() -> void:
 		Game.notify.emit("Stay out of the lava. Magmites lob molten rock - keep moving.", Color(1.0, 0.6, 0.3))
 		Game.save_game())
 
-# ================================================================== the Kestrel
+# ================================================================== the Tuppence
 func _on_ship_hatch() -> void:
 	var opts := []
 	if Game.quests.has("foundry_fall"):
@@ -1136,7 +1136,7 @@ func _on_reach_outpost() -> void:
 	_set_checkpoint(markers["outpost_gate"].global_position + Vector3.UP * 0.3, PI * 0.75)
 	Game.advance_quest("lane_seven")
 	_ilsa_at_outpost()
-	Game.say("Otto", "Visitors! Not in yellow! Somebody get the kettle on. You - the one with the wrench - Foreman's office, now.")
+	Game.say("Otto", "Visitors! Not in yellow! Somebody get the kettle on. You - the one with the hammer - Foreman's office, now.")
 
 func _talk_otto() -> void:
 	if Game.at_stage("lane_seven", 1):
@@ -1349,7 +1349,7 @@ func _talk_korr() -> void:
 			"Watch its spit - you'll see where it lands before it does.",
 			"When it rears up high, it's going to slam. Move."].pick_random()]])
 		return
-	_talk([["Korr", ["My ship's in the refinery hangar. It'll follow the Kestrel. Don't make it weird.",
+	_talk([["Korr", ["My ship's in the refinery hangar. It'll follow the Tuppence. Don't make it weird.",
 		"Vance has a head start. Doesn't matter. He always underestimates people who are angry.",
 		"You're a better soldier than anyone I ever commanded, Vega. Don't let it go to your head."].pick_random()]])
 
@@ -1437,7 +1437,7 @@ func _talk_ilsa() -> void:
 			["Jax", "What word?"],
 			["Ilsa", "'Waiting.'"],
 			["Korr", "Vance has three days on us and forty tonnes of fuel. My ship's ready. I'm coming whether you like it or not."],
-			["Jax", "I like it. Back to the Kestrel."],
+			["Jax", "I like it. Back to the Tuppence."],
 		], func():
 			Game.advance_quest("heart_of_forge")
 			_ilsa_at_ship()

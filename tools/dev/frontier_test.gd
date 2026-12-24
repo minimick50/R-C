@@ -226,7 +226,7 @@ func tessaly() -> void:
 	await talk("nils")
 	for k in L.get_tree().get_nodes_in_group("damageable"):
 		if k is Knock:
-			k.take_damage(1.0, w.player.global_position, "wrench")
+			k.take_damage(1.0, w.player.global_position, "hammer")
 			await L.wait(0.05)
 	at_stage("frozen_post", 1)
 	await talk("nils")
@@ -246,7 +246,7 @@ func solenne() -> void:
 		while b.mirrors[i]["step"] != need and n < 5:
 			for k in L.get_tree().get_nodes_in_group("damageable"):
 				if k is Knock and k.global_position.distance_to(b.mirrors[i]["at"]) < 1.0:
-					k.take_damage(1.0, w.player.global_position, "wrench")
+					k.take_damage(1.0, w.player.global_position, "hammer")
 			await L.wait(0.45)
 			n += 1
 	await L.wait(0.5)
@@ -698,7 +698,7 @@ func farthing() -> void:
 	var n := 0
 	for k in L.get_tree().get_nodes_in_group("damageable"):
 		if k is Knock and k.global_position.distance_to(f.at(0, 0)) < 130.0:
-			k.take_damage(1.0, j.global_position, "wrench")
+			k.take_damage(1.0, j.global_position, "hammer")
 			n += 1
 			await L.wait(0.1)
 	print("WALK levers knocked: ", n)
@@ -781,7 +781,7 @@ func jubilee() -> void:
 			var d := goal - here
 			var at_: Vector3 = b.global_position - Vector3(d.x, 0, d.y).normalized() * 1.2
 			lies.append("%.0f" % d.length())
-			b.take_damage(10.0 if d.length() > 9.0 else 1.0 + d.length() * 2.0, at_, "wrench" if d.length() > 9.0 else "blaster")
+			b.take_damage(10.0 if d.length() > 9.0 else 1.0 + d.length() * 2.0, at_, "hammer" if d.length() > 9.0 else "blaster")
 			hits += 1
 		print("WALK hole %d: %s in %d (par %d), %.0fs, lies %s" % [h.number, "IN" if b.done else "NOT IN  <-- WANTED in", b.strokes, h.par, t, " ".join(lies)])
 		if not b.done:
@@ -891,7 +891,7 @@ func seren() -> void:
 	var hit := func(i: int):
 		for k in L.get_tree().get_nodes_in_group("damageable"):
 			if k is Knock and k.global_position.distance_to(f.chimes[i][2] + Vector3.UP * 3.2) < 0.5:
-				k.take_damage(1.0, j.global_position, "wrench")
+				k.take_damage(1.0, j.global_position, "hammer")
 	# One wrong note first, then all three lines right
 	while not f._listening:
 		await L.get_tree().physics_frame

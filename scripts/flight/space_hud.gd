@@ -1,6 +1,6 @@
 class_name SpaceHud
 extends CanvasLayer
-## The Kestrel's instruments: crosshair and lead marks, target brackets, arrows to what is off screen, a scanner, shields,
+## The Tuppence's instruments: crosshair and lead marks, target brackets, arrows to what is off screen, a scanner, shields,
 ## hull, boost and missiles, plus the mission docket and the radio.
 
 const SPEAKERS := {"Jax": Color(1.0, 0.62, 0.3), "Pip": Color(0.45, 0.92, 1.0), "Korr": Color(0.98, 0.78, 0.3),
@@ -87,7 +87,10 @@ func _str(at: Vector2, text: String, size: int, c: Color, align := HORIZONTAL_AL
 
 func _draw_all() -> void:
 	var s := canvas.size
+	if space.state in ["fly", "jump"]:
+		_draw_rush(s)
 	if space.state == "fly":
+		_draw_post(s)
 		_draw_targets(s)
 		_draw_aim(s)
 		_draw_gauges(s)
@@ -106,13 +109,47 @@ func _draw_all() -> void:
 	if _black_now > 0.0:
 		canvas.draw_rect(Rect2(Vector2.ZERO, s), Color(0, 0, 0, _black_now))
 
-func _draw_aim(s: Vector2) -> void:
-	var at := _on_screen(space.ship_pos() + space.aim_dir() * 400.0)
-	var nose := _on_screen(space.ship_pos() + space.forward() * 400.0)
-	if at == Vector2.INF or nose == Vector2.INF:
+## Lines at the edges of sight when she is really moving.
+func _draw_rush(s: Vector2) -> void:
+	var k := clampf((space.vel.length() - 105.0) / 90.0, 0.0, 1.0)
+	if k <= 0.02 or Game.shake_scale <= 0.0:
 		return
-	canvas.draw_circle(nose, 2.0, Color(UI.CREAM, 0.5))
-	canvas.draw_line(nose, at, Color(UI.CREAM, 0.16), 2.0)
+	var c := s * 0.5
+	var far := s.length() * 0.52
+	for i in 34:
+		var a := randf() * TAU
+		var d := Vector2(cos(a), sin(a) * 0.8)
+		var from := far * randf_range(0.62, 0.9)
+		canvas.draw_line(c + d * from, c + d * (from + far * randf_range(0.08, 0.3)), Color(0.8, 0.92, 1.0, k * randf_range(0.04, 0.2)),
+			randf_range(1.0, 2.5), true)
+
+## Lost letters: a small gold envelope over each one that is near, or that is anywhere if there is nothing else to do.
+func _draw_post(s: Vector2) -> void:
+	for t in space.post:
+		if t["got"]:
+			continue
+		var d := (t["at"] as Vector3).distance_to(space.ship_pos())
+		var p := _on_screen(t["at"])
+		if d > 650.0 or p == Vector2.INF or not Rect2(Vector2.ZERO, s).grow(-30).has_point(p):
+			continue
+		var c := Color(UI.GOLD, clampf(1.5 - d / 480.0, 0.25, 0.95))
+		var q := p + Vector2(0, -26 - clampf(2000.0 / d, 0.0, 40.0))
+		canvas.draw_rect(Rect2(q - Vector2(12, 8), Vector2(24, 16)), Color(0.1, 0.07, 0.02, c.a * 0.75))
+		canvas.draw_rect(Rect2(q - Vector2(12, 8), Vector2(24, 16)), c, false, 2.0)
+		canvas.draw_polyline(PackedVector2Array([q + Vector2(-12, -8), q + Vector2(0, 2), q + Vector2(12, -8)]), c, 2.0, true)
+		if d < 400.0:
+			_str(q + Vector2(-40, -14), "%dm" % int(d), 13, c, HORIZONTAL_ALIGNMENT_CENTER, 80)
+
+func _draw_aim(s: Vector2) -> void:
+	var at := _on_screen(space.aim_point())
+	var nose := _on_screen(space.ship_pos() + space.forward() * 460.0)
+	if at == Vector2.INF:
+		return
+	if nose == Vector2.INF:
+		nose = at
+	if nose.distance_to(at) > 26.0:
+		canvas.draw_arc(nose, 6.0, 0, TAU, 16, Color(UI.CREAM, 0.55), 2.0, true)
+		canvas.draw_line(nose + (at - nose).normalized() * 6.0, at + (nose - at).normalized() * 22.0, Color(UI.CREAM, 0.14), 2.0, true)
 	var c := UI.CREAM.lerp(Color(1.0, 0.45, 0.3), space.crosshair_hit)
 	var r := 17.0 + space.crosshair_hit * 5.0
 	for k in 4:
@@ -259,6 +296,9 @@ func _draw_scanner(s: Vector2) -> void:
 		dot.call(h.global_position, Color(1.0, 0.55, 0.3) if h.kind in ["frigate", "carrier"] else Color(0.5, 1.0, 0.7), 6.0)
 	for f in space.foes:
 		dot.call(f.global_position, Color(1.0, 0.4, 0.3, 1.0 if f.awake else 0.45), 3.5)
+	for t in space.post:
+		if not t["got"]:
+			dot.call(t["at"], UI.GOLD, 2.5)
 	if space.stage.get("do", "") in ["reach", "collect", "locks", "gate", "escort"]:
 		dot.call(space.goal.global_position, UI.ORANGE, 4.5)
 
@@ -280,6 +320,13 @@ func _draw_docket(s: Vector2) -> void:
 	canvas.draw_rect(Rect2(r.end.x - 5, r.position.y + 6, 5, r.size.y - 12), UI.ORANGE)
 	canvas.draw_string(UI.title_font, r.position + Vector2(18, 28), space.data["name"], HORIZONTAL_ALIGNMENT_LEFT, w - 30, 20, UI.ORANGE)
 	canvas.draw_string(UI.bold_font, r.position + Vector2(18, 52), text, HORIZONTAL_ALIGNMENT_LEFT, w - 30, 19, UI.CREAM)
+	if not space.post.is_empty():
+		var got := space.letters_found()
+		for i in space.post.size():
+			var q := Vector2(r.end.x - 20 - (space.post.size() - 1 - i) * 26.0, r.end.y + 18)
+			var c := UI.GOLD if i < got else Color(UI.CREAM, 0.28)
+			canvas.draw_rect(Rect2(q - Vector2(9, 6), Vector2(18, 12)), c, i < got, -1.0 if i < got else 1.5)
+			canvas.draw_polyline(PackedVector2Array([q + Vector2(-9, -6), q + Vector2(0, 1.5), q + Vector2(9, -6)]), UI.NAVY if i < got else c, 1.5, true)
 	if space.data.has("patrol"):
 		var par: Array = space.data["par"]
 		var k := 0 if space.run_time <= par[0] else (1 if space.run_time <= par[1] else 2)
@@ -291,7 +338,7 @@ func _draw_boss(s: Vector2) -> void:
 	var k := 0.0
 	var c := Color(1.0, 0.42, 0.3)
 	for f in space.foes:
-		if f.kind == "ace":
+		if f.kind in ["ace", "runner"]:
 			name_ = f.title
 			k = f.hp / f.max_hp
 	if space.freighter != null and is_instance_valid(space.freighter) and space.stage.get("do", "") == "escort":

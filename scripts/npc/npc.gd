@@ -29,10 +29,15 @@ const KIN := {
 }
 const SKINS := [Color(0.36, 0.62, 0.6), Color(0.6, 0.45, 0.74), Color(0.48, 0.64, 0.4), Color(0.78, 0.46, 0.36), Color(0.45, 0.55, 0.78)]
 
+## Women whose hair alone would not say so.
+const WOMEN := ["Mrs Hoopla", "Nana Vega", "Neeko", "Mags", "Tove Lindqvist", "Zara Okafor", "Wren", "Rook Hallam", "Zephyrine", "Bice"]
+
 static func _kindred(id: String, p_name: String, style: Dictionary) -> Dictionary:
 	if style.has("kin") or style.get("hero", false):
 		return style
 	var out := style.duplicate()
+	if p_name in WOMEN:
+		out["lady"] = true
 	if KIN.has(id):
 		out["kin"] = KIN[id][0]
 		if KIN[id][1] != null:

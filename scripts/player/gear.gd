@@ -8,12 +8,12 @@ const INFO := {
 	"phaser": {"name": "Varn Phaser", "color": Color(0.4, 0.8, 1.0)},
 	"scattergun": {"name": "Breaker Scattergun", "color": Color(1.0, 0.35, 0.55)},
 	"arc": {"name": "Arc Caster", "color": Color(0.75, 0.6, 1.0)},
-	"seeker": {"name": "Seeker Swarm", "color": Color(0.3, 1.0, 0.8)},
+	"seeker": {"name": "Airmail", "color": Color(0.3, 1.0, 0.8)},
 	"frost": {"name": "Frost Lance", "color": Color(0.55, 0.88, 1.0)},
 	"prism": {"name": "Prism Cannon", "color": Color(1.0, 0.78, 0.95)},
 	"grav": {"name": "Grav Sling", "color": Color(0.72, 0.55, 1.0)},
 	"disc": {"name": "Ricochet Disc", "color": Color(0.5, 1.0, 0.85)},
-	"wrench": {"name": "Impact Wrench", "color": Color(1.0, 0.85, 0.3)},
+	"hammer": {"name": "Stamp Hammer", "color": Color(1.0, 0.85, 0.3)},
 }
 
 const HOLD := {
@@ -75,5 +75,5 @@ static func ricochet_disc() -> Node3D:
 static func seeker_pod() -> Node3D:
 	return _gun("seeker", Vector3(0, 0.11, 0.55))
 
-static func wrench() -> Node3D:
-	return Models.make("gun_wrench")
+static func hammer() -> Node3D:
+	return Models.make("gun_hammer")

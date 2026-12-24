@@ -317,8 +317,8 @@ func _build_desk() -> void:
 		smoke.queue_free()
 	var hatch := ship_root.global_position + Vector3(0, 0.5, -8.5)
 	_marker("ship_hatch", hatch)
-	Interactable.create(self, hatch, "Board the Kestrel", _on_ship_hatch, 3.5)
-	Interactable.create(self, hatch + Vector3(3.0, 0, 0), "Rest on the Kestrel (save, restore health)", _on_ship_rest, 3.0)
+	Interactable.create(self, hatch, "Board the Tuppence", _on_ship_hatch, 3.5)
+	Interactable.create(self, hatch + Vector3(3.0, 0, 0), "Rest on the Tuppence (save, restore health)", _on_ship_rest, 3.0)
 	var d := Postlands.DESK
 	Postlands.office(self, _vp(d + Vector2(2, -8), -0.1), 0.0, Vector3(12, 5.4, 6), "WINDOW ONE  -  RETURNS")
 	Postlands.office(self, _vp(d + Vector2(-13, 0), -0.1), 90.0, Vector3(8, 4.4, 5), "SUNDRIES")
@@ -695,14 +695,14 @@ func _build_pickups() -> void:
 	for i in 3:
 		var c: Vector3 = yards[i]["c"]
 		Pickup.place(self, c + Vector3(-13, 0.6, -5), "health", 25)
-		Pickup.place(self, c + Vector3(-13, 0.6, 5), "bolts", 4)
+		Pickup.place(self, c + Vector3(-13, 0.6, 5), "thorns", 4)
 	for s in [Vector2(-52, 98), Vector2(-60, 48), Vector2(-26, 68), Vector2(32, 62), Vector2(72, 38), Vector2(80, -12), Vector2(62, -52),
 			Vector2(-12, -50), Vector2(30, -72), Vector2(-78, -24), Vector2(-76, -78)]:
 		var health := int(s.x + s.y) % 3 == 0
-		Pickup.place(self, _vp(s, 0.6), "health" if health else "bolts", 25 if health else 4)
+		Pickup.place(self, _vp(s, 0.6), "health" if health else "thorns", 25 if health else 4)
 	for k in 6:
 		var a := atan2(e.y, e.x) + (k + 0.5) * TAU / 6.0
-		Pickup.place(self, _vp(Postlands.HALL, 0.6) + Vector3(cos(a), 0, sin(a)) * 24.0, "health" if k % 2 == 0 else "bolts", 25 if k % 2 == 0 else 4)
+		Pickup.place(self, _vp(Postlands.HALL, 0.6) + Vector3(cos(a), 0, sin(a)) * 24.0, "health" if k % 2 == 0 else "thorns", 25 if k % 2 == 0 else 4)
 
 func _build_player() -> void:
 	player = Player.new()
@@ -1066,7 +1066,7 @@ func _intro() -> void:
 		Game.notify.emit("The Returns Desk is just up the road.", Color(1.0, 0.85, 0.55))
 		Game.save_game())
 
-# ================================================================== the Kestrel
+# ================================================================== the Tuppence
 func _on_ship_hatch() -> void:
 	var opts := []
 	if Game.flags.has("farthing_done") and not Game.quests.has("golden_ticket"):
@@ -1331,7 +1331,7 @@ func _send_home() -> void:
 func _final_talk() -> void:
 	_talk([
 		["Clementine", "(leaning on the counter, watching the parcels go) Six years of queueing, and it just wanted somebody to tell it that it had done a good job."],
-		["Jax", "Don't we all. Are you coming home? There's a seat on the Kestrel."],
+		["Jax", "Don't we all. Are you coming home? There's a seat on the Tuppence."],
 		["Clementine", "I thought I would. Then I looked at that window. Somebody ought to be sitting in it. (she straightens a very small badge) The Sorter's asked me to do the afternoons. ...I'm going to go and get my daughter first. Then I'm going to show her this."],
 		["Clementine", "Oh. This was in the pile marked 'Recipient will not stand still'. It's for you. It's rather a lot for you."],
 		["Pip", "(untying the string) They're from Rina. Eleven letters. 'Dear Jax, Pip's old charger blew up.' 'Dear Jax, the river froze.' 'Dear Jax, it's your birthday, where are you?' ...She wrote every time. They all came back."],
@@ -1424,7 +1424,7 @@ func close_end_panel() -> void:
 	Game.player_position = player.global_position
 	Game.has_position = true
 	Game.save_game()
-	Game.notify.emit("The post is moving again. The Kestrel can take you anywhere you've been.", Color(0.55, 0.9, 1.0))
+	Game.notify.emit("The post is moving again. The Tuppence can take you anywhere you've been.", Color(0.55, 0.9, 1.0))
 
 # ================================================================== side jobs
 func _take_card(i: int) -> void:

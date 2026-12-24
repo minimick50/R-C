@@ -6,9 +6,9 @@ extends CanvasLayer
 signal finished
 
 const LOOKS := ["Plain", "Warm film", "Night blue", "Noir", "Comic", "Daydream", "Old postcard"]
-const POSES := ["As he was", "At ease", "Hooray!", "Wrench up", "Slam!", "Power slide", "Take aim", "Full tilt", "Telling a story"]
+const POSES := ["As he was", "At ease", "Hooray!", "Hammer up", "Slam!", "Power slide", "Take aim", "Full tilt", "Telling a story"]
 const RANGE := 45.0            # how far from the start the camera may go
-const FOLDER := "Cosmic Courier"
+const FOLDER := "Jax and Pip Adventures"
 
 var player: Player
 var _cam: Camera3D
@@ -199,10 +199,10 @@ func _next_pose() -> void:
 	m.talking = false
 	m.grounded = true
 	m._attack_t = -1.0
-	if POSES[_pose] in ["Wrench up", "Slam!"]:
-		player._draw_wrench()
+	if POSES[_pose] in ["Hammer up", "Slam!"]:
+		player._draw_hammer()
 	else:
-		player._stow_wrench()
+		player._stow_hammer()
 
 ## Some poses have to be held: the figure would otherwise finish the move.
 func _hold_pose() -> void:
@@ -213,7 +213,7 @@ func _hold_pose() -> void:
 		"Hooray!":
 			if m._rig._cheer_t < 0.0 or m._rig._cheer_t > 1.3:
 				m._rig._cheer_t = 0.35
-		"Wrench up":
+		"Hammer up":
 			m._attack_kind = 2
 			m._attack_t = HeroRig.SWING_TIME * 0.2
 		"Slam!":
@@ -319,7 +319,7 @@ func _snap() -> void:
 	if not ok:
 		dir = "user://photos"
 		DirAccess.make_dir_recursive_absolute(dir)
-	var path := dir.path_join("courier_%s.png" % Time.get_datetime_string_from_system().replace(":", "-").replace("T", "_"))
+	var path := dir.path_join("jax_and_pip_%s.png" % Time.get_datetime_string_from_system().replace(":", "-").replace("T", "_"))
 	ok = img != null and img.save_png(path) == OK
 	_guide.visible = guide
 	_flash.color.a = 0.85
@@ -342,7 +342,7 @@ func stop() -> void:
 		m.talking = false
 		m._attack_t = -1.0
 		m.visible = true
-		player._stow_wrench()
+		player._stow_hammer()
 		get_tree().set_group("pip", "visible", true)
 	for c in _hidden:
 		if is_instance_valid(c):

@@ -3,8 +3,8 @@ config_version=5
 
 [application]
 
-config/name="Cosmic Courier"
-config/description="A sci-fi action-adventure RPG. Episode 1: Verdance."
+config/name="Jax and Pip Adventures"
+config/description="A bright science fiction adventure about a small post ship, its courier, and a robot with opinions."
 run/main_scene="res://scenes/menu.tscn"
 config/features=PackedStringArray("4.5", "Forward Plus")
 

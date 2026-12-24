@@ -1,6 +1,6 @@
 class_name GrindRail
 extends Node3D
-## A rail that Jax can ride once he has the Rail Boots: jump onto it and he sticks, slides along it, hops over what is in the
+## A rail that Jax can ride once he has the Spark Boots: jump onto it and he sticks, slides along it, hops over what is in the
 ## way, and leaps across to a rail beside it. The riding itself is in player.gd; this is the shape, the look and the obstacles.
 
 const BAR := 0.13
@@ -13,7 +13,7 @@ var color := Color(0.35, 0.9, 1.0)
 var blocks: Array = []        # [distance along, node, still standing]
 var landing := Vector3.INF    # where the end of the rail throws you, if anywhere
 var enabled := true
-var free := false             # anyone can ride it: a vine or a rope, no rail boots needed
+var free := false             # anyone can ride it: a vine or a rope, no spark boots needed
 static var free_ones := 0
 
 ## points are in world space. opts: loop, speed, color, track (sleepers and side rails, like a coaster), posts, landing.

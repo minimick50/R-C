@@ -50,7 +50,7 @@ Gameplay points are all computed from `cfg["height"]`, not from nodes, so they d
 - tether ring and Uplink bracket: `pos + up * height * 0.6` (player.gd `_tether_point`, `uplink_point`; also Pip's hover point and the hacked lien tower's aim, lien_tower.gd:115)
 - Ricochet Disc: `height * 0.55` (ricochet_disc.gd `_aim_point`)
 - Seeker rockets: fixed `+0.9` m (projectile.gd:88); arc bolt fixed `+0.9` m
-- wrench reach: `2.9 + hit_radius` (hit_radius = capsule radius)
+- hammer reach: `2.9 + hit_radius` (hit_radius = capsule radius)
 - HP bar: `height + 0.7` (hud.gd:445). Damage number: `height + 0.4` (E:1033)
 - `cfg["height"]` ignores elite 1.15 and root scale. See bug B6.
 
@@ -77,8 +77,8 @@ All limb rotations are written as absolute values. **Rest rotation of body, arms
 | cause | effect |
 |---|---|
 | any hit | `_model.scale` pop 1.12 -> 1.0 in 0.12 s, sfx `hit` -4 dB, damage number, no colour flash |
-| wrench or crossbow bolt | knock back 5 m/s / weight, stagger 0.35 s / weight |
-| wrench_heavy (3rd swing), not bruiser | launched: 8 m/s back + 9 up, stagger 0.9 s. The golem IS launched, although it is meant to need the Grav Sling (E:1039 only excludes the bruiser) |
+| hammer or crossbow bolt | knock back 5 m/s / weight, stagger 0.35 s / weight |
+| hammer_heavy (3rd swing), not bruiser | launched: 8 m/s back + 9 up, stagger 0.9 s. The golem IS launched, although it is meant to need the Grav Sling (E:1039 only excludes the bruiser) |
 | scattergun pellet | 1.6 / weight per pellet, stagger 0.12 / weight |
 | tether | pull 11 + 4 up / weight, stagger 0.7 / weight |
 | hornet, other hits | stagger 0.08 s |
@@ -154,7 +154,7 @@ Notes for the modeller:
 
 **Runtime**: table 0.4, base_y 0.85. Arms -2.2 = claws up and over the head; +0.8 = claws slam down in front. This one reads correctly.
 **Points**: no muzzle. Hit test is a cone: distance < 2.4 and forward dot > 0.3 (E:926-931).
-**Attack "claw"**: starts at dist < 1.9; wind-up 0.40 s; damage on one frame; sfx `wrench` pitch 0.7; recover 0.6 s; cooldown 1.6 s. Stagger pauses the start of attacks, but a wind-up already started keeps counting and lands when the stagger ends.
+**Attack "claw"**: starts at dist < 1.9; wind-up 0.40 s; damage on one frame; sfx `hammer` pitch 0.7; recover 0.6 s; cooldown 1.6 s. Stagger pauses the start of attacks, but a wind-up already started keeps counting and lands when the stagger ends.
 **Death**: FX.explosion radius 2 at height 0.65.
 **Recommend**: rigid. Extra moving parts: antenna on a spring, jaw or shutter over the eye that snaps shut on impact, claw fingers that open in wind-up, a warning lamp that blinks faster while chasing. A small hop on aggro.
 **Brief**: a battered delivery-dock loader the size of a big dog. Rounded pressed-steel hull like an upturned bucket, one wide letterbox eye with a drooping metal brow, two oversized three-finger grabbers, stubby digitigrade legs with rubber feet. Chevrons on the nose, KRELL stencil, an "INSPECTED BY: NOBODY" plate. Keep claws within z 0.65 and overall within 1.2 W x 1.6 H plus antenna.
@@ -215,7 +215,7 @@ Trooper, hp 110, speed 3.8, damage 9, xp 40, credits 10-18, holds 7-10 m.
 
 ### 3.6 BRUISER: Krell heavy
 **Now**: rust-red box with fists. Paint (0.70,0.28,0.18), metal (0.32,0.33,0.35), dark (0.12,0.12,0.14), eye (1.0,0.45,0.15) x4, chest grille (1.0,0.85,0.3) x1.5, three exhaust pipes. **No elite colour**, although every elite bruiser is a named mini-boss.
-**Stats**: hp 240, speed 3.6, damage 22, xp 80, credits 30-45, weight 3, cannot be launched by the heavy wrench.
+**Stats**: hp 240, speed 3.6, damage 22, xp 80, credits 30-45, weight 3, cannot be launched by the heavy hammer.
 
 | key | parent | pivot | contents |
 |---|---|---|---|
@@ -460,7 +460,7 @@ Reinforcement arrival FX: flash r 1.0-1.6 + ring in the level's colour. A drop-p
 - Groups: `enemy`, `damageable`; tower: `hackable`, plating `damageable`.
 
 ### Sounds now used by enemies (all synthesized, shared with everything else)
-melee `wrench` 0.7 | slam warn `alarm` 0.7 | slam `explode` 1.4 | charge warn `alarm` 0.4 | charge `boost` 0.5 | borer warn `alarm` 0.5, erupt `explode` 1.6, bite `wrench` 0.5 | trooper shot `blaster` 0.8 | hornet `blaster` 0.6 | lob `blaster` 0.45 | hit `hit` | aegis block `shield` 1.5, break `crystal` 0.9 | bulwark block `clang` 1.4, rip `clang` 0.6 and 0.7 | freeze `crystal` 1.4 | jam `clang` 1.6 | recall `shield` 1.4 | beasts beaten `hurt` 0.5 / 0.8 / 1.3 | golem down `clang` 0.5.
+melee `hammer` 0.7 | slam warn `alarm` 0.7 | slam `explode` 1.4 | charge warn `alarm` 0.4 | charge `boost` 0.5 | borer warn `alarm` 0.5, erupt `explode` 1.6, bite `hammer` 0.5 | trooper shot `blaster` 0.8 | hornet `blaster` 0.6 | lob `blaster` 0.45 | hit `hit` | aegis block `shield` 1.5, break `crystal` 0.9 | bulwark block `clang` 1.4, rip `clang` 0.6 and 0.7 | freeze `crystal` 1.4 | jam `clang` 1.6 | recall `shield` 1.4 | beasts beaten `hurt` 0.5 / 0.8 / 1.3 | golem down `clang` 0.5.
 Missing altogether: footsteps, idle voices, aggro barks, hornet rotor loop, borer rumble, thaw. `Sfx.play_at` cuts off at 60 m, loses 0.35 dB per metre and has **no left/right position**; attacks from behind cannot be located by ear.
 
 ## 12. Order of work suggested

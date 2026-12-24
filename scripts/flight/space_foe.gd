@@ -4,19 +4,23 @@ extends Node3D
 ## and of its friends, and each kind has its own habits (see KINDS). Movement is plain steering: no physics bodies.
 
 const KINDS := {
-	"dart": {"model": "dart", "hp": 95.0, "speed": 78.0, "turn": 1.5, "size": 4.2, "scale": 1.25, "range": 380.0, "dmg": 7.0, "burst": 4,
+	"dart": {"model": "dart", "hp": 112.0, "speed": 78.0, "turn": 1.5, "size": 5.9, "scale": 1.88, "range": 380.0, "dmg": 7.0, "burst": 4,
 	"rest": 2.4, "credits": 14, "label": "DART"},
-	"lancer": {"model": "lancer", "hp": 260.0, "speed": 52.0, "turn": 0.8, "size": 6.0, "scale": 1.5, "range": 620.0, "dmg": 24.0,
-	"burst": 1, "rest": 4.2, "credits": 32, "label": "LANCER"},
-	"wasp": {"model": "wasp", "hp": 30.0, "speed": 88.0, "turn": 2.1, "size": 3.0, "scale": 1.7, "range": 260.0, "dmg": 4.0, "burst": 2,
+	"lancer": {"model": "lancer", "hp": 260.0, "speed": 52.0, "turn": 0.8, "size": 8.4, "scale": 2.25, "range": 620.0, "dmg": 24.0,
+	"burst": 1, "rest": 4.2, "credits": 32, "label": "PIKE"},
+	"wasp": {"model": "wasp", "hp": 34.0, "speed": 88.0, "turn": 2.1, "size": 4.2, "scale": 2.55, "range": 260.0, "dmg": 4.0, "burst": 2,
 	"rest": 1.9, "credits": 5, "label": "WASP"},
-	"skiff": {"model": "skiff", "hp": 135.0, "speed": 92.0, "turn": 1.7, "size": 4.8, "scale": 1.35, "range": 200.0, "dmg": 13.0,
+	"skiff": {"model": "skiff", "hp": 135.0, "speed": 92.0, "turn": 1.7, "size": 6.7, "scale": 2.03, "range": 200.0, "dmg": 13.0,
 	"burst": 1, "rest": 3.0, "credits": 20, "label": "SKIFF"},
-	"sentinel": {"model": "sentinel", "hp": 330.0, "speed": 30.0, "turn": 0.9, "size": 7.0, "scale": 2.0, "range": 420.0, "dmg": 5.5,
+	"sentinel": {"model": "sentinel", "hp": 330.0, "speed": 30.0, "turn": 0.9, "size": 9.8, "scale": 3.00, "range": 420.0, "dmg": 5.5,
 	"burst": 3, "rest": 3.4, "credits": 40, "label": "SENTINEL"},
-	"ace": {"model": "ace", "hp": 900.0, "speed": 96.0, "turn": 1.75, "size": 5.2, "scale": 1.4, "range": 460.0, "dmg": 9.0, "burst": 6,
+	"runner": {"model": "skiff", "hp": 600.0, "speed": 96.0, "turn": 2.6, "size": 7.4, "scale": 2.0, "range": 0.0, "dmg": 0.0,
+	"burst": 0, "rest": 9.0, "credits": 160, "label": "THIEF"},
+	"ace": {"model": "ace", "hp": 900.0, "speed": 96.0, "turn": 1.75, "size": 7.3, "scale": 2.10, "range": 460.0, "dmg": 9.0, "burst": 6,
 	"rest": 1.9, "credits": 150, "label": "ACE"},
 }
+
+const RUSH := 0.85
 
 var space: SpaceFlight
 var kind := "dart"
@@ -30,6 +34,10 @@ var prey: Node3D              # what it is hunting: null means the player
 var guard_at := Vector3.INF   # stays near this place until disturbed
 var awake := true
 var phase := 1
+var track := PackedVector3Array()    # a thief's way out, round and round
+var _along := 0.0
+var _pace := 96.0
+var trail := PackedVector3Array()    # where it has been, for its exhaust
 
 var _state := "attack"
 var _state_t := 0.0
@@ -40,6 +48,7 @@ var _charge := 0.0
 var _seed := randf() * 100.0
 var _roll := 0.0
 var _spin := 0.0
+var _coming := 0.0            # seconds left of the rush in from wherever it was
 var _hit_t := 0.0
 var _model: Node3D
 var _blades: Node3D
@@ -71,6 +80,12 @@ func _build() -> void:
 	look_at(space.ship_pos(), Vector3.UP)
 	vel = -basis.z * float(cfg["speed"])
 
+## Comes tearing in out of the dark and brakes hard to fighting speed.
+func arrive(wait: float) -> void:
+	_coming = RUSH + wait
+	global_position -= forward() * (RUSH * 1500.0 / 3.0)
+	_fire_t += 0.8
+
 func forward() -> Vector3:
 	return -global_basis.z
 
@@ -87,9 +102,21 @@ func tick(delta: float) -> void:
 	_state_t += delta
 	_fire_t -= delta
 	_hit_t = maxf(0.0, _hit_t - delta)
+	if _coming > 0.0:
+		_coming -= delta
+		if _coming < RUSH:
+			var k := maxf(_coming, 0.0) / RUSH
+			global_position += forward() * (float(cfg["speed"]) + 1500.0 * k * k) * delta
+			if _coming <= 0.0:
+				space.fx.puff(global_position, vel, 0.3, 34.0, Color(1.0, 0.6, 0.4, 0.9))
+				space.fx.ring(global_position, forward(), 0.45, 50.0, Color(1.0, 0.6, 0.4, 0.8))
+		return
 	var at := global_position
 	var to := target_pos() - at
 	var dist := maxf(to.length(), 0.01)
+	if kind == "runner":
+		_flee(delta, dist)
+		return
 	if not awake:
 		if at.distance_to(space.ship_pos()) < 300.0:
 			awake = true
@@ -165,6 +192,23 @@ func _keep_clear(at: Vector3) -> Vector3:
 		if d2.length() < h.reach + 40.0:
 			push += (d2.normalized() + Vector3.UP * 0.6) * 1.2
 	return push
+
+## Along the track, never quite out of reach and never quite caught: it slows for a pilot who has lost it and bolts from one who has not.
+func _flee(delta: float, dist: float) -> void:
+	var want := lerpf(146.0, 62.0, smoothstep(70.0, 330.0, dist))
+	_pace = move_toward(_pace, want, delta * 60.0)
+	_along = fmod(_along + _pace * delta / 6.0, float(track.size() - 2))
+	var i := int(_along)
+	var next := track[i].lerp(track[i + 1], _along - i)
+	var ahead := track[mini(i + 5, track.size() - 1)]
+	var was := global_position
+	global_position = next
+	vel = vel.lerp((next - was) / maxf(delta, 0.001), clampf(delta * 8.0, 0.0, 1.0)).limit_length(200.0)
+	if ahead.distance_to(next) > 1.0:
+		_steer((ahead - next).normalized(), 5.0, delta)
+	if _fire_t <= 0.0 and dist < 260.0 and forward().dot((space.ship_pos() - next).normalized()) < -0.4:
+		_fire_t = randf_range(3.2, 5.0)
+		space.drop_mine(next - forward() * 14.0)
 
 func _hunter(_delta: float, to: Vector3, dist: float) -> Vector3:
 	var lead := (target_pos() + target_vel() * (dist / 210.0) - global_position).normalized()
@@ -251,12 +295,15 @@ func hurt(amount: float) -> void:
 		get_tree().create_timer(0.06, false).timeout.connect(func():
 			if is_instance_valid(_model):
 				Surf.fx(_model, "flash", 0.0))
-	if kind == "ace":
+	if kind in ["ace", "runner"]:
 		var want := 1 if hp > max_hp * 0.66 else (2 if hp > max_hp * 0.33 else 3)
 		if want > phase:
 			phase = want
 			_spin = TAU * 2.0
-			space.ace_phase(self)
+			if kind == "ace":
+				space.ace_phase(self)
+			else:
+				space.shed(self)
 	if hp <= 0.0:
 		dead = true
 		space.foe_down(self)

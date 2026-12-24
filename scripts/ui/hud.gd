@@ -485,7 +485,7 @@ func _gauge(w: String) -> Array:
 	match w:
 		"blaster": return [player.heat / 100.0, UI.RED if player.overheated else col.lerp(UI.RED, player.heat / 130.0),
 			"OVERHEATED" if player.overheated else "HEAT"]
-		"crossbow": return [float(Game.bolts) / maxf(Game.max_bolts, 1.0), col if Game.bolts > 0 else UI.RED, "%d BOLTS" % Game.bolts]
+		"crossbow": return [float(Game.thorns) / maxf(Game.max_thorns, 1.0), col if Game.thorns > 0 else UI.RED, "%d THORNS" % Game.thorns]
 		"phaser": return [player.phaser_energy / 100.0, col, "ENERGY"]
 		"scattergun": return [1.0 - clampf(player._fire_cd / 0.8, 0.0, 1.0), col, "SHELLS"]
 		"arc": return [1.0 - clampf(player._fire_cd / 0.6, 0.0, 1.0), col, "CHAINS"]

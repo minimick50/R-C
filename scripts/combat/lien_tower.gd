@@ -77,7 +77,7 @@ func _armour_hit(from: Vector3) -> void:
 	get_tree().call_group("hud", "damage_number", at + Vector3.UP * 1.2, 0.0, false)
 	if _hint_t <= 0.0 and not is_hacked:
 		_hint_t = 9.0
-		Game.say("Pip", "That's lien plating - bullets won't touch it. Point me at it and press H. I'll have a word with its software." if Game.flags.has("uplink") else "Armoured. Shooting it is a waste of bolts.")
+		Game.say("Pip", "That's lien plating - bullets won't touch it. Point me at it and press H. I'll have a word with its software." if Game.flags.has("uplink") else "Armoured. Shooting it is a waste of ammunition.")
 
 func _process(delta: float) -> void:
 	_t += delta

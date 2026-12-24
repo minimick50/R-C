@@ -8,7 +8,7 @@ Verdance built in 1054 ms
 COMBAT blaster: start hp 45.0 -> DEAD
 COMBAT crossbow: start hp 45.0 -> DEAD
 COMBAT phaser: start hp 45.0 -> DEAD
-COMBAT wrench: start hp 45.0 -> 25.0
+COMBAT hammer: start hp 45.0 -> 25.0
 drops/pickups present: 1 credits 36 xp 60 lvl 1
 t=5716 hp=45.0 e2 state=chase fps=395.0
 t=5769 hp=45.0 e2 state=windup fps=395.0

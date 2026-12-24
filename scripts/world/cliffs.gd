@@ -104,6 +104,7 @@ func _ready() -> void:
 	var more := Frontier.plan(world)
 	if more:
 		_ring(rng, spots, body, more)
+		_valley(rng, spots, body, more)
 		_slopes(rng, spots, body, k[4] / 2, k[3] / 2, more.mid, more.half * 0.78)
 	for id in spots:
 		Foliage.scatter(self, model(id), spots[id], mat)
@@ -141,7 +142,7 @@ func _rim(rng: RandomNumberGenerator, spots: Dictionary, body: StaticBody3D) -> 
 				t += rng.randf_range(10.5, 13.5) * (1.0 if row == 0 else 1.3)
 				var y := Terrain.height_at(clampf(p.x, -199, 199), clampf(p.z, -199, 199))
 				var front := p - out * 5.0
-				if Frontier.in_pass(p.x, p.z, 17.0):
+				if Frontier.in_pass(p.x, p.z, 37.0):
 					continue
 				if row == 0 and (_near(p, 15.0) or float(_path.call(Vector2(front.x, front.z))) < 9.0):
 					continue
@@ -152,7 +153,7 @@ func _rim(rng: RandomNumberGenerator, spots: Dictionary, body: StaticBody3D) -> 
 				if absf(p.dot(along)) > far - 14.0:
 					face = atan2(-p.x, -p.z)
 				var low := Terrain.height_at(clampf(front.x, -199, 199), clampf(front.z, -199, 199))
-				var at := Vector3(p.x, minf(y, low + 3.0) - 1.6, p.z)
+				var at := Vector3(p.x, minf(minf(y, low + 3.0), _foot(p, face, s) + 1.0) - 1.6, p.z)
 				_put(spots, id, Transform3D(Basis(Vector3.UP, face).scaled(Vector3(s, s * rng.randf_range(0.85, 1.25), s)), at))
 				if row == 0:
 					Build.collider_box(body, Vector3(15.0 * s, 30.0, 6.0 * s),
@@ -173,18 +174,68 @@ func _ring(rng: RandomNumberGenerator, spots: Dictionary, body: StaticBody3D, mo
 			var way := (more.mid - q).normalized()
 			q += way * rng.randf_range(-3.0, 2.5)
 			var front := q + way * 8.0
-			if Frontier.in_pass(q.x, q.y, 17.0) or (row == 0 and (_near(Vector3(q.x, 0, q.y), 13.0) or float(_path.call(front)) < 8.0)):
+			if Frontier.in_pass(q.x, q.y, 37.0) or (row == 0 and (_near(Vector3(q.x, 0, q.y), 13.0) or float(_path.call(front)) < 8.0)):
 				continue
 			var y := Terrain.height_at(q.x, q.y)
 			if Terrain.water_level > -50.0 and y < Terrain.water_level + 0.6:
 				continue
 			var face := atan2(way.x, way.y) + rng.randf_range(-0.28, 0.28)
-			var at := Vector3(q.x, minf(y, Terrain.height_at(front.x, front.y) + 0.8) - 1.6, q.y)
+			var at := Vector3(q.x, minf(minf(y, Terrain.height_at(front.x, front.y) + 0.8), _foot(Vector3(q.x, 0, q.y), face, s) + 1.0) - 1.6, q.y)
 			_put(spots, ["wall_a", "wall_b", "wall_c"][rng.randi() % 3],
 				Transform3D(Basis(Vector3.UP, face).scaled(Vector3(s, s * rng.randf_range(0.85, 1.25), s)), at))
 			if row == 0:
 				Build.collider_box(body, Vector3(15.0 * s, 30.0, 6.0 * s),
 					at + Vector3(0, 12.0, 0) + Vector3(sin(face), 0, cos(face)) * -2.6, Vector3(0, rad_to_deg(face), 0))
+
+## The lowest ground under a slab of rock: it stands on that, so that no end of it is left hanging.
+func _foot(p: Vector3, face: float, s: float) -> float:
+	var along := Vector3(cos(face), 0, -sin(face))
+	var out := Vector3(sin(face), 0, cos(face))
+	var low := INF
+	for k: float in [-7.0, -3.5, 0.0, 3.5, 7.0]:
+		for d: float in [-1.5, 2.5]:
+			var q := p + along * k * s + out * d * s
+			low = minf(low, Terrain.height_at(q.x, q.z))
+	return low
+
+## How the rock runs through the pass on one side of the road: along the old wall, round the corner, through, and round into the new.
+## Each is how far out from the middle of the old world, and how far from the road.
+const VALLEY := [Vector2(170, 52), Vector2(175, 40), Vector2(183, 32), Vector2(193, 28), Vector2(204, 27), Vector2(214, 29), Vector2(222, 35), Vector2(229, 45)]
+const TALL := {"wall_a": 17.8, "wall_b": 14.0, "wall_c": 20.6}
+
+func _valley(rng: RandomNumberGenerator, spots: Dictionary, body: StaticBody3D, more: Frontier.Plan) -> void:
+	for side: float in [-1.0, 1.0]:
+		var line := Curve2D.new()
+		for v in VALLEY:
+			line.add_point(v)
+		for row in 2:
+			var t := 3.0
+			while t < line.get_baked_length():
+				var s := rng.randf_range(0.85, 1.12) * (1.0 if row == 0 else 1.35)
+				var at := line.sample_baked(t)
+				var way := (line.sample_baked(t + 2.0) - line.sample_baked(t - 2.0)).normalized()
+				# Square to the line, looking in at the road
+				var into := Vector2(way.y, -way.x)
+				if into.y > 0.0:
+					into = -into
+				at -= into * (0.0 if row == 0 else 9.0)
+				t += rng.randf_range(9.0, 11.0) * s
+				var q := more.out * at.x + more.side.abs() * (at.y * side + more.gate_mid(at.x))
+				var look := more.out * into.x + more.side.abs() * into.y * side
+				if row == 0 and (_near(Vector3(q.x, 0, q.y), 10.0) or float(_path.call(q + look * 8.0)) < 6.0):
+					continue
+				if Terrain.water_level > -50.0 and Terrain.height_at(q.x, q.y) < Terrain.water_level + 0.6:
+					continue
+				var face := atan2(look.x, look.y) + rng.randf_range(-0.2, 0.2)
+				var foot := _foot(Vector3(q.x, 0, q.y), face, s)
+				var back := Terrain.height_at(q.x - look.x * 9.0, q.y - look.y * 9.0)
+				var piece: String = ["wall_a", "wall_b", "wall_c"][rng.randi() % 3]
+				var up := clampf(back - foot + rng.randf_range(4.0, 9.0), 13.0, 44.0) / float(TALL[piece])
+				var stand := Vector3(q.x, foot - 1.2, q.y)
+				_put(spots, piece, Transform3D(Basis(Vector3.UP, face).scaled(Vector3(s, up, s)), stand))
+				if row == 0:
+					Build.collider_box(body, Vector3(14.0 * s, 34.0, 6.0 * s),
+						stand + Vector3(0, 13.0, 0) + Vector3(look.x, 0, look.y) * -2.6, Vector3(0, rad_to_deg(face), 0))
 
 func _slopes(rng: RandomNumberGenerator, spots: Dictionary, body: StaticBody3D, crags: int, pillars: int, mid := Vector2.ZERO, half := 168.0) -> void:
 	var made := []
@@ -202,7 +253,7 @@ func _slopes(rng: RandomNumberGenerator, spots: Dictionary, body: StaticBody3D, 
 			var gg := Vector2(Terrain.height_at(gx + 2.0, gz) - Terrain.height_at(gx - 2.0, gz),
 				Terrain.height_at(gx, gz + 2.0) - Terrain.height_at(gx, gz - 2.0)) / 4.0
 			var gp := Vector3(gx, gy, gz)
-			if Frontier.in_pass(gx, gz, 11.0):
+			if Frontier.in_pass(gx, gz, 42.0):
 				continue
 			if gg.length() < 1.35 or float(_path.call(Vector2(gx, gz))) < 6.5 or _near(gp, 8.0):
 				continue
@@ -278,7 +329,7 @@ func _face(spots: Dictionary, rng: RandomNumberGenerator, x: float, z: float, g:
 	var tall := sc * 0.85
 	if Frontier.inside(x, z):
 		# The tops out here are for landing on: no rock may stand up over the edge
-		tall = (clampf(high - low, 3.0, 40.0) + 0.8 - rng.randf_range(0.15, 1.3)) / {"wall_a": 17.8, "wall_b": 14.0, "wall_c": 20.6}[piece]
+		tall = (clampf(high - low, 3.0, 40.0) + 0.8 - rng.randf_range(0.15, 1.3)) / float(TALL[piece])
 	_put(spots, piece, Transform3D(Basis(Vector3.UP, turn).scaled(Vector3(clampf(sc, 0.45, 0.9), tall, clampf(sc, 0.4, 0.8))), Vector3(x, low - 0.8, z)))
 
 ## Anything big, plain and far away becomes a mountain or a mesa of the same size. Rooms kept out there (Tessaly's Vault) are

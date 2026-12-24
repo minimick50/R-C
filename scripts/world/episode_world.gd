@@ -100,20 +100,20 @@ func _sides_done() -> int:
 			n += 1
 	return n
 
-# ================================================================== the Kestrel
+# ================================================================== the Tuppence
 ## Where Jax stands after resting at the ship, and so comes back to.
 func _rest_point() -> Vector3:
 	return ship_root.global_position + Vector3(0, 0.5, -11.0)
 
 func _on_ship_rest() -> void:
 	Game.heal(Game.max_health)
-	Game.bolts = Game.max_bolts
+	Game.thorns = Game.max_thorns
 	Game.stats_changed.emit()
 	_set_checkpoint(_rest_point(), PI)
 	Game.player_position = player.global_position
 	Game.has_position = true
 	if Game.save_game():
-		Game.notify.emit("Game saved. Health and bolts restored.", Color(0.5, 1.0, 0.6))
+		Game.notify.emit("Game saved. Health and thorns restored.", Color(0.5, 1.0, 0.6))
 	Sfx.play("pickup", -2.0, 0.7)
 
 func _set_checkpoint(pos: Vector3, yaw: float) -> void:

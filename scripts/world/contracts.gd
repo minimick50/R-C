@@ -1,6 +1,6 @@
 class_name Contracts
 extends Node3D
-## Courier contracts: repeatable jobs on a board beside the Kestrel, open once a world's story is finished.
+## Courier contracts: repeatable jobs on a board beside the Tuppence, open once a world's story is finished.
 ## Express Round: drop parcels at mailboxes round the world's roads against the clock. Lost Property: find eight stray parcels
 ## by how strong their signal is. Clear-Out: three waves of the local trouble. Each is ranked bronze, silver or gold; the
 ## ranks add up to a courier rating, which unlocks jackets.
@@ -25,7 +25,7 @@ const JOBS := {
 	"lost": {"name": "Lost Property", "icon": "package", "about": "Eight parcels have gone astray. Follow the signal: the warmer it gets, the closer you are."},
 	"clear": {"name": "Clear-Out", "icon": "sword", "about": "Three waves of local trouble, toughened up to match you. Finish them all, fast."},
 	"patrol": {"name": "Space Patrol", "icon": "rocket-launch",
-	"about": "Take the Kestrel up and clear the sky above this world. Different trouble on every world."},
+	"about": "Take the Tuppence up and clear the sky above this world. Different trouble on every world."},
 	"clear2": {"name": "Clear-Out: Overtime", "icon": "fire", "about": "The same again, only more of them, and angrier. For couriers with something to prove."},
 }
 const RANKS := ["", "BRONZE", "SILVER", "GOLD"]

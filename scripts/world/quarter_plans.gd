@@ -274,7 +274,7 @@ const PLANS := {
 			["Sparks", 9.4, 5.6, 270, "shed", Vector3(6.8, 3.7, 5.6), {"door": Color(0.92, 0.7, 0.2)},
 				"Second on the right. Yellow awning. Knock with something rubber.", "Don't touch the door handle. Or the wall. Or me.",
 				"It's all earthed now! Shake my hand! ...Mostly earthed."],
-			["Wrench Magee", -17, -9, 90, "shed", Vector3(6.8, 3.7, 5.6), {"door": Color(0.5, 0.52, 0.56)},
+			["Sprocket Magee", -17, -9, 90, "shed", Vector3(6.8, 3.7, 5.6), {"door": Color(0.5, 0.52, 0.56)},
 				"Left of the big clock. Grey awning, and a queue.", "Bring it in, put it down, tell me what it DID.",
 				"Nobody's broken anything for three days. I broke my own kettle, to keep going."],
 			["Tock", 17, -9, 270, "shed", Vector3(6.8, 3.7, 5.6), {"door": Color(0.8, 0.46, 0.2)},

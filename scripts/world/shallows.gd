@@ -156,7 +156,7 @@ func _on_pearl(_who: GiantClam, i: int) -> void:
 		Game.add_credits(400)
 		Game.add_xp(160)
 		Sfx.sting("mission")
-		Game.say("Pip", "That's every clam in the bay! Four hundred bolts from the divers' tin, and all your fingers. I counted.")
+		Game.say("Pip", "That's every clam in the bay! Four hundred credits from the divers' tin, and all your fingers. I counted.")
 
 func _reef() -> void:
 	var rng := RandomNumberGenerator.new()

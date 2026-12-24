@@ -12,6 +12,7 @@ const LANDS := {
 	"haven": "orchard", "vesper": "windbreak", "farthing": "nightmail", "jubilee": "green",
 }
 const CELLS := 108
+const VALLEY := 11.0                # how far the floor of the way through reaches to either side of the road
 
 static var here: Frontier
 static var _plans := {}
@@ -71,10 +72,14 @@ class Plan:
 				g = code.carve(x, z, l.x, l.y, g)
 			h = lerpf(minf(h, 60.0), g, smoothstep(199.0, 234.0, u))
 		var d := absf(v - gate_mid(u))
-		if d < 18.0:
-			var w := (1.0 - smoothstep(7.5, 18.0, d)) * smoothstep(150.0, 164.0, u) * (1.0 - smoothstep(240.0, 258.0, u))
-			if w > 0.0:
-				h = lerpf(h, lerpf(gate_h[0], gate_h[1], smoothstep(160.0, 246.0, u)), w)
+		if d < 58.0:
+			var on := smoothstep(150.0, 164.0, u) * (1.0 - smoothstep(240.0, 258.0, u))
+			var floor_ := lerpf(gate_h[0], gate_h[1], smoothstep(160.0, 246.0, u))
+			# The road is filled in and cut out as it needs; the hills to either side of it are only ever cut back, into an open valley
+			var far := lerpf(24.0, 58.0, smoothstep(150.0, 184.0, u) * (1.0 - smoothstep(214.0, 250.0, u)))
+			if h > floor_:
+				h = lerpf(h, floor_, (1.0 - smoothstep(VALLEY, far, d)) * on)
+			h = lerpf(h, floor_, (1.0 - smoothstep(7.5, 18.0, d)) * on)
 		return h
 
 # ================================================================== the shape of the land, for everyone
@@ -337,9 +342,12 @@ func _fence() -> void:
 			cs.disabled = true
 			var gap := p.gate_mid(192.0)
 			for k in [-1.0, 1.0]:
-				var long: float = 200.0 - k * gap - 11.0
-				var mid: Vector2 = p.out * 192.0 + p.side.abs() * (gap + k * (11.0 + long * 0.5))
+				var long: float = 200.0 - k * gap - 27.0
+				var mid: Vector2 = p.out * 192.0 + p.side.abs() * (gap + k * (27.0 + long * 0.5))
 				Build.collider_box(b, Vector3(2.0 if p.out.x != 0.0 else long, 120.0, 2.0 if p.out.y != 0.0 else long), Vector3(mid.x, 30.0, mid.y))
+				# and along both sides of the valley, so that nobody ends up on the ridge between the two
+				mid = p.out * 207.0 + p.side.abs() * (gap + k * 28.0)
+				Build.collider_box(b, Vector3(32.0 if p.out.x != 0.0 else 2.0, 120.0, 32.0 if p.out.y != 0.0 else 2.0), Vector3(mid.x, 30.0, mid.y))
 	var ring := StaticBody3D.new()
 	add_child(ring)
 	for i in 40:
@@ -347,7 +355,7 @@ func _fence() -> void:
 		var q := _edge(t, 0.94)
 		var r := _edge(t + TAU / 40.0, 0.94)
 		var m := (q + r) * 0.5
-		if in_pass(m.x, m.y, 14.0):
+		if in_pass(m.x, m.y, 27.0):
 			continue
 		var d := r - q
 		Build.collider_box(ring, Vector3(d.length() + 1.0, 120.0, 2.0), Vector3(m.x, 30.0, m.y), Vector3(0, -rad_to_deg(atan2(d.y, d.x)), 0))
@@ -536,7 +544,7 @@ func treasure(pos: Vector3, kind: String, amount: int, uid := "") -> void:
 		Pickup.place(self, pos + Vector3.UP * 0.8, kind, amount, uid)
 
 func bolts(pos: Vector3) -> void:
-	Pickup.place(self, pos + Vector3.UP * 0.8, "bolts", 8)
+	Pickup.place(self, pos + Vector3.UP * 0.8, "thorns", 8)
 
 func datapad(uid: String, pos: Vector3) -> void:
 	if not Game.collected.has(uid):

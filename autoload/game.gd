@@ -7,7 +7,7 @@ signal notify(text: String, color: Color)
 signal subtitle(speaker: String, text: String)
 signal level_up(new_level: int)
 
-const SAVE_PATH := "user://cosmic_courier_save.json"
+const SAVE_PATH := "user://jax_and_pip_save.json"
 const SETTINGS_PATH := "user://settings.cfg"
 const SAVE_VERSION := 1
 
@@ -20,9 +20,9 @@ var credits := 0
 var xp := 0
 var level := 1
 var weapons: Array[String] = []
-var bolts := 12
-var max_bolts := 12
-var upgrades := {"blaster": 0, "crossbow": 0, "phaser": 0, "wrench": 0, "armor": 0}
+var thorns := 12
+var max_thorns := 12
+var upgrades := {"blaster": 0, "crossbow": 0, "phaser": 0, "hammer": 0, "armor": 0}
 
 # --- World state ---
 var quests := {}          # id -> {"stage": int, "done": bool, "counter": int}
@@ -64,6 +64,7 @@ var clock := 0.0           # seconds of game time: stops when paused, slows with
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_setup_input()
+	_bring_old_things()
 	load_settings()
 	UI.setup()
 	get_tree().node_added.connect(_on_node_added)
@@ -230,9 +231,9 @@ func new_game() -> void:
 	xp = 0
 	level = 1
 	weapons = []
-	bolts = 12
-	max_bolts = 12
-	upgrades = {"blaster": 0, "crossbow": 0, "phaser": 0, "wrench": 0, "armor": 0, "scattergun": 0, "arc": 0, "seeker": 0, "frost": 0,
+	thorns = 12
+	max_thorns = 12
+	upgrades = {"blaster": 0, "crossbow": 0, "phaser": 0, "hammer": 0, "armor": 0, "scattergun": 0, "arc": 0, "seeker": 0, "frost": 0,
 		"prism": 0, "grav": 0, "disc": 0, "tether": 0, "uplink": 0, "glider": 0, "postmark": 0}
 	quests = {}
 	flags = {}
@@ -272,7 +273,7 @@ func damage_multiplier() -> float:
 	return 1.0 + (level - 1) * 0.06
 
 func weapon_damage(weapon: String, base: float) -> float:
-	var per_rank := {"blaster": 0.3, "crossbow": 0.3, "phaser": 0.3, "wrench": 0.35, "scattergun": 0.3, "arc": 0.3, "seeker": 0.3,
+	var per_rank := {"blaster": 0.3, "crossbow": 0.3, "phaser": 0.3, "hammer": 0.35, "scattergun": 0.3, "arc": 0.3, "seeker": 0.3,
 		"frost": 0.3, "prism": 0.3, "grav": 0.3, "disc": 0.3, "tether": 0.3, "uplink": 0.3, "glider": 0.3, "postmark": 0.3, "pip": 0.3}
 	return base * damage_multiplier() * (1.0 + upgrades.get(weapon, 0) * per_rank.get(weapon, 0.25)) * Mastery.damage_bonus(weapon)
 
@@ -440,7 +441,7 @@ func save_game() -> bool:
 		return false
 	var data := {
 		"version": SAVE_VERSION, "max_health": max_health, "health": health, "credits": credits,
-		"xp": xp, "level": level, "weapons": weapons, "bolts": bolts, "max_bolts": max_bolts,
+		"xp": xp, "level": level, "weapons": weapons, "thorns": thorns, "max_thorns": max_thorns,
 		"upgrades": upgrades, "quests": quests, "tracked": tracked_quest, "flags": flags,
 		"collected": collected, "location": location, "play_time": play_time,
 		"enemies_defeated": enemies_defeated,
@@ -457,13 +458,33 @@ func save_game() -> bool:
 		return false
 	return true
 
+## The game, the ship and a few of Jax's things have had other names. A save from those days is read as if it had been written today.
+const OLD_WORDS := {"wrench": "hammer", "kestrel": "tuppence", "\"bolts\"": "\"thorns\"", "\"max_bolts\"": "\"max_thorns\""}
+const OLD_NAME := "Cosmic Courier"
+const OLD_SAVE := "cosmic_courier_save.json"
+
+func _in_new_words(text: String) -> String:
+	for w in OLD_WORDS:
+		text = text.replace(w, OLD_WORDS[w])
+	return text
+
+## Under its old name the game kept its things in another folder. They are copied from there the first time; the old ones stay where they are.
+func _bring_old_things() -> void:
+	var old := OS.get_user_data_dir().get_base_dir().path_join(OLD_NAME)
+	if has_save() or FileAccess.file_exists(SETTINGS_PATH) or not DirAccess.dir_exists_absolute(old):
+		return
+	for f in [[OLD_SAVE, SAVE_PATH], ["settings.cfg", SETTINGS_PATH]]:
+		var from := old.path_join(f[0])
+		if FileAccess.file_exists(from):
+			DirAccess.copy_absolute(from, ProjectSettings.globalize_path(f[1]))
+
 func load_game() -> bool:
 	if not has_save():
 		return false
 	var f := FileAccess.open(SAVE_PATH, FileAccess.READ)
 	if f == null:
 		return false
-	var data = JSON.parse_string(f.get_as_text())
+	var data = JSON.parse_string(_in_new_words(f.get_as_text()))
 	if typeof(data) != TYPE_DICTIONARY or int(data.get("version", 0)) != SAVE_VERSION:
 		return false
 	max_health = float(data["max_health"])
@@ -474,8 +495,8 @@ func load_game() -> bool:
 	weapons.clear()
 	for w in data["weapons"]:
 		weapons.append(String(w))
-	bolts = int(data["bolts"])
-	max_bolts = int(data["max_bolts"])
+	thorns = int(data["thorns"])
+	max_thorns = int(data["max_thorns"])
 	upgrades = {}
 	for k in data["upgrades"]:
 		upgrades[k] = int(data["upgrades"][k])

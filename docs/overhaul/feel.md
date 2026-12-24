@@ -1,4 +1,4 @@
-# Cosmic Courier: game-feel audit
+# Jax and Pip Adventures: game-feel audit
 
 Scope read in full: player.gd, hero_rig.gd, humanoid.gd, gear.gd, pip.gd, all of scripts/combat, hud.gd, _test.gd, fx.gd, sfx.gd (play/play_at/synthesis), Halcyon jump-pad code, tether/updraft code, every level's `_process` and death handler.
 Numbers marked "sim" were produced by re-running player.gd's own per-tick maths at 60 Hz. Numbers marked "log" are from the last regression logs in the scratchpad. Nothing was run in Godot for this report, so proposed values are starting points to be checked in play.
@@ -11,11 +11,11 @@ Numbers marked "sim" were produced by re-running player.gd's own per-tick maths 
 |---|---|---|---|
 | B1 | **Every gun is held backwards and upside down.** The barrel points up the forearm to the shoulder and the grip sticks up. | P:135 sets `w.rotation_degrees = Vector3(-90,0,0)`. Guns are built barrel +Z, top +Y (gear.gd:3). Rx(-90) sends +Z to hand +Y, and the arm runs along hand **-Y**. shots/c07_run_aim.png and shots/h12_korr_fight.png both show it. Same line pattern in E:230, korr.gd:86, T:3860. | `Vector3(90,0,0)`: barrel goes to hand -Y (outward), top goes to world up when the arm is raised. Change all four places together. New glb guns must keep barrel +Z / top +Y and a child called `Muzzle`. |
 | B1b | As a result `muzzle_position()` (P:521) is up by the elbow. After the fix it moves roughly 1.0 to 1.3 m forward, so a muzzle can end up on the far side of a wall Jax is touching. | Muzzle offsets are 0.52 to 0.64 m (gear.gd) | In `_combat`, ray from `global_position + UP*1.4` to the muzzle on mask 1; if blocked, use `hit.position - dir*0.15` as `from`. |
-| B2 | **Lunge, knockback and recoil are almost cancelled the same frame they happen.** Horizontal velocity is `hv.lerp(target, rate*dt)` (P:425), so an added impulse v only travels v/rate metres. Melee lunge 5 m/s = 0.28 m standing. Hurt push 6 m/s = 0.33 to 0.43 m. Scattergun kick 2.5 = 0.14 m. Enemies the same: bolt/wrench 5 m/s at rate 8 = 0.6 m; the finisher's 8 m/s = 1.0 m (E:1040 with E:797). | P:425, P:943, P:995, P:597, E:797, E:377, E:675 | Keep impulses in a separate `_impulse: Vector3` that is added after steering and decays by friction (section 1.2). Same for enemies (section 6.2). |
-| B3 | **Hits do not interrupt enemy attacks.** During stagger `_walk` skips movement, but `_state` stays "windup" and `_state_t` keeps counting (E:702, E:753-759), so the blow lands the moment stagger ends. Troopers fire their burst while staggered (E:335-340 runs before the stagger test at E:341). | E:753, E:335 | On stagger >= 0.25 s: if `_state in ["windup","charge_windup"]` set `_state="chase"`, `_attack_cd = maxf(_attack_cd, 0.6)`, `_burst = 0`. Exempt bruiser, golem and elites unless the kind is `wrench_heavy` or `tether`. |
+| B2 | **Lunge, knockback and recoil are almost cancelled the same frame they happen.** Horizontal velocity is `hv.lerp(target, rate*dt)` (P:425), so an added impulse v only travels v/rate metres. Melee lunge 5 m/s = 0.28 m standing. Hurt push 6 m/s = 0.33 to 0.43 m. Scattergun kick 2.5 = 0.14 m. Enemies the same: bolt/hammer 5 m/s at rate 8 = 0.6 m; the finisher's 8 m/s = 1.0 m (E:1040 with E:797). | P:425, P:943, P:995, P:597, E:797, E:377, E:675 | Keep impulses in a separate `_impulse: Vector3` that is added after steering and decays by friction (section 1.2). Same for enemies (section 6.2). |
+| B3 | **Hits do not interrupt enemy attacks.** During stagger `_walk` skips movement, but `_state` stays "windup" and `_state_t` keeps counting (E:702, E:753-759), so the blow lands the moment stagger ends. Troopers fire their burst while staggered (E:335-340 runs before the stagger test at E:341). | E:753, E:335 | On stagger >= 0.25 s: if `_state in ["windup","charge_windup"]` set `_state="chase"`, `_attack_cd = maxf(_attack_cd, 0.6)`, `_burst = 0`. Exempt bruiser, golem and elites unless the kind is `hammer_heavy` or `tether`. |
 | B4 | **12-voice pool drops new sounds.** `Sfx.play` returns silently when all 12 are busy (sfx.gd:24-33). One scattergun blast = 2 fire + up to 9 `hit` sounds = 11 voices; the kill explosion can be lost. | sfx.gd:12, :27 | 32 voices, steal the oldest non-priority voice, per-id minimum gap 0.035 s, per-id cap of 4. |
 | B5 | Pressing dodge during jump-pad flight ruins the arc: P:398 allows it, P:405 sets `velocity.y = 1.5`, P:353 suspends gravity, but P:412 skips the dash movement. Jax can drop into the void. Double jump in pad flight also changes the arc (P:363). | P:353, 363, 398-416 | Block dodge and air jump while `_launch_t > 0.15`; in the last 0.15 s end the launch and let the move happen. |
-| B6 | Gun and wrench are both visible in the right hand while swinging: `_draw_wrench` (P:204) never hides the gun. | P:204, P:295 | Hide `weapon_models[current_weapon]` in `_draw_wrench`, restore in `_stow_wrench`. |
+| B6 | Gun and hammer are both visible in the right hand while swinging: `_draw_hammer` (P:204) never hides the gun. | P:204, P:295 | Hide `weapon_models[current_weapon]` in `_draw_hammer`, restore in `_stow_hammer`. |
 | B7 | Scene timers run through the pause menu. `create_timer` defaults to `process_always = true`, menus pause the tree (menus.gd:53), so boss volleys, the melee hit (P:945) and lightning land while paused. | 30+ calls listed in section 11.3 | Pass `false` as the second argument for gameplay timers: `create_timer(t, false)`. |
 | B8 | Overlapping `set_boot_glow(false)` timers: a dash then a double jump within 0.3 s turns the glow off early (P:370, 408, 1013). | | One `_boot_glow_t` float in `_timers`. |
 | B9 | Pip hovers beside the crosshair and hides targets (shots/11b_combat.png, h12_korr_fight.png). He sits 1.03 m right and 0.81 m ahead of Jax (pip.gd:195-196). | | While aiming/firing or a boss is active: move him to the left, `Vector3(-1.25,0,0.35)`, height 1.95, blend 0.35 s. |
@@ -123,7 +123,7 @@ Automatic guns use kick, not trauma. Cap the running total from gunfire at 0.25.
 ## 3. Melee (P:924-979)
 
 Now: cooldown 0.38/0.38/0.60; combo window 0.7; damage 20/20/38; hit test 0.12 s after the press; reach 2.9 m + hit_radius, cone dot > 0.2; faces the nearest enemy in 5 m.
-The clips play over 0.30 s (`SWING_TIME`, hero_rig:13). Contact key is frame 6 of 11 (swing0/1) and 7 of 13 (swing2), i.e. 0.15 s, so damage lands about 0.03 s before the wrench arrives.
+The clips play over 0.30 s (`SWING_TIME`, hero_rig:13). Contact key is frame 6 of 11 (swing0/1) and 7 of 13 (swing2), i.e. 0.15 s, so damage lands about 0.03 s before the hammer arrives.
 
 | Item | Change |
 |---|---|
@@ -135,11 +135,11 @@ The clips play over 0.30 s (`SWING_TIME`, hero_rig:13). Contact key is frame 6 o
 | Knockback | Push along **swing direction** for swing 0/1 (right-to-left, left-to-right) mixed 40/60 with away-from-Jax: 6 m/s light, 11 m/s finisher, through the friction model in 6.2. |
 | Launcher | The finisher already sets 9 up (E:1040), giving about 0.8 s air. Let Jax follow: jump pressed within 0.25 s of a finisher hit gives 9.5 up. Airborne light hits hold the enemy: `velocity.y = 2.5` per hit, max 4. Air finisher spikes down at 18 with a ground ring. |
 | Plunge | Melee in the air with vy < 0 and > 2.5 m over ground: drop at 26 m/s, on landing 3.2 m radius, damage 38, trauma 0.45. New move; optional. |
-| Trail | None. Ribbon mesh from two markers on the wrench (0.45 and 0.80 m up), 10 samples, 0.12 s fade, additive orange, brighter on swing 2. |
+| Trail | None. Ribbon mesh from two markers on the hammer (0.45 and 0.80 m up), 10 samples, 0.12 s fade, additive orange, brighter on swing 2. |
 | Sparks | One flash 1.4 m ahead of Jax (P:977), not on the enemy. Spawn at the enemy's surface: `closest = e_centre - dir*hit_radius`; 14 streak sparks along the swing, one 4-point star flash 0.08 s, a 0.05 s white core. |
 | Whiff | Plays the same swing sound whether it hits or not; ok. Add nothing else, but hitting a wall (ray 2.2 m, mask 1) should clang, spark, trauma 0.12 and bounce the clip back. |
 | Camera | Kick (pitch, yaw deg): swing0 (0.6,-0.9), swing1 (0.4,0.9), finisher (-1.8,0) + FOV -3 for 0.05 s then back in 0.2 s. |
-| Sound | `wrench` + `clang` for everything. Layer: whoosh (pitch 0.9/1.0/0.75), body thunk 60-90 Hz, material top (metal, stone, flesh, shield, crystal), and on finisher a low boom -4 dB. |
+| Sound | `hammer` + `clang` for everything. Layer: whoosh (pitch 0.9/1.0/0.75), body thunk 60-90 Hz, material top (metal, stone, flesh, shield, crystal), and on finisher a low boom -4 dB. |
 
 ---------------------------------------------------------------------------------------------------
 ## 4. Shooting
@@ -149,7 +149,7 @@ The clips play over 0.30 s (`SWING_TIME`, hero_rig:13). Contact key is frame 6 o
 - Four guns share the `blaster` sample (blaster 1.0, scattergun 0.55, frost 1.9, prism 0.5-0.35), three share `phaser` (phaser, arc, grav), three share `crossbow` (crossbow, seeker, disc). Enemies use `blaster` too.
 - Every muzzle flash is `FX.flash`: a plain growing sphere, 0.12 to 0.4 m.
 - No gun moves in the hand, the aim clip is one frozen pose, and no crosshair reacts to firing. Seven of the ten guns share the default cross (hud.gd:499).
-- Only `pellet`, `bolt`, `wrench*` push enemies (E:1039-1047). Blaster, phaser, arc, frost, seeker, prism, disc, grav cause **no flinch**.
+- Only `pellet`, `bolt`, `hammer*` push enemies (E:1039-1047). Blaster, phaser, arc, frost, seeker, prism, disc, grav cause **no flinch**.
 
 ### 4.1 Shared machinery (build once)
 ```
@@ -213,7 +213,7 @@ Keep: damage, `Muzzle`/`Core`/`Blade` node names, `_fire_cd` values used by hud.
 - Sound: dry snap (2 ms) + 50 Hz buzz tail; each hop +3 semitones. Idle crackle when enemies are within the 26 m cone.
 - Reticle: broken lightning ring; faint lines to the first target. Enemy: 0.18 s rigid seizure (freeze animation, 40 Hz shake), stagger 0.18, robots' eyes flicker.
 
-**6. Seeker Swarm** (P:779-819)
+**6. Airmail** (P:779-819)
 - Now: 1.1 s, 4 x 16, 34 m/s (40 unlocked), turn 5.5, radius 2, all four in one frame.
 - Character: a gleeful swarm. Launch 0.05 s apart, left/right/left/right, each with its own puff and tiny kick (0.03 m, camera 0.35 deg). First must leave on the press tick.
 - Paint: lock brackets snap onto up to 4 targets while aiming (max 1 per 0.06 s), with rising ticks.
@@ -295,7 +295,7 @@ Now: number, `hit` sound, model scale pop to 1.12 for 0.12 s (E:1033-1053), hit 
 | phaser | 0 | 0 | 0.05 repeating | shudder |
 | pellet | 1.6 each | 0.3 each | 0.12 each, max 0.5 | |
 | bolt | 7 | 1 | 0.35 | |
-| wrench / heavy | 6 / 11 | 1.5 / 9 | 0.35 / 0.9 | |
+| hammer / heavy | 6 / 11 | 1.5 / 9 | 0.35 / 0.9 | |
 | arc | 0 | 0 | 0.18 | seizure |
 | seeker | 4 | 2 | 0.20 | from blast point |
 | prism / prism_full | 3 / 8 | 0 / 2 | 0.15 / 0.4 | |
@@ -324,7 +324,7 @@ Now: `queue_free()` on the same tick, one generic burst. **Keep `defeated.emit(s
 | magmite | Shell cools to black, cracks glow, pops like popcorn into 6 hot pebbles that hiss out |
 | golem | Core dims, blocks fall one at a time from the top (0.08 s apart), brass ring rolls away |
 
-By weapon: frozen = shatter into ice; prism_full = dissolve into light bands; lifted = compacted to a cube; wrench_heavy = home run (fly 14 m, twinkle star, no `queue_free` until 0.9 s).
+By weapon: frozen = shatter into ice; prism_full = dissolve into light bands; lifted = compacted to a cube; hammer_heavy = home run (fly 14 m, twinkle star, no `queue_free` until 0.9 s).
 Last enemy of a group: slow motion 0.35 for 0.35 s.
 
 ### 6.4 Loot
@@ -343,7 +343,7 @@ take_damage in all eleven does number + spark + `hit`/`clang`; none flashes, fli
 | Boss (file:line of take_damage) | Vulnerability rule | Phase trigger |
 |---|---|---|
 | Excavator boss.gd:269 | shield: phaser x4, else x0.15; stun x1.5 | 50% |
-| Korr korr.gd:284 | barrier: wrench x3, else x0.08; stun x1.5 | 60%, 30% |
+| Korr korr.gd:284 | barrier: hammer x3, else x0.08; stun x1.5 | 60%, 30% |
 | Warden warden.gd:284 | x0.1 until both hands break | hands, 40% |
 | Juggernaut juggernaut.gd:336 | x0.1 with drones up | drones, 40% |
 | Magmaw magmaw.gd:363 | only while head is down/frozen | each spike |
@@ -524,7 +524,7 @@ _test.gd prints values; it asserts nothing, so **a broken traversal does not fai
 | T:2082-2095 disc round trip in 3.4 s; T:2191-2197 drones 1.2 s after the throw | disc 34/42 m/s | hounds hit, exposed on the second throw |
 | T:826-834, 909-911, 1868, 2207, 2716, 3112, 3616 seekers | 1.0-1.6 s flight | hp drops |
 
-Damage arithmetic the tests rely on: Excavator 1200 hp - 700 -> phase 2, then 500 phaser x4 breaks 140 shield, 700 x1.5 kills. Korr 1500. Warden hands 260: 140 wrench x2; 1150 -> phase 3 at 40%. Juggernaut 2400: 1500 -> below 960. Magmaw spike 320: 400. Titan 1200 + 1200 crosses 2/3 and 1/3 only after seeker damage. Executor 1200s, Liquidator 1250s, Receiver 1450s. A magmite freezes after 5 frost hits (6 sent). **Keep base damages, hp and multipliers; change feel only.**
+Damage arithmetic the tests rely on: Excavator 1200 hp - 700 -> phase 2, then 500 phaser x4 breaks 140 shield, 700 x1.5 kills. Korr 1500. Warden hands 260: 140 hammer x2; 1150 -> phase 3 at 40%. Juggernaut 2400: 1500 -> below 960. Magmaw spike 320: 400. Titan 1200 + 1200 crosses 2/3 and 1/3 only after seeker damage. Executor 1200s, Liquidator 1250s, Receiver 1450s. A magmite freezes after 5 frost hits (6 sent). **Keep base damages, hp and multipliers; change feel only.**
 
 `respawn()` is the tests' teleport: do not put the respawn animation or i-frames inside it without a flag, or 200+ teleports slow down and damage checks read zero. The new i-frame time should live in the level death handler.
 

@@ -28,7 +28,7 @@ Source for all: `https://github.com/google/fonts`, commit `ba5b6e57f9ba58c967fbe
 
 | Role | File (under `A/fonts/`) | Why |
 |---|---|---|
-| Display: logo, area titles, stamps, big numbers | `lilita_one/LilitaOne-Regular.ttf` | Fat, cheeky, still readable at 20 px. Narrow for its weight: "COSMIC COURIER" is 723 px wide at size 92, against 803 for Titan One, so long titles fit |
+| Display: logo, area titles, stamps, big numbers | `lilita_one/LilitaOne-Regular.ttf` | Fat, cheeky, still readable at 20 px. Narrow for its weight: "JAX AND PIP ADVENTURES" is 723 px wide at size 92, against 803 for Titan One, so long titles fit |
 | Label: buttons, headings, HUD labels, signs | `barlow_semi_condensed/BarlowSemiCondensed-{SemiBold,Bold,ExtraBold}.ttf` | Shipping-label look, narrow |
 | Body: dialogue, summaries, settings | `atkinson_hyperlegible_next/AtkinsonHyperlegibleNext[wght].ttf` + `-Italic[wght].ttf` | Clearest of the eight at 12-15 px; I, l, 1 and O, 0 all differ |
 | Code: waybills, timers, counters | `chivo_mono/ChivoMono[wght].ttf` | Equal digit widths |
@@ -81,11 +81,11 @@ Pick the PNG for sizes near 32-64 px with mipmaps, or the SVG imported at the ex
 ### 2b. General icons: Phosphor Icons 2.1.1, MIT
 `https://registry.npmjs.org/@phosphor-icons/core/-/core-2.1.1.tgz`. Preview of all 214: `A/_preview/ph_icons.png`. Chosen over Tabler 3.61.0 (MIT) and Lucide 1.94.0 (ISC), both also reachable, because the solid `fill` weight is rounded and chunky and reads at 20 px; the other two are mainly thin line icons. No brand logos were taken.
 I changed `currentColor` to `#ffffff` so `modulate` can tint them (allowed by MIT). The SVGs have a 256 x 256 viewBox and no width or height, so set the import scale (0.25 gives 64 px) [engine].
-Good fits: `package`, `envelope`, `mailbox`, `stamp`, `barcode`, `signature`, `paper-plane-tilt`, `rocket-launch` (courier); `heart`, `shield`, `coins`, `treasure-chest`, `storefront`, `trophy`; `map-trifold`, `map-pin`, `compass`, `navigation-arrow`; `magnet` (Grav Sling), `lightning` (Arc Caster), `snowflake` (Frost Lance), `disc` (Ricochet Disc), `link` (Tether), `broadcast` or `terminal-window` (Uplink), `parachute` or `wind` (Glider), `wrench`; `skull`, `warning`, `check-fat`, `gear-six`, `floppy-disk`, `lock-key`.
+Good fits: `package`, `envelope`, `mailbox`, `stamp`, `barcode`, `signature`, `paper-plane-tilt`, `rocket-launch` (courier); `heart`, `shield`, `coins`, `treasure-chest`, `storefront`, `trophy`; `map-trifold`, `map-pin`, `compass`, `navigation-arrow`; `magnet` (Grav Sling), `lightning` (Arc Caster), `snowflake` (Frost Lance), `disc` (Ricochet Disc), `link` (Tether), `broadcast` or `terminal-window` (Uplink), `parachute` or `wind` (Glider), `hammer`; `skull`, `warning`, `check-fat`, `gear-six`, `floppy-disk`, `lock-key`.
 The UI report wants its own 24-grid set in `assets/ui/icons/`. Use `fill/*.svg` for the generic ones, and draw only what Phosphor lacks: the ten guns in profile, Pip's face, the three mission-class badges.
 
 ### 2c. Crosshairs: Kenney Crosshair Pack, CC0
-Mirror `https://github.com/ETdoFresh/kenney.nl`, commit `45df48c4d45f8716216b1a9e22df0b69cd9f5932`. Preview `A/_preview/cross.png`. Suggested: Blaster `007`, Crossbow `118`, Phaser `054`, Scattergun `157`, Arc Caster `088`, Seeker Swarm `026`, Frost Lance `048`, Prism `043`, Grav Sling `181`, Disc `176`, no weapon `001`. File names are `crosshair001.png` to `crosshair200.png`.
+Mirror `https://github.com/ETdoFresh/kenney.nl`, commit `45df48c4d45f8716216b1a9e22df0b69cd9f5932`. Preview `A/_preview/cross.png`. Suggested: Blaster `007`, Crossbow `118`, Phaser `054`, Scattergun `157`, Arc Caster `088`, Airmail `026`, Frost Lance `048`, Prism `043`, Grav Sling `181`, Disc `176`, no weapon `001`. File names are `crosshair001.png` to `crosshair200.png`.
 
 ---
 
@@ -109,7 +109,7 @@ Picks for `scripts/combat/fx.gd`:
 | `FX.explosion` core | `flash00-02` then `explosion00-02` |
 | `FX.ring` ground ring | `circle_03` or `light_03` on a flat quad |
 | `FX.beam` / Arc Caster | `spark_05`, `spark_06` (tile top to bottom), `spark_07` (sideways) |
-| Wrench swing / dodge | `slash_03`, `slash_04` / `twirl_01` |
+| Hammer swing / dodge | `slash_03`, `slash_04` / `twirl_01` |
 | Landing dust, footsteps | `smoke_04`, `smoke_07`, `racing_smoke` |
 | Scorch decal | `scorch_01-03` tinted dark |
 | Pickup and mission sparkle | `match3_sparkle`, `star_06` |

@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://b8wc4utrh8o7y"
-path="res://.godot/imported/pick_bolts.glb-b0d4731d521637748f7eedfdd650411f.scn"
+uid="uid://n35h4cychtvw"
+path="res://.godot/imported/giant_arch.glb-2b5920e7890871acf5fd13328704937a.scn"
 
 [deps]
 
-source_file="res://assets/models/props/pick_bolts.glb"
-dest_files=["res://.godot/imported/pick_bolts.glb-b0d4731d521637748f7eedfdd650411f.scn"]
+source_file="res://assets/models/space/giant_arch.glb"
+dest_files=["res://.godot/imported/giant_arch.glb-2b5920e7890871acf5fd13328704937a.scn"]
 
 [params]
 

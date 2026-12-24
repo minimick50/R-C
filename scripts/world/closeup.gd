@@ -2,7 +2,7 @@ class_name Closeup
 extends RefCounted
 ## Detail for the places that are seen from a step away: the inside of the Archive and the Gauntlet's stands on Halcyon, the
 ## Builders' vault on Tessaly, and Seren's floating islands. Also the sky rails on Halcyon and Seren, which do nothing at all
-## until Jax comes back with the Rail Boots from Jubilee.
+## until Jax comes back with the Spark Boots from Jubilee.
 
 static func _quiet(m: GeometryInstance3D, reach := 45.0) -> void:
 	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

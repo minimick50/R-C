@@ -1,6 +1,6 @@
 class_name Cabin
 extends Node3D
-## Inside the Kestrel. The same room on every world, with whatever Jax has brought back so far: a snow globe for each world put
+## Inside the Tuppence. The same room on every world, with whatever Jax has brought back so far: a snow globe for each world put
 ## right, his weapons on the wall, his jackets on the rail and the letters he has delivered over the galley. Somewhere to rest,
 ## to call home from, and to choose where to go next.
 
@@ -45,7 +45,7 @@ static func add_to(scene: Node) -> void:
 	scene.add_child(c)
 
 func _ready() -> void:
-	_door = Interactable.create(self, Vector3.ZERO, "Step inside the Kestrel", enter, 2.4,
+	_door = Interactable.create(self, Vector3.ZERO, "Step inside the Tuppence", enter, 2.4,
 		func(): return Game.is_quest_done("touchdown") or Game.quest_stage("touchdown") >= 1)
 	_door.global_position = _hatch() + Vector3(-3.0, 0, 0)
 
@@ -77,7 +77,7 @@ func enter() -> void:
 	Sfx.set_music("home")
 	await get_tree().create_timer(0.3).timeout
 	w.hud.fade_to(0.0, 0.6)
-	w.hud.show_area("THE KESTREL")
+	w.hud.show_area("THE TUPPENCE")
 	_busy = false
 	_aboard += 1
 	if _aboard == 1:
@@ -223,14 +223,14 @@ func _build() -> void:
 func _sleeping() -> void:
 	Structures.stand(room, "cabin/bunk", Vector3(-3.15, 0, 7.6), Vector3(1.7, 2.4, 3.0), 1.0)
 	Build.light(room, Vector3(-3.2, 1.5, 6.7), Color(1.0, 0.75, 0.45), 1.0, 2.6)
-	Interactable.create(room, Vector3(-2.2, 1.0, 7.6), "Rest (saves the game, restores health and bolts)", func():
+	Interactable.create(room, Vector3(-2.2, 1.0, 7.6), "Rest (saves the game, restores health and thorns)", func():
 		if _busy:
 			return
 		_busy = true
 		_player.controls_enabled = false
 		await w.hud.fade_to(1.0, 0.7).finished
 		Game.heal(Game.max_health)
-		Game.bolts = Game.max_bolts
+		Game.thorns = Game.max_thorns
 		Game.stats_changed.emit()
 		Game.player_position = Indoors.outside
 		Game.has_position = true
@@ -238,7 +238,7 @@ func _sleeping() -> void:
 		await get_tree().create_timer(0.8).timeout
 		w.hud.fade_to(0.0, 0.8)
 		_busy = false
-		Game.notify.emit("Game saved. Health and bolts restored." if ok else "Save failed.", Color(0.5, 1.0, 0.6))
+		Game.notify.emit("Game saved. Health and thorns restored." if ok else "Save failed.", Color(0.5, 1.0, 0.6))
 		Game.say("Pip", ["You snore in three different keys.", "Good morning. I have counted the stars. Again.",
 			"Eight hours. Or four seconds. My clock is on Farthing time."].pick_random()), 2.0)
 
@@ -257,7 +257,7 @@ func _weapons() -> void:
 	Build.box(room, Vector3(0.14, 0.1, 3.16), Build.mat(Color(0.84, 0.63, 0.3), 0.3, 0.85), Vector3(3.86, 3.03, 4.4))
 	Build.label(room, "PLEASE PUT THEM BACK", Vector3(3.78, 2.84, 4.4), Color(1.0, 0.86, 0.5), 20, false).rotation_degrees.y = -90.0
 	var n := 0
-	for id in ["blaster", "crossbow", "phaser", "scattergun", "arc", "seeker", "frost", "prism", "grav", "disc", "wrench"]:
+	for id in ["blaster", "crossbow", "phaser", "scattergun", "arc", "seeker", "frost", "prism", "grav", "disc", "hammer"]:
 		var at := Vector3(3.74, 2.52 - (n / 3) * 0.46, 3.4 + (n % 3) * 0.95)
 		n += 1
 		Build.cyl(room, 0.018, 0.12, Build.mat(Color(0.84, 0.63, 0.3), 0.3, 0.85), at + Vector3(0.04, -0.06, 0), Vector3(0, 0, 90), -1.0, 8)

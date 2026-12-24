@@ -34,7 +34,7 @@ const STAMPS := {
 	"champion": ["Champion", "Win the pastime on every world", "crown", Color(0.9, 0.62, 0.16)],
 	"doorstep": ["First Name Terms", "Walk the post round in every town", "mailbox", Color(0.66, 0.4, 0.22)],
 	"express": ["Express Post", "Earn gold on five Express rounds in the Undermail", "rocket-launch", Color(0.2, 0.42, 0.62)],
-	"wings": ["Ace Courier", "Shoot down 100 ships in the Kestrel", "airplane-tilt", Color(0.36, 0.5, 0.8)],
+	"wings": ["Ace Courier", "Shoot down 100 ships in the Tuppence", "airplane-tilt", Color(0.36, 0.5, 0.8)],
 	"photo": ["Wish You Were Here", "Take a picture in photo mode", "star", Color(0.95, 0.62, 0.42)],
 	"gallery": ["Most Wanted", "Fill the rogues' gallery", "robot", Color(0.62, 0.3, 0.34)],
 	"evolved": ["Growing Up", "Evolve a weapon", "sword", Color(0.9, 0.5, 0.3)],
@@ -101,7 +101,7 @@ static func _earned(id: String) -> bool:
 		"savings": return Game.credits >= 5000
 		"veteran": return Game.level >= 25
 		"maxed":
-			for k in ["blaster", "scattergun", "arc", "seeker", "frost", "prism", "grav", "disc", "tether", "uplink", "glider", "postmark", "wrench"]:
+			for k in ["blaster", "scattergun", "arc", "seeker", "frost", "prism", "grav", "disc", "tether", "uplink", "glider", "postmark", "hammer"]:
 				if int(Game.upgrades.get(k, 0)) >= 3:
 					return true
 	return false

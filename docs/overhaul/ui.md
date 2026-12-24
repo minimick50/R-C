@@ -78,9 +78,9 @@ Every level builds it in `_build_ui()` (jungle.gd:569, halcyon 459, tessaly 862,
 | Name, health | "JAX VEGA" 15; bar; "n / max" 13 | 315-320 | bar (98,56) 300x16; green over 30%, red under | polls `Game.health, max_health` |
 | XP bar (second copy of the arc) | no label | 321 | (98,78) 300x5 | polls |
 | Credits | yellow dot + "n credits" 18 | 322-324 | (106,104) | polls |
-| Weapon panel | name 20, one bar 290x9, one status line 13 | `_draw_weapon` 326-369 | right 30, bottom 30, 570x100 | polls `player.current_weapon`, `heat, overheated, phaser_energy, _fire_cd, prism_charge, grav_ready(), grav_ready_fraction(), disc_ready()`, `Game.bolts` |
+| Weapon panel | name 20, one bar 290x9, one status line 13 | `_draw_weapon` 326-369 | right 30, bottom 30, 570x100 | polls `player.current_weapon`, `heat, overheated, phaser_energy, _fire_cd, prism_charge, grav_ready(), grav_ready_fraction(), disc_ready()`, `Game.thorns` |
 | Weapon slots | ten 12 px codes "1 BLAS" ... "0 DISC" | 370-378 | every 46 px | polls `Game.weapons` |
-| Gadget lines | F WRENCH, G TETHER, H UPLINK, SPC GLIDE / UPDRAFT, 12 px | 379-389 | right column of the panel | flags `tether, uplink, glider`; `tether_target, uplink_target, gliding, in_updraft` |
+| Gadget lines | F HAMMER, G TETHER, H UPLINK, SPC GLIDE / UPDRAFT, 12 px | 379-389 | right column of the panel | flags `tether, uplink, glider`; `tether_target, uplink_target, gliding, in_updraft` |
 | Compass | 8 points, +/-1.2 rad window, objective diamond | `_draw_compass` 391-410 | 520x30 at top centre, y 20 | `player.yaw`, `Game.tracked_marker_node()` |
 | Waypoint | orange diamond + metres, clamped to 60 px margins | `_draw_waypoint` 418-436 | world; hidden under 3 m | same node, +2.6 m up |
 | Enemy bars | 70x7 (elite 120x7), name if elite or under 15 m | `_draw_enemy_bars` 438-452 | world, `cfg.height + 0.7` | shown 6 s after a hit and within 40 m |
@@ -186,12 +186,12 @@ Missing feedback: buying, saving, equipping, level up, item get, objective ticke
 | Field of view | 60-100 | 75 | video/fov |
 | Invert look (used for flight Y too) | on/off | off | controls/invert_y |
 | Fullscreen | on/off | off | video/fullscreen |
-One save slot (`user://cosmic_courier_save.json`), automatic at each mission step and every rest.
+One save slot (`user://jax_and_pip_save.json`), automatic at each mission step and every rest.
 
 ### 3.2 Bindings (G:59-107, all built in code; none can be changed)
 Keyboard: WASD/arrows, Space, Shift, Q/Ctrl, E, F/V, 1-0, wheel, J/Tab, M, Esc/P, G, H, LMB, RMB, (R unused). Keys are physical, so prompts must be translated for other layouts.
-Pad: A jump/glide, B dodge, X wrench, Y interact, L3 sprint, RB/LB next/prev gun, Start pause, Back journal, D-up map, D-down or R3 tether, D-left uplink, RT fire, LT aim. **D-right is free.** Dead zone 0.25 for all.
-Text never changes with the device: "[E]", "G  PULL", "H  HACK", "SPC GLIDE", "E / Space / Click". Key names are also inside story strings: "key 5/7/8/9/0", "(H)", "press G", "F wrench" in charge_node.gd, enemy.gd, boss `shield_hint`s, the "Got the ..." notices, quest text `signal_boost`, and several dialogue lines.
+Pad: A jump/glide, B dodge, X hammer, Y interact, L3 sprint, RB/LB next/prev gun, Start pause, Back journal, D-up map, D-down or R3 tether, D-left uplink, RT fire, LT aim. **D-right is free.** Dead zone 0.25 for all.
+Text never changes with the device: "[E]", "G  PULL", "H  HACK", "SPC GLIDE", "E / Space / Click". Key names are also inside story strings: "key 5/7/8/9/0", "(H)", "press G", "F hammer" in charge_node.gd, enemy.gd, boss `shield_hint`s, the "Got the ..." notices, quest text `signal_boost`, and several dialogue lines.
 
 ### 3.3 Missing
 Music / effects / voice blips / ambience volumes (needs buses: only bus 0 exists); mute when unfocused; separate stick sensitivity, dead zone, vibration; aim-sensitivity; toggle for aim and sprint; key and pad remapping; quality preset, resolution scale, shadows, MSAA, VSync, frame cap, window mode with borderless; camera shake and hit-stop strength; subtitle size and background; text speed / instant text; HUD scale and opacity; colour-blind safe markers; hold-to-skip; back button (B) in menus; focus on every screen; reset to defaults; delete/second save slot; last-save time.
@@ -268,19 +268,19 @@ No text outline on plates. World-space text and damage numbers: INK outline 8 on
 | 9 | SRN | seren | the_garden, bloom_spires, hostile_acquisition, the_heartseed | seedkeeping, underwriter | pad_g_ |
 | 10 | HVN | haven | homecoming, signal_boost, repossession, final_notice | lost_parcels, bailiff | pad_hv_ |
 | 11 | VSP | vesper | return_to_sender, stormwatch, lightning_rods, boarding_party, eye_of_the_storm | stray_sondes, quartermaster | pad_vs_ |
-Exceptions: `return_to_sender` and the last stage of most finales take place at the previous world's Kestrel; treat a mission as "on this world" if its episode matches **or** its current stage marker is `ship_hatch`. Two missions are both titled "Return to Sender" (`lost_mail`, `return_to_sender`): the code tells them apart. 45 datapads in total.
+Exceptions: `return_to_sender` and the last stage of most finales take place at the previous world's Tuppence; treat a mission as "on this world" if its episode matches **or** its current stage marker is `ship_hatch`. Two missions are both titled "Return to Sender" (`lost_mail`, `return_to_sender`): the code tells them apart. 45 datapads in total.
 Episode names from the levels: 1 Verdance, 2 The Archive, 3 Beneath the Ice, 4 Beyond the Veil, 5 The Forge, 6 The Waiting, 7 The Builders, 8 The Long Road, 9 The Makers, 10 Homecoming, 11 Stormbreak. Episode 1 has no title in its script.
 
 ### 4.6 Icons (SVG)
 Grid 24x24, 2 px margin, stroke 2.25 round caps and joins, one solid fill, no gradients, no `<text>`, no filters or CSS classes (Godot's SVG reader ignores or breaks on them [engine]). Draw in white so `modulate` can tint. Folder `assets/ui/icons/<id>.svg`, import scale 4 (96 px) with mipmaps.
 
 **Weapons** (side view facing right, 32x20 area; draw from the new Blender models if they exist)
-`w_blaster` stubby rounded pistol, ring at muzzle; `w_crossbow` stock with bow arc and bolt; `w_phaser` long capsule, three rings; `w_scattergun` two stacked barrels, pump; `w_arc` pistol with a zigzag between two prongs; `w_seeker` 2x2 pod with one rocket leaving; `w_frost` lance with six-point snowflake; `w_prism` barrel holding a triangle; `w_grav` open claw round a dot with two orbit arcs; `w_disc` ring blade with three notches; `w_wrench` spanner head with impact lines.
+`w_blaster` stubby rounded pistol, ring at muzzle; `w_crossbow` stock with bow arc and bolt; `w_phaser` long capsule, three rings; `w_scattergun` two stacked barrels, pump; `w_arc` pistol with a zigzag between two prongs; `w_seeker` 2x2 pod with one rocket leaving; `w_frost` lance with six-point snowflake; `w_prism` barrel holding a triangle; `w_grav` open claw round a dot with two orbit arcs; `w_disc` ring blade with three notches; `w_hammer` spanner head with impact lines.
 **Gadgets** `g_tether` ring with line and hook; `g_uplink` Pip's eye with two signal arcs; `g_glider` bat wing pair; `g_dash` boot with two speed lines.
 **Upgrades and goods** `armor` jacket with plate; `quiver` tube with three bolts; `refill` three bolts tied; `medkit` box with heart; `rank_on` / `rank_off` stamp dots.
 **Currency and status** `credit` coin with a parcel notch (not a dollar or C sign); `xp` four-point star; `heart`, `heart_cracked`; `shield`; `heat` flame; `energy` bolt; `chill` flake; `overheat` flame in triangle; `lock`; `check`; `cross`; `save` (parcel dropping into a slot); `clock`; `skull_bot` (dented robot head, friendly).
 **Missions** `m_main` rounded square with arrow; `m_side` circle with parcel; `m_bounty` star; `m_done` stamp ring with tick; `m_new`; `m_offworld` planet with dashed route.
-**Map** `p_you` (rounded arrowhead), `p_objective`, `p_place` dot, `p_ship` Kestrel top view, `p_shop` crate with tag, `p_talk` speech bubble "!", `p_turnin` bubble "?", `p_boss` notice sheet, `p_updraft` three curls, `p_anchor` ring, `p_checkpoint` flag, `p_record` datapad (found ones only).
+**Map** `p_you` (rounded arrowhead), `p_objective`, `p_place` dot, `p_ship` Tuppence top view, `p_shop` crate with tag, `p_talk` speech bubble "!", `p_turnin` bubble "?", `p_boss` notice sheet, `p_updraft` three curls, `p_anchor` ring, `p_checkpoint` flag, `p_record` datapad (found ones only).
 **HUD world tags** `t_hack`, `t_jam`, `t_tether`, `t_pull`, `t_blocked`, `t_offscreen` (chevron rotated by code).
 **Input** keycap blanks `k_1` (24 wide), `k_2` (36), `k_wide` (56) with the letter drawn as text over them; `mouse_l`, `mouse_r`, `mouse_m`, `mouse_wheel`, `mouse_move`; pad `pad_a b x y` as circles (position dots on the ring so they read without colour), `lb rb lt rt`, `l3 r3`, `stick_l stick_r`, `dpad_u d l r`, `start`, `back`. Draw your own generic shapes.
 **Menu** `resume, journal, map, settings, save, quit, audio, video, controls, access, back, track, buy, play, new, close`.
@@ -344,7 +344,7 @@ Speakers by number of lines (regex count, approximate): Jax 161, Ilsa 92, Korr 9
 | Interaction prompt | centre x, y 540 | glyph 36 + Label 22 in a pill; pops 0.12 s; pressed state on use |
 | Subtitle | centre, **bottom edge y 736**, 720 wide, grows up | speaker badge 48 + name chip + Body 22; max 2 rows, longer lines split into pages by time. Hidden while dialogue is active, waiting lines are kept |
 | Weapon | right 32, bottom 32, 300x92 | icon 88x56 on weapon colour, name Label 18, one gauge 180x14 (heat, energy, charge, reload, disc in hand); bolts as Code 28 "8" + "/12" with pips. Tip text only for the first 10 s after getting the gun, then only in the wheel. Neighbour guns as two 28 px ghost icons for the scroll wheel |
-| Gadgets | left 32, bottom 32 | 44 px round chips with glyph: tether (ring shows hang time), uplink (progress ring), wrench, dodge (cooldown sweep), glider. Dim when no target, pop when one is found |
+| Gadgets | left 32, bottom 32 | 44 px round chips with glyph: tether (ring shows hang time), uplink (progress ring), hammer, dodge (cooldown sweep), glider. Dim when no target, pop when one is found |
 | Waypoint | world | class icon in a 32 px pin + metres. Off screen: chevron on an ellipse of 0.80 x 0.72 of the screen, never inside the weapon, subtitle or slip rects |
 | Enemy bar | world | 64x8 radius 4, INK 2 px frame, trail. Elite 110x10 with name and star. Position from `cfg.height * _model.scale.y + 0.7` (enemy notes report bars inside large elites) |
 | Damage numbers | world | Display 26, crit 36 YELLOW with a burst; merge hits on one target within 0.25 s; blocked = shield icon; jam = `t_jam` |
@@ -370,7 +370,7 @@ Speakers by number of lines (regex count, approximate): Jax 161, Ilsa 92, Korr 9
 
 ### 6.3 Choices and the Route board
 - 2-4 options: ticket buttons 520x48 stacked **above** the box on the right (bottom y 640, growing up), number stub at the left, focus on the first, keys 1-9 and 0.
-- 5 or more options (only the Kestrel): "ROUTE BOARD" card 1040x560, `choice_box` becomes a 2-column grid of the same Button children: world disc, name, code, mission badges if something is active there, "HOME", "STAY". Parse the world from the label text ("Fly to X", "Launch for X", "Set course for ..."); unknown text shows as a plain ticket. No level edits needed.
+- 5 or more options (only the Tuppence): "ROUTE BOARD" card 1040x560, `choice_box` becomes a 2-column grid of the same Button children: world disc, name, code, mission badges if something is active there, "HOME", "STAY". Parse the world from the label text ("Fly to X", "Launch for X", "Set course for ..."); unknown text shows as a plain ticket. No level edits needed.
 
 ### 6.4 Journal ("Dispatch book")
 Panel 1320x780. Header: title, tabs `Active | Delivered | Records | Jax`, LB/RB or Q/E to switch, J/Esc/B closes.
@@ -380,7 +380,7 @@ Panel 1320x780. Header: title, tabs `Active | Delivered | Records | Jax`, LB/RB 
 - **Jax**: level, XP, robots, time, credits, gun ranks as stamp dots.
 
 ### 6.5 Map
-Full-screen: map 780x780 left of centre on a KRAFT frame, legend and mission list 360 on the right. Texture 384 px with filtering, plus contour lines from the height function if cheap. Names in Label 18 with INK outline, 4-way placement so they stay inside the frame and avoid each other. Layers: places, Kestrel, shops, every active mission here, people with "!" or "?" (`npcs[*].marker_check`), checkpoint. You = 28 px ORANGE arrow with white rim and a slow pulse. Wheel or triggers zoom 1-3x, drag or stick pans, click a mission to track it. Title strip from `map_info().title`, world code, "N" mark. Off-world tracked mission: a ticket "Next stop: SEREN".
+Full-screen: map 780x780 left of centre on a KRAFT frame, legend and mission list 360 on the right. Texture 384 px with filtering, plus contour lines from the height function if cheap. Names in Label 18 with INK outline, 4-way placement so they stay inside the frame and avoid each other. Layers: places, Tuppence, shops, every active mission here, people with "!" or "?" (`npcs[*].marker_check`), checkpoint. You = 28 px ORANGE arrow with white rim and a slow pulse. Wheel or triggers zoom 1-3x, drag or stick pans, click a mission to track it. Title strip from `map_info().title`, world code, "N" mark. Off-world tracked mission: a ticket "Next stop: SEREN".
 
 ### 6.6 Shop
 Panel 1320x780. Header in the vendor's colour with `shop_title`, credits at the right (Code 28, rolls when spending). Left: tabs `Guns | Gadgets | Jacket | Supplies`, 3-column cards 250x150: icon on weapon colour, short name, rank dots, price tag; states buyable, too dear (price in RED_D with a bar), maxed (stamp MAX), full. Right 380: big icon or turntable, effect as **now -> next** (`Game.weapon_damage` values, reach, seconds), description, `Buy` (primary). Supplies row pinned at the bottom: medkit and bolts, one press each. Buying: tag tears off, dot stamps in, credits roll, vendor bark in a bubble; no rebuild. First focus = cheapest affordable. "Owned gun not found yet" cards stay hidden as now.
@@ -390,7 +390,7 @@ Split names at ": " (all upgrade names use "Weapon: Part"; "Courier Jacket Plati
 Hold **middle mouse or C**, or **D-pad right** (all free), 0.12 s delay. Ten slots, r 230, icon on colour, locked ones as dotted outlines with "?"; centre shows name, one-line tip, gauge and rank dots. Mouse direction or right stick picks; release equips via `player.equip(id)`; tap = previous gun. Time slowed to 0.25 through the shared time-scale owner, never paused. Look input must be ignored while open: needs a flag in player.gd (`_unhandled_input` motion and `_gamepad_look`); do **not** use `controls_enabled`, the level overwrites it every frame. 1-0, wheel and LB/RB keep working.
 
 ### 6.8 Title
-Kestrel in the right 55%. Logo in two lines, Display 112/96, "COSMIC" INK on a cream label, "COURIER" PAPER on a COURIER-red strip, tilted -3 degrees, stamp seal overlapping. Under it a waybill: `NEXT STOP  VSP-11  VESPER, level 28, 5h 12m, saved 2 days ago` (needs a peek function that reads the save without loading it, and a saved time stamp, optional key so old saves still load). Buttons 400x60: Continue, New delivery, Settings, Credits, Quit. Bottom: glyph hints for navigation only (controls move to Settings and to in-game first-use prompts). Version number bottom right. New game over an old save: hold to confirm on a ticket marked VOID.
+Tuppence in the right 55%. Logo in two lines, Display 112/96, "COSMIC" INK on a cream label, "COURIER" PAPER on a COURIER-red strip, tilted -3 degrees, stamp seal overlapping. Under it a waybill: `NEXT STOP  VSP-11  VESPER, level 28, 5h 12m, saved 2 days ago` (needs a peek function that reads the save without loading it, and a saved time stamp, optional key so old saves still load). Buttons 400x60: Continue, New delivery, Settings, Credits, Quit. Bottom: glyph hints for navigation only (controls move to Settings and to in-game first-use prompts). Version number bottom right. New game over an old save: hold to confirm on a ticket marked VOID.
 
 ### 6.9 Pause and settings
 - **Pause**: left column 420 cream strip over the dimmed game (INK 55% + halftone, HUD hidden): PAUSED, current mission slip, Resume, Journal, Map, Settings, Save (turns to "Saved" with a tick for 1.5 s), Save and quit. Right: Jax and Pip as paper cut-outs doing something idle [optional].
@@ -405,7 +405,7 @@ Kestrel in the right 55%. Logo in two lines, Display 112/96, "COSMIC" INK on a c
 - **Credits**: a long receipt printing upward on a cream strip 760 wide, Episode rows with world stripe and stamp, 34 s as now; hold E / A / click 0.6 s to skip with a ring; keep `_credits_skip` working. Add Episode 11 and drop "THE COMPLETE SERIES" (O2).
 
 ### 6.11 Flight HUD
-Hull: Kestrel outline icon with 10 rounded segments (32,28) and a spare-shield pip that breaks when used (`shield_resets`). Route line along the top: departure disc, arrival disc, small Kestrel at `dist / 2940`, ticks at waves (260, 820, 1380, 1900) and gunship (2150). Tally top right: raiders down n, turrets 3 dots. Reticle: two nested brackets (near and far) that turn ORANGE inside the aim-help radius. Tags: corner brackets scaled by distance, arrow at the edge if off screen, incoming-bolt warning arc. Gunship uses the Board notice bar with 3 segments (turret hp 6 each). Boost: speed lines and a chevron. Speech uses the same subtitle plate with badge. Controls hint: glyph row, first 8 s of a player's first flight only. Real pause (`GameMenus` with pause and settings only).
+Hull: Tuppence outline icon with 10 rounded segments (32,28) and a spare-shield pip that breaks when used (`shield_resets`). Route line along the top: departure disc, arrival disc, small Tuppence at `dist / 2940`, ticks at waves (260, 820, 1380, 1900) and gunship (2150). Tally top right: raiders down n, turrets 3 dots. Reticle: two nested brackets (near and far) that turn ORANGE inside the aim-help radius. Tags: corner brackets scaled by distance, arrow at the edge if off screen, incoming-bolt warning arc. Gunship uses the Board notice bar with 3 segments (turret hp 6 each). Boost: speed lines and a chevron. Speech uses the same subtitle plate with badge. Controls hint: glyph row, first 8 s of a player's first flight only. Real pause (`GameMenus` with pause and settings only).
 Keep `info`, `crosshair`, `center_label`, `fade` as members; keep `_say`.
 
 ---
@@ -501,7 +501,7 @@ Reset `_ghost = value` on respawn (`Game.health` jumps to max) and when the boss
 ### 7.5 Glyphs
 - Autoload or a child of `Game`, `_input` watches the last device (ignore stick movement under 0.4 and mouse movement under 4 px), emits `device_changed`.
 - `Glyphs.for_action("interact")` reads `InputMap.action_get_events`, so it follows rebinding; keyboard text through `DisplayServer.keyboard_get_label_from_physical()` [engine].
-- `Glyphs.expand(text) -> String` (BBCode with inline icons) used by dialogue, subtitles, notes, objectives, boss hints. Replace known patterns: `key 0-9` and `(0-9)` after a gun name -> `weapon_n`; `key G`, `(G)`, `press G` -> `tether`; `H` -> `uplink`; `(F)`, `F wrench` -> `melee`; `(Q)` -> `dodge`; `(J to read)` -> `journal`; `left mouse`, `right mouse`, `HOLD jump`. Match whole tokens only: "(0/3)" and "(4)" inside counters must not match. Source strings stay untouched.
+- `Glyphs.expand(text) -> String` (BBCode with inline icons) used by dialogue, subtitles, notes, objectives, boss hints. Replace known patterns: `key 0-9` and `(0-9)` after a gun name -> `weapon_n`; `key G`, `(G)`, `press G` -> `tether`; `H` -> `uplink`; `(F)`, `F hammer` -> `melee`; `(Q)` -> `dodge`; `(J to read)` -> `journal`; `left mouse`, `right mouse`, `HOLD jump`. Match whole tokens only: "(0/3)" and "(4)" inside counters must not match. Source strings stay untouched.
 - Plain `Label` nodes cannot show icons; use RichTextLabel with `add_image`/`[img]` or an HBox.
 
 ### 7.6 Menus and dialogue

@@ -1,6 +1,6 @@
 class_name GolfBall
 extends RigidBody3D
-## A golf ball the size of a cannonball. Hit it with anything: it goes the way it was hit. The wrench drives, a shot putts. If it
+## A golf ball the size of a cannonball. Hit it with anything: it goes the way it was hit. The hammer drives, a shot putts. If it
 ## leaves the course it comes back to where it last lay still.
 
 signal struck
@@ -66,9 +66,9 @@ func take_damage(amount: float, from: Vector3, kind := "") -> void:
 	var d := (global_position - from) * Vector3(1, 0, 1)
 	if d.length() < 0.05:
 		d = Vector3.FORWARD
-	var power := 15.5 if kind.begins_with("wrench") else clampf(4.5 + amount * 0.18, 5.0, 10.0)
+	var power := 15.5 if kind.begins_with("hammer") else clampf(4.5 + amount * 0.18, 5.0, 10.0)
 	sleeping = false
-	linear_velocity = d.normalized() * power + Vector3.UP * (0.6 if kind.begins_with("wrench") else 0.0)
+	linear_velocity = d.normalized() * power + Vector3.UP * (0.6 if kind.begins_with("hammer") else 0.0)
 	angular_velocity = Vector3.UP.cross(d.normalized()) * power / R
 	strokes += 1
 	Sfx.play_at("land_hard" if power > 12.0 else "imp_robot", global_position, 0.0, 1.5)

@@ -356,8 +356,8 @@ func _build_landing() -> void:
 		smoke.queue_free()
 	var hatch := ship_root.global_position + Vector3(0, 0.5, -8.5)
 	_marker("ship_hatch", hatch)
-	Interactable.create(self, hatch, "Board the Kestrel", _on_ship_hatch, 3.5)
-	Interactable.create(self, hatch + Vector3(3.0, 0, 0), "Rest on the Kestrel (save, restore health)", _on_ship_rest, 3.0)
+	Interactable.create(self, hatch, "Board the Tuppence", _on_ship_hatch, 3.5)
+	Interactable.create(self, hatch + Vector3(3.0, 0, 0), "Rest on the Tuppence (save, restore health)", _on_ship_rest, 3.0)
 	# A Board notice nailed to a post by the landing meadow
 	var post := _hp(Homeland.LANDING.x + 10.0, Homeland.LANDING.y - 14.0)
 	Build.cyl(self, 0.12, 2.6, Structures.m_wood_dark(), post + Vector3(0, 1.3, 0))
@@ -627,7 +627,7 @@ func _build_npcs() -> void:
 		_style(Color(0.65, 0.48, 0.35), Color(0.1, 0.08, 0.06), "short", Color(0.4, 0.45, 0.25), Color(0.3, 0.32, 0.18),
 		Color(0.3, 0.27, 0.2), {"hat": "ranger"}), func(): _talk([["Kito",
 		["Ten planets, Vega? I've been to two. Mossgate and here.", "Your aim's better. Somebody's been practising.",
-		"Next time you go out there, take me. I'll carry the bolts."].pick_random()]]))
+		"Next time you go out there, take me. I'll carry the thorns."].pick_random()]]))
 	npcs["dez"].visible = false
 	npcs["kito"].visible = false
 	for id in ["rina", "ilsa", "korr", "oona"]:
@@ -774,16 +774,16 @@ func _build_pickups() -> void:
 	for c in Homeland.TOWERS:
 		var tc: Vector2 = c
 		Pickup.place(self, _hp(tc.x + 4.0, tc.y + 4.0, 0.6), "health", 25)
-		Pickup.place(self, _hp(tc.x - 4.0, tc.y + 3.0, 0.6), "bolts", 4)
+		Pickup.place(self, _hp(tc.x - 4.0, tc.y + 3.0, 0.6), "thorns", 4)
 	for s in [Vector2(-60, 26), Vector2(-20, -22), Vector2(-30, -50), Vector2(40, -40), Vector2(30, -70), Vector2(96, -76),
 			Vector2(140, -30), Vector2(-70, 70)]:
 		var sp: Vector2 = s
-		Pickup.place(self, _hp(sp.x, sp.y, 0.6), "health" if int(sp.x) % 20 == 0 else "bolts", 25 if int(sp.x) % 20 == 0 else 4)
+		Pickup.place(self, _hp(sp.x, sp.y, 0.6), "health" if int(sp.x) % 20 == 0 else "thorns", 25 if int(sp.x) % 20 == 0 else 4)
 	for k in 4:
 		var a2 := PI * 0.25 + k * TAU / 4.0
 		var r := Homeland.ARENA_R - 5.0
 		var pp := _fc(0.6) + Vector3(sin(a2) * r, 0, cos(a2) * r)
-		Pickup.place(self, pp, "health" if k % 2 == 0 else "bolts", 25 if k % 2 == 0 else 4)
+		Pickup.place(self, pp, "health" if k % 2 == 0 else "thorns", 25 if k % 2 == 0 else 4)
 
 func _build_player() -> void:
 	player = Player.new()
@@ -996,7 +996,7 @@ func _intro() -> void:
 		Game.notify.emit("Haven Falls is down the path to the east.", Color(1.0, 0.85, 0.55))
 		Game.save_game())
 
-# ================================================================== the Kestrel
+# ================================================================== the Tuppence
 func _on_ship_hatch() -> void:
 	var opts := []
 	if Game.quests.has("return_to_sender"):
@@ -1016,7 +1016,7 @@ func _on_ship_hatch() -> void:
 	opts.append(["Fly to Port Halcyon.", func(): _travel("halcyon")])
 	opts.append(["Not yet.", func(): pass])
 	_talk([
-		["Pip", "The Receiver's scrap and the valley's ours. Where to, captain? Anywhere. Everywhere. We've got deliveries." if Game.is_quest_done("final_notice") else "We just got home, Jax. But the Kestrel's ready if you need her."],
+		["Pip", "The Receiver's scrap and the valley's ours. Where to, captain? Anywhere. Everywhere. We've got deliveries." if Game.is_quest_done("final_notice") else "We just got home, Jax. But the Tuppence's ready if you need her."],
 		_choice(opts),
 	])
 
@@ -1044,7 +1044,7 @@ func _talk_rina() -> void:
 			["Rina", "...No. I don't suppose you did."],
 		], func():
 			Game.advance_quest("dead_letters")
-			Game.notify.emit("New world unlocked: Farthing. Board the Kestrel at the landing meadow.", Color(1.0, 0.85, 0.55)))
+			Game.notify.emit("New world unlocked: Farthing. Board the Tuppence at the landing meadow.", Color(1.0, 0.85, 0.55)))
 		return
 	if Game.flags.has("series_complete") and not Game.quests.has("return_to_sender"):
 		_talk([
@@ -1055,7 +1055,7 @@ func _talk_rina() -> void:
 			["Rina", "Forty years, no lost parcels. Go and find out who sent it. And write this time."],
 		], func():
 			Game.start_quest("return_to_sender")
-			Game.notify.emit("New world unlocked: Vesper. Board the Kestrel at the landing meadow.", Color(0.55, 0.9, 1.0)))
+			Game.notify.emit("New world unlocked: Vesper. Board the Tuppence at the landing meadow.", Color(0.55, 0.9, 1.0)))
 		return
 	if Game.at_stage("homecoming", 1):
 		_talk([
@@ -1441,7 +1441,7 @@ func _roll_credits() -> void:
 	_credits_scroll.size.x = get_viewport().get_visible_rect().size.x
 	_credits.add_child(_credits_scroll)
 	var lines := [
-		["COSMIC COURIER", 52, Color(1.0, 0.65, 0.25)],
+		["JAX AND PIP ADVENTURES", 52, Color(1.0, 0.65, 0.25)],
 		["The story so far, delivered", 20, Color(0.6, 0.9, 1.0)],
 		["", 20, Color.WHITE],
 		["EPISODE 1  -  VERDANCE", 24, Color(1.0, 0.85, 0.5)], ["One parcel for Dr. Ilsa Varn. One Krell excavator, scrapped.", 18, Color(0.85, 0.88, 0.9)],
@@ -1522,7 +1522,7 @@ func _show_end_panel() -> void:
 	panel.add_child(vb)
 	var lines := [
 		["EPISODE 10 COMPLETE", 38, Color(1.0, 0.65, 0.25)],
-		["COSMIC COURIER: THE COMPLETE SERIES", 22, Color(0.4, 0.95, 1.0)],
+		["JAX AND PIP ADVENTURES: THE COMPLETE SERIES", 22, Color(0.4, 0.95, 1.0)],
 		["The Board is finished, the road is free, and Jax Vega is home.", 18, Color(0.85, 0.9, 0.95)],
 		["", 8, Color.WHITE],
 		["Level %d   |   %d credits" % [Game.level, Game.credits], 22, Color.WHITE],
@@ -1567,7 +1567,7 @@ func close_credits() -> void:
 	Game.player_position = player.global_position
 	Game.has_position = true
 	Game.save_game()
-	Game.notify.emit("The valley's yours. The Kestrel can take you to every world you've visited.", Color(1.0, 0.85, 0.55))
+	Game.notify.emit("The valley's yours. The Tuppence can take you to every world you've visited.", Color(1.0, 0.85, 0.55))
 
 # ================================================================== side jobs
 func _take_parcel(i: int) -> void:

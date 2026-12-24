@@ -187,7 +187,7 @@ func run(_L) -> void:
 	# Somebody who had been playing for a long time before Pip had a blaster
 	Game.flags.erase("mx_pip")
 	Game.flags["mx_blaster"] = 2100
-	Game.flags["mx_wrench"] = 900
+	Game.flags["mx_hammer"] = 900
 	var late := Pip.new()
 	late.player = p
 	w.add_child(late)

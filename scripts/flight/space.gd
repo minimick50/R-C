@@ -1,19 +1,20 @@
 class_name SpaceFlight
 extends Node3D
-## Flying the Kestrel between worlds: open space in every direction, dogfights, capital ships, rock fields and nebulae.
+## Flying the Tuppence between worlds: open space in every direction, dogfights, capital ships, rock fields and nebulae.
 ## The mouse (or left stick) moves an aiming point and the ship turns to follow it; W and S work the throttle, A and D slide,
 ## Shift burns, Space rolls out of trouble. Left mouse fires the cannons, holding right mouse locks missiles.
 ## What happens on each run is data in Sectors. Losing the ship puts you back at the start of the current stage.
 
 const BOUNDS := 1900.0
-const CRUISE := 64.0
-const BURN := 138.0
-const SLOW := 24.0
+const CRUISE := 76.0
+const BURN := 188.0
+const SLOW := 26.0
+const CONE := 0.9                 # how far the eye may run ahead of the nose
 const SHOT_SPEED := 620.0
 const SHIP_SCALE := 0.62
 const MAX_SHOTS := 260
-const MAX_PUFFS := 420
 const CELL := 90.0
+const LETTERS := 5
 
 var leg := "verdance"
 var data: Dictionary
@@ -24,11 +25,13 @@ var threat := 1.0
 var tint := "krell"
 
 var ship: Node3D
-var rig: Node3D                # the Kestrel model, which banks and rolls inside the ship
+var rig: Node3D                # the Tuppence model, which banks and rolls inside the ship
 var cam: Camera3D
 var hud: SpaceHud
 var vel := Vector3.ZERO
-var stick := Vector2.ZERO
+var look := Basis()            # which way the pilot is looking: the ship swings round to follow
+var stick := Vector2.ZERO      # steering by stick or keys, as a rate
+var fx: SpaceFx
 var speed := CRUISE
 var throttle := 0.5
 var boost := 100.0
@@ -56,13 +59,19 @@ var crosshair_hit := 0.0
 var freighter: SpaceHulk
 var things: Array = []         # beacons, recorders, locks: {node, at, done, t, hp}
 
-var _basis_smooth := Basis()
+var _turn := Vector3.ZERO      # how fast the ship is coming round, in radians a second
+var _eye := Basis()
+var _back := 16.0
+var _drift_t := 0.0
+var _surge := 0.0              # a shove from behind, dying away
+var _was_burning := false
 var _bank := 0.0
 var _pitch_lean := 0.0
 var _slide := Vector3.ZERO
 var _roll_t := 0.0
 var _roll_dir := 1.0
 var _roll_cd := 0.0
+var _scrape_cd := 0.0
 var _safe_t := 0.0
 var _gun_cd := 0.0
 var _gun_side := 1.0
@@ -79,21 +88,17 @@ var _calls := 0
 var _storm_t := 4.0
 var _cells := {}
 var _rock_mm: Array[MultiMesh] = []
+var giants: Array = []         # {kind, at, reach, ways, node}
+var post: Array = []           # lost letters: {node, at, got}
 var _rock_of: Array = []       # rock index -> [which multimesh, instance]
 var _mines: Array = []
-var _shots: Array = []         # [pos, vel, life, team, damage, heavy]
+var shots: Array = []          # [pos, vel, life, team, damage, heavy]
 var _rockets: Array = []       # {node, vel, team, target, life}
-var _puffs: Array = []         # [pos, vel, age, life, size, colour]
-var _shot_mm: MultiMesh
-var _puff_mm: MultiMesh
-var _dust_mm: MultiMesh
-var _dust := PackedVector3Array()
-var _trail: Array = [[], []]
-var _trail_mesh: ImmediateMesh
 var _flames: Array[MeshInstance3D] = []
 var _dome: MeshInstance3D
 var _env: Environment
 var _sun: DirectionalLight3D
+var _sun_dir := Vector3.UP
 var _world_from: Node3D
 var _world_to: Node3D
 var _spire: Node3D
@@ -109,6 +114,7 @@ var _traffic: Array = []
 var _paused: CanvasLayer
 var _boom_cd := 0.0
 var _hull_speech := false
+var _post_said := false
 
 func _ready() -> void:
 	Game.in_menu = false
@@ -123,10 +129,12 @@ func _ready() -> void:
 	missiles = max_missiles()
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	_build_sky(from)
-	_build_pools()
+	fx = SpaceFx.make(self, _noise, _sun_dir)
 	_build_ship()
+	_build_giants()
 	_build_rocks()
 	_build_places()
+	_build_post()
 	hud = SpaceHud.new()
 	hud.space = self
 	add_child(hud)
@@ -168,7 +176,8 @@ func _build_sky(from: String) -> void:
 	_noise.height = 512
 	_noise.seamless = true
 	_noise.noise = f
-	var sd := Vector3(0.45, 0.34, -0.55).normalized() if hash(leg) % 2 == 0 else Vector3(-0.55, 0.3, -0.35).normalized()
+	_sun_dir = Vector3(0.45, 0.34, -0.55).normalized() if hash(leg) % 2 == 0 else Vector3(-0.55, 0.3, -0.35).normalized()
+	var sd := _sun_dir
 	_dome = MeshInstance3D.new()
 	var dm := SphereMesh.new()
 	dm.radius = 9000.0
@@ -270,65 +279,6 @@ func _planet(id: String, r: float, sd: Vector3) -> Node3D:
 	root.add_child(air)
 	return root
 
-func _pool(count: int, mesh: Mesh, mat: Material) -> MultiMesh:
-	var mm := MultiMesh.new()
-	mm.transform_format = MultiMesh.TRANSFORM_3D
-	mm.use_colors = true
-	mm.mesh = mesh
-	mm.instance_count = count
-	mm.visible_instance_count = 0
-	var mi := MultiMeshInstance3D.new()
-	mi.multimesh = mm
-	mi.material_override = mat
-	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	mi.custom_aabb = AABB(Vector3.ONE * -4000.0, Vector3.ONE * 8000.0)
-	add_child(mi)
-	return mm
-
-func _build_pools() -> void:
-	var bolt := CapsuleMesh.new()
-	bolt.radius = 0.16
-	bolt.height = 7.0
-	bolt.radial_segments = 6
-	bolt.rings = 2
-	var bm := StandardMaterial3D.new()
-	bm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	bm.vertex_color_use_as_albedo = true
-	bm.disable_fog = true
-	_shot_mm = _pool(MAX_SHOTS, bolt, bm)
-	var q := QuadMesh.new()
-	q.size = Vector2(1, 1)
-	var pm := StandardMaterial3D.new()
-	pm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	pm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	pm.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
-	pm.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
-	pm.billboard_keep_scale = true
-	pm.vertex_color_use_as_albedo = true
-	pm.disable_fog = true
-	var soft := GradientTexture2D.new()
-	soft.fill = GradientTexture2D.FILL_RADIAL
-	soft.fill_from = Vector2(0.5, 0.5)
-	soft.fill_to = Vector2(0.5, 0.0)
-	var g := Gradient.new()
-	g.colors = PackedColorArray([Color(1, 1, 1, 1), Color(1, 1, 1, 0.42), Color(1, 1, 1, 0)])
-	g.offsets = PackedFloat32Array([0.0, 0.35, 1.0])
-	soft.gradient = g
-	pm.albedo_texture = soft
-	_puff_mm = _pool(MAX_PUFFS, q, pm)
-	var streak := BoxMesh.new()
-	streak.size = Vector3(0.05, 0.05, 1.0)
-	var dm := StandardMaterial3D.new()
-	dm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	dm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	dm.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
-	dm.albedo_color = Color(0.7, 0.82, 1.0, 0.4)
-	_dust_mm = _pool(170, streak, dm)
-	_dust_mm.visible_instance_count = 170
-	for i in 170:
-		_dust.append(Vector3(randf_range(-70, 70), randf_range(-70, 70), randf_range(-70, 70)))
-		_dust_mm.set_instance_color(i, Color.WHITE)
-
 func _build_ship() -> void:
 	ship = Node3D.new()
 	add_child(ship)
@@ -359,20 +309,6 @@ func _build_ship() -> void:
 			f.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			_flames.append(f)
 	Build.light(rig, Vector3(0, 0, 6.5 * SHIP_SCALE), Color(0.4, 0.8, 1.0), 3.0, 16.0)
-	_trail_mesh = ImmediateMesh.new()
-	var ti := MeshInstance3D.new()
-	ti.mesh = _trail_mesh
-	ti.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	ti.extra_cull_margin = 4000.0
-	var tm := StandardMaterial3D.new()
-	tm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	tm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	tm.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
-	tm.cull_mode = BaseMaterial3D.CULL_DISABLED
-	tm.vertex_color_use_as_albedo = true
-	tm.disable_fog = true
-	ti.material_override = tm
-	add_child(ti)
 	cam = Camera3D.new()
 	cam.far = 20000.0
 	cam.near = 0.3
@@ -381,17 +317,106 @@ func _build_ship() -> void:
 	cam.current = true
 	ship.position = Vector3(0, -240, 330)
 	ship.look_at(Vector3(0, 20, -200), Vector3.UP)
-	_basis_smooth = ship.global_basis
+	look = ship.global_basis.orthonormalized()
+	_eye = look
 	vel = -ship.global_basis.z * CRUISE
+
+## What this run's rock is made of: everything from the great ones to the boulders.
+func _rock_material(tumble := 0.0) -> ShaderMaterial:
+	var s: Array = data["sky"]
+	var m := ShaderMaterial.new()
+	m.shader = preload("res://shaders/asteroid.gdshader")
+	m.set_shader_parameter("surface", Surf.texture("ice" if data["rocks"][2] == "ice" else ("basalt" if data["rocks"][2] == "b" else "rock_dark")))
+	m.set_shader_parameter("noise", _noise)
+	m.set_shader_parameter("tint", stone())
+	m.set_shader_parameter("dust", stone().lerp((s[2] as Color).lightened(0.3), 0.28).lightened(0.16))
+	m.set_shader_parameter("rim", (s[1] as Color).lightened(0.25))
+	m.set_shader_parameter("spin", tumble)
+	m.set_shader_parameter("rough", 0.45 if data["rocks"][2] == "ice" else 0.95)
+	if data.has("veins"):
+		m.set_shader_parameter("glow", data["veins"][0])
+		m.set_shader_parameter("glow_power", data["veins"][1])
+	return m
+
+## Places that must stay open: where the ship starts, the way station, the big ships, the road of the freighter, and the lane home.
+func _open_ground() -> Array:
+	var out := [[Vector3(0, -240, 330), Vector3(0, -80, -40), 90.0], [Vector3(0, 90, -1500), Vector3(0, 90, -1800), 150.0]]
+	for k in ["station", "hulk", "hulk2"]:
+		if data.has(k):
+			var at: Vector3 = data[k] if data[k] is Vector3 else data[k][1]
+			out.append([at, at, 190.0 if k == "station" else 270.0])
+	for s in data["stages"]:
+		if s["do"] == "escort":
+			out.append([s["from"], s["to"], 110.0])
+	if data.has("parcels"):
+		for k in 12:
+			var at := _river(k / 11.0)
+			out.append([at, at, 90.0])
+	return out
+
+## The great rocks: arches, hollow moons, tunnels. Each is built from balls (see GiantShapes), and those are what everything steers by.
+func _build_giants() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash("giants" + leg)
+	var kinds: Array = data.get("giants", ["tunnel", "arch", "hollow", "split", "crag", "spindle", "arch"])
+	var open := _open_ground()
+	var mat := _rock_material()
+	for i in kinds.size():
+		var id: String = kinds[i]
+		var balls: Array = GiantShapes.BALLS[id]
+		var s := rng.randf_range(0.9, 1.3)
+		var reach := 0.0
+		for k in range(0, balls.size(), 4):
+			reach = maxf(reach, Vector3(balls[k], balls[k + 1], balls[k + 2]).length() + float(balls[k + 3]))
+		reach *= s
+		for t in 80:
+			# The first is always near the way in, so that there is something to fly at from the first moment
+			var at := Vector3(rng.randf_range(170, 330) * (1.0 if rng.randf() < 0.5 else -1.0), rng.randf_range(-60, 90), rng.randf_range(-420, -240)) if i == 0 \
+				else Vector3(rng.randf_range(-820, 820), rng.randf_range(-240, 270), rng.randf_range(-1500, 120))
+			var ok := true
+			for o in open:
+				if Geometry3D.get_closest_point_to_segment(at, o[0], o[1]).distance_to(at) < reach * 0.9 + float(o[2]):
+					ok = false
+			for g in giants:
+				if at.distance_to(g["at"]) < reach + float(g["reach"]) + 50.0:
+					ok = false
+			if not ok:
+				continue
+			var b := Basis.from_euler(Vector3(rng.randf_range(-0.35, 0.35), rng.randf() * TAU, rng.randf_range(-0.4, 0.4)))
+			if id in ["crag", "spindle"]:
+				b = Basis.from_euler(Vector3(rng.randf(), rng.randf(), rng.randf()) * TAU)
+			var x := Transform3D(b.scaled(Vector3.ONE * s), at)
+			var model: Node3D = (load("res://assets/models/space/giant_%s.glb" % id) as PackedScene).instantiate()
+			var mi := (model if model is MeshInstance3D else model.find_children("*", "MeshInstance3D", true, false)[0]) as MeshInstance3D
+			mi.material_override = mat
+			add_child(model)
+			model.global_transform = x
+			for k in range(0, balls.size(), 4):
+				_solid(x * Vector3(balls[k], balls[k + 1], balls[k + 2]), float(balls[k + 3]) * s)
+			var ways := []
+			for w in GiantShapes.WAYS[id]:
+				var line := PackedVector3Array()
+				for p in w:
+					line.append(x * (p as Vector3))
+				ways.append(line)
+			giants.append({"kind": id, "at": at, "reach": reach, "ways": ways, "node": model})
+			break
+
+## Whether a place is in the way through one of the great rocks.
+func _in_a_way(p: Vector3, room: float) -> bool:
+	for g in giants:
+		if p.distance_to(g["at"]) < float(g["reach"]) + 60.0:
+			for w in g["ways"]:
+				for k in (w as PackedVector3Array).size() - 1:
+					if Geometry3D.get_closest_point_to_segment(p, w[k], w[k + 1]).distance_to(p) < room:
+						return true
+	return false
 
 func _build_rocks() -> void:
 	var r: Array = data["rocks"]
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash(leg)
 	var ids := {"a": ["asteroid_a", "asteroid_b"], "b": ["asteroid_b", "asteroid_a"], "ice": ["asteroid_ice", "asteroid_a"]}[r[2]] as Array
-	var tones := {"a": Color(0.5, 0.45, 0.42), "b": Color(0.42, 0.37, 0.37), "ice": Color(0.66, 0.74, 0.84)}
-	if leg.ends_with("embrys"):
-		tones["b"] = Color(0.3, 0.2, 0.18)
 	var lists := [[], []]
 	var spread: Vector3 = r[1]
 	# Rocks gather in clumps, with clear lanes between them
@@ -407,6 +432,8 @@ func _build_rocks() -> void:
 			continue
 		if data.has("hulk") and p.distance_to(data["hulk"][1]) < 260.0 or data.has("hulk2") and p.distance_to(data["hulk2"][1]) < 230.0 or data.has("station") and p.distance_to(data["station"]) < 130.0:
 			continue
+		if rock_near(p, rad * 0.6) >= 0 or _in_a_way(p, rad + 26.0):
+			continue
 		var which := 0 if rng.randf() < 0.66 else 1
 		lists[which].append([p, rad, Basis.from_euler(Vector3(rng.randf(), rng.randf(), rng.randf()) * TAU)])
 	for w in 2:
@@ -419,8 +446,7 @@ func _build_rocks() -> void:
 		for s in mm.mesh.get_surface_count():
 			var bm := src.mesh.surface_get_material(s) as BaseMaterial3D
 			var ice: bool = bm != null and bm.resource_name.begins_with("ice")
-			mm.mesh.surface_set_material(s, Surf.glow(Color(0.5, 0.8, 1.0), 0.9) if ice else Surf.make("rock_dark", tones[r[2]], 0.95, 0.0,
-				{"model": true, "tile": 0.45, "bump": 1.5}))
+			mm.mesh.surface_set_material(s, Surf.glow(Color(0.5, 0.8, 1.0), 0.9) if ice else _rock_material(0.12))
 		inst.free()
 		mm.instance_count = lists[w].size()
 		for i in lists[w].size():
@@ -553,6 +579,60 @@ func _build_places() -> void:
 	goal = Node3D.new()
 	add_child(goal)
 
+## Letters that never arrived, drifting in the awkward places: inside hollow rocks, under arches, off the tips of spires.
+func _build_post() -> void:
+	if data.has("patrol"):
+		return
+	var spots: Array[Vector3] = []
+	for g in giants:
+		for w in g["ways"]:
+			spots.append((w as PackedVector3Array)[(w as PackedVector3Array).size() / 2])
+	for g in giants:
+		if (g["ways"] as Array).is_empty():
+			var up: Vector3 = (g["node"] as Node3D).global_basis.y.normalized()
+			for d in [1.12, -1.12]:
+				spots.append((g["at"] as Vector3) + up * float(g["reach"]) * d)
+	var kept: Array[Vector3] = []
+	for p in spots:
+		if kept.size() < LETTERS and rock_near(p, 10.0) < 0 and kept.all(func(q): return p.distance_to(q) > 60.0):
+			kept.append(p)
+	for p in kept:
+		var n := Node3D.new()
+		add_child(n)
+		n.global_position = p
+		Models.place(n, "post/parcel", Vector3.ZERO, 0.0, 9.0, {}, {"dress": 0.0})
+		Build.light(n, Vector3.UP * 3.0, Color(1.0, 0.82, 0.4), 4.0, 46.0)
+		post.append({"node": n, "at": p, "got": false})
+
+func letters_found() -> int:
+	return post.filter(func(p): return p["got"]).size()
+
+func _run_post(delta: float) -> void:
+	for p in post:
+		if p["got"]:
+			continue
+		var n: Node3D = p["node"]
+		n.rotate_y(delta * 1.1)
+		n.global_position = (p["at"] as Vector3) + Vector3.UP * sin(clock * 1.7 + float((p["at"] as Vector3).x)) * 1.4
+		var d := n.global_position.distance_to(ship_pos())
+		if d < 520.0 and int(clock * 30.0) % 5 == 0:
+			fx.puff(n.global_position + Vector3(randfn(0, 1), randfn(0, 1), randfn(0, 1)) * 5.0, Vector3.UP * 4.0, 0.8, 1.6, Color(1.0, 0.85, 0.45, 0.9))
+		if d < 240.0 and not _post_said and _speech.is_empty():
+			_post_said = true
+			say("Pip", "Hang on, that gold light. That's POST, Jax! Somebody's lost post! Fly through it!")
+		if d < 19.0:
+			p["got"] = true
+			n.visible = false
+			var k := letters_found()
+			fx.ring(n.global_position, forward(), 0.5, 40.0, Color(1.0, 0.85, 0.4, 0.9))
+			fx.puff(n.global_position, Vector3.ZERO, 0.4, 30.0, Color(1.0, 0.85, 0.45, 0.8))
+			Sfx.play("pick_item", 0.0)
+			Game.add_credits(30)
+			hud.alert("LOST POST  %d / %d" % [k, post.size()])
+			if k == post.size():
+				Game.add_credits(150)
+				say("Pip", "That's every last one! We'll have them through the right doors by teatime.")
+
 # ------------------------------------------------------------------ helpers others use
 func ship_pos() -> Vector3:
 	return ship.global_position
@@ -560,48 +640,25 @@ func ship_pos() -> Vector3:
 func forward() -> Vector3:
 	return -ship.global_basis.z
 
-## Where the crosshair points: the nose, plus a little for where the stick is.
+## A place far ahead under the crosshair, and the way there from the ship.
+func aim_point() -> Vector3:
+	return cam.global_position - look.z * 460.0
+
 func aim_dir() -> Vector3:
-	var b := ship.global_basis
-	return (-b.z + b.x * stick.x * 0.24 + b.y * stick.y * 0.17).normalized()
+	return (aim_point() - ship_pos()).normalized()
+
+func bank() -> float:
+	return _bank
+
+## The colour of this run's rock.
+func stone() -> Color:
+	return data.get("stone", {"a": Color(0.5, 0.45, 0.42), "b": Color(0.42, 0.37, 0.37), "ice": Color(0.62, 0.7, 0.8)}[data["rocks"][2]])
 
 func shake(amount: float) -> void:
 	_trauma = minf(1.0, _trauma + amount)
 
 func flash(amount: float) -> void:
 	hud.white = maxf(hud.white, amount)
-
-func puff(at: Vector3, v: Vector3, life: float, size: float, color: Color) -> void:
-	if _puffs.size() < MAX_PUFFS:
-		_puffs.append([at, v, 0.0, life, size, color])
-
-func boom(at: Vector3, size: float) -> void:
-	var near := at.distance_to(ship_pos())
-	puff(at, Vector3.ZERO, 0.22, size * 9.0, Color(1.0, 0.95, 0.85, 1.0))
-	for k in int(7 + size * 2.5):
-		var d := Vector3(randfn(0, 1), randfn(0, 1), randfn(0, 1)).normalized()
-		puff(at + d * size * 0.7, d * randf_range(2.0, 9.0) * size, randf_range(0.5, 1.2), randf_range(2.0, 4.6) * size,
-			[Color(1.0, 0.55, 0.18, 0.8), Color(1.0, 0.3, 0.1, 0.7), Color(0.6, 0.4, 0.4, 0.4)][k % 3])
-	for k in int(6 + size * 2.0):
-		var d := Vector3(randfn(0, 1), randfn(0, 1), randfn(0, 1)).normalized()
-		puff(at, d * randf_range(24.0, 60.0), randf_range(0.4, 1.0), 0.8 + size * 0.2, Color(1.0, 0.85, 0.5, 1.0))
-	if near < 500.0:
-		Sfx.play_at("exp_large" if size > 2.0 else "exp_medium", at, 6.0 + size)
-		shake(clampf(size * 0.14 * (1.0 - near / 500.0), 0.0, 0.6))
-	if size < 3.0 and near < 400.0:
-		for k in 3:
-			junk(at)
-
-## A tumbling scrap of hull.
-func junk(at: Vector3) -> void:
-	var s := randf_range(0.5, 1.8)
-	var n := Build.box(self, Vector3(s * 1.6, s * 0.3, s), Build.mat(Color(0.3, 0.29, 0.3), 0.6, 0.5), at)
-	var d := Vector3(randfn(0, 1), randfn(0, 1), randfn(0, 1)).normalized()
-	var tw := n.create_tween().set_parallel(true)
-	tw.tween_property(n, "global_position", at + d * randf_range(30, 90), 3.5).set_ease(Tween.EASE_OUT)
-	tw.tween_property(n, "rotation", d * 14.0, 3.5)
-	tw.tween_property(n, "scale", Vector3.ONE * 0.05, 1.2).set_delay(2.3)
-	tw.chain().tween_callback(n.queue_free)
 
 func say(speaker: String, text: String) -> void:
 	_speech.append([speaker, text])
@@ -611,9 +668,9 @@ func foe_shot(f: SpaceFoe, dir: Vector3, dmg: float, spd: float, heavy := false)
 	shot_from(f.global_position + dir * f.size(), (dir + Vector3(randfn(0, 1), randfn(0, 1), randfn(0, 1)) * spread).normalized(), dmg, spd, heavy)
 
 func shot_from(at: Vector3, dir: Vector3, dmg: float, spd: float, heavy := false) -> void:
-	if _shots.size() >= MAX_SHOTS:
+	if shots.size() >= MAX_SHOTS:
 		return
-	_shots.append([at, dir * spd, 5.0, 1, dmg, heavy])
+	shots.append([at, dir * spd, 5.0, 1, dmg, heavy])
 	if at.distance_to(ship_pos()) < 420.0:
 		Sfx.play_at("wpn_plasma_spit" if heavy else "en_trooper_shot", at, 4.0, 0.7 if heavy else 1.2)
 
@@ -626,17 +683,37 @@ func foe_missile(f: SpaceFoe) -> void:
 func arc_strike(f: SpaceFoe, dmg: float) -> void:
 	Sfx.play_at("electric_loop", f.global_position, 2.0, 1.6)
 	hud.warn = 0.6
+	var id := f.get_instance_id()
 	get_tree().create_timer(0.55, false).timeout.connect(func():
-		if not is_instance_valid(f) or f.dead or state != "fly":
+		var foe := instance_from_id(id) as SpaceFoe
+		if foe == null or foe.dead or state != "fly":
 			return
-		var a := f.global_position
+		var a := foe.global_position
 		var b := ship_pos()
 		if a.distance_to(b) > 260.0:
 			return
 		for k in 12:
-			puff(a.lerp(b, k / 11.0) + Vector3(randfn(0, 1), randfn(0, 1), randfn(0, 1)) * 3.0, Vector3.ZERO, 0.22, 4.0, Color(0.6, 0.85, 1.0, 1.0))
+			fx.puff(a.lerp(b, k / 11.0) + Vector3(randfn(0, 1), randfn(0, 1), randfn(0, 1)) * 3.0, Vector3.ZERO, 0.22, 4.0, Color(0.6, 0.85, 1.0, 1.0))
 		Sfx.play_at("wpn_arc", b, 2.0)
 		hurt(dmg, a))
+
+## The thief throws something overboard to get away: post, and a mine or two.
+func shed(f: SpaceFoe) -> void:
+	var lines: Array = stage.get("taunts", [])
+	if f.phase - 2 < lines.size() and f.phase >= 2:
+		say(f.title.capitalize(), lines[f.phase - 2])
+	fx.spill(f.global_position, 30, f.vel)
+	fx.boom(f.global_position, 0.8, f.vel)
+
+func drop_mine(at: Vector3) -> void:
+	var m := Models.place(self, "space/mine", at, 0.0, 2.2, {}, {"dress": 0.0})
+	_mines.append(m)
+	fx.puff(at, Vector3.ZERO, 0.3, 10.0, Color(1.0, 0.5, 0.3, 0.8))
+	var id := m.get_instance_id()
+	get_tree().create_timer(9.0, false).timeout.connect(func():
+		var left := instance_from_id(id) as Node3D
+		if left and _mines.has(left):
+			_pop_mine(left))
 
 func ace_phase(f: SpaceFoe) -> void:
 	var lines: Array = stage.get("taunts", [])
@@ -645,18 +722,18 @@ func ace_phase(f: SpaceFoe) -> void:
 	for k in 3:
 		_mines.append(Models.place(self, "space/mine", f.global_position + Vector3(randfn(0, 1), randfn(0, 1), randfn(0, 1)) * 16.0, 0.0,
 			2.6, {}, {"dress": 0.0}))
-	boom(f.global_position, 0.8)
+	fx.boom(f.global_position, 0.8)
 
 func foe_down(f: SpaceFoe) -> void:
 	downed += 1
 	foes.erase(f)
-	boom(f.global_position, 1.0 if f.kind == "wasp" else 1.8)
+	fx.boom(f.global_position, 1.5 if f.kind == "wasp" else 2.4, f.vel)
 	hud.kill = 1.0
-	Game.add_credits(int(f.cfg["credits"]))
+	fx.spill(f.global_position, int(f.cfg["credits"]), f.vel)
 	Game.enemies_defeated += 1
 	if lock_target is SpaceFoe and f == lock_target:
 		lock_target = null
-	if f.kind == "ace":
+	if f.kind in ["ace", "runner"]:
 		for l in stage.get("taunts", []).slice(2):
 			say(f.title.capitalize(), l)
 	elif downed == 1:
@@ -678,7 +755,7 @@ func hulk_down(h: SpaceHulk) -> void:
 	say("Pip", "Reactor's going! Get clear, get clear, get CLEAR!")
 	# Nobody stays to fight for a ship that is coming apart
 	for f in foes:
-		puff(f.global_position, f.vel * 2.0, 0.6, 26.0, Color(0.7, 0.85, 1.0, 0.9))
+		fx.puff(f.global_position, f.vel * 2.0, 0.6, 26.0, Color(0.7, 0.85, 1.0, 0.9))
 		f.queue_free()
 	foes.clear()
 
@@ -695,8 +772,8 @@ func _process(delta: float) -> void:
 		"lane": _lane(delta)
 		"arrive": _arrive(delta)
 	_world_step(delta)
-	_draw_pools(delta)
 	_camera(delta)
+	fx.step(delta)
 	_talk(delta)
 
 func _talk(delta: float) -> void:
@@ -738,7 +815,7 @@ func _begin(s: Dictionary) -> void:
 	_checkpoint = ship.global_transform
 	for l in s.get("say", []):
 		say(l[0], l[1])
-	Sfx.set_music("battle" if s["do"] in ["wave", "escort", "strike", "ace"] else "explore")
+	Sfx.set_music("battle" if s["do"] in ["wave", "escort", "strike", "ace", "chase"] else "explore")
 	match s["do"]:
 		"reach":
 			goal.global_position = s["at"]
@@ -766,6 +843,14 @@ func _begin(s: Dictionary) -> void:
 			f.hp = f.max_hp
 			foes.append(f)
 			hud.alert(s["name"])
+		"chase":
+			var f := SpaceFoe.make(self, "runner", ship_pos() + forward() * 220.0)
+			f.title = s["name"]
+			f.max_hp = float(s["hp"]) * toughness
+			f.hp = f.max_hp
+			f.track = _course()
+			foes.append(f)
+			hud.alert(s["name"])
 		"gate":
 			for g in _spire.find_children("*", "MeshInstance3D", true, false) + ([_spire] if _spire is MeshInstance3D else []):
 				for i in (g as MeshInstance3D).mesh.get_surface_count():
@@ -774,6 +859,51 @@ func _begin(s: Dictionary) -> void:
 						(g as MeshInstance3D).set_surface_override_material(i, Surf.glow(Color(0.45, 0.9, 1.0), 4.0))
 			goal.global_position = _spire.global_position + Vector3(0, 10, 0)
 			Sfx.play("power_up", 0.0, 0.7)
+
+## A round trip for something in a hurry: through every great rock that has a way through it, one after another.
+func _course() -> PackedVector3Array:
+	var left := []
+	for g in giants:
+		if not (g["ways"] as Array).is_empty():
+			left.append((g["ways"] as Array)[0])
+	var at := ship_pos() + forward() * 220.0
+	var line := Curve3D.new()
+	line.bake_interval = 6.0
+	var marks: Array[Vector3] = [at]
+	while not left.is_empty():
+		var best := 0
+		var turned := false
+		var bd := 1e9
+		for i in left.size():
+			var w: PackedVector3Array = left[i]
+			for back in [false, true]:
+				var d: float = marks[-1].distance_to(w[-1] if back else w[0])
+				if d < bd:
+					bd = d
+					best = i
+					turned = back
+		var way: PackedVector3Array = (left[best] as PackedVector3Array).duplicate()
+		left.remove_at(best)
+		if turned:
+			way.reverse()
+		for p in way:
+			marks.append(p)
+	marks.append(at)
+	for i in marks.size():
+		var a := marks[maxi(i - 1, 0)]
+		var b := marks[mini(i + 1, marks.size() - 1)]
+		var lean := (b - a).normalized() * minf(marks[i].distance_to(a), marks[i].distance_to(b)) * 0.32
+		line.add_point(marks[i], -lean, lean)
+	var pts := line.get_baked_points()
+	# Out in the open it gives everything solid a wide berth
+	for turn in 3:
+		for i in pts.size():
+			var r := rock_near(pts[i], 15.0)
+			if r >= 0:
+				pts[i] += (pts[i] - rock_pos[r]).normalized() * (rock_r[r] + 16.0 - pts[i].distance_to(rock_pos[r]))
+		for i in range(1, pts.size() - 1):
+			pts[i] = pts[i] * 0.5 + (pts[i - 1] + pts[i + 1]) * 0.25
+	return pts
 
 func _target_hulk() -> SpaceHulk:
 	for h in hulks:
@@ -786,8 +916,10 @@ func _spawn_wave(kinds: Dictionary, around := Vector3.INF, prey: Node3D = null) 
 	var dir := (forward() + Vector3(randf_range(-0.5, 0.5), randf_range(-0.15, 0.35), randf_range(-0.3, 0.3))).normalized()
 	# Come in from open space, not out of the side of a big ship
 	for i in 14:
-		var mid := c + dir * 720.0
+		var mid := c + dir * 520.0
 		var ok := mid.distance_to(Vector3(0, 0, -600)) < BOUNDS * 0.8
+		if rock_near(mid, 40.0) >= 0 or rock_near(c + dir * 300.0, 40.0) >= 0:
+			ok = false
 		for h in hulks:
 			if h.kind != "freighter" and Geometry3D.get_closest_point_to_segment(h.global_position, ship_pos(),
 					mid).distance_to(h.global_position) < h.reach + 150.0:
@@ -799,11 +931,11 @@ func _spawn_wave(kinds: Dictionary, around := Vector3.INF, prey: Node3D = null) 
 	var k := 0
 	for kind in kinds:
 		for i in int(kinds[kind]):
-			var f := SpaceFoe.make(self, kind, c + dir * (680.0 + (k % 3) * 45.0) + side * ((k % 5) - 2) * 34.0 + Vector3.UP * ((k * 7) % 5 - 2) * 18.0)
+			var f := SpaceFoe.make(self, kind, c + dir * (470.0 + (k % 3) * 45.0) + side * ((k % 5) - 2) * 38.0 + Vector3.UP * ((k * 7) % 5 - 2) * 20.0)
+			f.arrive(k * 0.09)
 			if prey != null and i % 3 != 2:
 				f.prey = prey
 			foes.append(f)
-			puff(f.global_position, Vector3.ZERO, 0.4, 30.0, Color(0.7, 0.85, 1.0, 0.9))
 			k += 1
 	Sfx.play("raider_pass", -2.0, 0.8)
 
@@ -856,6 +988,9 @@ func _run_stage(delta: float) -> void:
 				_stage_done()
 		"reach":
 			if ship_pos().distance_to(goal.global_position) < float(stage["r"]):
+				_stage_done()
+		"chase":
+			if foes.is_empty():
 				_stage_done()
 		"wave", "ace":
 			# Several groups: the next arrives when only one ship of the last is left
@@ -932,7 +1067,7 @@ func _run_escort(delta: float) -> void:
 		_wave_i += 1
 		_wave_t = 16.0
 	if freighter.hp <= 0.0:
-		boom(freighter.global_position, 6.0)
+		fx.boom(freighter.global_position, 6.0)
 		_lose("The Doris is lost. Try that again.")
 		return
 	if _wave_i >= waves.size() and foes.is_empty():
@@ -953,7 +1088,7 @@ func _run_collect(delta: float) -> void:
 		if node.global_position.distance_to(ship_pos()) < 62.0:
 			t["t"] += delta
 			if int(clock * 24.0) % 2 == 0:
-				puff(node.global_position.lerp(ship_pos(), randf()), Vector3.ZERO, 0.25, 2.2, Color(0.4, 1.0, 0.85, 0.8))
+				fx.puff(node.global_position.lerp(ship_pos(), randf()), Vector3.ZERO, 0.25, 2.2, Color(0.4, 1.0, 0.85, 0.8))
 			if t["t"] > 0.9:
 				t["done"] = true
 				left -= 1
@@ -973,8 +1108,8 @@ func _input(event: InputEvent) -> void:
 	if _paused != null:
 		return
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and state == "fly":
-		stick += Vector2(event.relative.x, -event.relative.y * (-1.0 if Game.invert_y else 1.0)) * 0.0042 * Game.mouse_sensitivity
-		stick = stick.limit_length(1.0)
+		var k := 0.0023 * Game.mouse_sensitivity * (0.65 if Input.is_action_pressed("aim") else 1.0)
+		_swing(-event.relative.x * k, -event.relative.y * k * (-1.0 if Game.invert_y else 1.0))
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("pause") and state != "end":
@@ -982,48 +1117,73 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event is InputEventMouseButton and event.pressed and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED and _paused == null:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
+## Turns the pilot's eye. It may run ahead of the nose, but only so far: a ship is not a head.
+func _swing(yaw: float, pitch: float) -> void:
+	look = look.rotated(look.y.normalized(), yaw)
+	look = look.rotated(look.x.normalized(), pitch).orthonormalized()
+	var over := forward().angle_to(-look.z) - CONE
+	if over > 0.0:
+		var axis := (-look.z).cross(forward())
+		if axis.length() > 0.001:
+			look = look.rotated(axis.normalized(), over).orthonormalized()
+
 func _fly(delta: float) -> void:
 	run_time += delta
 	var pad := Input.get_vector("look_left", "look_right", "look_down", "look_up")
 	var keys := Input.get_vector("move_left", "move_right", "move_back", "move_forward")
 	if UI.using_pad:
 		# On a pad the left stick steers and the right one slides and throttles
-		stick = stick.lerp(Vector2(keys.x, keys.y * (-1.0 if Game.invert_y else 1.0)), clampf(delta * 9.0, 0.0, 1.0))
+		stick = stick.lerp(Vector2(keys.x, keys.y * (-1.0 if Game.invert_y else 1.0)), clampf(delta * 10.0, 0.0, 1.0))
 		keys = pad
 	else:
-		stick = stick.move_toward(Vector2.ZERO, delta * 0.32)
-	burning = Input.is_action_pressed("sprint") and boost > 1.0 and (burning or boost > 12.0)
-	boost = clampf(boost + (-20.0 if burning else 13.0) * delta, 0.0, 100.0)
-	var want: float = CRUISE * (1.0 + 0.12 * Game.upgrades.get("ship_engine", 0))
+		stick = stick.lerp(pad, clampf(delta * 6.0, 0.0, 1.0))
+	var braking := keys.y < -0.3
+	burning = Input.is_action_pressed("sprint") and not braking and boost > 1.0 and (burning or boost > 12.0)
+	if burning and not _was_burning:
+		_kick_off(1.0)
+	_was_burning = burning
+	boost = clampf(boost + (-20.0 if burning else 14.0) * delta, 0.0, 100.0)
+	var engine: float = 1.0 + 0.1 * Game.upgrades.get("ship_engine", 0)
+	var want := CRUISE * engine
 	if burning:
-		want = BURN * (1.0 + 0.1 * Game.upgrades.get("ship_engine", 0))
-	elif keys.y < -0.3:
+		want = BURN * engine
+	elif braking:
 		want = SLOW
 	elif keys.y > 0.3:
-		want *= 1.32
-	speed = lerpf(speed, want, clampf(delta * (2.4 if want > speed else 1.7), 0.0, 1.0))
-	# Turning: slower at a burn, tighter with the brakes on
-	var grip := 1.0 if not burning else 0.62
-	if want == SLOW:
-		grip = 1.35
-	var b := ship.global_basis
-	b = b.rotated(b.y.normalized(), -stick.x * 1.55 * grip * delta)
-	b = b.rotated(b.x.normalized(), stick.y * 1.35 * grip * delta)
-	# Ease back to level when nobody is turning hard
-	var lvl := b.x.dot(Vector3.UP)
-	if absf(b.z.y) < 0.86:
-		b = b.rotated(b.z.normalized(), -lvl * delta * (1.7 if b.y.y > 0.0 else 3.0))
-	ship.global_basis = b.orthonormalized()
-	_slide = _slide.lerp(ship.global_basis.x * keys.x * 34.0, clampf(delta * 4.0, 0.0, 1.0))
-	vel = vel.lerp(forward() * speed + _slide, clampf(delta * 3.6, 0.0, 1.0))
+		want *= 1.35
+	_surge = maxf(0.0, _surge - delta * 1.6)
+	speed = lerpf(speed, want + _surge * 70.0, clampf(delta * (3.2 if want > speed else 1.5), 0.0, 1.0))
+	if stick.length() > 0.01:
+		_swing(-stick.x * 2.1 * delta, stick.y * 1.7 * delta)
+	# The eye eases back to level when it is not looking nearly straight up or down
+	if absf(look.z.y) < 0.86:
+		look = look.rotated(look.z.normalized(), -look.x.y * delta * (1.5 if look.y.y > 0.0 else 3.0)).orthonormalized()
+	# The nose comes round after the eye: gently when close, hard when far behind, hardest of all with the brakes on
+	var nose := forward()
+	var gap := nose.angle_to(-look.z)
+	var axis := nose.cross(-look.z)
+	var most := 1.7 if burning else (3.6 if braking else 2.6)
+	var pull := axis.normalized() * minf(gap * 5.2, most) if axis.length() > 0.0001 else Vector3.ZERO
+	_turn = _turn.lerp(pull, clampf(delta * 10.0, 0.0, 1.0))
+	if _turn.length() > 0.0001:
+		nose = nose.rotated(_turn.normalized(), _turn.length() * delta).normalized()
+	if absf(nose.dot(look.y)) < 0.98:
+		ship.global_basis = Basis.looking_at(nose, look.y)
+	var t := ship.global_basis.inverse() * _turn
+	_slide = _slide.lerp(ship.global_basis.x * keys.x * 46.0, clampf(delta * 4.5, 0.0, 1.0))
+	# With the brakes on she skids: the nose comes round and the rest follows when it feels like it
+	vel = vel.lerp(forward() * speed + _slide, clampf(delta * (1.15 if braking else 4.0), 0.0, 1.0))
+	_skid(delta, braking)
 	_roll_cd -= delta
+	_scrape_cd -= delta
 	if Input.is_action_just_pressed("jump") or Input.is_action_just_pressed("dodge"):
 		_start_roll(keys.x)
 	if _roll_t > 0.0:
 		_roll_t -= delta
-		vel += ship.global_basis.x * _roll_dir * 150.0 * delta * 2.4
-	_bank = lerpf(_bank, clampf(-stick.x * 0.85 - keys.x * 0.45, -1.15, 1.15), clampf(delta * 5.0, 0.0, 1.0))
-	_pitch_lean = lerpf(_pitch_lean, stick.y * 0.22, clampf(delta * 5.0, 0.0, 1.0))
+		vel += ship.global_basis.x * _roll_dir * 420.0 * delta
+		_turn_back_shots()
+	_bank = lerpf(_bank, clampf(t.y * 0.62 - keys.x * 0.5, -1.3, 1.3), clampf(delta * 6.0, 0.0, 1.0))
+	_pitch_lean = lerpf(_pitch_lean, t.x * 0.14, clampf(delta * 5.0, 0.0, 1.0))
 	var spin := 0.0
 	if _roll_t > 0.0:
 		spin = -_roll_dir * TAU * smoothstep(0.0, 1.0, 1.0 - _roll_t / 0.6)
@@ -1031,8 +1191,8 @@ func _fly(delta: float) -> void:
 	var before := ship_pos()
 	ship.global_position += vel * delta
 	_bump(before)
-	_flame(clampf(speed / BURN, 0.25, 1.0))
-	Sfx.loop("engine", "ship_engine", true, -13.0 + speed * 0.05, 0.75 + speed * 0.0042)
+	_flame(clampf(speed / 138.0, 0.25, 1.15))
+	Sfx.loop("engine", "ship_engine", true, -13.0 + minf(speed, 150.0) * 0.05, 0.75 + speed * 0.0036 + absf(_turn.length()) * 0.04)
 	Sfx.loop("burn", "ship_afterburner", burning, -8.0)
 	# Shield, hull and missiles come back on their own
 	_since_hit += delta
@@ -1047,12 +1207,49 @@ func _fly(delta: float) -> void:
 	_locking(delta)
 	_edge(delta)
 	_storm(delta)
+	_run_post(delta)
 	_run_stage(delta)
+
+## The shove when the burners light, or when a skid lets go.
+func _kick_off(k: float) -> void:
+	_surge = maxf(_surge, k)
+	shake(0.28 * k)
+	fx.ring(ship_pos() + ship.global_basis.z * 7.0, forward(), 0.5, 46.0 * k, Color(0.45, 0.8, 1.0, 0.8))
+	for i in 8:
+		fx.puff(ship_pos() + ship.global_basis.z * 6.0, vel * 0.4 + ship.global_basis.z * randf_range(10.0, 50.0) + Vector3(randfn(0, 1), randfn(0, 1),
+			randfn(0, 1)) * 9.0, randf_range(0.3, 0.6), randf_range(2.0, 4.5), Color(0.4, 0.75, 1.0, 0.8))
+	Sfx.play("jax_dash", 0.0, 0.62)
+
+## Holding the brakes through a turn stores up a shove for the way out.
+func _skid(delta: float, braking: bool) -> void:
+	var off := vel.normalized().angle_to(forward()) if vel.length() > 12.0 else 0.0
+	if braking and off > 0.3:
+		_drift_t += delta
+		if int(clock * 40.0) % 2 == 0:
+			var side := signf(vel.dot(ship.global_basis.x))
+			fx.puff(ship_pos() + ship.global_basis.x * side * 4.0, vel * 0.5 + ship.global_basis.x * side * 26.0, 0.35, 2.6, Color(0.5, 0.85, 1.0, 0.7))
+	elif not braking:
+		if _drift_t > 0.4:
+			_kick_off(0.8)
+			boost = minf(100.0, boost + 12.0)
+		_drift_t = 0.0
+
+## A roll throws enemy fire straight back where it came from.
+func _turn_back_shots() -> void:
+	for s in shots:
+		if s[3] == 1 and (s[0] as Vector3).distance_to(ship_pos()) < 13.0:
+			s[3] = 0
+			s[1] = -(s[1] as Vector3) * 1.6
+			s[2] = 1.6
+			s[4] = maxf(s[4], gun_damage()) * 2.0
+			fx.puff(s[0], vel, 0.2, 9.0, Color(0.5, 0.95, 1.0, 1.0))
+			fx.ring(s[0], (s[1] as Vector3).normalized(), 0.3, 14.0, Color(0.5, 0.95, 1.0, 0.9))
+			Sfx.play("imp_shield", -4.0, 1.4)
 
 func _start_roll(side: float) -> void:
 	if _roll_cd > 0.0:
 		return
-	_roll_dir = signf(side) if absf(side) > 0.2 else (signf(stick.x) if absf(stick.x) > 0.12 else 1.0)
+	_roll_dir = signf(side) if absf(side) > 0.2 else (signf(_bank) * -1.0 if absf(_bank) > 0.15 else 1.0)
 	_roll_t = 0.6
 	_roll_cd = 1.25
 	_safe_t = maxf(_safe_t, 0.55)
@@ -1076,27 +1273,33 @@ func _guns(delta: float) -> void:
 	_gun_cd = 0.105
 	_gun_side = -_gun_side
 	var from := ship.global_transform * (rig.basis * Vector3(4.3 * SHIP_SCALE * _gun_side, -0.5, -2.4))
-	var dir := aim_dir()
-	# Help the aim onto the lead point of whatever is nearly in the crosshair
-	var best := 0.075
+	var aim := aim_dir()
+	var dir := (aim_point() - from).normalized()
+	# Help the aim onto the lead point of whatever is nearly in the crosshair: more so for what is close and fills more of the view
+	var best := 1.0
 	var at := ship_pos()
 	for f in foes:
 		var p := lead_point(f.global_position, f.vel)
-		var a := dir.angle_to((p - at).normalized())
-		if a < best and at.distance_to(p) < 900.0:
+		var d := at.distance_to(p)
+		var a := minf(aim.angle_to((p - at).normalized()), aim.angle_to((f.global_position - at).normalized()) * 1.2) / (0.05 + f.size() / maxf(d, 20.0))
+		if a < best and d < 900.0:
 			best = a
-			dir = aim_dir().slerp((p - from).normalized(), 0.88)
+			dir = (p - from).normalized()
 	for h in hulks:
 		for p in h.parts:
 			if h.can_hurt(p):
 				var q: Vector3 = h.part_pos(p)
-				var a := aim_dir().angle_to((q - at).normalized())
-				if a < best * 0.7:
+				var a := aim.angle_to((q - at).normalized()) / 0.06
+				if a < best:
 					best = a
 					dir = (q - from).normalized()
-	if _shots.size() < MAX_SHOTS:
-		_shots.append([from, dir * SHOT_SPEED + vel * 0.4, 1.7, 0, gun_damage(), false])
-	puff(from + dir * 2.0, vel, 0.06, 2.6, Color(0.5, 0.95, 1.0, 0.9))
+	# The guns only swing so far off the nose
+	var off := dir.angle_to(forward())
+	if off > 0.62:
+		dir = forward().slerp(dir, 0.62 / off).normalized()
+	if shots.size() < MAX_SHOTS:
+		shots.append([from, dir * SHOT_SPEED + vel * 0.4, 1.7, 0, gun_damage(), false])
+	fx.puff(from + dir * 2.0, vel, 0.06, 2.6, Color(0.5, 0.95, 1.0, 0.9))
 	Sfx.play("ship_guns", -9.0, randf_range(0.95, 1.08))
 	_trauma = maxf(_trauma, 0.09)
 
@@ -1177,10 +1380,13 @@ func _launch(at: Vector3, v: Vector3, team: int, target: Variant) -> void:
 ## Bumping into rocks and hulls: a bounce and a bruise, never an instant end.
 func _bump(before: Vector3) -> void:
 	var p := ship_pos()
-	var i := rock_near(p, 3.4)
-	if i >= 0:
+	for k in 3:
+		var i := rock_near(p, 3.4)
+		if i < 0:
+			break
 		var n := (p - rock_pos[i]).normalized()
-		ship.global_position = rock_pos[i] + n * (rock_r[i] + 3.6)
+		p = rock_pos[i] + n * (rock_r[i] + 3.6)
+		ship.global_position = p
 		_crash(n)
 		if rock_r[i] < 8.0:
 			_break_rock(i)
@@ -1201,15 +1407,34 @@ func _bump(before: Vector3) -> void:
 			hurt(26.0, (m as Node3D).global_position)
 
 func _crash(n: Vector3) -> void:
-	var hard := clampf(-vel.dot(n) / 70.0, 0.1, 1.6)
+	var into := -vel.dot(n)
+	if into < 0.34 * vel.length() or into < 14.0:
+		# A glancing touch: along the rock in a shower of sparks, and no harm done
+		vel += n * maxf(into, 0.0) * 1.15
+		_scrape(n)
+		return
+	var hard := clampf(into / 80.0, 0.1, 1.6)
 	vel = vel.bounce(n) * 0.55 + n * 22.0
 	speed *= 0.6
 	shake(0.5)
 	for k in 6:
-		puff(ship_pos() - n * 3.0, n * randf_range(8, 30) + Vector3(randfn(0, 1), randfn(0, 1), randfn(0, 1)) * 12.0, 0.5, 1.2, Color(1.0, 0.8, 0.4, 1.0))
+		fx.puff(ship_pos() - n * 3.0, n * randf_range(8, 30) + Vector3(randfn(0, 1), randfn(0, 1), randfn(0, 1)) * 12.0, 0.5, 1.2, Color(1.0, 0.8, 0.4, 1.0))
 	Sfx.play("imp_body_heavy", 0.0)
 	if hard > 0.35:
 		hurt(12.0 * hard, ship_pos() - n * 5.0, true)
+
+func _scrape(n: Vector3) -> void:
+	shake(0.06)
+	for k in 2:
+		fx.puff(ship_pos() - n * 3.0, vel * 0.5 + n * randf_range(6, 26) + Vector3(randfn(0, 1), randfn(0, 1), randfn(0, 1)) * 9.0, 0.35,
+			1.0, Color(1.0, 0.75, 0.35, 1.0))
+	# Turn the nose along the wall
+	var along := (forward() - n * forward().dot(n)).normalized()
+	if forward().dot(n) < 0.0 and along.length() > 0.5:
+		look = look.slerp(Basis.looking_at((along + n * 0.12).normalized(), look.y), 0.05).orthonormalized()
+	if _scrape_cd <= 0.0:
+		_scrape_cd = 0.25
+		Sfx.play("imp_world_metal", -9.0, 1.3)
 
 func _break_rock(i: int) -> void:
 	rock_hp[i] = 0.0
@@ -1220,14 +1445,15 @@ func _break_rock(i: int) -> void:
 	var at := rock_pos[i]
 	for k in 9:
 		var d := Vector3(randfn(0, 1), randfn(0, 1), randfn(0, 1)).normalized()
-		puff(at + d * rock_r[i] * 0.5, d * randf_range(6, 20), randf_range(0.5, 1.1), rock_r[i] * randf_range(0.5, 1.1), Color(0.6, 0.52, 0.46, 0.35))
+		fx.fire(at + d * rock_r[i] * 0.5, d * randf_range(6, 20), randf_range(0.9, 1.6), rock_r[i] * randf_range(1.2, 2.2), stone() * 0.8, -0.0)
+		fx.junk(at + d * rock_r[i] * 0.4)
 	Sfx.play_at("exp_debris_rock", at, 4.0)
-	if randf() < 0.35:
-		Game.add_credits(4)
+	if rock_r[i] > 3.0 and randf() < 0.6:
+		fx.spill(at, randi_range(4, 10))
 
 func _pop_mine(m: Node3D) -> void:
 	_mines.erase(m)
-	boom(m.global_position, 2.4)
+	fx.boom(m.global_position, 2.4)
 	for f in foes.duplicate():
 		if f.global_position.distance_to(m.global_position) < 32.0:
 			f.hurt(80.0)
@@ -1263,7 +1489,7 @@ func _lose(why: String) -> void:
 	state = "dead"
 	_t = 0.0
 	resets += 1
-	boom(ship_pos(), 2.6)
+	fx.boom(ship_pos(), 2.6)
 	hud.alert(why.to_upper() if why != "" else "SHIP DOWN")
 	Sfx.sting("death")
 
@@ -1286,7 +1512,7 @@ func _restart_stage() -> void:
 	for r in _rockets:
 		r["node"].queue_free()
 	_rockets.clear()
-	_shots.clear()
+	shots.clear()
 	if freighter != null and is_instance_valid(freighter):
 		hulks.erase(freighter)
 		freighter.queue_free()
@@ -1300,13 +1526,15 @@ func _restart_stage() -> void:
 	vel = forward() * CRUISE
 	rig.rotation = Vector3.ZERO
 	_safe_t = 2.5
-	_basis_smooth = ship.global_basis
+	look = ship.global_basis.orthonormalized()
+	_eye = look
+	_turn = Vector3.ZERO
 	_speech.clear()
 	state = "fly"
 	hud.black = 0.0
 	say("Pip", ["Spare hull! That's the spare one, Jax. Fly like you mean it!", "I've switched us off and on again. Go!",
 		"We're fine. We're FINE. Mostly."].pick_random())
-	if stage["do"] in ["wave", "escort", "ace", "collect", "locks"]:
+	if stage["do"] in ["wave", "escort", "ace", "chase", "collect", "locks"]:
 		var again := stage.duplicate()
 		again.erase("say")
 		if stage["do"] in ["collect", "locks"]:
@@ -1322,7 +1550,7 @@ func _edge(delta: float) -> void:
 	if d > BOUNDS:
 		var home := (c - ship_pos()).normalized()
 		var to := Basis.looking_at(home, Vector3.UP)
-		ship.global_basis = ship.global_basis.slerp(to, clampf(delta * clampf((d - BOUNDS) / 160.0, 0.2, 2.5), 0.0, 1.0)).orthonormalized()
+		look = look.slerp(to, clampf(delta * clampf((d - BOUNDS) / 160.0, 0.2, 2.5), 0.0, 1.0)).orthonormalized()
 
 func _storm(delta: float) -> void:
 	if not data.has("storm"):
@@ -1334,15 +1562,15 @@ func _storm(delta: float) -> void:
 	var at := ship_pos() + vel * 1.1 + Vector3(randfn(0, 1), randfn(0, 1), randfn(0, 1)) * 26.0
 	hud.warn = 0.9
 	for k in 6:
-		puff(at, Vector3.ZERO, 0.9, 7.0 + k, Color(0.5, 0.6, 1.0, 0.16))
+		fx.puff(at, Vector3.ZERO, 0.9, 7.0 + k, Color(0.5, 0.6, 1.0, 0.16))
 	get_tree().create_timer(0.95, false).timeout.connect(func():
 		var top := at + Vector3(randf_range(-120, 120), 260, randf_range(-120, 120))
 		var p := top
 		for k in 26:
 			var q := top.lerp(at, (k + 1) / 26.0) + Vector3(randfn(0, 1), randfn(0, 1), randfn(0, 1)) * 7.0
-			puff(p.lerp(q, 0.5), Vector3.ZERO, 0.3, 11.0, Color(0.75, 0.85, 1.0, 1.0))
+			fx.puff(p.lerp(q, 0.5), Vector3.ZERO, 0.3, 11.0, Color(0.75, 0.85, 1.0, 1.0))
 			p = q
-		puff(at, Vector3.ZERO, 0.35, 60.0, Color(0.7, 0.8, 1.0, 0.9))
+		fx.puff(at, Vector3.ZERO, 0.35, 60.0, Color(0.7, 0.8, 1.0, 0.9))
 		flash(0.3)
 		Sfx.play_at("wx_lightning_near", at, 4.0)
 		for f in foes.duplicate():
@@ -1375,6 +1603,9 @@ func _world_step(delta: float) -> void:
 		_run_parcels()
 	for c in _traffic:
 		c[0].global_position += c[1] * delta
+		var ahead := rock_near(c[0].global_position + c[1] * 3.0, 34.0)
+		if ahead >= 0:
+			c[0].global_position += (c[0].global_position - rock_pos[ahead]).normalized() * 16.0 * delta
 		if (c[0] as Node3D).global_position.length() > 1900.0:
 			c[0].global_position = -c[0].global_position * 0.95 + Vector3(0, 0, -600)
 	_step_shots(delta)
@@ -1396,22 +1627,25 @@ func _run_ally(delta: float) -> void:
 		at = f.global_position + f.vel * from.distance_to(f.global_position) / 420.0
 	else:
 		return
-	if _shots.size() < MAX_SHOTS - 40:
-		_shots.append([from, (at - from).normalized() * 420.0, 4.0, 2, 9.0, true])
+	if shots.size() < MAX_SHOTS - 40:
+		shots.append([from, (at - from).normalized() * 420.0, 4.0, 2, 9.0, true])
+
+func _river(k: float) -> Vector3:
+	return Vector3(-900, 260, 700).lerp(Vector3(260, 60, -1720), k) + Vector3(sin(k * 7.0) * 180.0, cos(k * 5.0) * 70.0, 0)
 
 func _run_parcels() -> void:
 	var mm := _parcels.multimesh
 	for i in 520:
 		var k := fmod(i / 520.0 + clock * 0.006, 1.0)
-		var p := Vector3(-900, 260, 700).lerp(Vector3(260, 60, -1720), k) + Vector3(sin(k * 7.0) * 180.0, cos(k * 5.0) * 70.0, 0)
+		var p := _river(k)
 		p += Vector3(sin(i * 2.4), cos(i * 1.7), sin(i * 3.1)) * (24.0 + fmod(i * 7.0, 40.0))
 		mm.set_instance_transform(i, Transform3D(Basis.from_euler(Vector3(clock * 0.4 + i, clock * 0.3 + i * 2.0,
 			0)).scaled(Vector3.ONE * (0.7 + fmod(i * 0.31, 1.3))), p))
 
 func _step_shots(delta: float) -> void:
 	var i := 0
-	while i < _shots.size():
-		var s: Array = _shots[i]
+	while i < shots.size():
+		var s: Array = shots[i]
 		var a: Vector3 = s[0]
 		var b: Vector3 = a + (s[1] as Vector3) * delta
 		s[2] -= delta
@@ -1419,8 +1653,8 @@ func _step_shots(delta: float) -> void:
 		if not gone:
 			gone = _shot_hits(s, a, b)
 		if gone:
-			_shots[i] = _shots.back()
-			_shots.pop_back()
+			shots[i] = shots.back()
+			shots.pop_back()
 		else:
 			s[0] = b
 			i += 1
@@ -1433,19 +1667,19 @@ func _shot_hits(s: Array, a: Vector3, b: Vector3) -> bool:
 	if team == 1:
 		if state == "fly" and _near_line(a, b, ship_pos()) < (4.0 if s[5] else 3.2):
 			hurt(s[4], a)
-			puff(b, Vector3.ZERO, 0.15, 5.0, Color(1.0, 0.7, 0.4, 1.0))
+			fx.puff(b, Vector3.ZERO, 0.15, 5.0, Color(1.0, 0.7, 0.4, 1.0))
 			return true
 		if freighter != null and is_instance_valid(freighter):
 			var hit := freighter.hit_line(a, b)
 			if not hit.is_empty():
 				freighter.hp -= s[4]
-				puff(hit["position"], Vector3.ZERO, 0.2, 5.0, Color(1.0, 0.6, 0.3, 1.0))
+				fx.puff(hit["position"], Vector3.ZERO, 0.2, 5.0, Color(1.0, 0.6, 0.3, 1.0))
 				return true
 	else:
 		for f in foes:
 			if _near_line(a, b, f.global_position) < f.size() + 1.4:
 				f.hurt(s[4])
-				puff(b, f.vel, 0.12, 3.6, Color(0.6, 1.0, 1.0, 1.0))
+				fx.puff(b, f.vel, 0.12, 3.6, Color(0.6, 1.0, 1.0, 1.0))
 				if team == 0:
 					crosshair_hit = 1.0
 					Sfx.play("imp_robot", -12.0, 1.3)
@@ -1466,18 +1700,18 @@ func _shot_hits(s: Array, a: Vector3, b: Vector3) -> bool:
 				for p in h.parts:
 					if h.can_hurt(p) and _near_line(a, b, h.part_pos(p)) < p.size:
 						h.hurt_part(p, s[4])
-						puff(b, Vector3.ZERO, 0.14, 4.6, Color(0.7, 1.0, 1.0, 1.0))
+						fx.puff(b, Vector3.ZERO, 0.14, 4.6, Color(0.7, 1.0, 1.0, 1.0))
 						crosshair_hit = 1.0
 						Sfx.play("imp_boss_metal", -10.0)
 						return true
 			var hit := h.hit_line(a, b)
 			if not hit.is_empty():
-				puff(hit["position"], hit["normal"] * 10.0, 0.2, 4.0, Color(1.0, 0.75, 0.4,
+				fx.puff(hit["position"], hit["normal"] * 10.0, 0.2, 4.0, Color(1.0, 0.75, 0.4,
 					0.9) if not (h.armed and h.nodes_left() > 0) else Color(0.4, 0.8, 1.0, 0.9))
 				return true
 	var r := rock_near(b)
 	if r >= 0:
-		puff(b, Vector3.ZERO, 0.25, 4.0, Color(0.9, 0.7, 0.5, 0.7))
+		fx.puff(b, Vector3.ZERO, 0.25, 4.0, Color(0.9, 0.7, 0.5, 0.7))
 		if team == 0 and rock_hp[r] < 1e8:
 			rock_hp[r] -= float(s[4])
 			if rock_hp[r] <= 0.0:
@@ -1494,7 +1728,7 @@ func _ring_lock(t: Dictionary, amount: float) -> void:
 	Sfx.play_at("crystal_ring", t["at"], 0.0, 0.7 + k * 0.6)
 	if t["hp"] <= 0.0:
 		t["done"] = true
-		puff(t["at"], Vector3.ZERO, 0.8, 90.0, Color(0.5, 1.0, 0.95, 0.8))
+		fx.puff(t["at"], Vector3.ZERO, 0.8, 90.0, Color(0.5, 1.0, 0.95, 0.8))
 		Sfx.play("power_up", 0.0, 1.1)
 		var n := 0
 		for q in things:
@@ -1531,7 +1765,7 @@ func _step_rockets(delta: float) -> void:
 		n.global_position += v * delta
 		if v.length() > 1.0:
 			n.look_at(n.global_position + v, Vector3.UP if absf(v.normalized().y) < 0.97 else Vector3.RIGHT)
-		puff(n.global_position - v.normalized() * 2.0, -v * 0.05, 0.45, 1.7, Color(0.6, 0.9, 1.0, 0.55) if r["team"] == 0 else Color(1.0, 0.5, 0.3, 0.6))
+		fx.puff(n.global_position - v.normalized() * 2.0, -v * 0.05, 0.45, 1.7, Color(0.6, 0.9, 1.0, 0.55) if r["team"] == 0 else Color(1.0, 0.5, 0.3, 0.6))
 		var done: bool = r["life"] <= 0.0 or rock_near(n.global_position) >= 0
 		if goal_at != Vector3.INF and n.global_position.distance_to(goal_at) < (9.0 if r["team"] == 0 else 6.0):
 			done = true
@@ -1545,76 +1779,12 @@ func _step_rockets(delta: float) -> void:
 				(r["target"][0] as SpaceHulk).hurt_part(r["target"][1], 85.0 * (1.0 + 0.25 * Game.upgrades.get("ship_missiles", 0)))
 				crosshair_hit = 1.0
 		if done:
-			boom(n.global_position, 1.0)
+			fx.boom(n.global_position, 1.0)
 			n.queue_free()
 			_rockets.erase(r)
 
 func lead_free(from: Vector3, f: SpaceFoe) -> Vector3:
 	return f.global_position + f.vel * minf(from.distance_to(f.global_position) / 270.0, 1.0) * 0.8
-
-# ------------------------------------------------------------------ drawing the pools
-func _draw_pools(delta: float) -> void:
-	_shot_mm.visible_instance_count = _shots.size()
-	for i in _shots.size():
-		var s: Array = _shots[i]
-		var d := (s[1] as Vector3).normalized()
-		var b := Basis.looking_at(d, Vector3.UP if absf(d.y) < 0.97 else Vector3.RIGHT) * Basis(Vector3.RIGHT, PI * 0.5)
-		var w := 3.0 if s[5] else 1.0
-		_shot_mm.set_instance_transform(i, Transform3D(b.scaled_local(Vector3(w, 1.0 if s[3] == 0 else 0.7, w)), s[0]))
-		_shot_mm.set_instance_color(i, [Color(1.2, 4.0, 5.0), Color(6.0, 1.7, 0.7), Color(5.0, 3.6, 1.2)][s[3]])
-	var i := 0
-	while i < _puffs.size():
-		var p: Array = _puffs[i]
-		p[2] += delta
-		if p[2] >= p[3]:
-			_puffs[i] = _puffs.back()
-			_puffs.pop_back()
-			continue
-		p[0] += (p[1] as Vector3) * delta
-		i += 1
-	_puff_mm.visible_instance_count = _puffs.size()
-	for k in _puffs.size():
-		var p: Array = _puffs[k]
-		var q: float = p[2] / p[3]
-		var c: Color = p[5]
-		_puff_mm.set_instance_transform(k, Transform3D(Basis().scaled(Vector3.ONE * float(p[4]) * (0.55 + 0.7 * sqrt(q))), p[0]))
-		_puff_mm.set_instance_color(k, Color(c.r * 1.8, c.g * 1.8, c.b * 1.8, c.a * (1.0 - q) * (1.0 - q * 0.3)))
-	# Dust: the thing that tells you how fast you are going
-	var at := cam.global_position
-	var v := vel
-	var l := v.length()
-	if l > 0.5 and state in ["fly", "intro", "dead", "jump", "arrive"]:
-		var b := Basis.looking_at(v / l, Vector3.UP if absf(v.y / l) < 0.97 else Vector3.RIGHT).scaled_local(Vector3(1, 1, clampf(l * 0.035, 0.3, 7.0)))
-		for k in _dust.size():
-			var d := _dust[k]
-			var r := d - at
-			r = Vector3(wrapf(r.x, -70, 70), wrapf(r.y, -70, 70), wrapf(r.z, -70, 70))
-			_dust[k] = at + r
-			_dust_mm.set_instance_transform(k, Transform3D(b, _dust[k]))
-	_draw_trails()
-
-func _draw_trails() -> void:
-	_trail_mesh.clear_surfaces()
-	if state in ["lane", "end"]:
-		return
-	for s in 2:
-		var tip := ship.global_transform * (rig.basis * Vector3((7.1 if s == 0 else -7.1) * SHIP_SCALE, -0.45, 1.5))
-		var pts: Array = _trail[s]
-		pts.push_front(tip)
-		if pts.size() > 26:
-			pts.pop_back()
-		if pts.size() < 3:
-			continue
-		_trail_mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLE_STRIP)
-		for k in pts.size():
-			var q := 1.0 - float(k) / (pts.size() - 1)
-			var a := (0.45 if burning else 0.05 + absf(stick.x) * 0.3) * q * q
-			_trail_mesh.surface_set_color(Color(0.5, 0.85, 1.0, a))
-			var w := ship.global_basis.y * 0.045 * (0.4 + q)
-			_trail_mesh.surface_add_vertex(pts[k] + w)
-			_trail_mesh.surface_set_color(Color(0.5, 0.85, 1.0, a))
-			_trail_mesh.surface_add_vertex(pts[k] - w)
-		_trail_mesh.surface_end()
 
 func _camera(delta: float) -> void:
 	_trauma = maxf(0.0, _trauma - delta * 1.5)
@@ -1631,20 +1801,31 @@ func _camera(delta: float) -> void:
 		var off := b.z * cos(ang) * lerpf(24.0, 17.0, k) + b.x * sin(ang) * 21.0 + b.y * lerpf(6.0, 4.4, k)
 		cam.global_position = ship_pos() + off
 		cam.look_at(ship_pos() - b.z * lerpf(0.0, 40.0, k) - b.y * lerpf(3.0, 0.0, k), b.y.lerp(Vector3.UP, k))
-		_basis_smooth = b
+		look = b.orthonormalized()
+		_eye = look
 		return
-	_basis_smooth = _basis_smooth.orthonormalized().slerp(ship.global_basis.orthonormalized(), clampf(delta * 5.5, 0.0, 1.0))
-	var back := 17.5 + (3.5 if burning else 0.0)
-	var from := ship_pos() + _basis_smooth.y * 4.3 + _basis_smooth.z * back - ship.global_basis.x * stick.x * 1.6
-	cam.global_position = from
+	if state != "fly":
+		look = look.slerp(ship.global_basis.orthonormalized(), clampf(delta * 4.0, 0.0, 1.0)).orthonormalized()
+	_eye = _eye.slerp(look, clampf(delta * 18.0, 0.0, 1.0)).orthonormalized()
+	var fast := clampf((speed - CRUISE) / (BURN - CRUISE), 0.0, 1.0)
+	# Close quarters bring the camera in, rather than letting it look at the inside of a rock
+	var back := 15.5 + 5.0 * fast
+	for k: float in [1.0, 0.75, 0.55, 0.4]:
+		if rock_near(ship_pos() + _eye.y * 4.4 * k + _eye.z * back * k, 1.6) < 0 or k == 0.4:
+			back *= k
+			break
+	_back = lerpf(_back, back, clampf(delta * (12.0 if back < _back else 3.0), 0.0, 1.0))
+	var near := clampf(_back / 15.5, 0.4, 1.0)
+	cam.global_basis = _eye
+	cam.global_position = ship_pos() + _eye.y * 4.4 * near + _eye.z * _back
 	var s := _trauma * _trauma * Game.shake_scale
-	var look := ship_pos() + _basis_smooth.y * 2.2 - ship.global_basis.z * 60.0
-	cam.look_at(look + Vector3(randfn(0, 1), randfn(0, 1), randfn(0, 1)) * s * 3.4, _basis_smooth.y)
-	cam.rotate_object_local(Vector3.FORWARD, stick.x * 0.09 + randfn(0, 1) * s * 0.03)
-	var f := 68.0 + (speed - CRUISE) * 0.17
-	cam.fov = lerpf(cam.fov, clampf(f, 60.0, 86.0), clampf(delta * 4.0, 0.0, 1.0))
+	if burning:
+		s += 0.004 * Game.shake_scale
+	cam.rotate_object_local(Vector3.RIGHT, randfn(0, 1) * s * 0.05)
+	cam.rotate_object_local(Vector3.UP, randfn(0, 1) * s * 0.05)
+	cam.rotate_object_local(Vector3.FORWARD, -_bank * 0.09 + randfn(0, 1) * s * 0.03)
+	cam.fov = lerpf(cam.fov, clampf(68.0 + 20.0 * fast + 5.0 * _surge, 60.0, 94.0), clampf(delta * 5.0, 0.0, 1.0))
 
-# ------------------------------------------------------------------ the lane
 func _start_jump() -> void:
 	state = "jump"
 	_t = 0.0
@@ -1675,7 +1856,7 @@ func _jump(delta: float) -> void:
 	_flame(1.4)
 	if int(clock * 30.0) % 2 == 0:
 		var h := randf_range(-60, 60)
-		puff(_spire.global_position + Vector3(randf_range(-22, 22), h, 0), Vector3.ZERO, 0.3, 16.0, Color(0.5, 0.9, 1.0, 0.6))
+		fx.puff(_spire.global_position + Vector3(randf_range(-22, 22), h, 0), Vector3.ZERO, 0.3, 16.0, Color(0.5, 0.9, 1.0, 0.6))
 	shake(delta * 1.6)
 	if _t > 2.7:
 		flash(1.0)
@@ -1730,8 +1911,10 @@ func _report() -> void:
 	Game.add_credits(bonus)
 	Game.add_xp(120 + downed * 12)
 	Game.flags["ships_downed"] = int(Game.flags.get("ships_downed", 0)) + downed
+	Game.flags["space_post"] = int(Game.flags.get("space_post", 0)) + letters_found()
 	hud.report(["%d shot down" % downed, "Hull %d%%" % int(clampf(hull, 0, 100)),
-		"No ships lost" if clean else "%d spare hull%s used" % [resets, "" if resets == 1 else "s"], "+%d credits" % bonus])
+		"Lost post found: %d of %d" % [letters_found(), post.size()], "No ships lost" if clean else "%d spare hull%s used" % [resets,
+		"" if resets == 1 else "s"], "+%d credits" % bonus])
 
 func _lane(delta: float) -> void:
 	vel = Vector3(0, 0, -1) * 200.0
@@ -1872,7 +2055,7 @@ func _toggle_pause() -> void:
 	vb.add_theme_constant_override("separation", 10)
 	panel.add_child(vb)
 	vb.add_child(UI.label("PAUSED", 38, UI.ORANGE, UI.title_font))
-	var how := UI.label("Mouse steers   |   W / S throttle   |   A / D slide   |   Shift burn   |   Space roll\nLeft mouse cannons   |   Hold right mouse to lock missiles, let go to fire" if not UI.using_pad else "Left stick steers   |   Right stick slides and throttles   |   L3 burn   |   A or B roll\nRT cannons   |   Hold LT to lock missiles, let go to fire",
+	var how := UI.label("Mouse steers   |   W / S throttle   |   A / D slide   |   Shift burn   |   Space rolls, and throws shots back\nHold S through a turn to skid round: let go for a kick   |   Left mouse cannons   |   Hold right mouse to lock missiles, let go to fire" if not UI.using_pad else "Left stick steers   |   Right stick slides and throttles   |   L3 burn   |   A or B roll\nRT cannons   |   Hold LT to lock missiles, let go to fire",
 		18, UI.CREAM)
 	vb.add_child(how)
 	GameMenus.build_settings_controls(vb)

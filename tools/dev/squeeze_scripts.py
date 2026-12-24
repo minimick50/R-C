@@ -1,6 +1,6 @@
 """Squeezes the scripts inside an exported exe as hard as zstd goes (Godot uses its lightest setting). Nothing in the file moves: each
 script is written back where it was, shorter, with zeros after it, which the zip then packs away to nothing. Needs the zstandard module.
-usage: squeeze_scripts.py build/CosmicCourier.exe"""
+usage: squeeze_scripts.py build/JaxAndPipAdventures.exe"""
 import hashlib, struct, sys
 import zstandard
 

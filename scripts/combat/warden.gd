@@ -284,7 +284,7 @@ func take_damage(amount: float, _from: Vector3, kind := "") -> void:
 	if warded:
 		Sfx.play_at("shield", head, -4.0, 1.3)
 	else:
-		Sfx.play_at("clang" if kind.begins_with("wrench") else "hit", head, -2.0, 0.8)
+		Sfx.play_at("clang" if kind.begins_with("hammer") else "hit", head, -2.0, 0.8)
 		FX.sparks(_core.global_position, Color(0.7, 0.95, 1.0), 6, 4.0)
 	if phase == 2 and hp < max_hp * 0.4:
 		_set_phase(3)

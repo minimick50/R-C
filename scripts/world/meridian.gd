@@ -306,8 +306,8 @@ func _build_landing() -> void:
 		smoke.queue_free()
 	var hatch := ship_root.global_position + Vector3(0, 0.5, -8.5)
 	_marker("ship_hatch", hatch)
-	Interactable.create(self, hatch, "Board the Kestrel", _on_ship_hatch, 3.5)
-	Interactable.create(self, hatch + Vector3(3.0, 0, 0), "Rest on the Kestrel (save, restore health)", _on_ship_rest, 3.0)
+	Interactable.create(self, hatch, "Board the Tuppence", _on_ship_hatch, 3.5)
+	Interactable.create(self, hatch + Vector3(3.0, 0, 0), "Rest on the Tuppence (save, restore health)", _on_ship_rest, 3.0)
 	korr_ship = Tidelands.frigate(self, Twilight.point(Twilight.LANDING.x + 20.0, Twilight.LANDING.y + 6.0, -1.0), deg_to_rad(-20.0), 0.42)
 	Build.label(korr_ship, "THE VERDICT", Vector3(0, 13.0, 0), Color(0.95, 0.75, 0.3), 90)
 	for i in 4:
@@ -578,7 +578,7 @@ func _build_npcs() -> void:
 		_style(Color(0.5, 0.34, 0.26), Color(0.85, 0.85, 0.85), "bun", Color(0.55, 0.3, 0.25), Color(0.85, 0.65, 0.35),
 		Color(0.35, 0.25, 0.2), {"scale": 0.98}), _talk_sefa)
 	at = _door_npc("rook", 2.4)
-	npcs["rook"] = NPC.create(self, "rook", "Rook Adeyemi", "Wayfarer scout and disc-wright", at[0], at[1],
+	npcs["rook"] = NPC.create(self, "rook", "Rook Hallam", "Wayfarer scout and disc-wright", at[0], at[1],
 		_style(Color(0.4, 0.27, 0.2), Color(0.08, 0.06, 0.05), "short", Color(0.25, 0.42, 0.4), Color(0.85, 0.62, 0.3),
 		Color(0.22, 0.2, 0.18), {"gloves": Color(0.4, 0.28, 0.18), "boots": Color(0.25, 0.18, 0.12)}), _talk_rook)
 	npcs["ilsa"] = NPC.create(self, "ilsa", "Dr. Ilsa Varn", "Archaeologist", ship_root.global_position + Vector3(4, 0, -6), 180.0,
@@ -728,15 +728,15 @@ func _build_pickups() -> void:
 	for i in 3:
 		var a: Vector2 = Twilight.WAYSTONES[i]
 		Pickup.place(self, Twilight.point(a.x + 6.0, a.y + 5.0, 0.6), "health", 25)
-	for s in [[Vector2(-70, 70), "bolts"], [Vector2(-10, 90), "health"], [Vector2(40, 100), "bolts"], [Vector2(110, 70), "health"],
-			[Vector2(20, 30), "health"], [Vector2(24, -40), "health"], [Vector2(40, -70), "bolts"], [Vector2(96, -100), "health"],
-			[Vector2(-36, -76), "bolts"], [Vector2(140, -40), "health"]]:
+	for s in [[Vector2(-70, 70), "thorns"], [Vector2(-10, 90), "health"], [Vector2(40, 100), "thorns"], [Vector2(110, 70), "health"],
+			[Vector2(20, 30), "health"], [Vector2(24, -40), "health"], [Vector2(40, -70), "thorns"], [Vector2(96, -100), "health"],
+			[Vector2(-36, -76), "thorns"], [Vector2(140, -40), "health"]]:
 		Pickup.place(self, Twilight.point(s[0].x, s[0].y, 0.6), s[1], 25 if s[1] == "health" else 4)
 	for k in 4:
 		var a2 := PI * 0.25 + k * TAU / 4.0
 		var r := Twilight.ARENA_R - 4.0
 		var pp := _pz(0.6) + Vector3(sin(a2) * r, 0, cos(a2) * r)
-		Pickup.place(self, pp, "health" if k % 2 == 0 else "bolts", 25 if k % 2 == 0 else 4)
+		Pickup.place(self, pp, "health" if k % 2 == 0 else "thorns", 25 if k % 2 == 0 else 4)
 
 func _build_player() -> void:
 	player = Player.new()
@@ -938,7 +938,7 @@ func _intro() -> void:
 		Game.notify.emit("Duskhounds hunt in packs and charge from range. Keep moving.", Color(0.8, 0.7, 1.0))
 		Game.save_game())
 
-# ================================================================== the Kestrel
+# ================================================================== the Tuppence
 func _on_ship_hatch() -> void:
 	var opts := []
 	if Game.quests.has("the_garden"):
@@ -1070,7 +1070,7 @@ func _talk_sefa() -> void:
 func _talk_rook() -> void:
 	if Game.at_stage("the_long_road", 0):
 		_talk([
-			["Rook", "You're the one with the ship. Rook Adeyemi. I make these."],
+			["Rook", "You're the one with the ship. Rook Hallam. I make these."],
 			["Rook", "(she spins a disc of gold-green glass on one finger) Ricochet Disc. Wayfarer starglass, Builder-cut edge. Throw it, and it finds the next thing to hit, and the next, and comes home to your hand."],
 			["Jax", "Sefa says you've been trying to ring the waystones with it."],
 			["Rook", "Three chimes on each stone. They have to ring together - one throw, bouncing chime to chime. I can hit two. Never three. My arm's good. It isn't that good."],
@@ -1326,7 +1326,7 @@ func _talk_ilsa() -> void:
 			["Ilsa", "'Follow. We are not far.'"],
 			["Jax", "Not far. On a Builder scale, that's probably a thousand years."],
 			["Ilsa", "Or a week. They built roads to cross a galaxy, Jax. 'Not far' might be just over the next ridge."],
-			["Jax", "Then we go and look over the ridge. Back to the Kestrel."],
+			["Jax", "Then we go and look over the ridge. Back to the Tuppence."],
 			["Pip", "New delivery! Recipient: the Builders. Address: 'not far'. I love this job. I hate this job. I love this job."],
 		], func():
 			Game.advance_quest("the_lantern")

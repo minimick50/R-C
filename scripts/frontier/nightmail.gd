@@ -147,7 +147,7 @@ func _signals() -> void:
 			foot + out * 0.9 + Vector3.UP * 1.5, Vector3(0, 0, 32))
 		var idx := i
 		Knock.make(self, foot + out * 0.9 + Vector3.UP * 1.1, 1.1, func(): _green(idx),
-			{"only": "wrench", "hint": "The signal's jammed. Give the lever a wallop with the wrench."})
+			{"only": "hammer", "hint": "The signal's jammed. Give the lever a wallop with the hammer."})
 		signals.append([lamp, false, foot + Vector3.UP * 3.0, arm, light, lever])
 	marker("signal", signals[0][2] + Vector3.UP * 4.0)
 
@@ -230,7 +230,7 @@ func _foes() -> void:
 			["boxer", -48, 70], ["paperwing", -36, 80], ["stamper", -14, 88], ["boxer", 10, 84], ["boxer", -16, -4], ["paperwing", 16, 6],
 			["stamper", 30, 4], ["boxer", 6, 28]]:
 		foe(q[0], at(q[1], q[2]))
-	for q in [[-20, -80, "health"], [-54, 58, "health"], [24, 0, "health"], [-40, 2, "bolts"], [90, 14, "health"]]:
+	for q in [[-20, -80, "health"], [-54, 58, "health"], [24, 0, "health"], [-40, 2, "thorns"], [90, 14, "health"]]:
 		Pickup.place(self, at(q[0], q[1], 0.7), q[2], 25 if q[2] == "health" else 6)
 
 # ------------------------------------------------------------------ the story

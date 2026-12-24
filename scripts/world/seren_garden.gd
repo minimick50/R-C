@@ -219,7 +219,7 @@ static func _petals(w: Node3D, at: Vector3) -> void:
 	w.add_child(m)
 	m.global_position = at
 
-# ------------------------------------------------------------------ where the Kestrel comes down
+# ------------------------------------------------------------------ where the Tuppence comes down
 static func _landing(w: Node3D, rng: RandomNumberGenerator) -> void:
 	Build.cyl(w, 9.6, 0.2, Build.mat(Color(0.9, 0.88, 0.84), 0.7, 0.0, 0.0, "paving"), _at("landing", 0, 1.0, -0.04), Vector3.ZERO, -1.0,
 		48).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

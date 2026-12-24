@@ -391,9 +391,9 @@ func _build_landing() -> void:
 		smoke.queue_free()
 	var hatch := ship_root.global_position + Vector3(0, 0.5, -8.5)
 	_marker("ship_hatch", hatch)
-	Interactable.create(self, hatch, "Board the Kestrel", _on_ship_hatch, 3.5, func(): return not Game.flags.has("kestrel_heart"))
-	Interactable.create(self, hatch + Vector3(3.0, 0, 0), "Rest on the Kestrel (save, restore health)", _on_ship_rest, 3.0,
-		func(): return not Game.flags.has("kestrel_heart"))
+	Interactable.create(self, hatch, "Board the Tuppence", _on_ship_hatch, 3.5, func(): return not Game.flags.has("tuppence_heart"))
+	Interactable.create(self, hatch + Vector3(3.0, 0, 0), "Rest on the Tuppence (save, restore health)", _on_ship_rest, 3.0,
+		func(): return not Game.flags.has("tuppence_heart"))
 	# The Verdict hangs off the landing's edge on its thrusters
 	korr_ship = Tidelands.frigate(self, Vector3(-112.0, 9.0, 158.0), deg_to_rad(-30.0), 0.42)
 	Build.label(korr_ship, "THE VERDICT", Vector3(0, 13.0, 0), Color(0.95, 0.75, 0.3), 90)
@@ -726,7 +726,7 @@ func _build_heart() -> void:
 	sm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	Build.collider_box(arena_seal, Vector3(13.0, 9.0, 1.0), Vector3(0, 4.5, 0))
 	_set_seal(false)
-	# A landing pad on the garden's south side, where the Kestrel comes in after the fight
+	# A landing pad on the garden's south side, where the Tuppence comes in after the fight
 	var pad := _heart_pad()
 	Build.cyl(self, 6.0, 0.3, Garden.m_stone(), pad + Vector3(0, 0.1, 0), Vector3.ZERO, -1.0, 20)
 	Build.torus(self, 5.6, 6.0, Garden.m_gold(), pad + Vector3(0, 0.27, 0))
@@ -998,17 +998,17 @@ func _build_pickups() -> void:
 			p.collected.connect(_on_datapad)
 	for id in Garden.SPIRES:
 		Pickup.place(self, _gp(id, -3.0, -3.0, 0.6), "health", 25)
-		Pickup.place(self, _gp(id, 3.0, -4.0, 0.6), "bolts", 4)
-	for s in [["terrace", Vector2(14, -14), "bolts"], ["terrace", Vector2(-24, 2), "health"], ["yard", Vector2(-20, 14), "health"],
-		["yard", Vector2(20, -18), "bolts"],
-			["yard", Vector2(-26, -4), "health"], ["underwriter", Vector2(6, -6), "health"], ["landing", Vector2(10, 10), "bolts"]]:
+		Pickup.place(self, _gp(id, 3.0, -4.0, 0.6), "thorns", 4)
+	for s in [["terrace", Vector2(14, -14), "thorns"], ["terrace", Vector2(-24, 2), "health"], ["yard", Vector2(-20, 14), "health"],
+		["yard", Vector2(20, -18), "thorns"],
+			["yard", Vector2(-26, -4), "health"], ["underwriter", Vector2(6, -6), "health"], ["landing", Vector2(10, 10), "thorns"]]:
 		var off: Vector2 = s[1]
 		Pickup.place(self, _gp(s[0], off.x, off.y, 0.6), s[2], 25 if s[2] == "health" else 4)
 	for k in 4:
 		var a2 := PI * 0.25 + k * TAU / 4.0
 		var r := Garden.ARENA_R - 5.0
 		var pp := _hz(0.6) + Vector3(sin(a2) * r, 0, cos(a2) * r)
-		Pickup.place(self, pp, "health" if k % 2 == 0 else "bolts", 25 if k % 2 == 0 else 4)
+		Pickup.place(self, pp, "health" if k % 2 == 0 else "thorns", 25 if k % 2 == 0 else 4)
 
 func _build_player() -> void:
 	player = Player.new()
@@ -1105,8 +1105,8 @@ func _restore_state() -> void:
 		_ilsa_at("yard")
 	elif Game.flags.has("tether") or Game.is_quest_done("the_garden"):
 		_ilsa_at("terrace")
-	if Game.flags.has("kestrel_heart"):
-		_move_kestrel_to_heart()
+	if Game.flags.has("tuppence_heart"):
+		_move_tuppence_to_heart()
 	var w := "disc" if Game.weapons.has("disc") else ("grav" if Game.weapons.has("grav") else ("prism" if Game.weapons.has("prism") else ""))
 	player.equip(w)
 
@@ -1237,7 +1237,7 @@ func _intro() -> void:
 		Game.notify.emit("Seren is all islands. Mind the edges: the clouds won't catch you.", Color(0.7, 1.0, 0.9))
 		Game.save_game())
 
-# ================================================================== the Kestrel
+# ================================================================== the Tuppence
 func _on_ship_hatch() -> void:
 	var opts := []
 	if Game.at_stage("the_heartseed", 3) or Game.is_quest_done("the_heartseed"):
@@ -1261,9 +1261,9 @@ func _on_ship_hatch() -> void:
 	])
 
 func _rest_point() -> Vector3:
-	return _heart_pad() + Vector3(0, 0.5, 9.0) if Game.flags.has("kestrel_heart") else _gp("landing", 0.0, -11.0, 0.5)
+	return _heart_pad() + Vector3(0, 0.5, 9.0) if Game.flags.has("tuppence_heart") else _gp("landing", 0.0, -11.0, 0.5)
 
-func _move_kestrel_to_heart() -> void:
+func _move_tuppence_to_heart() -> void:
 	var pad := _heart_pad()
 	ship_root.global_position = pad + Vector3(0, 0, 2.0)
 	var hatch := ship_root.global_position + Vector3(0, 0.5, -8.5)
@@ -1271,9 +1271,9 @@ func _move_kestrel_to_heart() -> void:
 
 func _build_heart_hatch() -> void:
 	var hatch := _heart_pad() + Vector3(0, 0.5, 2.0 - 8.5)
-	Interactable.create(self, hatch, "Board the Kestrel", _on_ship_hatch, 3.5, func(): return Game.flags.has("kestrel_heart"))
-	Interactable.create(self, hatch + Vector3(3.0, 0, 0), "Rest on the Kestrel (save, restore health)", _on_ship_rest, 3.0,
-		func(): return Game.flags.has("kestrel_heart"))
+	Interactable.create(self, hatch, "Board the Tuppence", _on_ship_hatch, 3.5, func(): return Game.flags.has("tuppence_heart"))
+	Interactable.create(self, hatch + Vector3(3.0, 0, 0), "Rest on the Tuppence (save, restore health)", _on_ship_rest, 3.0,
+		func(): return Game.flags.has("tuppence_heart"))
 
 func _launch_seren() -> void:
 	_launching = true
@@ -1620,8 +1620,8 @@ func _on_liquidator_defeated() -> void:
 		], func():
 			Game.advance_quest("the_heartseed")
 			_set_seal(false)
-			Game.flags["kestrel_heart"] = true
-			_move_kestrel_to_heart()
+			Game.flags["tuppence_heart"] = true
+			_move_tuppence_to_heart()
 			Game.say("Ilsa", "Jax... come here. Please. I don't think I can do this on my own."))
 	)
 
@@ -1637,7 +1637,7 @@ func _talk_ilsa() -> void:
 			["Pip", "New delivery! Recipient: everybody. Contents: good news. Address: home. I have never wanted to deliver anything more."],
 		], func():
 			Game.advance_quest("the_heartseed")
-			Game.say("Pip", "The Kestrel's on the pad on the south lawn. Whenever you're ready, Jax."))
+			Game.say("Pip", "The Tuppence's on the pad on the south lawn. Whenever you're ready, Jax."))
 		return
 	if Game.at_stage("the_heartseed", 3) or Game.is_quest_done("the_heartseed"):
 		_talk([["Ilsa", ["I'm staying a while, after. Just to listen. They've got a thousand years of stories.",

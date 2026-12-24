@@ -1,6 +1,6 @@
 class_name Pickup
 extends Node3D
-## Collectables: credits, health, crossbow bolts, glowfruit and datapads. Drifts to the player when near.
+## Collectables: credits, health, thorns for the crossbow, glowfruit and datapads. Drifts to the player when near.
 
 signal collected(pickup: Pickup)
 
@@ -48,8 +48,8 @@ func _ready() -> void:
 		"health":
 			Models.place(_visual, "props/pick_health", Vector3.ZERO, 0.0, 1.25, {}, {"shadow": false})
 			_halo(Color(0.35, 1.0, 0.45))
-		"bolts":
-			Models.place(_visual, "props/pick_bolts", Vector3.ZERO, 0.0, 1.2, {}, {"shadow": false}).rotation.z = 0.35
+		"thorns":
+			Models.place(_visual, "props/pick_thorns", Vector3.ZERO, 0.0, 1.2, {}, {"shadow": false}).rotation.z = 0.35
 			_halo(Color(0.55, 1.0, 0.4))
 		"glowfruit":
 			Build.sphere(_visual, 0.22, Build.glow(Color(0.4, 0.75, 1.0), 2.0), Vector3.ZERO, Vector3(1, 1.15, 1), 12)
@@ -176,10 +176,10 @@ func _physics_process(delta: float) -> void:
 		return
 	var target := player.global_position + Vector3.UP * 1.0
 	var d := global_position.distance_to(target)
-	var magnet := 6.0 + 3.0 * Mastery.rank("magnet") if kind in ["credits", "health", "bolts"] else (3.4 if kind == "star" else 1.6)
+	var magnet := 6.0 + 3.0 * Mastery.rank("magnet") if kind in ["credits", "health", "thorns"] else (3.4 if kind == "star" else 1.6)
 	if kind == "health" and Game.health >= Game.max_health:
 		magnet = 0.0
-	if kind == "bolts" and Game.bolts >= Game.max_bolts:
+	if kind == "thorns" and Game.thorns >= Game.max_thorns:
 		magnet = 0.0
 	if magnet > 0.0 and (d < magnet or _pull > 0.0) and (_t > 0.45 or _settled):
 		# Once caught it only speeds up, so nothing ever slips away
@@ -197,10 +197,10 @@ func _collect() -> void:
 		"health":
 			Game.heal(maxf(amount, Game.max_health * 0.12))
 			Sfx.play("pick_health", -4.0)
-		"bolts":
-			Game.bolts = min(Game.max_bolts, Game.bolts + amount)
+		"thorns":
+			Game.thorns = min(Game.max_thorns, Game.thorns + amount)
 			Game.stats_changed.emit()
-			Sfx.play("pick_bolts", -4.0)
+			Sfx.play("pick_thorns", -4.0)
 		_:
 			Sfx.play("pickup", -2.0)
 	if uid != "":

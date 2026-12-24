@@ -86,7 +86,7 @@ func _keystones() -> void:
 		var idx := i
 		stones.append([c, block, runes, field, false])
 		Knock.make(self, c + Vector3.UP * 1.7, 1.7, func(): _wake(idx),
-			{"only": "wrench", "hint": "It's dozing. A tap with the wrench ought to wake it. A LARGE tap."})
+			{"only": "hammer", "hint": "It's dozing. A tap with the hammer ought to wake it. A LARGE tap."})
 		# What can be reached while the field is on
 		for k in 3:
 			var a := k * TAU / 3.0 + i
@@ -229,7 +229,7 @@ func _foes() -> void:
 			["hornet", -2, 84], ["golem", 80, 0], ["trooper", 92, 10], ["bruiser", 88, -8], ["scrapper", -46, 46], ["trooper", 40, -66],
 			["hornet", 60, 50], ["scrapper", 28, 70], ["aegis", 66, -40]]:
 		foe(q[0], at(q[1], q[2]))
-	for q in [[-20, -76, "health"], [6, 72, "health"], [90, 14, "health"], [-50, -40, "bolts"], [36, 76, "bolts"]]:
+	for q in [[-20, -76, "health"], [6, 72, "health"], [90, 14, "health"], [-50, -40, "thorns"], [36, 76, "thorns"]]:
 		Pickup.place(self, at(q[0], q[1], 0.7), q[2], 25 if q[2] == "health" else 6)
 
 # ------------------------------------------------------------------ the story

@@ -252,33 +252,60 @@ if want("disc"):
         return smax(d, -(np.abs(r - 0.105) - 0.026), 0.004)
     go("gun_disc", [piece("leather_wrap", cuff, 1300), piece("brass_part", arm, 2600), piece("steel_part", studs([(0.064, 0.0, 0.02), (0.060, 0.030, 0.145)], 0.010), 160)],
        [("Blade", (0, 0.16, 0.34), [piece("steel_part", saw, 2200, 0.004), piece("glow_disc", lambda Q: np.minimum(hoop(Q, (0, 0, 0), X, 0.106, 0.025, 0.007), disc(Q, (0, 0, 0), X, 0.030, 0.016, 0.005)), 900), piece("brass_part", lambda Q: hoop(Q, (0, 0, 0), X, 0.150, 0.010, 0.013), 700)])])
-if want("wrench"):
-    t = Thing("gun_wrench")
+# Jax's stamp hammer: a sorting office's date stamp, the size of a bucket, on the end of a stick
+if want("hammer"):
+    t = Thing("gun_hammer")
+    C = (0, 0.70, 0)
 
-    def shaft(Q):
-        d = chain(Q, [(0, -0.13, 0), (0, 0.10, 0), (0, 0.17, 0), (0, 0.60, 0)], [0.036, 0.034, 0.030, 0.042], 0.03)
-        return d + 0.005 * np.sin(Q[:, 1] * 125) * step(0.15, 0.12, Q[:, 1])
+    def grip(Q):
+        d = chain(Q, [(0, -0.14, 0), (0, 0.02, 0), (0, 0.16, 0)], [0.037, 0.032, 0.036], 0.03)
+        return d + 0.004 * np.sin(Q[:, 1] * 95 + np.arctan2(Q[:, 2], Q[:, 0]))
 
-    def rod(Q):
-        d = smin(chain(Q, [(0, 0.17, 0), (0, 0.38, 0), (0, 0.62, 0)], [0.036, 0.030, 0.052], 0.05), box(Q, (0, 0.40, 0), (0.026, 0.14, 0.022), 0.010), 0.02)
-        return smax(d, -box(Q, (0, 0.40, 0.03), (0.012, 0.11, 0.012), 0.006), 0.004)
+    def haft(Q):
+        d = chain(Q, [(0, 0.15, 0), (0, 0.36, 0), (0, 0.56, 0)], [0.030, 0.027, 0.040], 0.03)
+        yoke = smax(box(Q, (0, 0.575, 0), (0.062, 0.040, 0.058), 0.018), -box(sym(Q), (0.066, 0.575, 0), (0.014, 0.020, 0.030), 0.005), 0.004)
+        return np.minimum(d, yoke)
 
-    def head(Q):
-        d = smin(box(Q, (-0.01, 0.700, 0), (0.125, 0.105, 0.078), 0.046), disc(Q, (0.0, 0.700, 0), Z, 0.112, 0.074, 0.03), 0.03)
-        return smax(groove(d, np.abs(Q[:, 0] + 0.01) - 0.082), -disc(Q, (-0.01, 0.700, 0), Z, 0.056, 0.12, 0.004), 0.006)
+    def barrel(Q):
+        d = disc(Q, C, X, 0.128, 0.108, 0.030)
+        d = smin(d, box(Q, (0, 0.835, 0), (0.060, 0.022, 0.046), 0.014), 0.02)
+        for x in (-0.052, 0.052):
+            d = groove(d, Q[:, 0] - x)
+        return smax(d, -box(np.stack([Q[:, 0], Q[:, 1], np.abs(Q[:, 2])], axis=1), (0, 0.70, 0.128), (0.036, 0.036, 0.022), 0.008), 0.005)
 
-    def jaws(Q):
-        top = chain(Q, [(0.075, 0.765, 0), (0.185, 0.820, 0), (0.232, 0.930, 0), (0.180, 1.010, 0)], [0.064, 0.062, 0.052, 0.026], 0.03)
-        low = chain(Q, [(-0.060, 0.780, 0), (-0.105, 0.880, 0), (-0.055, 0.965, 0), (0.010, 0.985, 0)], [0.056, 0.050, 0.040, 0.020], 0.03)
-        d = np.minimum(top, low)
-        d = smax(d, np.abs(Q[:, 2]) - 0.044, 0.014)
-        teeth = 0.007 * np.sign(np.sin(Q[:, 1] * 150)) * np.exp(-((np.abs(Q[:, 0] - 0.06) - 0.07) / 0.03) ** 2)
-        return np.minimum(d + teeth, box(Q, (-0.168, 0.690, 0), (0.060, 0.092, 0.080), 0.024))
+    def steel(Q):
+        m = sym(Q)
+        neck = lathe_x(m, [(0.095, 0.104), (0.125, 0.092), (0.150, 0.100), (0.168, 0.140), (0.186, 0.144)])
+        bolts = 1e9
+        for k in range(6):
+            a = k * math.tau / 6
+            bolts = np.minimum(bolts, cap(m, (0.10, 0.70 + math.cos(a) * 0.104, math.sin(a) * 0.104), (0.166, 0.70 + math.cos(a) * 0.118, math.sin(a) * 0.118), 0.011))
+        return np.minimum(neck, bolts)
 
-    def trim(Q):
-        f = hoop(np.stack([Q[:, 0], Q[:, 1], np.abs(Q[:, 2])], axis=1), (-0.01, 0.700, 0.074), Z, 0.058, 0.013)
-        return np.min(np.stack([f, hoop(Q, (0, 0.165, 0), Y, 0.037, 0.011, 0.016), hoop(Q, (0, -0.140, 0), Y, 0.030, 0.013, 0.018), hoop(Q, (0, 0.585, 0), Y, 0.052, 0.013, 0.020)]), axis=0)
-    t.part("body", (0, 0, 0), [piece("dark_grip", lambda Q: smax(shaft(Q), Q[:, 1] - 0.158, 0.006), 1000), piece("steel_part", rod, 900), piece("paint_orange", head, 1900), piece("steel_part", jaws, 2200), piece("brass_part", trim, 1300), piece("glow_gold", lambda Q: disc(Q, (-0.01, 0.700, 0), Z, 0.050, 0.070, 0.008), 260)])
+    def rubber(Q):
+        m = sym(Q)
+        r = np.hypot(m[:, 1] - 0.70, m[:, 2])
+        d = disc(m, (0.200, 0.70, 0), X, 0.150, 0.020, 0.008)
+        # The die: two rings, and an envelope in the middle
+        ring = np.minimum(np.abs(r - 0.128), np.abs(r - 0.098)) - 0.007
+        y, z = m[:, 1] - 0.70, np.abs(m[:, 2])
+        env = np.minimum(np.maximum(np.maximum(np.abs(y) - 0.042, z - 0.062), -np.maximum(np.abs(y) - 0.032, z - 0.052)), np.abs(y - 0.038 + z * 0.78) * 0.8 - 0.005 + 10 * (z > 0.058))
+        die = np.maximum(np.minimum(ring, env), np.abs(m[:, 0] - 0.222) - 0.009)
+        return np.minimum(d, die)
+
+    def brass(Q):
+        m = sym(Q)
+        return np.min(np.stack([hoop(m, (0.112, 0.70, 0), X, 0.122, 0.014, 0.018), hoop(Q, (0, 0.165, 0), Y, 0.037, 0.011, 0.016), hoop(Q, (0, -0.150, 0), Y, 0.032, 0.014, 0.018),
+                                hoop(Q, (0, 0.525, 0), Y, 0.043, 0.012, 0.018), cap(Q, (0, 0.85, -0.030), (0, 0.85, 0.030), 0.013)]), axis=0)
+
+    def lathe_x(Q, rows):
+        """A round thing along X, given as (x, radius) pairs."""
+        r = np.hypot(Q[:, 1] - 0.70, Q[:, 2])
+        xs, rs = zip(*rows)
+        want_ = np.interp(Q[:, 0], xs, rs)
+        return np.maximum((r - want_) * 0.8, np.maximum(xs[0] - Q[:, 0], Q[:, 0] - xs[-1]))
+    t.part("body", (0, 0, 0), [piece("leather_wrap", grip, 900), piece("metal_gun", haft, 900), piece("paint_orange", barrel, 1500), piece("steel_part", steel, 2200), piece("dark_grip", rubber, 2600, 0.004), piece("brass_part", brass, 1300),
+                               piece("glow_cyan", lambda Q: np.minimum(box(np.stack([Q[:, 0], Q[:, 1], np.abs(Q[:, 2])], axis=1), (0, 0.70, 0.116), (0.030, 0.030, 0.012), 0.005), box(sym(Q), (0.056, 0.575, 0), (0.006, 0.014, 0.024), 0.004)), 500)])
     t.save(OUT, PREV, samples=20, distance=0.08, view=((0, 0.45, 0), 2.4, -20))
 # The Krell's own: square, heavy and stamped out by the thousand
 if want("krell"):

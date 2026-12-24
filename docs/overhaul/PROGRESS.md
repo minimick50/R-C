@@ -1,4 +1,4 @@
-# Progress (22 December 2026)
+# Progress (24 December 2026)
 
 Done and published: game feel, recorded sounds, soundtrack, interface, Blender models (people, enemies, bosses, ships, weapons, plants),
 ground cover and skies in every world, dressed buildings in most towns, Episode 12 (Farthing).
@@ -10,7 +10,7 @@ Second run of the day: modelled props and domes, detailed Krell and stone walls 
 worlds, courier contracts + stamp album + jackets (contracts.gd, album.gd), difficulty levels and world-by-world toughness (Game.threat, Game.toughness).
 
 Third run: space flight rebuilt from scratch (scripts/flight/space.gd, space_hud.gd, space_foe.gd, space_hulk.gd, missions as data in sectors.gd; old flight.gd removed),
-space patrols in the contracts, Kestrel upgrades in the shop, set dressing + hidden caches (scripts/world/dressing.gd), animals (wildlife.gd), models in tools/blender/space.py
+space patrols in the contracts, Tuppence upgrades in the shop, set dressing + hidden caches (scripts/world/dressing.gd), animals (wildlife.gd), models in tools/blender/space.py
 and dressing.py. World textures now import as Basis Universal, which saves about 11 MB.
 
 Fourth run: weapon levels, evolutions and the training tree (scripts/player/mastery.gd, page in menus.gd), Episode 13 Jubilee (jubilee.gd, fairground.gd, fortune_wheel.gd,
@@ -34,7 +34,7 @@ the sheet, in the game's own renderer: glTF turns the V of every UV upside down.
 Eighth run, worlds and heavies: tools/blender/forge.py holds helpers for sculpting in Godot axes (guns, enemies, bosses, ruins). New kits: town.py (doors, windows, roof gear, Krell huts), ruins.py (Builder stone),
 post.py (Farthing's Victorian post office), colossus.py (Oriel's giant). `Models.many` draws repeated pieces in one batch; `Structures.stand` places a carved piece with a collision block. Rock at the edge of every
 world uses cliff.gdshader, painted by position (palettes in Cliffs.PAINT). `Cliffs._horizon` swaps big far-off boxes for mountains and now leaves alone anything within 90 m of a marker, person or enemy: it had eaten
-the walls of Tessaly's Vault, which is kept at x = 600. Wreck takes beaten robots apart; Player._slam_step is the wrench slam. The map (menus.gd, chart.gdshader) is drawn from Terrain.height_at.
+the walls of Tessaly's Vault, which is kept at x = 600. Wreck takes beaten robots apart; Player._slam_step is the hammer slam. The map (menus.gd, chart.gdshader) is drawn from Terrain.height_at.
 Packaging: copy the project, run tools/dev/slim.py on the copy (drops UVs that only repeat the position, about 5 MB), import, run tools/dev/repack.py there, export. Zip with 7z a -tzip -mm=Deflate -mx=9 -mfb=258 -mpass=10: the same standard zip, about 1 MB smaller.
 Photo mode (scripts/ui/photo_mode.gd, pause menu): looks and the lens blur live in photo.gdshader. The blur reads a second hidden view that holds distances (distance.gdshader), because Camera attributes' depth of field ignored
 distance here. capital.py makes the Ledger, critters.py the wildlife, roadside.py the hover truck and crashed pod.
@@ -70,9 +70,9 @@ Townsfolk (scripts/npc/townsfolk.gd): on twelve worlds (all but Seren) the town 
 Test with tools/dev/townsfolk_test.gd. Everybody made by PersonRig casts one joined shadow (OneShadow.of_figure), which took about 400 draw calls out of a busy town.
 Landing places (scripts/world/landing.gd): every world's landing site has a painted pad, an office, beacons, a windsock and a port hand; everything round the pad finds its own clear spot on arrival. The notice board there lists what is still to do on that world (Landing.todo): add anything new to it.
 Test with tools/dev/landing_test.gd. Laid floors are all in scripts/world/star_floor.gd (make, pad, arena); they top out below the height that attack warnings are drawn at (0.055), and grass and scenery keep off them (StarFloor.covers).
-Fishing: a stage, a rod and an angler's book on all thirteen worlds (scripts/world/angling.gd), 39 kinds of fish sculpted in code (scripts/world/fish.gd), and a tank in the Kestrel's cabin that fills with what is caught (scripts/undermail/fish_tank.gd). angling_test.gd fishes one world out and tries every way of getting it wrong.
+Fishing: a stage, a rod and an angler's book on all thirteen worlds (scripts/world/angling.gd), 39 kinds of fish sculpted in code (scripts/world/fish.gd), and a tank in the Tuppence's cabin that fills with what is caught (scripts/undermail/fish_tank.gd). angling_test.gd fishes one world out and tries every way of getting it wrong.
 Pastimes: Oriel's giant clams (shallows.gd, giant_clam.gd; reef_test.gd) stones on Tessaly's lake (stones.gd; stones_test.gd plays three games with real key presses) and the Cinder Organ on Embrys (cinder_organ.gd; organ_test.gd climbs it). A pastime for each of the other worlds would be a good next thing (Solenne, Kaldra, Meridian, Vesper, Verdance and Haven have only the fishing).
-Being inside: scripts/undermail/indoors.gd does the hiding, stopping and putting back for the stations and for the Kestrel (cabin.gd, one room built when Jax steps in; test tools/dev/cabin_test.gd, models tools/blender/cabin.py).
+Being inside: scripts/undermail/indoors.gd does the hiding, stopping and putting back for the stations and for the Tuppence (cabin.gd, one room built when Jax steps in; test tools/dev/cabin_test.gd, models tools/blender/cabin.py).
 Houses cast one combined shadow each (one_shadow.gd: put a node in the "house" group). After adding models run tools/dev/noshade.py: it stops Godot storing a shadow shape for models the game gives its own. A piece that ends with far more triangles than it asked for is usually made of thin scraps: make it solid, or several pieces.
 Sounds were repacked without loss by OptiVorbis (tools/dev/ovrun; each checked to decode to the very same samples), 0.88 MB saved: do the same for any new one.
 Surface textures use the strongest lossless squeeze (project setting basis_universal/zstd_supercompression_level), 0.46 MB saved.
@@ -82,7 +82,7 @@ A pastime for every world (23 December, afternoon). All of them extend scripts/w
 Game.flags "best_<id>" and "won_<id>", first prize and later prizes): big_magnet (Kaldra), skimming (Haven), storm_jars (Vesper), dune_dig (Solenne), starfall (Meridian),
 log_run (Verdance), keep_up (Halcyon, a new mesa "court" in Skyport.MESAS), tall_order (Farthing), singing (Seren, a new isle "chime_bells" in Garden.ISLES), whack (Jubilee);
 stones, cinder_organ and the clams were there before. Landing.pastime(id) is the one place that says what a world's pastime is called, how far he has got and what people say
-of it: the notice board, the port hands and the pennants in the Kestrel (Cabin._pennants) all read it. Each has a player in tools/dev (magnet, skim, jars, dig, starfall,
+of it: the notice board, the port hands and the pennants in the Tuppence (Cabin._pennants) all read it. Each has a player in tools/dev (magnet, skim, jars, dig, starfall,
 logs, ball, tall, song, whack _test.gd) that plays it with key presses. Two lessons: Jax cannot walk up a step of more than a few centimetres, so give stairs and stepping
 stones one sloping collider; and a test must press a key straight after "await process_frame" or is_action_just_pressed never sees it.
 
@@ -126,7 +126,7 @@ Models carry no second shape for shadows any more, except the cliffs (tools/dev/
 tools/dev/repack.py packs models with Brotli instead of zstd (needs the brotli package): an eighth smaller, and the ordinary engine reads it. All 325 together take 0.3 s longer to open.
 tools/dev/wrap.py wraps lines over 160 characters after a comma inside brackets, and proves that nothing else changed. Run it after writing long tables.
 Tried and not worth it: packing the sounds harder (0.2 MB), another order for the triangles (2%, and slower to draw).
-The Windows program itself can be opened here under Wine, without a window: `env -i HOME=/root PATH=/usr/bin:/bin WINEPREFIX=<empty folder> /usr/lib/wine/wine64 CosmicCourier.exe --headless --quit-after 300 res://scenes/haven.tscn`.
+The Windows program itself can be opened here under Wine, without a window: `env -i HOME=/root PATH=/usr/bin:/bin WINEPREFIX=<empty folder> /usr/lib/wine/wine64 JaxAndPipAdventures.exe --headless --quit-after 300 res://scenes/haven.tscn`.
 Without `env -i` Wine falls over on this machine. Worth doing before every upload.
 Before taking out something that looks unused, look for its name in every script: the engine's own warning only knows about the script it is in (Humanoid.stepped is used by the player).
 
@@ -140,6 +140,20 @@ Legs are worked out from the walking pace in _pose_ground, which sets the body a
 Test: tools/dev/pip_test.gd counts how often he stands in the way, world by world (under 6% of the time with Jax turning about wildly, and never once he stands still); with CC_FIGHT=1 it also fights, patches, bumps fists and shops.
 Found on the way, and old: in the Undermail's fight halls a robot could appear behind the locked side door, and the fight then never ended. Siege.spread keeps them by their gate (small indoors). A duneborer that gets no nearer
 now goes under whatever is in its way (Enemy._dig_under). All thirteen stations have since been played through.
+
+A new name, new faces, one map, and flying done again (24 December, afternoon).
+The game is called Jax and Pip Adventures. It had an old name, and so did the ship (now the Tuppence), Jax's hammer, his ammunition (thorns, for the Thornbow), Airmail and the Spark Boots: anything that sounded like somebody else's game
+went. Old saves still load: Game.OLD_WORDS turns the old words in a save into the new ones, and Game._bring_old_things copies the save and settings out of the old folder the first time. Do not take either of them out.
+The hammer is a date stamp on a stick (guns.py, "hammer"); FX.postmark is the ink it leaves. Airmail's darts are Projectile._paper_plane.
+People: tools/blender/person.py puts them together from people_head.py (faces, all from one field), people_hair.py, people_hats.py and people_wear.py; it takes a little over three minutes. Hair no longer decides who is a woman: a style says
+"lady", or NPC.WOMEN does by name. PersonRig._dress picks the varied parts from a seed, so the same person always looks the same.
+The map page shows both lands of a world on one sheet (GameMenus._map_info; "A closer look" shows only the part Jax is in). The big sheet is drawn a little at a time once a level is up (_survey), so it opens at once.
+The way between the lands is an open valley now, not a crack: Frontier.Plan.height only ever cuts the hills back there, and Cliffs._valley lines both sides with rock. Cliffs._foot stands every slab on the lowest ground under it.
+Flying: `look` is where the pilot looks, `ship` swings round after it (SpaceFlight._swing and _fly); holding the brakes through a turn skids and stores a kick (_skid); a roll throws shots back (_turn_back_shots).
+space_fx.gd (SpaceFx) draws everything that is light, fire, dust or scrap. Gravel, dust and cloud fill a repeating box round the camera and are moved by their shaders, not by the script.
+The great rocks (tools/blender/giants.py) are made of balls, and the same balls, in giant_shapes.gd, are what everything bumps into and steers by, so a hole you can see is a hole you can fly through. That file is written by the tool: do not edit it.
+A "chase" stage sends a thief round a course that goes through every rock with a way through it (_course). It slows down for a pilot who loses it, so nobody can fail. Five lost letters drift about in each run (_build_post).
+Test: CC_TEST=flight, with CC_LEGS for some of the runs only; the pilot in it steers by `look`.
 
 Still to do, best first:
 1. Somebody should play it: difficulty curve, contract par times, how the music and sounds actually sound, speed on a real Windows PC.

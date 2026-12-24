@@ -1,6 +1,6 @@
 class_name Landing
 extends Node3D
-## Where the Kestrel comes down on each world: a landing pad with the port's three letters on it, an office in the local style,
+## Where the Tuppence comes down on each world: a landing pad with the port's three letters on it, an office in the local style,
 ## beacons, a windsock, fuel and somebody's luggage. There is a port hand to talk to, and a notice board that says exactly what
 ## is still to be done on this world.
 ##
@@ -384,7 +384,7 @@ static func pastime(id: String) -> Array:
 		"seren": return ["Sing with the flowers", how.call("song"),
 			"The flowers past the terrace have been singing again. There are stones across. Go and join in, if you've an ear for it."]
 		"jubilee": return ["Whack the Board", how.call("whack"),
-			"Barnaby Bo's on the lawn, past the practice rail, with seven barrels and a lot of glue. Take your wrench. Try not to hit the one with wings."]
+			"Barnaby Bo's on the lawn, past the practice rail, with seven barrels and a lot of glue. Take your hammer. Try not to hit the one with wings."]
 		"meridian": return ["Catch the falling stars", how.call("starfall"),
 			"Old Ephraim's out with his telescope again. Bits of the sky keep landing near him. He'd like somebody to catch them."]
 		"haven": return ["Skim a stone further than Bram", how.call("skim"),

@@ -206,7 +206,7 @@ func take_damage(_amount: float, _from: Vector3, kind := "") -> void:
 				if kind == "grav_tick":
 					Game.say("Pip", "It's feeling the pull. Let the well run out - the collapse is what moves it.")
 				elif Game.weapons.has("grav"):
-					Game.say("Pip", "That block weighs more than the Kestrel. Grav Sling - key 9 - drop a well right on it.")
+					Game.say("Pip", "That block weighs more than the Tuppence. Grav Sling - key 9 - drop a well right on it.")
 				else:
 					Game.say("Pip", "Bullets won't shift that. It needs something that bends gravity.")
 			return

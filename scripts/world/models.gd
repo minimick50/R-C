@@ -260,6 +260,8 @@ static func material_for(src: BaseMaterial3D, palette: Dictionary, opts: Diction
 			o[k] = opts[k]
 	if palette.has(name + "2") or palette.has(kind + "2"):
 		o["tint2"] = palette.get(name + "2", palette.get(kind + "2", c))
+	if palette.has(name + ":blush"):
+		o["blush"] = palette[name + ":blush"]
 	return Surf.make(ALIAS.get(kind, kind), c, src.roughness, src.metallic, o)
 
 static func see_through(kind: String, c: Color) -> StandardMaterial3D:

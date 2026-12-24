@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://di5yi1ear46y5"
-path="res://.godot/imported/gun_wrench.glb-56ff243bcb5bb8ba7ed1f9f19af742cf.scn"
+uid="uid://bi5p25dvr5dhg"
+path="res://.godot/imported/giant_hollow.glb-adead1b80be19bd97283d86a7d2403bf.scn"
 
 [deps]
 
-source_file="res://assets/models/gun_wrench.glb"
-dest_files=["res://.godot/imported/gun_wrench.glb-56ff243bcb5bb8ba7ed1f9f19af742cf.scn"]
+source_file="res://assets/models/space/giant_hollow.glb"
+dest_files=["res://.godot/imported/giant_hollow.glb-adead1b80be19bd97283d86a7d2403bf.scn"]
 
 [params]
 

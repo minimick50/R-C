@@ -1,7 +1,7 @@
 class_name Angling
 extends Node3D
 ## A quiet place to fish on every world. Cast, wait for the float to go under, strike, then reel while the fish rests and ease off
-## while it pulls. What is caught goes into the tank on the Kestrel. The fish are in fish.gd.
+## while it pulls. What is caught goes into the tank on the Tuppence. The fish are in fish.gd.
 
 ## Where to stand, which way the water is, how far out the float lands, how high the water lies ("pond": make one), and its colour.
 const SPOTS := {
@@ -200,7 +200,7 @@ func _book() -> void:
 		else:
 			lines.append(["Angler's book", "%s  (not caught yet)" % ["A common one, by the look of the drawing.",
 				"Somebody has drawn something slightly unusual.", "The page is blank, but for the words: YOU'LL KNOW."][int(k[7]) - 1]])
-	lines.append(["Angler's book", "Kinds caught, all told: %d of %d. They're all in the tank aboard the Kestrel." % [Fish.count(), Fish.all().size()]])
+	lines.append(["Angler's book", "Kinds caught, all told: %d of %d. They're all in the tank aboard the Tuppence." % [Fish.count(), Fish.all().size()]])
 	w._talk(lines)
 
 # ------------------------------------------------------------------ fishing

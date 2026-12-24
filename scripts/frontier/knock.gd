@@ -1,7 +1,7 @@
 class_name Knock
 extends Node3D
 ## Something to hit: a lever, a bell, a jammed wheel. Tells `on_hit` about it, once or every time. `only` keeps it to one kind of
-## blow (the start of its name, such as "wrench"); anything else just sparks.
+## blow (the start of its name, such as "hammer"); anything else just sparks.
 
 var on_hit := Callable()
 var only := ""

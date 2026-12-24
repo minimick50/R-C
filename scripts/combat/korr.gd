@@ -2,7 +2,7 @@ class_name Korr
 extends CharacterBody3D
 ## Commander Silas Korr, Krell Consolidated's head of "asset security", in a powered combat rig.
 ## Rifle bursts, grenade volleys and jet-dashes. At 60% he calls in drones; at 30% he raises a
-## kinetic barrier that shrugs off gunfire but cracks under the Impact Wrench.
+## kinetic barrier that shrugs off gunfire but cracks under the Stamp Hammer.
 
 signal defeated
 signal phase_changed(phase: int)
@@ -13,7 +13,7 @@ var max_hp := 1500.0
 var hp := 1500.0
 var shield := 0.0
 var max_shield := 120.0
-var shield_hint := "KINETIC BARRIER  -  crack it with the wrench (F)"
+var shield_hint := "KINETIC BARRIER  -  crack it with the hammer (F)"
 var hit_radius := 0.9
 var phase := 1
 var active := false
@@ -274,7 +274,7 @@ func take_damage(amount: float, from: Vector3, kind := "") -> void:
 		return
 	var head := global_position + Vector3.UP * 3.4
 	if shield > 0.0:
-		var mult := 3.0 if kind.begins_with("wrench") else 0.08
+		var mult := 3.0 if kind.begins_with("hammer") else 0.08
 		shield -= amount * mult
 		Ward.struck(_barrier, from)
 		get_tree().call_group("hud", "damage_number", head, amount * mult, mult > 1.0)
@@ -292,7 +292,7 @@ func take_damage(amount: float, from: Vector3, kind := "") -> void:
 	FX.hit_flash(self)
 	_model.hurt()
 	get_tree().call_group("hud", "damage_number", head, amount * mult2, mult2 > 1.0)
-	Sfx.play_at("clang" if kind.begins_with("wrench") else "hit", global_position, -2.0)
+	Sfx.play_at("clang" if kind.begins_with("hammer") else "hit", global_position, -2.0)
 	if phase == 1 and hp <= max_hp * 0.6:
 		phase = 2
 		phase_changed.emit(2)

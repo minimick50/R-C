@@ -1,5 +1,5 @@
 extends RefCounted
-## Walks round the inside of the Kestrel with real input, tries everything in it, and leaves both ways.  CC_WORLD is the level.
+## Walks round the inside of the Tuppence with real input, tries everything in it, and leaves both ways.  CC_WORLD is the level.
 
 var L
 var w

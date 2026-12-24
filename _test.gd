@@ -353,8 +353,8 @@ func combat_test():
 	Game.give_weapon("crossbow"); Game.give_weapon("phaser")
 	tp(Vector3(-40, 0, 100), PI)
 	await wait(0.5)
-	for weapon in ["blaster", "crossbow", "phaser", "wrench"]:
-		var pos: Vector3 = w.player.global_position + Basis(Vector3.UP, w.player.yaw) * Vector3(0, 0, -9 if weapon != "wrench" else -2.2)
+	for weapon in ["blaster", "crossbow", "phaser", "hammer"]:
+		var pos: Vector3 = w.player.global_position + Basis(Vector3.UP, w.player.yaw) * Vector3(0, 0, -9 if weapon != "hammer" else -2.2)
 		pos.y = Terrain.height_at(pos.x, pos.z) + 0.5
 		var e := Enemy.create("scrapper", pos)
 		w.add_child(e)
@@ -362,7 +362,7 @@ func combat_test():
 		e.aggro_range = 0.0
 		await wait(0.3)
 		var hp0: float = e.hp
-		if weapon == "wrench":
+		if weapon == "hammer":
 			for i in 6:
 				if not is_instance_valid(e): break
 				aim_at(e.global_position + Vector3.UP * 0.8)
@@ -413,7 +413,7 @@ func halcyon_test():
 	for q in ["touchdown", "signed_for", "off_the_map", "observatory", "liftoff"]:
 		Game.quests[q] = {"stage": 9, "done": true, "counter": 0}
 	Game.quests.erase("port_of_call")
-	for wpn in ["blaster", "wrench", "crossbow", "phaser"]:
+	for wpn in ["blaster", "hammer", "crossbow", "phaser"]:
 		Game.give_weapon(wpn)
 	Game.level = 4
 	Game.max_health = 145.0
@@ -504,8 +504,8 @@ func halcyon_test():
 	print("KORR shield: ", w.korr.shield, " hp ", w.korr.hp)
 	w.korr.take_damage(100, Vector3.ZERO, "bolt")
 	print("KORR shield after bolt: ", w.korr.shield)
-	w.korr.take_damage(60, Vector3.ZERO, "wrench")
-	print("KORR shield after wrench: ", w.korr.shield)
+	w.korr.take_damage(60, Vector3.ZERO, "hammer")
+	print("KORR shield after hammer: ", w.korr.shield)
 	Game.health = Game.max_health
 	w.korr.take_damage(800, Vector3.ZERO, "bolt")
 	await wait(2.5)
@@ -603,7 +603,7 @@ func tessaly_test():
 	for q in ["touchdown", "signed_for", "off_the_map", "observatory", "liftoff", "port_of_call", "hostile_takeover", "the_archive", "gauntlet", "lost_mail"]:
 		Game.quests[q] = {"stage": 9, "done": true, "counter": 0}
 	Game.start_quest("cold_landing", false)
-	for wpn in ["blaster", "wrench", "crossbow", "phaser", "scattergun"]:
+	for wpn in ["blaster", "hammer", "crossbow", "phaser", "scattergun"]:
 		Game.give_weapon(wpn)
 	Game.level = 8
 	Game.max_health = 205.0
@@ -748,7 +748,7 @@ func tessaly_test():
 	wd.take_damage(100, Vector3.ZERO, "bolt")
 	print("WARDEN warded hit: ", hp0, " -> ", wd.hp, " shield ", wd.shield)
 	for h in wd.hands:
-		h.take_damage(140, Vector3.ZERO, "wrench")
+		h.take_damage(140, Vector3.ZERO, "hammer")
 	await wait(0.5)
 	print("WARDEN phase ", wd.phase, " shield ", wd.shield)
 	Game.health = Game.max_health
@@ -847,7 +847,7 @@ func solenne_test():
 			"cold_landing", "white_out", "deep_cut", "cold_heart", "weather_eyes", "frostjaw"]:
 		Game.quests[q] = {"stage": 9, "done": true, "counter": 0}
 	Game.start_quest("far_side", false)
-	for wpn in ["blaster", "wrench", "crossbow", "phaser", "scattergun", "arc"]:
+	for wpn in ["blaster", "hammer", "crossbow", "phaser", "scattergun", "arc"]:
 		Game.give_weapon(wpn)
 	Game.level = 11
 	Game.max_health = 250.0
@@ -884,7 +884,7 @@ func solenne_test():
 	log_state("after oduya")
 	w._talk_zara(); await wait(0.3); await shot("s08_zara"); await skip()
 	log_state("after zara")
-	# Jammer 0 with real Seeker Swarm fire
+	# Jammer 0 with real Airmail fire
 	var j0: Vector3 = w.jammers[0].global_position
 	stp(j0 + Vector3(-12, 0, 10), 0)
 	await wait(0.5)
@@ -1151,7 +1151,7 @@ func embrys_test():
 	for q in ["touchdown", "signed_for", "off_the_map", "observatory", "liftoff", "port_of_call", "hostile_takeover", "the_archive", "gauntlet", "lost_mail",
 			"cold_landing", "white_out", "deep_cut", "cold_heart", "weather_eyes", "frostjaw", "far_side", "dead_air", "sunspire", "hostile_director", "dry_spell", "express"]:
 		Game.quests[q] = {"stage": 9, "done": true, "counter": 0}
-	for wpn in ["blaster", "wrench", "crossbow", "phaser", "scattergun", "arc", "seeker"]:
+	for wpn in ["blaster", "hammer", "crossbow", "phaser", "scattergun", "arc", "seeker"]:
 		Game.give_weapon(wpn)
 	Game.level = 13
 	Game.max_health = 280.0
@@ -1333,7 +1333,7 @@ func embrys_test():
 	await wait(0.8)
 	await shot("e22_slam")
 	print("SLAM health ", Game.max_health, " -> ", Game.health, " state ", mg._state, " exposed ", mg.exposed)
-	mg.take_damage(400, mg._slam_at + Vector3(0, 1, 3), "wrench")
+	mg.take_damage(400, mg._slam_at + Vector3(0, 1, 3), "hammer")
 	await wait(0.5)
 	print("MAGMAW phase ", mg.phase, " hp ", mg.hp)
 	# Phase 3: lava rings
@@ -1413,7 +1413,7 @@ func magmaw_debug():
 	Game.start_quest("heart_of_forge", false)
 	Game.flags["embrys_intro"] = true
 	Game.flags["river_crust"] = true
-	for wpn in ["blaster", "wrench", "arc", "seeker", "frost"]:
+	for wpn in ["blaster", "hammer", "arc", "seeker", "frost"]:
 		Game.give_weapon(wpn)
 	Game.max_health = 9999.0
 	Game.health = 9999.0
@@ -1480,7 +1480,7 @@ func oriel_test():
 			"cold_landing", "white_out", "deep_cut", "cold_heart", "weather_eyes", "frostjaw", "far_side", "dead_air", "sunspire", "hostile_director", "dry_spell", "express",
 			"lane_seven", "cold_feet", "refinery_run", "heart_of_forge", "glass_act", "slagjaw"]:
 		Game.quests[q] = {"stage": 9, "done": true, "counter": 0}
-	for wpn in ["blaster", "wrench", "crossbow", "phaser", "scattergun", "arc", "seeker", "frost"]:
+	for wpn in ["blaster", "hammer", "crossbow", "phaser", "scattergun", "arc", "seeker", "frost"]:
 		Game.give_weapon(wpn)
 	Game.level = 15
 	Game.max_health = 310.0
@@ -1762,7 +1762,7 @@ func kaldra_test():
 			"cold_landing", "white_out", "deep_cut", "cold_heart", "weather_eyes", "frostjaw", "far_side", "dead_air", "sunspire", "hostile_director", "dry_spell", "express",
 			"lane_seven", "cold_feet", "refinery_run", "heart_of_forge", "glass_act", "slagjaw", "deep_water", "light_work", "siege_lines", "ascendant", "pearl_diver", "hesk"]:
 		Game.quests[q] = {"stage": 9, "done": true, "counter": 0}
-	for wpn in ["blaster", "wrench", "crossbow", "phaser", "scattergun", "arc", "seeker", "frost", "prism"]:
+	for wpn in ["blaster", "hammer", "crossbow", "phaser", "scattergun", "arc", "seeker", "frost", "prism"]:
 		Game.give_weapon(wpn)
 	Game.level = 18
 	Game.max_health = 340.0
@@ -2093,7 +2093,7 @@ func meridian_test():
 			"lane_seven", "cold_feet", "refinery_run", "heart_of_forge", "glass_act", "slagjaw", "deep_water", "light_work", "siege_lines", "ascendant", "pearl_diver", "hesk",
 			"foundry_fall", "heavy_lifting", "board_meeting", "great_forge", "spare_parts", "grinder"]:
 		Game.quests[q] = {"stage": 9, "done": true, "counter": 0}
-	for wpn in ["blaster", "wrench", "crossbow", "phaser", "scattergun", "arc", "seeker", "frost", "prism", "grav"]:
+	for wpn in ["blaster", "hammer", "crossbow", "phaser", "scattergun", "arc", "seeker", "frost", "prism", "grav"]:
 		Game.give_weapon(wpn)
 	Game.level = 21
 	Game.max_health = 380.0
@@ -2515,7 +2515,7 @@ func seren_test():
 			"lane_seven", "cold_feet", "refinery_run", "heart_of_forge", "glass_act", "slagjaw", "deep_water", "light_work", "siege_lines", "ascendant", "pearl_diver", "hesk",
 			"foundry_fall", "heavy_lifting", "board_meeting", "great_forge", "spare_parts", "grinder", "off_the_edge", "the_long_road", "toll_road", "the_lantern", "wayfinding", "collector"]:
 		Game.quests[q] = {"stage": 9, "done": true, "counter": 0}
-	for wpn in ["blaster", "wrench", "crossbow", "phaser", "scattergun", "arc", "seeker", "frost", "prism", "grav", "disc"]:
+	for wpn in ["blaster", "hammer", "crossbow", "phaser", "scattergun", "arc", "seeker", "frost", "prism", "grav", "disc"]:
 		Game.give_weapon(wpn)
 	Game.level = 23
 	Game.max_health = 400.0
@@ -2822,7 +2822,7 @@ func seren_test():
 	await skip()
 	await wait(0.5)
 	log_state("liquidator beaten")
-	print("SEAL on ", w.arena_seal.visible, " kestrel_heart ", Game.flags.has("kestrel_heart"), " ship at ", w.ship_root.global_position, " crane ", w.crane_npc)
+	print("SEAL on ", w.arena_seal.visible, " tuppence_heart ", Game.flags.has("tuppence_heart"), " ship at ", w.ship_root.global_position, " crane ", w.crane_npc)
 	gtp(w.markers["npc_ilsa"].global_position + Vector3(0, 0.3, 3), 0)
 	await wait(0.5)
 	await shot("g27_ilsa")
@@ -2922,7 +2922,7 @@ func haven_test():
 	Game.new_game()
 	for q in QUESTS_BEFORE_HAVEN:
 		Game.quests[q] = {"stage": 9, "done": true, "counter": 0}
-	for wpn in ["blaster", "wrench", "crossbow", "phaser", "scattergun", "arc", "seeker", "frost", "prism", "grav", "disc"]:
+	for wpn in ["blaster", "hammer", "crossbow", "phaser", "scattergun", "arc", "seeker", "frost", "prism", "grav", "disc"]:
 		Game.give_weapon(wpn)
 	Game.flags["tether"] = true
 	Game.level = 25
@@ -3110,7 +3110,7 @@ func haven_boss_test():
 	Game.quests["final_notice"] = {"stage": 0, "done": false, "counter": 0}
 	for f in ["haven_intro", "uplink", "tower_0", "tower_1", "tower_2", "tower_yard", "lock_0", "lock_1", "lock_2", "yard_clear", "bailiff_dead", "parcel_0", "parcel_1", "parcel_2", "parcel_3", "parcel_4"]:
 		Game.flags[f] = true
-	for wpn in ["blaster", "wrench", "crossbow", "phaser", "scattergun", "arc", "seeker", "frost", "prism", "grav", "disc"]:
+	for wpn in ["blaster", "hammer", "crossbow", "phaser", "scattergun", "arc", "seeker", "frost", "prism", "grav", "disc"]:
 		Game.give_weapon(wpn)
 	Game.upgrades["uplink"] = 1
 	Game.flags["tether"] = true
@@ -3305,7 +3305,7 @@ func haven_boss_test():
 	w = get_tree().current_scene
 	print("RELOAD scene ", w.name, " party ", Game.flags.has("party"), " lanterns ", w.lanterns[0].visible, " receiver dead ", w.receiver._dead, " gate open ", w.gate["body"].collision_layer == 0)
 	await shot("v29_reload")
-	# The Kestrel can take Jax to Mossgate
+	# The Tuppence can take Jax to Mossgate
 	vtp(w.ship_root.global_position + Vector3(0, 0.3, -11), PI)
 	w._travel("verdance")
 	await wait(5.0)
@@ -3331,7 +3331,7 @@ func vesper_setup(extra: Array, flags: Array) -> void:
 		Game.quests[q] = {"stage": 9, "done": true, "counter": 0}
 	for f in ["series_complete", "uplink", "tether"] + flags:
 		Game.flags[f] = true
-	for wpn in ["blaster", "wrench", "crossbow", "phaser", "scattergun", "arc", "seeker", "frost", "prism", "grav", "disc"]:
+	for wpn in ["blaster", "hammer", "crossbow", "phaser", "scattergun", "arc", "seeker", "frost", "prism", "grav", "disc"]:
 		Game.give_weapon(wpn)
 	Game.upgrades["uplink"] = 1
 	Game.level = 27
@@ -3875,9 +3875,9 @@ func fly_leg(leg: String, active: bool, tag: String, limit := 640.0) -> void:
 		var r: int = w.rock_near(here + w.vel * 0.8, 16.0)
 		if r >= 0:
 			aim = here + (here + w.vel * 0.8 - w.rock_pos[r]).normalized() * 100.0 + w.forward() * 40.0
-		var l: Vector3 = w.ship.global_transform.affine_inverse() * aim
+		var l: Vector3 = Transform3D(w.look, here).affine_inverse() * aim
 		var want := Vector2(l.x, l.y).limit_length(1.0) if l.z > 0.0 else Vector2(atan2(l.x, -l.z), atan2(l.y, -l.z)) * 2.4
-		w.stick = w.stick.lerp(want.limit_length(1.0), clampf(d * 8.0, 0.0, 1.0))
+		w.stick = want.limit_length(1.0)
 		if far and w.boost > 30.0: Input.action_press("sprint")
 		else: Input.action_release("sprint")
 		if doing in ["collect"] and here.distance_to(w.goal.global_position) < 140.0: Input.action_press("move_back")

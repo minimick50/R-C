@@ -41,6 +41,7 @@ const RUNS := {
 			{"do": "talk",
 			"say": [["Pip",
 			"Atmosphere cleared! She flies! Mouse steers, W and S for the throttle, Shift to burn. Go on, throw her about a bit."],
+			["Pip", "And if you hold S in the middle of a turn, she skids. Let go and she KICKS. I'm told it's not in the manual."],
 			["Jax", "Oh, I've missed you, girl."]]},
 			{"do": "reach", "at": Vector3(-160, 40, -790), "r": 130.0, "text": "Fly to the way station",
 			"say": [["Pip", "That's the Verdance way station. Traffic control for the whole lane. Swing by and say hello."]]},
@@ -48,7 +49,7 @@ const RUNS := {
 			"say": [["Pip",
 			"Company! Krell raiders, coming in hot! Aim at the little circle in front of them, that's where they're GOING to be."]]},
 			{"do": "wave", "foes": [{"dart": 3, "wasp": 5}, {"dart": 4}], "text": "Shoot down the second wing",
-			"say": [["Pip", "More of them! Hold right mouse over a target and let go for a missile. Space rolls us out of trouble."]]},
+			"say": [["Pip", "More of them! Hold right mouse over a target and let go for a missile. Space rolls us, and a good roll bats their shots straight back at them."]]},
 			{"do": "gate", "text": "Fly into the lane spire", "say": [["Pip",
 			"Sky's clear. See that big stone fork? Lane spire. The Builders left them lying about. Fly between the arms and hold on to something."]]},
 		],
@@ -64,6 +65,10 @@ const RUNS := {
 			{"do": "escort", "from": Vector3(60, 0, -260), "to": Vector3(-120, 40, -1500),
 			"waves": [{"dart": 3}, {"dart": 2, "wasp": 6}, {"dart": 3, "lancer": 1}], "text": "Protect the Dear Doris",
 			"say": [["Jax", "We're a courier short of a birthday. Stick close, Doris."]]},
+			{"do": "chase", "name": "THE MAGPIE", "hp": 1150.0, "text": "Get the post back from the Magpie",
+			"taunts": ["Finders keepers!", "It's only BIRTHDAY cards! They come round every year!", "All right! ALL RIGHT! Have it! It's all bills anyway!"],
+			"say": [["Doris", "(over comms) That red one! It's got one of my SACKS! It's away through the rocks with it!"],
+			["Pip", "Oh no you don't. After it, Jax! Hold S to skid round the corners!"]]},
 			{"do": "gate", "text": "Follow the Doris into the lane spire",
 			"say": [["Doris", "(over comms) Bless you, Vega. If you've got a birthday coming up, it'll be on time."]]},
 		],
@@ -71,7 +76,8 @@ const RUNS := {
 		["Ilsa", "Look at it, Jax. Nobody's charted the far side of Tessaly in three hundred years."],
 		["Jax", "Then we'll be the first. Hold on - this landing might get bumpy."]]},
 	"tessaly": {"to": "solenne", "name": "THROUGH THE VEIL", "sky": [Color(0.03, 0.05, 0.09), Color(0.2, 0.6, 0.75), Color(0.45, 0.35, 0.8),
-	1.1, Color(0.8, 0.95, 1.0)], "rocks": [320, Vector3(900, 380, 900), "ice", 38.0], "haze": [Color(0.3, 0.5, 0.62), 0.0016], "mines": 26,
+	1.1, Color(0.8, 0.95, 1.0)], "rocks": [320, Vector3(900, 380, 900), "ice", 38.0], "veins": [Color(0.25, 0.75, 1.0),
+	1.1], "haze": [Color(0.3, 0.5, 0.62), 0.0016], "mines": 26,
 		"stages": [
 			{"do": "talk",
 			"say": [["Pip",
@@ -103,7 +109,8 @@ const RUNS := {
 		["Ilsa", "Vance's ion trail runs straight into that planet. Embrys, the map calls it. 'The Forge.'"],
 		["Jax", "There's a settlement on the north shelf. Take us down next to it, Pip. Gently. It's on fire."]]},
 	"embrys": {"to": "oriel", "name": "THE SLAG CLOUD", "sky": [Color(0.05, 0.015, 0.015), Color(0.62, 0.14, 0.06), Color(0.85, 0.36, 0.1),
-	0.62, Color(1.0, 0.6, 0.35)], "rocks": [420, Vector3(700, 420, 1300), "b", 46.0], "haze": [Color(0.4, 0.16, 0.1), 0.0009],
+	0.62, Color(1.0, 0.6, 0.35)], "rocks": [420, Vector3(700, 420, 1300), "b", 46.0], "stone": Color(0.3, 0.21,
+	0.19), "veins": [Color(1.0, 0.34, 0.06), 3.4], "haze": [Color(0.4, 0.16, 0.1), 0.0009],
 		"stages": [
 			{"do": "talk",
 			"say": [["Pip",
@@ -139,7 +146,8 @@ const RUNS := {
 		["Korr", "(over comms) Prisoner's secure. And Vega - Krell Board flagship in orbit. The Ledger. That's Chairwoman Crane's ship."],
 		["Ilsa", "Flak over the high plateau. There's a town down in the Lowlands, inside the fallen ring. Land us there, Pip."]]},
 	"kaldra": {"to": "meridian", "name": "THE OLD LOCKS", "sky": [Color(0.04, 0.02, 0.05), Color(0.5, 0.25, 0.6), Color(0.95, 0.55, 0.3),
-	0.75, Color(1.0, 0.82, 0.6)], "rocks": [260, Vector3(850, 300, 1000), "a", 40.0], "ruins": 7,
+	0.75, Color(1.0, 0.82, 0.6)], "rocks": [260, Vector3(850, 300, 1000), "a", 40.0], "stone": Color(0.5, 0.38,
+	0.4), "veins": [Color(0.3, 1.0, 0.85), 1.3], "ruins": 7,
 		"stages": [
 			{"do": "talk",
 			"say": [["Pip",
@@ -200,10 +208,13 @@ const RUNS := {
 			["Jax", "Somebody sent a parcel through THAT?"]]},
 			{"do": "wave", "foes": [{"skiff": 3}, {"skiff": 3, "wasp": 4}], "text": "Fight off the Syndicate skiffs",
 			"say": [["Pip", "Red sails! Those aren't Board. They've got lightning on sticks!"]]},
+			{"do": "chase", "name": "FIRST MATE RUCK", "hp": 1450.0, "text": "Run down the skiff with the buoy keys",
+			"taunts": ["You'll never fly through THERE!", "He's flown through there.", "Take the keys! Take them! I get spacesick!"],
+			"say": [["Pip", "That one's got Stormwatch's keys on a string. It's making a run for it, straight through the rocks!"]]},
 			{"do": "collect", "n": 3, "what": "buoy", "spread": 520.0, "guard": {"skiff": 1}, "text": "Relight Stormwatch's weather buoys",
 			"say": [["Hollis", "(faint, crackling) ...any ship... buoys are dark... can't guide you in without the buoys..."]]},
 			{"do": "gate", "text": "Ride the lane to Vesper", "say": [["Hollis",
-			"(clearer) Kestrel, I see you! Come straight down the line. Do NOT stop to look at the lightning."]]},
+			"(clearer) Tuppence, I see you! Come straight down the line. Do NOT stop to look at the lightning."]]},
 		],
 		"arrive": [["Pip", "Vesper. Storm moon. I can't actually see the ground. I can't see anything. I can hear it, though."],
 		["Jax", "Flat-topped mesa, one weather mast. Somebody left a light on for us."]]},
@@ -217,12 +228,16 @@ const RUNS := {
 			"say": [["Rina", "(over comms) They've each got a little orange light. They'll be ever so frightened."]]},
 			{"do": "wave", "foes": [{"wasp": 7}, {"sentinel": 1, "wasp": 5}], "text": "Shake off the river's keepers",
 			"say": [["Pip", "Something doesn't like us taking things OUT of the river!"]]},
+			{"do": "chase", "name": "THE POST FOX", "hp": 1600.0, "text": "Catch the Post Fox",
+			"taunts": ["Lost post is ANYBODY'S post!", "You're from the SORTING OFFICE, aren't you?", "Fine! There's nothing good in it! It's all jumpers!"],
+			"say": [["Rina", "(over comms) Jax, somebody's fishing on the river, and it isn't you! They've got a net!"], ["Jax", "They've got OUR post."]]},
 			{"do": "gate", "text": "Follow the parcels", "say": [["Jax", "If you want to know where the post goes... go with the post."]]},
 		],
 		"arrive": [["Pip", "It's lovely! It's all gold! It's completely covered in boxes!"],
 		["Rina", "(over comms) Farthing. It's real. Grandad wasn't making it up. Don't stand still, Jax."]]},
 	"farthing": {"to": "jubilee", "name": "TEN PAST EIGHT", "sky": [Color(0.02, 0.03, 0.09), Color(0.95, 0.35, 0.6), Color(0.2, 0.7, 0.85),
-	0.9, Color(1.0, 0.75, 0.65)], "rocks": [130, Vector3(900, 320, 1000), "ice", 28.0], "station": Vector3(180, 70, -820), "traffic": 9,
+	0.9, Color(1.0, 0.75, 0.65)], "rocks": [130, Vector3(900, 320, 1000), "ice", 28.0], "stone": Color(0.66, 0.5,
+	0.66), "veins": [Color(1.0, 0.4, 0.7), 1.2], "station": Vector3(180, 70, -820), "traffic": 9,
 	"mines": 14,
 		"stages": [
 			{"do": "talk",
@@ -271,9 +286,10 @@ static func run(id: String) -> Dictionary:
 	var w := id.trim_prefix("patrol_")
 	var like: Dictionary = RUNS[PATROL_SKY[w]]
 	var r := {"to": w, "from": w, "patrol": true, "name": "ORBITAL PATROL", "sky": like["sky"],
-		"rocks": [like["rocks"][0], like["rocks"][1], like["rocks"][2], like["rocks"][3]], "stages": [], "par": PATROLS[w][1], "arrive": []}
-	if like.has("wrecks"):
-		r["wrecks"] = like["wrecks"]
+		"rocks": like["rocks"], "stages": [], "par": PATROLS[w][1], "arrive": []}
+	for k in ["wrecks", "stone", "veins", "haze"]:
+		if like.has(k):
+			r[k] = like[k]
 	var n := 0
 	for s in PATROLS[w][0]:
 		n += 1

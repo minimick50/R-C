@@ -172,9 +172,26 @@ def settle(field, v, rounds=3, most=0.004):
     return v
 
 
+_jobs = {}
+_ready = {}
+
+
+def _one(name):
+    return surface(*_jobs[name])
+
+
+def ahead(jobs):
+    """Skins several shapes at once, one per processor core, for solid() to pick up by name. jobs: {name: (field, lo, hi, cell)}."""
+    import multiprocessing
+    _jobs.update(jobs)
+    with multiprocessing.get_context("fork").Pool() as pool:
+        for name, r in zip(jobs, pool.map(_one, list(jobs), chunksize=1)):
+            _ready[name] = r
+
+
 def solid(name, field, lo, hi, cell, tris, mat, settle_it=True):
     """A finished object: skinned, thinned to about `tris` triangles and pulled back onto the true shape."""
-    v, f = surface(field, lo, hi, cell)
+    v, f = _ready.pop(name) if name in _ready else surface(field, lo, hi, cell)
     me = bpy.data.meshes.new(name)
     me.from_pydata(v.tolist(), [], f.tolist())
     me.update()
@@ -239,7 +256,7 @@ def read_ao(ob):
     return a.reshape(-1, 4)[:, 0].astype(np.float64)
 
 
-def colour(ob, r, g, b):
+def colour(ob, r, g, b, a=1.0):
     """Writes the final vertex colours."""
     me = ob.data
     n = len(me.vertices)
@@ -248,7 +265,7 @@ def colour(ob, r, g, b):
         me.color_attributes.remove(old)
     col = me.color_attributes.get("Col") or me.color_attributes.new("Col", "FLOAT_COLOR", "POINT")
     out = np.ones((n, 4), dtype=np.float32)
-    out[:, 0], out[:, 1], out[:, 2] = r, g, b
+    out[:, 0], out[:, 1], out[:, 2], out[:, 3] = r, g, b, a
     col.data.foreach_set("color", out.ravel())
     me.color_attributes.active_color = col
     me.color_attributes.render_color_index = me.color_attributes.active_color_index

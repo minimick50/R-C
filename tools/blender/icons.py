@@ -5,7 +5,7 @@ from mathutils import Vector
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 src, out = sys.argv[1:3]
 os.makedirs(out, exist_ok=True)
-for n in ["blaster", "crossbow", "phaser", "scattergun", "arc", "seeker", "frost", "prism", "grav", "disc", "wrench"]:
+for n in ["blaster", "crossbow", "phaser", "scattergun", "arc", "seeker", "frost", "prism", "grav", "disc", "hammer"]:
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.ops.import_scene.gltf(filepath=f"{src}/gun_{n}.glb")
     sc = bpy.context.scene
@@ -26,10 +26,10 @@ for n in ["blaster", "crossbow", "phaser", "scattergun", "arc", "seeker", "frost
     cam.type = "ORTHO"
     cam.ortho_scale = max(hi.y - lo.y, (hi.z - lo.z) * 1.9) * 1.12
     co = bpy.data.objects.new("c", cam)
-    d = Vector((-1, -0.22, 0.25)).normalized() if n != "wrench" else Vector((0.1, -1, 0.15)).normalized()
+    d = Vector((-1, -0.22, 0.25)).normalized() if n != "hammer" else Vector((0.1, -1, 0.15)).normalized()
     co.location = c + d * 5
     co.rotation_euler = (-d).to_track_quat("-Z", "Y").to_euler()
-    if n == "wrench":
+    if n == "hammer":
         cam.ortho_scale = (hi.z - lo.z) * 1.0
         co.rotation_euler.rotate_axis("Z", math.radians(60))
         cam.ortho_scale *= 1.05

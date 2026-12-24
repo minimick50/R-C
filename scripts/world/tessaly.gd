@@ -358,8 +358,8 @@ func _build_landing() -> void:
 		smoke.queue_free()
 	var hatch := ship_root.global_position + Vector3(0, 0.5, -8.5)
 	_marker("ship_hatch", hatch)
-	Interactable.create(self, hatch, "Board the Kestrel", _on_ship_hatch, 3.5)
-	Interactable.create(self, hatch + Vector3(3.0, 0, 0), "Rest on the Kestrel (save, restore health)", _on_ship_rest, 3.0)
+	Interactable.create(self, hatch, "Board the Tuppence", _on_ship_hatch, 3.5)
+	Interactable.create(self, hatch + Vector3(3.0, 0, 0), "Rest on the Tuppence (save, restore health)", _on_ship_rest, 3.0)
 	# Landing beacons leading north to the station
 	for i in 6:
 		var t := float(i) / 5.0
@@ -858,9 +858,9 @@ func _build_pickups() -> void:
 			p.collected.connect(_on_datapad)
 	for v in Glacier.VALVES:
 		Pickup.place(self, Glacier.point(v.x + 3.5, v.y + 2.0, 0.6), "health", 25)
-	for s in [[Vector2(28, -64), "health"], [Vector2(8, -66), "bolts"], [Vector2(-104, -70), "health"], [Vector2(40, 40), "bolts"]]:
+	for s in [[Vector2(28, -64), "health"], [Vector2(8, -66), "thorns"], [Vector2(-104, -70), "health"], [Vector2(40, 40), "thorns"]]:
 		Pickup.place(self, Glacier.point(s[0].x, s[0].y, 0.6), s[1], 25 if s[1] == "health" else 4)
-	for s in [[_vp(-6, 18, 0.6), "health"], [_vp(6, 18, 0.6), "bolts"], [_vp(-14, -4, 0.6), "health"], [_vp(14, -4, 0.6), "health"]]:
+	for s in [[_vp(-6, 18, 0.6), "health"], [_vp(6, 18, 0.6), "thorns"], [_vp(-14, -4, 0.6), "health"], [_vp(14, -4, 0.6), "health"]]:
 		Pickup.place(self, s[0], s[1], 25 if s[1] == "health" else 4)
 
 func _build_player() -> void:
@@ -1055,7 +1055,7 @@ func _intro() -> void:
 		Game.notify.emit("Rimebacks charge from range. Sidestep or dodge (Q) when one lowers its head.", Color(0.85, 0.9, 0.95))
 		Game.save_game())
 
-# ================================================================== the Kestrel
+# ================================================================== the Tuppence
 func _on_ship_hatch() -> void:
 	var opts := []
 	if Game.quests.has("far_side"):
@@ -1315,7 +1315,7 @@ func _start_warden() -> void:
 	hud.show_area("THE WARDEN")
 	Sfx.set_music("battle")
 	warden.activate()
-	Game.notify.emit("Break the Warden's fists to drop its ward. The wrench hits crystal extra hard.", Color(0.6, 0.9, 1.0))
+	Game.notify.emit("Break the Warden's fists to drop its ward. The hammer hits crystal extra hard.", Color(0.6, 0.9, 1.0))
 
 func _on_warden_phase(phase: int) -> void:
 	if phase == 2:
@@ -1367,7 +1367,7 @@ func _talk_ilsa() -> void:
 			await get_tree().create_timer(1.5).timeout
 			_talk([
 				["Ilsa", "...There. Coordinates. It's real, Jax. A route through the Veil."],
-				["Jax", "Then let's beat Vance to it. Back to the Kestrel."],
+				["Jax", "Then let's beat Vance to it. Back to the Tuppence."],
 				["Korr", "Go. Before I change my mind about being helpful."],
 			], func():
 				Game.advance_quest("cold_heart")

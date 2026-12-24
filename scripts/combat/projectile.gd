@@ -50,11 +50,12 @@ func _make_visual() -> void:
 			l.omni_range = 4.0
 			add_child(l)
 		"seeker":
-			var hull := Build.capsule(self, 0.06, 0.42, Build.mat(Color(0.9, 0.92, 0.95), 0.4, 0.4), Vector3.ZERO, Vector3(90, 0, 0))
-			hull.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			Build.sphere(self, 0.07, Build.glow(color, 5.0), Vector3(0, 0, 0.22), Vector3(1, 1, 1.6), 6)
-			for k in 4:
-				Build.box(self, Vector3(0.18 if k % 2 == 0 else 0.02, 0.02 if k % 2 == 0 else 0.18, 0.1), Build.mat(color.darkened(0.3)), Vector3(0, 0, 0.16))
+			var plane := MeshInstance3D.new()
+			plane.mesh = _paper_plane()
+			plane.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			plane.scale = Vector3.ONE * 1.25
+			add_child(plane)
+			Build.sphere(self, 0.06, Build.glow(color, 5.0), Vector3(0, -0.03, 0.3), Vector3(1, 1, 1.8), 6)
 		"frost":
 			var shard := Build.cyl(self, 0.05, 0.6, Build.glow(color, 4.0), Vector3.ZERO, Vector3(90, 0, 0), 0.0, 5)
 			shard.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -72,6 +73,38 @@ func _make_visual() -> void:
 			var b := Build.capsule(self, 0.07, 0.9, Build.glow(color, 5.0), Vector3.ZERO, Vector3(90, 0, 0))
 			b.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_orient()
+
+static var _plane: ArrayMesh
+
+## A letter, folded the way everybody learns to at school: nose at -Z, airmail stripes down the wings.
+static func _paper_plane() -> ArrayMesh:
+	if _plane:
+		return _plane
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	st.set_smooth_group(-1)
+	var nose := Vector3(0, 0, -0.42)
+	var white := Color(0.96, 0.95, 0.9)
+	for s: float in [-1.0, 1.0]:
+		var fold := Vector3(0.025 * s, 0.03, 0.26)
+		var tip := Vector3(0.27 * s, 0.07, 0.3)
+		var keel := Vector3(0, -0.11, 0.24)
+		for f in [[[nose, fold, tip], white], [[nose, keel, fold], white.darkened(0.12)],
+				[[nose.lerp(tip, 0.45), nose.lerp(tip, 0.45).lerp(fold, 0.16), tip.lerp(fold, 0.2)], Color(0.85, 0.2, 0.2)],
+				[[nose.lerp(tip, 0.45), tip.lerp(fold, 0.2), tip], Color(0.2, 0.4, 0.8)]]:
+			var lift := Vector3(0, 0.004, 0) if f[1] != white and f[1] != white.darkened(0.12) else Vector3.ZERO
+			for v in f[0]:
+				st.set_color(f[1])
+				st.add_vertex((v as Vector3) + lift)
+	st.generate_normals()
+	var m := StandardMaterial3D.new()
+	m.vertex_color_use_as_albedo = true
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	m.emission_enabled = true
+	m.emission = Color(0.35, 0.35, 0.33)
+	st.set_material(m)
+	_plane = st.commit()
+	return _plane
 
 func _orient() -> void:
 	if velocity.length() > 0.01:

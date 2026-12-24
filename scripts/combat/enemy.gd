@@ -59,7 +59,7 @@ var last_hit := -100.0
 ## How each weapon shoves: [push m/s, lift m/s, stagger seconds]
 const SHOVE := {
 	"blaster": [0.9, 0.0, 0.0], "frost": [0.3, 0.0, 0.0], "phaser": [0.0, 0.0, 0.0], "pellet": [1.7, 0.35, 0.12], "bolt": [7.0, 1.0, 0.35],
-	"wrench": [6.0, 1.2, 0.35], "wrench_heavy": [11.0, 8.0, 0.9], "wrench_slam": [7.0, 7.0, 0.8], "arc": [0.0, 0.0, 0.18],
+	"hammer": [6.0, 1.2, 0.35], "hammer_heavy": [11.0, 8.0, 0.9], "hammer_slam": [7.0, 7.0, 0.8], "arc": [0.0, 0.0, 0.18],
 	"seeker": [4.0, 2.0, 0.2], "prism": [3.0, 0.0, 0.15], "pip": [0.25, 0.0, 0.0], "pip_big": [4.0, 1.5, 0.25],
 	"prism_full": [8.0, 2.0, 0.4], "disc": [3.0, 0.5, 0.2], "grav": [5.0, 3.0, 0.4], "tether": [0.0, 0.0, 0.0],
 }
@@ -570,7 +570,7 @@ func _paperwing(delta: float, to_player: Vector3, dist: float) -> void:
 				_state_t = 0.0
 				_charge_hit = false
 				_charge_dir = (_player.global_position + Vector3.UP * 0.9 + _player.velocity * 0.2 - global_position).normalized()
-				Sfx.play_at("wrench", global_position, -8.0, 2.0)
+				Sfx.play_at("hammer", global_position, -8.0, 2.0)
 		else:
 			_wander_t -= delta
 			if _wander_t <= 0.0:
@@ -691,7 +691,7 @@ func _duneborer(delta: float, to_player: Vector3, dist: float) -> void:
 					var fwd := Basis(Vector3.UP, _model.rotation.y) * Vector3(0, 0, 1)
 					if fwd.dot(flat.normalized()) > 0.3:
 						_player.take_damage(cfg["damage"] * 0.7, global_position, "bite")
-					Sfx.play_at("wrench", global_position, -4.0, 0.5)
+					Sfx.play_at("hammer", global_position, -4.0, 0.5)
 				elif dist > 2.2:
 					move = flat.normalized() * speed * 0.35
 			if _state_t > (2.8 if not elite else 2.0):
@@ -772,7 +772,7 @@ func _physics_process(delta: float) -> void:
 	if _dead:
 		return
 	if _impulse.length() > 0.05:
-		if (_last_kind == "pellet" or _last_kind == "wrench_heavy" or type in ["hornet", "paperwing"]) or not _ledge_ahead(_impulse):
+		if (_last_kind == "pellet" or _last_kind == "hammer_heavy" or type in ["hornet", "paperwing"]) or not _ledge_ahead(_impulse):
 			move_and_collide(_impulse * delta)
 		else:
 			_impulse = Vector3.ZERO
@@ -1070,7 +1070,7 @@ func _do_melee(dist: float) -> void:
 				_player.take_damage(cfg["damage"] * (1.5 if elite else 1.0), global_position, "claw")
 				if type == "boxer":
 					_player.shove(to.normalized() * 9.0)
-		Sfx.play_at("wrench", global_position, -4.0, 0.7)
+		Sfx.play_at("hammer", global_position, -4.0, 0.7)
 
 ## Stretches a boxer's spring while the glove on the end of it keeps its shape.
 func _punch(side: int, reach: float) -> void:
@@ -1314,7 +1314,7 @@ func _play_death() -> void:
 		if is_instance_valid(m):
 			m.queue_free()
 	var blue := Color(0.4, 0.8, 1.0)
-	if _last_kind == "wrench_heavy" and kind_of not in ["bruiser", "golem"]:
+	if _last_kind == "hammer_heavy" and kind_of not in ["bruiser", "golem"]:
 		# Home run
 		t.tween_property(m, "global_position", at.origin + away * 15.0 + Vector3.UP * 9.0, 0.75).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
 		t.parallel().tween_property(m, "rotation", m.rotation + Vector3(13.0, 4.0, 0), 0.75)
@@ -1460,7 +1460,7 @@ func _die() -> void:
 	if randf() < 0.35:
 		Pickup.drop(parent, origin, "health", 20)
 	if drop_bolts and Game.weapons.has("crossbow") and randf() < 0.4:
-		Pickup.drop(parent, origin, "bolts", 3)
+		Pickup.drop(parent, origin, "thorns", 3)
 	get_tree().call_group("hud", "on_kill", elite)
 	defeated.emit(self)
 	queue_free()

@@ -58,7 +58,7 @@ const TALK := {
 		"after": ["A caravan came in singing! Badly, but singing.", "The radio works. It's mostly my cousin.",
 		"New people every week now. I've run out of cups."],
 		"letter": ["There's water behind the well house. You didn't hear it from me.", "The Elder's been humming. The Elder does not hum."],
-		"kid": ["My camel can beat your ship.", "Is space hot or cold? Mum says both.", "Can I hold the wrench? I'll be careful. I won't be."]},
+		"kid": ["My camel can beat your ship.", "Is space hot or cold? Mum says both.", "Can I hold the hammer? I'll be careful. I won't be."]},
 	"embrys": {
 		"now": ["Don't sit there. Don't sit anywhere, really.", "It's not smoke, it's atmosphere.",
 		"Eyebrows? Haven't had any since spring.", "That's lava. That's also lava.", "The refinery never sleeps, so nor do we."],

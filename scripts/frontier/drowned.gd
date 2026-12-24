@@ -205,7 +205,7 @@ func _foes() -> void:
 			["bruiser", 66, 60], ["trooper", -40, -62], ["scrapper", -34, -66], ["trooper", 34, -78], ["hornet", 60, -66],
 			["duneborer", -4, -84], ["scrapper", 14, 22]]:
 		foe(q[0], at(q[1], q[2]))
-	for q in [[-12, 78, "health"], [-8, -76, "bolts"], [30, -30, "health"], [-36, 22, "bolts"]]:
+	for q in [[-12, 78, "health"], [-8, -76, "thorns"], [30, -30, "health"], [-36, 22, "thorns"]]:
 		Pickup.place(self, at(q[0], q[1], 0.7), q[2], 25 if q[2] == "health" else 6)
 
 # ------------------------------------------------------------------ the story

@@ -239,6 +239,40 @@ static func scorch(pos: Vector3, normal: Vector3, size := 0.4) -> void:
 		var old = _scorches.pop_front()
 		old.queue_free()
 
+const STAMPS := ["DELIVERED", "FIRST CLASS", "RETURN TO SENDER", "SIGNED FOR", "FRAGILE", "POSTAGE DUE", "SPECIAL DELIVERY"]
+
+## The mark that Jax's stamp hammer leaves on the ground: a ring of red ink with a word in it, which fades.
+static func postmark(pos: Vector3, normal: Vector3, yaw: float, size := 1.6) -> void:
+	var n := Node3D.new()
+	_root().add_child(n)
+	var up := normal if normal.length() > 0.5 else Vector3.UP
+	var fwd := (Basis(Vector3.UP, yaw) * Vector3.FORWARD).slide(up).normalized()
+	n.global_transform = Transform3D(Basis(fwd.cross(up).normalized(), up, -fwd), pos + up * 0.04)
+	var ink := Color(1.0, 0.24, 0.16, 0.95)
+	var fades: Array[Label3D] = []
+	for l in [[STAMPS.pick_random(), 60, 0.0], ["~ JAX & PIP ~", 26, 0.42]]:
+		var t := Build.label(n, l[0], Vector3(0, 0.01, l[2] * size * 0.8), ink, l[1], false)
+		t.font = UI.title_font
+		t.outline_size = 0
+		t.rotation_degrees.x = -90.0
+		t.pixel_size = minf(0.0072, 1.5 / maxf(float(String(l[0]).length()) * 34.0 * l[1] / 60.0, 1.0)) * size / 1.6 * 1.6
+		fades.append(t)
+	var m := Build.glow(ink, 1.1)
+	m = m.duplicate()
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	for r in [[0.93, 1.0], [0.82, 0.85]]:
+		var h := Build.torus(n, size * r[0], size * r[1], m, Vector3.ZERO)
+		h.scale.y = 0.05
+		h.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	n.scale = Vector3.ONE * 1.35
+	var tw := n.create_tween()
+	tw.tween_property(n, "scale", Vector3.ONE, 0.09)
+	tw.tween_interval(1.7)
+	tw.tween_property(m, "albedo_color:a", 0.0, 0.7)
+	for t in fades:
+		tw.parallel().tween_property(t, "modulate:a", 0.0, 0.7)
+	tw.tween_callback(n.queue_free)
+
 static func ring(pos: Vector3, color: Color, max_radius := 6.0, time := 0.5) -> void:
 	var root := _root()
 	if root == null:

@@ -154,7 +154,7 @@ func _village() -> void:
 	var hang := Vector3(top.x, CROWN, top.z) + side * 3.9
 	bell = prop("outlands/bell", hang, rad_to_deg(atan2(side.x, side.z)))
 	marker("storm_bell", hang + Vector3.UP * 2.2)
-	Knock.make(self, hang + Vector3.UP * 1.9, 1.1, _ring_bell, {"only": "wrench", "once": false, "hint": "It is a bell, Jax. Bells like a wrench."})
+	Knock.make(self, hang + Vector3.UP * 1.9, 1.1, _ring_bell, {"only": "hammer", "once": false, "hint": "It is a bell, Jax. Bells like a hammer."})
 	# Vines: jump on and slide
 	var vine := {"free": true, "speed": 15.0, "color": Color(0.55, 1.0, 0.45), "bar": Color(0.3, 0.42, 0.16), "posts": false}
 	var e := Vector3(cos(b0 + 2.2), 0, sin(b0 + 2.2))
@@ -292,7 +292,7 @@ func _foes() -> void:
 	for q in [["scrapper", -44, -58], ["hornet", 14, -78], ["scrapper", 40, -70], ["scrapper", 86, 4], ["hornet", 72, 44],
 			["scrapper", 40, 68], ["scrapper", 4, 80], ["hornet", -52, 66]]:
 		foe(q[0], at(q[1], q[2]))
-	for q in [[-78, -20, "health"], [-30, -70, "bolts"], [66, -52, "health"], [84, 20, "bolts"], [-16, 70, "health"]]:
+	for q in [[-78, -20, "health"], [-30, -70, "thorns"], [66, -52, "health"], [84, 20, "thorns"], [-16, 70, "health"]]:
 		Pickup.place(self, at(q[0], q[1], 0.7), q[2], 25 if q[2] == "health" else 6)
 
 # ------------------------------------------------------------------ the story

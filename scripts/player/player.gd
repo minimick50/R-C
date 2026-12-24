@@ -1,6 +1,6 @@
 class_name Player
 extends CharacterBody3D
-## Jax Vega: third-person movement, camera, guns, Impact Wrench melee, dodge and interaction.
+## Jax Vega: third-person movement, camera, guns, Stamp Hammer melee, dodge and interaction.
 
 signal died
 signal postmark_used(from: Vector3, to: Vector3)
@@ -21,7 +21,7 @@ var controls_enabled := true
 var current_weapon := ""
 var model: Humanoid
 var weapon_models := {}
-var wrench_model: Node3D
+var hammer_model: Node3D
 
 # Camera
 var cam_rig: Node3D
@@ -88,7 +88,7 @@ var _slide_dir := Vector3.FORWARD
 var _slide_v := 0.0
 var _slide_fx := 0.0
 var _slide_hit := {}
-var slamming := false           # coming down on the wrench: swing it high in the air
+var slamming := false           # coming down on the hammer: swing it high in the air
 var _slam_t := 0.0              # the held breath at the top
 var _slam_from := 0.0
 var _dodges := 0                # how often he has dodged since the level began
@@ -143,7 +143,7 @@ var _glider: Node3D
 # Interaction
 var focus: Node = null
 
-# Rail Boots
+# Spark Boots
 var rail: GrindRail
 var rail_s := 0.0
 var rail_v := 0.0             # metres a second along the rail: negative rides it backwards
@@ -177,7 +177,7 @@ func _ready() -> void:
 	rotation = Vector3.ZERO
 	model.rotation.y = _facing
 	for w in Game.weapons:
-		if w != "wrench":
+		if w != "hammer":
 			current_weapon = w
 	if Game.weapons.has("blaster"):
 		current_weapon = "blaster"
@@ -208,9 +208,9 @@ func _build_model() -> void:
 		w.set_meta("rest", w.position)
 		w.visible = false
 		weapon_models[id] = w
-	wrench_model = Gear.wrench()
-	model.torso.add_child(wrench_model)
-	_stow_wrench()
+	hammer_model = Gear.hammer()
+	model.torso.add_child(hammer_model)
+	_stow_hammer()
 	_phaser_beam = Build.cyl(self, 0.05, 1.0, Build.glow(Color(0.45, 0.85, 1.0), 5.0))
 	_phaser_beam.top_level = true
 	_phaser_beam.visible = false
@@ -286,20 +286,20 @@ func updraft_lift() -> float:
 		best = maxf(best, clampf((top - p.y) / 4.0, 0.0, 1.0))
 	return best
 
-func _stow_wrench() -> void:
-	if wrench_model.get_parent() != model.torso:
-		wrench_model.reparent(model.torso, false)
-	wrench_model.position = Vector3(0.3, 0.05, -0.38)
-	wrench_model.rotation_degrees = Vector3(0, 0, 150)
-	wrench_model.visible = Game.weapons.has("wrench")
+func _stow_hammer() -> void:
+	if hammer_model.get_parent() != model.torso:
+		hammer_model.reparent(model.torso, false)
+	hammer_model.position = Vector3(0.3, 0.05, -0.38)
+	hammer_model.rotation_degrees = Vector3(0, 0, 150)
+	hammer_model.visible = Game.weapons.has("hammer")
 	if weapon_models.has(current_weapon):
 		weapon_models[current_weapon].visible = true
 
-func _draw_wrench() -> void:
-	wrench_model.reparent(model.hand_r, false)
-	wrench_model.position = Vector3(0, 0, 0)
-	wrench_model.rotation_degrees = Vector3(90, 0, 0)
-	wrench_model.visible = true
+func _draw_hammer() -> void:
+	hammer_model.reparent(model.hand_r, false)
+	hammer_model.position = Vector3(0, 0, 0)
+	hammer_model.rotation_degrees = Vector3(90, 0, 0)
+	hammer_model.visible = true
 	if weapon_models.has(current_weapon):
 		weapon_models[current_weapon].visible = false
 
@@ -395,8 +395,8 @@ func _update_weapon_visibility() -> void:
 	for id in weapon_models:
 		weapon_models[id].visible = (id == current_weapon)
 	model.hold = weapon_models[current_weapon].get_node_or_null("Hold") if weapon_models.has(current_weapon) else null
-	if wrench_model:
-		wrench_model.visible = Game.weapons.has("wrench")
+	if hammer_model:
+		hammer_model.visible = Game.weapons.has("hammer")
 
 # ------------------------------------------------------------------ main loop
 func _physics_process(delta: float) -> void:
@@ -501,9 +501,9 @@ func _step(delta: float) -> void:
 			velocity.y = DOUBLE_JUMP_VELOCITY
 			_air_jumps -= 1
 			_jump_buffer = 0.0
-			if not Game.flags.has("slam_hint") and Game.weapons.has("wrench") and _nearest_enemy(12.0) != null:
+			if not Game.flags.has("slam_hint") and Game.weapons.has("hammer") and _nearest_enemy(12.0) != null:
 				Game.flags["slam_hint"] = true
-				Game.notify.emit("Swing the wrench up here (%s) to come down on them with a slam." % UI.key("melee"), Color(1.0, 0.8, 0.35))
+				Game.notify.emit("Swing the hammer up here (%s) to come down on them with a slam." % UI.key("melee"), Color(1.0, 0.8, 0.35))
 			_launch_t = 0.0
 			_jump_cut_ok = true
 			model._air_t = 0.0
@@ -694,7 +694,7 @@ func _slide_step(delta: float, hv: Vector3, wish: Vector3) -> void:
 		if _slide_hit.has(e) or e.global_position.distance_to(global_position) > 2.0:
 			continue
 		_slide_hit[e] = true
-		e.take_damage(16.0 * Game.damage_multiplier(), global_position - _slide_dir, "wrench")
+		e.take_damage(16.0 * Game.damage_multiplier(), global_position - _slide_dir, "hammer")
 		FX.sparks(e.global_position + Vector3.UP * 0.6, Color(1.0, 0.85, 0.4), 10, 6.0)
 		Sfx.play_at("clang", e.global_position, -3.0)
 		Feel.hitstop(0.05)
@@ -872,12 +872,12 @@ func _animate_gun(delta: float) -> void:
 		w.rotation_degrees = Vector3(90.0 - _gun_rot, 0, 0)
 		w.position = (w.get_meta("rest") as Vector3) + Vector3(randf_range(-hot, hot), _gun_kick, randf_range(-hot, hot))
 
-## The bright ribbon behind the wrench while it swings.
+## The bright ribbon behind the hammer while it swings.
 func _draw_trail() -> void:
 	var im := _trail.mesh as ImmediateMesh
 	im.clear_surfaces()
-	if model._attack_t >= 0.0 and wrench_model.get_parent() == model.hand_r:
-		_trail_pts.append([wrench_model.to_global(Vector3(0, 0.4, 0)), wrench_model.to_global(Vector3(0, 0.85, 0))])
+	if model._attack_t >= 0.0 and hammer_model.get_parent() == model.hand_r:
+		_trail_pts.append([hammer_model.to_global(Vector3(0, 0.4, 0)), hammer_model.to_global(Vector3(0, 0.85, 0))])
 		if _trail_pts.size() > 12:
 			_trail_pts.pop_front()
 	elif not _trail_pts.is_empty():
@@ -991,7 +991,7 @@ func muzzle_position() -> Vector3:
 	return tip
 
 func _combat(delta: float, firing: bool) -> void:
-	if Input.is_action_just_pressed("melee") and Game.weapons.has("wrench"):
+	if Input.is_action_just_pressed("melee") and Game.weapons.has("hammer"):
 		_melee()
 	if current_weapon == "phaser":
 		_phaser(delta, firing)
@@ -1033,12 +1033,12 @@ func _combat(delta: float, firing: bool) -> void:
 			Sfx.play("blaster", -7.0, 1.0 + heat * 0.0016)
 			_recoil("blaster")
 		"crossbow":
-			if Game.bolts <= 0:
+			if Game.thorns <= 0:
 				if Input.is_action_just_pressed("fire"):
-					Game.notify.emit("Out of bolts - pick up bolt bundles or buy them from Dez.", Color(1, 0.6, 0.4))
+					Game.notify.emit("Out of thorns - pick up a bundle, or buy some from Dez.", Color(1, 0.6, 0.4))
 					Sfx.play("wpn_dry", -4.0)
 				return
-			Game.bolts -= 1
+			Game.thorns -= 1
 			Game.stats_changed.emit()
 			var dir2 := (target - from).normalized()
 			for k in ([0, -1, 1] if Mastery.evolved("crossbow") else [0]):
@@ -1050,7 +1050,7 @@ func _combat(delta: float, firing: bool) -> void:
 					p2.explode_radius = 2.5
 			_fire_cd = (0.5 if Mastery.trick("crossbow") else 0.75) / (1.0 + 0.06 * Mastery.rank("hands"))
 			Sfx.play("crossbow", -3.0)
-			get_tree().create_timer(0.3, false).timeout.connect(func(): Sfx.play("wpn_crossbow_ratchet", -10.0))
+			get_tree().create_timer(0.3, false).timeout.connect(func(): Sfx.play("wpn_crossbow_recock", -10.0))
 			_recoil("crossbow")
 		"scattergun":
 			var base := (target - from).normalized()
@@ -1427,7 +1427,7 @@ func _melee() -> void:
 		_slam_t = 0.14
 		_slam_from = global_position.y
 		_melee_cd = 0.5
-		_draw_wrench()
+		_draw_hammer()
 		model.flip_t = 0.0
 		Sfx.play("swing_heavy", -3.0, 0.8)
 		_boots(1.6, 0.3)
@@ -1435,7 +1435,7 @@ func _melee() -> void:
 	_combo = (_combo + 1) % 3 if _combo_window > 0.0 else 0
 	_combo_window = 0.7
 	_melee_cd = 0.38 if _combo < 2 else 0.6
-	_draw_wrench()
+	_draw_hammer()
 	model.attack(_combo)
 	Sfx.play("swing_heavy" if _combo == 2 else "swing_light", -4.0)
 	# Turn to face what the camera is looking at, with a short lunge
@@ -1457,7 +1457,7 @@ func _melee() -> void:
 	_lunge_t = 0.1
 	var step := _combo
 	get_tree().create_timer(0.13 if step < 2 else 0.17, false).timeout.connect(func(): _melee_hit(step))
-	get_tree().create_timer(0.7, false).timeout.connect(_maybe_stow_wrench)
+	get_tree().create_timer(0.7, false).timeout.connect(_maybe_stow_hammer)
 
 ## A slam needs height, solid ground below, and nobody up here to hit instead.
 func _slam_ready() -> bool:
@@ -1483,14 +1483,14 @@ func _slam_step(delta: float) -> void:
 	if _slam_t < -0.12 and get_real_velocity().y > -2.0:
 		_slam_land()
 
-## The wrench meets the ground: harder and wider the further he fell.
+## The hammer meets the ground: harder and wider the further he fell.
 func _slam_land() -> void:
 	slamming = false
 	var drop := clampf((_slam_from - global_position.y) / 9.0, 0.0, 1.0)
 	var fwd := Basis(Vector3.UP, _facing) * Vector3(0, 0, 1)
 	var spot := global_position + fwd * 0.9 + Vector3.UP * 0.1
-	var reach := lerpf(3.4, 5.2, drop) + (0.8 if Mastery.trick("wrench") else 0.0)
-	var dmg := Game.weapon_damage("wrench", lerpf(30.0, 48.0, drop))
+	var reach := lerpf(3.4, 5.2, drop) + (0.8 if Mastery.trick("hammer") else 0.0)
+	var dmg := Game.weapon_damage("hammer", lerpf(30.0, 48.0, drop))
 	model.attack(2)
 	model._attack_t = HeroRig.SWING_TIME * 0.5
 	_melee_cd = 0.42
@@ -1505,7 +1505,7 @@ func _slam_land() -> void:
 		if to.y < 2.6 and to.y > -tall - 0.9 and Vector2(to.x, to.z).length() < reach + er:
 			# Square on its head: that hurts more, and he springs off it
 			var on_top := to.y < -tall * 0.6 and Vector2(e.global_position.x - global_position.x, e.global_position.z - global_position.z).length() < er + 0.7
-			e.take_damage(dmg * (1.4 if on_top else 1.0), global_position, "wrench_slam")
+			e.take_damage(dmg * (1.4 if on_top else 1.0), global_position, "hammer_slam")
 			if on_top:
 				velocity.y = 9.0
 				_jump_cut_ok = false
@@ -1515,7 +1515,7 @@ func _slam_land() -> void:
 	FX.ring(spot, Color(0.35, 0.95, 1.0), reach * 0.6, 0.25)
 	FX.dust(spot, 16, 0.9, Color(0.75, 0.7, 0.62, 0.6), 5.0)
 	FX.debris(spot, Color(0.5, 0.46, 0.42), 8, 6.0, 0.14)
-	FX.scorch(spot + Vector3.UP * 0.2, get_floor_normal(), 1.6)
+	FX.postmark(spot, get_floor_normal(), _facing + PI, 1.7)
 	Sfx.play("slam_heavy", -2.0)
 	Sfx.play("land_hard", -4.0)
 	_dip_v -= 4.0
@@ -1523,11 +1523,11 @@ func _slam_land() -> void:
 	add_trauma(0.45 + 0.25 * drop)
 	Feel.hitstop(0.08)
 	Feel.rumble(0.5, 0.8, 0.2)
-	get_tree().create_timer(0.7, false).timeout.connect(_maybe_stow_wrench)
+	get_tree().create_timer(0.7, false).timeout.connect(_maybe_stow_hammer)
 
-func _maybe_stow_wrench() -> void:
-	if _melee_cd <= 0.0 and wrench_model.get_parent() != model.torso:
-		_stow_wrench()
+func _maybe_stow_hammer() -> void:
+	if _melee_cd <= 0.0 and hammer_model.get_parent() != model.torso:
+		_stow_hammer()
 
 func _nearest_enemy(max_dist: float) -> Node3D:
 	var best: Node3D = null
@@ -1543,13 +1543,13 @@ func _melee_hit(step: int) -> void:
 	if dead:
 		return
 	var fwd := Basis(Vector3.UP, _facing) * Vector3(0, 0, 1)
-	var dmg := Game.weapon_damage("wrench", [20.0, 20.0, 38.0][step])
+	var dmg := Game.weapon_damage("hammer", [20.0, 20.0, 38.0][step])
 	var hit_any := false
 	for e in get_tree().get_nodes_in_group("damageable"):
 		var to: Vector3 = (e.global_position + Vector3.UP * 0.5) - (global_position + Vector3.UP * 0.9)
-		var reach: float = (3.7 if Mastery.trick("wrench") else 2.9) + (e.get("hit_radius") if e.get("hit_radius") != null else 0.0)
+		var reach: float = (3.7 if Mastery.trick("hammer") else 2.9) + (e.get("hit_radius") if e.get("hit_radius") != null else 0.0)
 		if to.length() < reach and fwd.dot(Vector3(to.x, 0, to.z).normalized()) > 0.2:
-			e.take_damage(dmg, global_position, "wrench" if step < 2 else "wrench_heavy")
+			e.take_damage(dmg, global_position, "hammer" if step < 2 else "hammer_heavy")
 			hit_any = true
 			var er: float = e.get("hit_radius") if e.get("hit_radius") != null else 0.5
 			var spot: Vector3 = e.global_position + Vector3.UP * 0.9 - to.normalized() * minf(er, 1.5)
@@ -1570,15 +1570,17 @@ func _melee_hit(step: int) -> void:
 			Sfx.play("imp_world_metal", -6.0)
 			FX.sparks(wall.position, Color(1.0, 0.85, 0.4), 8, 5.0)
 			add_trauma(0.12)
-	if step == 2 and Mastery.evolved("wrench"):
+	if step == 2 and Mastery.evolved("hammer"):
 		FX.ring(global_position + Vector3.UP * 0.1, Color(1.0, 0.75, 0.3), 7.5, 0.4)
 		FX.dust(global_position, 14, 0.8)
 		for e in get_tree().get_nodes_in_group("enemy"):
 			var d: float = e.global_position.distance_to(global_position)
 			if d > 3.7 and d < 7.5 and not e.burrowed:
-				e.take_damage(dmg * 0.7, global_position, "wrench_heavy")
+				e.take_damage(dmg * 0.7, global_position, "hammer_heavy")
 	if step == 2:
 		FX.ring(global_position + Vector3.UP * 0.1 + fwd * 1.0, Color(1.0, 0.8, 0.3), 2.5, 0.3)
+		if is_on_floor():
+			FX.postmark(global_position + fwd * 1.5 + Vector3.UP * 0.05, get_floor_normal(), _facing + PI, 1.0)
 
 # ------------------------------------------------------------------ damage
 func take_damage(amount: float, from: Vector3, kind := "") -> void:
@@ -1685,7 +1687,7 @@ func respawn(at: Vector3, facing: float) -> void:
 	_cam_target = at + Vector3(0, 1.65, 0)
 	Game.stats_changed.emit()
 
-# ------------------------------------------------------------------ Rail Boots
+# ------------------------------------------------------------------ Spark Boots
 ## In the air and close above a rail: the boots grab it.
 func _rail_catch() -> void:
 	if velocity.y > 5.0:
@@ -1942,7 +1944,7 @@ func recall() -> void:
 	var reach: float = 4.5 + 0.5 * Game.upgrades.get("postmark", 0)
 	for e in get_tree().get_nodes_in_group("enemy"):
 		if e.global_position.distance_to(to) < reach:
-			e.take_damage(Game.weapon_damage("postmark", 45.0), to, "wrench_heavy")
+			e.take_damage(Game.weapon_damage("postmark", 45.0), to, "hammer_heavy")
 	postmark_used.emit(from, to)
 
 func clear_postmark() -> void:

@@ -187,7 +187,7 @@ func hurt_part(p: Part, amount: float) -> void:
 		return
 	p.dead = true
 	var at := part_pos(p)
-	space.boom(at, 2.2 if p.kind != "core" else 5.0)
+	space.fx.boom(at, 2.2 if p.kind != "core" else 5.0)
 	if p.kind == "core":
 		_break_up()
 		return
@@ -211,16 +211,16 @@ func _dying(delta: float) -> void:
 	rotation.x += delta * 0.03 * minf(_die_t, 4.0)
 	global_position += Vector3.DOWN * delta * 3.0 * minf(_die_t, 4.0)
 	if int(before * 5.0) != int(_die_t * 5.0) and _die_t < 4.6:
-		space.boom(global_position + fwd * randf_range(-0.9, 0.9) * reach + Vector3(randf_range(-1, 1), randf_range(-0.6, 1),
+		space.fx.boom(global_position + fwd * randf_range(-0.9, 0.9) * reach + Vector3(randf_range(-1, 1), randf_range(-0.6, 1),
 			0) * reach * 0.22, randf_range(1.6, 3.6))
 	if before < 4.8 and _die_t >= 4.8:
 		for k in 5:
-			space.boom(global_position + fwd * (k - 2) * reach * 0.4, 7.0)
+			space.fx.boom(global_position + fwd * (k - 2) * reach * 0.4, 7.0)
 		space.shake(1.0)
 		space.flash(0.55)
 		model.visible = false
 		for k in 16:
-			space.junk(global_position + fwd * randf_range(-1, 1) * reach + Vector3(randf_range(-1, 1), randf_range(-1, 1), 0) * reach * 0.25)
+			space.fx.junk(global_position + fwd * randf_range(-1, 1) * reach + Vector3(randf_range(-1, 1), randf_range(-1, 1), 0) * reach * 0.25)
 	if _die_t > 6.0:
 		space.hulks.erase(self)
 		queue_free()

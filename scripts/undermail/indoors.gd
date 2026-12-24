@@ -1,6 +1,6 @@
 class_name Indoors
 extends RefCounted
-## Being inside somewhere: an old sorting station, the Kestrel. The place itself stands far above the world, out of everybody's
+## Being inside somewhere: an old sorting station, the Tuppence. The place itself stands far above the world, out of everybody's
 ## way. While Jax is in it the world stands still and is not drawn, the ground is the place's own floor, the air is its own,
 ## and a save puts him back outside the door.
 

@@ -10,8 +10,8 @@ const VOICES_3D := 28
 
 ## The game's older sound names, each now played with recorded clips: [clip, extra dB]
 const ALIAS := {
-	"blaster": ["wpn_blaster", 0.0], "phaser": ["wpn_phaser_start", 0.0], "crossbow": ["wpn_crossbow", 0.0], "wrench": ["wpn_wrench_swing", 0.0],
-	"hit": ["imp_robot", 0.0], "clang": ["wpn_wrench_hit", 0.0], "explode": ["exp_medium", 2.0], "hurt": ["jax_hurt_thud", 0.0],
+	"blaster": ["wpn_blaster", 0.0], "phaser": ["wpn_phaser_start", 0.0], "crossbow": ["wpn_crossbow", 0.0], "hammer": ["wpn_hammer_swing", 0.0],
+	"hit": ["imp_robot", 0.0], "clang": ["wpn_hammer_hit", 0.0], "explode": ["exp_medium", 2.0], "hurt": ["jax_hurt_thud", 0.0],
 	"jump": ["jax_jump_spring", -4.0], "boost": ["jax_double_jump", -2.0], "pickup": ["pick_item", 0.0], "coin": ["pick_coin", -2.0],
 	"ui": ["ui_click", -2.0], "knock": ["foot_stone", 7.0], "shield": ["imp_shield", 0.0], "crystal": ["crystal_ring", -2.0],
 	"engine": ["mach_door_hydraulic", 0.0],

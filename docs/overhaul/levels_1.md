@@ -26,7 +26,7 @@ Conventions: metres; Godot Y up; `(x, z)` pairs are map positions; compass north
 | D3 | **Sun shines through the Tessaly vault ceiling** (ceiling mesh has shadow casting off), and the vault keeps the outdoor sky ambient and fog. | `tessaly.gd:567-570` | [shot] t12, t17, t18 |
 | D4 | **Solenne palms are floating stumps**: segment height 0.5*s, spacing 0.9*s. | `dunes.gd:216-218` | [shot] s26 |
 | D5 | **Fog flattens far objects made with `Build.glow`** (it does not disable fog). Solenne's giant receives about 92% fog and is a flat beige disc; Tessaly's moon the same. | `solenne.gd:229`, `tessaly.gd:221` | [shot] s01, t03 |
-| D6 | **Ship leaves tail-first** on Tessaly and Solenne: nose is +Z, tween goes to z -320. Also in embrys 1186, kaldra 1144, meridian 1068, oriel 1233, seren 1338. Jungle and Halcyon (+Z) are right. More obvious once the Kestrel is a proper model. | `tessaly.gd:1217`, `solenne.gd:1149` | [calc] |
+| D6 | **Ship leaves tail-first** on Tessaly and Solenne: nose is +Z, tween goes to z -320. Also in embrys 1186, kaldra 1144, meridian 1068, oriel 1233, seren 1338. Jungle and Halcyon (+Z) are right. More obvious once the Tuppence is a proper model. | `tessaly.gd:1217`, `solenne.gd:1149` | [calc] |
 | D7 | **Dez stands inside the trading post wall.** He is at world x 14.6; the building box spans x 14 to 20, z -9 to -1. Counter centre is x 12.4. Should be about x 13.2 between counter and wall, or the new model needs a real shop alcove there. | `jungle.gd:432`, `structures.gd:170` | [calc] |
 | D8 | Raised discs without colliders: feet sink by 0.20 m on Mossgate's plaza (`structures.gd:100`), 0.10 m on Solenne's plaza (`solenne.gd:643`), 0.08 m in the Warden arena, about 0.3 m on jump pads and lift discs. | listed | [calc] |
 | D9 | `_set_engine(false)` sets the Sun Engine core's `material_override = null`. The mesh has no material of its own, so the dormant core is default white, not the bronze made at `dunes.gd:307`. A model with an embedded material fixes this by itself. | `solenne.gd:682` | [calc] |
@@ -72,7 +72,7 @@ Materials (lines 6-14): `m_hull` (0.93,0.92,0.88) r.35 m.3; `m_orange` (0.95,0.5
 
 | Function | Lines | Produces | Contract |
 |---|---|---|---|
-| `ship(parent,pos,yaw_deg) -> Node3D` | 18-87 | The Kestrel. Belly 2.2 above ground, body 4.2 x 2.6 x 9, nose tip z about +9.4, engines z -3.6 (nozzles about z -5.4), wing tips x +/-7.2, ramp at -Z. 3 lights. Colliders: hull, nose, wing slab 13 x 0.4 x 3.6 at y 3.3, ramp 36 degrees. | `root.get_meta("body")` must be a node with child **`"Smoke"`**. halcyon/tessaly/solenne use `get_node_or_null`; **flight.gd:244 uses `get_node("Smoke")` with no null check**. flight scales it to 0.35, yaw 180, and adds its own flames at (+/-0.9, 0, 2.4) after scaling. Interact point is root + (0, 0.5, -8.5). |
+| `ship(parent,pos,yaw_deg) -> Node3D` | 18-87 | The Tuppence. Belly 2.2 above ground, body 4.2 x 2.6 x 9, nose tip z about +9.4, engines z -3.6 (nozzles about z -5.4), wing tips x +/-7.2, ramp at -Z. 3 lights. Colliders: hull, nose, wing slab 13 x 0.4 x 3.6 at y 3.3, ramp 36 degrees. | `root.get_meta("body")` must be a node with child **`"Smoke"`**. halcyon/tessaly/solenne use `get_node_or_null`; **flight.gd:244 uses `get_node("Smoke")` with no null check**. flight scales it to 0.35, yaw 180, and adds its own flames at (+/-0.9, 0, 2.4) after scaling. Interact point is root + (0, 0.5, -8.5). |
 | `town(parent, c) -> Dictionary` | 90-220 | All of Mossgate | `beacon` (MeshInstance3D), `command`, `trading`, `bo_stall` (Vector3), `board` (Node3D) |
 | `_building(root,pos,size,roof,kind,yaw) -> Node3D` | 222-263 | Box house, prism roof, door/windows on +Z. kind "command"/"trading"/"house". Collider is size + 0.6. | returns body |
 | `_stall(root,pos,color,fruit) -> void` | 265-279 | 3.2 x 1.4 stall, awning, 5 goods | **Must add exactly one child to `root`**: `solenne.gd:476` rotates `stall_root.get_child(i)` |
@@ -215,7 +215,7 @@ Trees, ferns, bushes and rocks are **one MultiMesh each for the whole map**, so 
 ### 2.3 Inventory
 | Thing | Code | Size | Copies | Behaviour | Collision |
 |---|---|---|---|---|---|
-| Kestrel + smoke | `structures.gd:18` / `jungle.gd:339` | 14.4 wide, 14 long, about 7 tall | 1 at (-8,2,140) yaw 0 | tweened at launch | yes |
+| Tuppence + smoke | `structures.gd:18` / `jungle.gd:339` | 14.4 wide, 14 long, about 7 tall | 1 at (-8,2,140) yaw 0 | tweened at launch | yes |
 | Mossgate plaza + kerb | s:100-102 | r 11 | 1 | static | none (D8) |
 | Comms tower, dish, beacon | s:104-119 | 17 m | 1 at town centre | beacon blinks | cyl r 1.4 |
 | Palisade, trims | s:122-148 | 8 pieces 27 x 5.6 x 0.6 at +/-31 | 8 | static | yes |
@@ -244,7 +244,7 @@ Trees, ferns, bushes and rocks are **one MultiMesh each for the whole map**, so 
 | Krell Excavator | `boss.gd` | separate topic | 1 | arena centre ruins + (2,0.3,0), radius 22 | |
 | Launch dust | j:1152-1166 | CPUParticles | 1 | launch only | none |
 
-**Model ranking:** 1 the Kestrel; 2 canopy tree set (3 variants); 3 observatory dome with telescope; 4 pylon + crystal; 5 observatory gate; 6 ring-wall kit (straight, crumbled, mossy end) and pillars; 7 palm; 8 Mossgate gate arch and palisade section; 9 Dez's trading post with a real counter alcove; 10 command post; 11 cottage (2 variants, tintable roof); 12 comms tower; 13 fern/bush/flower/mushroom set; 14 market stall + goods; 15 glowfruit tree. Next: rope bridge, tent and camp kit, bounty board, crate, dome hut, range target.
+**Model ranking:** 1 the Tuppence; 2 canopy tree set (3 variants); 3 observatory dome with telescope; 4 pylon + crystal; 5 observatory gate; 6 ring-wall kit (straight, crumbled, mossy end) and pillars; 7 palm; 8 Mossgate gate arch and palisade section; 9 Dez's trading post with a real counter alcove; 10 command post; 11 cottage (2 variants, tintable roof); 12 comms tower; 13 fern/bush/flower/mushroom set; 14 market stall + goods; 15 glowfruit tree. Next: rope bridge, tent and camp kit, bounty board, crate, dome hut, range target.
 
 ### 2.4 Nodes gameplay touches
 | Node | Used at | What must keep working |
@@ -305,7 +305,7 @@ Light travels toward about (-0.58, -0.44, 0.69), so the low sun stands in the no
 | Distant districts | h:166-177 | r 20 to 55 rocks with 3 to 7 towers 8 to 40 m | 14 | static | none |
 | Sky skiffs | h:199-216 | 6 x 5 m | 10 | orbit pivots, radius 130 to 260 | none |
 | Landing pad, booth, 2 fuel tanks, 8 edge lights | sk:273 | r 11 | 1 | static | booth, tanks |
-| Kestrel | h:250 | as above | 1 at (0,20,114) | launch tween; Smoke freed | yes |
+| Tuppence | h:250 | as above | 1 at (0,20,114) | launch tween; Smoke freed | yes |
 | Orrery, plinth, pool | sk:297-317 | rings to r 5.8, centre 5 m up | 1 at prom centre | spins, 4 arms spin | plinth 5 x 0.8 x 5 |
 | Paving inlays | sk:319 | r 12, 24 | 2 | static | none |
 | Lamps | sk:200 | 3.6 m | 12 + 4 + 5 | static | none |
@@ -388,7 +388,7 @@ Different because it has two moods in one scene: cold open snow with tiny warm w
 ### 4.3 Inventory
 | Thing | Code | Size | Copies | Behaviour | Collision |
 |---|---|---|---|---|---|
-| Kestrel | t:388 | | 1 at (0,2,152) | launch tween, Smoke freed | yes |
+| Tuppence | t:388 | | 1 at (0,2,152) | launch tween, Smoke freed | yes |
 | Trail lamps | t:397-400 | 3.5 m | 6 | static | none |
 | Station modules: Operations 12x5x8, Generator Hall 10x6x9, Cold Store 9x4.5x7, Survey Lab 9x4.5x7, Hunter's Lodge 8x4x6 | `glacier.gd:162`, t:411-420 | | 5 facing the mast | static | box |
 | Domes | g:191 | r 4.5, 3.5 | 2 | static | cyl |
@@ -482,7 +482,7 @@ Different because it is open, hot and horizontal: long sight lines, cloth, domes
 ### 5.3 Inventory
 | Thing | Code | Size | Copies | Behaviour | Collision |
 |---|---|---|---|---|---|
-| Kestrel | s:420 | | 1 at (10,2,152) | launch tween | yes |
+| Tuppence | s:420 | | 1 at (10,2,152) | launch tween | yes |
 | Wayfarer hull plate | s:429 | 6 x 3 | 1 at (22,140) | static, story prop | none |
 | Trail lamps | s:431 | 3.5 m | 5 | static | none |
 | Houses: Meeting Hall 14x6x10, Zara's 9x4.5x7, Post 8x4x6, Hale Farmstead 9x4x7, 3 homes 6x3.5x5 | `dunes.gd:187`, s:440-452 | | 7 facing the square | awnings static | box |
@@ -537,7 +537,7 @@ The level is currently one beige; separate it into four materials: cream wind-ri
 ---
 
 ## 6. Practical notes for whoever builds this
-- **Order that unblocks most:** sky and atmosphere helper, ground shader, Build bevel and cache, Kestrel, foliage meshes, then per-level kits.
+- **Order that unblocks most:** sky and atmosphere helper, ground shader, Build bevel and cache, Tuppence, foliage meshes, then per-level kits.
 - **Prop loader:** load a glb once, cache meshes, apply materials by name, and expose `instantiate` for one-offs and `mesh(name)` for `Foliage.scatter` and `Glacier.multimesh`. Those two set `material_override`, so multi-surface meshes need an optional "keep surface materials" path.
 - **Triangle targets [proposal]:** trees 1.5k to 3k with LODs (the importer already generates LODs), grass clumps below 60, houses 3k to 8k, landmarks 10k to 30k, distant pieces below 500.
 - **RNG order matters.** Scatter, crates and rocks share one generator per function. Adding or removing a `rng` call shifts everything after it, possibly onto paths or doors. Use a separate generator for new dressing.

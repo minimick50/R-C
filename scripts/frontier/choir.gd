@@ -344,7 +344,7 @@ func _talk_cantor() -> void:
 		say([["Cantor Oriole", ["Hush. No, forgive me. Don't hush. It has been far too quiet here for far too long.",
 			"The Makers did not build bridges between these isles. They SANG them. I have the songs. But I have no hands for the crystals, you see. Only sleeves."]],
 			["Jax", "I've got hands."],
-			["Cantor Oriole", ["You have! Two! Then listen: I shall sing a line, and the crystals will light. Strike them in the same order. A wrench will do. The Makers used a small silver hammer, but they were rather precious about it.", "Three lines, three bridges. At the end of each there's a voice asleep. Wake all three, and we may hear the First Song through."]]], func():
+			["Cantor Oriole", ["You have! Two! Then listen: I shall sing a line, and the crystals will light. Strike them in the same order. That hammer will do. The Makers used a small silver one, but they were rather precious about it.", "Three lines, three bridges. At the end of each there's a voice asleep. Wake all three, and we may hear the First Song through."]]], func():
 				Game.advance_quest("first_song")
 				for k in _song:
 					Game.add_quest_counter("first_song")

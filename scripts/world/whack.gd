@@ -1,7 +1,7 @@
 class_name WhackABoard
 extends Pastime
 ## Whack-a-Board, on the lawn past Jubilee's practice rail. Seven barrels, and out of them pop the directors of the Krell Board, in papier mache. Hit
-## them with the wrench. The one in the gold hat is worth three and does not hang about. The one with wings is Pip. Do not hit Pip.
+## them with the hammer. The one in the gold hat is worth three and does not hang about. The one with wings is Pip. Do not hit Pip.
 
 const SPOT := Vector2(-62, 143)
 const R := 6.4
@@ -145,7 +145,7 @@ func _talk() -> void:
 	if b == 0:
 		lines = [["Barnaby Bo", "Roll up! Whack the Board! All seven directors, true to life, made from their own letters!"],
 			["Barnaby Bo",
-			"One point each. Three for the Chairman, he's the gold hat, and he's QUICK. Wrench only, please, we've had incidents."],
+			"One point each. Three for the Chairman, he's the gold hat, and he's QUICK. Hammer only, please, we've had incidents."],
 			["Barnaby Bo", "Now and then it'll be your little friend there. Don't hit him. It's minus three, and it's rude."],
 			["Pip", "Why am I IN it?"]]
 	lines.append(w._choice([["Give me forty-five seconds.", start], ["I'm a pacifist.", func(): pass]]))
@@ -158,7 +158,7 @@ func start() -> void:
 	hits = 0
 	_next = 1.0
 	_swing = -1.0
-	hud("%s  swing the wrench. Not at Pip!" % UI.key("melee"))
+	hud("%s  swing the hammer. Not at Pip!" % UI.key("melee"))
 	say("Whack the Board!", UI.GOLD, 1.3)
 
 func stop(why := "") -> void:

@@ -77,7 +77,7 @@ func _build_environment() -> void:
 	env.background_mode = Environment.BG_SKY
 	env.sky = sky
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
-	env.ambient_light_energy = 0.9
+	env.ambient_light_energy = 1.35
 	env.ambient_light_color = Color(0.85, 0.5, 0.42)
 	env.ambient_light_sky_contribution = 0.35
 	env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
@@ -96,7 +96,7 @@ func _build_environment() -> void:
 	env.ssao_intensity = 1.2
 	env.adjustment_enabled = true
 	env.adjustment_saturation = 1.15
-	env.adjustment_contrast = 1.05
+	env.adjustment_contrast = 1.0
 	var we := WorldEnvironment.new()
 	we.environment = env
 	add_child(we)
@@ -317,7 +317,7 @@ func _build_scenery() -> void:
 		cs2.position = base2 + Vector3(0, 3.0, 0)
 		col_body.add_child(cs2)
 	for size in 4:
-		Glacier.multimesh(self, Carve.column(0.74, 1.4 + size * 1.7, size), cols[size], Ashlands.m_basalt_light())
+		Glacier.multimesh(self, Carve.column(0.74, 1.4 + size * 1.7, size), cols[size], Carve.basalt(Color(0.3, 0.26, 0.25)))
 	for i in 40:
 		var x3 := rng.randf_range(-180, 180)
 		var z3 := rng.randf_range(-180, 180)
@@ -593,6 +593,10 @@ func _build_caldera() -> void:
 	StarFloor.arena(self, c, Ashlands.ARENA_R - 0.6, Build.mat(Color(0.4, 0.35, 0.37), 0.8, 0.0, 0.0, "stone"),
 		Build.mat(Color(0.09, 0.08, 0.1), 0.6, 0.1, 0.0, "stone"), Build.mat(Color(0.62, 0.55, 0.5), 0.5, 0.4), Color(0.45, 0.9, 1.0),
 		{"inner": Ashlands.LAKE_R + 0.8, "bands": 2.2, "salt": 13})
+	# The lake is what lights the place: the walls keep the sun out
+	for k in 4:
+		var a := k * TAU / 4.0 + 0.4
+		Build.light(self, c + Vector3(sin(a) * Ashlands.LAKE_R, 4.5, cos(a) * Ashlands.LAKE_R), Color(1.0, 0.58, 0.28), 2.6, 24.0)
 	# Krell pumps sunk into the lake, with chains to the rim
 	for i in 3:
 		var a := PI * 0.5 + i * TAU / 3.0 + 0.6

@@ -164,7 +164,7 @@ static func make(parent: Node3D, c: Vector3, radius: float, light: Material, dar
 	return _lay(parent, c, radius, [[pale, light], [deep, dark], [gold, brass], [lamps, Build.glow(star, 1.8)]])
 
 ## Any other round floor, for a place where something happens. `how` may hold: "inner", a hole in the middle; "bands", how deep
-## each ring of slabs is; "motif", what is let into it ("gear", "petals", "bolts", "launch", "atlas"); and "salt".
+## each ring of slabs is; "motif", what is let into it ("gear", "petals", "bolts", "launch", "atlas"); "worn", how many of the slabs have gone; and "salt".
 static func arena(parent: Node3D, c: Vector3, radius: float, light: Material, dark: Material, bright: Material, lamp: Color, how := {}) -> MeshInstance3D:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = int(how.get("salt", 5))
@@ -186,7 +186,7 @@ static func arena(parent: Node3D, c: Vector3, radius: float, light: Material, da
 		var n := maxi(8, int(round(TAU * (a + b) * 0.5 / 3.0 / 4.0)) * 4)
 		for k in n:
 			# A slab is missing here and there, or cracked across
-			if rng.randf() < 0.035:
+			if rng.randf() < float(how.get("worn", 0.035)):
 				continue
 			var from := (k + (0.5 if i % 2 == 1 else 0.0)) * TAU / n
 			var gap := 0.045 / a
@@ -249,6 +249,13 @@ static func arena(parent: Node3D, c: Vector3, radius: float, light: Material, da
 		"atlas":
 			# The dial of an astrolabe: a scale of degrees, two orbits with their planets, and eight charts of stars between them
 			var mid := (inner + radius) * 0.5
+			if inner < 1.0:
+				for k in 16:
+					var a := k * TAU / 16.0
+					var far := (mid - 4.2) * (1.0 if k % 4 == 0 else (0.72 if k % 2 == 0 else 0.46))
+					for s in [-1.0, 1.0]:
+						_tri(trim if s > 0.0 else deep, Vector3.ZERO, Vector3(sin(a), 0, cos(a)) * far,
+							Vector3(sin(a + s * TAU / 32.0), 0, cos(a + s * TAU / 32.0)) * far * 0.34, TOP + 0.012 + 0.002 * (k % 4))
 			for g in [[mid - 3.3, 0.14], [mid + 3.3, 0.14], [radius - 1.6, 0.08]]:
 				_ring(trim, g[0], g[0] + g[1], 0.0, TAU, TOP + 0.01)
 			for k in 180:

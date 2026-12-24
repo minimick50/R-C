@@ -384,6 +384,8 @@ static func ruins(parent: Node3D, c: Vector3) -> Dictionary:
 	var floor_mesh := Build.cyl(body, 20.0, 0.5, stone_d, Vector3(0, 0.0, 0), Vector3.ZERO, -1.0, 40)
 	floor_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	Build.collider_cyl(body, 20.0, 0.5, Vector3(0, 0.0, 0))
+	StarFloor.arena(root, c + Vector3(0, 0.25, 0), 19.2, Build.mat(RUIN, 0.9, 0.0, 0.0, "stone"), Build.mat(Color(0.25, 0.3, 0.27), 0.9, 0.0, 0.0, "stone"),
+		Build.mat(Color(0.62, 0.52, 0.3), 0.45, 0.7), Color(0.4, 0.9, 1.0), {"motif": "atlas", "bands": 2.4, "worn": 0.07, "salt": 12})
 	for r in [6.0, 12.0]:
 		var ring := Build.torus(body, r - 0.2, r + 0.2, rune, Vector3(0, 0.27, 0))
 		ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

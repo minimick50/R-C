@@ -516,8 +516,7 @@ func _build_dig() -> void:
 	# Krell banner poles at the trail entrance
 	for side in [-1, 1]:
 		var bp := Glacier.point(dc.x + 6.0 * side, dc.z + 24.0)
-		Build.cyl(self, 0.12, 5.0, Glacier.m_dark(), bp + Vector3(0, 2.5, 0))
-		Build.box(self, Vector3(1.6, 2.4, 0.05), Glacier.m_krell(), bp + Vector3(0.85 * side, 3.6, 0))
+		Works.banner(self, bp, side)
 	Build.label(self, "KRELL CONSOLIDATED  -  SITE 9", Glacier.point(dc.x, dc.z + 24.0, 5.5), Color(1.0, 0.8, 0.3), 56)
 	_marker("dig_gate", Glacier.point(dc.x, dc.z + 22.0, 1.0))
 	_marker("dig_centre", dc + Vector3(0, 1.0, 0))

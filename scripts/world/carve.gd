@@ -155,6 +155,9 @@ static func _basalt(st: SurfaceTool, rng: RandomNumberGenerator) -> void:
 					st.set_color(v[1])
 					st.add_vertex(v[0])
 
+static func basalt(colour: Color) -> Material:
+	return Surf.make("basalt", colour, 0.85, 0.0, {"model": true, "dress": 1.0, "rim": 0.12})
+
 ## One basalt column with its top at `high` and its foot a metre under the ground: six uneven sides, broken across into drums that have
 ## each slipped a little, the way it splits as it cools.
 static func column(r: float, high: float, salt: int, sides := 6) -> ArrayMesh:

@@ -54,7 +54,7 @@ func _column(at: Vector3, high: float, r: float, turn: float, solid := true) -> 
 	add_child(b)
 	b.position = at
 	b.rotation.y = turn
-	var stone := Ashlands.m_basalt() if int(absf(at.x * 7.0 + at.z * 3.0)) % 2 else Ashlands.m_basalt_light()
+	var stone := Carve.basalt(Color(0.2, 0.17, 0.175) if int(absf(at.x * 7.0 + at.z * 3.0)) % 2 else Color(0.31, 0.27, 0.26))
 	Build.mesh(b, Carve.column(r, high, int(at.x * 31.0 + at.z * 17.0)), stone)
 	if solid:
 		Build.collider_cyl(b, r * 0.95, high + 1.0, Vector3(0, high * 0.5 - 0.5, 0))

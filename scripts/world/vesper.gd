@@ -10,8 +10,6 @@ extends EpisodeWorld
 ## Corsair Rock, then bring the Thunderhead down in the Eye. The storm breaks.
 ## Two side jobs: Wren's stray weather sondes, and Korr's bounty on the Quartermaster.
 
-const STORM_FILL := 1.25          # how much light the clouds let through until the storm breaks
-const STORM_SUN := 1.15
 
 var env: Environment
 
@@ -41,6 +39,7 @@ var _seen := {}
 var _bolt_t := 8.0
 var _flash_t := 5.0
 var _flash := 0.0
+var _calm := Vector2.ZERO        # the fill and the sun between flashes
 var _end_panel: CanvasLayer
 var _bolt_hint := false
 
@@ -153,12 +152,12 @@ func _set_sky(clear: bool) -> void:
 		sm.ground_horizon_color = Color(0.36, 0.34, 0.4)
 		sm.ground_bottom_color = Color(0.16, 0.14, 0.17)
 		sm.sky_curve = 0.2
-		env.ambient_light_energy = STORM_FILL
+		env.ambient_light_energy = 1.3
 		env.fog_light_color = Color(0.38, 0.4, 0.5)
 		env.fog_density = 0.0055
 		env.adjustment_saturation = 1.04
 		sun.light_color = Color(0.78, 0.86, 1.0)
-		sun.light_energy = STORM_SUN
+		sun.light_energy = 0.95
 		sun.rotation_degrees = Vector3(-46, -28, 0)
 
 func _build_terrain() -> void:
@@ -810,13 +809,15 @@ func _storm(delta: float) -> void:
 	# Sheet lightning in the clouds now and then
 	_flash_t -= delta
 	if _flash_t <= 0.0:
+		if _calm == Vector2.ZERO:
+			_calm = Vector2(env.ambient_light_energy, sun.light_energy)
 		_flash_t = randf_range(4.0, 9.0)
 		_flash = 1.0
 		get_tree().create_timer(randf_range(0.6, 1.6)).timeout.connect(func(): Sfx.play("explode", -16.0, 0.35))
 	if _flash > 0.0:
 		_flash = maxf(0.0, _flash - delta * 5.0)
-		env.ambient_light_energy = STORM_FILL + _flash * 1.2
-		sun.light_energy = STORM_SUN + _flash * 0.8
+		env.ambient_light_energy = _calm.x + _flash * 1.2
+		sun.light_energy = _calm.y + _flash * 0.8
 	# Strikes on the open flats: keep moving
 	if _fight or dialogue.active or menus.is_open() or player.dead or not Stormfront.on_flats(player.global_position):
 		return
@@ -1291,9 +1292,9 @@ func _stormbreak() -> void:
 	tw.tween_property(sm, "ground_horizon_color", Color(0.8, 0.6, 0.45), 6.0)
 	tw.tween_property(env, "fog_light_color", Color(0.9, 0.72, 0.55), 6.0)
 	tw.tween_property(env, "fog_density", 0.0025, 6.0)
-	tw.tween_property(env, "ambient_light_energy", 0.95, 6.0)
+	tw.tween_property(env, "ambient_light_energy", 0.95 * float(Grade.LOOKS["vesper"][1]), 6.0)
 	tw.tween_property(sun, "light_color", Color(1.0, 0.85, 0.65), 6.0)
-	tw.tween_property(sun, "light_energy", 1.3, 6.0)
+	tw.tween_property(sun, "light_energy", 1.3 * float(Grade.LOOKS["vesper"][2]), 6.0)
 	tw.tween_property(sun, "rotation_degrees", Vector3(-28, 40, 0), 6.0)
 	tw.chain().tween_callback(func(): _set_sky(true))
 	Sfx.start_ambience("vesper_clear")

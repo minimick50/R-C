@@ -483,6 +483,16 @@ func _build_beacons() -> void:
 const PEARL := {"rock_stone": Color(0.93, 0.86, 0.88), "glow_rune": Color(1.0, 0.85, 0.97)}
 
 func _build_causeway() -> void:
+	# Worn stone along both lips of the Sounding
+	for side: float in [-1.0, 1.0]:
+		var lip := []
+		for k in 193:
+			var x := -192.0 + k * 2.0
+			var z := Tidelands.rift_z(x) + side * (Tidelands.RIFT_HALF - 0.2)
+			var ahead := Vector2(1.0, Tidelands.rift_z(x + 0.5) - Tidelands.rift_z(x - 0.5)).normalized()
+			lip.append([Vector3(x, maxf(Tidelands.LEDGE_H - 0.3, minf(Tidelands.height_at(x, z + side * 3.2), Tidelands.LEDGE_H + 2.0)), z),
+				Vector3(ahead.y, 0, -ahead.x) * side])
+		Works.bank(self, lip, Color(0.72, 0.72, 0.8), "cliff", 40 + int(side))
 	var s := Tidelands.causeway_south()
 	var nn := Tidelands.causeway_north()
 	var length := s.y - nn.y + 4.0
@@ -535,18 +545,13 @@ func _dk(dx: float, dz: float, lift := 0.0) -> Vector3:
 	return Tidelands.point(Tidelands.DOCKS.x + dx, Tidelands.DOCKS.y + dz, lift)
 
 func _build_docks() -> void:
-	var steel := Tidelands.m_steel()
 	# Piers out into the lagoon, with frigates moored alongside
 	for k in 3:
 		var a := -0.5 + k * 0.5
 		var start := Vector2(Tidelands.DOCKS.x + 14.0, Tidelands.DOCKS.y - 6.0 + k * 10.0)
 		var dir := Vector2(cos(a * 0.4), sin(a * 0.4) - 0.3).normalized()
 		var end := start + dir * 34.0
-		var mid := (start + end) * 0.5
-		Build.solid_box(self, Vector3(34.0, 0.5, 4.0), steel, Vector3(mid.x, 1.3, mid.y), Vector3(0, -rad_to_deg(atan2(dir.y, dir.x)), 0))
-		for j in 5:
-			var pp := start.lerp(end, j / 4.0)
-			Build.cyl(self, 0.3, 3.0, Tidelands.m_dark(), Vector3(pp.x, 0.0, pp.y))
+		Works.pier(self, start, end, 1.55)
 		var fp := end + dir.rotated(PI * 0.5) * 9.0
 		Tidelands.frigate(self, Vector3(fp.x, -1.6, fp.y), -atan2(dir.y, dir.x) + PI * 0.5, 0.75)
 	# A control tower and starglass tanks
@@ -568,6 +573,7 @@ func _build_docks() -> void:
 			Structures.stand(self, "krell/yard_wall", _dk(q[0], q[1], -0.1), Vector3(6.2, 4.4, 1.6), 0.92, {}, q[2])
 	for side in [-1, 1]:
 		Glacier.floodlight(self, _dk(-4.0 + side * 6.0, 18.0), PI)
+		Works.banner(self, _dk(-4.0 + side * 9.5, 20.5, -0.1), side)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 6363
 	for i in 10:
@@ -578,15 +584,8 @@ func _build_docks() -> void:
 	for c in Tidelands.CONDUITS:
 		pts.append(c)
 	pts.append(Vector2(Tidelands.CRADLE_GATE.x + 8.0, Tidelands.CRADLE_GATE.y + 2.0))
-	for i in pts.size() - 1:
-		var a2: Vector2 = pts[i]
-		var b2: Vector2 = pts[i + 1]
-		var m := (a2 + b2) * 0.5
-		var seg_len := a2.distance_to(b2)
-		var y: float = maxf(Tidelands.height_at(a2.x, a2.y), Tidelands.height_at(b2.x, b2.y)) + 1.2
-		var pipe := Build.cyl(self, 0.5, seg_len, steel, Vector3(m.x, y, m.y), Vector3(90, rad_to_deg(atan2(b2.x - a2.x, b2.y - a2.y)), 0), -1.0, 10)
-		pipe.name = "Pipe%d" % i
-		Build.cyl(self, 0.52, seg_len * 0.6, Tidelands.m_glass(), Vector3(m.x, y, m.y), Vector3(90, rad_to_deg(atan2(b2.x - a2.x, b2.y - a2.y)), 0), -1.0, 10)
+	Works.pipeline(self, pts, Tidelands.height_at, 0.5, Color(0.6, 0.95, 1.0),
+		func(q: Vector2): return 3.4 * (1.0 - smoothstep(2.5, 6.0, Tidelands.path_distance(q))))
 
 func _build_conduits() -> void:
 	for i in 3:

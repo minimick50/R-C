@@ -180,7 +180,7 @@ static func yard(parent: Node3D, c: Vector3, half: float, high: float, title: St
 		var a := k * PI * 0.5
 		var d := Vector3(sin(a), 0, cos(a))
 		var size := Vector3(half * 2.0 + 1.0, high + 2.0, 1.0) if k % 2 == 0 else Vector3(1.0, high + 2.0, half * 2.0 + 1.0)
-		Build.solid_box(parent, size, m_brick() if tower else Build.mat(Color(0.75, 0.9, 1.0, 0.35), 0.1), c + d * half + Vector3(0, high * 0.5 - 1.0, 0))
+		Build.solid_box(parent, size, m_brick() if tower else Build.mat(Color(0.75, 0.9, 1.0, 0.2), 0.1), c + d * half + Vector3(0, high * 0.5 - 1.0, 0))
 		var cap := Vector3(size.x + 0.5, 0.45, 1.6) if k % 2 == 0 else Vector3(1.6, 0.45, size.z + 0.5)
 		Build.box(parent, cap, m_cream(), c + d * half + Vector3(0, high + 0.1, 0))
 		if tower:
@@ -196,6 +196,8 @@ static func yard(parent: Node3D, c: Vector3, half: float, high: float, title: St
 		t.add_child(tb)
 		Build.collider_box(tb, Vector3(6.6, 17.0, 6.6), Vector3(0, 8.5, 0))
 		Yards.dress(parent, c, half, high, title, tint)
+	else:
+		_glazing(parent, c, half, high)
 	var lid := StaticBody3D.new()
 	parent.add_child(lid)
 	lid.position = c + Vector3(0, high + 0.4, 0)
@@ -207,6 +209,33 @@ static func yard(parent: Node3D, c: Vector3, half: float, high: float, title: St
 	Build.collider_box(lid, Vector3(half * 2.0, 0.6, half * 2.0), Vector3.ZERO)
 	set_lid({"lid": lid}, false)
 	return {"lid": lid}
+
+## A glass bay is put together like a hothouse: a brick plinth, iron glazing bars, brass at the corners and a finial on each.
+static func _glazing(parent: Node3D, c: Vector3, half: float, high: float) -> void:
+	var iron := Build.mat(Color(0.16, 0.26, 0.42), 0.45, 0.35, 0.0, "paint")
+	for k in 4:
+		var side := Build.pivot(parent, c, Vector3(0, k * 90.0, 0))
+		var out := half + 0.52
+		Build.box(side, Vector3(half * 2.0 + 1.5, 1.7, 1.24), m_brick(), Vector3(0, 0.0, half))
+		Build.box(side, Vector3(half * 2.0 + 1.7, 0.16, 1.44), m_cream(), Vector3(0, 0.92, half))
+		for j in 7:
+			var x := -half + j * half / 3.0
+			Build.box(side, Vector3(0.12, high - 1.0, 0.14), iron, Vector3(x, 0.95 + (high - 1.0) * 0.5, out))
+		for y: float in [0.42, 0.74]:
+			Build.box(side, Vector3(half * 2.0, 0.12, 0.13), iron, Vector3(0, high * y + 0.5, out))
+		# Fanlights in the top row
+		for j in 6:
+			var x := -half + (j + 0.5) * half / 3.0
+			for q in 5:
+				var a := (q + 0.5) * PI / 5.0
+				var r := half / 6.0
+				var bar := Build.box(side, Vector3(0.07, r * 0.66, 0.1), iron, Vector3(x + cos(a) * r * 0.95, high * 0.74 + 0.62 + sin(a) * r * 0.95, out))
+				bar.rotation.z = a
+		var post := Vector3(half + 0.1, 0, half + 0.1)
+		Build.box(side, Vector3(1.3, high + 1.4, 1.3), m_cream(), post + Vector3(0, high * 0.5, 0))
+		Build.box(side, Vector3(1.6, 0.3, 1.6), m_brass(), post + Vector3(0, high + 0.6, 0))
+		Build.sphere(side, 0.42, m_brass(), post + Vector3(0, high + 1.15, 0), Vector3.ONE, 16)
+		Build.cyl(side, 0.1, 0.7, m_brass(), post + Vector3(0, high + 1.8, 0), Vector3.ZERO, 0.01, 10)
 
 static func set_lid(y: Dictionary, on: bool) -> void:
 	var l: StaticBody3D = y["lid"]

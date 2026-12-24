@@ -52,7 +52,7 @@ func _make_visual() -> void:
 			else:
 				_tumble = Build.pivot(self, Vector3.ZERO)
 				Build.sphere(_tumble, 0.31, Build.glow(color, 4.0), Vector3.ZERO, Vector3.ONE, 12)
-				Build.mesh(_tumble, _crust_mesh(), Build.mat(color.lerp(Color(0.1, 0.08, 0.09), 0.88), 0.9, 0.0, 0.0, "rock"))
+				Build.mesh(_tumble, _crust_mesh(), Surf.make("rock", color.lerp(Color(0.12, 0.1, 0.11), 0.86), 0.9, 0.0, {"model": true}))
 			var l := OmniLight3D.new()
 			l.light_color = color
 			l.light_energy = 1.5

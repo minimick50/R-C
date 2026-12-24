@@ -11,6 +11,7 @@ const ALIAS := {
 	"dark": "plastic", "gold": "brass", "bronze": "brass", "chrome": "steel", "iron": "metal", "stone": "rock", "fabric": "cloth",
 	"wool": "canvas", "tooth": "bone", "horn": "bone", "claw": "bone", "shell": "chitin", "eye": "enamel", "ceramic": "enamel",
 	"porcelain": "enamel", "crystal": "ice", "leafy": "leaf", "fin": "skin", "trim": "canvas",
+	"coral": "bone", "paper": "canvas", "feather": "fur", "adobe": "plaster", "tile": "tiles", "whale": "skin",
 }
 
 static var _scenes := {}

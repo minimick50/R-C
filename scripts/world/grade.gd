@@ -5,11 +5,11 @@ extends RefCounted
 
 ## [exposure, ambient x, sun x, haze x, saturation, contrast]
 const LOOKS := {
-	"verdance": [1.0, 0.55, 1.75, 0.45, 1.3, 1.16], "halcyon": [1.0, 0.6, 1.6, 0.6, 1.25, 1.14], "tessaly": [0.92, 0.6, 1.6, 0.6, 1.25, 1.16],
-	"solenne": [0.95, 0.55, 1.7, 0.45, 1.28, 1.14], "embrys": [1.05, 0.65, 1.7, 0.6, 1.2, 1.14], "oriel": [0.9, 0.6, 1.8, 0.35, 1.4, 1.2],
-	"kaldra": [1.0, 0.6, 1.7, 0.5, 1.22, 1.14], "meridian": [1.08, 0.7, 1.7, 0.55, 1.25, 1.14], "seren": [0.8, 0.5, 1.7, 0.18, 1.5, 1.26],
-	"haven": [1.0, 0.55, 1.75, 0.5, 1.3, 1.16], "vesper": [1.1, 0.75, 1.6, 0.7, 1.2, 1.14], "farthing": [0.97, 0.55, 1.7, 0.5, 1.28, 1.15],
-	"jubilee": [1.1, 0.72, 1.7, 0.6, 1.25, 1.14],
+	"verdance": [1.0, 0.64, 1.75, 0.45, 1.3, 1.16], "halcyon": [1.0, 0.7, 1.6, 0.6, 1.25, 1.14], "tessaly": [0.92, 0.7, 1.6, 0.6, 1.25, 1.16],
+	"solenne": [0.95, 0.64, 1.7, 0.45, 1.28, 1.14], "embrys": [1.05, 0.75, 1.7, 0.6, 1.2, 1.14], "oriel": [0.9, 0.7, 1.8, 0.35, 1.4, 1.2],
+	"kaldra": [1.0, 0.7, 1.7, 0.5, 1.22, 1.14], "meridian": [1.08, 0.81, 1.7, 0.55, 1.25, 1.14], "seren": [0.8, 0.58, 1.7, 0.18, 1.5, 1.26],
+	"haven": [1.0, 0.64, 1.75, 0.5, 1.3, 1.16], "vesper": [1.1, 0.87, 1.6, 0.7, 1.2, 1.14], "farthing": [0.97, 0.64, 1.7, 0.5, 1.28, 1.15],
+	"jubilee": [1.1, 0.84, 1.7, 0.6, 1.25, 1.14],
 }
 
 ## What has settled on roofs, rocks and ruins, how much of it, how soaked everything is, and how dark the clouds' shadows are.
@@ -64,9 +64,13 @@ static func apply(scene: Node) -> void:
 			sun.light_energy *= float(k[2])
 			if sun.shadow_enabled:
 				sun.directional_shadow_max_distance = [60.0, 90.0, 120.0][Game.quality]
+				# Without this a cliff stops casting its shadow on anything close to the camera
+				sun.directional_shadow_pancake_size = 140.0
 				sun.directional_shadow_split_1 = 0.07
 				sun.directional_shadow_split_2 = 0.18
 				sun.directional_shadow_split_3 = 0.45
 				sun.directional_shadow_fade_start = 0.85
-				sun.shadow_blur = 1.0
-				sun.light_angular_distance = 0.4 if Game.quality >= 2 else 0.0
+				# Softness comes from the blur. An angular size would do it by looking for what casts the shadow, and it cannot find a cliff
+				# far away: the ground close by was lit as if there were none, in a pattern of dots.
+				sun.shadow_blur = 1.3
+				sun.light_angular_distance = 0.0

@@ -16,6 +16,7 @@ var life := 3.0
 var color := Color(1, 0.6, 0.2)
 var explode_radius := 0.0
 var exclude: Array[RID] = []
+var at_bosses := false        # Pip leaves targets, locks and switches alone unless he is shooting at a boss
 var target_marker: MeshInstance3D = null
 var homing_target: Node3D = null
 var turn_rate := 0.0
@@ -61,6 +62,12 @@ func _make_visual() -> void:
 		"pellet":
 			var pb := Build.capsule(self, 0.035, 0.5, Build.glow(color, 5.0), Vector3.ZERO, Vector3(90, 0, 0))
 			pb.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		"pip", "pip_big":
+			var r := 0.05 if kind == "pip" else 0.15
+			var pea := Build.sphere(self, r, Build.glow(color, 5.0), Vector3.ZERO, Vector3.ONE, 8)
+			pea.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			var tail := Build.cyl(self, r * 0.7, r * 7.0, Build.glow(Color(color, 0.6), 2.5), Vector3(0, 0, r * 3.5), Vector3(-90, 0, 0), 0.0, 8)
+			tail.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		_:
 			var b := Build.capsule(self, 0.07, 0.9, Build.glow(color, 5.0), Vector3.ZERO, Vector3(90, 0, 0))
 			b.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -74,7 +81,7 @@ func _orient() -> void:
 func _physics_process(delta: float) -> void:
 	life -= delta
 	if life <= 0.0:
-		if kind == "pellet":
+		if kind == "pellet" or kind == "pip":
 			queue_free()
 		else:
 			_finish(global_position, null)
@@ -109,7 +116,7 @@ func _physics_process(delta: float) -> void:
 	q.collide_with_areas = false
 	q.exclude = exclude
 	if team == "player":
-		q.collision_mask = LAYER_WORLD | LAYER_ENEMY | LAYER_TARGET
+		q.collision_mask = LAYER_WORLD | LAYER_ENEMY | (LAYER_TARGET if at_bosses or not kind.begins_with("pip") else 0)
 	else:
 		q.collision_mask = LAYER_WORLD | LAYER_PLAYER
 	var hit := get_world_3d().direct_space_state.intersect_ray(q)
@@ -130,7 +137,7 @@ func _finish(pos: Vector3, collider: Object) -> void:
 			if direct != null and not direct.is_in_group("enemy" if team == "player" else "player"):
 				direct.take_damage(damage, global_position, kind)
 	else:
-		if kind == "pellet":
+		if kind == "pellet" or kind == "pip":
 			FX.sparks(pos, color, 3, 3.0)
 		else:
 			FX.flash(pos, color, 0.25, 0.1)

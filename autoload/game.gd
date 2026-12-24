@@ -273,7 +273,7 @@ func damage_multiplier() -> float:
 
 func weapon_damage(weapon: String, base: float) -> float:
 	var per_rank := {"blaster": 0.3, "crossbow": 0.3, "phaser": 0.3, "wrench": 0.35, "scattergun": 0.3, "arc": 0.3, "seeker": 0.3,
-		"frost": 0.3, "prism": 0.3, "grav": 0.3, "disc": 0.3, "tether": 0.3, "uplink": 0.3, "glider": 0.3, "postmark": 0.3}
+		"frost": 0.3, "prism": 0.3, "grav": 0.3, "disc": 0.3, "tether": 0.3, "uplink": 0.3, "glider": 0.3, "postmark": 0.3, "pip": 0.3}
 	return base * damage_multiplier() * (1.0 + upgrades.get(weapon, 0) * per_rank.get(weapon, 0.25)) * Mastery.damage_bonus(weapon)
 
 const WORLD_ORDER := ["verdance", "halcyon", "tessaly", "solenne", "embrys", "oriel", "kaldra", "meridian", "seren", "haven", "vesper", "farthing", "jubilee"]

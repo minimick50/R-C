@@ -20,7 +20,7 @@ paint(paint_orange=((0.92, 0.45, 0.13), 0.38, 0.15), paint_cream=((0.93, 0.9, 0.
       metal_gun=((0.42, 0.44, 0.48), 0.34, 0.85), steel_part=((0.66, 0.68, 0.72), 0.3, 0.9), dark_grip=((0.12, 0.12, 0.14), 0.65, 0.1), brass_part=((0.84, 0.62, 0.3), 0.28, 0.9), wood_stock=((0.46, 0.3, 0.17), 0.7, 0), leather_wrap=((0.38, 0.24, 0.15), 0.6, 0),
       glow_amber=((1.0, 0.6, 0.2), 0.2, 0, 3.0), glow_green=((0.5, 1.0, 0.4), 0.2, 0, 3.0), glow_cyan=((0.4, 0.8, 1.0), 0.2, 0, 3.2), glow_pink=((1.0, 0.35, 0.55), 0.2, 0, 3.0), glow_lilac=((0.75, 0.6, 1.0), 0.2, 0, 3.5), glow_teal=((0.3, 1.0, 0.8), 0.2, 0, 3.5), glow_ice=((0.55, 0.88, 1.0), 0.2, 0, 3.0),
       paint_krell=((0.95, 0.7, 0.13), 0.42, 0.2), paint_black=((0.09, 0.09, 0.11), 0.5, 0.3), glow_krell=((1.0, 0.36, 0.14), 0.2, 0, 3.2),
-      glow_prism=((1.0, 0.78, 0.95), 0.2, 0, 3.0), glow_white=((1.0, 1.0, 1.0), 0.2, 0, 5.0), glow_grav=((0.72, 0.55, 1.0), 0.2, 0, 3.5), glow_disc=((0.55, 0.95, 0.85), 0.2, 0, 2.4), glow_gold=((1.0, 0.85, 0.3), 0.2, 0, 3.0))
+      glow_prism=((1.0, 0.78, 0.95), 0.2, 0, 3.0), glow_white=((1.0, 1.0, 1.0), 0.2, 0, 5.0), glow_grav=((0.72, 0.55, 1.0), 0.2, 0, 3.5), glow_disc=((0.55, 0.95, 0.85), 0.2, 0, 2.4), glow_gold=((1.0, 0.85, 0.3), 0.2, 0, 3.0), glow_pea=((0.55, 1.0, 0.45), 0.2, 0, 3.0))
 def want(n):
     return not ONLY or n in ONLY
 
@@ -335,3 +335,78 @@ if want("commander"):
         return np.minimum(bands, rail)
     go("gun_commander", [piece("paint_krell", frame, 2000), piece("metal_gun", dark, 3400), piece("paint_black", black, 1500),
                          piece("glow_krell", lambda Q: np.min(np.stack([box(sym(Q), (0.056, 0.062, 0.200), (0.007, 0.027, 0.047), 0.005), disc(sym(Q), (0.026, 0.078, 0.835), Z, 0.017, 0.006, 0.003), disc(Q, (0, -0.005, 0.575), Z, 0.028, 0.006, 0.003)] + [disc(Q, (0.052 * math.cos(k * 1.257), -0.070 + 0.052 * math.sin(k * 1.257), 0.268), Z, 0.011, 0.006, 0.003) for k in range(5)]), axis=0), 900)], view=((0, 0.03, 0.3), 2.0, -62))
+
+# Pip's own: a toy of a thing with a glass bubble full of peas. The drum and the crown are only worn once he has earned them.
+if want("pip"):
+    def little_grip(Q):
+        a = math.radians(-16)
+        ax = [X, V(0, math.cos(a), math.sin(a)), V(0, -math.sin(a), math.cos(a))]
+        d = box(Q, (0, -0.045, -0.004), (0.015, 0.048, 0.021), 0.013, ax)
+        guard = chain(Q, [(0, -0.004, 0.022), (0, -0.040, 0.030), (0, -0.046, 0.050), (0, -0.030, 0.066), (0, 0.004, 0.068)], [0.0055] * 5, 0.008)
+        return np.minimum(d + 0.0022 * np.cos(Q[:, 1] * 300) * step(0.0, 0.015, Q[:, 2] + 0.004), guard)
+
+    def pod(Q):
+        d = smin(ell(Q, (0, 0.034, 0.040), (0.040, 0.040, 0.074)), box(Q, (0, 0.022, 0.010), (0.026, 0.026, 0.046), 0.018), 0.03)
+        fin, _ = blade(Q, [(0, 0.040, -0.026), (0, 0.062, -0.052), (0, 0.076, -0.090)], [0.024, 0.018, 0.004], [0.0075, 0.006, 0.003], (0, 0.5, 1))
+        side, _ = blade(sym(Q), [(0.028, 0.030, -0.014), (0.050, 0.030, -0.046), (0.060, 0.026, -0.080)], [0.017, 0.013, 0.003], [0.006, 0.005, 0.003], (0, 0.2, 1))
+        return groove(np.minimum(smin(d, fin, 0.012), smin(d, side, 0.010)), Q[:, 2] - 0.060, 0.0025, 0.003)
+
+    def snout(Q):
+        d = lathe([(0.085, 0.030), (0.110, 0.022), (0.150, 0.022), (0.168, 0.030), (0.196, 0.038), (0.212, 0.034)], 0.034)(Q)
+        d = smax(d, -cap(Q, (0, 0.034, 0.186), (0, 0.034, 0.26), 0.022), 0.004)
+        seat = hoop(Q, (0, 0.074, 0.030), Y, 0.024, 0.006, 0.008)
+        return np.min(np.stack([d, seat, hoop(Q, (0, 0.034, 0.090), Z, 0.032, 0.006, 0.009), studs([(0.034, 0.048, 0.004), (0.034, 0.020, 0.004)], 0.005)(Q)]), axis=0)
+
+    def bubble(Q):
+        peas = np.minimum(ell(Q, (0, 0.092, 0.030), (0.027, 0.026, 0.027)), hoop(Q, (0, 0.034, 0.198), Z, 0.024, 0.004, 0.005))
+        return np.minimum(peas, rows(ring_at(0.034, 0.024, 0.0045, 0.006), (0.122, 0.138))(Q))
+
+    def drum(Q):
+        d = groove(groove(disc(Q, (0, -0.004, 0.092), X, 0.040, 0.021, 0.007), Q[:, 0] - 0.012, 0.002, 0.003), Q[:, 0] + 0.012, 0.002, 0.003)
+        return np.minimum(d, disc(Q, (0, -0.004, 0.092), X, 0.013, 0.028, 0.004))
+
+    def drum_glow(Q):
+        a = np.arctan2(Q[:, 1] + 0.004, Q[:, 2] - 0.092)
+        k = np.round(a / (math.pi / 3)) * math.pi / 3
+        P = sym(Q)
+        return np.linalg.norm(P - np.stack([np.full(len(P), 0.020), -0.004 + 0.026 * np.sin(k), 0.092 + 0.026 * np.cos(k)], axis=1), axis=1) - 0.0062
+
+    def crown(Q):
+        d = lathe([(0.176, 0.036), (0.200, 0.042), (0.226, 0.054), (0.246, 0.072), (0.254, 0.074)], 0.034)(Q)
+        d = smax(d, -lathe([(0.190, 0.024), (0.215, 0.032), (0.240, 0.052), (0.262, 0.070), (0.300, 0.080)], 0.034)(Q), 0.004)
+        P = spin(Q, 0.034, 5, math.pi / 2)
+        return np.minimum(d, ell(P, (0.074, 0.0, 0.252), (0.008, 0.008, 0.010)))
+
+    def crown_glow(Q):
+        return np.minimum(hoop(Q, (0, 0.034, 0.222), Z, 0.056, 0.005, 0.006), hoop(Q, (0, 0.034, 0.170), Z, 0.035, 0.005, 0.006))
+
+    go("gun_pip", [piece("dark_grip", little_grip, 420, 0.0032, 0.01), piece("paint_orange", pod, 1100, 0.0032, 0.012), piece("brass_part", snout, 1200, 0.0032, 0.012),
+                   piece("glow_pea", bubble, 520, 0.0032, 0.01)],
+       [("Drum", (0, 0, 0), [piece("paint_cream", drum, 620, 0.0032, 0.01), piece("glow_pea", drum_glow, 260, 0.0028, 0.008)]),
+        ("Crown", (0, 0, 0), [piece("brass_part", crown, 1100, 0.0032, 0.012), piece("glow_gold", crown_glow, 420, 0.003, 0.01)])], ((0, 0.03, 0.09), 0.62, -62), False)
+
+# What the shops sell for him, made to hang on his hips: a first aid pouch and three poppers
+if want("pipkit"):
+    def pouch(Q):
+        d = box(Q, (0, 0, 0), (0.024, 0.044, 0.052), 0.014)
+        return groove(d, Q[:, 1] - 0.012 - 0.35 * np.abs(Q[:, 2]) * 0.4, 0.0025, 0.004)
+
+    def cross(Q):
+        return np.minimum(box(Q, (0.025, -0.012, 0), (0.005, 0.020, 0.0065), 0.002), box(Q, (0.025, -0.012, 0), (0.005, 0.0065, 0.020), 0.002))
+
+    def buckle(Q):
+        return np.minimum(box(Q, (0.025, 0.022, 0), (0.005, 0.008, 0.010), 0.002), hoop(Q, (0, 0.050, 0), X, 0.012, 0.004, 0.005))
+
+    def balls(Q):
+        return np.min(np.stack([ball(Q, (0, 0, z), 0.0215) for z in (-0.050, 0.0, 0.050)]), axis=0)
+
+    def bands(Q):
+        return np.min(np.stack([np.minimum(hoop(Q, (0, 0, z), Y, 0.0215, 0.0035, 0.005), cap(Q, (0, 0.020, z), (0, 0.034, z), 0.006, 0.0045)) for z in (-0.050, 0.0, 0.050)]
+                               + [box(Q, (-0.012, 0.034, 0), (0.005, 0.007, 0.076), 0.004)]), axis=0)
+
+    def sparks(Q):
+        return np.min(np.stack([ball(Q, (0, 0.040, z), 0.0068) for z in (-0.050, 0.0, 0.050)]), axis=0)
+    go("pip_pouch", [piece("paint_cream", pouch, 420, 0.003, 0.01), piece("paint_pink", cross, 160, 0.0026, 0.006), piece("brass_part", buckle, 260, 0.0026, 0.006)],
+       (), ((0, 0, 0), 0.4, -62), False)
+    go("pip_poppers", [piece("paint_teal", balls, 520, 0.003, 0.01), piece("brass_part", bands, 520, 0.0026, 0.006), piece("glow_pea", sparks, 160, 0.0024, 0.005)],
+       (), ((0, 0, 0), 0.4, -62), False)

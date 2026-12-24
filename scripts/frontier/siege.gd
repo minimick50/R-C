@@ -10,6 +10,7 @@ signal lost
 var waves: Array = []
 var gates: Array = []            # where they come from
 var reach := 45.0                # how far Jax may go
+var spread := 3.0                # how far from a gate they may appear: keep it small where there are walls about
 var running := false
 var number := -1
 var foes: Array = []
@@ -59,7 +60,7 @@ func _process(delta: float) -> void:
 	for kind in waves[number]:
 		var big := String(kind).begins_with("*")
 		var g: Vector3 = gates[(i + number) % gates.size()]
-		var p := g + Vector3(randf_range(-3, 3), 0, randf_range(-3, 3))
+		var p := g + Vector3(randf_range(-spread, spread), 0, randf_range(-spread, spread))
 		p.y = maxf(p.y, Terrain.height_at(p.x, p.z)) + 0.5
 		var e := Enemy.create(String(kind).trim_prefix("*"), p + Vector3.UP * (4.0 if kind in ["hornet", "paperwing"] else 0.0), big)
 		get_parent().add_child(e)

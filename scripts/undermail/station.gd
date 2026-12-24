@@ -268,6 +268,7 @@ func _hall_fight(side: int) -> void:
 	n.add_child(siege)
 	siege.position = Vector3(0, 0, 17.0)
 	siege.reach = 40.0
+	siege.spread = 1.2
 	var few: Array = foes
 	siege.waves = [[few[0], few[0], few[1]], [few[1], few[0], few[1], few[0]], [few[2], few[1], few[0]] if hard < 0.6 else [few[2], few[2], few[1], few[0]]]
 	siege.gates = [n.to_global(Vector3(-5.0, 0, 30.0)), n.to_global(Vector3(4.8, 0, 28.0)), n.to_global(Vector3(0, 0, 25.0))]

@@ -33,6 +33,12 @@ const SHOP := [
 	{"id": "tether", "name": "Lumen Tether: Long Reach", "desc": "+6 m tether reach and +1 s hang time per rank", "cost": [200, 300, 420], "max": 3},
 	{"id": "uplink", "name": "Pip Uplink: Overclock",
 	"desc": "Pip hacks 30% faster, reaches 5 m further and jams robots 1 s longer per rank", "cost": [220, 320, 440], "max": 3},
+	{"id": "pip", "name": "Pip: Bigger Peas", "desc": "Pip's blaster hits 30% harder per rank", "cost": [45, 110, 190], "max": 3},
+	{"id": "pip_trigger", "name": "Pip: Itchy Trigger Finger", "desc": "Pip fires 15% sooner per rank", "cost": [60, 130, 220], "max": 3},
+	{"id": "pip_patch", "name": "Pip: First Aid Pouch",
+	"desc": "When you are badly hurt, Pip throws you a patch worth 25% of your health. Each further rank adds 10%", "cost": [80, 160, 260], "max": 3},
+	{"id": "pip_pop", "name": "Pip: Belt of Poppers",
+	"desc": "When robots crowd in, Pip throws a popper that stops them in their tracks, longer per rank", "cost": [90, 180, 280], "max": 3},
 	{"id": "glider", "name": "Gust Glider: Wide Wings", "desc": "Glide faster and sink slower per rank", "cost": [240, 340, 460], "max": 3},
 	{"id": "postmark", "name": "Postmark: Fresh Ink", "desc": "Postmarks last 15 s longer and land 30% harder per rank", "cost": [260, 360, 480], "max": 3},
 	{"id": "ship_guns", "name": "Kestrel: Twin Cannons", "desc": "+25% cannon damage in space per rank", "cost": [150, 260, 380], "max": 3},
@@ -439,7 +445,7 @@ func _build_training() -> void:
 	grid.add_theme_constant_override("v_separation", 8)
 	_content.add_child(grid)
 	for id in Mastery.WEAPONS:
-		var got: bool = Game.weapons.has(id)
+		var got: bool = Game.weapons.has(id) or id == "pip"
 		var w: Array = Mastery.WEAPONS[id]
 		var card := PanelContainer.new()
 		card.custom_minimum_size = Vector2(174, 92)
@@ -964,17 +970,25 @@ func _draw_map() -> void:
 func _build_shop() -> void:
 	_title(shop_title)
 	_text("You have %d credits." % Game.credits, 20, Color(1.0, 0.85, 0.4))
-	var grid := GridContainer.new()
-	grid.columns = 2
-	grid.add_theme_constant_override("h_separation", 20)
-	grid.add_theme_constant_override("v_separation", 10)
-	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var scroll := ScrollContainer.new()
 	scroll.custom_minimum_size = Vector2(1100, 570)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	scroll.follow_focus = true
 	_content.add_child(scroll)
-	scroll.add_child(grid)
+	var shelves := VBoxContainer.new()
+	shelves.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	shelves.add_theme_constant_override("separation", 12)
+	scroll.add_child(shelves)
+	var grids := {}
+	for shelf in ["pip", "jax"]:
+		shelves.add_child(UI.label({"jax": "FOR JAX", "pip": "FOR PIP"}[shelf], 22, {"jax": UI.ORANGE, "pip": UI.CYAN}[shelf], UI.title_font))
+		var g := GridContainer.new()
+		g.columns = 2
+		g.add_theme_constant_override("h_separation", 20)
+		g.add_theme_constant_override("v_separation", 10)
+		g.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		shelves.add_child(g)
+		grids[shelf] = g
 	for item in SHOP:
 		var rank := _rank(item["id"])
 		var maxed: bool = rank >= item["max"]
@@ -993,13 +1007,14 @@ func _build_shop() -> void:
 		var cost: int = 0 if maxed else item["cost"][min(rank, item["cost"].size() - 1)]
 		var card := PanelContainer.new()
 		card.add_theme_stylebox_override("panel", UI.box(Color(0.1, 0.15, 0.23), 12, Vector2(14, 10)))
-		grid.add_child(card)
+		grids["pip" if item["id"] in ["pip", "pip_trigger", "pip_patch", "pip_pop", "uplink"] else "jax"].add_child(card)
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 14)
 		card.add_child(row)
 		var pic: String = {"tether": "link", "uplink": "broadcast", "glider": "parachute", "postmark": "stamp", "ship_guns": "crosshair",
 			"ship_shield": "shield", "ship_engine": "rocket-launch", "ship_missiles": "paper-plane-tilt", "armor": "shield",
-			"quiver": "package", "refill": "package", "medkit": "first-aid-kit"}.get(item["id"], "gun_" + item["id"])
+			"quiver": "package", "refill": "package", "medkit": "first-aid-kit", "pip_trigger": "lightning", "pip_patch": "first-aid-kit",
+			"pip_pop": "star"}.get(item["id"], "gun_" + item["id"])
 		row.add_child(UI.image(pic, Vector2(104, 70) if pic.begins_with("gun_") else Vector2(104, 52), Color.WHITE if pic.begins_with("gun_") else UI.ORANGE))
 		var box := VBoxContainer.new()
 		box.custom_minimum_size = Vector2(384, 0)

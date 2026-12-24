@@ -130,6 +130,17 @@ The Windows program itself can be opened here under Wine, without a window: `env
 Without `env -i` Wine falls over on this machine. Worth doing before every upload.
 Before taking out something that looks unused, look for its name in every script: the engine's own warning only knows about the script it is in (Humanoid.stepped is used by the player).
 
+Pip on his feet (24 December).
+The player asked for Pip out of the camera, on the floor, with a small blaster that gets better. pip.gd is his body and where he goes; pip_gun.gd is the blaster, the pouch and the poppers. His position is now the spot
+between his feet (it used to be the middle of his head). Pip.SPOTS are the places he may stand, seen from Jax with the camera behind; _in_view says whether a place is between the camera and the view, and _keep_clear turns him to
+glass if he is caught there. _needs_wings lists everything that makes him fly instead of walk: anything new that throws Jax about should be added to it. He has no collider: nothing can hit him, and he never blocks a shot.
+He levels up in Mastery as the weapon "pip" (his own hits, and a fifth of whatever Jax's weapons learn; PIP_SHARE), and the shop sells "pip", "pip_trigger", "pip_patch" and "pip_pop" (Game.upgrades). A save from before gets a Pip who has
+been learning all along. His shots are the kinds "pip" and "pip_big"; they pass through targets, locks and switches so that he never solves a puzzle by accident, except when he is shooting at a boss.
+Legs are worked out from the walking pace in _pose_ground, which sets the body at the height that puts the lower foot on the floor. Models: gun_pip, pip_pouch and pip_poppers in tools/blender/guns.py.
+Test: tools/dev/pip_test.gd counts how often he stands in the way, world by world (under 6% of the time with Jax turning about wildly, and never once he stands still); with CC_FIGHT=1 it also fights, patches, bumps fists and shops.
+Found on the way, and old: in the Undermail's fight halls a robot could appear behind the locked side door, and the fight then never ended. Siege.spread keeps them by their gate (small indoors). A duneborer that gets no nearer
+now goes under whatever is in its way (Enemy._dig_under). All thirteen stations have since been played through.
+
 Still to do, best first:
 1. Somebody should play it: difficulty curve, contract par times, how the music and sounds actually sound, speed on a real Windows PC.
 2. More halls for the Undermail.

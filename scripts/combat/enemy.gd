@@ -60,7 +60,7 @@ var last_hit := -100.0
 const SHOVE := {
 	"blaster": [0.9, 0.0, 0.0], "frost": [0.3, 0.0, 0.0], "phaser": [0.0, 0.0, 0.0], "pellet": [1.7, 0.35, 0.12], "bolt": [7.0, 1.0, 0.35],
 	"wrench": [6.0, 1.2, 0.35], "wrench_heavy": [11.0, 8.0, 0.9], "wrench_slam": [7.0, 7.0, 0.8], "arc": [0.0, 0.0, 0.18],
-	"seeker": [4.0, 2.0, 0.2], "prism": [3.0, 0.0, 0.15],
+	"seeker": [4.0, 2.0, 0.2], "prism": [3.0, 0.0, 0.15], "pip": [0.25, 0.0, 0.0], "pip_big": [4.0, 1.5, 0.25],
 	"prism_full": [8.0, 2.0, 0.4], "disc": [3.0, 0.5, 0.2], "grav": [5.0, 3.0, 0.4], "tether": [0.0, 0.0, 0.0],
 }
 const HORNET_AIM := 0.42        # how long a hornet takes aim, in seconds
@@ -101,6 +101,9 @@ var burrowed := false
 var _fin: Node3D
 var _warn: MeshInstance3D
 var _dust_t := 0.0
+var _dig_t := 0.0            # a borer that gets no nearer goes under whatever is in its way
+var _dig_from := 0.0
+var _dig_wall := false
 var _orbit := 1.0
 var frozen_t := 0.0
 var _chill := 0.0
@@ -735,6 +738,15 @@ func _duneborer(delta: float, to_player: Vector3, dist: float) -> void:
 		if _dust_t <= 0.0 and Vector3(velocity.x, 0, velocity.z).length() > 1.0:
 			_dust_t = 0.12
 			FX.sparks(global_position + Vector3.UP * 0.2, Color(0.9, 0.74, 0.5), 3, 2.5)
+	if burrowed and active:
+		_dig_wall = _dig_wall or is_on_wall()
+		_dig_t += delta
+		if _dig_t > 1.0:
+			if _dig_wall and dist > 5.0 and dist > _dig_from - 1.0:
+				_dig_under(flat.normalized())
+			_dig_t = 0.0
+			_dig_from = dist
+			_dig_wall = false
 	if move.length() > 0.1 and _ledge_ahead(move):
 		move = Vector3.ZERO
 	if is_on_wall() and move.length() > 0.1:
@@ -935,6 +947,25 @@ func _float_in_well(delta: float) -> void:
 	_anim += delta
 	if _humanoid:
 		_humanoid.hurt()
+
+## Up again on the far side of a crate, a wall or a shut door: the first clear bit of the same floor, two to eight metres on.
+func _dig_under(way: Vector3) -> void:
+	var space := get_world_3d().direct_space_state
+	var room := PhysicsShapeQueryParameters3D.new()
+	var ball := SphereShape3D.new()
+	ball.radius = cfg["radius"]
+	room.shape = ball
+	room.collision_mask = 1
+	for k in range(4, 17):
+		var at := global_position + way * k * 0.5
+		var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(at + Vector3.UP * 2.5, at + Vector3.DOWN, 1))
+		if hit.is_empty() or absf(hit.position.y - global_position.y) > 0.6:
+			continue
+		room.transform.origin = hit.position + Vector3.UP * (float(cfg["radius"]) + 0.25)
+		if space.intersect_shape(room, 1).is_empty():
+			FX.sparks(global_position + Vector3.UP * 0.2, Color(0.9, 0.74, 0.5), 8, 3.0)
+			global_position = hit.position + Vector3.UP * 0.05
+			return
 
 func _ledge_ahead(move: Vector3) -> bool:
 	## Stops walkers stepping off a drop (sky platforms) while chasing
@@ -1207,7 +1238,7 @@ func take_damage(amount: float, from: Vector3, kind := "") -> void:
 	_last_from = from
 	var beast := type in ["rimeback", "duneborer", "duskhound"]
 	Sfx.play_at("imp_beast" if beast else ("imp_stone" if type in ["golem", "magmite"] else "imp_robot"), global_position,
-		-6.0 if kind in ["phaser", "frost", "pellet"] else -3.0)
+		-13.0 if kind == "pip" else -6.0 if kind in ["phaser", "frost", "pellet"] else -3.0)
 	var push := global_position - from
 	push.y = 0
 	push = push.normalized()
@@ -1236,7 +1267,7 @@ func take_damage(amount: float, from: Vector3, kind := "") -> void:
 		if _flinch:
 			_flinch.kill()
 		_flinch = create_tween().set_parallel(true)
-		_model.rotation.x = (-0.24 if front else 0.24) / weight * (0.4 if kind in ["phaser", "frost"] else 1.0)
+		_model.rotation.x = (-0.24 if front else 0.24) / weight * (0.4 if kind in ["phaser", "frost", "pip"] else 1.0)
 		_model.scale = Vector3(1.06, 0.94, 1.06) * base
 		_flinch.tween_property(_model, "rotation:x", 0.0, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 		_flinch.tween_property(_model, "scale", Vector3.ONE * base, 0.14)
@@ -1408,6 +1439,8 @@ func _die() -> void:
 	Rogues.beat(type)
 	Game.add_xp(cfg["xp"] * (2 if elite else 1))
 	Mastery.gain(_last_kind, cfg["xp"] * (2 if elite else 1) * 0.5)
+	if _last_kind.begins_with("pip"):
+		get_tree().call_group("pip", "scored")
 	if Mastery.rank("overkill") > 0 and _last_kind != "":
 		var mid := global_position + Vector3.UP
 		FX.explosion(mid, 3.5, Color(1.0, 0.6, 0.25))

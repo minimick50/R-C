@@ -19,11 +19,14 @@ const WEAPONS := {
 	"grav": ["Grav Sling", "Event Horizon", "Wells hit a third harder", "Wells reach much further", Color(0.6, 0.4, 1.0)],
 	"disc": ["Ricochet Disc", "Twin Moons", "Two more bounces", "Four more bounces, and hits a third harder", Color(0.5, 1.0, 0.95)],
 	"wrench": ["Omni-Wrench", "Worldbreaker", "Longer reach", "The third swing shakes the ground all round", Color(1.0, 0.8, 0.35)],
+	"pip": ["Pip's Peashooter", "Big Pea", "Pip fires in bursts of three", "Every fourth burst starts with a pea that explodes", Color(0.6, 1.0, 0.5)],
 }
+const PIP_SHARE := 0.2                             # of what Jax's weapons learn, Pip picks up this much by watching
 
 ## What each kind of hit counts towards.
 const KIND := {"blaster": "blaster", "bolt": "crossbow", "phaser": "phaser", "pellet": "scattergun", "arc": "arc", "seeker": "seeker",
-	"frost": "frost", "disc": "disc", "wrench": "wrench", "wrench_heavy": "wrench", "wrench_slam": "wrench"}
+	"frost": "frost", "disc": "disc", "wrench": "wrench", "wrench_heavy": "wrench", "wrench_slam": "wrench",
+	"pip": "pip", "pip_big": "pip"}
 
 ## id: [name, what one rank does, most ranks, points each, icon, branch]
 const SKILLS := {
@@ -38,7 +41,7 @@ const SKILLS := {
 	"spite": ["Spite", "Hit 15% harder below a third of your health", 2, 1, "fire", 1],
 	"overkill": ["Overkill", "Defeated robots explode", 1, 3, "star", 1],
 	"magnet": ["Magnet", "Pick things up from 3 m further away", 2, 1, "magnet", 2],
-	"zapper": ["Pip Pops Off", "Pip zaps nearby enemies, harder each rank", 3, 1, "robot", 2],
+	"zapper": ["Pip Pops Off", "Pip's blaster hits 25% harder", 3, 1, "robot", 2],
 	"medic": ["Field Nurse", "Health comes back sooner and faster", 2, 1, "first-aid-kit", 2],
 	"nose": ["Nose for Money", "Find 10% more credits", 3, 1, "coins", 2],
 	"ears": ["Big Ears", "Pip hears lost caches from twice as far", 1, 2, "package", 2],
@@ -102,7 +105,11 @@ static func gain(kind: String, amount: float) -> void:
 	grow(weapon_of(kind), amount)
 
 static func grow(id: String, amount: float) -> void:
-	if id == "" or not WEAPONS.has(id) or weapon_level(id) >= 5:
+	if id == "" or not WEAPONS.has(id):
+		return
+	if id != "pip":
+		grow("pip", amount * PIP_SHARE)
+	if weapon_level(id) >= 5:
 		return
 	var before := weapon_level(id)
 	Game.flags["mx_" + id] = weapon_xp(id) + int(ceil(amount * (1.0 + 0.25 * rank("school"))))

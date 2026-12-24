@@ -129,7 +129,7 @@ func _build_scene() -> void:
 	cam.far = 900.0
 	add_child(cam)
 
-## Jax stands at ease with his blaster out and the wrench on his back; Pip hovers at his shoulder.
+## Jax stands at ease with his blaster out and the wrench on his back; Pip stands beside him.
 func _build_heroes() -> void:
 	var spot := Vector3(1.55, -0.02, 5.0)
 	jax = Humanoid.new()
@@ -149,7 +149,7 @@ func _build_heroes() -> void:
 	pip = Pip.new()
 	add_child(pip)
 	pip.set_physics_process(false)
-	pip.perch = spot + Vector3(-1.15, 1.72, 0.15)
+	pip.perch = spot + Vector3(-1.05, 0.0, 0.25)
 	pip.position = pip.perch
 	pip.rotation_degrees.y = 14.0
 

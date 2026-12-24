@@ -473,6 +473,9 @@ func _draw_stats() -> void:
 		if Game.flags.has(g[0]):
 			_icon(g[1], Rect2(gx, y + 53, 24, 24), g[3] if g[2] else Color(g[3], 0.35))
 			gx -= 34.0
+	var pip := get_tree().get_first_node_in_group("pip") as Pip
+	if pip and pip.gun and Game.upgrades.get("pip_patch", 0) > 0:
+		_icon("first-aid-kit", Rect2(gx, y + 53, 24, 24), Color(0.5, 1.0, 0.6, lerpf(0.2, 1.0, pip.gun.patch_ready())))
 
 const SLOTS := ["blaster", "crossbow", "phaser", "scattergun", "arc", "seeker", "frost", "prism", "grav", "disc"]
 

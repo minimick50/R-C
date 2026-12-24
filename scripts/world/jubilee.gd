@@ -671,6 +671,24 @@ func _build_big_top() -> void:
 		var wall := Build.solid_box(self, Vector3(w, 9.0, 0.7), Fairground.m_red() if k % 2 == 0 else Fairground.m_white(),
 			p + Vector3(0, 4.5, 0), Vector3(0, -rad_to_deg(a) + 90.0, 0))
 		Build.box(wall, Vector3(w, 0.4, 1.2), Fairground.m_gold(), Vector3(0, 4.6, 0))
+	# The whole fair has come to watch, from a terrace behind the wall
+	var watching := []
+	for k in range(2, n - 2):
+		var a := gate_a + (k + 0.5) * TAU / n
+		var out := Vector3(cos(a), 0, sin(a))
+		var turned := Vector3(0, -rad_to_deg(a) + 90.0, 0)
+		var broad := TAU * (r + 1.5) / n + 0.32
+		var block := Build.solid_box(self, Vector3(broad, 9.5, 2.0), Fairground.m_white() if k % 2 == 0 else Fairground.m_red(),
+			c + out * (r + 1.4) + Vector3(0, 4.75, 0), turned)
+		for g in [[0.36, 0.3], [4.55, 0.3], [-4.45, 0.5]]:
+			Build.box(block, Vector3(broad, g[1], 2.24), Fairground.m_gold(), Vector3(0, g[0], 0))
+		if k % 2 == 1:
+			Build.sphere(self, 0.3, Fairground.m_bulb(), c + out * (r + 2.55) + Vector3(0, 5.1, 0), Vector3.ONE, 14)
+		for j in 3:
+			var b := a + (j - 1) * TAU / n * 0.32
+			watching.append(Transform3D(Basis(Vector3.UP, atan2(-cos(b), -sin(b))),
+				c + Vector3(cos(b), 0, sin(b)) * (r + 0.95 + 0.35 * (j % 2)) + Vector3(0, 9.5, 0)))
+	Crowd.fill(self, watching, 100.0)
 	var strings := []
 	var poles := []
 	for k in 10:

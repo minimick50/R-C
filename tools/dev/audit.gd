@@ -95,13 +95,12 @@ func _physics_process(_delta: float) -> void:
 			_consider(n, "enemy")
 
 ## The arrow for every quest that is under way: there is one, it points at something that can be seen, and it moves on when one of
-## several things has been done. A quest that belongs to another world has no arrow here, which is as it should be: those are left
-## for whoever reads this to cross off.
+## several things has been done. One that waits on another world points at the ship.
 func _arrows(s: Node) -> void:
 	for q: String in Game.quests:
 		var g: Dictionary = Game.quests[q]
 		var stages: Array = Game.quest_def(q).get("stages", [])
-		if g["done"] or int(g["stage"]) >= stages.size():
+		if g["done"] or int(g["stage"]) >= stages.size() or Game.elsewhere(q):
 			_arrow.erase(q)
 			continue
 		var m: String = stages[int(g["stage"])].get("marker", "")

@@ -1445,9 +1445,14 @@ func _lockables() -> Array:
 		for p in h.parts:
 			if h.can_hurt(p):
 				out.append([h, p])
+	for t in things:
+		if not t["done"] and t["node"].has_node("Crystal"):
+			out.append(t)
 	return out
 
 func _lock_pos(o: Variant) -> Vector3:
+	if o is Dictionary:
+		return o["at"]
 	if not (o is Array) and not is_instance_valid(o):
 		return Vector3(0, -9000, 0)
 	if o is SpaceFoe:
@@ -1459,7 +1464,7 @@ func _fire_missiles() -> void:
 	for o in locks_on:
 		if missiles <= 0:
 			break
-		if not (o is Array) and not is_instance_valid(o):
+		if not (o is Array or o is Dictionary) and not is_instance_valid(o):
 			continue
 		missiles -= 1
 		_missile_cd = 5.0
@@ -1820,6 +1825,8 @@ func _shot_hits(s: Array, a: Vector3, b: Vector3) -> bool:
 	return false
 
 func _ring_lock(t: Dictionary, amount: float) -> void:
+	if t["done"]:
+		return
 	t["hp"] -= amount
 	var c: MeshInstance3D = t["node"].get_node("Crystal")
 	var k := 1.0 - clampf(t["hp"] / (170.0 * toughness), 0.0, 1.0)
@@ -1842,7 +1849,9 @@ func _step_rockets(delta: float) -> void:
 		r["life"] -= delta
 		r["age"] += delta
 		var goal_at := Vector3.INF
-		if r["team"] == 0 and not (r["target"] is Array) and not is_instance_valid(r["target"]):
+		if r["target"] is Dictionary and r["target"]["done"]:
+			r["target"] = null
+		if r["team"] == 0 and not (r["target"] is Array or r["target"] is Dictionary) and not is_instance_valid(r["target"]):
 			r["target"] = foes.pick_random() if not foes.is_empty() else null
 		if r["target"] is Array and not is_instance_valid(r["target"][0]):
 			r["target"] = null
@@ -1854,6 +1863,8 @@ func _step_rockets(delta: float) -> void:
 		elif r["target"] is Array:
 			if (r["target"][0] as SpaceHulk).can_hurt(r["target"][1]):
 				goal_at = (r["target"][0] as SpaceHulk).part_pos(r["target"][1])
+		elif r["target"] is Dictionary:
+			goal_at = r["target"]["at"]
 		var v: Vector3 = r["vel"]
 		var top := 270.0 if r["team"] == 0 else 128.0
 		if goal_at != Vector3.INF and r["age"] > 0.22:
@@ -1875,6 +1886,8 @@ func _step_rockets(delta: float) -> void:
 				if not (r["target"] as SpaceFoe).dodge():
 					(r["target"] as SpaceFoe).hurt(70.0 * (1.0 + 0.25 * Game.upgrades.get("ship_missiles", 0)))
 					crosshair_hit = 1.0
+			elif r["target"] is Dictionary:
+				_ring_lock(r["target"], 85.0 * (1.0 + 0.25 * Game.upgrades.get("ship_missiles", 0)))
 			else:
 				(r["target"][0] as SpaceHulk).hurt_part(r["target"][1], 85.0 * (1.0 + 0.25 * Game.upgrades.get("ship_missiles", 0)))
 				crosshair_hit = 1.0

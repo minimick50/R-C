@@ -172,3 +172,13 @@ when CC_AUDIT=1, so a whole playthrough is looked over at every stage. reach.gd 
 places.gd sends every story character to every place the script ever puts them. clutter.gd finds scenery inside scenery, hanging, or hollow. rocks.gd finds cliffs and boulders that hang, or stand in a road or an arena.
 Run all five after putting anything new on a map.
 Left on purpose: things in the sky, on islands, in boss arenas or on rails count as unreachable on foot; Tessaly's parcels are frozen in ice; ruins, gates and rocks may lean into each other.
+
+As solid as it looks. Tidy gives things a solid shape after everything has been moved: FIRM is a plain post or box, EXACT is the very outline of the model, cut down to about 400 faces and shared by every copy.
+Devices that are shot at (Generator, ChargeNode) are on layers 1 and 8, so that they stop people and still take hits. Frontier hides its props while Jax is far off: ask Tidy._shown, not is_visible_in_tree.
+Robots steer: Enemy._round looks ahead a few times a second (_open_way) and bears off to the open side; one that is walking on the spot sidesteps. Player._shoulder moves the camera in behind Jax when a corner
+would come between them. Crowd (scripts/npc/crowd.gd) fills stands with real characters, posed once and drawn in batches, about 3,000 triangles each: the Gauntlet and the Big Top use it.
+QuestData.HOMES says where each quest is done. Anywhere else its objective starts with the name of the world and the arrow points at the ship (Game.elsewhere).
+Six more checkers in tools/dev, run like the others: doors.gd (every door can be walked up to, every painted sign can be read), robots.gd (each robot gets to Jax or hits him), skin.gd (is it as solid as it looks),
+camera.gd (inside something, or something in the way), and saves.gd, which loads a save from every step of every quest: play the stories and the frontier walks with CC_AUDIT=1 and CC_SAVES=<folder>, then run it with
+the same CC_SAVES and a CC_WORLD. audit.gd now watches the quest arrow too. A menu or a line of talk always has at least 1600 x 900 to itself, whatever the shape of the screen.
+Found on the way, for the next search: things built on top of one another at different times, things turned a quarter turn (Halcyon's railings, then its stands), and people put where a wreck comes down.

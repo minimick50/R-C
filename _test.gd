@@ -3869,6 +3869,10 @@ func fly_leg(leg: String, active: bool, tag: String, limit := 640.0) -> void:
 						if p.kind != "turret":
 							bits.append("%s %d d%d" % [p.kind, int(p.hp), int(h.part_pos(p).distance_to(w.ship_pos()))])
 					print("  TRACE %d foes %d goal %d speed %d %s" % [int(t), w.foes.size(), int(w.goal.global_position.distance_to(w.ship_pos())), int(w.speed), bits])
+		if OS.get_environment("CC_TRACE") != "" and int(t) % 20 == 0 and int(t) != int(t - d) and w.stage.get("do", "") == "locks":
+			print("  TRACE %d at %s speed %d hull %d; locks %s; guards %s" % [int(t), w.ship_pos().round(), int(w.speed), int(w.hull),
+				w.things.map(func(q): return "%d hp %d m%s" % [int(q["hp"]), int(q["at"].distance_to(w.ship_pos())), " done" if q["done"] else ""]),
+				w.foes.map(func(f): return "%s %d hp %d m%s" % [f.kind, int(f.hp), int(f.global_position.distance_to(w.ship_pos())), " awake" if f.awake else ""])])
 		if w.stage_i != last:
 			if last >= 0:
 				print("  STAGE %s %d %s took %d hull %d shield %d" % [tag, last, w.data["stages"][last]["do"], int(stage_t), int(w.hull), int(w.shield)])

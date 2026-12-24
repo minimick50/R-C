@@ -154,7 +154,7 @@ const RUNS := {
 			"Clear of Kaldra. The Builders' map says there's a lane here. The Builders also locked it. With guards. That are still on shift."]]},
 			{"do": "locks", "n": 3, "guard": {"sentinel": 1}, "text": "Open the Builder locks",
 			"say": [["Ilsa",
-			"The locks answer to energy. Shoot the crystals until they ring! The sentinels fold their blades when they fire - that's your moment."]]},
+			"The locks answer to energy. Shoot the crystals until they ring! Missiles will do it too. The sentinels fold their blades when they fire - that's your moment."]]},
 			{"do": "wave", "foes": [{"dart": 4}, {"dart": 3, "lancer": 2}], "text": "Hold off the Board fighters",
 			"say": [["Pip", "Board fighters coming up behind us! They want the lane too!"]]},
 			{"do": "gate", "text": "Take the unmarked lane", "say": [["Pip",

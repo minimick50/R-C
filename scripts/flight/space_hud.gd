@@ -233,7 +233,7 @@ func _draw_targets(s: Vector2) -> void:
 			var r := 20.0 + space.locks_on.count(o) * 3.0
 			canvas.draw_colored_polygon(PackedVector2Array([p + Vector2(0, -r - 9), p + Vector2(-7, -r - 20), p + Vector2(7, -r - 20)]), Color(0.5, 0.98, 1.0))
 			canvas.draw_arc(p, r, 0, TAU, 28, Color(0.5, 0.98, 1.0), 2.5, true)
-	if space.lock_target is Array or is_instance_valid(space.lock_target):
+	if space.lock_target is Array or space.lock_target is Dictionary or is_instance_valid(space.lock_target):
 		var p := _on_screen(space._lock_pos(space.lock_target))
 		if p != Vector2.INF:
 			canvas.draw_arc(p, 46.0 - space.lock_t * 55.0, space.clock * 5.0, space.clock * 5.0 + TAU * space.lock_t / 0.42, 24,

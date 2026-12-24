@@ -118,6 +118,10 @@ static func greenhouse(w: Node3D, pos: Vector3, yaw: float, s: float) -> void:
 ## Somebody carried this pine down from the ridge. It has not been thrown away since midwinter.
 static func _tree(w: Node3D, pos: Vector3) -> void:
 	Foliage.single(w, "pine", pos - Vector3.UP * 0.1, 0.78, 0.4)
+	# Its lowest branches are at the height of a face
+	var skirt := StaticBody3D.new()
+	w.add_child(skirt)
+	Build.collider_cyl(skirt, 1.45, 3.0, pos + Vector3.UP * 1.5)
 	for k in 26:
 		var y := 1.3 + 4.1 * k / 26.0
 		var a := k * 2.4
@@ -136,6 +140,9 @@ static func _snowman(w: Node3D, pos: Vector3, yaw: float, scarf: Color) -> void:
 	w.add_child(n)
 	n.global_position = pos
 	n.rotation_degrees.y = yaw
+	var body := StaticBody3D.new()
+	n.add_child(body)
+	Build.collider_cyl(body, 0.62, 2.4, Vector3(0, 1.2, 0))
 	var snow := Build.mat(Color(0.95, 0.97, 1.0), 0.9)
 	for k in [[0.72, 0.55], [0.52, 1.45], [0.36, 2.12]]:
 		Build.sphere(n, k[0], snow, Vector3(0, k[1], 0), Vector3(1, 0.92, 1), 14)

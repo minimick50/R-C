@@ -97,7 +97,7 @@ static func single(parent: Node3D, id: String, pos: Vector3, s: float, yaw := 0.
 	return mi
 
 ## How thick a tree is where somebody would walk into it.
-const TRUNKS := {"copperleaf": 0.26, "blossom": 0.24, "pine": 0.24, "palm": 0.2, "canopy": 0.55, "coral": 0.5}
+const TRUNKS := {"copperleaf": 0.26, "blossom": 0.24, "pine": 0.8, "palm": 0.2, "canopy": 0.55, "coral": 0.5}
 
 static func tinted(tint: Color, sway := 0.1, emission := 0.0) -> ShaderMaterial:
 	var key := "t%s|%.2f|%.2f" % [tint.to_html(), sway, emission]

@@ -21,6 +21,7 @@ var _walls_t := 0
 var _faces := {}
 var _pickups: Array = []
 var checked := 0
+var _checkpoint := Vector3.INF
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -51,6 +52,16 @@ func _physics_process(_delta: float) -> void:
 	for n in get_tree().get_nodes_in_group("interactable"):
 		if not n.get_parent() is NPC:
 			_consider(n, "use")
+	if "checkpoint" in s and s.checkpoint != _checkpoint and s.checkpoint != Vector3.ZERO and s.player.dead == false:
+		_checkpoint = s.checkpoint
+		checked += 1
+		var hit := _space().intersect_ray(PhysicsRayQueryParameters3D.create(_checkpoint + Vector3.UP * 0.5, _checkpoint - Vector3.UP * 4.0, 1))
+		if hit.is_empty():
+			_say("checkpoint", "checkpoint", _checkpoint, "floating", "no floor under it")
+		else:
+			var stop := _solid(hit["position"] + Vector3.UP * 1.05, 0.34, 1.6, [s.player.get_rid()])
+			if stop != "":
+				_say("checkpoint", "checkpoint", _checkpoint, "solid", stop)
 	for g in THINGS:
 		for n in get_tree().get_nodes_in_group(g):
 			_consider(n, g)

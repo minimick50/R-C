@@ -214,6 +214,18 @@ static func _lump(cs: CollisionShape3D, body: StaticBody3D) -> Lump:
 	l.high = t.origin.y + size.y * 0.5
 	return l
 
+static func _boulder(cs: CollisionShape3D, body: StaticBody3D) -> Lump:
+	var size := cs.global_basis.get_scale()
+	var l := Lump.new()
+	l.body = body
+	l.shape = cs
+	l.at = Vector2(cs.global_position.x, cs.global_position.z)
+	l.turn = cs.global_rotation.y
+	l.half = Vector2(size.x * 1.1, size.z * 0.8)
+	l.low = cs.global_position.y - size.y * 0.6
+	l.high = cs.global_position.y + size.y
+	return l
+
 ## A little every frame. False if the level was closed in the meantime.
 static func clutter(scene: Node) -> bool:
 	var tree := scene.get_tree()
@@ -239,8 +251,11 @@ static func clutter(scene: Node) -> bool:
 			if c.scene_file_path != "":
 				what = c.scene_file_path.get_file().get_basename()
 				break
+		var boulders: bool = b.get_meta("rocks", "") in ["rock", "rock_bare", "basalt"]
 		for cs: CollisionShape3D in shapes:
 			var l := _lump(cs, b)
+			if boulders:
+				l = _boulder(cs, b)
 			if l == null:
 				continue
 			var area := l.half.x * l.half.y * 4.0
@@ -250,7 +265,7 @@ static func clutter(scene: Node) -> bool:
 						every.get_or_add(Vector2i(x, z), []).append(l)
 			if shapes.size() == 1 and what in LOOSE and b.get_script() == null and area < 24.0:
 				loose.append(l)
-			elif b.has_meta("plant"):
+			elif b.has_meta("plant") or boulders:
 				grown.append(l)
 			elif shapes.size() > 6 and what == "" and l.half.x < 2.6 and is_equal_approx(l.half.x, l.half.y):
 				grown.append(l)
@@ -271,6 +286,7 @@ static func clutter(scene: Node) -> bool:
 			l.body.queue_free()
 			continue
 		placed.append(l)
+	var floors := tree.get_nodes_in_group("star_floor").map(func(f): return [Vector2(f.global_position.x, f.global_position.z), f.get_meta("arena")])
 	# A tree or a boulder in the middle of a house was there first, but the house is staying
 	for l in grown:
 		if Chores.due():
@@ -279,6 +295,9 @@ static func clutter(scene: Node) -> bool:
 				return false
 			Chores.begin()
 		if not is_instance_valid(l.shape):
+			continue
+		if l.body.has_meta("rocks") and floors.any(func(f): return f[0].distance_to(l.at) < f[1] + l.half.y * 0.5):
+			_fell(scene, l)
 			continue
 		for h in big:
 			if absf(h.at.x - l.at.x) > 25.0 or absf(h.at.y - l.at.y) > 25.0 or not is_instance_valid(h.shape):

@@ -13,7 +13,7 @@ SIDES = {"wall_a": 260, "wall_b": 260, "wall_c": 260, "crag": 120, "slabs": 90, 
 reset()
 out = []
 for name, sides in SIDES.items():
-    path = next(os.path.join(d, name + ".glb") for d, _, f in os.walk(os.path.join(ROOT, "assets/models")) if name + ".glb" in f)
+    path = next(p for p in (os.path.join(ROOT, "assets/models", d, name + ".glb") for d in ("cliffs", "plants")) if os.path.exists(p))
     before = set(bpy.data.objects)
     bpy.ops.import_scene.gltf(filepath=path)
     new = [o for o in bpy.data.objects if o not in before and o.type == "MESH"]

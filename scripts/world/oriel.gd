@@ -364,8 +364,6 @@ func _build_scenery() -> void:
 	add_child(_motes)
 	# Rocks, coral trees and spilled starglass
 	var rocks := []
-	var rock_body := StaticBody3D.new()
-	add_child(rock_body)
 	for i in 110:
 		var x := rng.randf_range(-185, 185)
 		var z := rng.randf_range(-185, 185)
@@ -374,18 +372,6 @@ func _build_scenery() -> void:
 		var s := rng.randf_range(0.6, 2.2)
 		var p := Tidelands.point(x, z, -s * 0.3)
 		rocks.append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(s * 1.3, s * 0.8, s)), p))
-		if s > 1.3:
-			var cs := CollisionShape3D.new()
-			var sph := SphereShape3D.new()
-			sph.radius = s * 0.75
-			cs.shape = sph
-			cs.position = p
-			rock_body.add_child(cs)
-	var rm := SphereMesh.new()
-	rm.radius = 1.0
-	rm.height = 2.0
-	rm.radial_segments = 7
-	rm.rings = 4
 	Foliage.rocks(self, rocks, Color(0.95, 0.9, 0.88))
 	for i in 140:
 		var x2 := rng.randf_range(-182, 182)

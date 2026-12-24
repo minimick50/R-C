@@ -17,6 +17,23 @@ static func keep_clear(of: Node, at: Vector2, radius: float) -> void:
 	_laid = _laid.filter(func(f): return is_instance_valid(f[0]))
 	_laid.append([of, at, radius])
 
+## The same place, moved out to `margin` metres beyond the edge of any floor wide enough to fight on.
+static func beyond(at: Vector2, margin: float) -> Vector2:
+	for f in _laid:
+		if is_instance_valid(f[0]) and float(f[2]) > 9.0:
+			var from := at - (f[1] as Vector2)
+			if from.length() < float(f[2]) + margin:
+				at = (f[1] as Vector2) + from.normalized() * (float(f[2]) + margin)
+	return at
+
+## How far it is to the edge of the nearest of those. Less than nothing on it.
+static func gap(at: Vector2) -> float:
+	var out := INF
+	for f in _laid:
+		if is_instance_valid(f[0]) and float(f[2]) > 9.0:
+			out = minf(out, at.distance_to(f[1]) - float(f[2]))
+	return out
+
 static func _lay(parent: Node3D, c: Vector3, radius: float, parts: Array) -> MeshInstance3D:
 	var mesh := ArrayMesh.new()
 	for g in parts:
@@ -31,6 +48,8 @@ static func _lay(parent: Node3D, c: Vector3, radius: float, parts: Array) -> Mes
 	parent.add_child(m)
 	m.global_position = c
 	keep_clear(m, Vector2(c.x, c.z), radius + 0.4)
+	m.set_meta("arena", radius)
+	m.add_to_group("star_floor")
 	return m
 
 static func _tools(n: int) -> Array:

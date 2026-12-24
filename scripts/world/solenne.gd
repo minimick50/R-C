@@ -296,8 +296,6 @@ func _build_scenery() -> void:
 	frond.size = Vector3(1, 1, 1)
 	# Red boulders, dry scrub and tall hoodoo stacks
 	var rocks := []
-	var rock_body := StaticBody3D.new()
-	add_child(rock_body)
 	for i in 110:
 		var x2 := rng.randf_range(-185, 185)
 		var z2 := rng.randf_range(-185, 185)
@@ -306,18 +304,6 @@ func _build_scenery() -> void:
 		var s2 := rng.randf_range(0.7, 2.8)
 		var p := Dunes.point(x2, z2, -s2 * 0.3)
 		rocks.append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(s2 * 1.3, s2 * 0.75, s2)), p))
-		if s2 > 1.4:
-			var cs2 := CollisionShape3D.new()
-			var sph := SphereShape3D.new()
-			sph.radius = s2 * 0.75
-			cs2.shape = sph
-			cs2.position = p
-			rock_body.add_child(cs2)
-	var rm := SphereMesh.new()
-	rm.radius = 1.0
-	rm.height = 2.0
-	rm.radial_segments = 7
-	rm.rings = 4
 	Foliage.rocks(self, rocks, Color(0.86, 0.48, 0.34))
 	var scrub := []
 	for i in 260:

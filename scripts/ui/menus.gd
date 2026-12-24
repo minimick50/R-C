@@ -222,6 +222,10 @@ func _build_pause() -> void:
 	_button("Photo mode", func():
 		close()
 		PhotoMode.start(get_parent(), player), left)
+	if player and player.controls_enabled and not player.dead and "checkpoint" in player.get_parent():
+		_button("Stuck?  Back to the last checkpoint", func():
+			close()
+			player.died.emit(), left)
 	_button("Training" + ("   (%d to spend)" % Mastery.points() if Mastery.points() > 0 else ""), func(): open("training"), left)
 	_button("Settings", func(): open("settings"), left)
 	_button("Save Game", func():

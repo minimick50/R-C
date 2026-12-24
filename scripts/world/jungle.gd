@@ -262,8 +262,6 @@ func _build_foliage() -> void:
 				Build.collider_cyl(colliders, 0.8 * s, 14.0 * s, Vector3(x, h + 7.0 * s, z))
 			elif kind == "palm":
 				Build.collider_cyl(colliders, 0.35 * s, 8.0 * s, Vector3(x, h + 4.0 * s, z))
-			elif kind == "rock" and s > 1.3:
-				Build.collider_cyl(colliders, 1.1 * s, 1.2 * s, Vector3(x, h + 0.3 * s, z))
 	Foliage.scatter(self, Foliage.canopy_tree(), placed["canopy"], mat, tints["canopy"])
 	Foliage.scatter(self, Foliage.palm_tree(), placed["palm"], mat, tints["palm"])
 	Foliage.scatter(self, Foliage.fern(), placed["fern"], mat, tints["fern"], true)

@@ -606,6 +606,9 @@ func _step(delta: float) -> void:
 	velocity.z = hv.z + _impulse.z
 	_fall_v = -velocity.y
 	move_and_slide()
+	var got := get_real_velocity()
+	if Vector2(velocity.x, velocity.z).length() > 2.0 + 2.0 * Vector2(got.x, got.z).length():
+		RockSolids.let_out(self)
 	velocity.x -= _impulse.x
 	velocity.z -= _impulse.z
 	_impulse = _impulse.move_toward(Vector3.ZERO, (26.0 if is_on_floor() else 9.0) * delta)
@@ -1673,6 +1676,7 @@ func respawn(at: Vector3, facing: float) -> void:
 	clear_postmark()
 	postmark_locked = false
 	_tether_release(Vector3.ZERO)
+	at = Tidy.clear(self, at, 0.42)
 	global_position = at
 	velocity = Vector3.ZERO
 	dead = false

@@ -122,11 +122,11 @@ func _spared(p: Vector3) -> bool:
 	return world == "verdance" and LogRun.beside(p)
 
 func _put(spots: Dictionary, id: String, t: Transform3D) -> void:
-	if _spared(t.origin):
+	if _spared(t.origin) or not id.begins_with("wall") and StarFloor.gap(Vector2(t.origin.x, t.origin.z)) < 3.0 * t.basis.x.length():
 		return
 	if not spots.has(id):
 		spots[id] = []
-	spots[id].append(t)
+	spots[id].append(RockSolids.seat(id, t, id.begins_with("wall") or id == "pillar"))
 
 func _rim(rng: RandomNumberGenerator, spots: Dictionary, body: StaticBody3D) -> void:
 	for row in 2:
@@ -291,8 +291,6 @@ func _slopes(rng: RandomNumberGenerator, spots: Dictionary, body: StaticBody3D, 
 		if steep > 0.6 and c < crags:
 			var s := rng.randf_range(0.7, 1.7)
 			_put(spots, "crag", Transform3D(Basis(Vector3.UP, face).scaled(Vector3(s, s * rng.randf_range(0.8, 1.3), s)), p - Vector3(0, 0.9 * s, 0)))
-			if not _spared(p):
-				Build.collider_cyl(body, 1.7 * s, 5.0 * s, p + Vector3(0, 1.4 * s, 0))
 			c += 1
 			made.append(p)
 		elif steep <= 0.6 and sl < 70:
@@ -314,13 +312,15 @@ func _slopes(rng: RandomNumberGenerator, spots: Dictionary, body: StaticBody3D, 
 			continue
 		var s := rng.randf_range(0.6, 1.25)
 		_put(spots, "pillar", Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(s, s, s)), p - Vector3(0, 0.8, 0)))
-		Build.collider_cyl(body, 3.2 * s, 16.0 * s, p + Vector3(0, 8.0 * s, 0))
 		_keep.append(p)
 		pillars -= 1
 
 ## A piece of cliff set into a steep place, looking out over the low side.
 func _face(spots: Dictionary, rng: RandomNumberGenerator, x: float, z: float, g: Vector2) -> void:
 	var steep := g.length()
+	var clear := StarFloor.beyond(Vector2(x, z), 7.5)
+	x = clear.x
+	z = clear.y
 	var low := Terrain.height_at(x - g.x / steep * 6.0, z - g.y / steep * 6.0)
 	var high := Terrain.height_at(x + g.x / steep * 5.0, z + g.y / steep * 5.0)
 	var sc := (clampf(high - low, 4.0, 22.0) + 1.5) / 13.0
@@ -330,7 +330,22 @@ func _face(spots: Dictionary, rng: RandomNumberGenerator, x: float, z: float, g:
 	if Frontier.inside(x, z):
 		# The tops out here are for landing on: no rock may stand up over the edge
 		tall = (clampf(high - low, 3.0, 40.0) + 0.8 - rng.randf_range(0.15, 1.3)) / float(TALL[piece])
-	_put(spots, piece, Transform3D(Basis(Vector3.UP, turn).scaled(Vector3(clampf(sc, 0.45, 0.9), tall, clampf(sc, 0.4, 0.8))), Vector3(x, low - 0.8, z)))
+	var size := Vector3(clampf(sc, 0.45, 0.9), tall, clampf(sc, 0.4, 0.8))
+	# Narrower where its ends would stand in the road
+	var along := Vector2(cos(turn), -sin(turn))
+	var out := Vector2(sin(turn), cos(turn))
+	for pass_ in 4:
+		if pass_ == 3:
+			return                 # no room for one here at all
+		var gap := INF
+		for a: float in [-9.0, -4.5, 0.0, 4.5, 9.0]:
+			for b: float in [0.0, 6.0]:
+				var end := Vector2(x, z) + along * a * size.x + out * b * size.z
+				gap = minf(gap, minf(float(_path.call(end)), StarFloor.gap(end) + 2.0))
+		if gap > 2.4:
+			break
+		size *= Vector3(0.72, 1.0, 0.8)
+	_put(spots, piece, Transform3D(Basis(Vector3.UP, turn).scaled(size), Vector3(x, low - 0.8, z)))
 
 ## Anything big, plain and far away becomes a mountain or a mesa of the same size. Rooms kept out there (Tessaly's Vault) are
 ## left alone: there is always a marker, a person or an enemy in them, and they lie further off than any scenery does.

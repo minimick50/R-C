@@ -277,8 +277,6 @@ func _build_scenery() -> void:
 	trunk.radial_segments = 6
 	var rocks := []
 	var rock_caps := []
-	var rock_body := StaticBody3D.new()
-	add_child(rock_body)
 	for i in 90:
 		var x := rng.randf_range(-185, 185)
 		var z := rng.randf_range(-104, 188)
@@ -289,18 +287,6 @@ func _build_scenery() -> void:
 		var b := Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(s * 1.3, s * 0.8, s))
 		rocks.append(Transform3D(b, p))
 		rock_caps.append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(s * 1.05, s * 0.35, s * 0.8)), p + Vector3(0, s * 0.55, 0)))
-		if s > 1.4:
-			var cs2 := CollisionShape3D.new()
-			var sph := SphereShape3D.new()
-			sph.radius = s * 0.8
-			cs2.shape = sph
-			cs2.position = p
-			rock_body.add_child(cs2)
-	var rm := SphereMesh.new()
-	rm.radius = 1.0
-	rm.height = 2.0
-	rm.radial_segments = 7
-	rm.rings = 4
 	Foliage.rocks(self, rocks, Color(0.5, 0.56, 0.7))
 	var spires := []
 	for i in 46:

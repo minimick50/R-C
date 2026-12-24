@@ -1225,7 +1225,7 @@ func embrys_test():
 			mm = e
 			break
 	if mm:
-		etp(mm.global_position + Vector3(0, 0, 9), 0)
+		etp(in_the_open(mm.global_position, 9.0), 0)
 		await wait(0.3)
 		var h0: float = mm.hp
 		mm.take_damage(20, w.player.global_position, "blaster")
@@ -1613,7 +1613,7 @@ func oriel_test():
 	# The Cradle gate, with a real full-charge shot
 	var cg: Vector3 = w.markers["cradle_gate"].global_position
 	kill_near(cg, 40.0)
-	otp(Vector3(cg.x + 2, 0, cg.z + 12), PI)
+	otp(in_the_open(w.glass_wall.global_position + Vector3.UP * 1.5, 13.0), PI)
 	await wait(1.0)
 	await shot("o18_gate")
 	await fire_prism_at(w.glass_wall.global_position + Vector3(0, 3, 0), 1.6)
@@ -2140,7 +2140,7 @@ func meridian_test():
 		var hp_before := []
 		for h in hounds:
 			hp_before.append(h.hp)
-		mtp(hounds[0].global_position + Vector3(0, 0, 14), 0)
+		mtp(in_the_open(hounds[0].global_position, 14.0), 0)
 		for h in hounds:
 			h.active = false
 			h.set_physics_process(false)
@@ -2915,6 +2915,22 @@ func wait_hack(limit := 5.0) -> void:
 		await wait(0.1)
 		t += 0.1
 
+## A place on the ground this far from something, with nothing but air between, looking first to the south of it.
+func in_the_open(target: Vector3, dist: float) -> Vector3:
+	var space: PhysicsDirectSpaceState3D = w.get_world_3d().direct_space_state
+	for i in 24:
+		var turn := (i + 1) / 2 * (1.0 if i % 2 == 0 else -1.0) * TAU / 24.0
+		var p := target + Vector3(0, 0, dist).rotated(Vector3.UP, turn)
+		var top := space.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(p.x, target.y + 5.0, p.z), Vector3(p.x, target.y - 8.0, p.z), 1))
+		if top.is_empty():
+			continue
+		var stand: Vector3 = top["position"]
+		var see := PhysicsRayQueryParameters3D.create(stand + Vector3.UP * 1.5, target + Vector3.UP * 0.9, 1)
+		if absf(stand.y - Terrain.height_at(stand.x, stand.z)) < 0.5 and space.intersect_ray(see).is_empty():
+			return stand
+	print("IN THE OPEN: nowhere clear round ", target)
+	return target + Vector3(0, 0, dist)
+
 func stand_facing(target: Vector3, dist: float, dir: Vector3) -> void:
 	var d := Vector3(dir.x, 0, dir.z).normalized()
 	var p := Vector3(target.x, 0, target.z) + d * dist
@@ -3031,7 +3047,7 @@ func haven_test():
 	if bul:
 		bul.set_physics_process(true)
 		var ba: float = bul._model.rotation.y
-		var front := bul.global_position + Vector3(sin(ba), 0, cos(ba)) * 9.0
+		var front := bul.global_position + Vector3(sin(ba), 0, cos(ba)) * 6.0
 		vtp(Vector3(front.x, 0, front.z), 0)
 		bul.set_physics_process(false)
 		await wait(0.3)

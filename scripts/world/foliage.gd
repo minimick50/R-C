@@ -118,6 +118,8 @@ static func rocks(parent: Node3D, transforms: Array, tint: Color) -> void:
 static func scatter(parent: Node3D, m: Mesh, transforms: Array, material: Material, colors: Array = [], shadows := true,
 		visibility_end := 0.0, apart := false) -> MultiMeshInstance3D:
 	if RockSolids.knows(m):
+		if RockSolids.loose(m) and parent.is_inside_tree() and parent.global_transform.is_equal_approx(Transform3D.IDENTITY):
+			transforms = RockSolids.settle(RockSolids.name_of(m), transforms)
 		RockSolids.add(parent, m, transforms)
 	var cell := 45.0
 	var areas := {}

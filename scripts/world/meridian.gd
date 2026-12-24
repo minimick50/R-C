@@ -243,8 +243,6 @@ func _build_scenery() -> void:
 	add_child(_motes)
 	# Rocks, glowreeds and sun-glass
 	var rocks := []
-	var rock_body := StaticBody3D.new()
-	add_child(rock_body)
 	for i in 120:
 		var x := rng.randf_range(-185, 185)
 		var z := rng.randf_range(-185, 185)
@@ -253,18 +251,6 @@ func _build_scenery() -> void:
 		var s := rng.randf_range(0.6, 2.4)
 		var p := Twilight.point(x, z, -s * 0.3)
 		rocks.append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(s * 1.3, s * 0.9, s)), p))
-		if s > 1.3:
-			var cs := CollisionShape3D.new()
-			var sph := SphereShape3D.new()
-			sph.radius = s * 0.75
-			cs.shape = sph
-			cs.position = p
-			rock_body.add_child(cs)
-	var rm := SphereMesh.new()
-	rm.radius = 1.0
-	rm.height = 2.0
-	rm.radial_segments = 6
-	rm.rings = 4
 	Foliage.rocks(self, rocks, Color(0.42, 0.36, 0.44))
 	for i in 150:
 		var x2 := rng.randf_range(-182, 182)
@@ -392,7 +378,7 @@ func _build_gate() -> void:
 	Build.label(self, "THE DUSK GATE", gp + Vector3(0, 17.5, 0), Color(0.85, 0.75, 1.0), 64)
 	Build.label(self, "THE DUSK WALL", Twilight.point(-80, Twilight.ridge_z(-80) + 18.0, 20.0), Color(0.95, 0.75, 0.6), 72)
 	_marker("dusk_gate", gp + Vector3(0, 1.0, 6.0))
-	_marker("gate_north", gp + Vector3(0, 1.0, -16.0))
+	_marker("gate_north", Twilight.point(gp.x, gp.z - 16.0, 1.0))
 
 func _set_gate(open: bool, animate: bool) -> void:
 	_gate_open = open

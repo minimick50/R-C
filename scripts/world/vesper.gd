@@ -282,8 +282,6 @@ func _build_foliage() -> void:
 		var s := rng.randf_range(0.7, 2.8)
 		rocks.append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(s, s * rng.randf_range(0.6, 1.4), s)), Vector3(x, h - 0.2, z)))
 		rock_tints.append(Color(rng.randf_range(0.75, 0.95), rng.randf_range(0.5, 0.65), rng.randf_range(0.42, 0.55)))
-		if s > 1.6:
-			Build.collider_cyl(colliders, 1.0 * s, 1.4 * s, Vector3(x, h + 0.3 * s, z))
 	for i in 260:
 		var x := rng.randf_range(-184, 184)
 		var z := rng.randf_range(-184, 184)

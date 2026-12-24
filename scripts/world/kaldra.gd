@@ -297,8 +297,6 @@ func _build_scenery() -> void:
 	add_child(_embers)
 	# Rocks, copper-leaf trees and Builder scrap
 	var rocks := []
-	var rock_body := StaticBody3D.new()
-	add_child(rock_body)
 	for i in 120:
 		var x := rng.randf_range(-185, 185)
 		var z := rng.randf_range(-185, 185)
@@ -309,18 +307,6 @@ func _build_scenery() -> void:
 		if Vector2(p.x, p.z).distance_to(BigMagnet.SPOT) < 16.0:
 			continue
 		rocks.append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(s * 1.3, s * 0.9, s)), p))
-		if s > 1.3:
-			var cs := CollisionShape3D.new()
-			var sph := SphereShape3D.new()
-			sph.radius = s * 0.75
-			cs.shape = sph
-			cs.position = p
-			rock_body.add_child(cs)
-	var rm := SphereMesh.new()
-	rm.radius = 1.0
-	rm.height = 2.0
-	rm.radial_segments = 6
-	rm.rings = 4
 	Foliage.rocks(self, rocks, Color(0.55, 0.38, 0.34))
 	for i in 110:
 		var x2 := rng.randf_range(-182, 182)

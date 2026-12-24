@@ -235,7 +235,7 @@ func _ground(x: float, z: float) -> Dictionary:
 
 ## Whether a scene of radius r fits at x, z. Returns its height, or -999.
 func _fits(x: float, z: float, r: float, gap: float) -> float:
-	if (absf(x) > REACH or absf(z) > REACH) and (not Frontier.inside(x, z, 0.8) or Frontier.here.is_bare(x, z)):
+	if (absf(x) > REACH or absf(z) > REACH) and (Frontier.here == null or not Frontier.inside(x, z, 0.8) or Frontier.here.is_bare(x, z)):
 		return -999.0
 	if _path.is_valid() and float(_path.call(Vector2(x, z))) < r + gap:
 		return -999.0

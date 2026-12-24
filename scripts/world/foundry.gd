@@ -279,15 +279,34 @@ static func tree(parent: Node3D, pos: Vector3, s: float, rng: RandomNumberGenera
 		for d in 4:
 			rng.randf()
 
-## A heap of Builder scrap: tumbled stone blocks, a bent brass ring and a dead gear.
+## A heap of Builder scrap: carved blocks on their corners, a bent brass ring, and whatever else the salvagers could not lift. Solid,
+## so it can be climbed.
 static func scrap(parent: Node3D, pos: Vector3, s: float, rng: RandomNumberGenerator) -> void:
-	for k in 3:
-		var b := Build.box(parent, Vector3(rng.randf_range(0.8, 1.8), rng.randf_range(0.6, 1.4), rng.randf_range(0.8, 1.8)) * s, m_stone(),
-			pos + Vector3(rng.randf_range(-1, 1), 0.4, rng.randf_range(-1, 1)) * s,
-			Vector3(rng.randf_range(-20, 20), rng.randf() * 90.0, rng.randf_range(-20, 20)))
-		b.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
-	if rng.randf() < 0.6:
-		Build.torus(parent, 1.0 * s, 1.25 * s, m_brass(), pos + Vector3(0, 0.6 * s, 0), Vector3(rng.randf_range(50, 80), rng.randf() * 90.0, 0))
+	for k in 24:
+		rng.randf()                 # the lie of everything planted after it depends on how many were drawn here
+	var ring := rng.randf() < 0.6
+	var lean := rng.randf_range(50, 80) if ring else 0.0
+	var turn := rng.randf() * 90.0 if ring else 0.0
+	var own := RandomNumberGenerator.new()
+	own.seed = hash(Vector2i(roundi(pos.x * 10.0), roundi(pos.z * 10.0)))
+	var stone := {"glyph_stone": Color(0.42, 0.30, 0.26), "rock_stone": Color(0.42, 0.30, 0.26), "brass_trim": Color(0.72, 0.48, 0.20)}
+	for k in own.randi_range(2, 3):
+		var a := own.randf() * TAU
+		var at := pos + Vector3(cos(a), 0, sin(a)) * s * (0.15 if k == 0 else own.randf_range(0.75, 1.15))
+		var b := Models.place(parent, "ruins/block", at + Vector3(0, 0.12 * s, 0), own.randf() * 360.0, s * own.randf_range(0.34, 0.62), stone)
+		b.rotation += Vector3(own.randf_range(-0.5, 0.5), 0, own.randf_range(-0.5, 0.5))
+	var odd: String = ["outlands/ore_cart", "dress/pipe_stack", "dress/wreck_pod", "dress/cable_reel", "dress/generator", "ruins/forge_leaf"][own.randi() % 6]
+	var small: float = {"dress/wreck_pod": 0.42, "dress/pipe_stack": 0.5, "outlands/ore_cart": 0.6, "ruins/forge_leaf": 0.4}.get(odd, 0.8)
+	var side := own.randf() * TAU
+	var o := Models.place(parent, odd, pos + Vector3(cos(side), 0.1, sin(side)) * s * 0.95, own.randf() * 360.0, s * small)
+	o.rotation += Vector3(own.randf_range(-0.35, 0.35), 0, own.randf_range(-0.45, 0.45))
+	if ring:
+		Build.torus(parent, 1.0 * s, 1.25 * s, m_brass(), pos + Vector3(0, 0.6 * s, 0), Vector3(lean, turn, 0))
+	var body := StaticBody3D.new()
+	parent.add_child(body)
+	body.position = pos
+	Build.collider_cyl(body, 1.35 * s, 0.7 * s, Vector3(0, 0.35 * s, 0))
+	Build.collider_cyl(body, 0.7 * s, 1.2 * s, Vector3(0, 0.6 * s, 0))
 
 ## A Builder cog: a fist-sized brass gear with a glowing violet hub (the Episode 7 collectible).
 static func cog(parent: Node3D, pos: Vector3) -> Node3D:

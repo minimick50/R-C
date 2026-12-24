@@ -45,6 +45,9 @@ func _process(_delta: float) -> void:
 		_frames += 1
 		var d := get_parent().get_node_or_null("Dressing") as Dressing
 		if _frames > 600 or _frames > 40 and (d == null or d.finished) and get_parent().has_meta("leafy"):
+			# Everything has been put down and nothing is stuck together yet: the moment to straighten things out
+			Tidy.clutter(get_parent())
+			Tidy.run(get_parent())
 			_todo = get_tree().root.find_children("*", "", true, false)
 			_todo.append(get_tree().root)
 			_stage = Stage.ASKING

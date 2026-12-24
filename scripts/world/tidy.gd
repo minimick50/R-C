@@ -6,6 +6,16 @@ extends RefCounted
 ## themselves whenever the story moves them.
 
 const TURNS := 16
+## Scenery that nobody will miss from one side of a wall to the other.
+const LOOSE := ["prop_crate", "prop_crate_wood", "prop_barrel", "prop_bench", "planter", "ac_unit", "vending", "pipe_stack", "hay_bale", "cart", "parcel_heap",
+	"parcel_stack", "topiary", "log_pile", "fish_traps", "sled", "hover_truck", "generator", "rowboat", "cable_reel"]
+
+## What has to stop somebody who walks into it, wherever it was put: how big it is comes from Dressing.SOLID, or from here.
+const FIRM := {
+	"telescope": [], "terminal": [], "cable_reel": [], "postbox": [], "generator": [], "antenna": [], "sat_dish": [], "ruin_column": [], "milestone": [], "signpost": [], "vent": [],
+	"prop_floodlight": [0.4, 4.0], "lamp_street": [0.14, 3.2], "lamp_pole": [0.16, 3.2], "lamp_lantern": [0.16, 3.2], "lamp_gold": [0.18, 3.4], "lamp_coral": [0.2, 3.0],
+	"lamp_paper": [0.14, 3.0], "road_post": [0.14, 3.0], "post_box": [0.52, 1.8], "parcel_stack": [2.2, 1.6, 1.5], "fair_lamp": [0.16, 4.0],
+}
 
 static func run(scene: Node) -> void:
 	for i in 3:
@@ -129,3 +139,195 @@ static func _spot(n: Node3D, p: Vector3, r: float, h: float, own: Array[RID]) ->
 				if fy != INF and _free(n, Vector3(by.x, fy, by.z), 0.38, 1.7, own):
 					return at
 	return Vector3.INF
+
+# ------------------------------------------------------------------ scenery, worked out on paper before anything is welded together
+## One thing with a flat outline: where, how it is turned, half its size, and from what height to what height.
+class Lump:
+	var body: StaticBody3D
+	var shape: CollisionShape3D
+	var at: Vector2
+	var turn: float
+	var half: Vector2
+	var low: float
+	var high: float
+
+	## How far `o` has to go to be clear of this, for each of the four ways out, nearest first. Empty if it is clear already.
+	func ways_out(o: Lump, slack: float) -> Array:
+		if o.low > high - 0.25 or o.high < low + 0.25:
+			return []
+		var d := (o.at - at).rotated(turn)
+		var a := o.turn - turn
+		var ox := absf(cos(a)) * o.half.x + absf(sin(a)) * o.half.y
+		var oy := absf(sin(a)) * o.half.x + absf(cos(a)) * o.half.y
+		var px := half.x + ox - absf(d.x)
+		var py := half.y + oy - absf(d.y)
+		if px <= slack or py <= slack:
+			return []
+		var out := [Vector2(px if d.x >= 0.0 else -px, 0), Vector2(0, py if d.y >= 0.0 else -py),
+			Vector2(-(half.x + ox + absf(d.x)) * signf(d.x + 0.0001), 0), Vector2(0, -(half.y + oy + absf(d.y)) * signf(d.y + 0.0001))]
+		out.sort_custom(func(x, y): return x.length_squared() < y.length_squared())
+		return out.map(func(v): return (v as Vector2).rotated(-turn))
+
+static func _lump(cs: CollisionShape3D, body: StaticBody3D) -> Lump:
+	var size := Vector3.ZERO
+	if cs.shape is BoxShape3D:
+		size = (cs.shape as BoxShape3D).size
+	elif cs.shape is CylinderShape3D:
+		var c := cs.shape as CylinderShape3D
+		size = Vector3(c.radius * 1.8, c.height, c.radius * 1.8)
+	elif cs.shape is SphereShape3D:
+		size = Vector3.ONE * (cs.shape as SphereShape3D).radius * 1.8
+	else:
+		return null
+	var t := cs.global_transform
+	if t.basis.y.normalized().y < 0.88 and not cs.shape is SphereShape3D:
+		return null
+	size *= t.basis.get_scale()
+	var l := Lump.new()
+	l.body = body
+	l.shape = cs
+	l.at = Vector2(t.origin.x, t.origin.z)
+	l.turn = t.basis.get_euler().y
+	l.half = Vector2(size.x, size.z) * 0.5
+	l.low = t.origin.y - size.y * 0.5
+	l.high = t.origin.y + size.y * 0.5
+	return l
+
+static func clutter(scene: Node) -> void:
+	if scene == null:
+		return
+	var big: Array[Lump] = []
+	var loose: Array[Lump] = []
+	var grown: Array[Lump] = []
+	var every := {}                # all of it, by the square of ground it stands on
+	for n in scene.find_children("*", "StaticBody3D", true, false):
+		var b := n as StaticBody3D
+		if b is AnimatableBody3D or b.collision_layer & 1 == 0 or b.get_parent() is NPC:
+			continue
+		var shapes := b.get_children().filter(func(c): return c is CollisionShape3D and not c.disabled)
+		var what := ""
+		for c in b.get_children():
+			if c.scene_file_path != "":
+				what = c.scene_file_path.get_file().get_basename()
+				break
+		for cs: CollisionShape3D in shapes:
+			var l := _lump(cs, b)
+			if l == null:
+				continue
+			var area := l.half.x * l.half.y * 4.0
+			if area < 400.0:
+				for x in range(floori((l.at.x - l.half.length()) / 6.0), floori((l.at.x + l.half.length()) / 6.0) + 1):
+					for z in range(floori((l.at.y - l.half.length()) / 6.0), floori((l.at.y + l.half.length()) / 6.0) + 1):
+						every.get_or_add(Vector2i(x, z), []).append(l)
+			if shapes.size() == 1 and what in LOOSE and b.get_script() == null and area < 24.0:
+				loose.append(l)
+			elif b.has_meta("plant"):
+				grown.append(l)
+			elif shapes.size() > 6 and what == "" and l.half.x < 2.6 and is_equal_approx(l.half.x, l.half.y):
+				grown.append(l)
+			elif area > 0.2 and area < 420.0 and l.high - l.low > 2.2:
+				big.append(l)
+	_firm_up(scene, every)
+	var placed: Array[Lump] = big.duplicate()
+	for l in loose:
+		if not _settle_lump(l, placed):
+			l.body.queue_free()
+			continue
+		placed.append(l)
+	# A tree or a boulder in the middle of a house was there first, but the house is staying
+	for l in grown:
+		for h in big:
+			if h.half.x * h.half.y > 2.0 and h.body != l.body and l.low < h.high - 0.5 and l.high > h.low + 0.5:
+				var d := (l.at - h.at).rotated(h.turn)
+				var round_ := h.shape.shape is CylinderShape3D and d.length() < h.half.x / 0.9
+				if round_ or absf(d.x) < h.half.x + l.half.x * 0.4 and absf(d.y) < h.half.y + l.half.x * 0.4:
+					_fell(scene, l)
+					break
+
+static func _firm_up(scene: Node, every: Dictionary) -> void:
+	for n in scene.find_children("*", "Node3D", true, false):
+		var what := n.scene_file_path.get_file().get_basename() if n.scene_file_path != "" else ""
+		if not FIRM.has(what) or not (n as Node3D).is_visible_in_tree() or _minded(n, scene):
+			continue
+		var t := (n as Node3D).global_transform
+		if t.basis.y.normalized().y < 0.95:
+			continue
+		var at := Vector2(t.origin.x, t.origin.z)
+		var core := false
+		for l: Lump in every.get(Vector2i(floori(at.x / 6.0), floori(at.y / 6.0)), []):
+			var d := (at - l.at).rotated(l.turn)
+			if l.low < t.origin.y + 1.0 and l.high > t.origin.y + 0.5 and absf(d.x) < l.half.x + 0.05 and absf(d.y) < l.half.y + 0.05:
+				core = true
+				break
+		if core:
+			continue
+		var size: Array = FIRM[what]
+		if size.is_empty():
+			size = Dressing.SOLID[what]
+		var s := t.basis.get_scale().x
+		var b := StaticBody3D.new()
+		scene.add_child(b)
+		b.global_transform = Transform3D(Basis(Vector3.UP, t.basis.get_euler().y), t.origin)
+		if size.size() == 2:
+			Build.collider_cyl(b, size[0] * s, size[1] * s, Vector3(0, size[1] * s * 0.5, 0))
+		else:
+			Build.collider_box(b, Vector3(size[0], size[1], size[2]) * s, Vector3(0, size[1] * s * 0.5, 0))
+
+## Whether something is in the care of a script that may move it about: anything but the level itself and the layers that only build.
+static func _minded(n: Node, scene: Node) -> bool:
+	while n and n != scene:
+		if n is CharacterBody3D or n is AnimatableBody3D or (n.get_script() and not (n is Frontier or n is Quarter or n is Landing or n is Dressing)):
+			return true
+		n = n.get_parent()
+	return false
+
+## Finds a loose thing a clear place by whatever it is standing in. False if there is none.
+static func _settle_lump(l: Lump, placed: Array[Lump]) -> bool:
+	for pass_ in 4:
+		var against: Lump = null
+		var ways := []
+		for o in placed:
+			if (o.at - l.at).length_squared() > 900.0:
+				continue
+			ways = o.ways_out(l, 0.12)
+			if not ways.is_empty():
+				against = o
+				break
+		if against == null:
+			return true
+		var gone := false
+		for way: Vector2 in ways:
+			var by := way + way.normalized() * 0.12
+			var was := l.at
+			l.at += by
+			if by.length() < 7.0 and placed.all(func(o): return (o.at - l.at).length_squared() > 900.0 or o.ways_out(l, 0.12).is_empty()):
+				var lift := 0.0
+				var was_ground := Terrain.height_at(was.x, was.y)
+				if absf(was_ground - l.low) < 0.6:
+					lift = Terrain.height_at(l.at.x, l.at.y) - was_ground
+				if absf(lift) < 1.2:
+					l.body.global_position += Vector3(by.x, lift, by.y)
+					l.low += lift
+					l.high += lift
+					gone = true
+					break
+			l.at = was
+		if not gone:
+			return false
+	return true
+
+static func _fell(scene: Node, l: Lump) -> void:
+	l.shape.disabled = true
+	if l.body.has_meta("plant"):
+		(l.body.get_meta("plant") as Node3D).visible = false
+		return
+	var p := Vector3(l.at.x, l.low, l.at.y)
+	for n in scene.find_children("*", "MultiMeshInstance3D", true, false):
+		var m := n as MultiMeshInstance3D
+		if m.multimesh == null or not (m.global_transform * m.get_aabb()).grow(1.0).has_point(p + Vector3.UP):
+			continue
+		for i in m.multimesh.instance_count:
+			var t := m.multimesh.get_instance_transform(i)
+			var q := m.global_transform * t.origin
+			if Vector2(q.x, q.z).distance_to(l.at) < 0.7:
+				m.multimesh.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3.ONE * 0.0001), t.origin))

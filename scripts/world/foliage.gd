@@ -87,7 +87,16 @@ static func single(parent: Node3D, id: String, pos: Vector3, s: float, yaw := 0.
 	mi.rotation.y = yaw
 	mi.scale = Vector3.ONE * s
 	parent.add_child(mi)
+	if TRUNKS.has(id) and s > 0.5:
+		var body := StaticBody3D.new()
+		body.position = pos
+		body.set_meta("plant", mi)
+		parent.add_child(body)
+		Build.collider_cyl(body, TRUNKS[id] * s, 3.2 * s, Vector3(0, 1.6 * s, 0))
 	return mi
+
+## How thick a tree is where somebody would walk into it.
+const TRUNKS := {"copperleaf": 0.26, "blossom": 0.24, "pine": 0.24, "palm": 0.2, "canopy": 0.55}
 
 static func tinted(tint: Color, sway := 0.1, emission := 0.0) -> ShaderMaterial:
 	var key := "t%s|%.2f|%.2f" % [tint.to_html(), sway, emission]
@@ -108,6 +117,8 @@ static func rocks(parent: Node3D, transforms: Array, tint: Color) -> void:
 ## Many copies of one mesh. Large sets are split into areas so that only the ones in view are drawn.
 static func scatter(parent: Node3D, m: Mesh, transforms: Array, material: Material, colors: Array = [], shadows := true,
 		visibility_end := 0.0, apart := false) -> MultiMeshInstance3D:
+	if RockSolids.knows(m):
+		RockSolids.add(parent, m, transforms)
 	var cell := 45.0
 	var areas := {}
 	var span := Rect2(Vector2(transforms[0].origin.x, transforms[0].origin.z), Vector2.ZERO) if not transforms.is_empty() else Rect2()

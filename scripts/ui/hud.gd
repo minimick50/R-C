@@ -39,6 +39,8 @@ const SMALL := 0.82          # everything drawn on the glass, against the size i
 
 ## Where a place in the world falls on the (scaled) glass.
 func _spot(cam: Camera3D, p: Vector3) -> Vector2:
+	if absf((cam.global_transform.affine_inverse() * p).z) < 0.01:
+		return Vector2(-9999, -9999)      # level with the lens, which has no place on the glass at all
 	return cam.unproject_position(p) / SMALL
 
 func _ready() -> void:

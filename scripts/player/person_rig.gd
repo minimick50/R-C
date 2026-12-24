@@ -76,8 +76,7 @@ func build(style: Dictionary, h: Humanoid) -> void:
 	var hand := skel.get_bone_global_rest(bone["hand_r"]).origin
 	_hang_points(h, hand + (Vector3(0.70711, -0.70711, 0) * 0.10 + Vector3(-0.70711, -0.70711, 0) * 0.035) * float(FRAMES[frame]["hand"]), style)
 	var eye: Vector3 = KINDS[kind]["eye"]
-	var face := _head_place() * (eye * Vector3(0, 0.8, 1))
-	h.face = face
+	h.face = _head_place() * Vector3(0, eye.y - 0.21, eye.z)
 	h.tall = (_head_place() * Vector3(0, 0.36 if style.get("hat", "") == "" else 0.52, 0)).y
 	_idle_t = randf() * 2.0
 	_update_pose(0.0, h)

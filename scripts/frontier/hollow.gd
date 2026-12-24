@@ -129,7 +129,7 @@ func _nest() -> void:
 		var g := at(NEST.x + cos(a) * 21.0, NEST.y + sin(a) * 21.0)
 		if road_distance(Vector2(g.x, g.z)) > 4.0:
 			prop("ruins/obelisk", g - Vector3.UP * 0.3, _rng.randf() * 360.0, _rng.randf_range(0.8, 1.1), Vector3(1.6, 5.0, 1.6),
-				{"stone_block": Color(0.3, 0.26, 0.38)})
+				{"glyph_stone": Color(0.3, 0.26, 0.38)})
 	siege = Siege.new()
 	add_child(siege)
 	siege.global_position = c
@@ -145,7 +145,7 @@ func _nest() -> void:
 
 func _peak() -> void:
 	var c := at(PEAK.x, PEAK.y)
-	prop("ruins/obelisk", c + Vector3(2.6, 0, 1.0), 20.0, 1.1, Vector3(1.8, 6.0, 1.8), {"stone_block": Color(0.7, 0.68, 0.85)})
+	prop("ruins/obelisk", c + Vector3(2.6, 0, 1.0), 20.0, 1.1, Vector3(1.8, 6.0, 1.8), {"glyph_stone": Color(0.7, 0.68, 0.85)})
 	var stone := Build.sphere(self, 1.1, Build.glow(Color(0.85, 0.88, 1.0), 2.2), c + Vector3(-1.6, 1.7, -1.4))
 	stone.name = "Moonstone"
 	Build.cyl(self, 0.8, 0.9, Structures.m_stone_dark(), c + Vector3(-1.6, 0.4, -1.4), Vector3.ZERO, 0.6, 8)

@@ -155,6 +155,50 @@ static func _basalt(st: SurfaceTool, rng: RandomNumberGenerator) -> void:
 					st.set_color(v[1])
 					st.add_vertex(v[0])
 
+## One basalt column with its top at `high` and its foot a metre under the ground: six uneven sides, broken across into drums that have
+## each slipped a little, the way it splits as it cools.
+static func column(r: float, high: float, salt: int, sides := 6) -> ArrayMesh:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash("column%d" % salt)
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var corner := []
+	for j in sides:
+		corner.append([-j * TAU / sides + rng.randf_range(-0.07, 0.07), rng.randf_range(0.95, 1.04)])
+	var y := -1.0
+	while y < high - 0.01:
+		var top := y + rng.randf_range(0.8, 1.9) * clampf(r, 0.7, 1.3)
+		if top > high - 0.6:
+			top = high
+		var last := top >= high - 0.01
+		var at := Vector3.ZERO if last else Vector3(rng.randf_range(-0.045, 0.045), 0, rng.randf_range(-0.045, 0.045)) * r
+		var turn := rng.randf_range(-0.03, 0.03)
+		var wide := r * (1.0 if last else rng.randf_range(0.955, 1.02))
+		var bow := rng.randf_range(0.965, 1.0)
+		var tone := rng.randf_range(0.6, 0.95)
+		var rings := []
+		for row in [[y, 0.92, 0.12, 0.0], [y + 0.055, 1.0, tone * 0.8, 0.75], [(y + top) * 0.5, bow, tone, 0.12], [top - 0.06, 1.0, tone, 0.8],
+				[top, 0.93, 0.9 if last else 0.2, 0.7 if last else 0.0]]:
+			var ring := []
+			for c in corner:
+				var o := Vector3(cos(c[0] + turn), 0, sin(c[0] + turn)) * wide * float(c[1]) * float(row[1])
+				ring.append([at + o + Vector3(0, row[0], 0), Color(row[2], row[3], 0.0)])
+			rings.append(ring)
+		_skin(st, rings, false)
+		var m := [at + Vector3(0, top, 0), Color(0.95 if last else 0.2, 0.1, 0.0)]
+		if last:
+			for j in sides:
+				for v in [rings[-1][j], m, rings[-1][(j + 1) % sides]]:
+					st.set_color(v[1])
+					st.add_vertex(v[0])
+		y = top
+	st.generate_normals()
+	st.index()
+	var whole := ImporterMesh.new()
+	whole.add_surface(Mesh.PRIMITIVE_TRIANGLES, st.commit_to_arrays())
+	whole.generate_lods(60.0, 25.0, [])
+	return whole.get_mesh()
+
 ## Volcanic glass, ice or crystal: blades that came up all at once.
 static func _shards(st: SurfaceTool, rng: RandomNumberGenerator) -> void:
 	for i in 9:

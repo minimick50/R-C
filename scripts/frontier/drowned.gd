@@ -107,7 +107,7 @@ func _court() -> void:
 		Build.mat(Color(0.6, 0.46, 0.34), 0.9, 0.0, 0.0, "paving"), Vector3(c.x, FLOOR - 0.26, c.z))
 	var src := at(SOURCE.x, SOURCE.y)
 	src.y = FLOOR
-	Structures.stand(self, "ruins/obelisk", src, Vector3(1.8, 6.0, 1.8), 1.0, {"stone_block": Color(0.72, 0.55, 0.38)})
+	Structures.stand(self, "ruins/obelisk", src, Vector3(1.8, 6.0, 1.8), 1.0, {"glyph_stone": Color(0.72, 0.55, 0.38)})
 	var eye := src + Vector3.UP * 2.2
 	var lens := at(LENS.x, LENS.y)
 	lens.y = FLOOR
@@ -140,9 +140,9 @@ func _court() -> void:
 		var pos := at(q.x, q.y)
 		pos.y = FLOOR - 0.1
 		if k % 5 == 3:
-			Structures.stand(self, "ruins/column_broken", pos, Vector3(1.6, 2.4, 1.6), 1.0, {"stone_block": Color(0.74, 0.57, 0.4)}, _rng.randf() * 360.0)
+			Structures.stand(self, "ruins/column_broken", pos, Vector3(1.6, 2.4, 1.6), 1.0, {"glyph_stone": Color(0.74, 0.57, 0.4)}, _rng.randf() * 360.0)
 		else:
-			Structures.stand(self, "ruins/column", pos, Vector3(1.6, 7.0, 1.6), 1.0, {"stone_block": Color(0.74, 0.57, 0.4)}, _rng.randf() * 360.0)
+			Structures.stand(self, "ruins/column", pos, Vector3(1.6, 7.0, 1.6), 1.0, {"glyph_stone": Color(0.74, 0.57, 0.4)}, _rng.randf() * 360.0)
 
 func _ruins() -> void:
 	var tone_ := {"stone_block": Color(0.72, 0.55, 0.38)}

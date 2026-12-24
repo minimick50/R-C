@@ -17,7 +17,7 @@ from sculpt import V, ball, blade, box, cap, chain, disc, ell, hoop, noise, smax
 
 OUT, PREV, ONLY = sys.argv[1], (sys.argv[2] if len(sys.argv) > 2 else ""), sys.argv[3:]
 reset()
-paint(glyph_stone=((0.72, 0.62, 0.48), 0.85, 0), rock_stone=((0.62, 0.54, 0.42), 0.9, 0), brass_trim=((0.8, 0.58, 0.26), 0.3, 0.9), glow_rune=((1.0, 0.8, 0.4), 0.3, 0, 2.0), glow_melt=((1.0, 0.5, 0.18), 0.3, 0, 3.0))
+paint(glyph_stone=((0.72, 0.62, 0.48), 0.85, 0), rock_stone=((0.62, 0.54, 0.42), 0.9, 0), brass_trim=((0.8, 0.58, 0.26), 0.3, 0.9), glow_rune=((1.0, 0.8, 0.4), 0.3, 0, 2.0), glow_melt=((1.0, 0.5, 0.18), 0.3, 0, 3.0), metal_iron=((0.24, 0.24, 0.27), 0.45, 0.8))
 
 
 def want(n):
@@ -241,6 +241,64 @@ if want("forge_pillar_broken"):
         top = box(Q, (1.75, 0.42, 0.45), (0.80, 0.46, 0.62), 0.10, [V(0.93, 0.28, 0.24), V(-0.29, 0.95, 0.05), V(-0.21, -0.12, 0.97)])
         return chipped(Q, np.minimum(d, top), 0.09, 1.1) + worn(Q, 0.03, 1.5)
     go("forge_pillar_broken", [piece("rock_stone", stone, 2600, 0.062, 0.22), piece("glow_melt", lambda Q: smax(np.minimum(box(Q, (0, 2.9, 0), (0.12, 1.6, 0.535), 0.03), box(Q, (0, 2.9, 0), (0.535, 1.6, 0.12), 0.03)), (Q[:, 1] - 3.9 - 0.7 * Q[:, 0]) * 0.8, 0.01), 300, 0.06, 0.15)], ((0.4, 2.4, 0), 13.0, -28))
+
+if want("great_anvil"):
+    # The anvil of the Forge, 6 x 4 at the foot and 3.3 high: a stepped dais, a waisted body with a guardian on either face, and a hammer
+    # that has not been lifted for a very long time.
+    span((-4.4, -0.3, -2.7), (4.4, 6.4, 2.7))
+    lean = [V(0.94, 0.34, 0.0), V(-0.34, 0.94, 0.0), V(0, 0, 1)]
+
+    def stone(Q):
+        m = np.stack([np.abs(Q[:, 0]), Q[:, 1], np.abs(Q[:, 2])], axis=1)
+        d = np.minimum(box(Q, (0, 0.18, 0), (3.05, 0.24, 2.05), 0.08), box(Q, (0, 0.58, 0), (2.55, 0.22, 1.65), 0.08))
+        for x in (0.75, 1.5, 2.25):
+            d = groove(d, m[:, 0] - x, 0.035, 0.05)
+        d = groove(d, m[:, 2] - 0.72, 0.035, 0.05)
+        # the body: broad feet, a narrow waist, and shoulders under the face
+        y = Q[:, 1]
+        hx = np.interp(y, [0.7, 0.95, 1.5, 1.95, 2.45, 2.7], [2.05, 1.95, 1.18, 1.18, 1.85, 2.05])
+        hz = np.interp(y, [0.7, 0.95, 1.5, 1.95, 2.45, 2.7], [1.30, 1.22, 0.78, 0.78, 1.10, 1.22])
+        body = smax(np.maximum((m[:, 0] - hx) * 0.72, (m[:, 2] - hz) * 0.72), np.maximum(0.7 - y, y - 2.78), 0.08)
+        d = smin(d, body, 0.05)
+        F = np.stack([Q[:, 0], y, np.abs(Q[:, 2])], axis=1)
+        d = smin(d, face(F, (0, 1.74, 0.90), 0.72), 0.05)
+        return chipped(Q, d, 0.08, 1.0) + worn(Q, 0.03, 1.3)
+
+    def iron(Q):
+        m = np.stack([Q[:, 0], Q[:, 1], np.abs(Q[:, 2])], axis=1)
+        d = box(Q, (-0.15, 3.02, 0), (2.35, 0.27, 1.20), 0.07)
+        horn = ell(Q, (2.0, 2.95, 0), (2.05, 0.36, 0.95))
+        horn = smax(horn, 1.6 - Q[:, 0], 0.05)
+        heel = box(Q, (-2.55, 2.98, 0), (0.55, 0.20, 0.85), 0.07)
+        d = smin(smin(d, horn, 0.12), heel, 0.08)
+        d = smax(d, -box(Q, (-2.6, 3.2, 0), (0.17, 0.4, 0.17), 0.03), 0.02)
+        d = groove(d, Q[:, 0] - 1.62, 0.03, 0.05)
+        d = groove(d, Q[:, 0] + 1.75, 0.03, 0.05)
+        # the hammer: its head on the anvil's face, its handle leaning back over the heel
+        H = Q - V(0.35, 4.02, 0.0)
+        head = box(H, (0, 0, 0), (0.62, 0.72, 0.62), 0.12, lean)
+        L = H @ np.array(lean).T
+        head = groove(head, np.abs(L[:, 1]) - 0.42, 0.04, 0.05)
+        d = np.min(np.stack([d, head]), axis=0)
+        return chipped(Q, d, 0.05, 1.4) + worn(Q, 0.012, 2.0)
+
+    def brass(Q):
+        m = np.stack([np.abs(Q[:, 0]), Q[:, 1], np.abs(Q[:, 2])], axis=1)
+        H = (Q - V(0.35, 4.02, 0.0)) @ np.array(lean).T
+        d = np.min(np.stack([cap(H, (-0.4, 0.05, 0), (-3.5, 0.05, 0), 0.13, 0.11), ball(H, (-3.55, 0.05, 0), 0.22), hoop(H, (-0.8, 0.05, 0), X, 0.16, 0.06), hoop(H, (-2.7, 0.05, 0), X, 0.14, 0.05), hoop(H, (-3.1, 0.05, 0), X, 0.14, 0.05),
+                             box(H, (0, 0, 0), (0.66, 0.13, 0.66), 0.04)]), axis=0)
+        band = smax(np.abs(np.maximum((m[:, 0] - 1.22) * 1.0, m[:, 2] - 0.82)) - 0.07, np.abs(Q[:, 1] - 2.02) - 0.07, 0.02)
+        rings = np.min(np.stack([hoop(m, (1.98, 0.62, 1.72), Z, 0.23, 0.05), ball(m, (1.98, 0.86, 1.68), 0.09)]), axis=0)
+        return np.min(np.stack([d, band, rings]), axis=0)
+
+    def melt(Q):
+        m = np.stack([np.abs(Q[:, 0]), Q[:, 1], np.abs(Q[:, 2])], axis=1)
+        run = np.minimum(np.abs(m[:, 0] - 1.02), 9.0)
+        seam = smax(np.minimum(run, np.abs(m[:, 2] - 0.98) * 9.0) - 0.07, np.maximum(np.abs(Q[:, 1] - 3.285) - 0.03, np.maximum(m[:, 0] - 2.2, m[:, 2] - 1.02)), 0.02)
+        long = smax(np.abs(m[:, 2] - 0.98) - 0.06, np.maximum(np.abs(Q[:, 1] - 3.285) - 0.03, np.maximum(Q[:, 0] - 1.02, -1.02 - Q[:, 0])), 0.02)
+        drip = np.min(np.stack([cap(m, (1.02, 3.28, 1.02), (1.02, 3.28, 1.21), 0.05), cap(m, (1.02, 3.26, 1.215), (1.02, 2.80, 1.215), 0.05, 0.03)]), axis=0)
+        return np.min(np.stack([seam, long, drip]), axis=0)
+    go("great_anvil", [piece("rock_stone", stone, 3600, 0.075, 0.24), piece("metal_iron", iron, 2600, 0.06, 0.2), piece("brass_trim", brass, 1900, 0.04, 0.16), piece("glow_melt", melt, 500, 0.032, 0.12)], ((0, 2.2, 0), 14.0, -28))
 
 if want("road_post"):
     span((-0.8, -0.2, -0.8), (0.8, 4.8, 0.8))

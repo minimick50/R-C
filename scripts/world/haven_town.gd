@@ -61,7 +61,7 @@ static func dress(w: Node3D) -> void:
 
 static func _market(w: Node3D) -> void:
 	for s in [[-7.4, -9.6, 38.0, Color(0.86, 0.3, 0.26)], [8.8, 1.2, 262.0, Color(0.95, 0.72, 0.3)], [-9.6, 7.8, 130.0, Color(0.3, 0.55, 0.7)]]:
-		_thing(w, "props/prop_stall", s[0], s[1], s[2], 1.05, Vector3(3.8, 2.6, 1.8), {"cloth_stripe": s[3]})
+		_thing(w, "props/prop_stall", s[0], s[1], s[2], 1.05, Vector3(3.8, 2.6, 1.8), {"canvas_main": s[3]})
 	_thing(w, "dress/cart", 10.6, -8.6, 215.0, 1.15, Vector3(1.8, 1.3, 3.0))
 	_thing(w, "dress/pots", -5.4, -11.4, 70.0, 1.0)
 	_thing(w, "dress/pots", 9.8, 3.8, 200.0, 1.0)

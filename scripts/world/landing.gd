@@ -102,7 +102,7 @@ func _ready() -> void:
 		if is_inside_tree():
 			var way: Vector2 = (d[4] as Vector2) - at if world != "seren" else Garden.isle_centre("terrace") - at
 			for far in [d[3], d[3] - 2.0, d[3] + 2.5]:
-				var spot := _place(way.normalized(), -40.0, far, 1.7)
+				var spot := _place(way.normalized(), -40.0, far, 1.7, true)
 				if spot.y < 1e5:
 					_notice_board(spot, d)
 					break
@@ -161,16 +161,26 @@ func _clear(p: Vector2, r: float) -> bool:
 	return true
 
 ## The nearest clear place to `deg` round from the road out, `far` from the middle of the pad. Its y is 1e6 if there is none.
-func _place(out: Vector2, deg: float, far: float, r: float) -> Vector3:
+func _place(out: Vector2, deg: float, far: float, r: float, seen := false) -> Vector3:
 	for ring in 4:
 		for k in 15:
 			var turn := deg + (float(k + 1) / 2.0 if k % 2 else -float(k) / 2.0) * 9.0
 			var p := at + out.rotated(deg_to_rad(turn)) * (far + ring * 1.6)
-			if _clear(p, r):
+			if _clear(p, r) and (not seen or _in_view(p)):
 				_spots.append([p, r])
 				StarFloor.keep_clear(self, p, r * 0.9)
 				return Vector3(p.x, Terrain.height_at(p.x, p.y), p.y)
 	return Vector3(0, 1e6, 0)
+
+## Whether somebody stepping down from the ship can see something that stands there, or has the ship in the way.
+func _in_view(p: Vector2) -> bool:
+	var hatch: Vector3 = w.markers["ship_hatch"].global_position if "markers" in w and w.markers.has("ship_hatch") else Vector3(at.x, 0, at.y)
+	var from := Vector3(hatch.x, Terrain.height_at(hatch.x, hatch.z) + 1.7, hatch.z)
+	for high: float in [1.4, 2.9]:
+		var ray := PhysicsRayQueryParameters3D.create(from, Vector3(p.x, Terrain.height_at(p.x, p.y) + high, p.y), 1)
+		if not get_world_3d().direct_space_state.intersect_ray(ray).is_empty():
+			return false
+	return true
 
 func _toward_pad(p: Vector3) -> float:
 	return rad_to_deg(atan2(at.x - p.x, at.y - p.z))
@@ -178,7 +188,9 @@ func _toward_pad(p: Vector3) -> float:
 # ------------------------------------------------------------------ what stands round it
 func _furnish(d: Array, out: Vector2) -> void:
 	var r: float = d[3]
-	var board := _place(out, -26.0, r + 2.0, 1.7)
+	var board := _place(out, -26.0, r + 2.0, 1.7, true)
+	if board.y > 1e5:
+		board = _place(out, -26.0, r + 2.0, 1.7)
 	if board.y < 1e5:
 		_notice_board(board, d)
 		var by := board + Vector3(at.x - board.x, 0, at.y - board.z).normalized().rotated(Vector3.UP, 1.35) * 2.3
@@ -324,7 +336,7 @@ func _fuel(p: Vector3, d: Array) -> void:
 	var side := Vector3(0, 0, 1).rotated(Vector3.UP, deg_to_rad(yaw + 90.0))
 	for k in 3:
 		Structures.stand(self, "props/prop_barrel", p + side * (1.75 + (k % 2) * 0.9) + side.cross(Vector3.UP) * (0.3 if k < 2 else 1.1),
-			Vector3(0.8, 1.1, 0.8), 0.9, {"paint_body": d[9]}, k * 50.0)
+			Vector3(0.8, 1.1, 0.8), 0.9, {"wood_plank": (d[9] as Color).lerp(Color(0.56, 0.38, 0.22), 0.45)}, k * 50.0)
 	# The hose, run out across the edge of the pad to wherever she parks
 	var rubber := Build.mat(Color(0.12, 0.12, 0.14), 0.8, 0.0, 0.0, "rubber")
 	var to := Vector3(at.x, 0, at.y)

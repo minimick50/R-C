@@ -2387,3 +2387,87 @@ if want("comet_station"):
             out = np.minimum(out, np.sqrt((Q[:, 2] - k) ** 2 + (y - yy) ** 2 + (Q[:, 0] - x) ** 2) - 0.12)
         return least(out, ball(Q, (5.4, 2.45, 2.9), 0.2))
     go("comet_station", [["body", (0, 0, 0), [piece("paint_red", red, 3600, 0.08, 0.24), piece("plaster_cream", cream, 2600, 0.07, 0.22), piece("brass_gold", gold, 4200, 0.06, 0.18), piece("paint_blue", tail(0), 500, 0.06, 0.2), piece("coral_pink", tail(1), 300, 0.06, 0.2), piece("glow_warm", bulbs, 1300, 0.055, 0.15)]]], ((0, 4.4, 0), 25.0, -24), 1.5)
+
+if want("road_gate"):
+    # The gateway where a road goes through the cliffs: two hewn posts 5.2 either side on heaped stone, a bent beam across at 5.9, all lashed with rope.
+    LEAN = 0.16
+
+    def post_at(m):
+        """Points moved so that the leaning post stands upright at x = 0."""
+        P = m.copy()
+        P[:, 0] = m[:, 0] - 5.2 + LEAN * (np.clip(m[:, 1], 0, None) / 6.6) ** 1.4
+        return P
+
+    def wood(Q):
+        m = sym(Q)
+        P = post_at(m)
+        r, a = np.hypot(P[:, 0], P[:, 2]), np.arctan2(P[:, 2], P[:, 0])
+        rad = np.interp(P[:, 1], [-0.4, 0.4, 3.0, 5.6, 6.9], [0.50, 0.42, 0.345, 0.30, 0.27])
+        hewn = r * np.cos((a + math.pi / 8) % (math.pi / 4) - math.pi / 8)
+        d = smax((hewn - rad) * 0.9, np.maximum(-0.5 - P[:, 1], P[:, 1] - 6.95), 0.05)
+        # the top of the post is cut to a point, with a notch under it
+        d = smax(d, (r + (P[:, 1] - 7.15) * 0.9) * 0.72, 0.03)
+        d = groove(d, P[:, 1] - 6.42, 0.05, 0.06)
+        brace = least(cap(m, (5.02, 4.1, 0.0), (3.9, 5.75, 0.0), 0.13, 0.115), cap(m, (5.20, 0.35, 0.95), (5.13, 2.3, 0.28), 0.13, 0.10))
+        return smin(d, brace, 0.03) + 0.018 * noise(Q * np.array([[5.0, 0.7, 5.0]]), 1.0)
+
+    def beam(Q):
+        # it sags a little and its ends turn up
+        x = np.abs(Q[:, 0])
+        by = 5.86 + 0.05 * np.cos(x * 0.5) + 0.030 * np.clip(x - 5.6, 0, None) ** 2 * 5
+        b = np.hypot((Q[:, 1] - by) * 0.96, Q[:, 2] - 0.0)
+        d = smax(b - np.interp(x, [0, 5.0, 6.6], [0.235, 0.22, 0.15]), x - 6.72, 0.05)
+        return d + 0.012 * np.sin(np.arctan2(Q[:, 2], Q[:, 1] - by) * 5 + x * 0.6) + 0.015 * noise(Q * np.array([[0.7, 5.0, 5.0]]), 1.0)
+
+    def stones(Q):
+        m = sym(Q) - V(5.2, 0, 0)
+        rng = np.random.default_rng(8)
+        ds = []
+        for ring, n, r, h, k in ((0, 8, 0.78, 0.16, 0.40), (1, 7, 0.62, 0.55, 0.33), (2, 5, 0.46, 0.90, 0.26)):
+            for i in range(n):
+                a = i * math.tau / n + ring * 0.4 + rng.uniform(-0.12, 0.12)
+                t = rng.uniform(-0.3, 0.3)
+                ax = [V(math.cos(a), t * 0.4, math.sin(a)), V(-0.4 * t * math.cos(a), 1, -0.4 * t * math.sin(a)), V(-math.sin(a), 0, math.cos(a))]
+                ax = [v / np.linalg.norm(v) for v in ax]
+                ds.append(box(m, (r * math.cos(a), h + rng.uniform(-0.04, 0.05), r * math.sin(a)), (k * 0.62, k * rng.uniform(0.44, 0.58), k * rng.uniform(0.72, 0.95)), 0.09, ax))
+        return np.min(np.stack(ds), axis=0) + 0.035 * noise(Q, 2.2)
+
+    def rope(Q):
+        m = sym(Q)
+        P = post_at(m)
+        ds = []
+        for y in (5.52, 5.62, 5.72, 6.02, 6.12, 6.22):
+            ds.append(hoop(P, (0, y, 0), Y, 0.335, 0.045))
+        for k in range(4):
+            ds.append(hoop(m, (4.70 + k * 0.095, 5.86, 0), X, 0.262, 0.045))
+        for k in range(3):
+            ds.append(hoop(P, (0, 1.95 + k * 0.1, 0.06), Y, 0.45, 0.045))
+        ds.append(chain(m, [(4.86, 5.7, 0.26), (4.80, 5.3, 0.33), (4.84, 5.05, 0.32)], [0.035, 0.032, 0.028], 0.01))
+        return np.min(np.stack(ds), axis=0)
+
+    def iron(Q):
+        m = sym(Q)
+        P = post_at(m)
+        d = least(hoop(P, (0, 4.75, 0), Y, 0.335, 0.05, 0.10), hoop(P, (0, 1.30, 0), Y, 0.41, 0.05, 0.10))
+        # the arm for a lantern, with a scroll under it
+        d = np.minimum(d, chain(m, [(4.75, 4.75, 0.18), (4.45, 4.80, 0.42), (4.22, 4.72, 0.55), (4.20, 4.60, 0.56)], [0.045, 0.04, 0.035, 0.03], 0.02))
+        # rings for the board to hang from
+        d = np.minimum(d, least(hoop(m, (3.6, 5.62, 0.0), X, 0.27, 0.035), cap(m, (3.6, 5.62, 0.10), (3.6, 5.35, 0.10), 0.03), hoop(m, (1.4, 5.66, 0.0), X, 0.27, 0.035), cap(m, (1.4, 5.62, 0.10), (1.4, 5.35, 0.10), 0.03)))
+        return d
+
+    def flags(Q):
+        m = sym(Q)
+        ds = []
+        for x, y0, long, w in ((6.15, 5.86, 1.5, 0.27),):
+            t = np.clip((y0 - m[:, 1]) / long, 0, 1)
+            sway = 0.10 * np.sin(t * 5.0) * t
+            half = w * (1 - 0.25 * t)
+            cut = m[:, 1] - (y0 - long + 0.30 * (1 - np.abs(m[:, 0] - x) / w))
+            ds.append(smax(np.maximum(np.abs(m[:, 0] - x) - half, np.abs(Q[:, 2] - sway) - 0.022), np.maximum(m[:, 1] - y0, -cut * 0.8), 0.01))
+        return np.min(np.stack(ds), axis=0) * 0.8
+
+    span((0.9, -0.6, -1.4), (7.0, 7.6, 1.4))
+    half = [piece("bark_old", wood, 1500, 0.055, 0.2), piece("stone_block", stones, 1000, 0.055, 0.2), piece("canvas_sail", rope, 900, 0.030, 0.12), piece("iron_cast", iron, 520, 0.030, 0.12), piece("cloth_red", flags, 160, 0.03, 0.12)]
+    span((-7.2, 5.2, -0.7), (7.2, 7.4, 0.7))
+    whole = half + mirror_x(half) + [piece("bark_old", beam, 700, 0.055, 0.2)]
+    go("road_gate", [["body", (0, 0, 0), whole]], ((0, 3.4, 0), 21.0, -24))

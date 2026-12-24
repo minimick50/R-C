@@ -431,3 +431,96 @@ if want("airship"):
         return np.minimum(bl * 0.8, cap(P, (0, 0, -0.18), (0, 0, 0.3), 0.20))
     go("airship", [["body", (0, 0, 0), [piece("canvas_sail", canvas, 3800, 0.18, 0.7), piece("cloth_red", red, 3600, 0.12, 0.45), piece("wood_dark", hull, 4200, 0.075, 0.28), piece("iron_cast", iron, 3600, 0.06, 0.2), piece("glow_warm", lit, 700, 0.06, 0.2)]],
                    ["prop_l", (-3.7, -1.0, -8.45), [piece("wood_dark", lambda Q: prop(Q, -1), 700, 0.045, 0.15)]], ["prop_r", (3.7, -1.0, -8.45), [piece("wood_dark", lambda Q: prop(Q, 1), 700, 0.045, 0.15)]]], ((0, 4.0, 0), 58.0, -48), 3.0)
+
+if want("bridge_stump"):
+    # What is left of a bridge: an abutment 6 wide with its deck snapped off, the girders bent down over the drop at +Z. The deck is at y = 2.65.
+    span((-3.6, -0.3, -2.0), (3.6, 5.0, 5.4))
+    R_ = np.random.default_rng(4)
+    ends = [(-2.45, 3.9, -1.35), (-0.85, 2.5, -0.35), (0.85, 3.2, -0.9), (2.45, 4.4, -2.0)]
+
+    def stone(Q):
+        m = sym(Q)
+        d = box(Q, (0, 1.05, 0), (2.85 + 0.0, 1.35, 1.40), 0.12)
+        d = np.minimum(d, box(m, (2.55, 1.25, 0.1), (0.42, 1.55, 1.55), 0.10))
+        d = np.minimum(d, box(Q, (0, 2.32, 0), (3.02, 0.16, 1.58), 0.07))
+        for y in (0.45, 1.1, 1.75):
+            d = groove(d, Q[:, 1] - y, 0.03, 0.05)
+        d = d + 0.10 * np.clip(noise(Q, 1.1) - 0.2, 0, 1) + 0.02 * noise(Q, 2.6)
+        rub = least(*[box(Q, (c[0], 0.0 + c[1] * 0.4, 1.9 + c[2]), (0.36 * c[1] + 0.12, 0.26 * c[1] + 0.1, 0.32), 0.09) for c in [(-1.9, 0.8, 0.1), (-0.3, 1.0, 0.35), (1.5, 0.7, 0.0), (0.7, 0.4, 0.8)]])
+        return np.minimum(d, rub + 0.05 * noise(Q, 1.8))
+
+    def iron(Q):
+        d = []
+        for x, far, drop in ends:
+            pts = [V(x, 2.36, -1.0), V(x, 2.36, 1.4), V(x + 0.04, 2.36 + drop * 0.22, 1.4 + (far - 1.4) * 0.55), V(x + 0.16, 2.36 + drop, far)]
+            for h in (0.17, -0.17):
+                d.append(blade(Q, [q + V(0, h, 0) for q in pts], [0.15] * 4, [0.028] * 4, X)[0])
+            d.append(blade(Q, pts, [0.17] * 4, [0.03] * 4, Y)[0])
+        m = sym(Q)
+        for z in (-1.1, 0.3):
+            d.append(cap(m, (2.86, 2.6, z), (2.86, 3.72, z), 0.065))
+        d.append(chain(m, [(2.86, 3.68, -1.3), (2.86, 3.68, 0.4), (2.78, 3.50, 1.3), (2.62, 2.9, 2.0)], [0.055, 0.055, 0.05, 0.035], 0.02))
+        d.append(chain(m, [(2.86, 3.15, -1.3), (2.86, 3.15, 0.5), (2.95, 3.25, 1.2)], [0.045, 0.045, 0.03], 0.02))
+        for x, z, h in [(-1.7, 1.5, 0.7), (-1.2, 1.6, 0.5), (0.1, 1.5, 0.65), (1.4, 1.6, 0.55), (1.9, 1.5, 0.75)]:
+            d.append(chain(Q, [(x, 2.3, z - 0.2), (x, 2.3, z + h * 0.6), (x + 0.12, 2.1, z + h)], [0.03, 0.028, 0.02], 0.02))
+        return least(*d)
+
+    def deck(Q):
+        # plates, the last of them torn and hanging
+        d = box(Q, (0, 2.60, -0.75), (2.72, 0.055, 0.78), 0.03)
+        tear = 0.55 + 0.35 * np.sin(Q[:, 0] * 2.3 + 0.6) + 0.18 * np.sin(Q[:, 0] * 6.1)
+        d = np.minimum(d, smax(box(Q, (0, 2.60, 0.9), (2.72, 0.055, 0.85), 0.03), Q[:, 2] - 0.9 - tear, 0.02))
+        t = [V(1, 0, 0), V(0, 0.80, 0.60), V(0, -0.60, 0.80)]
+        d = np.minimum(d, box(Q, (-1.65, 2.12, 2.35), (0.62, 0.05, 0.80), 0.03, t))
+        for x in (-1.8, -0.9, 0.0, 0.9, 1.8):
+            d = groove(d, Q[:, 0] - x, 0.025, 0.02)
+        return d
+
+    def stripe(Q):
+        m = sym(Q)
+        bars = np.abs(((Q[:, 0] + Q[:, 1] * 0.9 + 40.0) % 0.62) - 0.31) - 0.155
+        board = least(box(Q, (0, 3.42, -0.75), (2.5, 0.20, 0.05), 0.02))
+        return smax(board, bars * 0.7, 0.01)
+
+    def black(Q):
+        m = sym(Q)
+        bars = 0.155 - np.abs(((Q[:, 0] + Q[:, 1] * 0.9 + 40.0) % 0.62) - 0.31)
+        return least(smax(box(Q, (0, 3.42, -0.75), (2.5, 0.20, 0.045), 0.02), bars * 0.7, 0.01), box(m, (1.7, 3.05, -0.75), (0.06, 0.52, 0.06), 0.02), box(m, (1.7, 2.68, -0.75), (0.10, 0.05, 0.42), 0.02))
+
+    go("bridge_stump", [["body", (0, 0, 0), [piece("stone_block", stone, 2600, 0.07, 0.24), piece("rust_pipe", iron, 3000, 0.034, 0.13), piece("iron_cast", deck, 900, 0.04, 0.16), piece("paint_krell", stripe, 420, 0.03, 0.1), piece("rubber_dark", black, 420, 0.03, 0.1)]],
+                       ["lamp", (0, 0, 0), [piece("glow_lamp", lambda Q: ell(sym(Q), (2.3, 3.72, -0.75), (0.13, 0.15, 0.13)), 200, 0.03, 0.1)]]], ((0, 1.8, 0.6), 13.0, -38))
+
+if want("lava_pump"):
+    # A Krell pump: a boiler on splayed legs with a piston head, sucking the heat out of the lake. 2.6 across and 3.4 high.
+    span((-2.0, -0.6, -2.0), (2.0, 4.2, 2.6))
+
+    def four(Q):
+        a = np.arctan2(Q[:, 2], Q[:, 0]) - math.pi / 4
+        r = np.hypot(Q[:, 0], Q[:, 2])
+        a = a - np.round(a / (math.pi / 2)) * (math.pi / 2)
+        return np.stack([np.cos(a) * r, Q[:, 1], np.sin(a) * r], axis=1)
+
+    def body(Q):
+        q = four(Q)
+        d = least(disc(Q, (0, 1.55, 0), Y, 0.92, 0.72, 0.12), ell(Q, (0, 2.28, 0), (0.88, 0.42, 0.88)), ell(Q, (0, 0.86, 0), (0.86, 0.36, 0.86)))
+        for y in (1.05, 2.05):
+            d = np.minimum(d, hoop(Q, (0, y, 0), Y, 0.95, 0.06, 0.09))
+        return np.minimum(d, box(Q, (0, 1.55, 0.98), (0.40, 0.34, 0.12), 0.05))
+
+    def iron(Q):
+        q = four(Q)
+        legs = least(chain(q, [(0.80, 1.35, 0), (1.32, 0.95, 0), (1.52, -0.35, 0)], [0.13, 0.12, 0.09], 0.04), ell(q, (1.52, -0.02, 0), (0.27, 0.11, 0.27)), cap(q, (1.34, 0.85, 0), (0.55, 0.45, 0), 0.05))
+        head = least(cap(Q, (0, 2.6, 0), (0, 3.35, 0), 0.17), disc(Q, (0, 3.45, 0), Y, 0.46, 0.13, 0.04), cap(Q, (-0.62, 2.45, 0), (-0.62, 3.40, 0), 0.055), cap(Q, (0.62, 2.45, 0), (0.62, 3.40, 0), 0.055), box(Q, (0, 3.42, 0), (0.70, 0.07, 0.10), 0.03))
+        snout = least(cap(Q, (0, 0.80, 0), (0, -0.45, 0), 0.30, 0.38), hoop(Q, (0, -0.2, 0), Y, 0.40, 0.06))
+        bolts = np.min(np.stack([ball(Q, (0.95 * math.cos(k * math.pi / 5), 2.05, 0.95 * math.sin(k * math.pi / 5)), 0.055) for k in range(10)]), axis=0)
+        return least(legs, head, snout, bolts)
+
+    def hose(Q):
+        q = sym(Q)
+        z = chain(Q, [(0.0, 2.35, -0.8), (0.0, 2.5, -1.35), (0.0, 1.9, -1.72), (0.0, 0.9, -1.75), (0.0, 0.2, -1.9)], [0.17, 0.17, 0.17, 0.17, 0.19], 0.05)
+        return z + 0.022 * np.sin(Q[:, 1] * 26)
+
+    def lit(Q):
+        return least(box(Q, (0, 1.55, 1.10), (0.27, 0.20, 0.03), 0.02), *[box(Q, (0.915 * math.cos(a), 1.55, 0.915 * math.sin(a)), (0.10, 0.34, 0.10), 0.03, [V(math.cos(a), 0, math.sin(a)), Y, V(-math.sin(a), 0, math.cos(a))]) for a in (0.0, math.pi)])
+
+    go("lava_pump", [["body", (0, 0, 0), [piece("paint_krell", body, 1500, 0.045, 0.16), piece("iron_cast", iron, 2400, 0.036, 0.13), piece("rubber_dark", hose, 700, 0.04, 0.14), piece("glow_hot", lit, 260, 0.03, 0.1)]], ["lamp", (0, 0, 0), [piece("glow_lamp", lambda Q: ell(Q, (0, 3.72, 0), (0.16, 0.18, 0.16)), 160, 0.03, 0.1)]]], ((0, 1.8, 0), 9.5, -35))

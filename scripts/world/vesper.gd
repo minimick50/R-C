@@ -10,6 +10,9 @@ extends EpisodeWorld
 ## Corsair Rock, then bring the Thunderhead down in the Eye. The storm breaks.
 ## Two side jobs: Wren's stray weather sondes, and Korr's bounty on the Quartermaster.
 
+const STORM_FILL := 1.25          # how much light the clouds let through until the storm breaks
+const STORM_SUN := 1.15
+
 var env: Environment
 
 var mast_deck := Vector3.ZERO
@@ -145,18 +148,18 @@ func _set_sky(clear: bool) -> void:
 		sun.light_energy = 1.3
 		sun.rotation_degrees = Vector3(-28, 40, 0)
 	else:
-		sm.sky_top_color = Color(0.12, 0.13, 0.2)
-		sm.sky_horizon_color = Color(0.36, 0.34, 0.42)
-		sm.ground_horizon_color = Color(0.3, 0.26, 0.28)
-		sm.ground_bottom_color = Color(0.1, 0.08, 0.08)
+		sm.sky_top_color = Color(0.15, 0.18, 0.3)
+		sm.sky_horizon_color = Color(0.45, 0.47, 0.58)
+		sm.ground_horizon_color = Color(0.36, 0.34, 0.4)
+		sm.ground_bottom_color = Color(0.16, 0.14, 0.17)
 		sm.sky_curve = 0.2
-		env.ambient_light_energy = 0.75
-		env.fog_light_color = Color(0.34, 0.33, 0.4)
-		env.fog_density = 0.007
-		env.adjustment_saturation = 0.9
-		sun.light_color = Color(0.75, 0.78, 0.9)
-		sun.light_energy = 0.75
-		sun.rotation_degrees = Vector3(-55, -20, 0)
+		env.ambient_light_energy = STORM_FILL
+		env.fog_light_color = Color(0.38, 0.4, 0.5)
+		env.fog_density = 0.0055
+		env.adjustment_saturation = 1.04
+		sun.light_color = Color(0.78, 0.86, 1.0)
+		sun.light_energy = STORM_SUN
+		sun.rotation_degrees = Vector3(-46, -28, 0)
 
 func _build_terrain() -> void:
 	var res := Stormfront.RES
@@ -812,8 +815,8 @@ func _storm(delta: float) -> void:
 		get_tree().create_timer(randf_range(0.6, 1.6)).timeout.connect(func(): Sfx.play("explode", -16.0, 0.35))
 	if _flash > 0.0:
 		_flash = maxf(0.0, _flash - delta * 5.0)
-		env.ambient_light_energy = 0.75 + _flash * 1.2
-		sun.light_energy = 0.75 + _flash * 0.8
+		env.ambient_light_energy = STORM_FILL + _flash * 1.2
+		sun.light_energy = STORM_SUN + _flash * 0.8
 	# Strikes on the open flats: keep moving
 	if _fight or dialogue.active or menus.is_open() or player.dead or not Stormfront.on_flats(player.global_position):
 		return

@@ -55,12 +55,7 @@ func _column(at: Vector3, high: float, r: float, turn: float, solid := true) -> 
 	b.position = at
 	b.rotation.y = turn
 	var stone := Ashlands.m_basalt() if int(absf(at.x * 7.0 + at.z * 3.0)) % 2 else Ashlands.m_basalt_light()
-	Build.cyl(b, r, high + 1.0, stone, Vector3(0, high * 0.5 - 0.5, 0), Vector3.ZERO, r * 0.97, 6)
-	# Basalt breaks across as it cools: a groove every so often
-	var y := fmod(absf(at.x * 1.7 + at.z), 1.6) + 1.0
-	while y < high - 0.6:
-		Build.cyl(b, r + 0.035, 0.07, Ashlands.m_dark(), Vector3(0, y, 0), Vector3.ZERO, -1.0, 6).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		y += 1.5 + fmod(absf(at.z * 2.3 + y), 1.3)
+	Build.mesh(b, Carve.column(r, high, int(at.x * 31.0 + at.z * 17.0)), stone)
 	if solid:
 		Build.collider_cyl(b, r * 0.95, high + 1.0, Vector3(0, high * 0.5 - 0.5, 0))
 	return b

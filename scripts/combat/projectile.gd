@@ -21,6 +21,7 @@ var target_marker: MeshInstance3D = null
 var homing_target: Node3D = null
 var turn_rate := 0.0
 var _trail_t := 0.0
+var _tumble: Node3D
 var _normal := Vector3.UP
 
 static func spawn(parent: Node, from: Vector3, vel: Vector3, dmg: float, p_kind: String, p_team: String, p_color: Color) -> Projectile:
@@ -42,8 +43,16 @@ func _make_visual() -> void:
 			shaft.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			Build.sphere(self, 0.06, Build.glow(color, 4.0), Vector3(0, 0, -0.36), Vector3(1, 1, 2), 6)
 		"plasma", "mortar":
-			Build.sphere(self, 0.22 if kind == "plasma" else 0.4, Build.glow(color, 4.0), Vector3.ZERO, Vector3.ONE, 8)
-			Build.sphere(self, 0.12 if kind == "plasma" else 0.22, Build.glow(Color(1, 1, 1), 3.0), Vector3.ZERO, Vector3.ONE, 6)
+			if kind == "plasma":
+				var tail := Color(color, 0.45)
+				for part in [Build.sphere(self, 0.19, Build.glow(color, 4.0), Vector3.ZERO, Vector3(1, 1, 1.35), 12),
+						Build.sphere(self, 0.11, Build.glow(Color(1, 1, 1), 3.0), Vector3(0, 0, -0.10), Vector3(1, 1, 1.3), 8),
+						Build.cyl(self, 0.17, 1.0, Build.glow(tail, 2.5), Vector3(0, 0, 0.55), Vector3(90, 0, 0), 0.0, 10)]:
+					part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			else:
+				_tumble = Build.pivot(self, Vector3.ZERO)
+				Build.sphere(_tumble, 0.31, Build.glow(color, 4.0), Vector3.ZERO, Vector3.ONE, 12)
+				Build.mesh(_tumble, _crust_mesh(), Build.mat(color.lerp(Color(0.1, 0.08, 0.09), 0.88), 0.9, 0.0, 0.0, "rock"))
 			var l := OmniLight3D.new()
 			l.light_color = color
 			l.light_energy = 1.5
@@ -67,12 +76,46 @@ func _make_visual() -> void:
 			var r := 0.05 if kind == "pip" else 0.15
 			var pea := Build.sphere(self, r, Build.glow(color, 5.0), Vector3.ZERO, Vector3.ONE, 8)
 			pea.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			var tail := Build.cyl(self, r * 0.7, r * 7.0, Build.glow(Color(color, 0.6), 2.5), Vector3(0, 0, r * 3.5), Vector3(-90, 0, 0), 0.0, 8)
+			var tail := Build.cyl(self, r * 0.7, r * 7.0, Build.glow(Color(color, 0.6), 2.5), Vector3(0, 0, r * 3.5), Vector3(90, 0, 0), 0.0, 8)
 			tail.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		_:
 			var b := Build.capsule(self, 0.07, 0.9, Build.glow(color, 5.0), Vector3.ZERO, Vector3(90, 0, 0))
 			b.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_orient()
+
+static var _crust: ArrayMesh
+
+## The skin of something that was molten a moment ago: plates with the fire showing between them.
+static func _crust_mesh() -> ArrayMesh:
+	if _crust:
+		return _crust
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 77
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	st.set_smooth_group(-1)
+	for k in 14:
+		var y := 1.0 - (k + 0.5) / 7.0
+		var out := Vector3(sqrt(1.0 - y * y) * cos(k * 2.4), y, sqrt(1.0 - y * y) * sin(k * 2.4))
+		var side := out.cross(Vector3.UP if absf(y) < 0.9 else Vector3.RIGHT).normalized()
+		var up := side.cross(out)
+		var low := []
+		var top := []
+		for j in 5:
+			var a := j * TAU / 5.0 + rng.randf_range(-0.2, 0.2)
+			var r := rng.randf_range(0.145, 0.2)
+			var p := out * 0.29 + (side * cos(a) + up * sin(a)) * r
+			low.append(p.normalized() * 0.3)
+			top.append((out * 0.29 + (side * cos(a) + up * sin(a)) * r * 0.72).normalized() * rng.randf_range(0.375, 0.43))
+		for j in 5:
+			var n := (j + 1) % 5
+			for f in [[low[j], top[n], top[j]], [low[j], low[n], top[n]], [top[j], top[n], out * 0.44]]:
+				for v in f:
+					st.set_color(Color(1.0 if v != low[j] and v != low[n] else 0.3, 0.4, 0.0))
+					st.add_vertex(v)
+	st.generate_normals()
+	_crust = st.commit()
+	return _crust
 
 static var _plane: ArrayMesh
 
@@ -120,6 +163,8 @@ func _physics_process(delta: float) -> void:
 			_finish(global_position, null)
 		return
 	velocity.y -= gravity * delta
+	if _tumble:
+		_tumble.rotate_object_local(Vector3(0.8, 0.35, 0.49).normalized(), delta * 7.0)
 	if homing_target != null:
 		if is_instance_valid(homing_target) and homing_target.is_inside_tree() and not homing_target.get("_dead"):
 			var goal: Vector3

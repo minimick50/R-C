@@ -161,7 +161,7 @@ static func _snowman(w: Node3D, pos: Vector3, yaw: float, scarf: Color) -> void:
 static func lake(w: Node3D, c: Vector2) -> void:
 	for t in [[-17.0, 11.0, 30.0, Color(0.85, 0.35, 0.3)], [-20.0, 3.0, 70.0, Color(0.3, 0.55, 0.8)], [14.0, 18.0, 210.0, Color(0.95, 0.7, 0.3)]]:
 		var p := Glacier.point(c.x + t[0], c.y + t[1], 0.05)
-		Structures.stand(w, "props/prop_tent", p, Vector3(2.6, 1.8, 3.2), 1.05, {"cloth_tent": t[3], "canvas_tent": t[3]}, t[2])
+		Structures.stand(w, "props/prop_tent", p, Vector3(2.6, 1.8, 3.2), 1.05, {"canvas_main": t[3]}, t[2])
 		var f := Vector3(sin(deg_to_rad(t[2])), 0, cos(deg_to_rad(t[2])))
 		var hole := p + f * 3.0
 		Build.cyl(w, 0.62, 0.04, Build.mat(Color(0.05, 0.14, 0.24), 0.08, 0.4), hole + Vector3.UP * 0.05, Vector3.ZERO, -1.0, 18)

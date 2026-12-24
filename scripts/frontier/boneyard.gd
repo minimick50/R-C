@@ -182,7 +182,7 @@ func _wrecks() -> void:
 			at(q[0], q[1], -0.4), q[2], 1.1, Vector3(3.0, 2.4, 3.0), rust).rotation_degrees.z = _rng.randf_range(-16, 16)
 	for q in [[-24, -40, 1.6], [66, -10, 2.0], [6, 48, 1.4], [-58, 34, 1.7]]:
 		prop("ruins/colossus_head", at(q[0], q[1], -1.6), _rng.randf() * 360.0, q[2], Vector3(4.0, 4.6, 4.0) * float(q[2]) * 0.8,
-			{"stone_block": Color(0.52, 0.42, 0.36)})
+			{"glyph_stone": Color(0.52, 0.42, 0.36)})
 	for k in 14:
 		var a := k * TAU / 14.0
 		var g := at(HUB.x + cos(a) * 38.0, HUB.y + sin(a) * 38.0)

@@ -380,11 +380,7 @@ func _build_haven() -> void:
 	var well := StaticBody3D.new()
 	add_child(well)
 	well.global_position = c
-	Build.cyl(well, 1.6, 1.0, Structures.m_stone(), Vector3(0, 0.5, 0), Vector3.ZERO, 1.5, 14)
-	Build.cyl(well, 1.3, 0.1, Build.mat(Color(0.2, 0.35, 0.45), 0.1, 0.3), Vector3(0, 0.95, 0), Vector3.ZERO, -1.0, 14)
-	for side in [-1, 1]:
-		Build.box(well, Vector3(0.2, 2.4, 0.2), Structures.m_wood_dark(), Vector3(1.3 * side, 2.0, 0))
-	Build.prism(well, Vector3(3.2, 1.0, 2.2), Build.mat(Color(0.55, 0.3, 0.25), 0.7), Vector3(0, 3.6, 0))
+	Models.place(well, "dress/well", Vector3.ZERO, 90.0, 1.4, {"planks_dark": Color(0.45, 0.24, 0.18)})
 	Build.collider_cyl(well, 1.6, 1.2, Vector3(0, 0.6, 0))
 	Build.label(self, "HAVEN FALLS", c + Vector3(0, 6.0, 0), Color(1.0, 0.85, 0.55), 72)
 	_marker("haven", c + Vector3.UP)

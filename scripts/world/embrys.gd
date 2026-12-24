@@ -294,7 +294,7 @@ func _build_scenery() -> void:
 		var p := Ashlands.point(x, z, -s * 0.3)
 		rocks.append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(s * 1.3, s * 0.8, s)), p))
 	Foliage.rocks(self, rocks, Color(0.34, 0.27, 0.29))
-	var cols := []
+	var cols: Array[Array] = [[], [], [], []]
 	var col_body := StaticBody3D.new()
 	add_child(col_body)
 	for i in 70:
@@ -306,7 +306,9 @@ func _build_scenery() -> void:
 		for k in rng.randi_range(3, 6):
 			var hh := rng.randf_range(2.0, 7.0)
 			var off := Vector3(rng.randf_range(-1.6, 1.6), 0, rng.randf_range(-1.6, 1.6))
-			cols.append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(0.7, hh, 0.7)), base2 + off + Vector3(0, hh * 0.5, 0)))
+			var size := clampi(int(hh / 1.7), 0, 3)
+			cols[size].append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(1, hh / (1.4 + size * 1.7), 1)),
+				base2 + off + Vector3(0, 0.3, 0)))
 		var cs2 := CollisionShape3D.new()
 		var cyl := CylinderShape3D.new()
 		cyl.radius = 2.0
@@ -314,12 +316,8 @@ func _build_scenery() -> void:
 		cs2.shape = cyl
 		cs2.position = base2 + Vector3(0, 3.0, 0)
 		col_body.add_child(cs2)
-	var cm := CylinderMesh.new()
-	cm.top_radius = 1.0
-	cm.bottom_radius = 1.0
-	cm.height = 1.0
-	cm.radial_segments = 6
-	Glacier.multimesh(self, cm, cols, Ashlands.m_basalt_light())
+	for size in 4:
+		Glacier.multimesh(self, Carve.column(0.74, 1.4 + size * 1.7, size), cols[size], Ashlands.m_basalt_light())
 	for i in 40:
 		var x3 := rng.randf_range(-180, 180)
 		var z3 := rng.randf_range(-180, 180)
@@ -424,12 +422,8 @@ func _build_river() -> void:
 	var bx := -40.0
 	var bz := Ashlands.river_z(bx)
 	for side in [-1, 1]:
-		var stump := Build.solid_box(self, Vector3(6.0, 3.0, 3.0), Ashlands.m_steel(),
-			Vector3(bx, Ashlands.SHELF_H - 0.5, bz + side * (Ashlands.RIVER_HALF + 3.0)))
-		Build.box(stump, Vector3(6.1, 0.3, 3.1), Ashlands.m_krell(), Vector3(0, 1.5, 0))
-		for k in 2:
-			Build.box(self, Vector3(0.4, 0.4, 3.5), Ashlands.m_rust(),
-				Vector3(bx - 2.0 + k * 4.0, Ashlands.SHELF_H, bz + side * (Ashlands.RIVER_HALF + 0.5)), Vector3(-25 * side, 0, 0))
+		Structures.stand(self, "devices/bridge_stump", Vector3(bx, Ashlands.SHELF_H - 1.75, bz + side * (Ashlands.RIVER_HALF + 3.0)),
+			Vector3(6.0, 2.65, 3.0), 1.0, {}, 180.0 if side > 0 else 0.0)
 	Build.label(self, "BRIDGE OUT  -  BY ORDER OF KRELL CONSOLIDATED", Vector3(bx, Ashlands.SHELF_H + 4.0, bz + Ashlands.RIVER_HALF + 4.0),
 		Color(1.0, 0.8, 0.3), 40)
 	_marker("river", Vector3(bx, Ashlands.SHELF_H + 1.0, bz + Ashlands.RIVER_HALF + 4.0))
@@ -584,10 +578,7 @@ func _build_ruins() -> void:
 	var anvil := StaticBody3D.new()
 	add_child(anvil)
 	anvil.global_position = rc
-	Build.box(anvil, Vector3(6.0, 1.0, 4.0), Ashlands.m_basalt_light(), Vector3(0, 0.5, 0))
-	Build.box(anvil, Vector3(3.0, 1.4, 2.0), Ashlands.m_basalt(), Vector3(0, 1.7, 0))
-	Build.box(anvil, Vector3(5.0, 0.8, 2.4), Ashlands.m_basalt(), Vector3(0, 2.8, 0))
-	Build.box(anvil, Vector3(5.05, 0.1, 2.45), Build.glow(Color(1.0, 0.55, 0.2), 2.5), Vector3(0, 3.2, 0))
+	Models.place(anvil, "ruins/great_anvil", Vector3.ZERO, 0.0, 1.0, {"rock_stone": Color(0.36, 0.3, 0.3)})
 	Build.collider_box(anvil, Vector3(6.0, 3.2, 4.0), Vector3(0, 1.6, 0))
 	Build.label(self, "THE FORGE OF THE VEIL-BUILDERS", rc + Vector3(0, 7.0, 0), Color(1.0, 0.75, 0.4), 56)
 	_marker("ruins", rc + Vector3.UP)
@@ -606,17 +597,15 @@ func _build_caldera() -> void:
 	for i in 3:
 		var a := PI * 0.5 + i * TAU / 3.0 + 0.6
 		var pp := c + Vector3(sin(a) * (Ashlands.ARENA_R - 3.0), 0, cos(a) * (Ashlands.ARENA_R - 3.0))
-		var pump := Build.solid_box(self, Vector3(2.6, 3.0, 2.6), Ashlands.m_steel(), pp + Vector3(0, 1.5, 0))
-		Build.box(pump, Vector3(2.7, 0.5, 2.7), Ashlands.m_krell(), Vector3(0, 1.0, 0))
-		Build.sphere(pump, 0.25, Build.glow(Color(1.0, 0.3, 0.2), 4.0), Vector3(0, 1.8, 0), Vector3.ONE, 8)
+		Structures.stand(self, "devices/lava_pump", pp, Vector3(2.6, 3.4, 2.6), 1.0, {}, rad_to_deg(atan2(pp.x - c.x, pp.z - c.z)))
 		var mid := pp.lerp(c, 0.5)
 		Build.cyl(self, 0.35, pp.distance_to(c) - Ashlands.LAKE_R + 2.0, Ashlands.m_rust(), Vector3(mid.x, Ashlands.ARENA_H + 0.4, mid.z),
 			Vector3(90, rad_to_deg(atan2(c.x - pp.x, c.z - pp.z)), 0), -1.0, 8)
 	# The gate: a force wall the Krell put up, opened from the refinery
 	var gp := Ashlands.point(Ashlands.CALDERA_GATE.x, Ashlands.CALDERA_GATE.y)
 	for side in [-1, 1]:
-		var post := Build.solid_box(self, Vector3(1.4, 8.0, 1.4), Ashlands.m_steel(), gp + Vector3(5.6 * side, 4.0, 0))
-		Build.box(post, Vector3(1.5, 0.5, 1.5), Ashlands.m_krell(), Vector3(0, 3.6, 0))
+		Structures.stand(self, "town/krell_pylon", gp + Vector3(5.7 * side, 0, 0), Vector3(1.8, 8.0, 1.8), Vector3(1.15, 1.55, 1.15),
+			{"glow_cool": Color(1.0, 0.6, 0.25)})
 	var b := Build.solid_box(self, Vector3(10.0, 7.0, 0.6), Build.glow(Color(1.0, 0.6, 0.2, 0.55), 1.3), gp + Vector3(0, 3.5, 0))
 	for ch in b.get_children():
 		if ch is MeshInstance3D:

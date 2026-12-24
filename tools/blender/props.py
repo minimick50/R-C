@@ -116,26 +116,87 @@ for k, (m, s_) in enumerate((("plain_red", 0.085), ("plain_orange", 0.095), ("pl
 thing("prop_stall", p, ((0, 1.3, 0), 6.5, -28))
 
 # ------------------------------------------------------------ camp things
+# An explorer's tent: a ridge between two poles, canvas hanging between them in curves, low walls laced to it under a scalloped edge.
+W, H, L, EAVE = 1.42, 2.25, 1.8, 0.98
+
+
+def cloth(mat, fn, nu, nv, thick=0.022):
+    """A sheet given by fn(u, v) for u, v in 0..1, with a back to it."""
+    v0 = [fn(i / nu, k / nv) for i in range(nu + 1) for k in range(nv + 1)]
+    f = [(i * (nv + 1) + k, i * (nv + 1) + k + 1, (i + 1) * (nv + 1) + k + 1, (i + 1) * (nv + 1) + k) for i in range(nu) for k in range(nv)]
+    n = len(v0)
+    back = []
+    for i in range(nu + 1):
+        for k in range(nv + 1):
+            a, b = v0[min(i + 1, nu) * (nv + 1) + k] - v0[max(i - 1, 0) * (nv + 1) + k], v0[i * (nv + 1) + min(k + 1, nv)] - v0[i * (nv + 1) + max(k - 1, 0)]
+            m = a.cross(b)
+            back.append(v0[i * (nv + 1) + k] + (m.normalized() if m.length > 1e-9 else m) * thick)
+    edge = []
+    for i in range(nu):
+        for k in (0, nv):
+            a, b = i * (nv + 1) + k, (i + 1) * (nv + 1) + k
+            edge.append((a, b, b + n, a + n) if k == 0 else (b, a, a + n, b + n))
+    for k in range(nv):
+        for i in (0, nu):
+            a, b = i * (nv + 1) + k, i * (nv + 1) + k + 1
+            edge.append((b, a, a + n, b + n) if i == 0 else (a, b, b + n, a + n))
+    return (v0 + back, [tuple(reversed(q)) for q in f] + [tuple(k + n for k in q) for q in f] + edge, mat)
+
+
+def roof_at(s, u, v, out=0.0):
+    z = -L - 0.12 + u * (2 * L + 0.24)
+    dip = 0.10 * math.sin(math.pi * v) + 0.05 * v * (0.5 - 0.5 * math.cos(4 * math.pi * u))      # between the poles, and the ropes
+    ridge = 0.05 * math.sin(math.pi * u)
+    return s * (W * v * 1.06 + out - 0.35 * dip), H - ridge * (1 - v) - (H - EAVE) * v - dip, z
+
+
 p = []
-W, H, L = 1.5, 2.2, 1.8
 for s in (1, -1):
-    rows = []
-    for i in range(9):
-        z = -L + i * L / 4
-        for j in range(7):
-            q = j / 6
-            sag = 0.09 * math.sin(q * math.pi) * (0.6 + 0.4 * math.cos(i * math.pi))
-            rows.append(G(s * (W * (1 - q) - sag), H * q + 0.02 - sag * 0.6, z))
-    f = [(i * 7 + j, i * 7 + j + 1, (i + 1) * 7 + j + 1, (i + 1) * 7 + j) for i in range(8) for j in range(6)]
-    n = len(rows)
-    vv = rows + [q + Vector((-0.03 * s, 0, -0.02)) for q in rows]
-    p.append((vv, f + [tuple(k + n for k in reversed(q)) for q in f], "canvas_main"))
-    for e in (1, -1):
-        p += [cy("planks_dark", (s * (W + 0.04), 0, e * (L + 0.02)), (-s * 0.1, H + 0.2, e * (L + 0.02)), 0.045, 0.035, 8), cy("cloth_rope", (s * W * 0.55, H * 0.45, e * L), (s * (W + 0.9), 0.02, e * (L + 0.5)), 0.012, n=5), cy("planks_dark", (s * (W + 0.94), 0.16, e * (L + 0.52)), (s * (W + 0.86), -0.1, e * (L + 0.48)), 0.03, 0.02, 6)]
-p += [cy("planks_dark", (0, H + 0.03, -L - 0.2), (0, H + 0.03, L + 0.2), 0.04, n=8), ([G(-W + 0.1, 0.02, -L + 0.02), G(W - 0.1, 0.02, -L + 0.02), G(0, H - 0.1, -L + 0.02), G(-W + 0.1, 0.02, -L + 0.05), G(W - 0.1, 0.02, -L + 0.05), G(0, H - 0.1, -L + 0.05)], [(0, 1, 2), (5, 4, 3)], "canvas_main"),
-      bx("dark_trim", (0, 0.04, 0), (2.7, 0.04, 3.4), 0.2), tb("paint_body", [(-0.5, 0.17, 1.1), (-0.5, 0.17, -0.9)], [0.3, 0.3], 12, 0.5), bx("canvas_white", (-0.5, 0.32, -0.95), (0.5, 0.16, 0.34), 0.7)]
-for s in (1, -1):           # door flaps, tied back
-    p.append(tb("canvas_main", [(s * 0.12, H - 0.15, L), (s * 0.66, H * 0.5, L + 0.05), (s * 1.28, 0.05, L)], [0.05, 0.12, 0.09], 8))
+    p.append(cloth("canvas_main", lambda u, v, s=s: G(*roof_at(s, u if s > 0 else 1 - u, v)), 30, 9))
+    # The scalloped edge, in the lighter cloth
+    p.append(cloth("canvas_white", lambda u, v, s=s: G(*(lambda q: (q[0] + s * 0.03 * v, q[1] + 0.01 - v * (0.12 + 0.09 * abs(math.sin(math.pi * 9 * u))), q[2]))(roof_at(s, u if s > 0 else 1 - u, 1.0, 0.02))), 54, 2, 0.012))
+    # The wall under it, in folds
+    p.append(cloth("canvas_main", lambda u, v, s=s: G(s * (W - 0.03 + 0.10 * v + 0.025 * math.sin(23 * u) * (0.3 + v)), (EAVE - 0.05) * (1 - v) + 0.01, (-L + 2 * L * u) * (1 if s > 0 else -1)), 34, 5))
+    # Seams, and patches where it has been mended
+    p += [tb("cloth_rope", [tuple(a + b for a, b in zip(roof_at(s, u, v), (s * 0.02, 0.016, 0))) for v in (0.04, 0.3, 0.55, 0.8, 0.98)], [0.013] * 5, 6) for u in (0.045, 0.34, 0.66, 0.955)]
+    for e in (-1, 0, 1):
+        top, foot = roof_at(s, 0.5 + e * 0.455, 1.0), (s * (W + 1.0), 0.03, e * (L + 0.35))
+        p += [tb("cloth_rope", [top, tuple((a + b) * 0.5 - (0.03 if k == 1 else 0) for k, (a, b) in enumerate(zip(top, foot))), foot], [0.012] * 3, 6), cy("planks_dark", (s * (W + 1.05), 0.2, e * (L + 0.37)), (s * (W + 0.93), -0.1, e * (L + 0.33)), 0.034, 0.02, 7),
+              el("steel_edge", (s * W * 1.05, EAVE - 0.03, e * (L * 0.93)), (0.028, 0.028, 0.028), 8, 6)]
+p.append(cloth("canvas_white", lambda u, v: G(*(lambda q: (q[0], q[1] + 0.028, q[2]))(roof_at(1, 0.40 + 0.12 * u, 0.42 + 0.2 * v))), 5, 4, 0.01))
+p.append(cloth("paint_cloth2", lambda u, v: G(*(lambda q: (q[0], q[1] + 0.028, q[2]))(roof_at(-1, 0.32 - 0.1 * u, 0.6 + 0.2 * v))), 5, 4, 0.01))
+
+
+def gable(u, v, z, puff):
+    """The end wall: u across, v up."""
+    x = (u * 2 - 1) * W
+    top = H - 0.06 - (H - EAVE) * abs(u * 2 - 1) - 0.10 * math.sin(math.pi * abs(u * 2 - 1))
+    y = 0.01 + (top - 0.01) * v
+    return G(x * (1.05 - 0.05 * v), y, z + puff * (0.055 * math.sin(math.pi * v) * math.cos(math.pi * (u - 0.5)) + 0.022 * math.sin(17 * u) * (1 - v)))
+
+
+p.append(cloth("canvas_main", lambda u, v: gable(1 - u, v, -L, -1), 26, 12))
+p += [tb("cloth_rope", [(0.0, 0.25, -L - 0.03), (0.0, 1.0, -L - 0.085), (0.0, 1.75, -L - 0.05)], [0.012] * 3, 6)]
+p += [tb("cloth_rope", [(-0.09, 0.4 + k * 0.2, -L - 0.05 - 0.035 * math.sin(k * 0.5)), (0.09, 0.5 + k * 0.2, -L - 0.055 - 0.035 * math.sin(k * 0.5))], [0.009] * 2, 5) for k in range(6)]
+# The front: a piece at either side, and the flaps drawn back and tied
+for s in (1, -1):
+    def flap(u, v, s=s):
+        t = 1 - v
+        inner = 0.10 + 0.62 * math.sin(math.pi * 0.5 * v) ** 1.3 * (1 - 0.35 * math.sin(math.pi * min(1.0, v * 1.25)))
+        x = lerp(inner, W * (1.0 if v > 0.52 else lerp(0.06, 1.0, v / 0.52)), u)
+        top = H - 0.08 - (H - EAVE) * (x / W) - 0.05
+        y = lerp(top, 0.02, max(0.0, v - 0.02))
+        return G(s * x, min(y, top), L + 0.02 + 0.05 * math.sin(u * 19) * v * (1 - u * 0.4))
+    p.append(cloth("canvas_main", (lambda u, v, f=flap: f(u, v)) if s > 0 else (lambda u, v, f=flap: f(1 - u, v)), 16, 14))
+    p += [tb("cloth_rope", [(s * 0.60, 1.0, L + 0.10), (s * 0.92, 1.03, L + 0.12), (s * 1.25, 0.94, L + 0.05)], [0.02] * 3, 7), cy("planks_dark", (0, 0, 0.0 + s * (L + 0.06)), (0, H + 0.24, s * (L + 0.06)), 0.045, 0.036, 9),
+          el("brass_band", (0, H + 0.27, s * (L + 0.06)), (0.05, 0.055, 0.05), 10, 8)]
+p += [cy("planks_dark", (0, H + 0.0, -L - 0.2), (0, H + 0.0, L + 0.2), 0.04, n=8)]
+# A pennant, and what is inside: a groundsheet, a bedroll, a chest and a lantern left burning
+p.append(cloth("plain_orange", lambda u, v: G(0.0 + 0.05 * math.sin(u * 5) * u, H + 0.20 - v * 0.2 * (1 - u) - 0.1 * u, L + 0.08 + u * 0.55), 8, 3, 0.01))
+p += [bx("dark_trim", (0, 0.025, 0), (2.7, 0.03, 3.5), 0.2), tb("paint_cloth2", [(-0.62, 0.13, 1.1), (-0.62, 0.15, 0.2), (-0.62, 0.13, -0.95)], [0.33, 0.35, 0.33], 16, 0.36), bx("canvas_white", (-0.62, 0.27, -1.0), (0.52, 0.15, 0.32), 0.8),
+      tb("plain_red", [(-0.62, 0.17, 0.9), (-0.62, 0.185, 0.25)], [0.36, 0.365], 16, 0.38), bx("planks_dark", (0.72, 0.24, -1.0), (0.8, 0.42, 0.5), 0.12, n=5), bx("brass_band", (0.72, 0.3, -0.74), (0.12, 0.14, 0.03), 0.3),
+      cy("steel_edge", (0.72, 0.45, -1.0), (0.72, 0.49, -1.0), 0.09, 0.09, 14), cy("glow_lamp", (0.72, 0.49, -1.0), (0.72, 0.64, -1.0), 0.065, 0.065, 14), cy("steel_edge", (0.72, 0.64, -1.0), (0.72, 0.70, -1.0), 0.085, 0.04, 14),
+      rg("steel_edge", (0.72, 0.76, -1.0), (0, 0, 1), 0.06, 0.008, 18, 5)]
 thing("prop_tent", p, ((0, 1.0, 0), 6.5, -32), 0.5)
 
 p = [el("stone_base", (math.cos(k * math.tau / 9) * 0.72, 0.1, math.sin(k * math.tau / 9) * 0.72), (0.2 + 0.03 * (k % 3), 0.14, 0.17), 9, 6, 0.12, 4, (0, k * 40, 0), k) for k in range(9)] + [cy("plain_char", (0, 0, 0), (0, 0.05, 0), 0.62, 0.55, 20)]

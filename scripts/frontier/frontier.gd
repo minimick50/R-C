@@ -11,6 +11,18 @@ const LANDS := {
 	"verdance": "canopy", "tessaly": "whale", "solenne": "drowned", "embrys": "glassworks", "oriel": "shoals", "kaldra": "boneyard", "meridian": "hollow",
 	"haven": "orchard", "vesper": "windbreak", "farthing": "nightmail", "jubilee": "green",
 }
+## The timber, stone and flags of the gateway, world by world.
+const GATE_TONES := {
+	"tessaly": {"bark_old": Color(0.42, 0.36, 0.33), "stone_block": Color(0.7, 0.76, 0.84), "cloth_red": Color(0.24, 0.45, 0.72)},
+	"solenne": {"bark_old": Color(0.52, 0.38, 0.26), "stone_block": Color(0.72, 0.52, 0.36), "cloth_red": Color(0.16, 0.52, 0.55)},
+	"embrys": {"bark_old": Color(0.2, 0.16, 0.15), "stone_block": Color(0.24, 0.2, 0.21), "cloth_red": Color(0.86, 0.46, 0.14)},
+	"oriel": {"bark_old": Color(0.62, 0.55, 0.46), "stone_block": Color(0.82, 0.8, 0.82), "cloth_red": Color(0.93, 0.5, 0.55)},
+	"kaldra": {"bark_old": Color(0.36, 0.23, 0.17), "stone_block": Color(0.56, 0.34, 0.24), "cloth_red": Color(0.46, 0.32, 0.66)},
+	"meridian": {"bark_old": Color(0.35, 0.27, 0.27), "stone_block": Color(0.55, 0.47, 0.55), "cloth_red": Color(0.9, 0.66, 0.24)},
+	"vesper": {"bark_old": Color(0.28, 0.24, 0.24), "stone_block": Color(0.45, 0.47, 0.54), "cloth_red": Color(0.95, 0.72, 0.22)},
+	"farthing": {"bark_old": Color(0.4, 0.28, 0.17), "stone_block": Color(0.66, 0.6, 0.48), "cloth_red": Color(0.2, 0.36, 0.6)},
+	"jubilee": {"bark_old": Color(0.85, 0.82, 0.76), "stone_block": Color(0.5, 0.42, 0.62), "cloth_red": Color(0.94, 0.3, 0.42)},
+}
 const CELLS := 108
 const VALLEY := 11.0                # how far the floor of the way through reaches to either side of the road
 
@@ -376,16 +388,14 @@ func _gateway() -> void:
 	add_child(root)
 	root.global_position = Vector3(c.x, Terrain.height_at(c.x, c.y), c.y)
 	root.rotation_degrees.y = yaw
-	var wood := Structures.m_wood_dark()
+	Models.place(root, "outlands/road_gate", Vector3(0, -0.05, 0), 0.0, 1.0, GATE_TONES.get(Game.location, {}))
 	for k in [-1.0, 1.0]:
 		var post := StaticBody3D.new()
 		root.add_child(post)
 		post.position = Vector3(5.2 * k, 0, 0)
-		Build.cyl(post, 0.34, 6.6, wood, Vector3(0, 3.0, 0), Vector3(0, 0, 0), 0.26, 10)
-		Build.torus(post, 0.3, 0.44, Structures.m_metal(), Vector3(0, 4.9, 0))
-		Build.collider_cyl(post, 0.4, 7.0, Vector3(0, 3.0, 0))
-		Models.place(post, "props/lamp_lantern" if Models.has("props/lamp_lantern") else "props/lamp_pole", Vector3(-0.9 * k, 0, 0.5), 0.0, 0.8)
-	Build.cyl(root, 0.2, 11.6, wood, Vector3(0, 5.9, 0), Vector3(0, 0, 90))
+		Build.collider_cyl(post, 0.42, 7.0, Vector3(0, 3.0, 0))
+		Build.collider_cyl(post, 0.95, 1.0, Vector3(0, 0.4, 0))
+		Models.place(post, "props/lamp_lantern", Vector3(-1.25 * k, 0, 0.75), 0.0, 0.8)
 	Cottage.board(root, p.title.to_upper(), Vector3(0, 5.0, 0.12), Color(0.2, 0.13, 0.08), "wood", Color(1.0, 0.82, 0.45), 9.0)
 	marker("frontier_gate", root.global_position)
 	for q in [150.0, 185.0, 205.0, 230.0]:

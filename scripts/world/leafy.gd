@@ -3,15 +3,16 @@ extends Node3D
 ## Real leaves on the clipped hedges, rose arches, topiary, planters and overgrown ruins, whose models only hold the smooth shape
 ## underneath. Points are picked all over the green parts of each model once, and every copy is then dressed from the same list.
 
-## [the green surface, leaves to the square metre, how big, how far they stand out]
+## [the green surface, leaves to the square metre, how big, how far they stand out, the most on one of them]
 const GREENS := {
-	"hedge_arc.glb": ["leaf_hedge", 15.0, 0.36, 0.05], "pergola.glb": ["leaf_hedge", 15.0, 0.36, 0.05], "topiary.glb": ["leaf_hedge", 26.0, 0.22, 0.03],
+	"hedge_arc.glb": ["leaf_hedge", 26.0, 0.36, 0.05, 900], "pergola.glb": ["leaf_hedge", 34.0, 0.38, 0.07, 1500],
+	"topiary.glb": ["leaf_hedge", 26.0, 0.22, 0.03],
 	"planter.glb": ["plain_green", 26.0, 0.26, 0.05], "fallen_log.glb": ["plain_green", 9.0, 0.3, 0.05], "ruin_column.glb": ["plain_green", 9.0, 0.32, 0.06],
 	"ruin_wall.glb": ["plain_green", 8.0, 0.34, 0.06], "ruin_arch.glb": ["plain_green", 8.0, 0.34, 0.06], "ruin_head.glb": ["plain_green", 8.0, 0.34, 0.06],
 	"moss_gate.glb": ["moss_green", 7.0, 0.34, 0.05],
 }
 const CELL := 36.0
-const MOST := 420                # on any one thing
+const MOST := 420
 
 static var _spots := {}
 static var _card: QuadMesh
@@ -105,7 +106,7 @@ static func _points(mesh: Mesh, surface: int, file: String, g: Array) -> Array:
 	var whole := 0.0
 	for i in range(0, ids.size() - 2, 3):
 		whole += (v[ids[i + 1]] - v[ids[i]]).cross(v[ids[i + 2]] - v[ids[i]]).length() * 0.5
-	var rate := minf(float(g[1]), MOST / maxf(whole, 0.01))
+	var rate := minf(float(g[1]), float(g[4] if g.size() > 4 else MOST) / maxf(whole, 0.01))
 	for i in range(0, ids.size() - 2, 3):
 		var p := v[ids[i]]
 		var q := v[ids[i + 1]]

@@ -44,6 +44,8 @@ var _dip := 0.0
 var _dip_v := 0.0
 var _cam_target := Vector3.ZERO
 var _side_k := 1.0
+var _aside := false
+var _aside_n := 0
 var _side_t := 0.0
 
 # Movement state
@@ -330,6 +332,28 @@ func _build_camera() -> void:
 	camera.current = true
 	_cam_target = global_position + Vector3(0, 1.65, 0)
 	cam_rig.global_position = _cam_target
+
+const UNSEEN := 1 << 17          # drawn for shadows and mirrors, not for the camera behind him
+
+## With his back to a wall the camera is almost inside his head. He is left out of the picture then, though not out of the light:
+## his shadow stays.
+func _stand_aside(seen: Vector3) -> void:
+	var d := camera.global_position.distance_to(seen + Vector3(0, 1.0 if sliding else 1.6, 0))
+	if d < (1.75 if _aside else 1.5):
+		if not _aside:
+			camera.cull_mask &= ~UNSEEN
+		_aside = true
+		if Engine.get_process_frames() % 12 == 0 or _aside_n == 0:
+			_aside_n = 1
+			for m: VisualInstance3D in model.find_children("*", "VisualInstance3D", true, false):
+				if m.layers == 1:
+					m.layers = UNSEEN
+	elif _aside:
+		_aside = false
+		_aside_n = 0
+		for m: VisualInstance3D in model.find_children("*", "VisualInstance3D", true, false):
+			if m.layers == UNSEEN:
+				m.layers = 1
 
 ## How far to the side the camera stands: over his right shoulder, unless the corner of something would come between them, and then
 ## straight behind him or over the other one.
@@ -790,6 +814,7 @@ func _process(delta: float) -> void:
 	var s := _trauma * _trauma * Game.shake_scale
 	camera.rotation_degrees = Vector3(_kick.x + 1.8 * s * _wobble(0), _kick.y + 1.6 * s * _wobble(1), 2.8 * s * _wobble(2) + _roll * 3.2)
 	camera.position = Vector3(0.12 * s * _wobble(3), 0.12 * s * _wobble(4), 0.0)
+	_stand_aside(seen)
 	_animate_gun(delta)
 	_draw_trail()
 	_draw_streaks()

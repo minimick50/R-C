@@ -42,16 +42,22 @@ vec3 star_layer(vec3 d, float n, float cut, float size) {
 
 void fragment() {
 	vec3 d = normalize(dir);
-	float warp = tri(d, 0.35) - 0.5;
-	float n1 = tri(d + warp * 0.5, 0.42);
-	float n2 = tri(d * 1.03 - warp * 0.35 + 0.2, 0.95);
-	float n3 = tri(d + 0.4, 2.3);
-	float belt = exp(-pow(dot(d, normalize(band)) * 2.3, 2.0));
-	float cloud = clamp((n1 * 0.62 + n2 * 0.3 + n3 * 0.12 - 0.5 + belt * 0.26) * 3.2, 0.0, 1.0) * density;
-	float lanes = smoothstep(0.46, 0.64, n2 * 0.7 + n3 * 0.35);
+	// Each way is bent by a reading of its own: one reading for all three draws the clouds out into smears
+	vec3 bend = vec3(tri(d, 0.5), tri(d + 3.1, 0.5), tri(d + 7.7, 0.5)) - 0.5;
+	float n1 = tri(d + bend * 0.7, 0.36);
+	float n2 = tri(d + bend * 0.45 + 0.2, 0.9);
+	float n3 = tri(d + bend * 0.25 + 0.4, 2.3);
+	float n4 = tri(d + 0.6, 5.4);
+	float belt = exp(-pow(dot(d, normalize(band)) * 2.1, 2.0));
+	float mass = n1 * 0.52 + n2 * 0.3 + n3 * 0.13 + n4 * 0.05 + belt * 0.17;
+	float cloud = smoothstep(0.47, 0.86, mass) * min(density, 1.1);
+	// Thin bright threads where the cloud folds, and dust lying in front of it
+	float thread = pow(1.0 - abs(n2 * 0.65 + n3 * 0.35 - 0.5) * 2.0, 9.0);
+	float lanes = smoothstep(0.52, 0.68, n2 * 0.5 + n3 * 0.36 + n4 * 0.16);
+	vec3 hue = mix(neb_a.rgb, neb_b.rgb, smoothstep(0.36, 0.64, n1 * 0.45 + tri(d + 0.8, 0.42) * 0.55));
 	vec3 c = void_color.rgb;
-	c += mix(neb_a.rgb, neb_b.rgb, smoothstep(0.38, 0.62, tri(d + 0.8, 0.5))) * cloud * cloud * (1.0 - lanes * 0.72) * 1.15;
-	c += neb_b.rgb * pow(cloud, 5.0) * 0.8;
+	c += hue * cloud * (0.22 + 0.95 * cloud) * (1.0 - lanes * 0.62);
+	c += mix(hue, vec3(1.0), 0.25) * thread * cloud * cloud * 0.42;
 	vec3 st = star_layer(d, 26.0, 0.9, 0.09) * 1.8 + star_layer(d, 62.0, 0.8, 0.13) * 0.9 + star_layer(d, 130.0, 0.72, 0.2) * 0.45;
 	c += st * (1.0 - cloud * 0.55);
 	float s = max(dot(d, normalize(sun_dir)), 0.0);

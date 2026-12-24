@@ -40,6 +40,8 @@ void fragment() {
 		fire = mix(fire, vec3(2.6, 2.1, 1.4), heat * heat * heat * heat);
 		vec3 smoke = COLOR.rgb * 0.07 + vec3(0.035, 0.032, 0.04) + COLOR.rgb * 0.16 * n;
 		float a = body * COLOR.a * (1.0 - smoothstep(0.6, 1.0, age));
+		// Whatever is right in front of the lens thins out, so that nobody has to fly blind
+		a *= smoothstep(10.0, 48.0, -VERTEX.z);
 		ALBEDO = mix(smoke, fire, smoothstep(0.05, 0.5, heat)) * a;
 		ALPHA = a * mix(0.85, 0.75, heat);
 	} else {

@@ -326,13 +326,13 @@ func _rock_material(tumble := 0.0) -> ShaderMaterial:
 	var s: Array = data["sky"]
 	var m := ShaderMaterial.new()
 	m.shader = preload("res://shaders/asteroid.gdshader")
-	m.set_shader_parameter("surface", Surf.texture("ice" if data["rocks"][2] == "ice" else ("basalt" if data["rocks"][2] == "b" else "rock_dark")))
+	m.set_shader_parameter("surface", Surf.texture("basalt" if data["rocks"][2] == "b" else "rock_dark"))
 	m.set_shader_parameter("noise", _noise)
 	m.set_shader_parameter("tint", stone())
 	m.set_shader_parameter("dust", stone().lerp((s[2] as Color).lightened(0.3), 0.28).lightened(0.16))
 	m.set_shader_parameter("rim", (s[1] as Color).lightened(0.25))
 	m.set_shader_parameter("spin", tumble)
-	m.set_shader_parameter("rough", 0.45 if data["rocks"][2] == "ice" else 0.95)
+	m.set_shader_parameter("rough", 0.6 if data["rocks"][2] == "ice" else 0.95)
 	if data.has("veins"):
 		m.set_shader_parameter("glow", data["veins"][0])
 		m.set_shader_parameter("glow_power", data["veins"][1])

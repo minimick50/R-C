@@ -186,7 +186,8 @@ func spill(at: Vector3, worth: int, v := Vector3.ZERO) -> void:
 		if _coins.size() >= MAX_COINS:
 			Game.add_credits(each)
 			continue
-		var c: Node3D = _spare.pop_back() if not _spare.is_empty() else Models.place(self, "props/pick_coin", Vector3.ZERO, 0.0, 9.0, {}, {"shadow": false, "glow": Color(1.0, 0.7, 0.2), "glow_energy": 1.2})
+		var c: Node3D = _spare.pop_back() if not _spare.is_empty() else Models.place(self, "props/pick_coin", Vector3.ZERO, 0.0, 9.0, {},
+			{"shadow": false, "glow": Color(1.0, 0.7, 0.2), "glow_energy": 1.2})
 		c.visible = true
 		c.global_position = at
 		_coins.append([c, v * 0.5 + _any() * randf_range(10.0, 34.0), 0.0, each])

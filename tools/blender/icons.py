@@ -30,9 +30,8 @@ for n in ["blaster", "crossbow", "phaser", "scattergun", "arc", "seeker", "frost
     co.location = c + d * 5
     co.rotation_euler = (-d).to_track_quat("-Z", "Y").to_euler()
     if n == "hammer":
-        cam.ortho_scale = (hi.z - lo.z) * 1.0
-        co.rotation_euler.rotate_axis("Z", math.radians(60))
-        cam.ortho_scale *= 1.05
+        cam.ortho_scale = (hi.z - lo.z) * 1.16
+        co.rotation_euler.rotate_axis("Z", math.radians(74))
     sc.collection.objects.link(co)
     sc.camera = co
     for rot, e in (((0.9, 0.2, 0.6), 4.0), ((1.2, 0, 2.4), 2.0), ((2.4, 0.3, 1.2), 1.2)):

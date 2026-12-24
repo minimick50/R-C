@@ -126,6 +126,19 @@ func _dress(style: Dictionary) -> void:
 		eye_mesh.material_override = eye_material(iris, 0.60, 0.28)
 	if style.has("gloves"):
 		_recolour("B_hands", Surf.make("leather", style["gloves"], 0.6, 0.0, {"model": true}))
+	if closed:
+		# A rubber collar between the helmet and whatever is worn under it
+		var neck := BoneAttachment3D.new()
+		neck.bone_name = "neck"
+		skel.add_child(neck)
+		for k in 3:
+			var ring := Build.cyl(neck, 0.088 - k * 0.004, 0.062, Surf.make("rubber", Color(0.1, 0.1, 0.12), 0.8, 0.0),
+				Vector3(0, k * 0.042 - 0.01, 0.0), Vector3.ZERO, 0.078 - k * 0.004, 16)
+			ring.visibility_range_end = 40.0
+			ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			ring.set_meta("no_shade", true)
+		# and the helmet well down on the shoulders
+		_rest_pos[bone["head"]].y -= 0.062
 	if closed and style.has("helmet_color"):
 		var hm := root.find_child("T_helmet", true, false) as MeshInstance3D
 		for i in hm.mesh.get_surface_count():

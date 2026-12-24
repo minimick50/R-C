@@ -840,10 +840,7 @@ func _build_seeds() -> void:
 
 # ================================================================== people
 func _keeper_style(accent: Color, s := 1.0) -> Dictionary:
-	var porcelain := Color(0.93, 0.92, 0.88)
-	return _style(porcelain, porcelain, "bald", porcelain, accent, Color(0.85, 0.84, 0.8),
-		{"hat": "helmet", "helmet_color": Color(0.35, 0.85, 0.75), "visor": Color(0.5, 1.0, 0.9), "boots": Color(0.85, 0.72, 0.4),
-		"gloves": Color(0.9, 0.75, 0.45), "glow": true, "scale": s})
+	return {"keeper": true, "glow": accent, "scale": s}
 
 func _door_npc(key: String, side := 2.2) -> Array:
 	var door: Vector3 = doors[key]
@@ -862,8 +859,7 @@ func _build_npcs() -> void:
 	at = _door_npc("bramble", 2.4)
 	npcs["bramble"] = NPC.create(self, "bramble", "Bramble", "Keeper tinker", at[0], at[1], _keeper_style(Color(0.4, 0.8, 0.95), 0.92), _talk_bramble)
 	npcs["ilsa"] = NPC.create(self, "ilsa", "Dr. Ilsa Varn", "Archaeologist", ship_root.global_position + Vector3(4, 0, -6), 180.0,
-		_style(Color(0.88, 0.7, 0.58), Color(0.55, 0.35, 0.18), "long", Color(0.75, 0.6, 0.4), Color(0.45, 0.35, 0.25),
-		Color(0.3, 0.28, 0.25), {"hat": "goggles"}), _talk_ilsa)
+		_style(Color(0.75, 0.6, 0.4), Color(0.45, 0.35, 0.25), Color(0.3, 0.28, 0.25)), _talk_ilsa)
 	npcs["korr"] = NPC.create(self, "korr", "Silas Korr", "Ex-Krell", _gp("landing", 12.0, 14.0), 200.0, _korr_style(), _talk_korr)
 	for id in ["lio", "bramble", "ilsa", "korr"]:
 		markers["npc_" + id] = npcs[id]
@@ -1590,8 +1586,7 @@ func _on_liquidator_defeated() -> void:
 	var cp := w + to_player.normalized() * 8.0
 	cp.y = Garden.height_at(cp.x, cp.z)
 	crane_npc = NPC.create(self, "crane", "Chairwoman Odette Crane", "Krell Board", cp, rad_to_deg(atan2(to_player.x, to_player.z)),
-		_style(Color(0.86, 0.68, 0.58), Color(0.78, 0.78, 0.8), "bun", Color(0.92, 0.92, 0.94), Color(0.95, 0.72, 0.15),
-		Color(0.2, 0.2, 0.22), {"boots": Color(0.12, 0.12, 0.14)}), func(): pass)
+		_style(Color(0.92, 0.92, 0.94), Color(0.95, 0.72, 0.15), Color(0.2, 0.2, 0.22), {"boots": Color(0.12, 0.12, 0.14)}), func(): pass)
 	FX.flash(cp + Vector3.UP, Color(1.0, 0.8, 0.4), 1.4, 0.3)
 	_korr_at("heart")
 	_ilsa_at("heart")

@@ -205,13 +205,11 @@ func _people() -> void:
 	for k in 5:
 		Build.sphere(self, 0.35, Build.mat(Color(0.7, 0.5, 0.28), 0.35, 0.8), at(-77 + k * 0.8, 12 + (k % 2) * 0.7, 0.3))
 	var dig := person("dig", "Dig", "Picks things up", at(-71, 5), turn(180.0),
-		w._style(Color(0.66, 0.42, 0.34), Color(0.2, 0.15, 0.1), "bald", Color(0.6, 0.42, 0.24), Color(0.3, 0.32, 0.36),
-		Color(0.3, 0.26, 0.24), {"hat": "goggles", "scale": 1.16, "beard": true}), _talk_dig)
+		w._style(Color(0.6, 0.42, 0.24), Color(0.3, 0.32, 0.36), Color(0.3, 0.26, 0.24), {"hat": "goggles", "scale": 1.16}), _talk_dig)
 	dig.marker_check = func(): return "!" if Game.quest_stage("boneyard") <= 0 and not Game.is_quest_done("boneyard") else ("?" if Game.at_stage("boneyard",
 		4) else "")
 	var tick_ := person("bolt", "Little Bolt", "Dig's apprentice", at(-76, 11), turn(150.0),
-		w._style(Color(0.72, 0.5, 0.4), Color(0.85, 0.35, 0.2), "short", Color(0.4, 0.5, 0.55), Color(0.7, 0.55, 0.3),
-		Color(0.3, 0.28, 0.3), {"scale": 0.76, "hat": "cap"}), _talk_bolt)
+		w._style(Color(0.4, 0.5, 0.55), Color(0.7, 0.55, 0.3), Color(0.3, 0.28, 0.3), {"scale": 0.76, "hat": "cap"}), _talk_bolt)
 	tick_.marker_check = func(): return "!" if not Game.quests.has("lost_gears") else ("?" if Game.at_stage("lost_gears", 1) else "")
 	var spots := [Vector2(-46, -28), Vector2(54, 46), Vector2(-34, 46), Vector2(64, -56), Vector2(4, 12), Vector2(98, -34)]
 	for i in spots.size():

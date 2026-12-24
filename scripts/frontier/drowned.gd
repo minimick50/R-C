@@ -181,13 +181,11 @@ func _people() -> void:
 	for k in [[-77, 1, 10.0], [-82, 0, 60.0]]:
 		prop("props/prop_crate_wood", at(k[0], k[1]), k[2], 0.8, Vector3(1.2, 1.0, 1.2))
 	var quist := person("quist", "Professor Quist", "Has written nine books about this", at(-74, -3), turn(200.0),
-		w._style(Color(0.55, 0.38, 0.28), Color(0.85, 0.85, 0.88), "bun", Color(0.9, 0.86, 0.74), Color(0.5, 0.36, 0.24),
-		Color(0.4, 0.32, 0.24), {"hat": "ranger"}), _talk_quist)
+		w._style(Color(0.9, 0.86, 0.74), Color(0.5, 0.36, 0.24), Color(0.4, 0.32, 0.24), {"hat": "ranger"}), _talk_quist)
 	quist.marker_check = func(): return "!" if Game.quest_stage("drowned_city") <= 0 and not Game.is_quest_done("drowned_city") else ("?" if Game.at_stage("drowned_city",
 		4) else "")
 	var omar := person("omar", "Omar", "Digs, mostly", at(-79, 1), turn(150.0),
-		w._style(Color(0.72, 0.54, 0.4), Color(0.1, 0.08, 0.06), "short", Color(0.36, 0.5, 0.62), Color(0.75, 0.62, 0.42),
-		Color(0.5, 0.42, 0.3), {"hat": "goggles", "scale": 1.06}), _talk_omar)
+		w._style(Color(0.36, 0.5, 0.62), Color(0.75, 0.62, 0.42), Color(0.5, 0.42, 0.3), {"hat": "goggles", "scale": 1.06}), _talk_omar)
 	omar.marker_check = func(): return "!" if not Game.quests.has("city_tablets") else ("?" if Game.at_stage("city_tablets", 1) else "")
 	var spots := [Vector2(-38, -32), Vector2(30, 24), Vector2(-52, 38), Vector2(44, 48), Vector2(18, -60), Vector2(76, -28)]
 	for i in spots.size():

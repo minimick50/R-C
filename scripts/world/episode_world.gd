@@ -56,14 +56,14 @@ func _talk(lines: Array, on_done := Callable()) -> void:
 func _choice(options: Array) -> Dictionary:
 	return {"choices": options}
 
-func _style(skin: Color, hair: Color, hair_style: String, top: Color, top2: Color, pants: Color, extra := {}) -> Dictionary:
-	var d := {"skin": skin, "hair": hair, "hair_style": hair_style, "top": top, "top2": top2, "pants": pants}
+## What somebody wears; who they are is up to Cast.
+func _style(top: Color, top2: Color, pants: Color, extra := {}) -> Dictionary:
+	var d := {"top": top, "top2": top2, "pants": pants}
 	d.merge(extra, true)
 	return d
 
 func _korr_style() -> Dictionary:
-	return _style(Color(0.72, 0.55, 0.45), Color(0.6, 0.6, 0.62), "short", Color(0.16, 0.17, 0.2), Color(0.08, 0.08, 0.1),
-		Color(0.14, 0.15, 0.18), {"pauldrons": true, "plate": Color(0.95, 0.72, 0.15), "stubble": true, "scale": 1.2})
+	return {"scale": 1.2}
 
 func _move_npc(id: String, p: Vector3, yaw_deg: float) -> void:
 	var n: NPC = npcs[id]

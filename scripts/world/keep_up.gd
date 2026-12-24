@@ -83,15 +83,10 @@ func _ready() -> void:
 			"cloth"), Vector3(0, 0, 0.4 + k * 0.48), Vector3(90, 0, 0), 0.25 - k * 0.05, 12)
 	var in_ := _c - o * (_r - 3.4) - side * 2.6
 	NPC.create(self, "juno", "Juno", "Referee. Has a whistle", in_, rad_to_deg(back),
-		{"skin": Color(0.46, 0.31, 0.24), "hair": Color(0.16, 0.1, 0.1), "hair_style": "bun", "hat": "cap", "outfit": "vest",
-		"top": Color(0.96, 0.96, 0.92), "top2": Color(0.12, 0.13, 0.16), "accent": Color(0.96, 0.4, 0.3), "pants": Color(0.2, 0.3, 0.42),
-		"scale": 0.8}, _talk)
+		{"top": Color(0.96, 0.96, 0.92), "top2": Color(0.12, 0.13, 0.16), "pants": Color(0.2, 0.3, 0.42), "scale": 0.8}, _talk)
 	var looks := [
-		{"skin": Color(0.9, 0.72, 0.58), "hair": Color(0.9, 0.62, 0.28), "hair_style": "long", "outfit": "robe",
-		"top": Color(0.95, 0.5, 0.42), "top2": Color(1.0, 0.86, 0.6), "accent": Color(1.0, 0.86, 0.6), "pants": Color(0.4, 0.3, 0.4)},
-		{"skin": Color(0.62, 0.44, 0.34), "hair": Color(0.88, 0.88, 0.9), "hair_style": "short", "hat": "ranger", "outfit": "coat",
-		"top": Color(0.3, 0.52, 0.5), "top2": Color(0.95, 0.9, 0.78), "accent": Color(0.95, 0.9, 0.78), "pants": Color(0.34, 0.3, 0.28),
-		"tash": true},
+		{"top": Color(0.95, 0.5, 0.42), "top2": Color(1.0, 0.86, 0.6), "pants": Color(0.4, 0.3, 0.4)},
+		{"top": Color(0.3, 0.52, 0.5), "top2": Color(0.95, 0.9, 0.78), "pants": Color(0.34, 0.3, 0.28)},
 	]
 	var says := [["Higher! No, HIGHER!", "My cousin did forty once. Then it came down on my other cousin."],
 		["In my day it was a cannonball.", "It's all in the forehead."]]
@@ -111,7 +106,7 @@ func _talk() -> void:
 		lines = [["Juno", "PEEP! Rules! There's one rule. It doesn't touch the ground."],
 			["Juno", "Stand under it, it bounces off your head. JUMP into it and it goes higher, and that's two points."],
 			["Juno", "The ring on the floor is where it's coming down. The wind changes its mind, though. And at fifteen I throw another one in. PEEP!"]]
-	lines.append(w._choice([["Throw it up!", start], ["I've only just done my hair.", func(): pass]]))
+	lines.append(w._choice([["Throw it up!", start], ["I've only just done my fins.", func(): pass]]))
 	w._talk(lines)
 
 func start() -> void:

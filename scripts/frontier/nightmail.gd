@@ -206,13 +206,11 @@ func _wilds() -> void:
 
 func _people() -> void:
 	var penny := person("penny", "Penny Farthing", "Stationmaster", at(-74, 5), turn(180.0),
-		w._style(Color(0.52, 0.36, 0.28), Color(0.2, 0.14, 0.12), "bun", Color(0.16, 0.24, 0.36), Color(0.85, 0.65, 0.3),
-		Color(0.14, 0.16, 0.22), {"hat": "cap", "scale": 1.02}), _talk_penny)
+		w._style(Color(0.16, 0.24, 0.36), Color(0.85, 0.65, 0.3), Color(0.14, 0.16, 0.22), {"hat": "cap", "scale": 1.02}), _talk_penny)
 	penny.marker_check = func(): return "!" if Game.quest_stage("night_mail") <= 0 and not Game.is_quest_done("night_mail") else ("?" if Game.at_stage("night_mail",
 		4) else "")
 	var osk := person("oskar", "Oskar", "Has lost his luggage", at(-80, -8), turn(150.0),
-		w._style(Color(0.82, 0.64, 0.54), Color(0.7, 0.4, 0.2), "bald", Color(0.55, 0.45, 0.25), Color(0.35, 0.25, 0.2),
-		Color(0.35, 0.33, 0.3), {"beard": true, "scale": 0.95}), _talk_oskar)
+		w._style(Color(0.55, 0.45, 0.25), Color(0.35, 0.25, 0.2), Color(0.35, 0.33, 0.3), {"scale": 0.95}), _talk_oskar)
 	osk.marker_check = func(): return "!" if not Game.quests.has("left_luggage") else ("?" if Game.at_stage("left_luggage", 1) else "")
 	var spots := [Vector2(-52, -60), Vector2(-14, -84), Vector2(56, -76), Vector2(-56, 62), Vector2(4, 90), Vector2(-8, -20), Vector2(92, -4)]
 	for i in spots.size():

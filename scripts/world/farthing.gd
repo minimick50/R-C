@@ -589,8 +589,7 @@ func _run_stream() -> void:
 func _build_npcs() -> void:
 	var d := Postlands.DESK
 	npcs["clem"] = NPC.create(self, "clem", "Clementine Postle", "Nine Worlds Express (retired hurt)", _vp(d + Vector2(2, -2.6)), 0.0,
-		_style(Color(0.5, 0.34, 0.26), Color(0.16, 0.1, 0.1), "bun", Color(0.12, 0.42, 0.42), Color(0.95, 0.75, 0.25),
-		Color(0.3, 0.24, 0.2), {"hat": "cap", "backpack": true, "scale": 1.0}), _talk_clem)
+		_style(Color(0.12, 0.42, 0.42), Color(0.95, 0.75, 0.25), Color(0.3, 0.24, 0.2), {"backpack": true, "scale": 1.0}), _talk_clem)
 	npcs["korr"] = NPC.create(self, "korr", "Silas Korr", "Bounty Hunter", _vp(d + Vector2(-9, 5)), 60.0, _korr_style(), _talk_korr)
 	npcs["korr"].visible = false
 	for id in ["clem", "korr"]:
@@ -605,19 +604,18 @@ func _build_npcs() -> void:
 		if Game.at_stage("stamp_collector", 1): return "?"
 		return ""
 	var folk := [
-		["Mr Fitch", Color(0.86, 0.68, 0.56), Vector2(-6, 2),
+		["Mr Fitch", Vector2(-6, 2),
 		"I fell asleep in a mail sack on Kaldra. One nap! I've been filed under F for two years. They're very organised."],
-		["Marguerite", Color(0.62, 0.45, 0.34), Vector2(7, 4),
+		["Marguerite", Vector2(7, 4),
 		"I leaned on a parcel shelf in Port Halcyon and somebody put a stamp on me. The stamp was valid. Legally, I'm a packet."],
-		["Oban", Color(0.35, 0.25, 0.2), Vector2(-3, 9),
+		["Oban", Vector2(-3, 9),
 		"See that river of boxes in the sky? A month ago it was one sad parcel a week. Now it's everything, all day long."],
 	]
 	for f in folk:
 		var nm: String = f[0]
-		var line: String = f[3]
-		var npc := NPC.create(self, nm.to_lower().replace(" ", "_"), nm, "Undeliverable", _vp(d + f[2]), randf() * 360.0,
-			_style(f[1], Color(0.3, 0.22, 0.16), ["short", "bun", "short"][folk.find(f)],
-			[Color(0.6, 0.3, 0.25), Color(0.45, 0.4, 0.65), Color(0.35, 0.5, 0.35)][folk.find(f)], Color(0.9, 0.8, 0.55),
+		var line: String = f[2]
+		var npc := NPC.create(self, nm.to_lower().replace(" ", "_"), nm, "Undeliverable", _vp(d + f[1]), randf() * 360.0,
+			_style([Color(0.6, 0.3, 0.25), Color(0.45, 0.4, 0.65), Color(0.35, 0.5, 0.35)][folk.find(f)], Color(0.9, 0.8, 0.55),
 			Color(0.3, 0.28, 0.26)), func():
 			_talk([[nm, line]]))
 		npc.wander = true
@@ -1090,7 +1088,7 @@ func _rest_point() -> Vector3:
 func _talk_clem() -> void:
 	if Game.at_stage("returns_desk", 0):
 		_talk([
-			["Clementine", "(a woman in a faded courier jacket, a rubber stamp in each hand) No stamps on you? Turn round. Good. Clementine Postle, Nine Worlds Express. Six years I've been here. I came to pick up ONE parcel."],
+			["Clementine", "(a tall heron in a faded courier's tailcoat, a rubber stamp in each hand) No stamps on you? Turn round. Good. Clementine Postle, Nine Worlds Express. Six years I've been here. I came to pick up ONE parcel."],
 			["Jax", "Jax Vega. Vega Courier Co. My sister's lost eleven drones this month, and they all seem to be in your sky."],
 			["Clementine", "Vega? The one who keeps ending up on the news? ...Huh. You're bluer than I expected."],
 			["Clementine", "This is Farthing. When the Builders couldn't deliver something, they sent it here, to be kept safe until somebody could. And they built a postmaster to look after it all. The Grand Sorter. Lovely manners. Slept for eleven thousand years."],

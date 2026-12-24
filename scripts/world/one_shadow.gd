@@ -59,17 +59,14 @@ static var _both_sides: StandardMaterial3D
 static var _thinned := {}
 
 ## The same for a jointed figure: one unseen skin made of all the given pieces, shared by everybody who wears the same ones.
-## `lean` says how far each named blend shape is pushed: over half, and it is baked in.
-static func of_figure(parts: Array[MeshInstance3D], lean: Dictionary, fine := 0.12) -> MeshInstance3D:
+static func of_figure(parts: Array[MeshInstance3D], fine := 0.12) -> MeshInstance3D:
 	if parts.size() < 3:
 		return null
 	var key := ""
 	for m in parts:
 		key += m.name + " "
-	for n in lean:
-		key += "%s " % n if lean[n] > 0.5 else ""
 	if not _made.has(key):
-		_made[key] = _join(parts, lean, fine)
+		_made[key] = _join(parts, fine)
 	var out := MeshInstance3D.new()
 	out.name = "OneShadow"
 	out.mesh = _made[key]
@@ -77,7 +74,7 @@ static func of_figure(parts: Array[MeshInstance3D], lean: Dictionary, fine := 0.
 		_both_sides = StandardMaterial3D.new()
 		_both_sides.cull_mode = BaseMaterial3D.CULL_DISABLED
 	out.material_override = _both_sides
-	out.skin = parts[0].skin
+	out.skin = _all_skins(parts)
 	parts[0].get_parent().add_child(out)
 	out.skeleton = out.get_path_to(parts[0].get_node(parts[0].skeleton))
 	out.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
@@ -85,7 +82,33 @@ static func of_figure(parts: Array[MeshInstance3D], lean: Dictionary, fine := 0.
 		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return out
 
-static func _join(parts: Array[MeshInstance3D], lean: Dictionary, fine: float) -> ArrayMesh:
+## A head and a body hang on the same bones in different ways. One piece made of both needs the two lists end to end, and every vertex
+## of a part has to count from where its own list begins.
+static func _all_skins(parts: Array) -> Skin:
+	var seen: Array[Skin] = []
+	for m: MeshInstance3D in parts:
+		if not m.skin in seen:
+			seen.append(m.skin)
+	if seen.size() == 1:
+		return seen[0]
+	var out := Skin.new()
+	for s in seen:
+		for i in s.get_bind_count():
+			out.add_named_bind(s.get_bind_name(i), s.get_bind_pose(i))
+	return out
+
+static func _first_bone(parts: Array, of_part: MeshInstance3D) -> int:
+	var seen: Array[Skin] = []
+	var n := 0
+	for m: MeshInstance3D in parts:
+		if m.skin == of_part.skin:
+			return n
+		if not m.skin in seen:
+			seen.append(m.skin)
+			n += m.skin.get_bind_count()
+	return n
+
+static func _join(parts: Array[MeshInstance3D], fine: float) -> ArrayMesh:
 	var verts := PackedVector3Array()
 	var normals := PackedVector3Array()
 	var bones := PackedInt32Array()
@@ -93,19 +116,17 @@ static func _join(parts: Array[MeshInstance3D], lean: Dictionary, fine: float) -
 	var index := PackedInt32Array()
 	for m in parts:
 		var src := m.mesh as ArrayMesh
+		var first := _first_bone(parts, m)
 		for i in src.get_surface_count():
 			var arr := src.surface_get_arrays(i)
-			for n in lean:
-				var k := m.find_blend_shape_by_name(n)
-				if lean[n] < 0.5 or k < 0 or src.blend_shape_mode != Mesh.BLEND_SHAPE_MODE_NORMALIZED or RenderingServer.mesh_get_blend_shape_count(src.get_rid()) == 0:
-					continue
-				var bent := src.surface_get_blend_shape_arrays(i)
-				if k < bent.size():
-					arr[Mesh.ARRAY_VERTEX] = bent[k][Mesh.ARRAY_VERTEX]
 			var base := verts.size()
 			verts.append_array(arr[Mesh.ARRAY_VERTEX])
 			normals.append_array(arr[Mesh.ARRAY_NORMAL])
-			bones.append_array(PackedInt32Array(arr[Mesh.ARRAY_BONES]))
+			var b := PackedInt32Array(arr[Mesh.ARRAY_BONES])
+			if first > 0:
+				for q in b.size():
+					b[q] += first
+			bones.append_array(b)
 			weights.append_array(PackedFloat32Array(arr[Mesh.ARRAY_WEIGHTS]))
 			for q in _thin(src, i, arr[Mesh.ARRAY_INDEX], fine):
 				index.append(base + q)
@@ -154,6 +175,7 @@ static func _one_piece(parts: Array) -> void:
 		var src := m.mesh as ArrayMesh
 		if src == null or m.skin == null:
 			return
+		var first_bone := _first_bone(parts, m)
 		for i in src.get_surface_count():
 			var arr := src.surface_get_arrays(i)
 			var v: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
@@ -164,17 +186,25 @@ static func _one_piece(parts: Array) -> void:
 			var each := b.size() / v.size()
 			if each != 4:
 				return
-			var lean := []
-			if src.get_blend_shape_count() > 0 and src.blend_shape_mode == Mesh.BLEND_SHAPE_MODE_NORMALIZED:
-				var bent := src.surface_get_blend_shape_arrays(i)
-				for k in mini(bent.size(), src.get_blend_shape_count()):
-					if m.get_blend_shape_value(k) > 0.03:
-						lean.append([bent[k][Mesh.ARRAY_VERTEX], m.get_blend_shape_value(k)])
+			var uv: Variant = arr[Mesh.ARRAY_TEX_UV]
 			var mat := m.get_active_material(i) as ShaderMaterial
 			var one := Color(0.5, 0.5, 0.5)
 			var two := Color(0.5, 0.5, 0.5, 0.0)
 			var rough := 0.8
-			if mat and mat.get_shader_parameter("tint") is Color:
+			var skin_like := mat != null and mat.shader == HeroRig.SHADER
+			var belly := Color.WHITE
+			var fin := Color.WHITE
+			var eye := mat != null and mat.shader == HeroRig.EYE
+			if eye:
+				one = Color(0.90, 0.90, 0.88)
+				two = mat.get_shader_parameter("iris")
+				rough = 0.3
+			elif skin_like:
+				one = mat.get_shader_parameter("albedo")
+				belly = mat.get_shader_parameter("belly_color")
+				fin = mat.get_shader_parameter("fin_color")
+				rough = 0.55
+			elif mat and mat.get_shader_parameter("tint") is Color:
 				one = mat.get_shader_parameter("tint")
 				if mat.shader == Surf.SHADER:
 					two = mat.get_shader_parameter("tint2")
@@ -183,16 +213,20 @@ static func _one_piece(parts: Array) -> void:
 			for q in _thin(src, i, arr[Mesh.ARRAY_INDEX]):
 				if not at.has(q):
 					at[q] = verts.size()
-					var p := v[q]
-					for l in lean:
-						p += ((l[0] as PackedVector3Array)[q] - v[q]) * float(l[1])
-					verts.append(p)
+					verts.append(v[q])
 					normals.append(n[q])
 					var worn: Color = c[q] if c != null else Color(1, 0, 0)
-					var t := one.lerp(Color(two, 1.0), worn.b * two.a) * lerpf(0.72, 1.0, worn.r)
+					var t := one
+					if eye:
+						var off := ((uv as PackedVector2Array)[q] - Vector2(0.5, 0.5)).length() * 4.0
+						t = Color(0.02, 0.02, 0.02) if off < 0.36 else two if off < 0.70 else one
+					elif skin_like:
+						t = one.lerp(belly, worn.g).lerp(fin, clampf(1.0 - (uv as PackedVector2Array)[q].y, 0.0, 1.0) * 0.92) * lerpf(0.72, 1.0, worn.r)
+					else:
+						t = one.lerp(Color(two, 1.0), worn.b * two.a) * lerpf(0.72, 1.0, worn.r)
 					colours.append(Color(t.r, t.g, t.b, rough))
 					for k in 4:
-						bones.append(b[q * 4 + k])
+						bones.append(b[q * 4 + k] + first_bone)
 						weights.append(w[q * 4 + k])
 				index.append(at[q])
 	var all := []
@@ -213,7 +247,7 @@ static func _one_piece(parts: Array) -> void:
 	out.name = "FarFigure"
 	out.mesh = mesh
 	out.material_override = _plain
-	out.skin = first.skin
+	out.skin = _all_skins(parts)
 	first.get_parent().add_child(out)
 	out.skeleton = out.get_path_to(first.get_node(first.skeleton))
 	out.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

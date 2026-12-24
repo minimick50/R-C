@@ -70,9 +70,7 @@ func _ready() -> void:
 		Swaying.on(b, 0.09, 1.1)
 	var talk_at := Vector3(X - 1.45, 0.85, mid + 2.6)
 	NPC.create(self, "bram", "Bram", "Nine, and three quarters", talk_at, 130.0,
-		{"skin": Color(0.72, 0.52, 0.4), "hair": Color(0.66, 0.4, 0.2), "hair_style": "short", "hat": "cap", "outfit": "vest",
-		"top": Color(0.86, 0.5, 0.2), "top2": Color(0.95, 0.9, 0.78), "accent": Color(0.3, 0.5, 0.42), "pants": Color(0.36, 0.34, 0.4),
-		"scale": 0.72}, _talk)
+		{"top": Color(0.86, 0.5, 0.2), "top2": Color(0.95, 0.9, 0.78), "pants": Color(0.36, 0.34, 0.4), "scale": 0.72}, _talk)
 	Interactable.create(self, _pier + Vector3(0.6, 0.9, -0.2), "Skim a stone", start, 1.8, func(): return not busy and Game.job_title == "")
 
 func _talk() -> void:

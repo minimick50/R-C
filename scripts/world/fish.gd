@@ -76,7 +76,7 @@ const KINDS := {
 		[1.2, 0.5, 0.34], 3, 140, 141, "It really was THAT big."]],
 	"vesper": [
 		["static_sprat", "Static Sprat", "fish", Color(0.95, 0.9, 0.4), Color(0.6, 0.85, 1.0), Color(0.3, 0.35, 0.45), [0.42, 0.18, 0.1], 1,
-		6, 11, "Makes your hair stand up. Made Jax's hair stand up. More."],
+		6, 11, "Makes your feathers stand up. Made Jax's fins stand up. More."],
 		["gale_pike", "Gale Pike", "eel", Color(0.45, 0.55, 0.62), Color(0.75, 0.85, 0.9), Color(0.3, 0.36, 0.45), [1.1, 0.18, 0.14], 2, 65,
 		100, "Caught sideways, in this wind."],
 		["thunder_puff", "Thunder Puff", "puff", Color(0.35, 0.38, 0.5), Color(1.0, 0.9, 0.4), Color(1.0, 0.9, 0.4), [0.68, 0.6, 0.6], 3,

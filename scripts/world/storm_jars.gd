@@ -99,8 +99,7 @@ func _hut(copper: Material, dark: Material) -> void:
 		j.position = Vector3(-1.36 + (k % 5) * 0.68, 0.5 + 0.9 * (k / 5), 0)
 		_rack.append(j)
 	NPC.create(self, "tilda", "Tilda Ampere", "Storms, retail and wholesale", rack.position + side * -2.9 - out * 0.3, yaw,
-		{"skin": Color(0.36, 0.25, 0.2), "hair": Color(0.92, 0.92, 0.96), "hair_style": "bun", "hat": "goggles", "outfit": "coat",
-		"top": Color(0.3, 0.36, 0.5), "top2": Color(0.86, 0.5, 0.3), "accent": Color(0.86, 0.5, 0.3), "pants": Color(0.22, 0.24, 0.3)},
+		{"top": Color(0.3, 0.36, 0.5), "top2": Color(0.86, 0.5, 0.3), "pants": Color(0.22, 0.24, 0.3)},
 		_talk)
 
 func _jar(parent: Node3D) -> Node3D:

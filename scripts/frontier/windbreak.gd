@@ -254,13 +254,11 @@ func _wilds() -> void:
 
 func _people() -> void:
 	var zeph := person("zeph", "Zephyrine", "Kite maker", at(-69, 3), turn(190.0),
-		w._style(Color(0.5, 0.42, 0.58), Color(0.95, 0.45, 0.35), "long", Color(0.9, 0.5, 0.35), Color(0.95, 0.9, 0.78),
-		Color(0.3, 0.3, 0.4), {"kin": "frill", "scale": 1.05}), _talk_zeph)
+		w._style(Color(0.9, 0.5, 0.35), Color(0.95, 0.9, 0.78), Color(0.3, 0.3, 0.4), {"scale": 1.05}), _talk_zeph)
 	zeph.marker_check = func(): return "!" if Game.quest_stage("long_glide") <= 0 and not Game.is_quest_done("long_glide") else ("?" if Game.at_stage("long_glide",
 		3) else "")
 	var pip_ := person("gust", "Gus", "Flies the small ones", at(-79, -6), turn(150.0),
-		w._style(Color(0.62, 0.5, 0.6), Color(0.3, 0.3, 0.45), "short", Color(0.35, 0.7, 0.85), Color(1.0, 0.8, 0.4), Color(0.3, 0.3, 0.38),
-		{"kin": "frill", "scale": 0.76}), _talk_gus)
+		w._style(Color(0.35, 0.7, 0.85), Color(1.0, 0.8, 0.4), Color(0.3, 0.3, 0.38), {"scale": 0.76}), _talk_gus)
 	pip_.marker_check = func(): return "!" if not Game.quests.has("snapped_strings") else ("?" if Game.at_stage("snapped_strings", 1) else "")
 	var spots := [top(4, 1.2), top(5, 1.2), top(6, 1.2), top(7, 1.2), at(-14, -30, 1.2), at(60, -44, 1.2)]
 	for i in spots.size():

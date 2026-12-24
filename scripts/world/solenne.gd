@@ -687,28 +687,22 @@ func _build_npcs() -> void:
 	var at: Array
 	at = _door_npc("hall", 2.6)
 	npcs["oduya"] = NPC.create(self, "oduya", "Neve Oduya", "Elder of Saltreach", at[0], at[1],
-		_style(Color(0.42, 0.29, 0.22), Color(0.88, 0.88, 0.86), "bun", Color(0.25, 0.5, 0.75), Color(0.95, 0.85, 0.6),
-		Color(0.3, 0.28, 0.3), {"scale": 1.0}), _talk_oduya)
+		_style(Color(0.25, 0.5, 0.75), Color(0.95, 0.85, 0.6), Color(0.3, 0.28, 0.3), {"scale": 1.0}), _talk_oduya)
 	at = _door_npc("zara", 2.3)
 	npcs["zara"] = NPC.create(self, "zara", "Zara Okafor", "Tinkerer", at[0], at[1],
-		_style(Color(0.5, 0.34, 0.25), Color(0.1, 0.08, 0.07), "short", Color(0.9, 0.5, 0.2), Color(0.25, 0.25, 0.28),
-		Color(0.3, 0.3, 0.32), {"hat": "goggles", "gloves": Color(0.25, 0.2, 0.15)}), _talk_zara)
+		_style(Color(0.9, 0.5, 0.2), Color(0.25, 0.25, 0.28), Color(0.3, 0.3, 0.32), {"gloves": Color(0.25, 0.2, 0.15)}), _talk_zara)
 	at = _door_npc("tamsin", 2.3)
 	npcs["tamsin"] = NPC.create(self, "tamsin", "Tamsin Hale", "Farmer", at[0], at[1],
-		_style(Color(0.88, 0.7, 0.55), Color(0.75, 0.42, 0.2), "long", Color(0.4, 0.6, 0.3), Color(0.85, 0.8, 0.65), Color(0.4, 0.32, 0.22),
-		{"hat": "ranger"}), _talk_tamsin)
+		_style(Color(0.4, 0.6, 0.3), Color(0.85, 0.8, 0.65), Color(0.4, 0.32, 0.22)), _talk_tamsin)
 	at = _door_npc("post", 2.3)
 	npcs["matteo"] = NPC.create(self, "matteo", "Matteo Reyes", "Mail Rider", at[0], at[1],
-		_style(Color(0.75, 0.55, 0.42), Color(0.2, 0.14, 0.1), "short", Color(0.78, 0.25, 0.3), Color(0.9, 0.85, 0.75),
-		Color(0.28, 0.3, 0.4), {"hat": "cap", "stubble": true}), _talk_matteo)
+		_style(Color(0.78, 0.25, 0.3), Color(0.9, 0.85, 0.75), Color(0.28, 0.3, 0.4)), _talk_matteo)
 	at = _door_npc("hall", -2.6)
 	npcs["ilsa"] = NPC.create(self, "ilsa", "Dr. Ilsa Varn", "Archaeologist", ship_root.global_position + Vector3(4, 0, -6), 180.0,
-		_style(Color(0.88, 0.7, 0.58), Color(0.55, 0.35, 0.18), "long", Color(0.75, 0.6, 0.4), Color(0.45, 0.35, 0.25),
-		Color(0.3, 0.28, 0.25), {"hat": "goggles"}), _talk_ilsa)
+		_style(Color(0.75, 0.6, 0.4), Color(0.45, 0.35, 0.25), Color(0.3, 0.28, 0.25)), _talk_ilsa)
 	var lk := Dunes.point(Dunes.LOOKOUT.x + 3.0, Dunes.LOOKOUT.y - 1.0)
 	npcs["wren"] = NPC.create(self, "wren", "Wren", "Lookout", lk, 160.0,
-		_style(Color(0.66, 0.48, 0.38), Color(0.3, 0.2, 0.12), "bun", Color(0.6, 0.45, 0.3), Color(0.85, 0.3, 0.25), Color(0.35, 0.3, 0.25),
-		{"hat": "goggles"}), _talk_wren)
+		_style(Color(0.6, 0.45, 0.3), Color(0.85, 0.3, 0.25), Color(0.35, 0.3, 0.25)), _talk_wren)
 	for id in ["oduya", "zara", "tamsin", "matteo", "ilsa", "wren"]:
 		markers["npc_" + id] = npcs[id]
 	markers["race_start"] = npcs["matteo"]
@@ -724,23 +718,22 @@ func _build_npcs() -> void:
 		if Game.at_stage("express", 1): return "?"
 		return ""
 	var folk := [
-		["Amara", Color(0.45, 0.31, 0.24), Color(0.85, 0.35, 0.3), -6.0, 10.0,
+		["Amara", Color(0.85, 0.35, 0.3), -6.0, 10.0,
 		"My great-great-great-grandmother flew the Wayfarer. Well. She was the cook. But she flew it in spirit."],
-		["Joss", Color(0.82, 0.64, 0.5), Color(0.3, 0.5, 0.8), 9.0, -10.0,
+		["Joss", Color(0.3, 0.5, 0.8), 9.0, -10.0,
 		"The men in yellow said 'pre-existing tenants'. I've been called worse. Not much worse."],
-		["Pell", Color(0.6, 0.44, 0.34), Color(0.55, 0.6, 0.3), 12.0, 8.0,
+		["Pell", Color(0.55, 0.6, 0.3), 12.0, 8.0,
 		"Sand gets in everything. The bread. The beds. My grandfather's ashes. Mostly the bread."],
-		["Ines", Color(0.9, 0.74, 0.62), Color(0.7, 0.35, 0.65), -12.0, -6.0,
+		["Ines", Color(0.7, 0.35, 0.65), -12.0, -6.0,
 		"You came through the Veil? On purpose? We've spent three hundred years thinking that was impossible."],
-		["Bram", Color(0.35, 0.25, 0.2), Color(0.85, 0.6, 0.25), 4.0, 14.0,
+		["Bram", Color(0.85, 0.6, 0.25), 4.0, 14.0,
 		"Watch the dune sea east of here. Duneborers. You see the sand ripple, you run the other way."],
 	]
 	for f in folk:
 		var nm: String = f[0]
-		var line: String = f[5]
-		var style := _style(f[1], Color(0.12, 0.09, 0.07), ["short", "long", "bun"][randi() % 3], f[2], f[2].darkened(0.3),
-			Color(0.35, 0.3, 0.26), {"hat": ["ranger", "", "cap"][randi() % 3]})
-		var npc := NPC.create(self, nm.to_lower(), nm, "", _town_point(f[3], f[4]), randf() * 360.0, style, func():
+		var line: String = f[4]
+		var style := _style(f[1], f[1].darkened(0.3), Color(0.35, 0.3, 0.26), {"hat": ["ranger", "", "cap"][randi() % 3]})
+		var npc := NPC.create(self, nm.to_lower(), nm, "", _town_point(f[2], f[3]), randf() * 360.0, style, func():
 			_talk([[nm, line]]))
 		npc.wander = true
 
@@ -1126,7 +1119,7 @@ func _talk_oduya() -> void:
 			["Jax", "Jax Vega. Courier. This is Dr. Varn, and the drone is Pip."],
 			["Pip", "Hello. I'm the brains."],
 			["Oduya", "Our ancestors came on the Wayfarer. The Veil closed behind them and never opened. Three hundred years, we thought we were alone."],
-			["Oduya", "Then five days ago, a man named Vance landed. Very polite. Very clean shoes. He called us 'pre-existing tenants'."],
+			["Oduya", "Then five days ago, a grey lizard named Vance landed. Very polite. Very clean shoes. He called us 'pre-existing tenants'."],
 			["Ilsa", "Director Vance. Krell's top man. He's after the Sun Engine - the Veil-builders' machine in the ruins north of here."],
 			["Oduya", "The Sunspire. We don't go there. Now his people have ringed the town with jamming towers. Our caravans can't call home, and we can't see the Krell coming."],
 			["Jax", "Then the towers come down first. Where do I start?"],

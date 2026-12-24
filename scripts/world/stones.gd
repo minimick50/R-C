@@ -124,8 +124,7 @@ func _furnish() -> void:
 	_score = Build.label(b, "", Vector3(0, 1.72, 0.07), Color(0.92, 0.95, 0.92), 60, false)
 	_her_home = _at(START - 1.6, -3.4, -0.02)
 	_her = NPC.create(self, "gudrun", "Gudrun", "Stones champion, eleven winters", _her_home, 90.0,
-		{"skin": Color(0.9, 0.74, 0.64), "hair": Color(0.8, 0.74, 0.62), "hair_style": "long", "hat": "goggles", "outfit": "coat",
-		"top": Color(0.2, 0.4, 0.62), "top2": Color(0.94, 0.92, 0.86), "accent": Color(0.94, 0.92, 0.86), "pants": Color(0.24, 0.28, 0.36)},
+		{"top": Color(0.2, 0.4, 0.62), "top2": Color(0.94, 0.92, 0.86), "pants": Color(0.24, 0.28, 0.36)},
 		_talk)
 	_chalk()
 

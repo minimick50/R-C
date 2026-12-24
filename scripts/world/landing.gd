@@ -51,32 +51,27 @@ const JOBS := {
 
 ## Who looks after the place: [name, hat, hair, skin, what they say]
 const HANDS := {
-	"verdance": ["Posy", "cap", "bun", Color(0.62, 0.44, 0.34), ["Welcome to Mossgate Field. It's a field. We're very proud of it.",
+	"verdance": ["Posy", ["Welcome to Mossgate Field. It's a field. We're very proud of it.",
 	"Forty years without a crash! Well. Till you. But you were very neat about it."]],
-	"tessaly": ["Ingmar", "goggles", "short", Color(0.88, 0.72, 0.62),
-	["Landing's free. Taking off is free. De-icing is extra, and you WILL want de-icing.",
+	"tessaly": ["Ingmar", ["Landing's free. Taking off is free. De-icing is extra, and you WILL want de-icing.",
 	"I sweep the pad every hour. The sky puts it back every hour. We respect each other."]],
-	"solenne": ["Basim", "", "short", Color(0.55, 0.38, 0.27), ["You're the first ship I've ever parked. I practised with a camel.",
+	"solenne": ["Basim", ["You're the first ship I've ever parked. I practised with a camel.",
 	"I painted the letters myself. It took nine days, and a sandstorm, and nine more days."]],
-	"embrys": ["Cole", "goggles", "short", Color(0.42, 0.29, 0.22),
-	["Don't leave her standing too long. The tyres go soft. So do the boots.",
+	"embrys": ["Cole", ["Don't leave her standing too long. The tyres go soft. So do the boots.",
 	"The pad's rated for forty tonnes and nine hundred degrees. We only ever get one of those."]],
-	"oriel": ["Nerys", "", "long", Color(0.74, 0.55, 0.44), ["Tide comes up to there. Not usually past there. If it does, I'll shout.",
+	"oriel": ["Nerys", ["Tide comes up to there. Not usually past there. If it does, I'll shout.",
 	"A crab lives in your left engine now. I did ask it to leave."]],
-	"kaldra": ["Grit", "cap", "short", Color(0.7, 0.5, 0.4), ["Sound landing. Seven out of ten. The Smith would've given it a four.",
+	"kaldra": ["Grit", ["Sound landing. Seven out of ten. The Smith would've given it a four.",
 	"I've tightened something on your ship. I'm not going to tell you which. It'll be fine."]],
-	"meridian": ["Old Wen", "ranger", "short", Color(0.5, 0.35, 0.27),
-	["Everybody arrives here at sunset. It isn't you. It's always sunset.",
+	"meridian": ["Old Wen", ["Everybody arrives here at sunset. It isn't you. It's always sunset.",
 	"I had the last ship in here when I was nine. It was smaller. Or I was."]],
-	"haven": ["Nell", "ranger", "long", Color(0.86, 0.68, 0.56), ["I kept your spot, Jax. Nobody else wanted it, but I KEPT it.",
+	"haven": ["Nell", ["I kept your spot, Jax. Nobody else wanted it, but I KEPT it.",
 	"Mind the daisies on your way out. They've been through enough."]],
-	"vesper": ["Squib", "goggles", "short", Color(0.66, 0.48, 0.38),
-	["She's tied down! Four ropes! Don't ask what happened to the one with three!",
+	"vesper": ["Squib", ["She's tied down! Four ropes! Don't ask what happened to the one with three!",
 	"Wind's from the west! Now it's from the east! Now it's from UNDERNEATH!"]],
-	"farthing": ["Mr Docket", "cap", "short", Color(0.84, 0.68, 0.58),
-	["Arrivals is this desk. Departures is a theory.",
-	"Your ship has been weighed, stamped and filed under K. You may have her back whenever you like. Form's in the post."]],
-	"jubilee": ["Topsy", "cap", "bun", Color(0.78, 0.58, 0.48), ["Parking's free! That's how you can tell it's a trick!",
+	"farthing": ["Mr Docket", ["Arrivals is this desk. Departures is a theory.",
+	"Your ship has been weighed, stamped and filed under T. You may have her back whenever you like. Form's in the post."]],
+	"jubilee": ["Topsy", ["Parking's free! That's how you can tell it's a trick!",
 	"I guess people's ages for a living. You're... an amphibian."]],
 }
 
@@ -346,8 +341,8 @@ func _fuel(p: Vector3, d: Array) -> void:
 func _port_hand(p: Vector3, d: Array) -> void:
 	var h: Array = HANDS[world]
 	var told := [0]
-	NPC.create(self, "port_hand", h[0], "Port hand", p, _toward_pad(p), {"skin": h[3], "hair": Color(0.3, 0.2, 0.13) if h[2] != "long" else Color(0.55, 0.32, 0.16), "hair_style": h[2], "hat": h[1], "outfit": "vest", "top": d[9], "top2": d[8], "accent": d[8], "pants": Color(0.24, 0.26, 0.32), "kin": ["", "ears", "frill"][hash(world) % 3]}, func():
-		var says: Array = [h[4][told[0] % 2]]
+	NPC.create(self, "port_hand", h[0], "Port hand", p, _toward_pad(p), {"top": d[9], "top2": d[8], "pants": Color(0.24, 0.26, 0.32)}, func():
+		var says: Array = [h[1][told[0] % 2]]
 		var next := _next_thing()
 		if told[0] > 0 or Game.is_quest_done(Contracts.FINALE[world]):
 			says.append(next)

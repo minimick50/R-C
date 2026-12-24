@@ -606,15 +606,13 @@ func _build_npcs() -> void:
 	var at: Array
 	at = _door_npc("juno", 3.0)
 	npcs["juno"] = NPC.create(self, "juno", "Marshal Juno Okafor", "Marshal of Anvilhome", at[0], at[1],
-		_style(Color(0.38, 0.26, 0.2), Color(0.08, 0.06, 0.05), "bun", Color(0.5, 0.2, 0.15), Color(0.82, 0.6, 0.3), Color(0.2, 0.17, 0.16),
-		{"pauldrons": true, "plate": Color(0.82, 0.6, 0.3), "boots": Color(0.2, 0.14, 0.1), "scale": 1.08}), _talk_juno)
+		_style(Color(0.5, 0.2, 0.15), Color(0.82, 0.6, 0.3), Color(0.2, 0.17, 0.16),
+		{"plate": Color(0.82, 0.6, 0.3), "boots": Color(0.2, 0.14, 0.1), "scale": 1.08}), _talk_juno)
 	at = _door_npc("dex", 2.4)
 	npcs["dex"] = NPC.create(self, "dex", "Dex Marrow", "Gravity tinkerer", at[0], at[1],
-		_style(Color(0.9, 0.74, 0.62), Color(0.75, 0.35, 0.15), "short", Color(0.24, 0.42, 0.44), Color(0.85, 0.6, 0.3),
-		Color(0.22, 0.32, 0.34), {"hat": "goggles", "gloves": Color(0.5, 0.35, 0.2), "scale": 0.95}), _talk_dex)
+		_style(Color(0.24, 0.42, 0.44), Color(0.85, 0.6, 0.3), Color(0.22, 0.32, 0.34), {"gloves": Color(0.5, 0.35, 0.2), "scale": 0.95}), _talk_dex)
 	npcs["ilsa"] = NPC.create(self, "ilsa", "Dr. Ilsa Varn", "Archaeologist", ship_root.global_position + Vector3(4, 0, -6), 180.0,
-		_style(Color(0.88, 0.7, 0.58), Color(0.55, 0.35, 0.18), "long", Color(0.75, 0.6, 0.4), Color(0.45, 0.35, 0.25),
-		Color(0.3, 0.28, 0.25), {"hat": "goggles"}), _talk_ilsa)
+		_style(Color(0.75, 0.6, 0.4), Color(0.45, 0.35, 0.25), Color(0.3, 0.28, 0.25)), _talk_ilsa)
 	npcs["korr"] = NPC.create(self, "korr", "Silas Korr", "Ex-Krell", korr_ship.global_position + Vector3(-6, 0, 4), 200.0, _korr_style(), _talk_korr)
 	_korr_at("landing")
 	for id in ["juno", "dex", "ilsa", "korr"]:
@@ -643,9 +641,7 @@ func _build_npcs() -> void:
 	for f in folk:
 		var nm: String = f[0]
 		var line: String = f[4]
-		var style := _style(Color(0.6, 0.45, 0.35) if nm == "Hollis" else Color(0.86, 0.7, 0.58), Color(0.12, 0.09, 0.07),
-			["short", "long", "bun"][randi() % 3], f[1], Color(0.82, 0.6, 0.3), Color(0.25, 0.22, 0.2),
-			{"hat": ["", "cap", "goggles"][randi() % 3]})
+		var style := _style(f[1], Color(0.82, 0.6, 0.3), Color(0.25, 0.22, 0.2), {"hat": ["", "cap", "goggles"][randi() % 3]})
 		var npc := NPC.create(self, nm.to_lower().replace(" ", "_"), nm, "", _tw(f[2], f[3]), randf() * 360.0, style, func():
 			_talk([[nm, line]]))
 		npc.wander = true

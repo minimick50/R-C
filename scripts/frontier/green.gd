@@ -206,13 +206,11 @@ func _wilds() -> void:
 
 func _people() -> void:
 	var mull := person("mulligan", "Mulligan", "Greenkeeper", at(-73, 9), turn(185.0),
-		w._style(Color(0.7, 0.5, 0.4), Color(0.9, 0.5, 0.25), "short", Color(0.85, 0.8, 0.45), Color(0.4, 0.6, 0.5), Color(0.6, 0.35, 0.35),
-		{"hat": "cap", "beard": true}), _talk_mull)
+		w._style(Color(0.85, 0.8, 0.45), Color(0.4, 0.6, 0.5), Color(0.6, 0.35, 0.35), {"hat": "cap"}), _talk_mull)
 	mull.marker_check = func(): return "!" if Game.quest_stage("crazy_green") <= 0 and not Game.is_quest_done("crazy_green") else ("?" if Game.at_stage("crazy_green",
 		3) else "")
 	var dot := person("dot", "Dot", "Duck counter", at(-79, 0), turn(160.0),
-		w._style(Color(0.5, 0.36, 0.28), Color(0.15, 0.1, 0.1), "bun", Color(1.0, 0.8, 0.3), Color(0.95, 0.5, 0.4), Color(0.3, 0.45, 0.6),
-		{"scale": 0.76}), _talk_dot)
+		w._style(Color(1.0, 0.8, 0.3), Color(0.95, 0.5, 0.4), Color(0.3, 0.45, 0.6), {"scale": 0.76}), _talk_dot)
 	dot.marker_check = func(): return "!" if not Game.quests.has("lost_ducks") else ("?" if Game.at_stage("lost_ducks", 1) else "")
 	var spots := [Vector2(-34, -70), Vector2(38, -92), Vector2(92, -66), Vector2(104, 10), Vector2(70, 84), Vector2(-46, 90), Vector2(12, 24), Vector2(-30, 24)]
 	for i in spots.size():

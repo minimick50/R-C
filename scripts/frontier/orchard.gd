@@ -187,13 +187,11 @@ func _people() -> void:
 	prop("props/prop_stall", at(-66, 8), turn(200.0), 1.1, Vector3(3.0, 2.4, 2.0))
 	prop("dress/cart", at(-76, 8), turn(110.0), 1.1, Vector3(2.4, 1.4, 3.0))
 	var nan := person("bramble", "Nan Bramble", "Orchard keeper", at(-68, -2), turn(180.0),
-		w._style(Color(0.78, 0.58, 0.46), Color(0.86, 0.84, 0.82), "bun", Color(0.5, 0.3, 0.45), Color(0.95, 0.9, 0.8),
-		Color(0.32, 0.28, 0.3), {"scale": 0.92}), _talk_nan)
+		w._style(Color(0.5, 0.3, 0.45), Color(0.95, 0.9, 0.8), Color(0.32, 0.28, 0.3), {"scale": 0.92}), _talk_nan)
 	nan.marker_check = func(): return "!" if Game.quest_stage("harvest") <= 0 and not Game.is_quest_done("harvest") else ("?" if Game.at_stage("harvest",
 		3) else "")
 	var corin := person("corin", "Corin", "Woolly wrangler, first day", at(-34, 47), turn(200.0),
-		w._style(Color(0.56, 0.4, 0.3), Color(0.3, 0.2, 0.14), "short", Color(0.4, 0.55, 0.35), Color(0.85, 0.75, 0.5),
-		Color(0.35, 0.3, 0.26), {"hat": "cap", "scale": 0.86}), _talk_corin)
+		w._style(Color(0.4, 0.55, 0.35), Color(0.85, 0.75, 0.5), Color(0.35, 0.3, 0.26), {"hat": "cap", "scale": 0.86}), _talk_corin)
 	corin.marker_check = func(): return "!" if not Game.quests.has("woollies") else ("?" if Game.at_stage("woollies", 1) else "")
 	var pen := at(PEN.x, PEN.y)
 	var out := [Vector2(-50, 74), Vector2(-6, 58), Vector2(-52, 30), Vector2(4, 74), Vector2(-14, 40), Vector2(-46, 88), Vector2(24, 48),

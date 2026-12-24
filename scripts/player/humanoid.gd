@@ -1,6 +1,6 @@
 class_name Humanoid
 extends Node3D
-## A person: walks, runs, jumps, aims, talks and swings. Most people are human (see PersonRig). Style "hero" builds
+## Somebody: walks, runs, jumps, aims, talks and swings. Folk come in a dozen kinds (see PersonRig). Style "hero" builds
 ## Jax's people instead (see HeroRig): blue, big-eyed and broad-grinned, with swept-back head fins.
 
 var hips: Node3D
@@ -36,9 +36,11 @@ var backwards := false      # moving away from where he faces: the walk plays in
 var arm_kick := 0.0         # gun recoil through the arm, degrees
 var flip_t := -1.0          # counts up through a mid-air somersault
 var _rig: HeroRig
-var look := {}              # the style he was built with
+var look := {}              # the style they were built with
+var face := Vector3(0, 1.86, 0.2)      # the middle of the face, standing still, before scaling
+var tall := 2.25            # the top of the head, likewise
 
-## Builds the figure. style keys: skin, hair, top, top2, pants, boots, hat, glow, scale, backpack, beard
+## Builds the figure. For the style keys see PersonRig; heroes also have crest, lashes, gauntlet and glow.
 func build(style: Dictionary) -> void:
 	look = style
 	if style.get("hero", false):

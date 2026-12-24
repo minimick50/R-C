@@ -187,9 +187,7 @@ func _cabin() -> void:
 	var hp := Vector3(8.8, 0, -12.2)
 	hp.y = Foundry.height_at(SPOT.x + hp.x, SPOT.y + hp.z) - position.y
 	NPC.create(self, "hedda", "Hedda", "Scrap, sole proprietor", hp, 200.0,
-		{"skin": Color(0.62, 0.44, 0.34), "hair": Color(0.5, 0.2, 0.12), "hair_style": "bun", "hat": "goggles", "outfit": "vest",
-		"top": Color(0.4, 0.34, 0.3), "top2": Color(0.9, 0.6, 0.2), "accent": Color(0.9, 0.6, 0.2), "pants": Color(0.28, 0.28, 0.32),
-		"build": "stout"}, _talk)
+		{"top": Color(0.4, 0.34, 0.3), "top2": Color(0.9, 0.6, 0.2), "pants": Color(0.28, 0.28, 0.32)}, _talk)
 
 func _talk() -> void:
 	var t := best("magnet")

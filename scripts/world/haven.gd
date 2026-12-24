@@ -613,19 +613,16 @@ func _build_npcs() -> void:
 	var at := _door_npc("depot", 2.6)
 	npcs["rina"] = NPC.create(self, "rina", "Rina Vega", "Vega Courier Co.", at[0], at[1], _rina_style(), _talk_rina)
 	npcs["ilsa"] = NPC.create(self, "ilsa", "Dr. Ilsa Varn", "Archaeologist", ship_root.global_position + Vector3(4, 0, -6), 180.0,
-		_style(Color(0.88, 0.7, 0.58), Color(0.55, 0.35, 0.18), "long", Color(0.75, 0.6, 0.4), Color(0.45, 0.35, 0.25),
-		Color(0.3, 0.28, 0.25), {"hat": "goggles"}), _talk_ilsa)
+		_style(Color(0.75, 0.6, 0.4), Color(0.45, 0.35, 0.25), Color(0.3, 0.28, 0.25)), _talk_ilsa)
 	npcs["korr"] = NPC.create(self, "korr", "Silas Korr", "Ex-Krell", _yd(-14.0, 18.0), 200.0, _korr_style(), _talk_korr)
 	npcs["oona"] = NPC.create(self, "oona", "Oona Reyes", "Marshal of Mossgate", _hp(Homeland.BRIDGE_X + 3.0, 66.0), 0.0,
-		_style(Color(0.45, 0.3, 0.22), Color(0.08, 0.06, 0.05), "bun", Color(0.3, 0.42, 0.3), Color(0.18, 0.28, 0.2),
-		Color(0.25, 0.25, 0.2), {"scale": 1.04}), _talk_oona)
+		_style(Color(0.3, 0.42, 0.3), Color(0.18, 0.28, 0.2), Color(0.25, 0.25, 0.2), {"scale": 1.04}), _talk_oona)
 	npcs["dez"] = NPC.create(self, "dez", "Dez", "Quartermaster", _hv(-30, 40), 0.0,
-		_style(Color(0.9, 0.72, 0.6), Color(0.75, 0.3, 0.2), "bun", Color(0.55, 0.35, 0.6), Color(0.3, 0.2, 0.35), Color(0.3, 0.3, 0.32),
-		{"hat": "goggles"}), func(): _talk([["Dez", ["Mossgate closed the shop for the night. First time in eleven years. Worth it.",
+		_style(Color(0.55, 0.35, 0.6), Color(0.3, 0.2, 0.35), Color(0.3, 0.3, 0.32)),
+		func(): _talk([["Dez", ["Mossgate closed the shop for the night. First time in eleven years. Worth it.",
 		"I brought fireworks. Don't tell Oona.", "You still owe me for that blaster, Vega. Kidding. Mostly."].pick_random()]]))
 	npcs["kito"] = NPC.create(self, "kito", "Kito", "Ranger", _hv(-32, 42), 0.0,
-		_style(Color(0.65, 0.48, 0.35), Color(0.1, 0.08, 0.06), "short", Color(0.4, 0.45, 0.25), Color(0.3, 0.32, 0.18),
-		Color(0.3, 0.27, 0.2), {"hat": "ranger"}), func(): _talk([["Kito",
+		_style(Color(0.4, 0.45, 0.25), Color(0.3, 0.32, 0.18), Color(0.3, 0.27, 0.2)), func(): _talk([["Kito",
 		["Ten planets, Vega? I've been to two. Mossgate and here.", "Your aim's better. Somebody's been practising.",
 		"Next time you go out there, take me. I'll carry the thorns."].pick_random()]]))
 	npcs["dez"].visible = false
@@ -645,18 +642,17 @@ func _build_npcs() -> void:
 		if Game.at_stage("bailiff", 1): return "?"
 		return ""
 	var folk := [
-		["Old Tam", Color(0.6, 0.45, 0.35), -6.0, 6.0, "Jax Vega! Last time I saw you, you stole my canoe. ...You brought it back. Eventually. Welcome home."],
-		["Marta", Color(0.85, 0.65, 0.5), 7.0, -4.0, "They put a sticker on my goat. A Board sticker. It says 'Asset 4471'. The goat ate it, but still."],
-		["Pell the Younger", Color(0.5, 0.36, 0.26), 4.0, 7.0, "Is it true you've been past the Veil? What's it like? Is it purple? I bet it's purple."],
-		["Nana Vega", Color(0.72, 0.54, 0.42), -5.0, -6.0,
+		["Old Tam", -6.0, 6.0, "Jax Vega! Last time I saw you, you stole my canoe. ...You brought it back. Eventually. Welcome home."],
+		["Marta", 7.0, -4.0, "They put a sticker on my goat. A Board sticker. It says 'Asset 4471'. The goat ate it, but still."],
+		["Pell the Younger", 4.0, 7.0, "Is it true you've been past the Veil? What's it like? Is it purple? I bet it's purple."],
+		["Nana Vega", -5.0, -6.0,
 		"Look at you. Taller. Louder. Your sister fixed my oven and complained about you the whole time. That means she missed you."],
 	]
 	for f in folk:
 		var nm: String = f[0]
-		var line: String = f[4]
-		var npc := NPC.create(self, nm.to_lower().replace(" ", "_"), nm, "Haven", _hv(f[2], f[3]), randf() * 360.0,
-			_style(f[1], Color(0.3, 0.25, 0.2) if nm != "Nana Vega" else Color(0.85, 0.85, 0.85), "short" if nm != "Marta" else "long",
-			Color(0.55, 0.5, 0.35), Color(0.4, 0.35, 0.25), Color(0.3, 0.28, 0.24)), func():
+		var line: String = f[3]
+		var npc := NPC.create(self, nm.to_lower().replace(" ", "_"), nm, "Haven", _hv(f[1], f[2]), randf() * 360.0,
+			_style(Color(0.55, 0.5, 0.35), Color(0.4, 0.35, 0.25), Color(0.3, 0.28, 0.24)), func():
 			_talk([[nm, line]]))
 		npc.wander = true
 

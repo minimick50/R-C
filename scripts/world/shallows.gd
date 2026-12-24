@@ -123,7 +123,7 @@ func _jetty() -> void:
 		buoy.set_meta("y", p.y)
 		_boats.append(buoy)
 	var told := [0]
-	NPC.create(self, "ondine", "Old Ondine", "Pearl diver, retired", Vector3(DECK.x - 1.9, top, DECK.y - 1.4), 180.0, {"skin": Color(0.5, 0.36, 0.28), "hair": Color(0.86, 0.86, 0.88), "hair_style": "bun", "hat": "", "outfit": "vest", "top": Color(0.2, 0.5, 0.56), "top2": Color(0.95, 0.88, 0.76), "accent": Color(0.95, 0.6, 0.5), "pants": Color(0.36, 0.32, 0.4)}, func():
+	NPC.create(self, "ondine", "Old Ondine", "Pearl diver, retired", Vector3(DECK.x - 1.9, top, DECK.y - 1.4), 180.0, {"top": Color(0.2, 0.5, 0.56), "top2": Color(0.95, 0.88, 0.76), "pants": Color(0.36, 0.32, 0.4)}, func():
 		var n := got()
 		var says := ["Those are giants, those clams. Older than me, and grumpier. There's a sunrise pearl in every one.",
 			"They yawn, they shiver, they SNAP. When you see the shiver, be elsewhere. And if one's shut, well. I've always found them very springy."]

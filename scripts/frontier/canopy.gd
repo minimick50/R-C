@@ -243,18 +243,15 @@ func _woods() -> void:
 func _people() -> void:
 	var bark := Color(0.45, 0.62, 0.36)
 	var burr := person("burr", "Burr", "Ferryman without a ferry", at(-72, -10), turn(150.0),
-		w._style(bark, Color(0.2, 0.16, 0.1), "short", Color(0.5, 0.42, 0.24), Color(0.3, 0.26, 0.16), Color(0.3, 0.26, 0.2),
-		{"kin": "frill", "hat": "ranger"}), _talk_burr)
+		w._style(Color(0.5, 0.42, 0.24), Color(0.3, 0.26, 0.16), Color(0.3, 0.26, 0.2), {"hat": "ranger"}), _talk_burr)
 	burr.marker_check = func(): return "!" if Game.at_stage("canopy", 0) or not Game.quests.has("canopy") else ""
 	var d4 := _deck_of(4)
 	var nettle := person("nettle", "Elder Nettle", "Keeper of the Crown", d4 + Vector3(-5.6, 0, 2.6), 60.0,
-		w._style(Color(0.38, 0.56, 0.42), Color(0.85, 0.85, 0.8), "long", Color(0.62, 0.3, 0.2), Color(0.8, 0.62, 0.3),
-		Color(0.35, 0.28, 0.2), {"kin": "frill", "scale": 0.94}), _talk_nettle)
+		w._style(Color(0.62, 0.3, 0.2), Color(0.8, 0.62, 0.3), Color(0.35, 0.28, 0.2), {"scale": 0.94}), _talk_nettle)
 	nettle.marker_check = func(): return "!" if Game.at_stage("canopy", 2) else ("?" if Game.at_stage("canopy", 5) else "")
 	var d1 := _deck_of(1)
 	var tansy := person("tansy", "Tansy", "Counts things", d1 + Vector3(4.6, 0, 3.8), 200.0,
-		w._style(Color(0.55, 0.7, 0.4), Color(0.9, 0.5, 0.2), "bun", Color(0.95, 0.75, 0.3), Color(0.4, 0.55, 0.35), Color(0.4, 0.3, 0.22),
-		{"kin": "frill", "scale": 0.74}), _talk_tansy)
+		w._style(Color(0.95, 0.75, 0.3), Color(0.4, 0.55, 0.35), Color(0.4, 0.3, 0.22), {"scale": 0.74}), _talk_tansy)
 	tansy.marker_check = func(): return "!" if not Game.quests.has("old_letters") else ("?" if Game.at_stage("old_letters", 1) else "")
 	var folk := [["Sedge", 2, "Mind the third plank. And the fourth. Actually, mind all of them."],
 		["Rowan", 3, "We used to be able to hear Mossgate's music from here. Then we heard saws."],
@@ -265,9 +262,7 @@ func _people() -> void:
 		var line: String = f[2]
 		var who: String = f[0]
 		person(who.to_lower(), who, "", c + Vector3(cos(a), 0, sin(a)) * 5.8, _rng.randf() * 360.0,
-			w._style(Color(0.42, 0.6, 0.38).lerp(Color(0.6, 0.55, 0.35), _rng.randf()), Color(0.3, 0.2, 0.12),
-			["short", "long", "bun"][_rng.randi() % 3], Color.from_hsv(_rng.randf(), 0.45, 0.65), Color(0.35, 0.3, 0.2),
-			Color(0.32, 0.26, 0.2), {"kin": "frill"}), func(): say([[who, line]]))
+			w._style(Color.from_hsv(_rng.randf(), 0.45, 0.65), Color(0.35, 0.3, 0.2), Color(0.32, 0.26, 0.2)), func(): say([[who, line]]))
 	# Lost letters: some on the decks, some where it takes a jump, one at the very top
 	var spots := [_deck_of(1) + Vector3(-6.4, 0.2, -4.0), _deck_of(2) + Vector3(5.6, 0.2, 5.0), _deck_of(3) + Vector3(-5.8, 0.2, -4.6),
 		_deck_of(0) + Vector3(-5.0, 0.2, 5.4), at(47, -16, 0) * Vector3(1, 0, 1) + Vector3.UP * 14.5,

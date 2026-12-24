@@ -314,33 +314,27 @@ func _build_npcs() -> void:
 		var a := deg_to_rad(deg)
 		return c + Vector3(sin(a), 0, cos(a)) * r
 	npcs["rook"] = NPC.create(self, "rook", "Rook Adeyemi", "Harbourmaster", at.call(35.0, 25.0), 35.0 + 180.0,
-		_style(Color(0.35, 0.24, 0.18), Color(0.85, 0.85, 0.85), "short", Color(0.2, 0.3, 0.5), Color(0.9, 0.75, 0.3),
-		Color(0.2, 0.22, 0.3), {"hat": "cap", "beard": true, "scale": 1.05}), _talk_rook)
+		_style(Color(0.2, 0.3, 0.5), Color(0.9, 0.75, 0.3), Color(0.2, 0.22, 0.3), {"scale": 1.05}), _talk_rook)
 	npcs["pell"] = NPC.create(self, "pell", "Pell", "Postmaster", at.call(80.0, 25.0), 80.0 + 180.0,
-		_style(Color(0.9, 0.75, 0.65), Color(0.75, 0.75, 0.78), "bald", Color(0.25, 0.35, 0.6), Color(0.95, 0.5, 0.15),
-		Color(0.3, 0.3, 0.35), {"beard": true, "scale": 0.95}), _talk_pell)
+		_style(Color(0.25, 0.35, 0.6), Color(0.95, 0.5, 0.15), Color(0.3, 0.3, 0.35), {"scale": 0.95}), _talk_pell)
 	npcs["juno"] = NPC.create(self, "juno", "Juno", "Bartender", at.call(175.0, 25.5), 175.0 + 180.0,
-		_style(Color(0.55, 0.38, 0.3), Color(0.9, 0.35, 0.55), "bun", Color(0.15, 0.15, 0.18), Color(0.95, 0.75, 0.3), Color(0.15, 0.15, 0.18)), _talk_juno)
+		_style(Color(0.15, 0.15, 0.18), Color(0.95, 0.75, 0.3), Color(0.15, 0.15, 0.18)), _talk_juno)
 	npcs["mags"] = NPC.create(self, "mags", "Mags", "Armourer", at.call(-92.0, 25.0), -92.0 + 180.0,
-		_style(Color(0.85, 0.65, 0.52), Color(0.95, 0.85, 0.5), "short", Color(0.3, 0.3, 0.33), Color(0.9, 0.25, 0.4),
-		Color(0.25, 0.25, 0.28), {"hat": "goggles", "gloves": Color(0.2, 0.2, 0.22)}), _talk_mags)
+		_style(Color(0.3, 0.3, 0.33), Color(0.9, 0.25, 0.4), Color(0.25, 0.25, 0.28), {"gloves": Color(0.2, 0.2, 0.22)}), _talk_mags)
 	var gp: Vector3 = archive["gate_point"]
 	var ac := Skyport.centre("archive")
 	var side := (gp - ac).cross(Vector3.UP).normalized()
 	var face := rad_to_deg(atan2(gp.x - ac.x, gp.z - ac.z))
 	npcs["sefa"] = NPC.create(self, "sefa", "Sefa Ondine", "Archivist", gp + side * 2.2, face,
-		_style(Color(0.4, 0.28, 0.22), Color(0.1, 0.08, 0.08), "long", Color(0.35, 0.3, 0.6), Color(0.9, 0.75, 0.35),
-		Color(0.3, 0.25, 0.45), {"hat": ""}), _talk_sefa)
+		_style(Color(0.35, 0.3, 0.6), Color(0.9, 0.75, 0.35), Color(0.3, 0.25, 0.45)), _talk_sefa)
 	npcs["ilsa"] = NPC.create(self, "ilsa", "Dr. Ilsa Varn", "Archaeologist", gp - side * 2.2, face,
-		_style(Color(0.88, 0.7, 0.58), Color(0.55, 0.35, 0.18), "long", Color(0.75, 0.6, 0.4), Color(0.45, 0.35, 0.25),
-		Color(0.3, 0.28, 0.25), {"hat": "goggles"}), _talk_ilsa)
+		_style(Color(0.75, 0.6, 0.4), Color(0.45, 0.35, 0.25), Color(0.3, 0.28, 0.25)), _talk_ilsa)
 	var arc := Skyport.centre("arena")
 	var abr: Vector2 = Skyport.BRIDGES[3][1]
 	var to_bridge := (Vector3(abr.x, arc.y, abr.y) - arc).normalized()
 	npcs["vexa"] = NPC.create(self, "vexa", "Vexa", "Gauntlet promoter", arc + to_bridge * 15.0 + to_bridge.cross(Vector3.UP) * 3.0,
 		rad_to_deg(atan2(-to_bridge.x, -to_bridge.z)),
-		_style(Color(0.75, 0.55, 0.45), Color(0.85, 0.2, 0.6), "long", Color(0.95, 0.85, 0.95), Color(0.85, 0.2, 0.6),
-		Color(0.2, 0.15, 0.25), {"scale": 1.04}), _talk_vexa)
+		_style(Color(0.95, 0.85, 0.95), Color(0.85, 0.2, 0.6), Color(0.2, 0.15, 0.25), {"scale": 1.04}), _talk_vexa)
 	for id in ["rook", "pell", "mags", "sefa", "ilsa", "vexa"]:
 		markers["npc_" + id] = npcs[id]
 	npcs["rook"].marker_check = func(): return "!" if Game.at_stage("port_of_call", 1) else ""
@@ -357,25 +351,24 @@ func _build_npcs() -> void:
 		return ""
 	# Promenade crowd
 	var folk := [
-		["Tamsin", Color(0.9, 0.75, 0.62), Color(0.3, 0.55, 0.75), "", 20.0, 14.0,
+		["Tamsin", Color(0.3, 0.55, 0.75), "", 20.0, 14.0,
 		"Don't lean on the railings. My cousin leaned on the railings. He's fine, he just lives on a lower mesa now."],
-		["Dov", Color(0.55, 0.4, 0.3), Color(0.85, 0.55, 0.25), "cap", 120.0, 16.0,
+		["Dov", Color(0.85, 0.55, 0.25), "cap", 120.0, 16.0,
 		"Krell doubled the docking fees. Then they doubled them again. I'm starting to think they're bad at maths on purpose."],
-		["Ines", Color(0.72, 0.52, 0.4), Color(0.65, 0.35, 0.55), "", -60.0, 15.0,
+		["Ines", Color(0.65, 0.35, 0.55), "", -60.0, 15.0,
 		"The Archive's been here longer than the city. They built Halcyon around it, not the other way round."],
-		["Brannoc", Color(0.82, 0.66, 0.55), Color(0.4, 0.45, 0.35), "goggles", -120.0, 18.0,
+		["Brannoc", Color(0.4, 0.45, 0.35), "goggles", -120.0, 18.0,
 		"Jump pads are perfectly safe. Statistically. Mostly. Bring a friend to point and laugh."],
-		["Lio", Color(0.6, 0.45, 0.38), Color(0.9, 0.85, 0.8), "", 100.0, 12.0,
-		"I saw a man in Krell armour shouting at a vending machine yesterday. The machine won."],
-		["Wren", Color(0.88, 0.7, 0.6), Color(0.35, 0.65, 0.6), "cap", 230.0, 14.0,
+		["Lio", Color(0.9, 0.85, 0.8), "", 100.0, 12.0,
+		"I saw a trooper in Krell armour shouting at a vending machine yesterday. The machine won."],
+		["Wren", Color(0.35, 0.65, 0.6), "cap", 230.0, 14.0,
 		"The Gauntlet's on tonight. Vexa says the robots are 'mostly' decommissioned. She says that every night."],
 	]
 	for f in folk:
 		var nm: String = f[0]
-		var line: String = f[6]
-		var style := _style(f[1], Color(0.15, 0.1, 0.07), ["short", "long", "bun"][randi() % 3], f[2], f[2].darkened(0.3),
-			Color(0.28, 0.27, 0.3), {"hat": f[3]})
-		var npc := NPC.create(self, nm.to_lower(), nm, "", at.call(f[4], f[5]), randf() * 360.0, style, func():
+		var line: String = f[5]
+		var style := _style(f[1], f[1].darkened(0.3), Color(0.28, 0.27, 0.3), {"hat": f[2]})
+		var npc := NPC.create(self, nm.to_lower(), nm, "", at.call(f[3], f[4]), randf() * 360.0, style, func():
 			_talk([[nm, line]]))
 		npc.wander = true
 
@@ -794,7 +787,7 @@ func _on_reach_archive_gate() -> void:
 	_talk([
 		["Sefa", "Ilsa! You got my message. I half hoped you hadn't."],
 		["Ilsa", "Sefa, why are the doors sealed? The Archive has never been closed. Not once in three hundred years."],
-		["Sefa", "Krell Consolidated bought the port's security contract last month. Their commander, a man called Silas Korr, sealed the Archive for an 'asset review'."],
+		["Sefa", "Krell Consolidated bought the port's security contract last month. Their commander, a badger called Silas Korr, sealed the Archive for an 'asset review'."],
 		["Sefa", "He's searching for something. He's had people tearing through the lower stacks for weeks."],
 		["Ilsa", "Something like this, maybe."],
 		["Pip", "The lens from the observatory. That would explain why Krell were digging on Verdance."],

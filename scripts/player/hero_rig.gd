@@ -85,7 +85,7 @@ func build(style: Dictionary, h: Humanoid) -> void:
 	for mi in root.find_children("*", "MeshInstance3D", true, false):
 		if mi.visible and mi.skin != null and mi.mesh != null:
 			parts.append(mi)
-	OneShadow.of_figure(parts, {}, 0.2)
+	OneShadow.of_figure(parts, 0.2)
 	_hang_points(h, PALM, style)
 	_update_pose(0.0, h)
 
@@ -317,6 +317,13 @@ func _premul(b: int, q: Quaternion) -> void:
 func update(delta: float, h: Humanoid) -> void:
 	_update_pose(delta, h)
 
+## For other bodies to add to the pose, before it reaches the bones and after.
+func _shape_pose(_delta: float, _h: Humanoid) -> void:
+	pass
+
+func _late_pose(_h: Humanoid) -> void:
+	pass
+
 func _update_pose(delta: float, h: Humanoid) -> void:
 	var speed := h.speed
 	var grounded := h.grounded
@@ -448,10 +455,12 @@ func _update_pose(delta: float, h: Humanoid) -> void:
 		lid = 0.22
 	for n in ["lid_l", "lid_r"]:
 		_premul(bone[n], Quaternion(Vector3.RIGHT, lid))
+	_shape_pose(delta, h)
 
 	for b in _all:
 		skel.set_bone_pose_rotation(b, _rot[b])
 		skel.set_bone_pose_position(b, _pos[b])
+	_late_pose(h)
 	if h.hold and _aim_w > 0.02 and h._attack_t < 0.0:
 		_reach(h.hold, _aim_w)
 

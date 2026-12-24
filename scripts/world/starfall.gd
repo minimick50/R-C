@@ -95,8 +95,7 @@ func _watchers() -> void:
 		else:
 			Structures.stand(self, g[0], p, g[5], g[4], {}, rad_to_deg(atan2(o.x, o.z)) + float(g[3]))
 	NPC.create(self, "ephraim", "Ephraim", "Watches the sky", stand + Vector3(0, 0, 0), rad_to_deg(atan2(-o.x, -o.z)),
-		{"skin": Color(0.82, 0.64, 0.52), "hair": Color(0.88, 0.88, 0.9), "hair_style": "long", "hat": "", "outfit": "coat",
-		"top": Color(0.24, 0.2, 0.42), "top2": Color(0.9, 0.7, 0.4), "accent": Color(0.9, 0.7, 0.4), "pants": Color(0.28, 0.24, 0.32)},
+		{"top": Color(0.24, 0.2, 0.42), "top2": Color(0.9, 0.7, 0.4), "pants": Color(0.28, 0.24, 0.32)},
 		_talk)
 
 func _picture() -> void:

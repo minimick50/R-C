@@ -215,8 +215,7 @@ func _people() -> void:
 	prop("dress/pots", at(-74, 44), 0.0, 1.1)
 	prop("props/prop_bench", at(-70, 42), turn(90.0))
 	var sable := person("sable", "Sable", "Glassblower", at(-70, 34), turn(180.0),
-		w._style(Color(0.5, 0.36, 0.3), Color(0.9, 0.4, 0.2), "long", Color(0.25, 0.22, 0.26), Color(0.9, 0.5, 0.25), Color(0.2, 0.18, 0.2),
-		{"hat": "goggles"}), _talk_sable)
+		w._style(Color(0.25, 0.22, 0.26), Color(0.9, 0.5, 0.25), Color(0.2, 0.18, 0.2), {"hat": "goggles"}), _talk_sable)
 	sable.marker_check = func():
 		if Game.quest_stage("glassworks") <= 0 and not Game.is_quest_done("glassworks"): return "!"
 		return "?" if Game.at_stage("glassworks", 4) or Game.at_stage("small_birds", 1) else ""

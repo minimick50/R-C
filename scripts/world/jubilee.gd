@@ -802,8 +802,7 @@ func _build_npcs() -> void:
 		{"hero": true, "skin": Color(0.24, 0.52, 0.78), "fin": Color(0.14, 0.3, 0.6), "top": Color(0.93, 0.48, 0.16), "top2": Color(0.3, 0.26, 0.22),
 			"pants": Color(0.3, 0.26, 0.22), "crest": "long", "lashes": true, "backpack": true, "pack": Color(0.55, 0.38, 0.22), "scale": 0.94}, _talk_rina)
 	npcs["wren"] = NPC.create(self, "wren", "Wren", "Prize Winner (disputed)", _vp(g + Vector2(9, 4)), -60.0,
-		_style(Color(0.85, 0.66, 0.52), Color(0.85, 0.45, 0.15), "short", Color(0.95, 0.5, 0.15), Color(0.3, 0.3, 0.35),
-		Color(0.3, 0.3, 0.34), {"hat": "goggles", "backpack": true, "scale": 0.85}), _talk_wren)
+		_style(Color(0.95, 0.5, 0.15), Color(0.3, 0.3, 0.35), Color(0.3, 0.3, 0.34), {"backpack": true, "scale": 0.85}), _talk_wren)
 	npcs["korr"] = NPC.create(self, "korr", "Silas Korr", "Bounty Hunter", _vp(g + Vector2(-12, 0)), 90.0, _korr_style(), _talk_korr)
 	npcs["korr"].visible = false
 	for id in ["rina", "wren", "korr"]:
@@ -821,21 +820,19 @@ func _build_npcs() -> void:
 		if Game.at_stage("the_juggler", 1): return "?"
 		return ""
 	var folk := [
-		["Aunt Bettany", Color(0.62, 0.45, 0.34), Vector2(-14, 9),
+		["Aunt Bettany", Vector2(-14, 9),
 		"I've thrown eleven thousand hoops at that bottle. The bottle is WIDER than the hoop, dear. I measured."],
-		["Colm", Color(0.9, 0.74, 0.62), Vector2(1, 14), "The ticket says 'free entry'. It says 'exit: 400 credits' on the back. In grey. On grey."],
-		["Pia", Color(0.4, 0.28, 0.22), Vector2(15, 3), "I like the horses. The horses are honest."],
-		["Old Tam", Color(0.8, 0.62, 0.5), Vector2(-4, -20),
+		["Colm", Vector2(1, 14), "The ticket says 'free entry'. It says 'exit: 400 credits' on the back. In grey. On grey."],
+		["Pia", Vector2(15, 3), "I like the horses. The horses are honest."],
+		["Old Tam", Vector2(-4, -20),
 		"My gran used to say there was a fair at the end of the lanes, and that it was always ten past eight there. I said, Gran, that's daft. It's ten past eight, isn't it?"],
 	]
 	for f in folk:
 		var nm: String = f[0]
-		var line: String = f[3]
+		var line: String = f[2]
 		var k := folk.find(f)
-		var npc := NPC.create(self, nm.to_lower().replace(" ", "_"), nm, "Golden Ticket Holder", _vp(g + f[2]), randf() * 360.0,
-			_style(f[1], [Color(0.75, 0.75, 0.78), Color(0.7, 0.4, 0.2), Color(0.12, 0.1, 0.1), Color(0.85, 0.85, 0.85)][k],
-			["bun", "short", "long", "short"][k], Fairground.TINTS[k], Fairground.TINTS[(k + 2) % 5], Color(0.3, 0.28, 0.36),
-			{"scale": 0.98}), func():
+		var npc := NPC.create(self, nm.to_lower().replace(" ", "_"), nm, "Golden Ticket Holder", _vp(g + f[1]), randf() * 360.0,
+			_style(Fairground.TINTS[k], Fairground.TINTS[(k + 2) % 5], Color(0.3, 0.28, 0.36), {"scale": 0.98}), func():
 				_talk([[nm, line]]))
 		npc.wander = true
 

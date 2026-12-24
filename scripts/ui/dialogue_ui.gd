@@ -228,8 +228,11 @@ func _show_face(who: String, model: Humanoid) -> void:
 	f.rotation = Vector3(0, 0.32, 0)
 	if f is Humanoid:
 		(f as Humanoid).talking = true
-		var k := f.scale.y
-		_cam.look_at_from_position(Vector3(0, 1.93, 1.95) * k, Vector3(0, 1.86, 0) * k)
+		var h := f as Humanoid
+		var k := h.scale.y
+		# Beaks, feelers and top hats all have to fit in
+		var back := 1.95 + maxf(0.0, h.tall - h.face.y - 0.35) * 1.1
+		_cam.look_at_from_position(Vector3(0, h.face.y + 0.07, back) * k, Vector3(0, h.face.y + 0.02, 0) * k)
 	elif thing != "":
 		var y := 2.2 if thing.ends_with("clerk") else 0.0
 		_cam.look_at_from_position(Vector3(0, y + 0.05, 2.4), Vector3(0, y, 0))

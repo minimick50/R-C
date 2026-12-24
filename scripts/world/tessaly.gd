@@ -722,31 +722,24 @@ func _build_npcs() -> void:
 	var at: Array
 	at = _door_npc("ops", 2.4)
 	npcs["brekke"] = NPC.create(self, "brekke", "Haldis Brekke", "Station Chief", at[0], at[1],
-		_style(Color(0.86, 0.68, 0.56), Color(0.85, 0.82, 0.75), "bun", Color(0.85, 0.35, 0.15), Color(0.2, 0.22, 0.28),
-		Color(0.2, 0.22, 0.28), {"hat": "cap", "gloves": Color(0.2, 0.2, 0.22), "scale": 1.05}), _talk_brekke)
+		_style(Color(0.85, 0.35, 0.15), Color(0.2, 0.22, 0.28), Color(0.2, 0.22, 0.28), {"gloves": Color(0.2, 0.2, 0.22), "scale": 1.05}), _talk_brekke)
 	at = _door_npc("gen", 2.4)
 	npcs["tove"] = NPC.create(self, "tove", "Tove Lindqvist", "Engineer", at[0], at[1],
-		_style(Color(0.92, 0.76, 0.66), Color(0.95, 0.75, 0.35), "short", Color(0.3, 0.35, 0.4), Color(0.9, 0.25, 0.2),
-		Color(0.25, 0.25, 0.3), {"hat": "goggles", "gloves": Color(0.85, 0.5, 0.15)}), _talk_tove)
+		_style(Color(0.3, 0.35, 0.4), Color(0.9, 0.25, 0.2), Color(0.25, 0.25, 0.3), {"gloves": Color(0.85, 0.5, 0.15)}), _talk_tove)
 	at = _door_npc("store", 2.2)
 	npcs["olek"] = NPC.create(self, "olek", "Olek", "Quartermaster", at[0], at[1],
-		_style(Color(0.7, 0.52, 0.42), Color(0.25, 0.18, 0.12), "short", Color(0.2, 0.55, 0.55), Color(0.85, 0.85, 0.8),
-		Color(0.3, 0.28, 0.25), {"beard": true, "hat": "cap", "scale": 1.08}), _talk_olek)
+		_style(Color(0.2, 0.55, 0.55), Color(0.85, 0.85, 0.8), Color(0.3, 0.28, 0.25), {"scale": 1.08}), _talk_olek)
 	at = _door_npc("lab", 2.2)
 	npcs["saar"] = NPC.create(self, "saar", "Dr. Anwen Saar", "Meteorologist", at[0], at[1],
-		_style(Color(0.45, 0.32, 0.25), Color(0.12, 0.1, 0.1), "long", Color(0.92, 0.92, 0.95), Color(0.35, 0.5, 0.9),
-		Color(0.25, 0.28, 0.4), {"hat": "goggles"}), _talk_saar)
+		_style(Color(0.92, 0.92, 0.95), Color(0.35, 0.5, 0.9), Color(0.25, 0.28, 0.4)), _talk_saar)
 	at = _door_npc("lodge", 2.2)
 	npcs["kasimir"] = NPC.create(self, "kasimir", "Kasimir", "Hunter", at[0], at[1],
-		_style(Color(0.78, 0.6, 0.48), Color(0.4, 0.38, 0.36), "long", Color(0.45, 0.35, 0.25), Color(0.85, 0.82, 0.75),
-		Color(0.3, 0.25, 0.2), {"beard": true, "hat": "cap", "scale": 1.1}), _talk_kasimir)
+		_style(Color(0.45, 0.35, 0.25), Color(0.85, 0.82, 0.75), Color(0.3, 0.25, 0.2), {"scale": 1.1}), _talk_kasimir)
 	at = _door_npc("ops", -2.4)
 	npcs["ilsa"] = NPC.create(self, "ilsa", "Dr. Ilsa Varn", "Archaeologist", at[0], at[1],
-		_style(Color(0.88, 0.7, 0.58), Color(0.55, 0.35, 0.18), "long", Color(0.75, 0.6, 0.4), Color(0.45, 0.35, 0.25),
-		Color(0.3, 0.28, 0.25), {"hat": "goggles"}), _talk_ilsa)
+		_style(Color(0.75, 0.6, 0.4), Color(0.45, 0.35, 0.25), Color(0.3, 0.28, 0.25)), _talk_ilsa)
 	npcs["korr"] = NPC.create(self, "korr", "Silas Korr", "Ex-Krell", _vp(7.0, -40.0), -120.0,
-		_style(Color(0.72, 0.55, 0.45), Color(0.6, 0.6, 0.62), "short", Color(0.16, 0.17, 0.2), Color(0.08, 0.08, 0.1),
-		Color(0.14, 0.15, 0.18), {"pauldrons": true, "plate": Color(0.95, 0.72, 0.15), "stubble": true, "scale": 1.2}), _talk_korr)
+		_style(Color(0.16, 0.17, 0.2), Color(0.08, 0.08, 0.1), Color(0.14, 0.15, 0.18), {"plate": Color(0.95, 0.72, 0.15), "scale": 1.2}), _talk_korr)
 	for id in ["brekke", "tove", "olek", "saar", "kasimir", "ilsa", "korr"]:
 		markers["npc_" + id] = npcs[id]
 	npcs["brekke"].marker_check = func(): return "!" if Game.at_stage("cold_landing", 1) or Game.at_stage("white_out", 2) else ""
@@ -761,23 +754,22 @@ func _build_npcs() -> void:
 		if Game.at_stage("frostjaw", 1): return "?"
 		return ""
 	var folk := [
-		["Pavla", Color(0.9, 0.75, 0.62), Color(0.55, 0.2, 0.25), -6.0, 8.0,
+		["Pavla", Color(0.55, 0.2, 0.25), -6.0, 8.0,
 		"Heat's off, so we're all sleeping in the generator hall. Tove snores like a seismic charge."],
-		["Ruben", Color(0.55, 0.4, 0.3), Color(0.25, 0.45, 0.7), 8.0, -8.0,
+		["Ruben", Color(0.25, 0.45, 0.7), 8.0, -8.0,
 		"Krell came through here asking for 'local guides'. We guided them straight to the rimeback grazing grounds."],
-		["Signe", Color(0.85, 0.66, 0.55), Color(0.3, 0.55, 0.4), -10.0, -10.0,
+		["Signe", Color(0.3, 0.55, 0.4), -10.0, -10.0,
 		"That light in the sky? The aurora. Some nights it sings. Not out loud. You feel it in your teeth."],
-		["Hakon", Color(0.75, 0.58, 0.45), Color(0.7, 0.45, 0.2), 10.0, 6.0,
+		["Hakon", Color(0.7, 0.45, 0.2), 10.0, 6.0,
 		"Don't walk on the lake in boots like those. Actually, don't walk on the lake. The rimebacks think it's theirs."],
-		["Maren", Color(0.62, 0.45, 0.38), Color(0.45, 0.3, 0.6), 2.0, 12.0,
+		["Maren", Color(0.45, 0.3, 0.6), 2.0, 12.0,
 		"My grandmother said the glacier hums at midwinter. Everyone laughed. Nobody's laughing now the Krell are digging there."],
 	]
 	for f in folk:
 		var nm: String = f[0]
-		var line: String = f[5]
-		var style := _style(f[1], Color(0.15, 0.1, 0.07), ["short", "long", "bun"][randi() % 3], f[2], f[2].darkened(0.3),
-			Color(0.28, 0.27, 0.3), {"hat": ["cap", "", "goggles"][randi() % 3]})
-		var npc := NPC.create(self, nm.to_lower(), nm, "", _station_point(f[3], f[4]), randf() * 360.0, style, func():
+		var line: String = f[4]
+		var style := _style(f[1], f[1].darkened(0.3), Color(0.28, 0.27, 0.3), {"hat": ["cap", "", "goggles"][randi() % 3]})
+		var npc := NPC.create(self, nm.to_lower(), nm, "", _station_point(f[2], f[3]), randf() * 360.0, style, func():
 			_talk([[nm, line]]))
 		npc.wander = true
 

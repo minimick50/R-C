@@ -148,9 +148,7 @@ func _pier(x: float, first: bool) -> void:
 		var stand: Vector3 = body.global_transform * Vector3(lx + 2.5, 0, -10.4)
 		stand.y = Terrain.height_at(stand.x, stand.z)
 		NPC.create(self, "otis", "Otis", "Sends the timber down", stand, 200.0,
-			{"skin": Color(0.5, 0.35, 0.26), "hair": Color(0.24, 0.16, 0.12), "hair_style": "short", "hat": "ranger", "outfit": "vest",
-			"top": Color(0.72, 0.26, 0.2), "top2": Color(0.24, 0.3, 0.24), "accent": Color(0.24, 0.3, 0.24),
-			"pants": Color(0.34, 0.3, 0.26), "build": "stout", "tash": true}, _talk)
+			{"top": Color(0.72, 0.26, 0.2), "top2": Color(0.24, 0.3, 0.24), "pants": Color(0.34, 0.3, 0.26)}, _talk)
 	else:
 		# The bell at the far end
 		var frame := Build.pivot(body, Vector3(-1.3, y, -4.6))

@@ -100,7 +100,7 @@ const TALK := {
 		"kid": ["You used to live HERE? That's so normal.", "My gran says you broke that fence.", "When I'm a courier I'm having TWO robots."]},
 	"vesper": {
 		"now": ["Gust of ninety. Write it down.", "Hold on to something. Not me.", "The Syndicate came again. We wrote that down too.",
-		"If your hair stands up, lie down.", "Tea? It's horizontal, but it's hot."],
+		"If your feathers stand up, lie down.", "Tea? It's horizontal, but it's hot."],
 		"after": ["Calm. Force two. I don't trust it.", "I hung washing OUT. It was still there!", "We've had to invent a word for 'nice day'."],
 		"letter": ["Hollis was on the roof till morning. Just looking up.", "Best reading we've ever logged, that. 'Stars.'"],
 		"kid": ["I've been struck twice! Nearly.", "I'm holding on to the railing. It's a GAME.", "Can he fly in this? Can he? Can he?"]},
@@ -406,16 +406,8 @@ class Walker extends Node3D:
 		t.add_child(w)
 		w.model = Humanoid.new()
 		w.add_child(w.model)
-		var skin: Color = [Color(0.86, 0.7, 0.58), Color(0.55, 0.38, 0.28), Color(0.72, 0.52, 0.4), Color(0.36, 0.25, 0.19),
-			Color(0.92, 0.78, 0.68)][(i * 2 + hash(t.world)) % 5]
-		var style := {"skin": skin, "hair": [Color(0.12, 0.09, 0.07), Color(0.42, 0.26, 0.14), Color(0.68, 0.5, 0.28),
-			Color(0.6, 0.6, 0.62)][(i + hash(t.world)) % 4], "top": wear, "accent": wear.lightened(0.35),
-			"bottom": Color(0.28, 0.27, 0.3).lerp(wear, 0.2),
-			"hair_style": ["short", "long", "bun"][i % 3], "hat": ["", "cap", "", "goggles", ""][i % 5]}
-		w.model.build(NPC._kindred("", "", style))
-		if p_kid:
-			w.model.scale = Vector3.ONE * 0.68
-		w._bubble = Build.label(w, "", Vector3(0, 1.75 if p_kid else 2.35, 0), Color(1.0, 0.97, 0.88), 40)
+		w.model.build(Cast.local(i, wear, p_kid))
+		w._bubble = Build.label(w, "", Vector3(0, w.model.tall * w.model.scale.y + 0.2, 0), Color(1.0, 0.97, 0.88), 40)
 		w._bubble.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		w._bubble.width = 620
 		w._bubble.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM

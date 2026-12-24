@@ -104,9 +104,7 @@ func _counter() -> void:
 		_parcel(self, rng, k).position = _at(A.x - 1.6 + (k % 3) * 0.62, A.y - 3.6 - 0.2 * (k % 2), 0.2 + (k / 3) * 0.42)
 	Build.collider_box(_solid(_at(A.x - 1.0, A.y - 3.7)), Vector3(2.0, 1.3, 0.9), Vector3(0, 0.6, 0))
 	NPC.create(self, "dobbs", "Dobbs", "Counter clerk, ground floor", _at(A.x - 1.0, A.y + 2.9), 100.0,
-		{"skin": Color(0.88, 0.7, 0.58), "hair": Color(0.4, 0.28, 0.2), "hair_style": "short", "hat": "cap", "outfit": "vest",
-		"top": Color(0.93, 0.9, 0.82), "top2": Color(0.16, 0.34, 0.48), "accent": Color(0.95, 0.72, 0.34), "pants": Color(0.24, 0.26, 0.32),
-		"build": "slim"}, _talk)
+		{"top": Color(0.93, 0.9, 0.82), "top2": Color(0.16, 0.34, 0.48), "pants": Color(0.24, 0.26, 0.32)}, _talk)
 
 func _solid(p: Vector3) -> StaticBody3D:
 	var b := StaticBody3D.new()
@@ -127,7 +125,7 @@ func _cottage(rng: RandomNumberGenerator) -> void:
 	Cottage.dress(b, size, Color(0.72, 0.4, 0.28), 0.2, {"roof": "tiles"})
 	Build.box(b, Vector3(1.3, 2.3, 0.12), Build.mat(Color(0.2, 0.46, 0.42), 0.6, 0.0, 0.0, "planks"), Vector3(0, 1.35, size.z * 0.5 + 0.05))
 	Build.sphere(b, 0.08, Build.mat(Color(0.95, 0.72, 0.34), 0.3, 0.8), Vector3(0.45, 1.3, size.z * 0.5 + 0.15), Vector3.ONE, 10)
-	NPC.create(self, "abernathy", "Mrs Abernathy", "Ordered a hat", _at(B.x + 0.4, B.y + 2.6), -110.0, {"skin": Color(0.8, 0.6, 0.48), "hair": Color(0.86, 0.86, 0.9), "hair_style": "bun", "outfit": "robe", "top": Color(0.56, 0.34, 0.5), "top2": Color(0.95, 0.86, 0.72), "accent": Color(0.95, 0.86, 0.72), "pants": Color(0.36, 0.28, 0.34)}, func():
+	NPC.create(self, "abernathy", "Mrs Abernathy", "Ordered a hat", _at(B.x + 0.4, B.y + 2.6), -110.0, {"top": Color(0.56, 0.34, 0.5), "top2": Color(0.95, 0.86, 0.72), "pants": Color(0.36, 0.28, 0.34)}, func():
 		var b_ := int(best("tall"))
 		w._talk([["Mrs Abernathy", "I ordered a hat. ONE hat." if b_ == 0 else ["That's %d parcels. I can't find the stairs." % b_,
 			"No hat yet. Forty-one spoons. No hat.", "Put them anywhere, dear. No, there isn't anywhere."][randi() % 3]]]))

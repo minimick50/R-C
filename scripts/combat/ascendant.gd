@@ -87,11 +87,7 @@ func _build() -> void:
 	# Vance himself, in his good suit
 	_vance = Humanoid.new()
 	_frame.add_child(_vance)
-	_vance.build({
-		"skin": Color(0.86, 0.74, 0.66), "hair": Color(0.42, 0.42, 0.44), "hair_style": "short",
-		"top": Color(0.18, 0.19, 0.24), "top2": Color(0.92, 0.92, 0.95), "pants": Color(0.16, 0.17, 0.21),
-		"boots": Color(0.08, 0.08, 0.1), "gloves": Color(0.08, 0.08, 0.1),
-	})
+	_vance.build(Cast.style("Rhys Vance", {}))
 	_vance.position = Vector3(0, -0.85, -0.1)
 	_vance.grounded = true
 	# The prism barrier

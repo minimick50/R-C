@@ -206,11 +206,7 @@ func _build_trooper() -> void:
 	_humanoid = Humanoid.new()
 	_model.add_child(_humanoid)
 	var plate := Color(0.95, 0.72, 0.15) if not elite else Color(0.85, 0.25, 0.2)
-	_humanoid.build({
-		"skin": Color(0.6, 0.45, 0.35), "top": Color(0.3, 0.32, 0.36), "top2": Color(0.2, 0.21, 0.24),
-		"pants": Color(0.22, 0.23, 0.26), "boots": Color(0.15, 0.15, 0.17), "gloves": Color(0.15, 0.15, 0.17),
-		"hat": "helmet", "helmet_color": plate, "pauldrons": true, "plate": plate, "hair_style": "bald",
-	})
+	_humanoid.build(Cast.soldier(plate))
 	var gun := Gear.krell(plate)
 	_humanoid.hand_r.add_child(gun)
 	gun.rotation_degrees = Vector3(90, 0, 0)
@@ -277,7 +273,7 @@ func _rip_shield(from: Vector3) -> void:
 	_stagger = 1.2
 	if not Game.flags.has("bulwark_rip_hint"):
 		Game.flags["bulwark_rip_hint"] = true
-		Game.say("Pip", "Shield's gone! He's just a man in a very heavy hat now.")
+		Game.say("Pip", "Shield's gone! He's just somebody in a very heavy hat now.")
 
 func _shield_blocks(from: Vector3) -> bool:
 	if not _parts.has("shield") or not _parts["shield"].visible:

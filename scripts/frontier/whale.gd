@@ -109,15 +109,13 @@ func _camp() -> void:
 		prop("dress/flag_line", at(-40 + k * 9, 12 - k * 2), turn(90.0), 1.0)
 	var coat := Color(0.9, 0.55, 0.15)
 	var halla := person("halla", "Halla Brandt", "Skipper, IB Iron Whale", at(-53, 12), turn(170.0),
-		w._style(Color(0.86, 0.7, 0.6), Color(0.85, 0.85, 0.88), "bun", coat, Color(0.2, 0.25, 0.35), Color(0.2, 0.22, 0.28),
-		{"hat": "cap", "scale": 1.05}), _talk_halla)
+		w._style(coat, Color(0.2, 0.25, 0.35), Color(0.2, 0.22, 0.28), {"hat": "cap", "scale": 1.05}), _talk_halla)
 	halla.marker_check = func(): return "!" if Game.quest_stage("iron_whale") <= 0 and not Game.is_quest_done("iron_whale") else ("?" if Game.at_stage("iron_whale",
 		4) else "")
 	var nils := person("nils", "Nils", "Bosun", at(-59, 16), turn(60.0),
-		w._style(Color(0.8, 0.62, 0.52), Color(0.7, 0.4, 0.2), "bald", coat, Color(0.2, 0.25, 0.35), Color(0.2, 0.22, 0.28),
-		{"beard": true, "scale": 1.14}), _talk_nils)
+		w._style(coat, Color(0.2, 0.25, 0.35), Color(0.2, 0.22, 0.28), {"scale": 1.14}), _talk_nils)
 	nils.marker_check = func(): return "!" if not Game.quests.has("frozen_post") else ("?" if Game.at_stage("frozen_post", 1) else "")
-	person("britta", "Britta", "Cook", at(-54, 18), turn(200.0), w._style(Color(0.9, 0.75, 0.64), Color(0.9, 0.75, 0.4), "long", Color(0.9, 0.9, 0.88), coat, Color(0.2, 0.22, 0.28), {}), func():
+	person("britta", "Britta", "Cook", at(-54, 18), turn(200.0), w._style(Color(0.9, 0.9, 0.88), coat, Color(0.2, 0.22, 0.28)), func():
 		say([["Britta",
 			["Soup?", "It's the same soup. I mean it is LITERALLY the same soup. I just keep adding to it. It turned nineteen last week."]],
 			["Pip", "Jax. Do not eat the soup. It is older than me."]]))

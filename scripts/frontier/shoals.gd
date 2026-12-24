@@ -173,13 +173,11 @@ func _people() -> void:
 	prop("props/prop_campfire", at(-76, 30))
 	Build.light(self, at(-76, 30, 1.2), Color(1.0, 0.55, 0.22), 2.0, 10.0)
 	var perrin := person("perrin", "Old Perrin", "Lighthouse keeper, technically", at(-72, 33), turn(190.0),
-		w._style(Color(0.7, 0.52, 0.42), Color(0.9, 0.9, 0.88), "short", Color(0.2, 0.3, 0.45), Color(0.9, 0.85, 0.7),
-		Color(0.25, 0.25, 0.3), {"beard": true, "hat": "cap"}), _talk_perrin)
+		w._style(Color(0.2, 0.3, 0.45), Color(0.9, 0.85, 0.7), Color(0.25, 0.25, 0.3), {"hat": "cap"}), _talk_perrin)
 	perrin.marker_check = func(): return "!" if Game.quest_stage("shoals") <= 0 and not Game.is_quest_done("shoals") else ("?" if Game.at_stage("shoals",
 		4) else "")
 	var tilly := person("tilly", "Tilly", "Beachcomber", at(-80, 32), turn(120.0),
-		w._style(Color(0.6, 0.44, 0.34), Color(0.95, 0.75, 0.35), "bun", Color(0.95, 0.5, 0.4), Color(0.95, 0.9, 0.8),
-		Color(0.35, 0.5, 0.55), {"scale": 0.82}), _talk_tilly)
+		w._style(Color(0.95, 0.5, 0.4), Color(0.95, 0.9, 0.8), Color(0.35, 0.5, 0.55), {"scale": 0.82}), _talk_tilly)
 	tilly.marker_check = func(): return "!" if not Game.quests.has("sea_glass") else ("?" if Game.at_stage("sea_glass", 1) else "")
 	var wreck := at(WRECK.x, WRECK.y)
 	var bits := [wreck + Vector3(0.6, 1.4, 0.4), at(STACK.x, STACK.y, 0.9), at(86, 50, 0.9)]

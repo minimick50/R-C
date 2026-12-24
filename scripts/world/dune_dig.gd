@@ -158,9 +158,7 @@ func _camp() -> void:
 	(get_child(get_child_count() - 1) as Node3D).rotation.y = PI
 	Interactable.create(self, c + Vector3(0, 1.2, 1.1), "Look at the finds", _look, 2.6)
 	NPC.create(self, "zeb", "Zeb", "Digs", _at(CAMP.x - 4.6, CAMP.y + 0.4), 70.0,
-		{"skin": Color(0.46, 0.31, 0.23), "hair": Color(0.9, 0.88, 0.84), "hair_style": "short", "hat": "ranger", "outfit": "vest",
-		"top": Color(0.86, 0.72, 0.5), "top2": Color(0.2, 0.52, 0.56), "accent": Color(0.2, 0.52, 0.56), "pants": Color(0.46, 0.36, 0.28),
-		"tash": true}, _talk)
+		{"top": Color(0.86, 0.72, 0.5), "top2": Color(0.2, 0.52, 0.56), "pants": Color(0.46, 0.36, 0.28)}, _talk)
 
 func _look() -> void:
 	var lines := []

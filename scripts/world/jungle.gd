@@ -409,28 +409,24 @@ func camp_world(local: Vector3) -> Vector3:
 	return Vector3(cc.x, Terrain.height_at(cc.x, cc.y), cc.y) + local
 
 # ================================================================== characters
-func _style(skin: Color, hair: Color, hair_style: String, top: Color, top2: Color, pants: Color, extra := {}) -> Dictionary:
-	var s := {"skin": skin, "hair": hair, "hair_style": hair_style, "top": top, "top2": top2, "pants": pants, "boots": Color(0.28, 0.2, 0.14)}
+## What somebody wears; who they are is up to Cast.
+func _style(top: Color, top2: Color, pants: Color, extra := {}) -> Dictionary:
+	var s := {"top": top, "top2": top2, "pants": pants, "boots": Color(0.28, 0.2, 0.14)}
 	s.merge(extra, true)
 	return s
 
 func _build_npcs() -> void:
 	var tc := Vector3(0, 4.0, 0)
 	npcs["dez"] = NPC.create(self, "dez", "Dez", "Quartermaster", tc + Vector3(14.6, 0, -5), -90.0,
-		_style(Color(0.9, 0.72, 0.6), Color(0.75, 0.3, 0.2), "bun", Color(0.55, 0.35, 0.6), Color(0.3, 0.2, 0.35), Color(0.3, 0.3, 0.32),
-		{"hat": "goggles"}), _talk_dez)
+		_style(Color(0.55, 0.35, 0.6), Color(0.3, 0.2, 0.35), Color(0.3, 0.3, 0.32)), _talk_dez)
 	npcs["oona"] = NPC.create(self, "oona", "Oona Reyes", "Marshal", tc + Vector3(-18, 0, -11.5), 0.0,
-		_style(Color(0.45, 0.3, 0.22), Color(0.08, 0.06, 0.05), "bun", Color(0.3, 0.42, 0.3), Color(0.18, 0.28, 0.2),
-		Color(0.25, 0.25, 0.2), {"scale": 1.04}), _talk_oona)
+		_style(Color(0.3, 0.42, 0.3), Color(0.18, 0.28, 0.2), Color(0.25, 0.25, 0.2), {"scale": 1.04}), _talk_oona)
 	npcs["kito"] = NPC.create(self, "kito", "Kito", "Ranger", _ground(-3, -46), 180.0,
-		_style(Color(0.65, 0.48, 0.35), Color(0.1, 0.08, 0.06), "short", Color(0.4, 0.45, 0.25), Color(0.3, 0.32, 0.18),
-		Color(0.3, 0.27, 0.2), {"hat": "ranger"}), _talk_kito)
+		_style(Color(0.4, 0.45, 0.25), Color(0.3, 0.32, 0.18), Color(0.3, 0.27, 0.2)), _talk_kito)
 	npcs["bo"] = NPC.create(self, "bo", "Bo", "Fruit seller", tc + Vector3(6, 0, 10.2), 180.0,
-		_style(Color(0.85, 0.65, 0.5), Color(0.45, 0.28, 0.15), "bald", Color(0.95, 0.8, 0.35), Color(0.9, 0.9, 0.85),
-		Color(0.35, 0.3, 0.25), {"beard": true, "scale": 1.12}), _talk_bo)
+		_style(Color(0.95, 0.8, 0.35), Color(0.9, 0.9, 0.85), Color(0.35, 0.3, 0.25), {"scale": 1.12}), _talk_bo)
 	ilsa = NPC.create(self, "ilsa", "Dr. Ilsa Varn", "Archaeologist", tc + Vector3(-14, 0, -8), 20.0,
-		_style(Color(0.88, 0.7, 0.58), Color(0.55, 0.35, 0.18), "long", Color(0.75, 0.6, 0.4), Color(0.45, 0.35, 0.25),
-		Color(0.3, 0.28, 0.25), {"hat": "goggles"}), _talk_ilsa)
+		_style(Color(0.75, 0.6, 0.4), Color(0.45, 0.35, 0.25), Color(0.3, 0.28, 0.25)), _talk_ilsa)
 	npcs["ilsa"] = ilsa
 	markers["npc_dez"] = npcs["dez"]
 	markers["npc_oona"] = npcs["oona"]
@@ -451,11 +447,11 @@ func _build_npcs() -> void:
 		return ""
 	# Townsfolk who wander about
 	var folk := [
-		["Tomas", Color(0.7, 0.5, 0.4), Color(0.2, 0.6, 0.65), "cap", Vector3(4, 0, -6)],
-		["Neve", Color(0.9, 0.75, 0.62), Color(0.75, 0.4, 0.3), "", Vector3(-6, 0, 8)],
-		["Arjun", Color(0.55, 0.38, 0.28), Color(0.45, 0.5, 0.7), "", Vector3(10, 0, 4)],
-		["Lia", Color(0.62, 0.45, 0.35), Color(0.8, 0.65, 0.3), "", Vector3(-12, 0, -2)],
-		["Old Fen", Color(0.85, 0.7, 0.6), Color(0.5, 0.45, 0.4), "ranger", Vector3(2, 0, 18)],
+		["Tomas", Color(0.2, 0.6, 0.65), "cap", Vector3(4, 0, -6)],
+		["Neve", Color(0.75, 0.4, 0.3), "", Vector3(-6, 0, 8)],
+		["Arjun", Color(0.45, 0.5, 0.7), "", Vector3(10, 0, 4)],
+		["Lia", Color(0.8, 0.65, 0.3), "", Vector3(-12, 0, -2)],
+		["Old Fen", Color(0.5, 0.45, 0.4), "ranger", Vector3(2, 0, 18)],
 	]
 	var folk_lines := {
 		"Tomas": "I only ate the leaves once. People need to let it go.",
@@ -466,9 +462,8 @@ func _build_npcs() -> void:
 	}
 	for f in folk:
 		var nm: String = f[0]
-		var style := _style(f[1], Color(0.15, 0.1, 0.07), ["short", "long", "bun"][randi() % 3], f[2], f[2].darkened(0.3),
-			Color(0.28, 0.27, 0.3), {"hat": f[3]})
-		var npc := NPC.create(self, nm.to_lower(), nm, "", tc + f[4], randf() * 360.0, style, func():
+		var style := _style(f[1], f[1].darkened(0.3), Color(0.28, 0.27, 0.3), {"hat": f[2]})
+		var npc := NPC.create(self, nm.to_lower(), nm, "", tc + f[3], randf() * 360.0, style, func():
 			_talk([[nm, folk_lines[nm]]]))
 		npc.wander = true
 	# Bounty board

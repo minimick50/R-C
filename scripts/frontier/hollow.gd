@@ -198,8 +198,7 @@ func _people() -> void:
 	prop("dress/pots", at(-82, -4), 30.0, 1.0)
 	prop("dress/flag_line", at(-86, 2), turn(0.0), 1.0)
 	var wick := person("wick", "Wick", "Lamplighter", at(-73, 5), turn(190.0),
-		w._style(Color(0.46, 0.4, 0.6), Color(0.92, 0.9, 0.8), "long", Color(0.24, 0.2, 0.38), Color(0.9, 0.7, 0.35), Color(0.22, 0.2, 0.3),
-		{"kin": "ears", "scale": 1.05}), _talk_wick)
+		w._style(Color(0.24, 0.2, 0.38), Color(0.9, 0.7, 0.35), Color(0.22, 0.2, 0.3), {"scale": 1.05}), _talk_wick)
 	wick.marker_check = func():
 		if Game.quest_stage("hollow") <= 0 and not Game.is_quest_done("hollow"): return "!"
 		return "?" if Game.at_stage("hollow", 4) or Game.at_stage("lamp_flies",

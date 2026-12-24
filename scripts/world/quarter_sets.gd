@@ -326,12 +326,10 @@ static func _tessaly(q: Quarter) -> void:
 	Build.collider_box(b, Vector3(1.8, 0.24, 1.6), Vector3(0, 0.3, 5.95), Vector3(27.0, 0, 0))
 	# Two who never get out
 	q.person("spring_1", "Old Sven", "In the spring since Tuesday", Vector3(-2.6, -0.36, -0.8), 40.0,
-		{"skin": Color(0.9, 0.7, 0.6), "hair": Color(0.92, 0.92, 0.9), "hair_style": "short", "outfit": "vest",
-		"top": Color(0.7, 0.24, 0.2), "beard": true},
+		{"top": Color(0.7, 0.24, 0.2)},
 		["Lovely in here. I've been in since Tuesday.", "What day is it? No. Don't tell me.", "You go ahead and save the station. I'll keep the water warm."])
 	q.person("spring_2", "Mrs Lund", "Also in the spring", Vector3(2.4, -0.36, -1.6), 320.0,
-		{"skin": Color(0.86, 0.66, 0.56), "hair": Color(0.6, 0.4, 0.24), "hair_style": "bun", "outfit": "vest",
-		"top": Color(0.24, 0.44, 0.62)},
+		{"top": Color(0.24, 0.44, 0.62)},
 		["He snores. In WATER. It bubbles.", "The trick is never to stand up. The air's still out there.",
 		"Pass me that towel. No, the dry one. There isn't a dry one."])
 	for p in [[2.6, 24.2], [-2.6, 13.4], [9.6, 4.4], [-9.6, 4.4], [6.4, -8.4], [-6.4, -8.4]]:
@@ -398,8 +396,7 @@ static func _solenne(q: Quarter) -> void:
 		["dress/cart", 5.6, 14.8, 200.0, 1.0, Vector3(1.6, 1.2, 2.6)], ["props/prop_barrel", -5.6, 13.4, 0.0, 0.85,
 		Vector3(0.8, 1.0, 0.8)]])
 	q.person("dyer", "Samira Vat", "Up to the elbows in it", Vector3(-1.9, 0.0, -1.8), 20.0,
-		{"skin": Color(0.62, 0.42, 0.3), "hair": Color(0.14, 0.1, 0.08), "hair_style": "bun", "outfit": "vest",
-		"top": Color(0.72, 0.16, 0.2), "top2": Color(0.94, 0.66, 0.16), "gloves": Color(0.2, 0.3, 0.7)},
+		{"top": Color(0.72, 0.16, 0.2), "top2": Color(0.94, 0.66, 0.16), "gloves": Color(0.2, 0.3, 0.7)},
 		["Don't fall in the red. We'd never see you again. We'd never see you at all, against that jacket.",
 		"Six vats. Six colours. Two arms. You should see my bath.",
 		"That sail on the ferry? Mine. That tent? Mine. That camel? ...That was an accident."])
@@ -451,8 +448,7 @@ static func _embrys(q: Quarter) -> void:
 			Vector3(70.0 * sin(k * 3.1), k * 47.0, 70.0 * cos(k * 1.3)))
 	q.washing(-13.4, -4.4, -9.6, -2.6, [Color(0.3, 0.3, 0.34), Color(0.4, 0.38, 0.4), [Color(0.5, 0.48, 0.5), Color(0.2, 0.5, 0.5)]], 2.6)
 	q.person("blower", "Vetch Hollow", "Master glassblower", Vector3(2.6, 0.0, -9.4), 20.0,
-		{"skin": Color(0.4, 0.27, 0.2), "hair": Color(0.7, 0.7, 0.72), "hair_style": "short", "hat": "goggles", "outfit": "vest",
-		"top": Color(0.5, 0.26, 0.16), "gloves": Color(0.3, 0.2, 0.14)},
+		{"top": Color(0.5, 0.26, 0.16), "gloves": Color(0.3, 0.2, 0.14)},
 		["Breathe in, breathe out. Breathe in at the wrong moment and you'll never do it twice.",
 		"Every lamp on this row was meant to be a vase.", "Sand goes in, light comes out. I've never got over it."])
 
@@ -516,8 +512,7 @@ static func _oriel(q: Quarter) -> void:
 	q.washing(14.0, 11.0, 10.6, 13.8, [[Color(0.96, 0.94, 0.9), Color(0.94, 0.4, 0.36)], [Color(0.96, 0.94, 0.9), Color(0.26, 0.6, 0.72)],
 		Color(0.98, 0.8, 0.4)], 2.4)
 	q.person("bather", "Uncle Pim", "Third length since breakfast", Vector3(-3.2, -0.1, -2.6), 60.0,
-		{"skin": Color(0.72, 0.52, 0.4), "hair": Color(0.3, 0.2, 0.14), "hair_style": "short", "tash": true, "outfit": "vest",
-		"top": Color(0.2, 0.36, 0.6), "hat": "goggles"},
+		{"top": Color(0.2, 0.36, 0.6)},
 		["It's not deep. It's CEREMONIAL.", "I dive at noon. People bring lunch. I've never actually jumped.",
 		"Frogs swim free. It's on the sign. There isn't a sign."])
 
@@ -689,8 +684,7 @@ static func _meridian(q: Quarter) -> void:
 		["props/prop_crate_wood", -11.4, 7.6, 20.0, 0.8, Vector3(1.1, 1.0, 1.1)], ["dress/shrine", 0.0, -20.6, 0.0, 0.9, Vector3(1.4, 2.0, 1.2)]])
 	q.washing(13.0, 11.6, 9.4, 15.8, [hues[1], hues[2], Color(0.9, 0.86, 0.76), hues[3]], 2.6)
 	q.person("teller", "Grandmother Lark", "Keeper of the long story", Vector3(0.0, 0.0, -5.0), 0.0,
-		{"skin": Color(0.46, 0.31, 0.23), "hair": Color(0.9, 0.9, 0.92), "hair_style": "bun", "outfit": "coat",
-		"top": Color(0.42, 0.26, 0.5), "top2": Color(0.86, 0.62, 0.3)},
+		{"top": Color(0.42, 0.26, 0.5), "top2": Color(0.86, 0.62, 0.3)},
 		["I've been telling one story for forty winters. We're up to the bit with the boat.",
 		"Sit. There's a part for a frog coming up. I've been saving it.", "It doesn't have an ending. That's what 'winter' is for."])
 
@@ -806,8 +800,7 @@ static func _farthing(q: Quarter) -> void:
 		_garden(q, g[0], g[1])
 	q.washing(-14.6, -17.6, -17.8, -14.2, [[Color(0.95, 0.94, 0.9), Color(0.7, 0.2, 0.2)], Color(0.3, 0.4, 0.56), Color(0.95, 0.94, 0.9)])
 	q.person("collector", "Officer Crimp", "Keeper of the box", Vector3(2.2, 0.0, -8.6), 20.0,
-		{"skin": Color(0.84, 0.62, 0.5), "hair": Color(0.3, 0.18, 0.1), "hair_style": "short", "hat": "cap", "outfit": "jacket",
-		"top": Color(0.16, 0.24, 0.42), "top2": Color(0.72, 0.16, 0.14), "tash": true},
+		{"top": Color(0.16, 0.24, 0.42), "top2": Color(0.72, 0.16, 0.14)},
 		["Ninety-one steps up, one letter down. That was Tuesday.", "It holds four million letters. We've had six. One was a sandwich.",
 		"They wanted to paint it blue once. ONCE."])
 
@@ -886,8 +879,7 @@ static func _jubilee(q: Quarter) -> void:
 		[Color(0.95, 0.72, 0.2), Color(0.86, 0.2, 0.26)], Color(0.94, 0.94, 0.92)], 2.8)
 	q.washing(14.4, -12.6, 10.6, -17.4, [[Color(0.94, 0.94, 0.92), Color(0.86, 0.2, 0.26)], Color(0.96, 0.56, 0.7), Color(0.3, 0.3, 0.6)], 2.8)
 	q.person("ringmaster", "Mrs Hoopla", "Ringmaster, mornings", Vector3(-2.0, 0.14, -2.0), 20.0,
-		{"skin": Color(0.5, 0.34, 0.26), "hair": Color(0.2, 0.1, 0.1), "hair_style": "curly", "outfit": "coat",
-		"top": Color(0.74, 0.14, 0.2), "top2": Color(0.94, 0.74, 0.3)},
+		{"top": Color(0.74, 0.14, 0.2), "top2": Color(0.94, 0.74, 0.3)},
 		["And AGAIN! And this time, Kevin, through the MIDDLE of it!", "Out front it's magic. Back here it's Tuesday.",
 		"You've good balance, for a frog. If the parcels ever dry up, come and see me."])
 
@@ -956,8 +948,7 @@ static func _halcyon(q: Quarter) -> void:
 		["props/prop_bench", 5.6, 11.4, 30.0, 1.0, Vector3(1.9, 0.9, 0.6)],
 		["props/prop_bench", -5.6, 11.4, 330.0, 1.0, Vector3(1.9, 0.9, 0.6)], ["dress/pots", 10.0, 16.6, 40.0, 0.9, Vector3.ZERO]])
 	q.person("lamplighter", "Bice", "Lights the lanterns. All of them", Vector3(4.4, 0.0, 6.4), 40.0,
-		{"skin": Color(0.36, 0.25, 0.19), "hair": Color(0.12, 0.09, 0.07), "hair_style": "curly", "hat": "", "outfit": "vest",
-		"top": Color(0.24, 0.3, 0.52), "top2": Color(0.95, 0.72, 0.3)},
+		{"top": Color(0.24, 0.3, 0.52), "top2": Color(0.95, 0.72, 0.3)},
 		["Four hundred and twelve lanterns. By the time I've lit the last one it's morning.",
 		"The ring in the middle tells you where every world is. It's wrong about all of them. Beautifully wrong.",
 		"Mind the edge. We put a rail up. Then we put up a sign about the rail."])

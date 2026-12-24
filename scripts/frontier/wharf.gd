@@ -196,13 +196,11 @@ func _outer() -> void:
 func _people() -> void:
 	var c := at(WHARF.x, WHARF.y)
 	var moll := person("moll", "Moll Tidewater", "Cloud fisher", c + Vector3(-3, 0, 6), 20.0,
-		w._style(Color(0.62, 0.44, 0.36), Color(0.75, 0.76, 0.8), "long", Color(0.2, 0.34, 0.48), Color(0.95, 0.75, 0.3),
-		Color(0.25, 0.24, 0.28), {"hat": "cap", "scale": 1.05}), _talk_moll)
+		w._style(Color(0.2, 0.34, 0.48), Color(0.95, 0.75, 0.3), Color(0.25, 0.24, 0.28), {"hat": "cap", "scale": 1.05}), _talk_moll)
 	moll.marker_check = func(): return "!" if Game.quest_stage("last_whale") <= 0 and not Game.is_quest_done("last_whale") else ("?" if Game.at_stage("last_whale",
 		4) else "")
 	var teo := person("teo", "Teo", "Counts the stars", c + Vector3(-15, 0, 4.5), 110.0,
-		w._style(Color(0.5, 0.36, 0.3), Color(0.12, 0.1, 0.12), "short", Color(0.95, 0.75, 0.35), Color(0.3, 0.5, 0.7),
-		Color(0.3, 0.3, 0.38), {"scale": 0.76}), _talk_teo)
+		w._style(Color(0.95, 0.75, 0.35), Color(0.3, 0.5, 0.7), Color(0.3, 0.3, 0.38), {"scale": 0.76}), _talk_teo)
 	teo.marker_check = func(): return "!" if not Game.quests.has("fallen_stars") else ("?" if Game.at_stage("fallen_stars", 1) else "")
 	# Stars that hang in the air along her round, where somebody on her back can pick them
 	var n := ROUND.size()

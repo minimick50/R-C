@@ -96,9 +96,7 @@ class Cart extends AnimatableBody3D:
 			# Somebody on the step with the reins
 			var who := Humanoid.new()
 			c.add_child(who)
-			who.build({"skin": [Color(0.86, 0.7, 0.58), Color(0.55, 0.38, 0.28), Color(0.7, 0.5, 0.38)].pick_random(),
-				"hair": Color(0.2, 0.14, 0.1), "top": paint.lerp(Color(0.8, 0.7, 0.5), 0.4), "accent": Color(0.7, 0.55, 0.3),
-				"bottom": Color(0.3, 0.25, 0.2), "hair_style": "short", "hat": "cap"})
+			who.build(Cast.local(randi() % 40, paint.lerp(Color(0.8, 0.7, 0.5), 0.4), false))
 			who.position = Vector3(0, 1.04, c.box.z * 0.5 + 0.05)
 			who.scale = Vector3.ONE * 0.9
 		else:

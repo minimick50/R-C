@@ -27,7 +27,7 @@ background); small things stop being drawn once too small to see (Finish.thrift)
 Also: Seren's far islands, Halcyon's shop fronts and signs, rock on every sheer bank, a shorter fight before the Ledger.
 
 Seventh run, characters and feel: tools/blender/sculpt.py blends solids like clay (needs numpy and scikit-image beside bpy). Jax (jax_head.py, jax_body.py, jax.py), Pip (pip.py),
-the townsfolk (person.py), walker legs (mech.py, used by bosses.py) and Seren's buildings (makers.py) are all made with it, from the character sheet. New hero, eye and pip_eye shaders;
+the townsfolk (folk.py), walker legs (mech.py, used by bosses.py) and Seren's buildings (makers.py) are all made with it, from the character sheet. New hero, eye and pip_eye shaders;
 `gaze` in eye.gdshader sits in instance slot 4 because clothes on the same mesh use the first slots for hit flashes. Power slide: Player._slide_step. Check new models at full size next to
 the sheet, in the game's own renderer: glTF turns the V of every UV upside down.
 
@@ -145,17 +145,10 @@ A new name, new faces, one map, and flying done again (24 December, afternoon).
 The game is called Jax and Pip Adventures. It had an old name, and so did the ship (now the Tuppence), Jax's hammer, his ammunition (thorns, for the Thornbow), Airmail and the Spark Boots: anything that sounded like somebody else's game
 went. Old saves still load: Game.OLD_WORDS turns the old words in a save into the new ones, and Game._bring_old_things copies the save and settings out of the old folder the first time. Do not take either of them out.
 The hammer is a date stamp on a stick (guns.py, "hammer"); FX.postmark is the ink it leaves. Airmail's darts are Projectile._paper_plane.
-People: tools/blender/person.py puts them together from people_head.py (faces, all from one field), people_hair.py, people_hats.py and people_wear.py; it takes a little over three minutes. Hair no longer decides who is a woman: a style says
-"lady", or NPC.WOMEN does by name. PersonRig._dress picks the varied parts from a seed, so the same person always looks the same.
-The map page shows both lands of a world on one sheet (GameMenus._map_info; "A closer look" shows only the part Jax is in). The big sheet is drawn a little at a time once a level is up (_survey), so it opens at once.
-The way between the lands is an open valley now, not a crack: Frontier.Plan.height only ever cuts the hills back there, and Cliffs._valley lines both sides with rock. Cliffs._foot stands every slab on the lowest ground under it.
-Flying: `look` is where the pilot looks, `ship` swings round after it (SpaceFlight._swing and _fly); holding the brakes through a turn skids and stores a kick (_skid); a roll throws shots back (_turn_back_shots).
-space_fx.gd (SpaceFx) draws everything that is light, fire, dust or scrap. Gravel, dust and cloud fill a repeating box round the camera and are moved by their shaders, not by the script.
-The great rocks (tools/blender/giants.py) are made of balls, and the same balls, in giant_shapes.gd, are what everything bumps into and steers by, so a hole you can see is a hole you can fly through. That file is written by the tool: do not edit it.
-A "chase" stage sends a thief round a course that goes through every rock with a way through it (_course). It slows down for a pilot who loses it, so nobody can fail. Five lost letters drift about in each run (_build_post).
-Star whales (tools/blender/starwhale.py, starwhale.gdshader, song from tools/audio/whale_song.py) go round four of the runs: "whales": true in sectors.gd. Their stroke and their lights are done in the shader.
-Sfx.carry(k) says how far 3D sounds are heard. It is 5 in space: until now anything over 75 metres off was silent there, which was nearly everything.
-Test: CC_TEST=flight, with CC_LEGS for some of the runs only; the pilot in it steers by `look`.
+People: no humans any more. tools/blender/folk.py builds folk_heads.glb (folk_heads.py: walrus, axolotl, heron, frog, otter, tortoise, owl, badger, lizard,
+octopus, moth, ram, the Keepers and the soldiers' helmet; folk_hats.py: hats, tails and shells) and folk_big/small/tall/mid.glb (folk_body.py: four figures and
+their clothes). person_rig.gd puts a head on a body, seats the eyelids, paints it, and rests its hands (stances). cast.gd holds the design of every named
+character and the mix of creatures on each world. Everything is judged next to Jax and Pip: bold shape, big eyes, one attitude. Never go back to realistic people.
 
 Still to do, best first:
 1. Somebody should play it: difficulty curve, contract par times, how the music and sounds actually sound, speed on a real Windows PC.

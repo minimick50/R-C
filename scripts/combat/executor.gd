@@ -90,9 +90,7 @@ func _ready() -> void:
 static func _seat_crane(parent: Node3D, pos: Vector3, size: float) -> void:
 	var crane := Humanoid.new()
 	parent.add_child(crane)
-	crane.build({"skin": Color(0.78, 0.6, 0.5), "hair": Color(0.75, 0.75, 0.78), "hair_style": "bun", "top": Color(0.93, 0.93, 0.95),
-		"top2": Color(0.82, 0.62, 0.3),
-		"pants": Color(0.9, 0.9, 0.92), "boots": Color(0.15, 0.15, 0.18), "outfit": "coat", "build": "slim", "scale": size})
+	crane.build(Cast.style("Director Crane", {"scale": size}))
 	crane.position = pos
 
 func _build() -> void:

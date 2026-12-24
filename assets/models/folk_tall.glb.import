@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://deqlwsk3dvhgl"
-path="res://.godot/imported/person.glb-8e9489263aa665e8a2c8b52c57a16843.scn"
+uid="uid://c8wososnyog8s"
+path="res://.godot/imported/folk_tall.glb-f88a2c414135363f7279855eb2ec4b2c.scn"
 
 [deps]
 
-source_file="res://assets/models/person.glb"
-dest_files=["res://.godot/imported/person.glb-8e9489263aa665e8a2c8b52c57a16843.scn"]
+source_file="res://assets/models/folk_tall.glb"
+dest_files=["res://.godot/imported/folk_tall.glb-f88a2c414135363f7279855eb2ec4b2c.scn"]
 
 [params]
 

@@ -677,14 +677,8 @@ func _set_colossus(awake: bool) -> void:
 	head.rotation_degrees.x = 2.0 if awake else 14.0
 
 # ================================================================== people
-func _keeper_style(visor: Color, sash: Color, s := 1.05) -> Dictionary:
-	return _style(Color(0.8, 0.82, 0.86), Color(0.8, 0.82, 0.86), "bald", Color(0.95, 0.95, 0.92), sash, Color(0.85, 0.86, 0.88),
-		{"hat": "helmet", "helmet_color": Color(0.96, 0.94, 0.9), "visor": visor, "glow": true, "gloves": Color(0.75, 0.78, 0.82),
-		"boots": Color(0.88, 0.7, 0.32), "scale": s})
-
-func _vance_style() -> Dictionary:
-	return _style(Color(0.86, 0.74, 0.66), Color(0.42, 0.42, 0.44), "short", Color(0.18, 0.19, 0.24), Color(0.92, 0.92, 0.95),
-		Color(0.16, 0.17, 0.21), {"boots": Color(0.08, 0.08, 0.1), "gloves": Color(0.08, 0.08, 0.1)})
+func _keeper_style(glow: Color, s := 1.05) -> Dictionary:
+	return {"keeper": true, "glow": glow, "scale": s}
 
 func _door_npc(key: String, side := 2.2) -> Array:
 	var door: Vector3 = doors[key]
@@ -700,17 +694,15 @@ func _build_npcs() -> void:
 	var at: Array
 	at = _door_npc("aster", 3.0)
 	npcs["aster"] = NPC.create(self, "aster", "Keeper Aster", "Eldest of the Keepers", at[0], at[1],
-		_keeper_style(Color(0.75, 0.6, 1.0), Color(0.88, 0.7, 0.32), 1.15), _talk_aster)
+		_keeper_style(Color(0.75, 0.6, 1.0), 1.15), _talk_aster)
 	at = _door_npc("quill", 2.4)
 	npcs["quill"] = NPC.create(self, "quill", "Keeper Quill", "Lens-smith", at[0], at[1],
-		_keeper_style(Color(0.4, 0.95, 0.9), Color(0.93, 0.62, 0.68), 1.0), _talk_quill)
+		_keeper_style(Color(0.4, 0.95, 0.9), 1.0), _talk_quill)
 	at = _door_npc("marisol", 2.4)
 	npcs["marisol"] = NPC.create(self, "marisol", "Marisol", "Pearl diver", at[0], at[1],
-		_style(Color(0.55, 0.38, 0.28), Color(0.08, 0.06, 0.05), "long", Color(0.2, 0.55, 0.6), Color(0.95, 0.85, 0.6),
-		Color(0.18, 0.4, 0.45), {"hat": "goggles", "boots": Color(0.2, 0.5, 0.55)}), _talk_marisol)
+		_style(Color(0.2, 0.55, 0.6), Color(0.95, 0.85, 0.6), Color(0.18, 0.4, 0.45), {"boots": Color(0.2, 0.5, 0.55)}), _talk_marisol)
 	npcs["ilsa"] = NPC.create(self, "ilsa", "Dr. Ilsa Varn", "Archaeologist", ship_root.global_position + Vector3(4, 0, -6), 180.0,
-		_style(Color(0.88, 0.7, 0.58), Color(0.55, 0.35, 0.18), "long", Color(0.75, 0.6, 0.4), Color(0.45, 0.35, 0.25),
-		Color(0.3, 0.28, 0.25), {"hat": "goggles"}), _talk_ilsa)
+		_style(Color(0.75, 0.6, 0.4), Color(0.45, 0.35, 0.25), Color(0.3, 0.28, 0.25)), _talk_ilsa)
 	npcs["korr"] = NPC.create(self, "korr", "Silas Korr", "Ex-Krell", korr_ship.global_position + Vector3(-6, 0, 4), 200.0, _korr_style(), _talk_korr)
 	_move_npc("korr", Tidelands.point(Tidelands.LANDING.x + 10.0, Tidelands.LANDING.y - 2.0), 200.0)
 	for id in ["aster", "quill", "marisol", "ilsa", "korr"]:
@@ -742,11 +734,9 @@ func _build_npcs() -> void:
 		var line: String = f[5]
 		var style: Dictionary
 		if f[1]:
-			style = _keeper_style(f[2], Color(0.88, 0.7, 0.32), 1.0)
+			style = _keeper_style(f[2], 1.0)
 		else:
-			style = _style(Color(0.6, 0.45, 0.35) if nm == "Teodor" else Color(0.88, 0.72, 0.6), Color(0.12, 0.09, 0.07),
-				["short", "long", "bun"][randi() % 3], f[2], Color(0.95, 0.9, 0.8), Color(0.3, 0.32, 0.35),
-				{"hat": ["", "cap"][randi() % 2]})
+			style = _style(f[2], Color(0.95, 0.9, 0.8), Color(0.3, 0.32, 0.35), {"hat": ["", "cap"][randi() % 2]})
 		var npc := NPC.create(self, nm.to_lower().replace(" ", "_"), nm, "", _hm(f[3], f[4]), randf() * 360.0, style, func():
 			_talk([[nm, line]]))
 		npc.wander = true
@@ -786,7 +776,7 @@ func _aster_at(where: String) -> void:
 func _spawn_vance_npc() -> void:
 	if npcs.has("vance"):
 		return
-	npcs["vance"] = NPC.create(self, "vance", "Rhys Vance", "Former Director, in custody", _cp() + Vector3(0, 0, 7.0), 180.0, _vance_style(), _talk_vance)
+	npcs["vance"] = NPC.create(self, "vance", "Rhys Vance", "Former Director, in custody", _cp() + Vector3(0, 0, 7.0), 180.0, {}, _talk_vance)
 
 # ================================================================== enemies and pickups
 func _build_enemies() -> void:

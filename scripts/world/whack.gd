@@ -92,9 +92,7 @@ func _ready() -> void:
 	var stand := _c + o * (R - 0.6) + side * 4.9
 	stand.y = Fairground.height_at(stand.x, stand.z)
 	NPC.create(self, "bo", "Barnaby Bo", "Papier mache, mostly", stand, yaw,
-		{"skin": Color(0.9, 0.72, 0.6), "hair": Color(0.3, 0.2, 0.16), "hair_style": "short", "hat": "cap", "outfit": "vest",
-		"top": Fairground.STRIPE_A, "top2": Fairground.STRIPE_B, "accent": Color(0.94, 0.7, 0.28), "pants": Color(0.14, 0.16, 0.34),
-		"build": "stout", "tash": true}, _talk)
+		{"top": Fairground.STRIPE_A, "top2": Fairground.STRIPE_B, "pants": Color(0.14, 0.16, 0.34)}, _talk)
 
 func _director(neck: Node3D, k: int, chair: bool) -> Node3D:
 	var n := Build.pivot(neck, Vector3(0, 1.05, 0))

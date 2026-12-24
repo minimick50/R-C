@@ -660,19 +660,15 @@ func _build_npcs() -> void:
 	var at: Array
 	at = _door_npc("otto", 2.8)
 	npcs["otto"] = NPC.create(self, "otto", "Otto Brask", "Foreman, Cinder Rest", at[0], at[1],
-		_style(Color(0.62, 0.45, 0.35), Color(0.35, 0.22, 0.15), "bald", Color(0.2, 0.55, 0.55), Color(0.95, 0.6, 0.2),
-		Color(0.25, 0.25, 0.28), {"beard": true, "hat": "helmet", "gloves": Color(0.3, 0.22, 0.15), "scale": 1.15}), _talk_otto)
+		_style(Color(0.2, 0.55, 0.55), Color(0.95, 0.6, 0.2), Color(0.25, 0.25, 0.28), {"gloves": Color(0.3, 0.22, 0.15), "scale": 1.15}), _talk_otto)
 	at = _door_npc("neeko", 2.3)
 	npcs["neeko"] = NPC.create(self, "neeko", "Neeko", "Mechanic (age 13 and a half)", at[0], at[1],
-		_style(Color(0.85, 0.68, 0.55), Color(0.85, 0.35, 0.15), "short", Color(0.95, 0.55, 0.2), Color(0.3, 0.3, 0.32),
-		Color(0.3, 0.28, 0.35), {"hat": "goggles", "gloves": Color(0.25, 0.2, 0.15), "scale": 0.78}), _talk_neeko)
+		_style(Color(0.95, 0.55, 0.2), Color(0.3, 0.3, 0.32), Color(0.3, 0.28, 0.35), {"gloves": Color(0.25, 0.2, 0.15), "scale": 0.78}), _talk_neeko)
 	at = _door_npc("bex", 2.3)
 	npcs["bex"] = NPC.create(self, "bex", "Bex Ardent", "Deputy", at[0], at[1],
-		_style(Color(0.45, 0.31, 0.24), Color(0.1, 0.08, 0.07), "bun", Color(0.75, 0.25, 0.25), Color(0.25, 0.22, 0.2),
-		Color(0.3, 0.28, 0.25), {"hat": "ranger"}), _talk_bex)
+		_style(Color(0.75, 0.25, 0.25), Color(0.25, 0.22, 0.2), Color(0.3, 0.28, 0.25)), _talk_bex)
 	npcs["ilsa"] = NPC.create(self, "ilsa", "Dr. Ilsa Varn", "Archaeologist", ship_root.global_position + Vector3(4, 0, -6), 180.0,
-		_style(Color(0.88, 0.7, 0.58), Color(0.55, 0.35, 0.18), "long", Color(0.75, 0.6, 0.4), Color(0.45, 0.35, 0.25),
-		Color(0.3, 0.28, 0.25), {"hat": "goggles"}), _talk_ilsa)
+		_style(Color(0.75, 0.6, 0.4), Color(0.45, 0.35, 0.25), Color(0.3, 0.28, 0.25)), _talk_ilsa)
 	npcs["korr"] = NPC.create(self, "korr", "Silas Korr", "Ex-Krell, current prisoner", cages[2]["root"].global_position, 90.0, _korr_style(), _talk_korr)
 	var miner_cols := [Color(0.3, 0.5, 0.75), Color(0.75, 0.45, 0.25)]
 	var miner_names := ["Harl", "Mags"]
@@ -680,8 +676,7 @@ func _build_npcs() -> void:
 		var id: String = miner_names[i].to_lower()
 		var idx := i
 		npcs[id] = NPC.create(self, id, miner_names[i], "Miner", cages[i]["root"].global_position, 90.0,
-			_style([Color(0.55, 0.4, 0.3), Color(0.88, 0.7, 0.58)][i], Color(0.2, 0.15, 0.1), ["short", "long"][i], miner_cols[i],
-			Color(0.95, 0.6, 0.2), Color(0.3, 0.3, 0.32), {"hat": "helmet", "stubble": i == 0}), func(): _talk_miner(idx))
+			_style(miner_cols[i], Color(0.95, 0.6, 0.2), Color(0.3, 0.3, 0.32)), func(): _talk_miner(idx))
 	for id in ["otto", "neeko", "bex", "ilsa", "korr"]:
 		markers["npc_" + id] = npcs[id]
 	npcs["otto"].marker_check = func(): return "!" if Game.at_stage("lane_seven", 1) or Game.at_stage("cold_feet", 2) else ""
@@ -697,20 +692,19 @@ func _build_npcs() -> void:
 	npcs["ilsa"].marker_check = func(): return "!" if Game.at_stage("heart_of_forge", 1) else ""
 	npcs["korr"].marker_check = func(): return "!" if Game.at_stage("refinery_run", 2) else ""
 	var folk := [
-		["Dima", Color(0.45, 0.31, 0.24), Color(0.2, 0.55, 0.55), -8.0, 12.0,
+		["Dima", Color(0.2, 0.55, 0.55), -8.0, 12.0,
 		"Krell says the Heartfire's 'renewable'. My gran says it's the reason this planet's still warm. I trust gran."],
-		["Ruth", Color(0.82, 0.64, 0.5), Color(0.85, 0.35, 0.3), 8.0, -4.0,
+		["Ruth", Color(0.85, 0.35, 0.3), 8.0, -4.0,
 		"We mine starglass by hand. Slow, careful, polite. Vance boils it out of the ground with the planet's own blood."],
-		["Tobias", Color(0.6, 0.44, 0.34), Color(0.55, 0.6, 0.3), 10.0, 6.0,
+		["Tobias", Color(0.55, 0.6, 0.3), 10.0, 6.0,
 		"The big serpent in the caldera? Magmaw. Kept the vents steady since before we came. Now the Krell have it on a leash."],
-		["Pim", Color(0.9, 0.74, 0.62), Color(0.7, 0.35, 0.65), -12.0, -2.0, "Don't step in the river. I know that sounds obvious. You'd be amazed."],
+		["Pim", Color(0.7, 0.35, 0.65), -12.0, -2.0, "Don't step in the river. I know that sounds obvious. You'd be amazed."],
 	]
 	for f in folk:
 		var nm: String = f[0]
-		var line: String = f[5]
-		var style := _style(f[1], Color(0.12, 0.09, 0.07), ["short", "long", "bun"][randi() % 3], f[2], Color(0.95, 0.6, 0.2),
-			Color(0.3, 0.3, 0.32), {"hat": ["helmet", "", "cap"][randi() % 3]})
-		var npc := NPC.create(self, nm.to_lower(), nm, "", _op(f[3], f[4]), randf() * 360.0, style, func():
+		var line: String = f[4]
+		var style := _style(f[1], Color(0.95, 0.6, 0.2), Color(0.3, 0.3, 0.32), {"hat": ["hard", "", "cap"][randi() % 3]})
+		var npc := NPC.create(self, nm.to_lower(), nm, "", _op(f[2], f[3]), randf() * 360.0, style, func():
 			_talk([[nm, line]]))
 		npc.wander = true
 

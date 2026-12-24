@@ -551,11 +551,9 @@ func _build_sondes() -> void:
 func _build_npcs() -> void:
 	var door: Vector3 = markers["station"].global_position
 	npcs["hollis"] = NPC.create(self, "hollis", "Hollis Brand", "Keeper of Stormwatch", door + Vector3(2.0, -1.0, 1.0), 135.0,
-		_style(Color(0.62, 0.45, 0.35), Color(0.82, 0.82, 0.84), "bun", Color(0.25, 0.32, 0.4), Color(0.85, 0.55, 0.2),
-		Color(0.25, 0.24, 0.24), {"hat": "goggles", "boots": Color(0.25, 0.2, 0.16), "scale": 1.02}), _talk_hollis)
+		_style(Color(0.25, 0.32, 0.4), Color(0.85, 0.55, 0.2), Color(0.25, 0.24, 0.24), {"boots": Color(0.25, 0.2, 0.16), "scale": 1.02}), _talk_hollis)
 	npcs["wren"] = NPC.create(self, "wren", "Wren", "Sonde Runner", _sp(-108, 126), 90.0,
-		_style(Color(0.85, 0.66, 0.52), Color(0.85, 0.45, 0.15), "short", Color(0.95, 0.5, 0.15), Color(0.3, 0.3, 0.35),
-		Color(0.3, 0.3, 0.34), {"hat": "goggles", "backpack": true, "scale": 0.85}), _talk_wren)
+		_style(Color(0.95, 0.5, 0.15), Color(0.3, 0.3, 0.35), Color(0.3, 0.3, 0.34), {"backpack": true, "scale": 0.85}), _talk_wren)
 	npcs["korr"] = NPC.create(self, "korr", "Silas Korr", "Bounty Hunter", _cl(-8, 2), 90.0, _korr_style(), _talk_korr)
 	npcs["korr"].visible = false
 	for id in ["hollis", "wren", "korr"]:
@@ -582,7 +580,7 @@ func _build_npcs() -> void:
 		var nm: String = f[0]
 		var line: String = f[3]
 		var npc := NPC.create(self, nm.to_lower(), nm, "Stormwatch", f[2], randf() * 360.0,
-			_style(f[1], Color(0.3, 0.25, 0.2), "short", Color(0.3, 0.36, 0.42), Color(0.85, 0.55, 0.2), Color(0.28, 0.27, 0.27), {"hat": "goggles"}), func():
+			_style(Color(0.3, 0.36, 0.42), Color(0.85, 0.55, 0.2), Color(0.28, 0.27, 0.27), {"hat": "goggles"}), func():
 			_talk([[nm, line]]))
 		npc.wander = true
 
@@ -948,7 +946,7 @@ func _rest_point() -> Vector3:
 func _talk_hollis() -> void:
 	if Game.at_stage("stormwatch", 0):
 		_talk([
-			["Hollis", "(an old woman in a storm coat, goggles pushed up into white hair) So the parcel got through. I didn't think a stolen Syndicate drone could find its way out of this sky."],
+			["Hollis", "(an old snowy owl in a storm coat, goggles pushed up into white feathers) So the parcel got through. I didn't think a stolen Syndicate drone could find its way out of this sky."],
 			["Jax", "It found Vega Courier Co. My sister nearly opened it. It had a Builder key in it and your name."],
 			["Hollis", "Hollis Brand. Keeper of Stormwatch, since my mother, and hers. We measure the storm. It's what we do. Vesper's storm is old - the Builders couldn't stop it, so they pinned it down instead."],
 			["Hollis", "Three storm anchors on the high mesas - the Needle, the Anvil, the Spindle - and the Stormwell in the crater we call the Eye. They hold the worst of it off the flats. Kept people alive here for three centuries."],

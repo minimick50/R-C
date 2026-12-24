@@ -55,15 +55,8 @@ func _ready() -> void:
 func _build() -> void:
 	_model = Humanoid.new()
 	add_child(_model)
-	_model.build({
-		"skin": Color(0.72, 0.55, 0.45), "hair": Color(0.6, 0.6, 0.62), "hair_style": "short", "stubble": true,
-		"top": Color(0.16, 0.17, 0.2), "top2": Color(0.08, 0.08, 0.1), "pants": Color(0.14, 0.15, 0.18),
-		"boots": Color(0.1, 0.1, 0.12), "gloves": Color(0.1, 0.1, 0.12),
-		"pauldrons": true, "plate": Color(0.85, 0.6, 0.12), "scale": 1.32,
-	})
-	# A scar and a commander's crest
-	Build.box(_model.head, Vector3(0.011, 0.1, 0.012), Build.mat(Color(0.55, 0.3, 0.28)), Vector3(0.1, 0.14, 0.185), Vector3(-6, 30, 15))
-	# Powered rig on his back with twin jets
+	_model.build(Cast.style("Silas Korr", {"scale": 1.32}))
+	# A powered rig with twin jets on his back
 	_rig = Build.box(_model.torso, Vector3(0.5, 0.5, 0.22), Build.mat(Color(0.25, 0.26, 0.3), 0.35, 0.7), Vector3(0, 0.42, -0.24))
 	Build.box(_rig, Vector3(0.4, 0.06, 0.03), Build.glow(Color(1.0, 0.5, 0.15), 3.0), Vector3(0, 0.1, -0.12))
 	for side in [-1, 1]:

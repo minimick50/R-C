@@ -72,8 +72,9 @@ func _ready() -> void:
 	env.background_color = Color(0.16, 0.25, 0.36)
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color(0.9, 0.93, 1.0)
-	env.ambient_light_energy = 0.75
+	env.ambient_light_energy = 0.5
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	env.tonemap_white = 4.0             # so that wool and white coats keep their folds
 	_view.own_world_3d = true
 	_cam.environment = env
 	_view.add_child(_cam)

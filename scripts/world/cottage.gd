@@ -50,6 +50,10 @@ static func dress(b: Node3D, size: Vector3, roof: Color, base := 0.3, style := {
 	_quiet(Build.sphere(b, 0.07, Build.mat(Color(0.84, 0.62, 0.28), 0.3, 0.9), Vector3(0.48, 1.45, fz + 0.18), Vector3.ONE, 10))
 	Build.box(b, Vector3(2.0, 0.24, 1.0), Structures.m_stone(), Vector3(0, 0.32, fz + 0.5))
 	Build.box(b, Vector3(2.5, 0.22, 0.6), Structures.m_stone_dark(), Vector3(0, 0.1, fz + 1.05))
+	# Something to stand on: level at the door, and an easy slope over the front of the steps
+	if b is StaticBody3D:
+		Build.collider_box(b, Vector3(2.0, 0.44, 0.9), Vector3(0, 0.22, fz + 0.45))
+		Build.collider_box(b, Vector3(2.3, 0.2, 1.05), Vector3(0, 0.13, fz + 1.28), Vector3(26, 0, 0))
 	if size.y >= 3.4 and style.get("porch", true):
 		for sx in [-1, 1]:
 			Build.box(b, Vector3(0.14, 1.0, 0.14), wood, Vector3(sx * 1.0, 2.62, fz + 0.4), Vector3(38, 0, 0))

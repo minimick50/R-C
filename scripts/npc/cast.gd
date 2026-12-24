@@ -140,7 +140,7 @@ static var _named := {
 	{"stance": "back", "mood": "sleepy", "skin": Color(0.44, 0.64, 0.42), "fin": Color(0.95, 0.70, 0.30)}],
 	"Moth": ["moth", 3, "tall", "poncho", "", ["feelers", "mane"], {"stance": "back"}],
 	"Rowan": ["lizard", 3, "tall", "waistcoat", "", ["frill"], {"stance": "hip"}],
-	"Sedge": ["lizard", 1, "mid", "poncho", "", ["spikes"], {"stance": "fold"}],
+	"Sedge": ["lizard", 1, "mid", "poncho", "", ["spikes"], {"stance": "hip"}],
 	"Tansy": ["lizard", 1, "small", "frock", "", ["frill"], {"mood": "wide"}],
 	"Otis": ["otter", 0, "big", "dungarees", "ranger", [], {"stance": "belly", "back": "brush"}],
 	"Old Fen": ["tortoise", 0, "small", "poncho", "ranger", ["tash", "beard"], {"stance": "back"}],
@@ -160,7 +160,7 @@ static var _named := {
 	"hat_color": Color(0.70, 0.18, 0.16)}],
 	"Bice": ["moth", 0, "small", "jacket", "", ["feelers", "mane"], {"stance": "hip"}],
 	"Teo": ["owl", 0, "small", "jumper", "", ["specs"], {"mood": "wide", "scale": 0.80}],
-	"Mabel": ["heron", 3, "tall", "poncho", "", ["sweep", "lash"], {"stance": "fold"}],
+	"Mabel": ["heron", 3, "tall", "poncho", "", ["sweep", "lash"], {"stance": "hip"}],
 	"Old Tun": ["walrus", 3, "big", "jumper", "ranger", ["tash"], {"stance": "belly"}],
 	# Tessaly
 	"Haldis Brekke": ["walrus", 1, "big", "captain", "captain", ["thin", "lash"],
@@ -363,6 +363,8 @@ static func _anyone(out: Dictionary, p_name: String) -> Dictionary:
 		out["back"] = "shell"
 	if not out.has("stance"):
 		out["stance"] = STANCES[frame][rng.randi() % 4]
+		if out["outfit"] == "poncho" and out["stance"] == "fold":
+			out["stance"] = "back"           # a blanket does not fold with the arms
 	return out
 
 ## Number `i` of the people who walk the lanes. Taken in turn from the locals, so that no two neighbours are the same.

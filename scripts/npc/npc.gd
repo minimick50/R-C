@@ -17,6 +17,8 @@ var _marker: Label3D
 var _name_label: Label3D
 var _mark_y := 2.75
 var _player: Node3D
+var _body: StaticBody3D
+var _stood := Vector3.INF       # where the floor was last looked for
 var marker_check: Callable   # returns "!" "?" or ""
 
 static func create(parent: Node, id: String, p_name: String, p_title: String, pos: Vector3, yaw_deg: float, style: Dictionary, on_talk: Callable) -> NPC:
@@ -33,6 +35,7 @@ static func create(parent: Node, id: String, p_name: String, p_title: String, po
 	n.model.rotation.y = n._base_yaw
 	var body := StaticBody3D.new()
 	n.add_child(body)
+	n._body = body
 	Build.collider_cyl(body, 0.5 if n.model.look.get("frame") == "big" else 0.35, 1.8, Vector3(0, 0.9, 0))
 	if p_name != "":
 		n._name_label = Build.label(n, p_name if p_title == "" else "%s\n%s" % [p_name, p_title], Vector3(0, 2.25, 0), Color(1, 1, 1), 36)
@@ -77,6 +80,8 @@ func _process(delta: float) -> void:
 				_wait += _path.size() * 1.5 + 3.0
 			else:
 				_target = _home + Vector3(randf_range(-6, 6), 0, randf_range(-6, 6))
+	if not wander and d < 40.0 and _stood.distance_squared_to(position) > 0.1:
+		_find_feet()
 	if not moving:
 		var face := _base_yaw
 		if d < 7.0:
@@ -90,3 +95,12 @@ func _process(delta: float) -> void:
 		_marker.text = m
 		_marker.modulate = Color(1.0, 0.85, 0.2) if m == "!" else Color(0.4, 0.9, 1.0)
 		_marker.position.y = _mark_y + sin(Time.get_ticks_msec() * 0.004) * 0.08
+
+## Doorsteps and decking are often a hand higher than the ground somebody was placed on: stand on them, not in them.
+func _find_feet() -> void:
+	var ray := PhysicsRayQueryParameters3D.create(global_position + Vector3.UP * 0.8, global_position - Vector3.UP * 0.1, 1)
+	ray.exclude = [_body.get_rid()]
+	var hit := get_world_3d().direct_space_state.intersect_ray(ray)
+	if hit and (hit["normal"] as Vector3).y > 0.7 and hit["position"].y > global_position.y + 0.02:
+		position.y += hit["position"].y - global_position.y
+	_stood = position

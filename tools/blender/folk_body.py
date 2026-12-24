@@ -79,7 +79,7 @@ def _tall(m):
 BUILDS = {
     "big": Build("big", _big, (0.41, 0.01, 1.45), 0.32, 0.29, (0.180, 0.150, 0.122), 1.34, 0.70, 0.82, 1.12, 1.50, 1.58, 0.20, 0.205, lambda m: ell(m, (0, 0.02, 0.64), (0.37, 0.32, 0.22)), 0.25, 1.24, 0.80, 0.56, 1.60),
     "small": Build("small", _small, (0.205, 0.0, 0.985), 0.205, 0.185, (0.092, 0.080, 0.072), 1.08, 0.55, 0.64, 0.80, 1.00, 1.05, 0.105, 0.128, lambda m: ell(m, (0, 0.01, 0.54), (0.215, 0.180, 0.13)), 0.170, 1.00, 0.62, 0.36, 1.06),
-    "tall": Build("tall", _tall, (0.205, 0.0, 1.53), 0.300, 0.270, (0.088, 0.074, 0.064), 1.04, 1.02, 1.13, 1.32, 1.58, 1.64, 0.100, 0.088, lambda m: ell(m, (0, 0.01, 1.00), (0.170, 0.145, 0.13)), 0.155, 0.96, 1.08, 0.76, 1.60),
+    "tall": Build("tall", _tall, (0.205, 0.0, 1.53), 0.300, 0.270, (0.088, 0.074, 0.064), 1.04, 1.02, 1.13, 1.32, 1.58, 1.64, 0.100, 0.088, lambda m: ell(m, (0, 0.01, 1.00), (0.170, 0.145, 0.13)), 0.176, 0.96, 1.08, 0.76, 1.60),
     "mid": Build("mid", J.torso, (0.250, 0.0, 1.50), 0.275, 0.250, (0.118, 0.098, 0.084), 1.16, 0.90, 1.02, 1.24, 1.54, 1.63, 0.120, 0.120, lambda m: ell(m, (0, 0.012, 0.92), (0.212, 0.165, 0.150)), 0.185, 1.08, 1.02, 0.72, 1.60),
 }
 
@@ -211,9 +211,9 @@ def under(B, m, off=0.008):
     return smax(B.torso(m) - off + 0.002 * noise(m, 16.0), np.maximum(m[:, 2] - B.throat - 0.01, B.hem + 0.10 - m[:, 2]), 0.02)
 
 
-def front(B, m, off=0.008):
-    """Only as much of a shirt as an open coat shows, so that none of it can work its way out at the shoulders."""
-    return smax(under(B, m, off), np.maximum(m[:, 0] - np.where(m[:, 2] > B.throat - 0.05, 0.62, 0.46) * B.S[0] - 0.02, m[:, 1] - 0.10), 0.02)
+def front(B, m, wide, off=0.008):
+    """Only as much of a shirt as an open coat shows (wide: against the shoulders), so that none of it can work its way out at the sides."""
+    return smax(under(B, m, off), np.maximum(m[:, 0] - (wide * (0.72 + 0.28 * step(B.throat - 0.16, B.throat - 0.04, m[:, 2]))) * B.S[0], m[:, 1] - 0.10), 0.02)
 
 
 def buckle(B, z, off, s=1.0):
@@ -260,7 +260,7 @@ def captain(B):
         board = smin(ell(m, c, (0.130 * k, 0.118 * k, 0.040 * k)), hoop(m, c + V(0, 0, -0.012), (0.25, 0, 1), 0.120 * k, 0.018), 0.02)
         return np.minimum(np.minimum(d, board), buckle(B, B.waist + 0.01, 0.075 * k, 1.5 * k)(P))
     return [("cloth_top", coat, "all", 0.0125, 4600), ("cloth_top2", trim, "all", 0.0100, 1900), ("brass_buckle", brass, "chest", 0.0078, 1200),
-            ("cloth_shirt", lambda P: front(B, mirror(P), 0.02 * k), "chest", 0.0150, 420), ("leather_belt", lambda P: ring(B, B.waist + 0.01, 0.062 * k, 0.014, 0.042 * k, P), "chest", 0.0100, 700)]
+            ("cloth_shirt", lambda P: front(B, mirror(P), 0.42, 0.02 * k), "chest", 0.0150, 420), ("leather_belt", lambda P: ring(B, B.waist + 0.01, 0.062 * k, 0.014, 0.042 * k, P), "chest", 0.0100, 700)]
 
 
 def dungarees(B):
@@ -327,7 +327,7 @@ def robe(B):
         p, n = around(B.torso, 24, B.waist, 0.07)
         ends, _ = blade(P, [p + V(0, 0, 0.0), p + V(0.02, -0.035, -0.16 * k), p + V(0.035, -0.03, -0.34 * k)], [0.040 * k, 0.050 * k, 0.056 * k], [0.022, 0.014, 0.012], (1, 0, 0.1))
         return smin(smin(d, ball(P, p, 0.050 * k), 0.02), ends, 0.015)
-    return [("cloth_top", body, "all", 0.0125, 4600), ("cloth_top2", trim, "all", 0.0100, 1700), ("cloth_sash", sash, "trunk", 0.0100, 1200), ("cloth_shirt", lambda P: smax(front(B, mirror(P)), B.waist + 0.08 - P[:, 2], 0.02), "chest", 0.0140, 320)]
+    return [("cloth_top", body, "all", 0.0125, 4600), ("cloth_top2", trim, "all", 0.0100, 1700), ("cloth_sash", sash, "trunk", 0.0100, 1200), ("cloth_shirt", lambda P: smax(front(B, mirror(P), 0.44), B.waist + 0.08 - P[:, 2], 0.02), "chest", 0.0140, 320)]
 
 
 def armor(B):
@@ -465,7 +465,7 @@ def jacket(B):
         z = low + 0.085 * k
         pk = smax(np.abs(B.torso(m) - 0.050 * k) - 0.012, np.maximum(np.maximum(np.abs(np.arctan2(m[:, 0], -m[:, 1]) - 0.62) - 0.24, np.abs(m[:, 2] - z) - 0.024), m[:, 1]), 0.008)
         return np.minimum(rib, pk)
-    return [("cloth_top", shell_, "all", 0.0120, 4000), ("fur_trim", fleece, "all", 0.0088, 2600), ("cloth_top2", trims, "chest", 0.0090, 900), ("cloth_shirt", lambda P: smin(front(B, mirror(P), 0.010), hoop(mirror(P), (0, 0.012, B.throat), (0, -0.12, 1), around(B.torso, 60, B.throat - 0.05)[0][0] * 0.72, 0.020 * k, 0.028 * k), 0.03), "chest", 0.0130, 700),
+    return [("cloth_top", shell_, "all", 0.0120, 4000), ("fur_trim", fleece, "all", 0.0088, 2600), ("cloth_top2", trims, "chest", 0.0090, 900), ("cloth_shirt", lambda P: smin(front(B, mirror(P), 0.66, 0.010), hoop(mirror(P), (0, 0.012, B.throat), (0, -0.12, 1), around(B.torso, 60, B.throat - 0.05)[0][0] * 0.72, 0.020 * k, 0.028 * k), 0.03), "chest", 0.0130, 700),
             ("leather_belt", lambda P: ring(B, B.waist + 0.005, 0.026, 0.014, 0.030 * k, P), "chest", 0.0095, 500), ("brass_buckle", buckle(B, B.waist + 0.005, 0.040, 0.9 * k), "chest", 0.0068, 260)]
 
 
@@ -531,7 +531,7 @@ def tailcoat(B):
         t, _ = blade(P, [(0.09 * k, 0.14, z), (0.16 * k, 0.26, z - 0.10), (0.17 * k, 0.33, z - 0.28), (0.21 * k, 0.40, z - 0.46)], [0.050 * k, 0.076 * k, 0.082 * k, 0.086 * k], [0.032, 0.022, 0.018, 0.016], (1, 0.1, 0.1))
         return smin(d, t, 0.02) + 0.005 * np.sin(np.arctan2(P[:, 1], P[:, 0]) * 14 + P[:, 2] * 70) + 0.003 * noise(P, 25.0)
     zs = [B.waist + (B.throat - B.waist) * q for q in (0.10, 0.32, 0.54)]
-    return [("cloth_top", coat, "all", 0.0110, 4300), ("cloth_top2", pale, "all", 0.0085, 1300), ("cloth_scarf", scarf, "trunk", 0.0092, 2800), ("cloth_shirt", lambda P: front(B, mirror(P)), "chest", 0.0120, 420), ("brass_buckle", dots(B, [(21, z) for z in zs], 0.018 * k, 0.034, 0.010), "chest", 0.0056, 360),
+    return [("cloth_top", coat, "all", 0.0110, 4300), ("cloth_top2", pale, "all", 0.0085, 1300), ("cloth_scarf", scarf, "trunk", 0.0092, 2800), ("cloth_shirt", lambda P: front(B, mirror(P), 0.58), "chest", 0.0120, 420), ("brass_buckle", dots(B, [(21, z) for z in zs], 0.018 * k, 0.034, 0.010), "chest", 0.0056, 360),
             ("glow_badge", dots(B, [(44, B.throat - 0.17)], 0.026 * k, 0.040, 0.010), "chest", 0.0056, 240)]
 
 

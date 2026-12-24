@@ -370,7 +370,7 @@ def body(name):
         if abs(p.x) > hx * 0.90 and off < 0.24 and a > -0.17:
             return {sn("upper_arm", s): 0.65, "chest": 0.35}
         return norm(chain_weights(p, segs("hips", "spine", "chest"), 6.0))
-    SEWN = {"apron": {"cloth_top": legged}, "dungarees": {"cloth_top": legged}, "armor": {"rubber_suit": legged, "paint_plate": hard_plate, "metal_trim": hard_plate}}
+    SEWN = {**{n: {"cloth_shirt": trunk} for n in ("captain", "robe", "jacket", "tailcoat")}, "apron": {"cloth_top": legged}, "dungarees": {"cloth_top": legged}, "armor": {"rubber_suit": legged, "paint_plate": hard_plate, "metal_trim": hard_plate}}
     out = []
     for n, ps in parts.items():
         obs = []

@@ -143,6 +143,41 @@ static func mesa(parent: Node3D, id: String, deck: Material, trim_glow: Color) -
 	parent.add_child(body)
 	Build.collider_cyl(body, r, 2.0, Vector3.ZERO)
 
+## Planks across a whole deck, with a curb of darker ones round the edge and brass at the join.
+static func boardwalk(parent: Node3D, id: String, turn: float) -> void:
+	var r: float = MESAS[id][1]
+	var f := DeckFloor.lay(r)
+	var tones := [Color(0.56, 0.4, 0.27), Color(0.5, 0.35, 0.23), Color(0.6, 0.45, 0.32),
+		Color(0.47, 0.35, 0.27)].map(func(k): return Build.mat(k, 0.8, 0.0, 0.0, "planks"))
+	f.boards(tones, Vector2(5.2, 0.62), turn, 1.7, 0.5, int(r), 0.028)
+	var dark := Build.mat(Color(0.34, 0.24, 0.17), 0.8, 0.0, 0.0, "planks")
+	for k in 72:
+		f.ring(dark if k % 2 else tones[1], r - 1.45, r - 0.1, k * TAU / 72.0 + 0.002, (k + 1) * TAU / 72.0 - 0.002, DeckFloor.TOP)
+	f.ring(m_gold(), r - 1.7, r - 1.5, 0.0, TAU, DeckFloor.TOP + 0.004)
+	f.done(parent, centre(id))
+
+## Cut stone in rings from `inner` out to the edge of a deck, under whatever else is laid on it.
+static func flags(parent: Node3D, id: String, inner: float, colours: Array, trim: Material) -> void:
+	var r: float = MESAS[id][1]
+	var f := DeckFloor.lay(r)
+	var tones := colours.map(func(k): return Build.mat(k, 0.7, 0.0, 0.0, "stone"))
+	var rng := RandomNumberGenerator.new()
+	rng.seed = int(r * 10.0)
+	f.ring(Build.mat((colours[0] as Color).darkened(0.55), 0.9), inner, r - 0.1, 0.0, TAU, 0.004)
+	var rows := int(round((r - 1.1 - inner) / 2.3))
+	for i in rows:
+		var a := lerpf(inner, r - 1.1, float(i) / rows)
+		var b := lerpf(inner, r - 1.1, float(i + 1) / rows)
+		var n := int(TAU * b / 3.1)
+		for k in n:
+			var from := (k + 0.5 * (i % 2)) * TAU / n
+			var gap := 0.045 / maxf(a, 1.0)
+			f.ring(tones[rng.randi() % tones.size()], a + 0.045, b - 0.045, from + gap, from + TAU / n - gap, 0.013 + rng.randf() * 0.004)
+	f.ring(trim, r - 1.0, r - 0.78, 0.0, TAU, 0.018)
+	for k in 90:
+		f.ring(tones[k % 2], r - 0.74, r - 0.1, k * TAU / 90.0 + 0.002, (k + 1) * TAU / 90.0 - 0.002, 0.016)
+	f.done(parent, centre(id))
+
 static func bridge(parent: Node3D, b: Array) -> void:
 	var a: Vector2 = b[0]
 	var e: Vector2 = b[1]
@@ -316,18 +351,64 @@ static func landing_pad(parent: Node3D) -> void:
 	for i in 8:
 		var a := i * TAU / 8.0
 		Build.sphere(parent, 0.25, Build.glow(Color(0.4, 0.9, 1.0), 3.0), c + Vector3(sin(a) * 13.5, 0.25, cos(a) * 13.5), Vector3.ONE, 8)
-	# Control booth and fuel tanks
-	var booth := Build.solid_box(parent, Vector3(4.0, 3.2, 3.0), m_white(), c + Vector3(11.5, 1.6, 6.0), Vector3(0, -30, 0))
-	Build.box(booth, Vector3(3.6, 1.2, 0.1), m_glass(), Vector3(0, 0.5, 1.52))
-	Build.label(booth, "PAD 7", Vector3(0, 2.0, 1.55), Color(1.0, 0.7, 0.3), 70, false)
+	_booth(parent, c + Vector3(11.5, 0, 6.0), -30.0)
+	var orange := Build.mat(Color(0.95, 0.5, 0.15), 0.45, 0.1, 0.0, "paint")
 	for k in 2:
 		var t := StaticBody3D.new()
 		parent.add_child(t)
 		t.position = c + Vector3(-12.0, 0, 4.0 - k * 3.2)
-		Build.cyl(t, 1.2, 3.0, m_white(), Vector3(0, 1.5, 0))
-		Build.sphere(t, 1.2, m_white(), Vector3(0, 3.0, 0), Vector3(1, 0.5, 1))
-		Build.box(t, Vector3(2.45, 0.3, 2.45), Build.mat(Color(0.95, 0.5, 0.15)), Vector3(0, 1.0, 0))
-		Build.collider_cyl(t, 1.2, 3.6, Vector3(0, 1.8, 0))
+		Build.collider_cyl(t, 1.25, 3.9, Vector3(0, 1.95, 0))
+		Build.capsule(t, 1.15, 3.5, m_white(), Vector3(0, 2.15, 0))
+		for y in [1.1, 3.1]:
+			Build.torus(t, 1.1, 1.24, m_gold(), Vector3(0, y, 0))
+		Build.cyl(t, 1.17, 0.6, orange, Vector3(0, 2.1, 0), Vector3.ZERO, -1.0, 32)
+		for q in 4:
+			var a := (q + 0.5) * TAU / 4.0
+			Build.box(t, Vector3(0.2, 1.3, 0.2), m_steel(), Vector3(sin(a) * 1.02, 0.6, cos(a) * 1.02), Vector3(0, rad_to_deg(a), 0))
+			Build.box(t, Vector3(0.44, 0.09, 0.44), m_steel(), Vector3(sin(a) * 1.04, 0.06, cos(a) * 1.04), Vector3(0, rad_to_deg(a), 0))
+		Build.cyl(t, 0.17, 0.12, m_gold(), Vector3(1.17, 2.1, 0), Vector3(0, 0, 90), -1.0, 18)
+		Build.cyl(t, 0.13, 0.14, Build.glow(Color(0.7, 1.0, 0.8), 1.2), Vector3(1.18, 2.1, 0), Vector3(0, 0, 90), -1.0, 18)
+		Build.cyl(t, 0.2, 0.34, m_gold(), Vector3(0, 4.0, 0), Vector3.ZERO, 0.14, 14)
+		Build.torus(t, 0.24, 0.32, orange, Vector3(0, 4.22, 0))
+	Build.cyl(parent, 0.1, 3.2, m_gold(), c + Vector3(-12.0, 0.42, 2.4), Vector3(90, 0, 0), -1.0, 12)
+
+## Where somebody sits and talks the ships in: glass on three sides, a gilded roof, a dish that never stops looking.
+static func _booth(parent: Node3D, pos: Vector3, yaw: float) -> void:
+	var b := StaticBody3D.new()
+	b.position = pos
+	b.rotation_degrees.y = yaw
+	parent.add_child(b)
+	Build.collider_box(b, Vector3(4.2, 3.6, 3.2), Vector3(0, 1.8, 0))
+	var wall := Build.mat(Color(0.8, 0.74, 0.86), 0.6)
+	Build.box(b, Vector3(4.5, 0.36, 3.5), m_deck_dark(), Vector3(0, 0.18, 0))
+	Build.box(b, Vector3(4.0, 1.1, 3.0), wall, Vector3(0, 0.85, 0))
+	Build.box(b, Vector3(4.0, 2.3, 0.2), wall, Vector3(0, 2.2, -1.4))
+	Build.box(b, Vector3(4.2, 0.14, 3.2), m_gold(), Vector3(0, 1.42, 0))
+	Build.box(b, Vector3(4.5, 0.3, 3.5), m_gold(), Vector3(0, 3.36, 0))
+	Build.box(b, Vector3(4.15, 0.42, 3.15), m_white(), Vector3(0, 3.02, 0))
+	for x in [-1.9, 1.9]:
+		for z in [-1.4, 1.4]:
+			Build.box(b, Vector3(0.3, 3.1, 0.3), m_white(), Vector3(x, 1.6, z))
+	Build.box(b, Vector3(3.6, 1.45, 0.06), Surf.pane(Color(1.0, 0.86, 0.62), 0.7), Vector3(0, 2.18, 1.38))
+	for side in [-1.0, 1.0]:
+		Build.box(b, Vector3(0.06, 1.45, 2.6), Surf.pane(Color(0.7, 0.88, 1.0), 0.6), Vector3(1.88 * side, 2.18, 0))
+		Build.box(b, Vector3(0.07, 1.4, 0.1), m_gold(), Vector3(0.62 * side, 2.18, 1.42))
+		Build.box(b, Vector3(0.1, 1.4, 0.07), m_gold(), Vector3(1.92 * side, 2.18, 0))
+	# A desk of lights under the window, and an awning over it
+	Build.box(b, Vector3(3.3, 0.12, 0.6), m_steel(), Vector3(0, 1.36, 1.72), Vector3(18, 0, 0))
+	for k in 9:
+		Build.box(b, Vector3(0.18, 0.05, 0.14), Build.glow([Color(1.0, 0.6, 0.25), Color(0.4, 0.9, 1.0), Color(0.6, 1.0, 0.6)][k % 3], 2.0),
+			Vector3(-1.4 + k * 0.35, 1.43, 1.74 + (0.1 if k % 2 else -0.08)), Vector3(18, 0, 0))
+	for k in 7:
+		Build.box(b, Vector3(0.6, 0.05, 1.0), Build.mat(Color(0.95, 0.5, 0.2) if k % 2 == 0 else Color(0.96, 0.94, 0.9), 0.85, 0.0, 0.0, "cloth"),
+			Vector3(-1.8 + k * 0.6, 3.0, 2.05), Vector3(24, 0, 0))
+	Build.box(b, Vector3(1.0, 2.0, 0.08), Build.mat(Color(0.3, 0.36, 0.55), 0.5, 0.1, 0.0, "planks"), Vector3(-0.9, 1.36, -1.53))
+	Models.place(b, "dress/sat_dish", Vector3(-1.0, 3.5, -0.5), 200.0, 0.7)
+	Build.cyl(b, 0.04, 2.4, m_gold(), Vector3(1.4, 4.6, -0.8), Vector3.ZERO, 0.02, 8)
+	var tip := Build.sphere(b, 0.11, Build.glow(Color(1.0, 0.3, 0.2), 3.0), Vector3(1.4, 5.85, -0.8), Vector3.ONE, 10)
+	tip.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	Cottage.board(b, "PAD 7", Vector3(0, 4.0, 1.4), Color(0.16, 0.2, 0.34), "metal", Color(1.0, 0.8, 0.45), 3.0)
+	Build.light(b, Vector3(0, 2.6, 2.6), Color(1.0, 0.82, 0.55), 1.4, 7.0)
 
 static func promenade(parent: Node3D, rng: RandomNumberGenerator) -> Dictionary:
 	var c := centre("prom")
@@ -548,13 +629,26 @@ static func depot(parent: Node3D, bridge_angle: float) -> Dictionary:
 	var load := crane.find_child("load", true, false) as Node3D
 	Models.place(load, "props/prop_container", Vector3(0, -7.9, 0), 90.0, 1.0, {"paint_body": Color(0.3, 0.45, 0.6)})
 	out["crane_load"] = load
+	# Steel plates underfoot, a striped edge, and the way from the bridge to the lift
+	var floor_ := DeckFloor.lay(29.6)
+	floor_.boards([Build.mat(Color(0.43, 0.44, 0.49), 0.6, 0.45, 0.0, "plates"), Build.mat(Color(0.37, 0.38, 0.44), 0.6, 0.45, 0.0, "plates"),
+		Build.mat(Color(0.5, 0.48, 0.47), 0.65, 0.35, 0.0, "plates")], Vector2(4.4, 3.0), 0.35, 1.5, 0.0, 9, 0.05)
+	floor_.edge(m_krell(), m_dark(), 1.3, 44)
+	var way_in := Vector2(sin(bridge_angle), cos(bridge_angle))
+	floor_.way(m_krell(), [way_in * 26.0, way_in * 9.0, Vector2(-2.5, -9.0), Vector2(0, -22.5)])
 	# Containers as cover, some of them two high
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 31
 	var spots := [Vector3(-6, 0, 10), Vector3(6, 0, 4), Vector3(-10, 0, -2), Vector3(2, 0, -8), Vector3(12, 0, 12), Vector3(-2, 0, 18), Vector3(16, 0, 0)]
 	for i in spots.size():
 		var col: Color = [Color(0.95, 0.72, 0.15), Color(0.3, 0.45, 0.6), Color(0.7, 0.3, 0.2)][i % 3]
-		crate(parent, c + spots[i], rng.randf_range(0, 180), Vector3(2.4, 2.2 if i % 2 else 1.4, 4.0), col)
+		var turn := rng.randf_range(0, 180)
+		crate(parent, c + spots[i], turn, Vector3(2.4, 2.2 if i % 2 else 1.4, 4.0), col)
+		floor_.bay(m_krell(), Vector2(spots[i].x, spots[i].z), Vector2(3.6, 5.4), -deg_to_rad(turn))
+		var number := Build.label(parent, "%02d" % (i + 1), c + spots[i] + Vector3(0, 0.045, 3.55).rotated(Vector3.UP, deg_to_rad(turn)),
+			Color(0.95, 0.72, 0.2), 190, false)
+		number.rotation = Vector3(-PI * 0.5, deg_to_rad(turn), 0)
+		number.outline_size = 0
 	for k in [[Vector3(-5, 0, -25.0), 82.0, 0], [Vector3(-5, 2.2, -25.0), 78.0, 1], [Vector3(-10.5, 0, -23.0), 60.0, 2],
 			[Vector3(3, 0, 25.6), 95.0, 1], [Vector3(3.2, 2.2, 25.6), 92.0, 2], [Vector3(8.6, 0, 24.0), 110.0, 0]]:
 		crate(parent, c + k[0], k[1], Vector3(2.4, 2.2, 5.0), [Color(0.95, 0.72, 0.15), Color(0.3, 0.45, 0.6), Color(0.7, 0.3, 0.2)][k[2]])
@@ -587,6 +681,7 @@ static func depot(parent: Node3D, bridge_angle: float) -> Dictionary:
 	Build.label(parent, "REACTOR LIFT", lift_pos + Vector3(0, 8.0, 0), Color(1.0, 0.75, 0.3), 46)
 	out["lift"] = lift_pos
 	out["lift_ring"] = lift_ring
+	floor_.done(parent, c)
 	# Krell logo banners
 	var sign := Build.solid_box(parent, Vector3(6.0, 2.2, 0.15), m_krell(), c + Vector3(-4, 3.2, 24), Vector3(0, 20, 0))
 	Build.label(sign, "KRELL CONSOLIDATED\nWE SECURE YOUR FUTURE", Vector3(0, 0, 0.09), Color(0.1, 0.1, 0.1), 32, false)
@@ -596,7 +691,20 @@ static func reactor(parent: Node3D) -> Dictionary:
 	var c := centre("reactor")
 	var out := {}
 	# Hazard ring and grating
-	Build.cyl(parent, 17.6, 0.05, Build.mat(Color(0.34, 0.35, 0.4), 0.45, 0.6, 0.0, "plates"), c + Vector3(0, 0.03, 0), Vector3.ZERO, -1.0, 40)
+	var steel := [Color(0.34, 0.35, 0.4), Color(0.28, 0.29, 0.34), Color(0.38, 0.36, 0.38)].map(func(k): return Build.mat(k, 0.5, 0.6, 0.0, "plates"))
+	var floor_ := DeckFloor.lay(17.7)
+	floor_.ring(Build.mat(Color(0.1, 0.09, 0.1), 0.8), 0.0, 17.7, 0.0, TAU, 0.008)
+	for ring in 5:
+		var n := 6 + ring * 6
+		for k in n:
+			var a := (k + 0.5 * (ring % 2)) * TAU / n
+			var gap := 0.05 / (ring * 3.4 + 2.0)
+			floor_.ring(steel[(k * 7 + ring * 3) % 3], ring * 3.4 + 0.55, ring * 3.4 + 3.9, a + gap, a + TAU / n - gap, 0.026)
+	# Slots where the heat of the core shows from below
+	for k in 12:
+		var a := (k + 0.5) * TAU / 12.0
+		floor_.ring(Build.glow(Color(1.0, 0.42, 0.12), 1.3), 7.45, 10.4, a - 0.014, a + 0.014, 0.034)
+	floor_.done(parent, c)
 	for i in 24:
 		var a := i * TAU / 24.0
 		Build.box(parent, Vector3(2.0, 0.06, 0.7), m_krell() if i % 2 == 0 else m_dark(), c + Vector3(sin(a) * 18.5, 0.04, cos(a) * 18.5),
@@ -659,7 +767,22 @@ static func reactor(parent: Node3D) -> Dictionary:
 static func arena(parent: Node3D, bridge_angle: float) -> Dictionary:
 	var c := centre("arena")
 	var out := {}
-	Build.cyl(parent, 14.0, 0.06, Build.mat(Color(0.3, 0.2, 0.35), 0.6, 0.3), c + Vector3(0, 0.03, 0), Vector3.ZERO, -1.0, 40)
+	# The fighting floor: dark tiles in rings, and a star that has had a lot of people thrown at it
+	var f := DeckFloor.lay(14.0)
+	var tiles := [Color(0.3, 0.2, 0.36), Color(0.25, 0.16, 0.31), Color(0.35, 0.23, 0.4)].map(func(k): return Build.mat(k, 0.45, 0.25, 0.0, "slabs"))
+	f.ring(Build.mat(Color(0.1, 0.06, 0.12), 0.8), 0.0, 14.0, 0.0, TAU, 0.02)
+	for i in 6:
+		var n := 8 + i * 8
+		for k in n:
+			var gap := 0.05 / (i * 2.25 + 1.6)
+			f.ring(tiles[(k * 5 + i * 3) % 3], i * 2.25 + 0.4, i * 2.25 + 2.58, k * TAU / n + gap, (k + 1) * TAU / n - gap, 0.045)
+	for k in 8:
+		var a := k * TAU / 8.0
+		var far := 5.6 if k % 2 == 0 else 3.7
+		for s in [-1.0, 1.0]:
+			f.shape(Build.mat(Color(0.95, 0.72, 0.36) if s > 0.0 else Color(0.86, 0.3, 0.55), 0.4, 0.4), PackedVector2Array([Vector2.ZERO,
+				Vector2(sin(a), cos(a)) * far, Vector2(sin(a + s * TAU / 16.0), cos(a + s * TAU / 16.0)) * 1.7]), 0.058)
+	f.done(parent, c)
 	var ring := Build.torus(parent, 13.8, 14.3, Build.glow(Color(1.0, 0.3, 0.6), 3.0), c + Vector3(0, 0.07, 0))
 	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	out["ring"] = ring

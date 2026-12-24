@@ -185,6 +185,22 @@ func _outer() -> void:
 	prop("dress/antenna", at(LOOKOUT.x - 7, LOOKOUT.y - 7), 0.0, 1.1, Vector3(1.0, 4.0, 1.0))
 	prop("dress/telescope", at(LOOKOUT.x - 1, LOOKOUT.y - 11), 180.0, 1.2)
 	prop("krell/tower", at(LOOKOUT.x + 8, LOOKOUT.y + 5), 200.0, 0.5, Vector3(3.0, 6.0, 3.0))
+	# The net yard: nets up to dry round the edge, a boat on the deck to be mended, traps and barrels
+	for t in [[-3.0, 9.8, 12.0], [3.4, 9.4, -16.0]]:
+		_net(at(NETS.x + t[0], NETS.y + t[1]), t[2])
+	var hull := prop("outlands/cloud_boat", at(NETS.x + 0.6, NETS.y - 9.6, 0.75), 96.0, 0.85, Vector3(2.0, 1.6, 5.0), {"canvas_sail": Color(0.86, 0.55, 0.4)})
+	hull.rotation.z = 0.12
+	for t in [["dress/fish_traps", -9.4, 5.6, 130.0, 1.0, Vector3(1.8, 1.1, 1.3)], ["props/prop_barrel", -9.6, -6.8, 0.0, 1.0, Vector3(0.9, 1.2, 0.9)],
+			["props/prop_barrel", -8.7, -7.6, 40.0, 1.0, Vector3(0.9, 1.2, 0.9)], ["dress/cable_reel", -10.4, -4.2, 70.0, 0.9, Vector3(1.2, 1.2, 1.2)],
+			["props/lamp_lantern", -11.2, 1.8, 90.0, 1.0, Vector3.ZERO], ["props/lamp_lantern", 11.2, -1.4, 270.0, 1.0, Vector3.ZERO]]:
+		prop(t[0], at(NETS.x + t[1], NETS.y + t[2]), t[3], t[4], t[5])
+	# The lookout: benches to watch from, a brazier for the cold, and a flag at every point of the compass
+	for t in [["props/prop_bench", 4.6, -11.0, 0.0, 1.0, Vector3(1.9, 0.9, 0.8)], ["props/prop_bench", -5.4, -10.4, 20.0, 1.0, Vector3(1.9, 0.9, 0.8)],
+			["ruins/brazier", -1.0, -4.6, 0.0, 0.5, Vector3(1.0, 1.7, 1.0)], ["dress/planter", 10.6, -3.4, 90.0, 1.0, Vector3(1.0, 1.0, 1.6)],
+			["dress/planter", -11.2, -3.2, 90.0, 1.0, Vector3(1.0, 1.0, 1.6)], ["props/lamp_lantern", 6.8, 10.0, 200.0, 1.0, Vector3.ZERO],
+			["props/lamp_lantern", -6.4, 10.4, 160.0, 1.0, Vector3.ZERO]]:
+		prop(t[0], at(LOOKOUT.x + t[1], LOOKOUT.y + t[2]), t[3], t[4], t[5])
+	Build.light(self, at(LOOKOUT.x - 1.0, LOOKOUT.y - 4.6, 2.6), Color(1.0, 0.65, 0.3), 1.8, 9.0)
 	treasure(at(LOOKOUT.x + 1, LOOKOUT.y + 11), "credits", 90, "sky_lookout")
 	treasure(at(NETS.x - 10, NETS.y - 1), "credits", 90, "sky_nets")
 	datapad("pad_sky_wharf", at(WHARF.x + 16, WHARF.y + 6))

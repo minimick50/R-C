@@ -164,7 +164,7 @@ static func make(parent: Node3D, c: Vector3, radius: float, light: Material, dar
 	return _lay(parent, c, radius, [[pale, light], [deep, dark], [gold, brass], [lamps, Build.glow(star, 1.8)]])
 
 ## Any other round floor, for a place where something happens. `how` may hold: "inner", a hole in the middle; "bands", how deep
-## each ring of slabs is; "motif", what is let into it ("gear", "petals", "bolts", "launch"); and "salt".
+## each ring of slabs is; "motif", what is let into it ("gear", "petals", "bolts", "launch", "atlas"); and "salt".
 static func arena(parent: Node3D, c: Vector3, radius: float, light: Material, dark: Material, bright: Material, lamp: Color, how := {}) -> MeshInstance3D:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = int(how.get("salt", 5))
@@ -246,6 +246,42 @@ static func arena(parent: Node3D, c: Vector3, radius: float, light: Material, da
 					_quad(trim, last - s * 1.2, last + s * 1.2, p + s, p - s, TOP + 0.01)
 					last = p
 				_spark(lamps, last, 0.34, TOP + 0.022)
+		"atlas":
+			# The dial of an astrolabe: a scale of degrees, two orbits with their planets, and eight charts of stars between them
+			var mid := (inner + radius) * 0.5
+			for g in [[mid - 3.3, 0.14], [mid + 3.3, 0.14], [radius - 1.6, 0.08]]:
+				_ring(trim, g[0], g[0] + g[1], 0.0, TAU, TOP + 0.01)
+			for k in 180:
+				var a := k * TAU / 180.0
+				var long := 0.85 if k % 15 == 0 else (0.5 if k % 5 == 0 else 0.26)
+				_ring(trim, radius - 1.6 + 0.08, radius - 1.52 + long, a - 0.0016, a + 0.0016, TOP + 0.01)
+			for k in 8:
+				var a := (k + 0.5) * TAU / 8.0
+				var at := Vector3(sin(a), 0, cos(a)) * mid
+				_disc(deep, at, 2.75, TOP + 0.004)
+				for g in [[2.75, 2.95], [2.3, 2.36]]:
+					_disc_ring(trim, at, g[0], g[1], TOP + 0.012)
+				var here := at + Vector3(rng.randf_range(-1.4, -0.6), 0, rng.randf_range(-1.5, 1.5))
+				var turn := rng.randf() * TAU
+				for q in 5 + k % 3:
+					_spark(lamps, here, rng.randf_range(0.17, 0.32), TOP + 0.024)
+					var next := here
+					for go in 12:
+						turn += rng.randf_range(-1.6, 1.6)
+						next = here + Vector3(sin(turn), 0, cos(turn)) * rng.randf_range(0.85, 1.5)
+						if next.distance_to(at) < 2.0:
+							break
+					if next.distance_to(at) >= 2.0:
+						break
+					var d := (next - here).normalized()
+					var s := d.cross(Vector3.UP) * 0.03
+					if q < 4 + k % 3:
+						_quad(trim, here + d * 0.3 - s, here + d * 0.3 + s, next - d * 0.3 + s, next - d * 0.3 - s, TOP + 0.016)
+					here = next
+				var b := k * TAU / 8.0
+				for g in [[mid - 3.23, 0.3 + 0.06 * (k % 3)], [mid + 3.37, 0.46 - 0.07 * (k % 4)]]:
+					var p := Vector3(sin(b + g[1]), 0, cos(b + g[1])) * float(g[0])
+					_disc(trim, p, g[1], TOP + 0.013)
 		"launch":
 			for g in [[radius * 0.3, 0.5], [radius * 0.62, 0.35]]:
 				_ring(trim, g[0], g[0] + g[1], 0.0, TAU, TOP + 0.01)
@@ -284,6 +320,17 @@ static func _ring(st: SurfaceTool, r0: float, r1: float, from: float, to: float,
 			_quad(st, u * r0, u * r1, v * r1, v * r0, y)
 		else:
 			_tri(st, Vector3.ZERO, u * r1, v * r1, y)
+
+static func _disc(st: SurfaceTool, at: Vector3, r: float, y: float) -> void:
+	for k in 28:
+		_tri(st, at, at + Vector3(sin(k * TAU / 28.0), 0, cos(k * TAU / 28.0)) * r,
+			at + Vector3(sin((k + 1) * TAU / 28.0), 0, cos((k + 1) * TAU / 28.0)) * r, y)
+
+static func _disc_ring(st: SurfaceTool, at: Vector3, r0: float, r1: float, y: float) -> void:
+	for k in 40:
+		var u := Vector3(sin(k * TAU / 40.0), 0, cos(k * TAU / 40.0))
+		var v := Vector3(sin((k + 1) * TAU / 40.0), 0, cos((k + 1) * TAU / 40.0))
+		_quad(st, at + u * r0, at + u * r1, at + v * r1, at + v * r0, y)
 
 static func _spark(st: SurfaceTool, at: Vector3, r: float, y: float) -> void:
 	for k in 8:

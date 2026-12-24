@@ -219,6 +219,12 @@ func _build_world() -> void:
 	for id in Skyport.MESAS:
 		var d: Array = decks.get(id, [Skyport.m_deck(), Color(0.4, 0.9, 1.0)])
 		Skyport.mesa(self, id, d[0], d[1])
+	Skyport.boardwalk(self, "wharf", 0.0)
+	Skyport.boardwalk(self, "nets", 0.7)
+	var sand := [Color(0.6, 0.52, 0.46), Color(0.54, 0.47, 0.42), Color(0.65, 0.57, 0.5)]
+	for t in [["prom", 20.0], ["terrace", 9.0], ["pad", 13.0], ["lookout", 0.6]]:
+		Skyport.flags(self, t[0], t[1], sand, Skyport.m_gold())
+	Skyport.flags(self, "arena", 14.4, [Color(0.5, 0.38, 0.55), Color(0.44, 0.33, 0.5), Color(0.56, 0.43, 0.6)], Skyport.m_gold())
 	for b in Skyport.BRIDGES:
 		Skyport.bridge(self, b)
 	# Railings, with openings for bridges and outgoing jump pads

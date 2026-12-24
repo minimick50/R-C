@@ -88,6 +88,9 @@ static func archive(parent: Node3D, c: Vector3, door: float) -> void:
 			Color(0.85, 0.55, 0.3), Color(0.6, 0.45, 0.8)][k], 0.35, 0.1), Vector3(cos(a) * r, 0, sin(a) * r), Vector3.ONE, 14), 90.0)
 	var turn := o.create_tween().set_loops()
 	turn.tween_property(o, "rotation:y", TAU, 60.0).as_relative()
+	# Outside, the whole terrace is the dial of an astrolabe
+	StarFloor.arena(parent, c + Vector3(0, 0.004, 0), 23.3, Build.mat(Color(0.9, 0.87, 0.82), 0.5, 0.0, 0.0, "stone"),
+		Build.mat(Color(0.2, 0.26, 0.42), 0.45, 0.1, 0.0, "stone"), gold, Color(0.6, 0.9, 1.0), {"inner": 11.9, "bands": 2.8, "motif": "atlas", "salt": 21})
 	# Two reading desks, left in a hurry
 	for s in [-1.0, 1.0]:
 		var a: float = door + s * 1.35

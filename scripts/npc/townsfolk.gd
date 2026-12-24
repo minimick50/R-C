@@ -199,11 +199,7 @@ func _survey() -> void:
 	_grid.update()
 	_grid.fill_solid_region(_grid.region, true)
 	var space := get_world_3d().direct_space_state
-	var room := PhysicsShapeQueryParameters3D.new()
-	var ball := CapsuleShape3D.new()
-	ball.radius = 0.5
-	ball.height = 1.5
-	room.shape = ball
+	var room := _room()
 	var done := 0
 	for x in range(low.x, high.x + 1):
 		for z in range(low.y, high.y + 1):
@@ -219,15 +215,7 @@ func _survey() -> void:
 			var hit := space.intersect_ray(ray)
 			if hit.is_empty() or hit.normal.y < 0.8 or hit.position.y - h > 0.5:
 				continue
-			room.transform = Transform3D(Basis.IDENTITY, hit.position + Vector3.UP * 1.1)
-			var clear := true
-			for o in space.intersect_shape(room, 6):
-				var who: Node = o.collider
-				if who is CharacterBody3D or who is AnimatableBody3D or who.get_parent() is NPC:
-					continue
-				clear = false
-				break
-			if clear:
+			if _clear(space, room, hit.position):
 				_floor[c] = hit.position.y
 				_grid.set_point_solid(c, false)
 			done += 1
@@ -260,6 +248,43 @@ func _survey() -> void:
 		if patch.size() > best.size():
 			best = patch
 	_open = best
+
+func _room() -> PhysicsShapeQueryParameters3D:
+	var room := PhysicsShapeQueryParameters3D.new()
+	var ball := CapsuleShape3D.new()
+	ball.radius = 0.5
+	ball.height = 1.5
+	room.shape = ball
+	return room
+
+func _clear(space: PhysicsDirectSpaceState3D, room: PhysicsShapeQueryParameters3D, feet: Vector3) -> bool:
+	room.transform = Transform3D(Basis.IDENTITY, feet + Vector3.UP * 1.1)
+	for o in space.intersect_shape(room, 6):
+		var who: Node = o.collider
+		if not (who is CharacterBody3D or who is AnimatableBody3D or who.get_parent() is NPC):
+			return false
+	return true
+
+## Lamps have been made solid and crates pushed about since the survey: footholds that are taken now are crossed off. A little a frame.
+func look_again() -> void:
+	while not ready_to_walk:
+		await get_tree().process_frame
+		if not is_inside_tree():
+			return
+	var room := _room()
+	var still: Array[Vector2i] = []
+	var done := 0
+	for c in _open:
+		done += 1
+		if done % 200 == 0:
+			await get_tree().physics_frame
+			if not is_inside_tree():
+				return
+		if _clear(get_world_3d().direct_space_state, room, Vector3(mid.x + c.x * CELL, _floor[c], mid.y + c.y * CELL)):
+			still.append(c)
+		else:
+			_grid.set_point_solid(c, true)
+	_open = still
 
 func _off_road(c: Vector2i) -> float:
 	var p := mid + Vector2(c) * CELL
@@ -346,9 +371,16 @@ func somewhere(from: Vector3, near: float, far: float) -> Vector3:
 		var c: Vector2i = _open.pick_random()
 		var p := mid + Vector2(c) * CELL
 		var d := p.distance_to(Vector2(from.x, from.z))
-		if d >= near and d <= far and (_off_road(c) < 1.6 or k > 14):
+		if d >= near and d <= far and (_off_road(c) < 1.6 or k > 14) and not _taken(p, from):
 			return Vector3(p.x, _floor[c], p.y)
 	return from
+
+## Whether somebody other than whoever is asking is standing there.
+func _taken(p: Vector2, asking: Vector3) -> bool:
+	for o in _people + _names:
+		if is_instance_valid(o) and Vector2(o.global_position.x, o.global_position.z).distance_to(p) < 1.4 and o.global_position.distance_to(asking) > 0.1:
+			return true
+	return false
 
 func over() -> bool:
 	return Game.is_quest_done(TOWNS[world][2])

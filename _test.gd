@@ -2926,7 +2926,13 @@ func in_the_open(target: Vector3, dist: float) -> Vector3:
 			continue
 		var stand: Vector3 = top["position"]
 		var see := PhysicsRayQueryParameters3D.create(stand + Vector3.UP * 1.5, target + Vector3.UP * 0.9, 1)
-		if absf(stand.y - Terrain.height_at(stand.x, stand.z)) < 0.5 and space.intersect_ray(see).is_empty():
+		var room := PhysicsShapeQueryParameters3D.new()
+		var ball := SphereShape3D.new()
+		ball.radius = 1.5
+		room.shape = ball
+		room.transform.origin = stand + Vector3.UP * 2.4
+		room.collision_mask = 1
+		if absf(stand.y - Terrain.height_at(stand.x, stand.z)) < 0.5 and space.intersect_ray(see).is_empty() and space.intersect_shape(room, 1).is_empty():
 			return stand
 	print("IN THE OPEN: nowhere clear round ", target)
 	return target + Vector3(0, 0, dist)

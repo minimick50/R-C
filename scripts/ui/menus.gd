@@ -222,7 +222,7 @@ func _build_pause() -> void:
 	_button("Photo mode", func():
 		close()
 		PhotoMode.start(get_parent(), player), left)
-	if player and player.controls_enabled and not player.dead and "checkpoint" in player.get_parent():
+	if player and not player.dead and "checkpoint" in player.get_parent() and not player.get_parent().get("_launching"):
 		_button("Stuck?  Back to the last checkpoint", func():
 			close()
 			player.died.emit(), left)

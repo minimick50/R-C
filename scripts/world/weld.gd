@@ -74,6 +74,8 @@ func _tidy() -> void:
 	if not await Tidy.clutter(get_parent()):
 		return
 	Tidy.run(get_parent())
+	if is_instance_valid(Townsfolk.here):
+		Townsfolk.here.look_again()
 	_todo = get_tree().root.find_children("*", "", true, false)
 	_todo.append(get_tree().root)
 	_stage = Stage.ASKING

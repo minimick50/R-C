@@ -308,7 +308,9 @@ func _build_ship() -> void:
 			var f := Build.mesh(rig, cone, fm, Vector3(2.7 * SHIP_SCALE * side, -0.6 * SHIP_SCALE, 5.6 * SHIP_SCALE), Vector3(-90, 0, 0), false)
 			f.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			_flames.append(f)
-	Build.light(rig, Vector3(0, 0, 6.5 * SHIP_SCALE), Color(0.4, 0.8, 1.0), 3.0, 16.0)
+	for side in [-1, 1]:
+		Build.light(rig, Vector3(2.7 * SHIP_SCALE * side, -0.6 * SHIP_SCALE, 7.6 * SHIP_SCALE), Color(0.4, 0.8, 1.0), 0.9, 7.0)
+	_paint_door()
 	cam = Camera3D.new()
 	cam.far = 20000.0
 	cam.near = 0.3
@@ -320,6 +322,28 @@ func _build_ship() -> void:
 	look = ship.global_basis.orthonormalized()
 	_eye = look
 	vel = -ship.global_basis.z * CRUISE
+
+## The back of the ship is what the player looks at all day: a post van's door, with her price on it.
+func _paint_door() -> void:
+	var door := Node3D.new()
+	rig.add_child(door)
+	door.position = Vector3(0, 0.02, 5.02 * SHIP_SCALE)
+	var red := Surf.make("paint", Color(0.78, 0.12, 0.1), 0.38, 0.1)
+	var cream := Build.mat(Color(0.96, 0.92, 0.82), 0.5)
+	Build.box(door, Vector3(1.66, 1.3, 0.05), red)
+	for k in [-1, 1]:
+		Build.box(door, Vector3(1.66, 0.05, 0.07), cream, Vector3(0, 0.6 * k, 0))
+		Build.box(door, Vector3(0.05, 1.25, 0.07), cream, Vector3(0.8 * k, 0, 0))
+		Build.box(door, Vector3(0.2, 0.09, 0.1), Build.glow(Color(1.0, 0.2, 0.12), 3.0), Vector3(0.62 * k, -0.76, 0))
+	for r in [0.46, 0.37]:
+		var ring := Build.torus(door, r - 0.04, r, cream, Vector3(0, 0.07, 0.03))
+		ring.rotation_degrees.x = 90.0
+	for l in [["2d", 110, Vector3(0, 0.08, 0.045)], ["VEGA COURIER CO.", 26, Vector3(0, -0.46, 0.045)]]:
+		var t := Build.label(door, l[0], l[2], Color(0.96, 0.92, 0.82), l[1], false)
+		t.font = UI.title_font
+		t.outline_size = 0
+		t.pixel_size = 0.0042
+		t.shaded = true
 
 ## What this run's rock is made of: everything from the great ones to the boulders.
 func _rock_material(tumble := 0.0) -> ShaderMaterial:

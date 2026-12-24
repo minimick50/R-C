@@ -160,5 +160,5 @@ Test: CC_TEST=flight, with CC_LEGS for some of the runs only; the pilot in it st
 Still to do, best first:
 1. Somebody should play it: difficulty curve, contract par times, how the music and sounds actually sound, speed on a real Windows PC.
 2. More halls for the Undermail.
-3. Zip size: GitHub refuses files over 104,857,600 bytes. The build of 23 December (night) is 98,713,027, leaving 6.1 MB of room. A new pastime built in code costs some 13 KB, a big model up to 1 MB. After the export run tools/dev/squeeze_scripts.py on the exe: it packs the scripts harder, in place and losslessly.
+3. Zip size: GitHub refuses files over 104,857,600 bytes. The build of 24 December (afternoon) is 102,050,805, leaving 2.8 MB of room. A new pastime built in code costs some 13 KB, a big model up to 1 MB. After the export run tools/dev/squeeze_scripts.py on the exe: it packs the scripts harder, in place and losslessly.
 4. Known and harmless in the tests: Haven's boss knocks a player who stands still about at random, and one time in five to the rim, where its shockwave does not reach (STOMP, JUMP and SWEEP lines missing together).

@@ -15,7 +15,7 @@ Most things are built in code:
 - `scripts/world/models.gd` loads Blender models and dresses them in those materials.
 - The world comes from `scripts/world/`. Each planet has a script of its own there, and what they all share is in `episode_world.gd`.
 - Jax (and Rina), his Gust Glider and Pip are Blender models in `assets/models/`. Jax has a skeleton and keyed animations (idle, walk, run, jump, fall, glide, landing, three hammer swings, hurt, talk, aim, cheer), mixed in `scripts/player/hero_rig.gd`.
-- Everybody else is a creature made in Blender (`tools/blender/folk.py`): a dozen kinds of head, four bodies and a wardrobe, which `scripts/player/person_rig.gd` puts together. `scripts/npc/cast.gd` says who looks like what.
+- Everybody else is a creature made in Blender (`tools/blender/folk.py`): a dozen kinds of head, four bodies and a wardrobe, which `scripts/player/person_rig.gd` puts together. `scripts/npc/cast.gd` says who looks like what. The enemies, weapons and ships come from `enemies.py`, `guns.py` and `ships.py` in the same folder.
 - Sounds are played by `autoload/sfx.gd` from the clips in `assets/sfx/`; the music in `assets/music/` is written and rendered by `tools/audio/make_music.py`. Hit-stop and slow motion are in `autoload/feel.gd`.
 - Trees, plants and rocks come from `tools/blender/plants.py`; grass and pebbles are laid down by `scripts/world/ground_cover.gd`, and the skies are in `scripts/world/cloud_dome.gd`.
 - Menus and the HUD share their fonts, colours and icons through `scripts/ui/ui.gd`. Graphics quality (Low, Medium, High) is in Settings: try Medium or Low first if the game runs slowly.

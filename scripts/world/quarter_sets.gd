@@ -327,11 +327,11 @@ static func _tessaly(q: Quarter) -> void:
 	# Two who never get out
 	q.person("spring_1", "Old Sven", "In the spring since Tuesday", Vector3(-2.6, -0.36, -0.8), 40.0,
 		{"top": Color(0.7, 0.24, 0.2)},
-		["Lovely in here. I've been in since Tuesday.", "What day is it? No. Don't tell me.", "You go ahead and save the station. I'll keep the water warm."])
+		["Lovely in here. I've been in since Tuesday.", "What day is it? No. Don't tell me.", "You go ahead and save the station. I'll keep the water warm."]).set_meta("stays", true)
 	q.person("spring_2", "Mrs Lund", "Also in the spring", Vector3(2.4, -0.36, -1.6), 320.0,
 		{"top": Color(0.24, 0.44, 0.62)},
 		["He snores. In WATER. It bubbles.", "The trick is never to stand up. The air's still out there.",
-		"Pass me that towel. No, the dry one. There isn't a dry one."])
+		"Pass me that towel. No, the dry one. There isn't a dry one."]).set_meta("stays", true)
 	for p in [[2.6, 24.2], [-2.6, 13.4], [9.6, 4.4], [-9.6, 4.4], [6.4, -8.4], [-6.4, -8.4]]:
 		Glacier.lamp(q, Vector3(p[0], 0, p[1]), Color(1.0, 0.8, 0.5))
 	q.lamps([_polar(46.0, 13.4, 4.4), Vector3(0, 4.6, 8.6), _polar(314.0, 13.4, 4.4)])

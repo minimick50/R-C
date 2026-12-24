@@ -7,6 +7,8 @@ func _ready():
 	if OS.get_environment("CC_SHOTS") != "":
 		shots = OS.get_environment("CC_SHOTS").trim_suffix("/") + "/"
 	DirAccess.make_dir_recursive_absolute(shots)
+	if OS.has_environment("CC_AUDIT"):
+		add_child(load("res://tools/dev/audit.gd").new())
 	if OS.get_environment("CC_TEST") == "off":
 		return
 	if OS.get_environment("CC_TEST") == "script":

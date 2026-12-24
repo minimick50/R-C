@@ -417,7 +417,7 @@ func _style(top: Color, top2: Color, pants: Color, extra := {}) -> Dictionary:
 
 func _build_npcs() -> void:
 	var tc := Vector3(0, 4.0, 0)
-	npcs["dez"] = NPC.create(self, "dez", "Dez", "Quartermaster", tc + Vector3(14.6, 0, -5), -90.0,
+	npcs["dez"] = NPC.create(self, "dez", "Dez", "Quartermaster", tc + Vector3(13.25, 0, -5), -90.0,
 		_style(Color(0.55, 0.35, 0.6), Color(0.3, 0.2, 0.35), Color(0.3, 0.3, 0.32)), _talk_dez)
 	npcs["oona"] = NPC.create(self, "oona", "Oona Reyes", "Marshal", tc + Vector3(-18, 0, -11.5), 0.0,
 		_style(Color(0.3, 0.42, 0.3), Color(0.18, 0.28, 0.2), Color(0.25, 0.25, 0.2), {"scale": 1.04}), _talk_oona)

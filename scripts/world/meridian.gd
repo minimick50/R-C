@@ -621,7 +621,7 @@ func _ilsa_at(where: String) -> void:
 			var at := _door_npc("sefa", -2.6)
 			_move_npc("ilsa", at[0], at[1])
 		"approach":
-			_move_npc("ilsa", Twilight.point(Twilight.LANTERN.x + 4.0, Twilight.LANTERN.y + Twilight.ARENA_R + 10.0), 180.0)
+			_move_npc("ilsa", Twilight.point(Twilight.LANTERN.x + 2.0, Twilight.LANTERN.y + Twilight.ARENA_R + 10.0), 180.0)
 		"plaza":
 			_move_npc("ilsa", _pz() + Vector3(-5.0, 0, 8.0), 180.0)
 		_:
@@ -632,7 +632,7 @@ func _korr_at(where: String) -> void:
 		"tollhouse":
 			_move_npc("korr", _th(2.0, 2.0), 180.0)
 		"approach":
-			_move_npc("korr", Twilight.point(Twilight.LANTERN.x - 4.0, Twilight.LANTERN.y + Twilight.ARENA_R + 10.0), 180.0)
+			_move_npc("korr", Twilight.point(Twilight.LANTERN.x - 2.5, Twilight.LANTERN.y + Twilight.ARENA_R + 10.0), 180.0)
 		"plaza":
 			_move_npc("korr", _pz() + Vector3(5.0, 0, 9.0), 200.0)
 		_:
@@ -716,7 +716,7 @@ func _spawn_executor(wrecked: bool) -> void:
 func _build_pickups() -> void:
 	var pads_at := {
 		"pad_m_landing": Twilight.point(-112, 128, 0.6), "pad_m_camp": _cp(-6, -18, 0.6),
-		"pad_m_toll": _th(-4, 6, 0.6), "pad_m_lantern": Twilight.point(Twilight.LANTERN.x + 6.0, Twilight.LANTERN.y + Twilight.ARENA_R + 8.0, 0.6),
+		"pad_m_toll": _th(-4, 6, 0.6), "pad_m_lantern": Twilight.point(Twilight.LANTERN.x + 1.0, Twilight.LANTERN.y + Twilight.ARENA_R + 14.0, 0.6),
 	}
 	for id in pads_at:
 		var p := Pickup.place(self, pads_at[id], "datapad", 1, id)

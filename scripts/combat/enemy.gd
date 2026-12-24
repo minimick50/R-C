@@ -778,6 +778,8 @@ func _physics_process(delta: float) -> void:
 		if ps.is_empty():
 			return
 		_player = ps[0]
+		if not active and not type in ["hornet", "paperwing", "duneborer"]:
+			Tidy.robot(self)
 	_attack_cd -= delta
 	_stagger -= delta
 	_state_t += delta

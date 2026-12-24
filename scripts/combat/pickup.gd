@@ -207,3 +207,11 @@ func _collect() -> void:
 		Game.collected[uid] = true
 	collected.emit(self)
 	queue_free()
+
+## Whether it is lying where it was put, rather than flying out of a crate.
+func resting() -> bool:
+	return _settled
+
+func rest_at(p: Vector3) -> void:
+	global_position = p
+	_base_y = p.y

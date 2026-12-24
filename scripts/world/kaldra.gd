@@ -652,7 +652,7 @@ func _ilsa_at(where: String) -> void:
 			var at := _door_npc("juno", -3.0)
 			_move_npc("ilsa", at[0], at[1])
 		"gate":
-			_move_npc("ilsa", Foundry.point(Foundry.FORGE_GATE.x + 4.0, Foundry.FORGE_GATE.y + 8.0), 180.0)
+			_move_npc("ilsa", Foundry.point(Foundry.FORGE_GATE.x + 0.5, Foundry.FORGE_GATE.y + 8.0), 180.0)
 		"arena":
 			_move_npc("ilsa", _fp() + Vector3(-5.0, 0, 6.0), 180.0)
 		_:
@@ -748,7 +748,7 @@ func _spawn_titan(freed: bool) -> void:
 func _build_pickups() -> void:
 	var pads_at := {
 		"pad_k_landing": Foundry.point(-112, 128, 0.6), "pad_k_town": _tw(-6, -18, 0.6),
-		"pad_k_yard": _yd(-4, 6, 0.6), "pad_k_forge": Foundry.point(Foundry.FORGE_GATE.x + 5.0, Foundry.FORGE_GATE.y + 10.0, 0.6),
+		"pad_k_yard": _yd(-4, 6, 0.6), "pad_k_forge": Foundry.point(Foundry.FORGE_GATE.x - 0.5, Foundry.FORGE_GATE.y + 14.0, 0.6),
 	}
 	for id in pads_at:
 		var p := Pickup.place(self, pads_at[id], "datapad", 1, id)

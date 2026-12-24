@@ -716,12 +716,12 @@ func _ilsa_at_ship() -> void:
 	_move_npc("ilsa", ship_root.global_position + Vector3(4, 0, -6), 180.0)
 
 func _ilsa_at_caldera() -> void:
-	var gp := Ashlands.point(Ashlands.CALDERA_GATE.x + 3.0, Ashlands.CALDERA_GATE.y + 4.0)
+	var gp := Ashlands.point(Ashlands.CALDERA_GATE.x + 1.6, Ashlands.CALDERA_GATE.y + 8.0)      # the pass is five metres wide
 	_move_npc("ilsa", gp, 180.0)
 
 func _korr_free_at(where: String) -> void:
 	if where == "caldera":
-		_move_npc("korr", Ashlands.point(Ashlands.CALDERA_GATE.x - 3.0, Ashlands.CALDERA_GATE.y + 4.0), 180.0)
+		_move_npc("korr", Ashlands.point(Ashlands.CALDERA_GATE.x - 2.0, Ashlands.CALDERA_GATE.y + 11.0), 180.0)
 	elif where == "ship":
 		_move_npc("korr", ship_root.global_position + Vector3(-4, 0, -6), 180.0)
 	else:
@@ -804,7 +804,7 @@ func _spawn_magmaw() -> void:
 func _build_pickups() -> void:
 	var pads_at := {
 		"pad_e_landing": Ashlands.point(-94, 146, 0.6), "pad_e_rest": _op(-8, -18, 0.6),
-		"pad_e_refinery": _rf(12, 4, 0.6), "pad_e_caldera": Ashlands.point(Ashlands.CALDERA_GATE.x + 4.0, Ashlands.CALDERA_GATE.y + 8.0, 0.6),
+		"pad_e_refinery": _rf(12, 4, 0.6), "pad_e_caldera": Ashlands.point(Ashlands.CALDERA_GATE.x + 1.2, Ashlands.CALDERA_GATE.y + 15.0, 0.6),
 	}
 	for id in pads_at:
 		var p := Pickup.place(self, pads_at[id], "datapad", 1, id)

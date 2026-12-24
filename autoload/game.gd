@@ -108,6 +108,7 @@ func _clouds() -> void:
 		Finish.thrift(get_tree().current_scene)
 		OneShadow.run(get_tree().current_scene)
 		Weld.run(get_tree().current_scene)
+		Tidy.run(get_tree().current_scene)
 
 ## On the way out. If the engine shuts down while low-priority work is still waiting its turn (its own shaders, mostly), its helpers fall
 ## asleep over it and the game never closes. An empty job joins the back of that line, and when it comes round the line is empty.

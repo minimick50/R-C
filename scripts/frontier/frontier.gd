@@ -543,9 +543,6 @@ func treasure(pos: Vector3, kind: String, amount: int, uid := "") -> void:
 	if uid == "" or not Game.collected.has(uid):
 		Pickup.place(self, pos + Vector3.UP * 0.8, kind, amount, uid)
 
-func bolts(pos: Vector3) -> void:
-	Pickup.place(self, pos + Vector3.UP * 0.8, "thorns", 8)
-
 func datapad(uid: String, pos: Vector3) -> void:
 	if not Game.collected.has(uid):
 		var d := Pickup.place(self, pos + Vector3.UP * 0.8, "datapad", 1, uid)

@@ -680,14 +680,14 @@ func _build_pickups() -> void:
 	for i in 3:
 		var c: Vector2 = Stormfront.ANCHORS[i]
 		Pickup.place(self, _on_top(c + Vector2(-5, 0), c, 0.6), "health", 25)
-		Pickup.place(self, _on_top(c + Vector2(0, -5), c, 0.6), "bolts", 4)
+		Pickup.place(self, _on_top(c + Vector2(0, -5), c, 0.6), "thorns", 4)
 	for s in [Vector2(-60, 76), Vector2(-20, 36), Vector2(20, -30), Vector2(60, -50), Vector2(-76, -40), Vector2(100, 40), Vector2(140, 100), Vector2(-60, 30)]:
 		var sp: Vector2 = s
-		Pickup.place(self, _sp(sp.x, sp.y, 0.6), "health" if int(sp.x) % 40 == 0 else "bolts", 25 if int(sp.x) % 40 == 0 else 4)
+		Pickup.place(self, _sp(sp.x, sp.y, 0.6), "health" if int(sp.x) % 40 == 0 else "thorns", 25 if int(sp.x) % 40 == 0 else 4)
 	for k in 4:
 		var a2 := Stormfront.eye_entry_angle() + k * TAU / 4.0
 		var pp := _fe(0.6) + Vector3(cos(a2) * 12.0, 0, sin(a2) * 12.0)
-		Pickup.place(self, pp, "health" if k % 2 == 0 else "bolts", 25 if k % 2 == 0 else 4)
+		Pickup.place(self, pp, "health" if k % 2 == 0 else "thorns", 25 if k % 2 == 0 else 4)
 
 func _build_player() -> void:
 	player = Player.new()

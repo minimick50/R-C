@@ -112,7 +112,7 @@ Every town but Seren's has a second neighbourhood, a short walk from the square 
 | Solenne | Dyers' Court | Six vats of dye under lines of drying cloth |
 | Embrys | Kiln Row | A glass kiln and racks of coloured bottles |
 | Oriel | Parasol Row | A lido |
-| Kaldra | Rivet Row | A clock that is mostly gears |
+| Kaldra | Hobnail Row | A clock that is mostly gears |
 | Meridian | Winter Camp | A long fire, and a story forty winters old |
 | Haven | Bakers' Row | A bandstand |
 | Vesper | The Lee | A mast with kites on it |

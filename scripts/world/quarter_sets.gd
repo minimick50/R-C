@@ -539,7 +539,7 @@ static func _deckchair(p: Node3D, c: Color) -> void:
 	Build.box(p, Vector3(0.62, 0.04, 0.76), Build.mat(c, 0.9, 0.0, 0.0, "canvas"), Vector3(0, 0.36, 0.16), Vector3(12, 0, 0))
 	Build.box(p, Vector3(0.62, 0.04, 0.86), Build.mat(c, 0.9, 0.0, 0.0, "canvas"), Vector3(0, 0.68, -0.4), Vector3(50, 0, 0))
 
-# ------------------------------------------------------------------ Anvilhome: Rivet Row
+# ------------------------------------------------------------------ Anvilhome: Hobnail Row
 static func _gear(p: Node3D, at: Vector3, r: float, teeth: int, mat: Material, hub: Material, deep := 0.24) -> Node3D:
 	var g := Build.pivot(p, at)
 	Build.torus(g, r * 0.72, r * 0.94, mat, Vector3.ZERO, Vector3(90, 0, 0))

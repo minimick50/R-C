@@ -250,7 +250,7 @@ const PLANS := {
 		],
 	},
 	"kaldra": {
-		"name": "Rivet Row", "at": Vector2(-58, 46), "face": Vector2(0, 1), "h": 1.7, "post": [-4.9, 23.8, 155.0],
+		"name": "Hobnail Row", "at": Vector2(-58, 46), "face": Vector2(0, 1), "h": 1.7, "post": [-4.9, 23.8, 155.0],
 		"lanes": [[Vector2(0, 26), Vector2(0, -6), 4.6]],
 		"rounds": [[Vector2(0, -12.5), 8.8]],
 		"road": [Vector2(-58, 71), Vector2(-53, 75), Vector2(-47.5, 78)],
@@ -265,7 +265,7 @@ const PLANS := {
 			["Wendell Bright", 0, 0, 0, "above", Vector3(0, 0, 0), {},
 				"First on the right, but up the stair. Yellow awning.", "I live over a parts shop. Every night something rolls.",
 				"It stopped rolling. I couldn't sleep. She rolls one for me now, at ten."],
-			["Ma Rivet", -9.4, 5.4, 90, "shed", Vector3(6.8, 3.7, 5.6), {"door": Color(0.36, 0.5, 0.3), "up": true, "above": Color(0.6, 0.34, 0.5), "side": 1},
+			["Ma Hobnail", -9.4, 5.4, 90, "shed", Vector3(6.8, 3.7, 5.6), {"door": Color(0.36, 0.5, 0.3), "up": true, "above": Color(0.6, 0.34, 0.5), "side": 1},
 				"Second on the left, ground floor. Green awning.", "I've had nine children and riveted every one of them to a decent job.",
 				"All nine home for supper! I had to weld two tables together."],
 			["Number Seven", 0, 0, 0, "above", Vector3(0, 0, 0), {},

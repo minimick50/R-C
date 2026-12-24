@@ -42,6 +42,7 @@ static func dress(b: Node3D, size: Vector3, roof: Color, base := 0.3, style := {
 				_window(f, Vector3(x, base + size.y * 0.56, z), minf(bw * 0.42, 1.0), wood, roof, style.get("flowers", true), seed_ + k)
 	# Front: door, porch, lantern and two windows
 	var fz := size.z * 0.5 + 0.03
+	b.set_meta("door", fz)
 	var paint := Build.mat(roof.lerp(Color(0.15, 0.2, 0.25), 0.35), 0.5, 0.05, 0.0, "planks")
 	Build.box(b, Vector3(1.75, 2.55, 0.16), wood, Vector3(0, 1.55, fz))
 	Build.box(b, Vector3(1.35, 2.3, 0.14), paint, Vector3(0, 1.48, fz + 0.06))
@@ -237,6 +238,9 @@ static func adobe(b: Node3D, size: Vector3, accent: Color) -> void:
 		_quiet(Build.box(f, Vector3(wide + 0.04, 0.3, 0.08), Build.mat(accent.lerp(Color(0.9, 0.85, 0.7), 0.25), 0.55, 0.0, 0.0, "tiles"),
 			Vector3(0, 0.55, z + 0.02)))
 		Build.box(f, Vector3(0.7, size.y * 0.75, 0.7), clay, Vector3(-wide * 0.5 + 0.05, size.y * 0.36, z - 0.05), Vector3(0, 0, 0))
+		var corner := StaticBody3D.new()
+		f.add_child(corner)
+		Build.collider_box(corner, Vector3(0.7, size.y * 0.75, 0.7), Vector3(-wide * 0.5 + 0.05, size.y * 0.36, z - 0.05))
 		if side == 0:
 			continue
 		var bays := maxi(1, int(wide / 3.2))

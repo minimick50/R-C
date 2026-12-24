@@ -243,7 +243,8 @@ static func _building(root: Node3D, pos: Vector3, size: Vector3, roof: Color, ki
 			Build.cyl(b, 0.08, 6.0, Structures.m_metal(), Vector3(size.x * 0.4, size.y + 3.0, -1))
 			var flag := Build.box(b, Vector3(1.6, 1.0, 0.05), Build.mat(Color(0.2, 0.55, 0.4)), Vector3(size.x * 0.4 + 0.85, size.y + 5.3, -1))
 			flag.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			Build.label(b, "COMMAND POST", Vector3(0, size.y + 0.0, size.z * 0.5 + 0.12), Color(0.85, 1.0, 0.85), 70, false)
+			Cottage.board(b, "COMMAND POST", Vector3(0, size.y - 0.55, size.z * 0.5 + 0.3), Color(0.16, 0.34, 0.28), "planks_dark",
+				Color(0.85, 1.0, 0.85), size.x)
 			Build.light(b, Vector3(0, 3.2, size.z * 0.5 + 1.0), Color(1.0, 0.85, 0.6), 1.5, 7.0)
 		"trading":
 			var awning := Build.box(b, Vector3(size.x, 0.12, 2.6), Build.mat(Color(0.85, 0.3, 0.3), 0.8),
@@ -253,7 +254,7 @@ static func _building(root: Node3D, pos: Vector3, size: Vector3, roof: Color, ki
 				Build.cyl(b, 0.08, 3.0, Structures.m_wood_dark(), Vector3(sx * (size.x * 0.5 - 0.3), 1.5, size.z * 0.5 + 2.4))
 			Build.box(b, Vector3(4.0, 1.1, 0.8), Structures.m_wood(), Vector3(0, 0.85, size.z * 0.5 + 1.6))
 			Build.collider_box(b, Vector3(4.0, 1.1, 0.8), Vector3(0, 0.85, size.z * 0.5 + 1.6))
-			Build.label(b, "DEZ'S TRADING POST", Vector3(0, size.y + 0.0, size.z * 0.5 + 0.12), Color(1.0, 0.85, 0.5), 70, false)
+			Cottage.board(b, "DEZ'S TRADING POST", Vector3(0, 3.84, size.z * 0.5 + 2.46), Color(0.42, 0.2, 0.14), "planks_dark", Color(1.0, 0.85, 0.5), size.x)
 			for k in 4:
 				Build.sphere(b, 0.18, Build.glow([Color(0.4, 0.75, 1.0), Color(1.0, 0.6, 0.2), Color(0.5, 1.0, 0.4),
 					Color(1.0, 0.4, 0.6)][k], 1.5), Vector3(-1.4 + k * 0.9, 1.55, size.z * 0.5 + 1.6))

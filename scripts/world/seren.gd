@@ -892,18 +892,25 @@ func _ilsa_at(where: String) -> void:
 		"yard":
 			_move_npc("ilsa", _yd(-22.0, -26.0), 220.0)
 		"heart":
-			var root: Node3D = heart["root"]
-			_move_npc("ilsa", Garden.point(root.global_position.x + 4.0, root.global_position.z + 9.0), 180.0)
+			var by := _by_the_wreck(1.6)
+			_move_npc("ilsa", by[0], by[1])
 		_:
 			_move_npc("ilsa", ship_root.global_position + Vector3(4, 0, -6), 180.0)
+
+## Clear of the barge, on the side the path comes in from, looking out along it.
+func _by_the_wreck(side: float) -> Array:
+	var a := _entry_angle()
+	var out := Vector3(sin(a), 0, cos(a))
+	var at := liquidator.wreck_position() + out * 14.5 + out.cross(Vector3.UP) * side
+	return [Garden.point(at.x, at.z), rad_to_deg(a)]
 
 func _korr_at(where: String) -> void:
 	match where:
 		"yard":
 			_move_npc("korr", _yd(-16.0, -22.0), 220.0)
 		"heart":
-			var root: Node3D = heart["root"]
-			_move_npc("korr", Garden.point(root.global_position.x - 5.0, root.global_position.z + 10.0), 160.0)
+			var by := _by_the_wreck(-2.0)
+			_move_npc("korr", by[0], by[1])
 		_:
 			_move_npc("korr", _gp("landing", 12.0, 14.0), 200.0)
 
@@ -1574,7 +1581,9 @@ func _on_liquidator_defeated() -> void:
 	var w := liquidator.wreck_position()
 	var to_player := player.global_position - w
 	to_player.y = 0.0
-	var cp := w + to_player.normalized() * 8.0
+	var cp := w + to_player.normalized() * 13.0
+	if cp.distance_to(Vector3(player.global_position.x, cp.y, player.global_position.z)) < 3.0:
+		cp += to_player.normalized().cross(Vector3.UP) * 3.5
 	cp.y = Garden.height_at(cp.x, cp.z)
 	crane_npc = NPC.create(self, "crane", "Chairwoman Odette Crane", "Krell Board", cp, rad_to_deg(atan2(to_player.x, to_player.z)),
 		_style(Color(0.92, 0.92, 0.94), Color(0.95, 0.72, 0.15), Color(0.2, 0.2, 0.22), {"boots": Color(0.12, 0.12, 0.14)}), func(): pass)

@@ -92,11 +92,12 @@ static func single(parent: Node3D, id: String, pos: Vector3, s: float, yaw := 0.
 		body.position = pos
 		body.set_meta("plant", mi)
 		parent.add_child(body)
-		Build.collider_cyl(body, TRUNKS[id] * s, 3.2 * s, Vector3(0, 1.6 * s, 0))
+		var tall := (1.1 if id == "coral" else 3.2) * s
+		Build.collider_cyl(body, TRUNKS[id] * s, tall, Vector3(0, tall * 0.5, 0))
 	return mi
 
 ## How thick a tree is where somebody would walk into it.
-const TRUNKS := {"copperleaf": 0.26, "blossom": 0.24, "pine": 0.24, "palm": 0.2, "canopy": 0.55}
+const TRUNKS := {"copperleaf": 0.26, "blossom": 0.24, "pine": 0.24, "palm": 0.2, "canopy": 0.55, "coral": 0.5}
 
 static func tinted(tint: Color, sway := 0.1, emission := 0.0) -> ShaderMaterial:
 	var key := "t%s|%.2f|%.2f" % [tint.to_html(), sway, emission]

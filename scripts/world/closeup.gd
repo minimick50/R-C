@@ -124,10 +124,7 @@ static func arena(parent: Node3D, c: Vector3, bridge: float) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 502
 	# A crowd in the stands, dressed for a night out
-	var bodies := []
-	var heads := []
-	var tops := []
-	var skins := []
+	var stood := []
 	for i in 9:
 		for step in 3:
 			for k in 3:
@@ -135,28 +132,9 @@ static func arena(parent: Node3D, c: Vector3, bridge: float) -> void:
 					continue
 				var a := bridge + PI + (i - 4) * 0.22 + (k - 1) * 0.064
 				var r := 16.1 + step * 1.3
-				var at := c + Vector3(sin(a) * r, 0.8 + step * 0.8, cos(a) * r)
-				bodies.append(Transform3D(Basis(Vector3.UP, a), at + Vector3(0, 0.42, 0)))
-				heads.append(Transform3D(Basis(), at + Vector3(rng.randf_range(-0.05, 0.05), 1.0, 0)))
-				tops.append(Color.from_hsv(rng.randf(), rng.randf_range(0.4, 0.75), rng.randf_range(0.5, 0.9)))
-				skins.append([Color(0.86, 0.68, 0.55), Color(0.55, 0.38, 0.28), Color(0.35, 0.24, 0.2), Color(0.3, 0.55, 0.75),
-					Color(0.5, 0.7, 0.45)][rng.randi() % 5])
-	var cap := CapsuleMesh.new()
-	cap.radius = 0.24
-	cap.height = 0.95
-	cap.radial_segments = 10
-	cap.rings = 3
-	var ball := SphereMesh.new()
-	ball.radius = 0.19
-	ball.height = 0.4
-	ball.radial_segments = 12
-	ball.rings = 6
-	var b1 := batch(parent, cap, bodies, tops, 0.85, 120.0)
-	var b2 := batch(parent, ball, heads, skins, 0.7, 120.0)
-	for m in [b1, b2]:
-		var tw: Tween = m.create_tween().set_loops()
-		tw.tween_property(m, "position:y", 0.07, 0.42).set_trans(Tween.TRANS_SINE)
-		tw.tween_property(m, "position:y", 0.0, 0.42).set_trans(Tween.TRANS_SINE)
+				var lean := rng.randf_range(-0.25, 0.25)
+				stood.append(Transform3D(Basis(Vector3.UP, a + PI + lean), c + Vector3(sin(a) * r, 0.8 + step * 0.8, cos(a) * r)))
+	Crowd.fill(parent, stood, 95.0)
 	# Pennants between the light towers, and speakers at their feet
 	var flags := []
 	var cloth := []

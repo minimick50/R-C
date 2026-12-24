@@ -36,12 +36,15 @@ func run(L) -> void:
 		for k in w.markers:
 			if is_instance_valid(w.markers[k]) and not w.markers[k] is NPC:
 				seeds.append(w.markers[k].global_position)
-		for e in L.get_tree().get_nodes_in_group("enemy"):
-			seeds.append(e.global_position)
 		var t := Time.get_ticks_msec()
 		var first := _flood([seeds[0]])
 		_traps(id, seeds[0])
 		_flood(seeds)
+		for e in L.get_tree().get_nodes_in_group("enemy"):
+			if not e.type in ["hornet", "paperwing"] and not _near(e.global_position):
+				print("AUDIT|%s|robot|%s|%.1f,%.1f,%.1f|nowhere near anything a quest leads to, ground there %.1f" % [id, e.type, e.global_position.x, e.global_position.y,
+					e.global_position.z, Terrain.height_at(e.global_position.x, e.global_position.z)])
+		_flood(L.get_tree().get_nodes_in_group("enemy").map(func(e): return e.global_position))
 		print("REACH %s: %d places on foot from the start, %d in all, %.1f s" % [id, first, _been.size(), (Time.get_ticks_msec() - t) / 1000.0])
 		var things := []
 		for n in L.get_tree().get_nodes_in_group("npc"):

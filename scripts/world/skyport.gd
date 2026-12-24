@@ -671,9 +671,14 @@ static func arena(parent: Node3D, bridge_angle: float) -> Dictionary:
 		for step in 3:
 			var rr := 16.0 + step * 1.3
 			var p := c + Vector3(sin(a) * rr, 0.4 + step * 0.8, cos(a) * rr)
-			var rot := Vector3(0, rad_to_deg(a) + 90.0, 0)
-			Build.box(body, Vector3(3.4, 0.8 + step * 1.6, 1.3), Build.mat(Color(0.45, 0.3, 0.5), 0.7), p - Vector3(0, step * 0.4, 0), rot)
-			Build.collider_box(body, Vector3(3.4, 0.8 + step * 1.6, 1.3), p - Vector3(0, step * 0.4, 0), rot)
+			var rot := Vector3(0, rad_to_deg(a), 0)
+			var high := 0.8 + step * 0.8
+			p.y = c.y + high * 0.5
+			var wide := rr * 0.22 + 0.12
+			Build.box(body, Vector3(wide, high, 1.34), Build.mat(Color(0.45, 0.3, 0.5), 0.7), p, rot)
+			Build.collider_box(body, Vector3(wide, high, 1.34), p, rot)
+			Build.box(body, Vector3(wide, 0.1, 0.16), Build.mat(Color(0.86, 0.62, 0.34), 0.4, 0.6),
+				p + Vector3(-sin(a) * 0.66, high * 0.5, -cos(a) * 0.66), rot)
 	# Floodlight towers
 	for k in 4:
 		var a := k * TAU / 4.0 + 0.4

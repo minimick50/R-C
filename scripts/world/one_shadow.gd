@@ -165,6 +165,49 @@ static func _make_far() -> void:
 		_queue.remove_at(0)
 
 static func _one_piece(parts: Array) -> void:
+	var mesh := _coloured(parts, 0.12)
+	if mesh == null:
+		return
+	var first := parts[0] as MeshInstance3D
+	var out := MeshInstance3D.new()
+	out.name = "FarFigure"
+	out.mesh = mesh
+	out.material_override = _plain
+	out.skin = _all_skins(parts)
+	first.get_parent().add_child(out)
+	out.skeleton = out.get_path_to(first.get_node(first.skeleton))
+	out.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	out.visibility_range_begin = AWAY
+	for m: MeshInstance3D in parts:
+		m.visibility_range_end = AWAY + 0.6
+
+## One figure just as it is standing now, as a thing that does not move: for crowds. It is drawn with plain().
+static func still(parts: Array[MeshInstance3D], fine: float) -> ArrayMesh:
+	var mesh := _coloured(parts, fine)
+	if mesh == null:
+		return null
+	var first := parts[0]
+	var m := MeshInstance3D.new()
+	m.mesh = mesh
+	m.skin = _all_skins(parts)
+	first.get_parent().add_child(m)
+	m.skeleton = m.get_path_to(first.get_node(first.skeleton))
+	for i in 2:
+		await m.get_tree().process_frame
+		if not is_instance_valid(m) or not m.is_inside_tree():
+			return null
+	var out := m.bake_mesh_from_current_skeleton_pose()
+	m.queue_free()
+	return out
+
+static func plain() -> ShaderMaterial:
+	if _plain == null:
+		_plain = ShaderMaterial.new()
+		_plain.shader = preload("res://shaders/far_figure.gdshader")
+	return _plain
+
+## Every part of a figure in one mesh, with the colours worked into its corners.
+static func _coloured(parts: Array, fine: float) -> ArrayMesh:
 	var verts := PackedVector3Array()
 	var normals := PackedVector3Array()
 	var colours := PackedColorArray()
@@ -174,7 +217,7 @@ static func _one_piece(parts: Array) -> void:
 	for m: MeshInstance3D in parts:
 		var src := m.mesh as ArrayMesh
 		if src == null or m.skin == null:
-			return
+			return null
 		var first_bone := _first_bone(parts, m)
 		for i in src.get_surface_count():
 			var arr := src.surface_get_arrays(i)
@@ -185,7 +228,7 @@ static func _one_piece(parts: Array) -> void:
 			var c: Variant = arr[Mesh.ARRAY_COLOR]
 			var each := b.size() / v.size()
 			if each != 4:
-				return
+				return null
 			var uv: Variant = arr[Mesh.ARRAY_TEX_UV]
 			var mat := m.get_active_material(i) as ShaderMaterial
 			var one := Color(0.5, 0.5, 0.5)
@@ -210,7 +253,7 @@ static func _one_piece(parts: Array) -> void:
 					two = mat.get_shader_parameter("tint2")
 					rough = clampf(float(mat.get_shader_parameter("rough")), 0.3, 1.0)
 			var at := {}
-			for q in _thin(src, i, arr[Mesh.ARRAY_INDEX]):
+			for q in _thin(src, i, arr[Mesh.ARRAY_INDEX], fine):
 				if not at.has(q):
 					at[q] = verts.size()
 					verts.append(v[q])
@@ -239,21 +282,8 @@ static func _one_piece(parts: Array) -> void:
 	all[Mesh.ARRAY_INDEX] = index
 	var mesh := ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, all)
-	if _plain == null:
-		_plain = ShaderMaterial.new()
-		_plain.shader = preload("res://shaders/far_figure.gdshader")
-	var first := parts[0] as MeshInstance3D
-	var out := MeshInstance3D.new()
-	out.name = "FarFigure"
-	out.mesh = mesh
-	out.material_override = _plain
-	out.skin = _all_skins(parts)
-	first.get_parent().add_child(out)
-	out.skeleton = out.get_path_to(first.get_node(first.skeleton))
-	out.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	out.visibility_range_begin = AWAY
-	for m: MeshInstance3D in parts:
-		m.visibility_range_end = AWAY + 0.6
+	plain()
+	return mesh
 
 ## A shadow does not need every fold and finger. The simplest version of a surface, made when it was imported, that still has
 ## about an eighth of its triangles, or more of them (fine) for whoever is always close by.

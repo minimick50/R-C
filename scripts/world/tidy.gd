@@ -17,8 +17,17 @@ const FIRM := {
 	"prop_floodlight": [0.4, 4.0], "lamp_street": [0.14, 3.2], "lamp_pole": [0.16, 3.2], "lamp_lantern": [0.16, 3.2],
 	"lamp_gold": [0.18, 3.4], "lamp_coral": [0.2, 3.0],
 	"lamp_paper": [0.14, 3.0], "road_post": [0.14, 3.0], "post_box": [0.52, 1.8], "parcel_stack": [2.2, 1.6, 1.5], "fair_lamp": [0.16, 4.0],
-	"lamp": [0.16, 2.9], "gate_tower": [2.6, 11.0, 2.6], "crystals": [0.65, 1.8],
+	"lamp": [0.16, 2.9], "prop_fence": [2.56, 1.2, 0.16], "gate_tower": [2.6, 11.0, 2.6], "crystals": [0.65, 1.8],
 }
+
+## The same for things of an awkward shape: these get the very shape they are drawn in, all of a kind sharing one.
+const EXACT := ["crystals", "stump", "pots", "anchor", "anchor_block", "skeleton", "prop_bench", "parcel_stack", "planter", "ruin_head",
+	"ruin_arch", "forge_leaf",
+	"prop_container", "prop_crate_wood", "giant_shell", "arch", "tank", "well", "shrine", "cocoon", "rowboat", "dropship", "lift_frame",
+	"spire", "ice_cave", "brazier",
+	"telescope", "pipe_stack", "fish_traps", "gantry", "krell_frigate", "signpost", "great_tree", "snowcat", "burrow", "yard_wall",
+	"court_wall_broken", "log_pile",
+	"observatory", "drill_rig", "obelisk", "gauge_tower", "storm", "prop_stall", "souk", "horse", "chime"]
 
 static func run(scene: Node) -> void:
 	for i in 3:
@@ -34,7 +43,9 @@ static func run(scene: Node) -> void:
 				return
 			await tree.physics_frame
 			Chores.begin()
-		if not is_instance_valid(scene) or not is_instance_valid(n) or n.is_queued_for_deletion():
+		if not is_instance_valid(scene) or not scene.is_inside_tree():
+			return
+		if not is_instance_valid(n) or not n.is_inside_tree() or n.is_queued_for_deletion():
 			continue
 		if n is NPC:
 			person(n)
@@ -271,8 +282,6 @@ static func clutter(scene: Node) -> bool:
 				grown.append(l)
 			elif area > 0.2 and area < 420.0 and l.high - l.low > 2.2:
 				big.append(l)
-	if not await _firm_up(scene, every):
-		return false
 	var placed: Array[Lump] = big.duplicate()
 	for l in loose:
 		if Chores.due():
@@ -308,7 +317,8 @@ static func clutter(scene: Node) -> bool:
 				if round_ or absf(d.x) < h.half.x + l.half.x * 0.4 and absf(d.y) < h.half.y + l.half.x * 0.4:
 					_fell(scene, l)
 					break
-	return true
+	# Last, once nothing is going to be moved any more
+	return await _firm_up(scene, every)
 
 static func _firm_up(scene: Node, every: Dictionary) -> bool:
 	for n: Variant in scene.find_children("*", "Node3D", true, false):
@@ -317,10 +327,13 @@ static func _firm_up(scene: Node, every: Dictionary) -> bool:
 			if not is_instance_valid(scene) or not scene.is_inside_tree():
 				return false
 			Chores.begin()
-		if not is_instance_valid(n):
+		if not is_instance_valid(n) or n.is_queued_for_deletion():
 			continue
 		var what: String = n.scene_file_path.get_file().get_basename() if n.scene_file_path != "" else ""
-		if not FIRM.has(what) or not (n as Node3D).is_visible_in_tree() or _minded(n, scene):
+		if not (FIRM.has(what) or what in EXACT) or not _shown(n, scene) or _minded(n, scene):
+			continue
+		if what in EXACT:
+			_exactly(scene, n)
 			continue
 		var t := (n as Node3D).global_transform
 		if t.basis.y.normalized().y < 0.95:
@@ -346,6 +359,51 @@ static func _firm_up(scene: Node, every: Dictionary) -> bool:
 		else:
 			Build.collider_box(b, Vector3(size[0], size[1], size[2]) * s, Vector3(0, size[1] * s * 0.5, 0))
 	return true
+
+## Whether it is there to be seen. A land beyond the pass is put away until somebody comes near, but it is there all the same.
+static func _shown(n: Node, scene: Node) -> bool:
+	while n and n != scene:
+		if n is Node3D and not (n as Node3D).visible:
+			var land := n.get_parent() as Frontier
+			if land == null or not land.put_away(n):
+				return false
+		n = n.get_parent()
+	return true
+
+static var _skins := {}
+
+## The outline of a mesh for things to bump into. Of a detailed one, one of the plainer versions that it is drawn with from far off.
+static func _skin_of(mesh: Mesh) -> Shape3D:
+	var src := mesh as ArrayMesh
+	if src == null:
+		return mesh.create_trimesh_shape()
+	var faces := PackedVector3Array()
+	for i in src.get_surface_count():
+		var arr := src.surface_get_arrays(i)
+		var v: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+		if arr[Mesh.ARRAY_INDEX] == null:
+			faces.append_array(v)
+			continue
+		var whole: PackedInt32Array = arr[Mesh.ARRAY_INDEX]
+		for q in (OneShadow._thin(src, i, whole, minf(1.0, 1200.0 / whole.size())) if whole.size() > 1500 else whole):
+			faces.append(v[q])
+	var s := ConcavePolygonShape3D.new()
+	s.set_faces(faces)
+	return s
+
+static func _exactly(scene: Node, n: Node) -> void:
+	var b := StaticBody3D.new()
+	b.set_meta("skin", n.scene_file_path.get_file().get_basename())
+	for m: MeshInstance3D in n.find_children("*", "MeshInstance3D", true, false) + ([n] if n is MeshInstance3D else []):
+		if m.mesh == null or m.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY:
+			continue
+		if not _skins.has(m.mesh):
+			_skins[m.mesh] = _skin_of(m.mesh)
+		var cs := CollisionShape3D.new()
+		cs.shape = _skins[m.mesh]
+		b.add_child(cs)
+		cs.transform = m.global_transform
+	scene.add_child(b)
 
 ## Whether something is in the care of a script that may move it about: anything but the level itself and the layers that only build.
 static func _minded(n: Node, scene: Node) -> bool:

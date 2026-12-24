@@ -409,7 +409,12 @@ func objective_text(id: String) -> String:
 	var text: String = st["text"]
 	if st.get("count", 0) > 0:
 		text += "  (%d/%d)" % [q["counter"], st["count"]]
-	return text
+	return "%s: %s" % [QuestData.PLACES[QuestData.home(id)], text] if elsewhere(id) else text
+
+## Whether a quest is waiting on another world.
+func elsewhere(id: String) -> bool:
+	var w := QuestData.home(id)
+	return w != "" and w != location and QuestData.PLACES.has(w)
 
 func objective_marker(id: String) -> String:
 	if not is_quest_active(id):
@@ -422,7 +427,7 @@ func tracked_marker_node() -> Node3D:
 		return job_marker if is_instance_valid(job_marker) else null
 	if tracked_quest == "" or not is_quest_active(tracked_quest):
 		return null
-	var id := objective_marker(tracked_quest)
+	var id := "ship_hatch" if elsewhere(tracked_quest) else objective_marker(tracked_quest)
 	if id == "":
 		return null
 	var node = markers.get(id)
@@ -437,10 +442,9 @@ func say(speaker: String, text: String) -> void:
 func has_save() -> bool:
 	return FileAccess.file_exists(SAVE_PATH)
 
-func save_game() -> bool:
-	if in_menu:
-		return false
-	var data := {
+## Everything worth keeping.
+func to_save() -> Dictionary:
+	return {
 		"version": SAVE_VERSION, "max_health": max_health, "health": health, "credits": credits,
 		"xp": xp, "level": level, "weapons": weapons, "thorns": thorns, "max_thorns": max_thorns,
 		"upgrades": upgrades, "quests": quests, "tracked": tracked_quest, "flags": flags,
@@ -448,12 +452,16 @@ func save_game() -> bool:
 		"enemies_defeated": enemies_defeated,
 		"pos": [player_position.x, player_position.y, player_position.z], "has_pos": has_position,
 	}
+
+func save_game() -> bool:
+	if in_menu:
+		return false
 	var tmp := SAVE_PATH + ".tmp"
 	var f := FileAccess.open(tmp, FileAccess.WRITE)
 	if f == null:
 		notify.emit("Could not save the game.", Color(1, 0.4, 0.3))
 		return false
-	f.store_string(JSON.stringify(data, "\t"))
+	f.store_string(JSON.stringify(to_save(), "\t"))
 	f.close()
 	if DirAccess.rename_absolute(ProjectSettings.globalize_path(tmp), ProjectSettings.globalize_path(SAVE_PATH)) != OK:
 		return false

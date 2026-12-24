@@ -92,6 +92,11 @@ var _menace_k := 0.0            # how red it glows while it winds up
 var _player: Player
 var _dead := false
 var _strafe_dir := 1.0
+var _held_t := 0.0             # how long it has been walking on the spot
+var _side_t := 0.0
+var _side := 1.0
+var _look_t := randf() * 0.2
+var _turn := 0.0
 var _humanoid: Humanoid
 var _burst := 0
 var _burst_t := 0.0
@@ -336,6 +341,7 @@ func _trooper(delta: float, to_player: Vector3, dist: float) -> void:
 			_face(tw, delta, 4.0)
 	if is_on_wall() and move.length() > 0.1:
 		_strafe_dir *= -1.0
+	move = _round(move, delta)
 	if move.length() > 0.1 and _ledge_ahead(move):
 		move = Vector3.ZERO
 		_strafe_dir *= -1.0
@@ -898,6 +904,7 @@ func _walk(delta: float, to_player: Vector3, dist: float) -> void:
 			_face(tw, delta, 4.0)
 	if is_on_wall() and move.length() > 0.1:
 		move = move.rotated(Vector3.UP, 0.9 * _strafe_dir)
+	move = _round(move, delta)
 	if move.length() > 0.1 and _ledge_ahead(move):
 		move = Vector3.ZERO
 	var hv := Vector3(velocity.x, 0, velocity.z).lerp(move, clamp(delta * 8.0, 0.0, 1.0))
@@ -964,6 +971,43 @@ func _dig_under(way: Vector3) -> void:
 			FX.sparks(global_position + Vector3.UP * 0.2, Color(0.9, 0.74, 0.5), 8, 3.0)
 			global_position = hit.position + Vector3.UP * 0.05
 			return
+
+## Looks where it is going, a few times a second, and bears off to whichever side is open when something is in the way. One that is
+## walking on the spot all the same tries first one way and then the other.
+func _round(move: Vector3, delta: float) -> Vector3:
+	if move.length() < 0.1:
+		_held_t = 0.0
+		return move
+	if _side_t > 0.0:
+		_side_t -= delta
+		return move.rotated(Vector3.UP, 1.4 * _side)
+	var got := get_real_velocity()
+	if Vector2(got.x, got.z).length() < move.length() * 0.2:
+		_held_t += delta
+	else:
+		_held_t = maxf(0.0, _held_t - delta * 2.0)
+	if _held_t > 0.45:
+		_held_t = 0.0
+		_side_t = 0.75
+		_side = -_side
+		RockSolids.let_out(self)
+	_look_t -= delta
+	if _look_t <= 0.0:
+		_look_t = 0.2
+		_turn = _open_way(move.normalized())
+	return move.rotated(Vector3.UP, _turn) if _turn != 0.0 else move
+
+func _open_way(way: Vector3) -> float:
+	var space := get_world_3d().direct_space_state
+	var eye := global_position + Vector3.UP * 0.7
+	for a: float in [0.0, 0.6 * _side, -0.6 * _side, 1.2 * _side, -1.2 * _side, 1.9 * _side, -1.9 * _side]:
+		var ray := PhysicsRayQueryParameters3D.create(eye, eye + way.rotated(Vector3.UP, a) * (float(cfg["radius"]) + 2.2), 1)
+		var hit := space.intersect_ray(ray)
+		if hit.is_empty() or (hit["normal"] as Vector3).y > 0.6:
+			if a != 0.0:
+				_side = signf(a)
+			return a
+	return 0.0
 
 func _ledge_ahead(move: Vector3) -> bool:
 	## Stops walkers stepping off a drop (sky platforms) while chasing

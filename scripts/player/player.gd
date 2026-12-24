@@ -43,6 +43,8 @@ var _look_ahead := Vector3.ZERO
 var _dip := 0.0
 var _dip_v := 0.0
 var _cam_target := Vector3.ZERO
+var _side_k := 1.0
+var _side_t := 0.0
 
 # Movement state
 var _coyote := 0.0
@@ -328,6 +330,26 @@ func _build_camera() -> void:
 	camera.current = true
 	_cam_target = global_position + Vector3(0, 1.65, 0)
 	cam_rig.global_position = _cam_target
+
+## How far to the side the camera stands: over his right shoulder, unless the corner of something would come between them, and then
+## straight behind him or over the other one.
+func _shoulder(side: float, delta: float) -> float:
+	_side_t -= delta
+	if _side_t > 0.0:
+		return side * _side_k
+	_side_t = 0.12
+	var space := get_world_3d().direct_space_state
+	var head := cam_rig.global_position
+	var back := cam_pitch_node.global_basis.z * maxf(spring.get_hit_length(), 1.0)
+	for k: float in [1.0, 0.0, -1.0]:
+		var ray := PhysicsRayQueryParameters3D.create(head, head + cam_rig.global_basis.x * side * k + back, 1, [get_rid()])
+		if space.intersect_ray(ray).is_empty():
+			if k < _side_k or k == 0.0:
+				_side_t = 0.45             # in no hurry to go back
+			_side_k = k
+			return side * k
+	_side_k = 0.0
+	return 0.0
 
 func snap_camera_behind() -> void:
 	yaw = _facing + PI
@@ -738,7 +760,7 @@ func _process(delta: float) -> void:
 	cam_rig.global_position = _cam_target + Vector3(0, _dip, 0)
 	cam_rig.rotation = Vector3(0, yaw, 0)
 	cam_pitch_node.rotation = Vector3(pitch, 0, 0)
-	spring.position.x = lerpf(spring.position.x, 0.8 if aiming else 0.6, clampf(delta * 9.0, 0.0, 1.0))
+	spring.position.x = lerpf(spring.position.x, _shoulder(0.8 if aiming else 0.6, delta), clampf(delta * 9.0, 0.0, 1.0))
 	var arm := 2.3 if aiming else 4.4
 	if prism_charge > 0.0:
 		arm = lerpf(arm, 2.2, prism_charge * 0.6)

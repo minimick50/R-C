@@ -1,6 +1,46 @@
 extends RefCounted
 ## Mission definitions. Each stage has objective text and the world marker the HUD points at.
 
+## Where each has to be done. One that is not here can be done anywhere.
+const HOMES := {
+	"verdance": ["touchdown", "signed_for", "off_the_map", "observatory", "liftoff", "glowfruit", "bounty", "canopy", "old_letters"],
+	"halcyon": ["port_of_call", "hostile_takeover", "the_archive", "gauntlet", "lost_mail", "last_whale", "fallen_stars"],
+	"tessaly": ["cold_landing", "white_out", "deep_cut", "cold_heart", "weather_eyes", "frostjaw", "iron_whale", "frozen_post"],
+	"solenne": ["far_side", "dead_air", "sunspire", "hostile_director", "dry_spell", "express", "drowned_city", "city_tablets"],
+	"embrys": ["lane_seven", "cold_feet", "refinery_run", "heart_of_forge", "glass_act", "slagjaw", "glassworks", "small_birds"],
+	"oriel": ["deep_water", "light_work", "siege_lines", "ascendant", "pearl_diver", "hesk", "shoals", "sea_glass"],
+	"kaldra": ["foundry_fall", "heavy_lifting", "board_meeting", "great_forge", "spare_parts", "grinder", "boneyard", "lost_gears"],
+	"meridian": ["off_the_edge", "the_long_road", "toll_road", "the_lantern", "wayfinding", "collector", "hollow", "lamp_flies"],
+	"seren": ["the_garden", "bloom_spires", "hostile_acquisition", "the_heartseed", "seedkeeping", "underwriter", "first_song", "loose_notes"],
+	"haven": ["homecoming", "signal_boost", "repossession", "final_notice", "lost_parcels", "bailiff", "dead_letters", "harvest", "woollies"],
+	"vesper": ["stormwatch", "lightning_rods", "boarding_party", "eye_of_the_storm", "stray_sondes", "quartermaster", "long_glide", "snapped_strings"],
+	"farthing": ["returns_desk", "three_seals", "special_delivery", "the_last_post", "wish_you_were_here", "stamp_collector", "night_mail", "left_luggage"],
+	"jubilee": ["roll_up", "three_bulbs", "the_big_top", "runaway_prizes", "the_juggler", "crazy_green", "lost_ducks"],
+}
+const PLACES := {
+	"verdance": "Verdance",
+	"halcyon": "Port Halcyon",
+	"tessaly": "Tessaly",
+	"solenne": "Solenne",
+	"embrys": "Embrys",
+	"oriel": "Oriel",
+	"kaldra": "Kaldra",
+	"meridian": "Meridian",
+	"seren": "Seren",
+	"haven": "Haven Falls",
+	"vesper": "Vesper",
+	"farthing": "Farthing",
+	"jubilee": "Jubilee",
+}
+
+static func home(id: String) -> String:
+	if id.begins_with("um_"):
+		return id.trim_prefix("um_")
+	for w: String in HOMES:
+		if id in HOMES[w]:
+			return w
+	return ""
+
 const QUESTS := {
 	"touchdown": {
 		"title": "Touchdown", "main": true, "next": "signed_for",

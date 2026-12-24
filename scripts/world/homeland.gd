@@ -197,7 +197,7 @@ static func house(parent: Node3D, pos: Vector3, yaw: float, size: Vector3, roof:
 	Cottage.dress(b, size, roof, 0.3, {"porch": sign_text == ""})
 	Build.collider_box(b, Vector3(size.x + 0.6, size.y + 1.4, size.z + 0.6), Vector3(0, size.y * 0.5 - 0.1, 0))
 	if sign_text != "":
-		Build.label(b, sign_text, Vector3(0, size.y + 0.1, size.z * 0.5 + 0.15), Color(1.0, 0.85, 0.5), 64, false)
+		Cottage.board(b, sign_text, Vector3(0, size.y - 0.5, size.z * 0.5 + 0.3), Color(0.24, 0.17, 0.12), "planks_dark", Color(1.0, 0.85, 0.5), size.x)
 	return b.global_position + Basis(Vector3.UP, yaw) * Vector3(0, 0, size.z * 0.5 + 1.6)
 
 ## The Vega Courier depot: a big hangar-house with an orange roof, a landing pad and a parcel rack.

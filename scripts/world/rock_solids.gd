@@ -37,12 +37,13 @@ static func feet(id: String) -> PackedVector3Array:
 		for v in f:
 			wide = maxf(wide, maxf(absf(v.x), absf(v.z)))
 		var cells := {}
+		var per := 3.4 if id.begins_with("wall") else 1.8
 		for i in range(0, f.size(), 3):
 			var n := (f[i + 2] - f[i]).cross(f[i + 1] - f[i])
 			var mid := (f[i] + f[i + 1] + f[i + 2]) / 3.0
 			if n.length() < 0.02 or n.normalized().y > -0.5 or mid.y > high * 0.07:
 				continue
-			var c := Vector2i(floori(mid.x / wide * 1.8), floori(mid.z / wide * 1.8))
+			var c := Vector2i(floori(mid.x / wide * per), floori(mid.z / wide * per))
 			if not cells.has(c) or cells[c].y < mid.y:
 				cells[c] = mid
 		_feet[id] = PackedVector3Array(cells.values())
@@ -81,7 +82,8 @@ static func settle(id: String, at: Array) -> Array:
 		if absf(t.origin.y - Terrain.height_at(t.origin.x, t.origin.z)) > 1.6:
 			return t
 		var low := seat(id, t)
-		return low if t.origin.y - low.origin.y < top(id) * t.basis.y.length() * 0.8 else t)
+		# Where the ground falls away too steeply for it to lie, there is none
+		return low if t.origin.y - low.origin.y < top(id) * t.basis.y.length() * 1.25 else Transform3D(Basis.from_scale(Vector3.ONE * 0.0001), low.origin))
 
 ## A piece of cliff has no back, except near the top. Whoever drops down behind one walks out through it instead of being shut in:
 ## see let_out.

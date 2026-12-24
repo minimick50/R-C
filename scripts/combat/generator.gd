@@ -14,7 +14,7 @@ var _light: OmniLight3D
 var _t := 0.0
 
 func _ready() -> void:
-	collision_layer = 8
+	collision_layer = 1 | 8
 	collision_mask = 0
 	add_to_group("damageable")
 	Models.place(self, "devices/node")

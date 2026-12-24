@@ -11,7 +11,7 @@ func run(L) -> void:
 		for f in w.find_children("*", "Frontier", true, false):
 			f._veil(false)
 			f.set_process(false)
-		for i in 600:
+		for i in 4000:
 			var weld: Node = w.get_node_or_null("Weld")
 			if weld == null or weld.finished or weld._stage > 1:
 				break

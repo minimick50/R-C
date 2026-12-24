@@ -443,14 +443,14 @@ func _notice_board(p: Vector3, d: Array) -> void:
 	var wood := Build.mat(Color(0.42, 0.28, 0.18), 0.8, 0.0, 0.0, "planks")
 	var trim := Build.mat(d[9], 0.5, 0.1, 0.0, "paint")
 	for x in [-1.62, 1.62]:
-		Build.box(b, Vector3(0.16, 2.9, 0.16), wood, Vector3(x, 1.4, 0))
-		Build.sphere(b, 0.13, Postlands.m_brass(), Vector3(x, 2.94, 0), Vector3.ONE, 12)
+		Build.box(b, Vector3(0.16, 3.5, 0.16), wood, Vector3(x, 1.7, 0))
+		Build.sphere(b, 0.13, Postlands.m_brass(), Vector3(x, 3.68, 0), Vector3.ONE, 12)
 	Build.box(b, Vector3(3.3, 1.75, 0.1), Build.mat(Color(0.7, 0.5, 0.32), 0.95, 0.0, 0.0, "canvas"), Vector3(0, 1.6, 0))
 	for g in [[Vector3(3.4, 0.12, 0.16), Vector3(0, 2.5, 0)], [Vector3(3.4, 0.12, 0.16), Vector3(0, 0.7, 0)]]:
 		Build.box(b, g[0], trim, g[1])
 	for s in [-1, 1]:
-		Build.box(b, Vector3(3.9, 0.08, 0.62), trim, Vector3(0, 3.0, 0.24 * s), Vector3(26.0 * s, 0, 0))
-	Cottage.board(b, "THINGS TO DO", Vector3(0, 2.74, 0.12), d[7], "metal", (d[8] as Color).lerp(Color.WHITE, 0.35), 2.9)
+		Build.box(b, Vector3(3.9, 0.08, 0.62), trim, Vector3(0, 3.6, 0.24 * s), Vector3(26.0 * s, 0, 0))
+	Cottage.board(b, "THINGS TO DO", Vector3(0, 2.96, 0.12), d[7], "metal", (d[8] as Color).lerp(Color.WHITE, 0.35), 2.9)
 	var items := todo(world)
 	var paper := [Color(0.97, 0.94, 0.86), Color(0.92, 0.95, 0.98), Color(1.0, 0.92, 0.72), Color(0.98, 0.86, 0.82)]
 	for i in items.size():

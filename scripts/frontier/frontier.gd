@@ -422,6 +422,10 @@ var _put_away: Array = []
 
 ## While Jax is well inside the old world, everything out here that the cliffs hide is switched off. What stands above them stays,
 ## and so does the gateway.
+## Whether something is only out of sight because he is far off.
+func put_away(n: Node) -> bool:
+	return n in _put_away
+
 func _veil(on: bool) -> void:
 	if on == _veiled:
 		return

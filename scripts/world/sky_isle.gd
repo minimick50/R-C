@@ -179,7 +179,9 @@ static func _engines(parent: Node3D, top: Vector3, r: float, deep: float, rng: R
 			Build.cyl(e, size * 0.66, size * 1.2, dark, Vector3(0, size * 1.3, 0), Vector3.ZERO, -1.0, 20)
 			Build.torus(e, size * 0.98, size * 1.16, brass, Vector3(0, -size * 0.74, 0))
 			Build.torus(e, size * 0.6, size * 0.76, dark, Vector3(0, size * 0.72, 0))
-			Build.cyl(e, size * 0.24, deep * 0.3, dark, Vector3(0, size * 1.6 + deep * 0.12, 0), Vector3.ZERO, -1.0, 12)
+			var stem := deep * 0.3 - 1.2 - size * 1.3         # up into the rock, and no further
+			if stem > 0.3:
+				Build.cyl(e, size * 0.24, stem, dark, Vector3(0, size * 1.3 + stem * 0.5, 0), Vector3.ZERO, -1.0, 12)
 			Build.cyl(e, size * 0.9, 0.12, hot, Vector3(0, -size * 0.66, 0), Vector3.ZERO, -1.0, 24).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			var beam := Build.cyl(e, size * 0.12, size * 5.2, Build.glow(Color(0.45, 0.85, 1.0, 0.16), 1.6), Vector3(0, -size * 3.3, 0),
 				Vector3.ZERO, size * 0.86, 20)

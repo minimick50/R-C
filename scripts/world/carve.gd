@@ -195,6 +195,10 @@ static func crystals(parent: Node3D, pos: Vector3, s: float, rng: RandomNumberGe
 		var h := rng.randf_range(1.0, 2.6) * s
 		var at := pos + Vector3(rng.randf_range(-0.6, 0.6) * s, h * 0.45, rng.randf_range(-0.6, 0.6) * s)
 		crystal(parent, 0.26 * s, h, Surf.crystal(Color(0.35, 0.9, 1.0)), at, Vector3(rng.randf_range(-25, 25), rng.randf() * 90.0, rng.randf_range(-25, 25)))
+	var body := StaticBody3D.new()
+	body.position = pos
+	parent.add_child(body)
+	Build.collider_cyl(body, 0.7 * s, 1.5 * s, Vector3(0, 0.7 * s, 0))
 
 # ------------------------------------------------------------------ plants
 static func _limb(st: SurfaceTool, rng: RandomNumberGenerator, from: Vector3, way: Vector3, long: float, fat: float, deep: int) -> void:

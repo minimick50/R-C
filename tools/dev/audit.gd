@@ -22,9 +22,30 @@ var _faces := {}
 var _pickups: Array = []
 var checked := 0
 var _checkpoint := Vector3.INF
+var _arrow := {}
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	if OS.has_environment("CC_SAVES"):
+		Game.quest_updated.connect(_keep)
+
+## With CC_SAVES set to a folder: a save from every step of every quest, as if the player had stopped to make one there. saves.gd
+## loads them one after another.
+func _keep(q: String) -> void:
+	for i in 20:
+		await get_tree().physics_frame
+	var s := get_tree().current_scene
+	var p := get_tree().get_first_node_in_group("player") as Player
+	if s == null or p == null or p.dead or not Game.quests.has(q):
+		return
+	var g: Dictionary = Game.quests[q]
+	var d := Game.to_save()
+	var at := Indoors.spot(p)
+	d["pos"] = [at.x, at.y, at.z]
+	d["has_pos"] = true
+	var f := FileAccess.open("%s/%s__%s__%s_%s.json" % [OS.get_environment("CC_SAVES"), s.scene_file_path.get_file().get_basename(), q,
+		"end" if g["done"] else str(g["stage"]), g["counter"]], FileAccess.WRITE)
+	f.store_string(JSON.stringify(d, "\t"))
 
 func _physics_process(_delta: float) -> void:
 	_tick += 1
@@ -62,6 +83,7 @@ func _physics_process(_delta: float) -> void:
 			var stop := _solid(hit["position"] + Vector3.UP * 1.05, 0.34, 1.6, [s.player.get_rid()])
 			if stop != "":
 				_say("checkpoint", "checkpoint", _checkpoint, "solid", stop)
+	_arrows(s)
 	for g in THINGS:
 		for n in get_tree().get_nodes_in_group(g):
 			_consider(n, g)
@@ -71,6 +93,37 @@ func _physics_process(_delta: float) -> void:
 	for n in get_tree().get_nodes_in_group("enemy"):
 		if not _seen.has(n.get_instance_id()):
 			_consider(n, "enemy")
+
+## The arrow for every quest that is under way: there is one, it points at something that can be seen, and it moves on when one of
+## several things has been done. A quest that belongs to another world has no arrow here, which is as it should be: those are left
+## for whoever reads this to cross off.
+func _arrows(s: Node) -> void:
+	for q: String in Game.quests:
+		var g: Dictionary = Game.quests[q]
+		var stages: Array = Game.quest_def(q).get("stages", [])
+		if g["done"] or int(g["stage"]) >= stages.size():
+			_arrow.erase(q)
+			continue
+		var m: String = stages[int(g["stage"])].get("marker", "")
+		var node: Variant = Game.markers.get(m)
+		var ok: bool = is_instance_valid(node) and node is Node3D and (node as Node3D).is_inside_tree()
+		var at := (node as Node3D).global_position if ok else Vector3.INF
+		var was: Dictionary = _arrow.get(q, {})
+		var step := "%s %s" % [g["stage"], g["counter"]]
+		if was.get("step", "") != step:
+			_arrow[q] = {"step": step, "from": was.get("at", Vector3.INF), "stage": g["stage"], "since": 0, "before": was.get("stage", -1), "at": at}
+			continue
+		was["since"] += 1
+		was["at"] = at
+		if was["since"] != 14 or s.get("_launching"):
+			continue
+		var name_ := "%s step %d (%s)" % [q, g["stage"], m]
+		if not ok:
+			_say("arrow", name_, s.player.global_position, "missing", "done %s of %s" % [g["counter"], stages[int(g["stage"])].get("count", 0)])
+		elif not (node as Node3D).is_visible_in_tree():
+			_say("arrow", name_, at, "unseen", "points at something that is not there")
+		elif int(g["counter"]) > 0 and was["before"] == g["stage"] and at.distance_to(was["from"]) < 0.5:
+			_say("arrow", name_, at, "stale", "still points at the same one after %s" % g["counter"])
 
 func _consider(n: Node, kind: String) -> void:
 	var p := n as Node3D

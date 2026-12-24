@@ -359,6 +359,7 @@ static func label(parent: Node, text: String, pos: Vector3, color := Color.WHITE
 	l.pixel_size = 0.006
 	if billboard:
 		l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	l.double_sided = billboard      # painted on something: no reading it backwards from behind
 	l.no_depth_test = false
 	parent.add_child(l)
 	return l

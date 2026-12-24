@@ -78,7 +78,7 @@ func set_boot_glow(on: bool, strength := 1.0) -> void:
 		g.visible = on
 		g.scale = Vector3.ONE * (1.0 + strength * 0.4)
 
-## A short cheer (arms up), for celebrations. Only Jax's people have it.
+## A short cheer (arms up), for celebrations.
 func cheer() -> void:
 	if _rig:
 		_rig.cheer()

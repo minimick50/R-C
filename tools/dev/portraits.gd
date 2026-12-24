@@ -67,6 +67,8 @@ func run(L) -> void:
 				if n is GeometryInstance3D or n is CanvasLayer: n.visible = false
 			elif n is GeometryInstance3D and (_shield(n) or n.global_position.y > 60.0 or not (n is MeshInstance3D or b.is_ancestor_of(n)) or (id in FOES and not b.is_ancestor_of(n))):
 				n.visible = false
+			elif n is Humanoid and id in ["korr"] + FOES:
+				box = box.expand(n.global_transform * Vector3(0, n.tall, 0))      # a head is measured where it was made, not where it is worn
 			elif n is MeshInstance3D and n.is_visible_in_tree() and n.mesh:
 				var a: AABB = n.global_transform * n.get_aabb()
 				if a.size.length() < 60.0:

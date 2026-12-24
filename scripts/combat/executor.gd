@@ -86,7 +86,7 @@ func _ready() -> void:
 	_home = arena_center + Vector3(0, 0, -(arena_radius - 11.0))
 	_build()
 
-## Chairwoman Crane at the controls: white suit, steel-grey hair, not a crease on her.
+## Chairwoman Crane at the controls: white tailcoat, black beak, not a feather out of place.
 static func _seat_crane(parent: Node3D, pos: Vector3, size: float) -> void:
 	var crane := Humanoid.new()
 	parent.add_child(crane)

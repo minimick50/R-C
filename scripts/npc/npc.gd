@@ -33,7 +33,7 @@ static func create(parent: Node, id: String, p_name: String, p_title: String, po
 	n.model.rotation.y = n._base_yaw
 	var body := StaticBody3D.new()
 	n.add_child(body)
-	Build.collider_cyl(body, 0.35, 1.8, Vector3(0, 0.9, 0))
+	Build.collider_cyl(body, 0.5 if n.model.look.get("frame") == "big" else 0.35, 1.8, Vector3(0, 0.9, 0))
 	if p_name != "":
 		n._name_label = Build.label(n, p_name if p_title == "" else "%s\n%s" % [p_name, p_title], Vector3(0, 2.25, 0), Color(1, 1, 1), 36)
 		n._name_label.visible = false

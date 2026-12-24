@@ -96,6 +96,15 @@ func _process(delta: float) -> void:
 	_t += real
 	_mix_music(real)
 
+## How far off a sound can be heard: 1 on the ground, more in space, where everything is ten times further away.
+var _carry := 1.0
+
+func carry(k: float) -> void:
+	_carry = k
+	for q in players_3d:
+		q.unit_size = 9.0 * k
+		q.max_distance = 75.0 * k
+
 func has(id: String) -> bool:
 	return _index.has(id) or sounds.has(id) or ALIAS.has(id)
 
@@ -156,7 +165,7 @@ func play_at(id: String, pos: Vector3, volume_db := 0.0, pitch := 1.0) -> void:
 	if cam == null:
 		play(id, volume_db, pitch)
 		return
-	if cam.global_position.distance_to(pos) > 75.0 or _too_soon(id + "@"):
+	if cam.global_position.distance_to(pos) > 75.0 * _carry or _too_soon(id + "@"):
 		return
 	var c := _pick(id)
 	if c.is_empty():

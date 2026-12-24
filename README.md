@@ -62,7 +62,7 @@ The Blender models are made by Python scripts in `tools/blender/` (`jax.py` make
 Side jobs: Glowfruit for Bo, the bounty on Rustjaw, and five lost datapads. The trading post sells weapon upgrades.
 
 ## Flying between worlds
-Every trip is open space: fly the Tuppence anywhere you like, round, under and through great broken rocks, nebulas, wrecks and minefields. Each of the eleven routes has a mission of its own: dogfights, a freighter to escort, mail thieves to chase through the rocks, frigates to cripple, an ace pilot, and Crane's flagship, the Ledger. On every route there are five lost letters drifting in the awkward places (look for a gold light): find them all for a bonus.
+Every trip is open space: fly the Tuppence anywhere you like, round, under and through great broken rocks, nebulas, wrecks and minefields. Each of the eleven routes has a mission of its own: dogfights, a freighter to escort, mail thieves to chase through the rocks, frigates to cripple, an ace pilot, and Crane's flagship, the Ledger. On every route there are five lost letters drifting in the awkward places (look for a gold light): find them all for a bonus. And on some of them, if you look up, there are star whales.
 
 | Action | Keyboard and mouse | Controller |
 |---|---|---|

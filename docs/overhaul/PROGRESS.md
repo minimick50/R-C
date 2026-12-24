@@ -153,6 +153,8 @@ Flying: `look` is where the pilot looks, `ship` swings round after it (SpaceFlig
 space_fx.gd (SpaceFx) draws everything that is light, fire, dust or scrap. Gravel, dust and cloud fill a repeating box round the camera and are moved by their shaders, not by the script.
 The great rocks (tools/blender/giants.py) are made of balls, and the same balls, in giant_shapes.gd, are what everything bumps into and steers by, so a hole you can see is a hole you can fly through. That file is written by the tool: do not edit it.
 A "chase" stage sends a thief round a course that goes through every rock with a way through it (_course). It slows down for a pilot who loses it, so nobody can fail. Five lost letters drift about in each run (_build_post).
+Star whales (tools/blender/starwhale.py, starwhale.gdshader, song from tools/audio/whale_song.py) go round four of the runs: "whales": true in sectors.gd. Their stroke and their lights are done in the shader.
+Sfx.carry(k) says how far 3D sounds are heard. It is 5 in space: until now anything over 75 metres off was silent there, which was nearly everything.
 Test: CC_TEST=flight, with CC_LEGS for some of the runs only; the pilot in it steers by `look`.
 
 Still to do, best first:

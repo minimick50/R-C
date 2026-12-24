@@ -77,7 +77,7 @@ const RUNS := {
 		["Jax", "Then we'll be the first. Hold on - this landing might get bumpy."]]},
 	"tessaly": {"to": "solenne", "name": "THROUGH THE VEIL", "sky": [Color(0.03, 0.05, 0.09), Color(0.2, 0.6, 0.75), Color(0.45, 0.35, 0.8),
 	1.1, Color(0.8, 0.95, 1.0)], "rocks": [320, Vector3(900, 380, 900), "ice", 38.0], "veins": [Color(0.25, 0.75, 1.0),
-	1.1], "haze": [Color(0.3, 0.5, 0.62), 0.0016], "mines": 26,
+	1.1], "haze": [Color(0.3, 0.5, 0.62), 0.0016], "mines": 26, "whales": true,
 		"stages": [
 			{"do": "talk",
 			"say": [["Pip",
@@ -146,7 +146,7 @@ const RUNS := {
 		["Korr", "(over comms) Prisoner's secure. And Vega - Krell Board flagship in orbit. The Ledger. That's Chairwoman Crane's ship."],
 		["Ilsa", "Flak over the high plateau. There's a town down in the Lowlands, inside the fallen ring. Land us there, Pip."]]},
 	"kaldra": {"to": "meridian", "name": "THE OLD LOCKS", "sky": [Color(0.04, 0.02, 0.05), Color(0.5, 0.25, 0.6), Color(0.95, 0.55, 0.3),
-	0.75, Color(1.0, 0.82, 0.6)], "rocks": [260, Vector3(850, 300, 1000), "a", 40.0], "stone": Color(0.5, 0.38,
+	0.75, Color(1.0, 0.82, 0.6)], "whales": true, "rocks": [260, Vector3(850, 300, 1000), "a", 40.0], "stone": Color(0.5, 0.38,
 	0.4), "veins": [Color(0.3, 1.0, 0.85), 1.3], "ruins": 7,
 		"stages": [
 			{"do": "talk",
@@ -166,7 +166,7 @@ const RUNS := {
 		["Ilsa", "Campfires on the twilight line. People live here, Jax. Set us down near them, Pip."]]},
 	"meridian": {"to": "seren", "name": "THE SHIPS THAT STOPPED", "sky": [Color(0.015, 0.012, 0.035), Color(0.25, 0.2, 0.6),
 	Color(0.2, 0.5, 0.6), 0.65, Color(0.85, 0.8, 1.0)], "rocks": [130, Vector3(900, 320, 1000), "b", 30.0], "wrecks": 22, "mines": 18,
-	"haze": [Color(0.16, 0.14, 0.3), 0.0008],
+	"haze": [Color(0.16, 0.14, 0.3), 0.0008], "whales": true,
 		"stages": [
 			{"do": "talk",
 			"say": [["Pip", "Clear of Meridian. The Lantern's lit behind us and the road goes on - straight through a ships' graveyard. The Board shot at everyone who ever took this lane."], ["Jax", "Then somebody ought to bring back what they were carrying. Find me their flight recorders, Pip."]]},
@@ -219,7 +219,7 @@ const RUNS := {
 		"arrive": [["Pip", "Vesper. Storm moon. I can't actually see the ground. I can't see anything. I can hear it, though."],
 		["Jax", "Flat-topped mesa, one weather mast. Somebody left a light on for us."]]},
 	"vesper": {"to": "farthing", "name": "THE PARCEL RIVER", "sky": [Color(0.04, 0.03, 0.03), Color(0.85, 0.6, 0.3), Color(0.35, 0.55, 0.8),
-	0.7, Color(1.0, 0.9, 0.7)], "rocks": [90, Vector3(1000, 280, 1100), "a", 26.0], "parcels": true, "traffic": 3,
+	0.7, Color(1.0, 0.9, 0.7)], "rocks": [90, Vector3(1000, 280, 1100), "a", 26.0], "parcels": true, "traffic": 3, "whales": true,
 		"stages": [
 			{"do": "talk",
 			"say": [["Pip", "We're past the edge of everything, then left. And look at that. It's a river. It's a river made of PARCELS."],

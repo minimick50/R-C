@@ -115,6 +115,9 @@ var _paused: CanvasLayer
 var _boom_cd := 0.0
 var _hull_speech := false
 var _post_said := false
+var whales: Array = []         # {node, mat, size, lag, beat, song}
+var _whales_said := false
+var _song_t := 6.0
 
 func _ready() -> void:
 	Game.in_menu = false
@@ -135,10 +138,13 @@ func _ready() -> void:
 	_build_rocks()
 	_build_places()
 	_build_post()
+	_build_whales()
 	hud = SpaceHud.new()
 	hud.space = self
 	add_child(hud)
 	Sfx.start_ambience("space")
+	Sfx.carry(5.0)
+	tree_exiting.connect(Sfx.carry.bind(1.0))
 	hud.title("%s" % data["name"])
 	_checkpoint = ship.global_transform
 	_t = 0.0
@@ -627,6 +633,74 @@ func _build_post() -> void:
 		Models.place(n, "post/parcel", Vector3.ZERO, 0.0, 9.0, {}, {"dress": 0.0})
 		Build.light(n, Vector3.UP * 3.0, Color(1.0, 0.82, 0.4), 4.0, 46.0)
 		post.append({"node": n, "at": p, "got": false})
+
+## A family of star whales on its way round, high over the rocks: a mother, an aunt, and a small one who cannot keep still.
+func _build_whales() -> void:
+	if not data.get("whales", false):
+		return
+	for e in [[1.0, 0.0, 0.0, 0.0], [0.78, 0.13, 74.0, -26.0], [0.36, 0.045, -58.0, 18.0]]:
+		var n: Node3D = (load("res://assets/models/space/star_whale.glb") as PackedScene).instantiate()
+		add_child(n)
+		var mat := ShaderMaterial.new()
+		mat.shader = preload("res://shaders/starwhale.gdshader")
+		mat.set_shader_parameter("noise", _noise)
+		mat.set_shader_parameter("back", (data["sky"][1] as Color).lerp(Color(0.08, 0.1, 0.28), 0.65).darkened(0.35))
+		for mi in ([n] if n is MeshInstance3D else []) + n.find_children("*", "MeshInstance3D", true, false):
+			var m := mi as MeshInstance3D
+			m.extra_cull_margin = 14.0
+			for i in m.mesh.get_surface_count():
+				if m.mesh.surface_get_material(i).resource_name.begins_with("whale_skin"):
+					m.set_surface_override_material(i, mat)
+		whales.append({"node": n, "mat": mat, "size": e[0], "lag": e[1], "side": e[2], "up": e[3], "beat": randf() * TAU, "song": 0.0})
+	_swim(0.0)
+
+func _whale_road(k: float) -> Vector3:
+	return Vector3(cos(k) * 640.0, 330.0 + sin(k * 2.0) * 46.0, -640.0 + sin(k) * 620.0)
+
+func _swim(delta: float) -> void:
+	for w in whales:
+		var small: bool = w["size"] < 0.5
+		var k := 1.1 + clock * 0.021 - float(w["lag"])
+		var at := _whale_road(k)
+		var ahead := _whale_road(k + 0.03)
+		var way := (ahead - at).normalized()
+		var side := way.cross(Vector3.UP).normalized()
+		at += side * float(w["side"]) + Vector3.UP * float(w["up"])
+		if small:
+			at += side * sin(clock * 0.31) * 40.0 + Vector3.UP * sin(clock * 0.43) * 30.0 + way * sin(clock * 0.27) * 34.0
+			way = (way + side * cos(clock * 0.31) * 0.4 + Vector3.UP * cos(clock * 0.43) * 0.35).normalized()
+		var n: Node3D = w["node"]
+		n.global_transform = Transform3D(Basis.looking_at(way, (Vector3.UP + side * sin(clock * 0.2 + float(w["lag"]) * 9.0) * 0.22).normalized()).scaled(
+			Vector3.ONE * float(w["size"]) * 1.25), at)
+		w["beat"] = float(w["beat"]) + delta * (0.9 if not small else 2.3)
+		w["song"] = maxf(0.0, float(w["song"]) - delta / 7.0)
+		(w["mat"] as ShaderMaterial).set_shader_parameter("beat", w["beat"])
+		(w["mat"] as ShaderMaterial).set_shader_parameter("song", smoothstep(0.0, 0.3, float(w["song"])))
+
+func _run_whales(delta: float) -> void:
+	if whales.is_empty():
+		return
+	_song_t -= delta
+	if _song_t <= 0.0:
+		_song_t = randf_range(9.0, 15.0)
+		var w: Dictionary = whales.pick_random()
+		w["song"] = 1.0
+		var far := (w["node"] as Node3D).global_position.distance_to(ship_pos())
+		Sfx.play("whale_song", lerpf(-3.0, -17.0, clampf(far / 1200.0, 0.0, 1.0)), 1.3 - float(w["size"]) * 0.35)
+	var near := (whales[0]["node"] as Node3D).global_position.distance_to(ship_pos())
+	if near < 460.0 and not _whales_said and _speech.is_empty():
+		_whales_said = true
+		say("Pip", ["Jax. JAX. Look UP. Star whales! A whole family! They go round and round the long lanes, singing. Nobody knows what about.",
+			"Star whales again! There's a little one! I'm not crying. It's condensation."][1 if Game.flags.has("star_whales") else 0])
+		Game.flags["star_whales"] = true
+	# Nobody gets hurt on a whale: she shoulders the ship gently aside
+	for w in whales:
+		var n: Node3D = w["node"]
+		var l := n.global_transform.affine_inverse() * ship_pos()
+		if absf(l.z) < 46.0 and Vector2(l.x, l.y).length() < 21.0:
+			var out := (n.global_basis * Vector3(l.x, l.y, 0.0)).normalized()
+			vel += out * 260.0 * delta
+			ship.global_position += out * 30.0 * delta
 
 func letters_found() -> int:
 	return post.filter(func(p): return p["got"]).size()
@@ -1232,6 +1306,7 @@ func _fly(delta: float) -> void:
 	_edge(delta)
 	_storm(delta)
 	_run_post(delta)
+	_run_whales(delta)
 	_run_stage(delta)
 
 ## The shove when the burners light, or when a skid lets go.
@@ -1617,6 +1692,7 @@ func _world_step(delta: float) -> void:
 	if _station:
 		var wheel := _station.find_child("wheel", true, false) as Node3D
 		wheel.rotation.y += delta * 0.12
+	_swim(delta)
 	for m in _mines:
 		if is_instance_valid(m):
 			(m as Node3D).rotate_y(delta * 0.5)
@@ -1897,7 +1973,8 @@ func _enter_lane() -> void:
 	_dome.visible = false
 	_world_from.visible = false
 	for n in get_children():
-		if n is Node3D and (n is MultiMeshInstance3D or n == _spire or n == _station or n is SpaceHulk or _mines.has(n)):
+		if n is Node3D and (n is MultiMeshInstance3D or n == _spire or n == _station or n is SpaceHulk or _mines.has(n) or whales.any(func(w): return w["node"] == n)
+				or giants.any(func(g): return g["node"] == n)):
 			n.visible = false
 	for w in get_children():
 		if w is Node3D and String(w.name).begins_with("Wreck"):

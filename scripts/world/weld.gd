@@ -20,7 +20,7 @@ static var wait := false          # tools/dev/same_test.gd looks at a level befo
 var pieces := 0                  # how many there were, and how many there are now
 var welds := 0
 var finished := false
-enum Stage {WAITING, ASKING, CHOOSING, WATCHING, JOINING, DONE}
+enum Stage {WAITING, TIDYING, ASKING, CHOOSING, WATCHING, JOINING, DONE}
 var _stage := Stage.WAITING
 var _frames := 0
 var _todo: Array = []
@@ -46,11 +46,10 @@ func _process(_delta: float) -> void:
 		var d := get_parent().get_node_or_null("Dressing") as Dressing
 		if _frames > 600 or _frames > 40 and (d == null or d.finished) and get_parent().has_meta("leafy"):
 			# Everything has been put down and nothing is stuck together yet: the moment to straighten things out
-			Tidy.clutter(get_parent())
-			Tidy.run(get_parent())
-			_todo = get_tree().root.find_children("*", "", true, false)
-			_todo.append(get_tree().root)
-			_stage = Stage.ASKING
+			_stage = Stage.TIDYING
+			_tidy()
+		return
+	if _stage == Stage.TIDYING:
 		return
 	if _stage == Stage.WATCHING:
 		_frames += 1
@@ -70,6 +69,14 @@ func _process(_delta: float) -> void:
 			Stage.JOINING: _join()
 		if Chores.due():
 			return
+
+func _tidy() -> void:
+	if not await Tidy.clutter(get_parent()):
+		return
+	Tidy.run(get_parent())
+	_todo = get_tree().root.find_children("*", "", true, false)
+	_todo.append(get_tree().root)
+	_stage = Stage.ASKING
 
 ## Who holds on to what.
 func _ask() -> void:

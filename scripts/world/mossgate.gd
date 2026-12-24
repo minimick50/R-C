@@ -91,9 +91,6 @@ static func dress(root: Node3D) -> void:
 			(l as MeshInstance3D).visibility_range_end = 80.0
 	for t in [[-13.4, -18.6, 0.62], [12.6, 23.6, 0.58], [-27.0, -20.0, 0.66], [26.4, -27.0, 0.6], [-13.0, 27.0, 0.6], [8.0, -27.4, 0.56], [27.4, 1.8, 0.55]]:
 		Foliage.single(root, "blossom", Vector3(t[0], -0.1, t[1]), t[2], rng.randf() * TAU)
-		var sb := StaticBody3D.new()
-		root.add_child(sb)
-		Build.collider_cyl(sb, 0.45, 5.0, Vector3(t[0], 2.4, t[1]))
 	# Something green along every wall
 	for i in 60:
 		var side := i % 4

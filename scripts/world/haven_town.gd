@@ -100,9 +100,6 @@ static func _trees(w: Node3D, rng: RandomNumberGenerator) -> void:
 	for t in [[-13.6, -4.0, 0.62], [13.4, -9.4, 0.6], [-7.6, 14.4, 0.58], [20.4, -2.4, 0.66], [-30.0, 3.0, 0.62], [-14.0, -20.0, 0.7],
 			[9.0, 34.0, 0.7], [36.0, 8.0, 0.66], [-22.0, 34.0, 0.7]]:
 		Foliage.single(w, "blossom", _at(t[0], t[1], -0.1), t[2], rng.randf() * TAU)
-		var b := StaticBody3D.new()
-		w.add_child(b)
-		Build.collider_cyl(b, 0.45, 5.0, _at(t[0], t[1], 2.4))
 	for k in 12:
 		var a := k * TAU / 12.0 + 0.26
 		var r := rng.randf_range(11.6, 13.0)

@@ -278,7 +278,8 @@ func _start_express(from: Vector3) -> void:
 	_next_box()
 
 func _next_box() -> void:
-	var at := drops[drops.size() - _left]
+	var at := Tidy.clear(_marker, drops[drops.size() - _left], 0.7)
+	drops[drops.size() - _left] = at
 	var n := Models.place(self, "post_box", at, 0.0, 1.35)
 	_nodes.append(n)
 	var beam := Build.cyl(n, 0.9, 26.0, Build.glow(Color(1.0, 0.75, 0.3, 0.16), 1.0), Vector3(0, 13, 0), Vector3.ZERO, 1.3, 20)

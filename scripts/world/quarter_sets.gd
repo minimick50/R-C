@@ -34,9 +34,6 @@ static func cloth(c: Variant) -> ShaderMaterial:
 
 static func _tree(q: Quarter, id: String, x: float, z: float, s: float) -> void:
 	Foliage.single(q, id, Vector3(x, -0.1, z), s, fposmod(x * 1.7 + z, TAU))
-	var b := StaticBody3D.new()
-	q.add_child(b)
-	Build.collider_cyl(b, 0.45, 5.0, Vector3(x, 2.4, z))
 
 ## A round bed of flowers with a stone edge.
 static func _bed(q: Quarter, x: float, z: float, r: float, seed_: int, kinds := ["flower"]) -> void:
@@ -327,7 +324,8 @@ static func _tessaly(q: Quarter) -> void:
 	# Two who never get out
 	q.person("spring_1", "Old Sven", "In the spring since Tuesday", Vector3(-2.6, -0.36, -0.8), 40.0,
 		{"top": Color(0.7, 0.24, 0.2)},
-		["Lovely in here. I've been in since Tuesday.", "What day is it? No. Don't tell me.", "You go ahead and save the station. I'll keep the water warm."]).set_meta("stays", true)
+		["Lovely in here. I've been in since Tuesday.", "What day is it? No. Don't tell me.",
+		"You go ahead and save the station. I'll keep the water warm."]).set_meta("stays", true)
 	q.person("spring_2", "Mrs Lund", "Also in the spring", Vector3(2.4, -0.36, -1.6), 320.0,
 		{"top": Color(0.24, 0.44, 0.62)},
 		["He snores. In WATER. It bubbles.", "The trick is never to stand up. The air's still out there.",

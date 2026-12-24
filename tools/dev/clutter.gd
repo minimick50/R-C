@@ -16,7 +16,7 @@ func run(L) -> void:
 			f.set_process(false)
 		var weld: Node = w.get_node_or_null("Weld")
 		for i in 60:
-			if weld == null or weld.finished or weld._stage > 0:
+			if weld == null or weld.finished or weld._stage > 1:
 				break
 			await L.wait(0.25)
 		await L.wait(0.5)

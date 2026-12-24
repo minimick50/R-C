@@ -111,7 +111,7 @@ func _stations() -> void:
 	_platform(Vector2(-62, 0), 1.0, "FARTHING HALT")
 	_platform(Vector2(70, 4), 1.0, "FAR SORTING")
 	prop("post/hatch", at(-84, 10), turn(140.0), 1.1, Vector3(3.0, 3.0, 2.0))
-	prop("dress/postbox", at(-72, 9), turn(180.0), 1.2)
+	prop("dress/postbox", at(-77, 5), turn(180.0), 1.2)
 	prop("dress/hover_truck", at(-88, -10), turn(70.0), 1.1, Vector3(2.4, 1.6, 3.6))
 	marker("train", train.cars[0].global_position + Vector3.UP * 5.0)
 	marker("far_station", at(84, 4, 4.0))

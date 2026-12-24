@@ -12,9 +12,12 @@ const LOOSE := ["prop_crate", "prop_crate_wood", "prop_barrel", "prop_bench", "p
 
 ## What has to stop somebody who walks into it, wherever it was put: how big it is comes from Dressing.SOLID, or from here.
 const FIRM := {
-	"telescope": [], "terminal": [], "cable_reel": [], "postbox": [], "generator": [], "antenna": [], "sat_dish": [], "ruin_column": [], "milestone": [], "signpost": [], "vent": [],
-	"prop_floodlight": [0.4, 4.0], "lamp_street": [0.14, 3.2], "lamp_pole": [0.16, 3.2], "lamp_lantern": [0.16, 3.2], "lamp_gold": [0.18, 3.4], "lamp_coral": [0.2, 3.0],
+	"telescope": [], "terminal": [], "cable_reel": [], "postbox": [], "generator": [], "antenna": [], "sat_dish": [], "ruin_column": [],
+	"milestone": [], "signpost": [], "vent": [],
+	"prop_floodlight": [0.4, 4.0], "lamp_street": [0.14, 3.2], "lamp_pole": [0.16, 3.2], "lamp_lantern": [0.16, 3.2],
+	"lamp_gold": [0.18, 3.4], "lamp_coral": [0.2, 3.0],
 	"lamp_paper": [0.14, 3.0], "road_post": [0.14, 3.0], "post_box": [0.52, 1.8], "parcel_stack": [2.2, 1.6, 1.5], "fair_lamp": [0.16, 4.0],
+	"lamp": [0.16, 2.9], "gate_tower": [2.6, 11.0, 2.6], "crystals": [0.65, 1.8],
 }
 
 static func run(scene: Node) -> void:
@@ -22,10 +25,21 @@ static func run(scene: Node) -> void:
 		await scene.get_tree().physics_frame
 		if not is_instance_valid(scene) or not scene.is_inside_tree():
 			return
-	for n in scene.get_tree().get_nodes_in_group("npc"):
-		person(n)
-	for p in scene.find_children("*", "Pickup", true, false):
-		thing(p)
+	var tree := scene.get_tree()
+	Chores.begin()
+	for n: Variant in tree.get_nodes_in_group("npc") + scene.find_children("*", "Pickup", true, false):
+		if Chores.due():
+			await tree.process_frame
+			if not is_instance_valid(scene) or not scene.is_inside_tree():
+				return
+			await tree.physics_frame
+			Chores.begin()
+		if not is_instance_valid(scene) or not is_instance_valid(n) or n.is_queued_for_deletion():
+			continue
+		if n is NPC:
+			person(n)
+		else:
+			thing(n)
 
 ## Out of the wall, and feet on the floor.
 static func person(n: NPC) -> void:
@@ -59,6 +73,13 @@ static func thing(p: Pickup) -> void:
 	var spot := _spot(p, at, 0.4, 1.0, [])
 	if spot != Vector3.INF:
 		p.rest_at(spot + Vector3.UP * 0.75)
+
+## The same place, or the nearest to it with nothing in the way. `n` is anything in the level.
+static func clear(n: Node3D, at: Vector3, r: float) -> Vector3:
+	if _free(n, at, r, maxf(1.8, r * 2.0), []):
+		return at
+	var spot := _spot(n, at, r, maxf(1.8, r * 2.0), [])
+	return at if spot == Vector3.INF else spot
 
 ## A robot that is waiting for company stands on the ground, however high up it was dropped.
 static func robot(e: Enemy) -> void:
@@ -193,14 +214,22 @@ static func _lump(cs: CollisionShape3D, body: StaticBody3D) -> Lump:
 	l.high = t.origin.y + size.y * 0.5
 	return l
 
-static func clutter(scene: Node) -> void:
-	if scene == null:
-		return
+## A little every frame. False if the level was closed in the meantime.
+static func clutter(scene: Node) -> bool:
+	var tree := scene.get_tree()
+	Chores.begin()
 	var big: Array[Lump] = []
 	var loose: Array[Lump] = []
 	var grown: Array[Lump] = []
 	var every := {}                # all of it, by the square of ground it stands on
-	for n in scene.find_children("*", "StaticBody3D", true, false):
+	for n: Variant in scene.find_children("*", "StaticBody3D", true, false):
+		if Chores.due():
+			await tree.process_frame
+			if not is_instance_valid(scene) or not scene.is_inside_tree():
+				return false
+			Chores.begin()
+		if not is_instance_valid(n):
+			continue
 		var b := n as StaticBody3D
 		if b is AnimatableBody3D or b.collision_layer & 1 == 0 or b.get_parent() is NPC:
 			continue
@@ -227,26 +256,51 @@ static func clutter(scene: Node) -> void:
 				grown.append(l)
 			elif area > 0.2 and area < 420.0 and l.high - l.low > 2.2:
 				big.append(l)
-	_firm_up(scene, every)
+	if not await _firm_up(scene, every):
+		return false
 	var placed: Array[Lump] = big.duplicate()
 	for l in loose:
-		if not _settle_lump(l, placed):
+		if Chores.due():
+			await tree.process_frame
+			if not is_instance_valid(scene) or not scene.is_inside_tree():
+				return false
+			Chores.begin()
+		if not is_instance_valid(l.body):
+			continue
+		if not _settle_lump(l, placed.filter(func(o): return (o.at - l.at).length_squared() < 1400.0)):
 			l.body.queue_free()
 			continue
 		placed.append(l)
 	# A tree or a boulder in the middle of a house was there first, but the house is staying
 	for l in grown:
+		if Chores.due():
+			await tree.process_frame
+			if not is_instance_valid(scene) or not scene.is_inside_tree():
+				return false
+			Chores.begin()
+		if not is_instance_valid(l.shape):
+			continue
 		for h in big:
+			if absf(h.at.x - l.at.x) > 25.0 or absf(h.at.y - l.at.y) > 25.0 or not is_instance_valid(h.shape):
+				continue
 			if h.half.x * h.half.y > 2.0 and h.body != l.body and l.low < h.high - 0.5 and l.high > h.low + 0.5:
 				var d := (l.at - h.at).rotated(h.turn)
 				var round_ := h.shape.shape is CylinderShape3D and d.length() < h.half.x / 0.9
 				if round_ or absf(d.x) < h.half.x + l.half.x * 0.4 and absf(d.y) < h.half.y + l.half.x * 0.4:
 					_fell(scene, l)
 					break
+	return true
 
-static func _firm_up(scene: Node, every: Dictionary) -> void:
-	for n in scene.find_children("*", "Node3D", true, false):
-		var what := n.scene_file_path.get_file().get_basename() if n.scene_file_path != "" else ""
+static func _firm_up(scene: Node, every: Dictionary) -> bool:
+	for n: Variant in scene.find_children("*", "Node3D", true, false):
+		if Chores.due():
+			await scene.get_tree().process_frame
+			if not is_instance_valid(scene) or not scene.is_inside_tree():
+				return false
+			Chores.begin()
+		if not is_instance_valid(n):
+			continue
+		var what: String = n.scene_file_path.get_file().get_basename() if n.scene_file_path != "" else ""
 		if not FIRM.has(what) or not (n as Node3D).is_visible_in_tree() or _minded(n, scene):
 			continue
 		var t := (n as Node3D).global_transform
@@ -272,6 +326,7 @@ static func _firm_up(scene: Node, every: Dictionary) -> void:
 			Build.collider_cyl(b, size[0] * s, size[1] * s, Vector3(0, size[1] * s * 0.5, 0))
 		else:
 			Build.collider_box(b, Vector3(size[0], size[1], size[2]) * s, Vector3(0, size[1] * s * 0.5, 0))
+	return true
 
 ## Whether something is in the care of a script that may move it about: anything but the level itself and the layers that only build.
 static func _minded(n: Node, scene: Node) -> bool:
@@ -282,7 +337,7 @@ static func _minded(n: Node, scene: Node) -> bool:
 	return false
 
 ## Finds a loose thing a clear place by whatever it is standing in. False if there is none.
-static func _settle_lump(l: Lump, placed: Array[Lump]) -> bool:
+static func _settle_lump(l: Lump, placed: Array) -> bool:
 	for pass_ in 4:
 		var against: Lump = null
 		var ways := []

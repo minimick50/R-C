@@ -158,3 +158,14 @@ Still to do, best first:
 
 Packing: slim.py also rounds off the models that bend (places to an eighth of a millimetre, weights to a 128th, no tangents, which no shader here reads). The
 engine stores those as full numbers, so steps of halves of halves pack about 30% smaller and look the same. That is what keeps the zip under GitHub's 100 MB.
+
+Nobody in a wall, and rock you can lean on. Later layers (the Quarters, the Frontier, the dressing) had been put down on top of people and things from earlier ones: Dez, who is part of Verdance's
+first quest, spent the whole of Episode 1 inside a shop. The tests never noticed, because they talk to people by name and never look. Two answers, and both are needed:
+1. The game puts itself right. Tidy (scripts/world/tidy.gd) runs once a level has everything in it (from Weld, before anything is joined together, and again whenever a story moves somebody): people, pickups
+and idle robots are moved out of walls and set on the floor, crates and carts are pushed out of houses, trees and boulders inside houses are taken out, and lamps, telescopes and the like get a solid core if whoever
+placed them forgot one. Give a node the meta "stays" to be left alone. RockSolids (rock_solids.gd, tools/blender/rock_solids.py) gives every cliff and boulder that Foliage.scatter plants its own shape to bump into:
+seven points in ten on the cliff faces used to be hollow. Foliage.single gives trees a trunk.
+2. Four checkers in tools/dev, each one line per fault, starting AUDIT|. audit.gd (people, quest things and pickups: inside something, hidden, floating, sunk, nowhere to stand) rides along with any test when
+CC_AUDIT=1, so a whole playthrough is looked over at every stage. reach.gd floods the level from the start and says what cannot be walked to. places.gd sends every story character to every place the script ever puts
+them. clutter.gd finds scenery inside scenery, hanging, or hollow. Run all four after putting anything new on a map.
+Left on purpose: things in the sky, on islands, in boss arenas or on rails count as unreachable on foot; Tessaly's parcels are frozen in ice; ruins, gates and rocks may lean into each other.

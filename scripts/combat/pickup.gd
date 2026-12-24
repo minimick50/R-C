@@ -160,7 +160,7 @@ func _physics_process(delta: float) -> void:
 	var player := _player
 	if not _settled:
 		_vel.y -= 18.0 * delta
-		global_position += _vel * delta
+		_fly(_vel * delta)
 		var g := Terrain.height_at(global_position.x, global_position.z) + 0.35
 		if global_position.y < g:
 			global_position.y = g
@@ -188,6 +188,21 @@ func _physics_process(delta: float) -> void:
 		global_position = global_position.move_toward(target, delta * (5.0 + 36.0 * _pull))
 		if d < 0.8:
 			_collect()
+
+## What bursts out of a robot bounces off walls and crates and comes to rest on whatever floor is under it.
+func _fly(by: Vector3) -> void:
+	var ray := PhysicsRayQueryParameters3D.create(global_position, global_position + by + by.normalized() * 0.3, 1)
+	var hit := get_world_3d().direct_space_state.intersect_ray(ray)
+	if hit.is_empty():
+		global_position += by
+		return
+	var n: Vector3 = hit["normal"]
+	global_position = hit["position"] + n * 0.31
+	_vel = _vel.bounce(n) * 0.42
+	if n.y > 0.7 and (_vel.length() < 1.6 or _t > 6.0):
+		_settled = true
+		global_position.y = hit["position"].y + 0.35
+		_base_y = global_position.y
 
 func _collect() -> void:
 	match kind:

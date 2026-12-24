@@ -319,8 +319,6 @@ func _build_scenery() -> void:
 	_motes.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(_motes)
 	# Trees, blooms and rocks on every big island
-	var rock_body := StaticBody3D.new()
-	add_child(rock_body)
 	for i in 420:
 		var x := rng.randf_range(-185, 185)
 		var z := rng.randf_range(-185, 185)
@@ -330,13 +328,6 @@ func _build_scenery() -> void:
 		var roll := rng.randf()
 		if roll < 0.3 and id != "yard":
 			Garden.lumen_tree(self, Garden.point(x, z, -0.2), rng.randf_range(0.8, 1.4), rng)
-			var cs := CollisionShape3D.new()
-			var cyl := CylinderShape3D.new()
-			cyl.radius = 0.35
-			cyl.height = 6.0
-			cs.shape = cyl
-			cs.position = Garden.point(x, z, 3.0)
-			rock_body.add_child(cs)
 		elif roll < 0.75 and id != "yard":
 			Garden.blooms(self, Garden.point(x, z), rng.randf_range(0.8, 1.5), rng)
 		elif roll < 0.85:

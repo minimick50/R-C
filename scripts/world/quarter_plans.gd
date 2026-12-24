@@ -410,7 +410,7 @@ const PLANS := {
 		],
 	},
 	"farthing": {
-		"name": "Penny Terrace", "at": Vector2(-120, 44), "face": Vector2(0.39, 0.92), "h": 0.9, "post": [4.7, 23.6, 205.0],
+		"name": "Penny Terrace", "at": Vector2(-120, 44), "face": Vector2(0.39, 0.92), "h": 0.9, "post": [4.5, 24.3, 205.0],
 		"lanes": [[Vector2(0, 26), Vector2(0, -6), 4.6]],
 		"rounds": [[Vector2(0, -13), 8.6]],
 		"road": [Vector2(-110.2, 67), Vector2(-105.6, 78), Vector2(-101.4, 88)],

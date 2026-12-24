@@ -118,9 +118,6 @@ static func greenhouse(w: Node3D, pos: Vector3, yaw: float, s: float) -> void:
 ## Somebody carried this pine down from the ridge. It has not been thrown away since midwinter.
 static func _tree(w: Node3D, pos: Vector3) -> void:
 	Foliage.single(w, "pine", pos - Vector3.UP * 0.1, 0.78, 0.4)
-	var b := StaticBody3D.new()
-	w.add_child(b)
-	Build.collider_cyl(b, 0.6, 5.0, pos + Vector3.UP * 2.5)
 	for k in 26:
 		var y := 1.3 + 4.1 * k / 26.0
 		var a := k * 2.4

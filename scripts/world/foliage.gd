@@ -87,7 +87,7 @@ static func single(parent: Node3D, id: String, pos: Vector3, s: float, yaw := 0.
 	mi.rotation.y = yaw
 	mi.scale = Vector3.ONE * s
 	parent.add_child(mi)
-	if TRUNKS.has(id) and s > 0.5:
+	if TRUNKS.has(id) and s >= 0.45:
 		var body := StaticBody3D.new()
 		body.position = pos
 		body.set_meta("plant", mi)

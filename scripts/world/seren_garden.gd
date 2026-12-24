@@ -123,15 +123,12 @@ static func _terrace(w: Node3D, rng: RandomNumberGenerator) -> void:
 			a + 180.0, {"planks_wood": Color(0.95, 0.94, 0.9)})
 	_pool(w, rng)
 	# Blossom round the rim
-	var body2 := StaticBody3D.new()
-	w.add_child(body2)
 	for t in [[-28.0, 9.0, 1.05], [-25.0, 18.0, 1.2], [-14.0, 27.0, 1.1], [3.5, 29.5, 1.15], [18.5, 24.0, 1.25], [28.5, 5.0, 1.0],
 			[28.0, -8.0, 1.2], [9.0, -28.5, 1.1], [-9.0, -29.5, 1.05], [-24.0, -19.0, 1.25], [-30.0, -6.0, 1.0]]:
 		var at := _at("terrace", t[0], t[1], -0.15)
 		if Garden.path_distance(Vector2(at.x, at.z)) < 3.4 or at.y < 8.0:
 			continue
 		Foliage.single(w, "blossom", at, t[2], rng.randf() * TAU, [Color(1, 1, 1), Color(1.0, 0.86, 0.95), Color(0.85, 0.98, 1.05)][rng.randi() % 3])
-		Build.collider_cyl(body2, 0.4, 5.0, at + Vector3.UP * 2.5)
 		_band(w, "terrace", Vector2(t[0], t[1]), 0.0, 360.0, 0.7, 1.7, PETALS[rng.randi() % 6], rng, 2.0, 0.55)
 	_petals(w, _at("terrace", 0, 0, 7.0))
 
@@ -231,14 +228,11 @@ static func _landing(w: Node3D, rng: RandomNumberGenerator) -> void:
 		_solid(w, "outlands/topiary", _at("landing", t[0], t[1], -0.03), Vector3(1.2, 2.2, 1.2), 0.95, t[2], GREEN)
 	_solid(w, "outlands/maker_statue", _at("landing", -13.4, -9.6, -0.05), Vector3(2.3, 5.2, 2.3), 1.0, 55.0,
 		{"glow_cool": Color(0.6, 1.0, 0.85), "glow_cool:energy": 3.0})
-	var body := StaticBody3D.new()
-	w.add_child(body)
 	for t in [[-17.0, 3.0, 1.1], [-12.5, 13.5, 1.0], [12.0, 15.0, 1.15], [8.0, -17.5, 1.0]]:
 		var at := _at("landing", t[0], t[1], -0.15)
 		if w.has_method("_near_route") and w.call("_near_route", Vector2(at.x, at.z)):
 			continue
 		Foliage.single(w, "blossom", at, t[2], rng.randf() * TAU, [Color(1, 1, 1), Color(1.0, 0.86, 0.95)][rng.randi() % 2])
-		Build.collider_cyl(body, 0.4, 5.0, at + Vector3.UP * 2.5)
 		_band(w, "landing", Vector2(t[0], t[1]), 0.0, 360.0, 0.7, 1.7, PETALS[rng.randi() % 6], rng, 2.0, 0.55)
 
 # ------------------------------------------------------------------ the Heartseed's lawn

@@ -74,6 +74,7 @@ static func _souk(w: Node3D, x: float, z: float, yaw: float, cloth: Color, s := 
 			Models.place(b, "dress/pots", at, 90.0 * side, 0.8)
 		else:
 			Build.box(b, Vector3(1.0, 0.5, 2.0), Structures.m_wood(), at + Vector3(0, 0.25, 0))
+			Build.collider_box(b, Vector3(1.0, 0.9, 2.0), at + Vector3(0, 0.45, 0))
 			for j in 4:
 				var c: Color = hues[(k + j) % 4]
 				Build.cyl(b, 0.17, 0.9, Build.mat(c, 0.95, 0.0, 0.0, "quilt"),

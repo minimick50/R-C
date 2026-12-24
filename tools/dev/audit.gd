@@ -105,7 +105,7 @@ func _person(n: NPC) -> void:
 	var caged := Game.location == "embrys" and absf(p.x - 49.0) < 1.0      # three prisoners, seen well enough between the bars
 	if seen < 3 and not caged:
 		_say("npc", who, p, "hidden", "%d of %d sides" % [seen, SIDES])
-	if n.interact_point and not _room(p, n.interact_point.global_position, n.interact_point.radius, own):
+	if n.interact_point and n.interact_point.radius > 0.0 and not _room(p, n.interact_point.global_position, n.interact_point.radius, own):
 		_say("npc", who, p, "noroom", "within %.1f" % n.interact_point.radius)
 	_feet("npc", who, p, own)
 

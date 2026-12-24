@@ -281,7 +281,7 @@ func _build_foliage() -> void:
 			var side := (b - a).normalized().rotated(PI * 0.5) * 3.6
 			for j in int(a.distance_to(b) / 15.0) + 1:
 				var q := a.lerp(b, (j + 0.5) / (int(a.distance_to(b) / 15.0) + 1)) + side
-				if Fairground.path_distance(q) < 3.0 or q.distance_to(Fairground.BIGTOP) < Fairground.ARENA_R + 4.0:
+				if Fairground.path_distance(q) < 3.0 or q.distance_to(Fairground.BIGTOP) < Fairground.ARENA_R + 4.0 or Quarter.covers("jubilee", q, -3.0):
 					last = Vector3.INF
 					continue
 				var at := _sp(q.x, q.y, -0.05)

@@ -298,7 +298,10 @@ func _build_foliage() -> void:
 				if Postlands.in_zone(q, -4.0) or Postlands.path_distance(q) < 2.4:
 					continue
 				if j % 3 == 1:
-					Models.place(self, "post_box", _sp(q.x, q.y, -0.05), rng.randf() * 360.0, 1.15)
+					var turn := rng.randf() * 360.0
+					if Quarter.covers("farthing", q):
+						continue
+					Models.place(self, "post_box", _sp(q.x, q.y, -0.05), turn, 1.15)
 					Build.collider_cyl(solid, 0.5, 2.0, _sp(q.x, q.y, 1.0))
 				else:
 					Postlands.lamp(self, _sp(q.x, q.y, -0.05))
@@ -418,9 +421,13 @@ func _fill_perishable(y: Dictionary) -> void:
 			Build.box(self, Vector3(1.6, 0.35, 0.12), Build.glow(Color(0.5, 1.0, 0.65), 1.4),
 				c + Vector3(-2.5 + k * 5.4, 4.7, sz * 4.95)).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	belts.append(Postlands.conveyor(self, c + Vector3(3.0, 0, 0), 19.0, 5.6, -90.0, 4.4))
+	var legs := StaticBody3D.new()
+	add_child(legs)
 	for k in 3:
 		var p := Models.place(self, "sorting_press", c + Vector3(-3.0 + k * 6.0, 0.1, 0), 90.0, 1.32)
 		var ram := p.find_child("ram", true, false) as Node3D
+		for sz in [-1, 1]:
+			Build.collider_box(legs, Vector3(1.4, 6.0, 0.8), c + Vector3(-3.0 + k * 6.0, 3.0, 3.35 * sz))
 		presses.append([ram, ram.position.y, k * 0.9, c.x - 3.0 + k * 6.0, c.z, 1.5, 2.6, false])
 	_place_seal(1, c + Vector3(15.0, 0, 0))
 

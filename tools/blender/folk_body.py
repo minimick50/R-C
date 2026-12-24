@@ -569,7 +569,8 @@ def frock(B):
 def poncho(B):
     """A heavy striped blanket with a hole for the head: all points and folds."""
     k = B.S[0] / 0.25 * 0.6 + 0.4
-    top = B.throat + 0.0
+    top = B.throat
+    neck_r = around(B.torso, 60, B.throat - 0.05)[0][0]
 
     def cone(m):
         a = np.arctan2(m[:, 0], -m[:, 1])
@@ -586,7 +587,8 @@ def poncho(B):
     def cloth(P):
         m = mirror(P)
         s, low, a = cone(m)
-        return smax(np.abs(s) - 0.015, np.maximum(low - m[:, 2], m[:, 2] - top - 0.02), 0.014) + 0.002 * noise(m, 18.0)
+        hole = np.where(m[:, 2] > top - 0.09 * k, neck_r * 0.72 - np.hypot(m[:, 0], m[:, 1] - 0.012), -1.0)
+        return smax(np.abs(s) - 0.015, np.maximum(low - m[:, 2], hole), 0.014) + 0.002 * noise(m, 18.0)
 
     def stripe(P):
         m = mirror(P)
@@ -594,7 +596,7 @@ def poncho(B):
         h = m[:, 2] - low
         band = np.minimum(np.abs(h - 0.060 * k) - 0.026 * k, np.abs(h - 0.150 * k) - 0.012 * k)
         d = smax(np.abs(s) - 0.021, band, 0.007)
-        neck = hoop(m, (0, 0.012, top + 0.018), (0, -0.12, 1), around(B.torso, 60, B.throat - 0.05)[0][0] * 0.86, 0.040 * k, 0.050 * k)
+        neck = hoop(m, (0, 0.012, top + 0.018), (0, -0.12, 1), neck_r * 0.92, 0.044 * k, 0.056 * k)
         return np.minimum(d, neck + 0.003 * np.sin(a * 40))
     return [("cloth_top", cloth, "all", 0.0110, 3600), ("cloth_top2", stripe, "all", 0.0090, 2400), ("cloth_shirt", lambda P: smin(under(B, mirror(P)), sleeve(B, mirror(P), 1.86, 0.012), 0.04), "all", 0.0130, 1700),
             ("brass_buckle", lambda P: ball(P, around(B.torso, 0, B.throat - 0.10, 0.09)[0], 0.028 * k), "chest", 0.0070, 160)]

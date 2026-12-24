@@ -552,7 +552,8 @@ def moth():
                     t2 = t + (0.21 if z > -0.22 else 0.0)
                     o2 = V(math.sin(t2), -math.cos(t2), 0)
                     d = smin(d, tuft(q, o2 * r * 0.55 + V(0, 0.02, z + 0.02), o2 * (r + 0.115) + V(0, 0.02, z + dz), w, 0.62, tuple(np.cross(o2, V(0, 0, 1)))), 0.022)
-        return smin(d, ell(q, (0, 0.02, -0.235), (0.165, 0.160, 0.085)), 0.03) + 0.004 * np.sin(a * 45)
+        d = smin(d, ell(q, (0, 0.02, -0.235), (0.165, 0.160, 0.085)), 0.03) + 0.004 * np.sin(a * 45)
+        return smax(d, q[:, 2] + 0.215 - 0.12 * step(-0.06, 0.10, q[:, 1]), 0.02)              # clear of the chin when it drops
     return Kind("moth", E, R, (0.60, 0.60), -0.08, look=0.16, size=1.02, seat=0.31, field=shut, mouth=M, box_=((-0.34, -0.34, -0.46), (0.34, 0.32, 0.42)), tris=5000, cell=0.0080, pale=lambda q: step(0.21, 0.17, np.hypot(mirror(q)[:, 0] * 0.75, q[:, 2] + 0.03)) * step(-0.06, -0.13, q[:, 1]) * 0.9, speck=0.2,
                 fin=lambda q: step(0.30, 0.52, q[:, 2]), parts=[("feelers", "skin_fin", feelers, (-0.44, -0.14, 0.18), (0.44, 0.12, 0.66), 0.0070, 1700, 0), ("mane", "fur_mane", mane, (-0.34, -0.34, -0.42), (0.34, 0.38, -0.10), 0.0095, 3000, 0)])
 

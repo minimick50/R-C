@@ -689,6 +689,17 @@ func _build_big_top() -> void:
 			watching.append(Transform3D(Basis(Vector3.UP, atan2(-cos(b), -sin(b))),
 				c + Vector3(cos(b), 0, sin(b)) * (r + 0.95 + 0.35 * (j % 2)) + Vector3(0, 9.5, 0)))
 	Crowd.fill(self, watching, 100.0)
+	StarFloor.showring(self, c, 23.4, 6.4, Build.mat(Color(0.8, 0.73, 0.6), 0.85, 0.0, 0.0, "planks"),
+		Build.mat(Color(0.3, 0.42, 0.56), 0.85, 0.0, 0.0, "planks"),
+		Build.mat(Color(0.78, 0.6, 0.32), 0.7, 0.1, 0.0, "planks"), Color(1.0, 0.85, 0.55))
+	for q in [["ROUND  AND  ROUND  SHE  GOES", 0.0], ["WHERE  SHE  STOPS  NOBODY  KNOWS", PI]]:
+		var words: String = q[0]
+		for i in words.length():
+			var b: float = q[1] + gate_a + PI + (i - words.length() * 0.5 + 0.5) * 0.094
+			var at := c + Vector3(cos(b), 0, sin(b)) * 21.4
+			var letter := Build.label(self, words[i], Vector3(at.x, Terrain.height_at(at.x, at.z) + 0.075, at.z), Color(0.27, 0.32, 0.48), 500, false)
+			letter.rotation = Vector3(-PI * 0.5, -b - PI * 0.5, 0)
+			letter.outline_size = 0
 	var strings := []
 	var poles := []
 	for k in 10:

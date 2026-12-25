@@ -76,8 +76,8 @@ Cross off, add, reorder.
 - [x] The thirteen extra lands: all looked at on 25 December, the five weakest rebuilt. Oriel, Solenne, Tessaly, Embrys, Vesper and Verdance hold up; Kaldra still has empty corners in the south and far west
 - [ ] Undermail halls: floors tiled on 25 December; look at the halls with machines, the pits, and the people. The ship's cabin is good as it is (the bunting is plain until the pastimes are won)
 - [x] Rivers and chasms: looked at on 25 December. Banks grow on Verdance and Haven now; the shaded cliffs of Vesper are no longer black
-- [ ] Bosses: ten of the thirteen seen side by side on 25 December (`pic bosses`, CC_BOSS=names). The models are sound, but the Excavator, the Juggernaut, the Executor and the Receiver are all a machine on four legs: give some of them a body of
-  their own, without losing detail or changing how the fight works. Not yet looked at: the Grand Sorter, the Wheel, Korr, and all the fights in their arenas
+- [x] Bosses: on 25 December the Excavator went on tracks, the Executor on a crane's legs, the Receiver became a walking vault on six legs that opens when both ports are hacked, and the Juggernaut plants its feet (`stride.gd`, `track_run.gd`). Seen
+  where they are fought (`pic lair`, CC_VAR=the boss's name in the world): the Grand Sorter, Korr and the Wheel, whose ring was bare sand and is painted now. The other arenas have not been looked at with the boss in them
 - [ ] Combat feel: hits, knock-back, sounds, enemies that are only a nuisance
 - [ ] Flying: every leg and patrol flown and watched; slow or repetitive stages
 - [ ] Conversations and scenes: camera, where people look, anything that runs on too long

@@ -163,6 +163,52 @@ static func make(parent: Node3D, c: Vector3, radius: float, light: Material, dar
 			here += Vector3(sin(turn), 0, cos(turn)) * rng.randf_range(1.8, 3.4)
 	return _lay(parent, c, radius, [[pale, light], [deep, dark], [gold, brass], [lamps, Build.glow(star, 1.8)]])
 
+## A showground ring: painted boards with a great pointed star on them, and a pale band round the outside for words to go on.
+static func showring(parent: Node3D, c: Vector3, radius: float, inner: float, light: Material, dark: Material, bright: Material, lamp: Color) -> MeshInstance3D:
+	_rise = func(x: float, z: float) -> float: return Terrain.height_at(c.x + x, c.z + z) - c.y
+	var t := _tools(4)
+	var pale: SurfaceTool = t[0]
+	var deep: SurfaceTool = t[1]
+	var trim: SurfaceTool = t[2]
+	var lamps: SurfaceTool = t[3]
+	var band := radius - 4.0
+	var rows := int(ceil((band - inner) / 1.8))
+	for i in rows:
+		for k in 32:
+			_ring(deep, lerpf(inner, band, float(i) / rows), lerpf(inner, band, float(i + 1) / rows) - 0.03, k * TAU / 32.0 + 0.001,
+				(k + 1) * TAU / 32.0 - 0.001, 0.014)
+	for k in 48:
+		for i in 2:
+			_ring(pale, band + 2.0 * i, band + 2.0 * i + 1.97, k * TAU / 48.0 + 0.0008, (k + 1) * TAU / 48.0 - 0.0008, TOP - 0.006)
+	# Sixteen points, each half in the light and half gilded, cut into short lengths so that they lie along the ground
+	var points := 16
+	for k in points:
+		var a := k * TAU / points
+		var f := Vector3(sin(a), 0, cos(a))
+		var s := Vector3(f.z, 0, -f.x)
+		var far := band - 0.8 if k % 2 == 0 else lerpf(inner, band, 0.62)
+		var broad := inner * tan(PI / points)
+		for m in 8:
+			var u := float(m) / 8.0
+			var v := float(m + 1) / 8.0
+			var p := f * lerpf(inner, far, u)
+			var q := f * lerpf(inner, far, v)
+			var w0 := s * broad * (1.0 - u)
+			var w1 := s * broad * (1.0 - v)
+			_quad(pale, p - w0, q - w1, q, p, TOP)
+			_quad(trim, p, q, q + w1, p + w0, TOP)
+		if k % 2 == 1:
+			var at := f * lerpf(inner, band, 0.82)
+			_quad(pale, at - f * 1.3, at - s * 0.65, at + f * 1.3, at + s * 0.65, TOP)
+			_spark(lamps, f * (far + 0.6), 0.2, TOP + 0.022)
+	for g in [[inner, inner + 0.35], [band - 0.35, band + 0.05], [radius - 0.4, radius]]:
+		_ring(trim, g[0], g[1], 0.0, TAU, TOP + 0.012)
+	for k in 40:
+		var a := (k + 0.5) * TAU / 40.0
+		_spark(lamps, Vector3(sin(a), 0, cos(a)) * (radius - 0.2), 0.17, TOP + 0.022)
+	_rise = Callable()
+	return _lay(parent, c, radius, [[pale, light], [deep, dark], [trim, bright], [lamps, Build.glow(lamp, 2.2)]])
+
 ## Any other round floor, for a place where something happens. `how` may hold: "inner", a hole in the middle; "bands", how deep
 ## each ring of slabs is; "motif", what is let into it ("gear", "petals", "bolts", "launch", "atlas"); "worn", how many of the slabs have gone; and "salt".
 static func arena(parent: Node3D, c: Vector3, radius: float, light: Material, dark: Material, bright: Material, lamp: Color, how := {}) -> MeshInstance3D:

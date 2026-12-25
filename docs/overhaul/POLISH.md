@@ -8,7 +8,7 @@ STATE: working
 SESSION: 3 of 32
 DOING: a hunt for broken pixels on every world, then more of the weakest places
 PUBLISHED: main eb3aba5; first zip 76,188,107 bytes, sha256 c6269ddf90e6e6ed91de6e0bf296e462da6ec90b3009e12f145f6133f8600fca; second zip 59,373,657 bytes, sha256 c984adefb225faef017c6b23c9c24383ceb510d7c7a21e2fe32fea14d6913713
-NEXT: rings in the lagoons of the extra lands, wind and snow on Tessaly; then starting, stopping and idling; photo mode and the heads-up display; arrival and boss scenes; the heaviest views
+NEXT: fights with the new dust and smoke; space clouds and shields seen with real edge smoothing; the Undermail and the cabin with the new checks (`shimmer.gd`, `pic dots`, `pic fill`); the heads-up display and photo mode at full size; people and robots far away drawn in fewer pieces; three people who stand too close to a wall to be filmed
 
 Keep these five lines true. Set STATE to `working`, with the session's number, as the first thing after the recovery check, commit it and push it. Set it to `finished` as the last thing. A session that opens on
 `working` knows that the one before it was cut off, and DOING says in the middle of what.
@@ -103,3 +103,5 @@ One line a session: number, what was finished, what was published. Keep this hea
   files. Published three times, last from 8592028.
 - 2 (25 December): the Excavator, Executor, Receiver and Juggernaut move like what they are; danger is marked on the ground in one clear way; the first fight has somebody to rescue; music two to four times as long; zoom and bigger raiders in space;
   worlds load in three quarters of the time; everybody looks at whoever speaks, walks without sliding and stands on slopes; conversations have a camera, and robots wait until they are over; a cottage and a skeleton cleared off the roads. Published four times, last from 69aea6b. Rain that splashes and water that ripples came after that.
+- 3 (25 December): clear water with rings and splashes, rain and snow that stop at roofs; the ship is seen to land and take off, every boss is introduced; Jax skids to a stop and has habits while he waits; a fifth to a third fewer drawing orders in the
+  towns with the same picture; 575 pairs of shimmering faces and the black dots on people far away are gone; shade is no longer blue on Oriel, Haven and Verdance; conversations show faces again after a slip of the same day. Published twice.

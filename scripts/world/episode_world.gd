@@ -131,12 +131,16 @@ func _open(flag: String, title: String) -> void:
 	elif title != "":
 		hud.show_area(title)
 
-## Wakes a boss. The first time, the camera takes it in from top to toe before it begins.
-func _meet(foe: Node3D) -> void:
+## The camera takes a boss in from top to toe, the first time only.
+func _present(foe: Node3D) -> void:
 	var key := "seen_" + String(foe.get("display_name"))
 	if BossReveal.wanted and not Game.flags.has(key):
 		Game.flags[key] = true
 		await BossReveal.play(self, foe)
+
+## Shows a boss and wakes it.
+func _meet(foe: Node3D) -> void:
+	await _present(foe)
 	if not foe.get("active"):
 		foe.call("activate")
 

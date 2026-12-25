@@ -1283,10 +1283,12 @@ func _start_fight() -> void:
 	_set_checkpoint(Ashlands.point(Ashlands.CALDERA_GATE.x, Ashlands.CALDERA_GATE.y + 6.0, 0.5), PI)
 	hud.show_area("MAGMAW")
 	Sfx.set_music("battle")
-	if magmaw._state != "submerged":
-		magmaw.active = false
-	await _meet(magmaw)
-	magmaw.active = true
+	if magmaw._state == "submerged":
+		await _meet(magmaw)
+	else:
+		if not magmaw.active:
+			await _present(magmaw)
+		magmaw.active = true
 	Game.notify.emit("Break the collar spikes when its head is down. Freeze its head with the Frost Lance to pin it. Jump the lava rings.",
 		Color(1.0, 0.7, 0.35))
 

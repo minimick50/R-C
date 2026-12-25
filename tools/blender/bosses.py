@@ -105,14 +105,117 @@ if want("excavator"):
         for j in range(3):
             b += [cy("dark_trim", (1.3 * s - 0.28 + j * 0.28, 1.6, -0.95), (1.3 * s - 0.28 + j * 0.28, 1.95, -1.0), 0.15, 0.15), el("glow_vent", (1.3 * s - 0.28 + j * 0.28, 1.94, -1.0), (0.11, 0.05, 0.11), 12, 6)]
         b += bolts([(1.84 * s, 0.55, z) for z in (-1.4, -0.5, 0.4, 1.2)], 0.08, (0.5, 1, 1))
+    # Rams and hoses that hold the cutter up, and a grab rail round the engine deck
+    for s in (1, -1):
+        b += [cy("dark_trim", (1.25 * s, 0.75, 0.4), (1.02 * s, 0.35, 1.9), 0.17, 0.17), cy("steel_drill", (1.02 * s, 0.35, 1.9), (0.86 * s, 0.1, 2.55), 0.1, 0.1), el("metal_frame", (1.25 * s, 0.75, 0.4), (0.26, 0.26, 0.26), 16, 10),
+              tb("rubber_hose", [(0.5 * s, 0.9, 1.8), (0.72 * s, 1.05, 2.4), (0.6 * s, 0.5, 2.75)], [0.07] * 3, 10), tb("metal_frame", [(1.75 * s, 0.95, -2.0), (1.8 * s, 1.35, -1.95), (1.8 * s, 1.35, 0.3), (1.75 * s, 0.95, 0.4)], [0.045] * 4, 8)]
     t.add("body", b)
-    dr = [cy("metal_frame", (0, 0, -0.25), (0, 0, 0.5), 0.72, 0.8, 28), rg("dark_trim", (0, 0, 0.5), (0, 0, 1), 0.76, 0.1, 32), tb("steel_drill", [(0, 0, 0.5), (0, 0, 1.4), (0, 0, 2.4), (0, 0, 3.05)], [0.7, 0.5, 0.22, 0.02], 28)]
-    for k in range(3):
-        pts = [(math.cos(a) * (0.74 - 0.7 * u), math.sin(a) * (0.74 - 0.7 * u), 0.5 + 2.4 * u) for u, a in [(i / 26, k * 2.094 + i / 26 * 7.0) for i in range(27)]]
-        dr.append(tb("metal_frame", pts, [0.1 * (1 - 0.8 * i / 26) for i in range(27)], 8))
-    t.add("drill", dr)
-    t.corners("leg", lambda sz: mech.leg((0, 0, 0), (1.3, 1.0, 0), (1.3, -2.62, 0), -3.05, 0.46, "paint_krell", "metal_frame"))
-    t.done(1.0, {"body": (0, 3.2, 0), "drill": (0, 3.0, 2.3), "leg_f_r": (1.9, 3, 1.6), "leg_f_l": (-1.9, 3, 1.6), "leg_b_r": (1.9, 3, -1.6), "leg_b_l": (-1.9, 3, -1.6)}, ((0, 2.6, 0.5), 13.5, -34))
+
+    def cone(Q, off=0.0):
+        z = Q[:, 2]
+        r, a = np.hypot(Q[:, 0], Q[:, 1]), np.arctan2(Q[:, 1], Q[:, 0])
+        R = np.interp(z, [-0.1, 0.5, 0.75, 1.6, 2.6, 3.4, 3.7], [1.1, 1.24, 1.2, 0.88, 0.5, 0.16, 0.02])
+        turn = np.cos(3 * a - 4.6 * np.log(4.4 - np.minimum(z, 3.7) + 0.3) * 3.0)
+        fin = np.clip((turn - 0.62) / 0.38, 0, 1) ** 0.6 * np.interp(z, [0.5, 0.8, 3.2, 3.7], [0.0, 0.25, 0.09, 0.0])
+        return np.maximum(r - R - fin - off, np.maximum(-0.1 - z, z - 3.72)) * 0.6
+
+    def bits(Q):
+        """Carbide teeth sitting on the three fins."""
+        out = []
+        for k in range(3):
+            for z in np.arange(0.95, 3.3, 0.3):
+                a = (4.6 * math.log(4.4 - z + 0.3) * 3.0 + k * math.tau) / 3
+                R = float(np.interp(z, [0.75, 1.6, 2.6, 3.4], [1.2, 0.88, 0.5, 0.16])) + float(np.interp(z, [0.8, 3.2], [0.25, 0.09]))
+                c, n = (math.cos(a) * R, math.sin(a) * R, z), (math.cos(a), math.sin(a), 0.55)
+                out.append(cap(Q, c, (c[0] + n[0] * 0.17, c[1] + n[1] * 0.17, c[2] + n[2] * 0.17), 0.085, 0.025))
+        return np.min(np.stack(out), axis=0)
+
+    def collar(Q):
+        r = np.hypot(Q[:, 0], Q[:, 1])
+        d = smax(r - 1.3, np.abs(Q[:, 2] + 0.12) - 0.3, 0.1)
+        a = np.arctan2(Q[:, 1], Q[:, 0])
+        k = np.round(a / (math.tau / 12)) * (math.tau / 12)
+        nut = np.stack([Q[:, 0] * np.cos(k) + Q[:, 1] * np.sin(k), -Q[:, 0] * np.sin(k) + Q[:, 1] * np.cos(k), Q[:, 2]], axis=1)
+        return np.minimum(d, disc(nut, (1.12, 0, 0.2), Z, 0.09, 0.08, 0.02))
+    span((-1.8, -1.8, -0.8), (1.8, 1.8, 4.0))
+    t.add("drill", [piece("steel_drill", cone, 12000, 0.036, 0.12), piece("brass_trim", bits, 3600, 0.02, 0.08), piece("paint_krell", collar, 3200, 0.034, 0.12), cy("dark_trim", (0, 0, -0.75), (0, 0, -0.35), 0.8, 0.95, 32)])
+
+    # The tracks: 1.4 wide, wheels at z = +-1.95 and y = 1.12.  The links are laid along the run by the game (TrackRun)
+    TX, TY, TZ, TR = 2.75, 1.12, 1.95, 1.0
+
+    def oval(Q):
+        """How far from the line between the two big wheels, seen from the side."""
+        return np.hypot(np.maximum(np.abs(Q[:, 2]) - TZ, 0), Q[:, 1] - TY)
+
+    def frame(Q):
+        P = sym(Q)
+        x = np.abs(P[:, 0] - TX)
+        plate = smax(oval(P) - 0.52, x - 0.4, 0.08)
+        for z in (-0.95, 0.0, 0.95):
+            plate = np.maximum(plate, -np.maximum(np.hypot(P[:, 2] - z, P[:, 1] - TY) - 0.27, 0.3 - x))
+        cross = np.minimum(box(P, (0, 1.45, 0), (1.95, 0.5, 1.55), 0.16), np.minimum(cap(P, (0, 1.12, 1.15), (TX, 1.12, 1.15), 0.27), cap(P, (0, 1.12, -1.15), (TX, 1.12, -1.15), 0.27)))
+        cross = groove(cross, np.abs(np.abs(P[:, 2]) - 0.8), 0.05, 0.05)
+        hang = np.min(np.stack([box(P, (TX, 0.62, z), (0.16, 0.34, 0.1), 0.04) for z in (-1.1, 0, 1.1)]), axis=0)
+        return np.min(np.stack([plate, cross, hang]), axis=0)
+
+    def ringed(Q):
+        r = np.hypot(Q[:, 0], Q[:, 2])
+        return np.minimum(smax(r - 1.55, np.abs(Q[:, 1] - 2.1) - 0.2, 0.06), np.maximum(np.abs(((np.arctan2(Q[:, 0], Q[:, 2]) / math.tau * 40) % 1.0) - 0.5) * 0.24 - 0.06, np.maximum(np.abs(r - 1.6) - 0.09, np.abs(Q[:, 1] - 2.02) - 0.1)))
+
+    def guard(Q, lo, hi, wide):
+        P = sym(Q)
+        d = np.maximum(np.maximum(oval(P) - hi, lo - oval(P)), np.abs(P[:, 0] - TX) - wide)
+        # Over the top and down round both ends, higher in front so that it can climb
+        return np.maximum(d, np.where(P[:, 2] > 0, 1.25, 1.0) - P[:, 1])
+
+    def fender(Q):
+        lip = guard(Q, 1.3, 1.52, 0.86)
+        lip = np.maximum(lip, -guard(Q, 1.0, 1.42, 0.78))
+        return lip + 0.012 * noise3(Q, 1.2)
+
+    def stripes(Q):
+        P = sym(Q)
+        band = np.maximum(np.abs(P[:, 0] - TX - 0.86) - 0.03, np.maximum(np.abs(oval(P) - 1.41) - 0.10, np.where(P[:, 2] > 0, 1.3, 1.05) - P[:, 1]))
+        along = np.where(np.abs(P[:, 2]) < TZ, P[:, 2], np.sign(P[:, 2]) * (TZ + 1.41 * np.arctan2(np.abs(P[:, 2]) - TZ, np.maximum(P[:, 1] - TY, 1e-3))))
+        return np.maximum(band, np.abs(((along + (oval(P) - 1.41)) / 0.62) % 1.0 - 0.5) * 0.62 - 0.155)
+
+    def step_(Q):
+        P = sym(Q)
+        rungs = np.min(np.stack([cap(P, (TX + 0.98, y, -0.4), (TX + 0.98, y, 0.2), 0.045) for y in (1.0, 1.4, 1.8)]), axis=0)
+        return np.minimum(rungs, np.minimum(cap(P, (TX + 0.98, 0.9, -0.4), (TX + 0.85, 2.4, -0.4), 0.04), cap(P, (TX + 0.98, 0.9, 0.2), (TX + 0.85, 2.4, 0.2), 0.04)))
+    span((-4.0, -0.1, -4.0), (4.0, 3.2, 4.0))
+    t.add("chassis", [piece("hull_dark", frame, 9000, 0.05, 0.16), piece("metal_frame", ringed, 5000, 0.04, 0.14), piece("paint_krell", fender, 9000, 0.045, 0.15), piece("dark_trim", stripes, 4200, 0.03, 0.1), piece("metal_frame", step_, 1800, 0.026, 0.09)]
+          + [el("glow_lamp", (TX * s, 1.95, 3.24), (0.22, 0.18, 0.14), 18, 10) for s in (1, -1)] + [rg("metal_frame", (TX * s, 1.95, 3.2), (0, 0.35, 1), 0.23, 0.06, 24, 6) for s in (1, -1)])
+
+    def sprocket(Q):
+        r, a = np.hypot(Q[:, 1], Q[:, 2]), np.arctan2(Q[:, 2], Q[:, 1])
+        x = np.abs(Q[:, 0])
+        tooth = 0.10 * np.clip(np.cos(a * 13) * 2.2, -1, 1)
+        d = smax(r - 0.80 - tooth, np.abs(x - 0.34) - 0.09, 0.03)
+        web = np.maximum(r - 0.72, x - 0.26)
+        k = np.round(a / (math.tau / 6)) * (math.tau / 6)
+        hole = np.hypot(Q[:, 1] * np.cos(k) + Q[:, 2] * np.sin(k) - 0.46, -Q[:, 1] * np.sin(k) + Q[:, 2] * np.cos(k)) - 0.14
+        web = np.maximum(web, -hole)
+        return np.min(np.stack([d, web, smax(r - 0.24, x - 0.52, 0.05)]), axis=0)
+    span((-0.8, -1.1, -1.1), (0.8, 1.1, 1.1))
+    t.add("wheel", [piece("metal_frame", sprocket, 6000, 0.024, 0.08), cy("paint_krell", (-0.56, 0, 0), (0.56, 0, 0), 0.13, 0.13, 20)])
+
+    def roller(Q):
+        r, x = np.hypot(Q[:, 1], Q[:, 2]), np.abs(Q[:, 0])
+        return np.minimum(smax(r - 0.36, np.abs(x - 0.32) - 0.13, 0.05), smax(r - 0.2, x - 0.5, 0.04))
+    span((-0.7, -0.5, -0.5), (0.7, 0.5, 0.5))
+    t.add("roller", [piece("metal_frame", roller, 1800, 0.022, 0.07)])
+
+    def shoe(Q):
+        d = box(Q, (0, 0.0, 0), (0.68, 0.055, 0.215), 0.03)
+        ridge = box(Q, (0, -0.10, 0.02), (0.66, 0.075, 0.045), 0.02)
+        lugs = np.min(np.stack([box(sym(Q), (x, 0.09, 0), (0.05, 0.075, 0.2), 0.03) for x in (0.18, 0.5)]), axis=0)
+        pins = cap(Q, (-0.7, 0.06, 0.215), (0.7, 0.06, 0.215), 0.045)
+        return np.min(np.stack([d, ridge, lugs, pins]), axis=0)
+    span((-0.9, -0.3, -0.4), (0.9, 0.3, 0.4))
+    t.add("link", [piece("dark_trim", shoe, 900, 0.016, 0.05)])
+    pl = {"body": (0, 3.2, 0), "drill": (0, 3.0, 2.3), "chassis": (0, 0, 0)}
+    t.done(1.0, pl, ((0, 2.4, 0.6), 14.5, -34))
 
 if want("juggernaut"):
     t = Boss("boss_juggernaut")
@@ -405,11 +508,138 @@ if want("executor"):
         b += [cy("dark_trim", (1.5 * s, 2.4, -3.2), (1.6 * s, 4.0, -3.7), 0.32, 0.25), rg("brass_trim", (1.6 * s, 4.0, -3.7), (0, 1, -0.3), 0.26, 0.07, 24, 6), el("glow_lamp", (1.5 * s, 0.1, 3.85), (0.4, 0.28, 0.2), 18, 10), bx("glow_vent", (3.58 * s, -0.1, -0.8), (0.12, 0.6, 2.6), 0.4, n=4), bx("metal_frame", (3.5 * s, 0.6, 1.0), (0.9, 1.0, 1.6), 0.4)]
         b += bolts([(3.42 * s, 0.35, z) for z in (-2.8, 1.9)], 0.13, (0.5, 1, 1))
     b += [bx("brass_trim", (0, 0.35, 4.02), (1.5, 0.6, 0.14), 0.4, n=4)]
+    # Chairwoman Crane's machine takes after her: a long bill, coat tails, folded wings over the guns, and legs that bend backwards
+    def bill(Q, upper):
+        z = Q[:, 2]
+        u = np.clip((z - 3.3) / 5.3, 0, 1)
+        cy_, w = -0.1 - 1.15 * u ** 1.8, 1.4 * (1 - u) ** 0.75 + 0.06
+        h = (0.82 if upper else 0.5) * (1 - u) ** 0.7 + 0.06
+        gap = 0.07 + 0.05 * (1 - u)
+        y = Q[:, 1] - cy_
+        y = y - gap if upper else -y - gap
+        e = np.sqrt((Q[:, 0] / w) ** 2 + (np.maximum(y, 0) / h) ** 2) - 1
+        d = np.maximum(np.maximum(e * np.minimum(w, h), -y), np.maximum(3.3 - z, z - 8.6)) * 0.7
+        return groove(d, np.abs(Q[:, 0]) - 0.45 * w, 0.05, 0.05)
+
+    def bands(Q):
+        """Three gilt bands let into the bill, and a nostril on either side."""
+        on = np.abs(bill(Q, True)) - 0.05
+        rings = np.min(np.stack([np.maximum(on, np.abs(Q[:, 2] - z) - w) for z, w in ((4.35, 0.11), (5.4, 0.08), (6.35, 0.06))]), axis=0)
+        P = sym(Q)
+        return np.minimum(rings, np.maximum(on - 0.03, np.hypot((P[:, 2] - 4.9) / 2.4, P[:, 1] - 0.22) - 0.1))
+
+    def plume(Q, root, tip, wide, up, sag=0.0):
+        """One long plate, pointed at its end, with a rib down it."""
+        r, e = np.array(root, float), np.array(tip, float)
+        pts = [tuple(r + (e - r) * u + np.array([0, sag * math.sin(u * math.pi), 0])) for u in (0, 0.25, 0.5, 0.75, 1)]
+        return blade(Q, pts, [wide * q for q in (0.7, 1.0, 1.0, 0.82, 0.18)], [0.1, 0.1, 0.09, 0.07, 0.04], up)[0]
+
+    TAILS = [((0.34 + 0.62 * k, 0.55 - 0.16 * k, -3.7), (0.42 + 0.95 * k, -1.15 + 0.42 * k, -7.3 + 0.55 * k), 0.4) for k in range(3)]
+    tails = lambda Q: np.min(np.stack([plume(sym(Q), a, e, w, (1, 0.22, 0), 0.5) for a, e, w in TAILS]), axis=0)
+
+    def hems(Q):
+        """Gilt ribs down the tails, and the two buttons at the small of the back."""
+        P = sym(Q)
+        out = [disc(P, (0.62, 0.72, -4.02), (0, 0.25, -1), 0.2, 0.1, 0.03), cap(P, (0.0, 0.5, -4.02), (2.3, 0.28, -3.72), 0.1)]
+        for a, e, w in TAILS:
+            r, e = np.array(a, float), np.array(e, float)
+            q = [tuple(r + (e - r) * u + np.array([0, 0.5 * math.sin(u * math.pi) + 0.1, 0])) for u in (0.04, 0.3, 0.55, 0.8, 0.98)]
+            out.append(chain(P, q, [0.07, 0.07, 0.06, 0.05, 0.03]))
+        return np.min(np.stack(out), axis=0)
+
+    def hips(Q):
+        P = sym(Q)
+        bar = np.minimum(cap(P, (0, -1.5, 0), (2.5, -1.5, 0), 0.55), box(P, (0, -1.3, 0), (1.5, 0.45, 1.5), 0.2))
+        bar = groove(bar, P[:, 0] - 0.9, 0.05, 0.05)
+        return np.minimum(bar, np.min(np.stack([cap(P, (0.5, -1.1, z), (1.7, -1.55, z * 0.3), 0.16) for z in (1.5, -1.5)]), axis=0))
+    span((-4.2, -3.0, -8.0), (4.2, 2.0, 9.0))
+    b += [piece("dark_trim", lambda Q: bill(Q, True), 4200, 0.05, 0.16), piece("dark_trim", lambda Q: bill(Q, False), 2400, 0.05, 0.16), piece("brass_trim", bands, 2600, 0.03, 0.1),
+          piece("enamel_white", tails, 7000, 0.055, 0.15), piece("brass_trim", hems, 4200, 0.04, 0.12), piece("metal_frame", hips, 4200, 0.055, 0.16)]
     t.add("hull", b)
-    t.pair("cannon", [hl(lambda x, y, z: "paint_krell" if y > 0.45 else "hull_dark", [(-1.3, (0, 0.5, 0.5)), (-0.8, (0, 0.72, 0.68)), (0.8, (0, 0.72, 0.68)), (1.3, (0, 0.55, 0.5))], 4.0, 0.2, 28), *[q for x in (-0.35, 0.35) for q in (cy("metal_frame", (x, 0, 1.0), (x, 0, 2.9), 0.19, 0.16), cy("dark_trim", (x, 0, 2.75), (x, 0, 3.05), 0.24, 0.26), cy("glow_vent", (x, 0, 3.03), (x, 0, 3.07), 0.15, 0.15), rg("dark_trim", (x, 0, 1.5), (0, 0, 1), 0.2, 0.05, 20, 6))], bx("metal_frame", (-0.6, 0, 0), (0.6, 0.6, 0.9), 0.5)])
-    t.corners("leg", lambda sz: mech.leg((0, 0, 0), (3.0, 0.6, 3.0 * sz), (3.0, -5.6, 3.0 * sz), -6.28, 0.80, "hull_dark", "paint_krell"))
+
+    WING = [((0.98, 0.62 - 0.22 * k, 1.35 - 0.12 * k), (1.32 - 0.03 * k, 1.35 - 0.78 * k, -5.6 + 0.75 * k), 0.42 - 0.015 * k) for k in range(5)]
+
+    def wing(Q):
+        d = np.min(np.stack([plume(Q, a, e, w, (0.12, 1, 0), 0.25) + 0.0 * k for k, (a, e, w) in enumerate(WING)]), axis=0)
+        return np.minimum(d, ell(Q, (0.98, 0.2, 1.3), (0.3, 0.95, 0.95)))
+
+    def wing_ribs(Q):
+        out = [hoop(Q, (1.2, 0.2, 1.3), X, 0.62, 0.07), disc(Q, (1.27, 0.2, 1.3), X, 0.24, 0.08, 0.03)]
+        for a, e, w in WING:
+            r, e = np.array(a, float), np.array(e, float)
+            out.append(chain(Q, [tuple(r + (e - r) * u + np.array([0.09, 0.25 * math.sin(u * math.pi), 0])) for u in (0.14, 0.4, 0.7, 0.97)], [0.06, 0.06, 0.05, 0.025]))
+        return np.min(np.stack(out), axis=0)
+    span((-0.6, -4.0, -6.4), (2.4, 2.6, 2.8))
+    t.pair("cannon", [hl(lambda x, y, z: "paint_krell" if y > 0.45 else "hull_dark", [(-1.3, (0, 0.5, 0.5)), (-0.8, (0, 0.72, 0.68)), (0.8, (0, 0.72, 0.68)), (1.3, (0, 0.55, 0.5))], 4.0, 0.2, 28), *[q for x in (-0.35, 0.35) for q in (cy("metal_frame", (x, 0, 1.0), (x, 0, 2.9), 0.19, 0.16), cy("dark_trim", (x, 0, 2.75), (x, 0, 3.05), 0.24, 0.26), cy("glow_vent", (x, 0, 3.03), (x, 0, 3.07), 0.15, 0.15), rg("dark_trim", (x, 0, 1.5), (0, 0, 1), 0.2, 0.05, 20, 6))], bx("metal_frame", (-0.6, 0, 0), (0.6, 0.6, 0.9), 0.5), piece("enamel_white", wing, 7000, 0.055, 0.15), piece("brass_trim", wing_ribs, 3600, 0.035, 0.12)])
+
+    # A leg hangs straight down from its hip: the game bends it.  Thigh 2.9 long, shin 3.2, and the ankle 0.72 above the sole
+    TH, SH, AN = 2.9, 3.2, 0.72
+
+    def drum(Q):
+        """The feathered part of a crane's leg, in armour: deep at the hip and drawn in at the knee."""
+        y = -Q[:, 1]
+        r = np.interp(y, [-0.75, -0.3, 0.5, 1.4, 2.2, 2.6], [0.5, 0.92, 1.05, 0.86, 0.56, 0.46])
+        r = r - 0.05 * np.clip(np.cos(y * math.tau / 0.62), 0, 1) ** 6 * (y > 0.4)
+        d = (np.sqrt((Q[:, 0] / 0.82) ** 2 + ((Q[:, 2] + 0.1) / 1.05) ** 2) - r) * 0.72
+        return smax(d, np.maximum(-0.75 - y, y - 2.6), 0.06)
+
+    def garter(Q):
+        y = -Q[:, 1]
+        r = np.interp(y, [2.2, 2.6], [0.6, 0.52])
+        band = np.maximum(np.abs(np.sqrt((Q[:, 0] / 0.82) ** 2 + ((Q[:, 2] + 0.1) / 1.05) ** 2) - r) * 0.8 - 0.06, np.abs(y - 2.42) - 0.13)
+        cap_ = np.minimum(disc(Q, (0.86, 0, -0.05), X, 0.55, 0.12, 0.05), hoop(Q, (0.98, 0, -0.05), X, 0.36, 0.06))
+        nuts = np.min(np.stack([ball(Q, (0.97, 0.46 * math.sin(a), -0.05 + 0.46 * math.cos(a)), 0.06) for a in np.arange(8) * math.tau / 8]), axis=0)
+        return np.min(np.stack([band, cap_, nuts]), axis=0)
+
+    def thigh_steel(Q):
+        d = cap(Q, (0, -2.3, 0), (0, -TH, 0), 0.36)
+        ram = np.minimum(cap(Q, (0, -0.9, 0.98), (0, -2.0, 0.62), 0.13), cap(Q, (0, -2.0, 0.62), (0, -2.75, 0.4), 0.075))
+        return np.min(np.stack([d, ram, disc(Q, (0, -TH, 0), X, 0.44, 0.52, 0.05), disc(Q, (0, 0, 0), X, 0.6, 0.86, 0.06)]), axis=0)
+    span((-1.4, -4.8, -1.8), (1.6, 1.2, 1.8))
+    t.pair("thigh", [piece("hull_dark", drum, 5200, 0.045, 0.14), piece("brass_trim", garter, 3600, 0.034, 0.11), piece("metal_frame", thigh_steel, 3600, 0.04, 0.12)])
+
+    def shin_bone(Q):
+        rods = np.minimum(cap(sym(Q), (0.2, -0.2, -0.12), (0.12, -SH + 0.3, -0.1), 0.15, 0.13), cap(Q, (0, -0.1, 0.12), (0, -SH + 0.1, 0.06), 0.24, 0.2))
+        ties = np.min(np.stack([box(Q, (0, -y, -0.02), (0.36, 0.07, 0.3), 0.04) for y in (0.75, 1.45, 2.15)]), axis=0)
+        return np.min(np.stack([rods, ties, disc(Q, (0, 0, 0), X, 0.34, 0.6, 0.05), disc(Q, (0, -SH, 0), X, 0.34, 0.42, 0.05)]), axis=0)
+
+    def greave(Q):
+        """A scaled plate down the front, like the scales on a bird's shank."""
+        y = -Q[:, 1]
+        w = np.interp(y, [0.45, 0.8, 2.2, 2.75], [0.4, 0.46, 0.34, 0.26])
+        lap = 0.07 * (((y - 0.45) / 0.33) % 1.0)
+        d = np.sqrt((Q[:, 0] / w) ** 2 + ((Q[:, 2] - 0.12) / (w * 0.95 + lap)) ** 2) - 1
+        return np.maximum(np.maximum(d * 0.3, np.abs(y - 1.6) - 1.17), 0.16 - Q[:, 2])
+
+    def kneecap(Q):
+        P = sym(Q)
+        spur = chain(Q, [(0, 0.05, -0.3), (0, 0.35, -0.72), (0, 0.78, -0.98)], [0.3, 0.2, 0.03], 0.05)
+        return np.minimum(spur, np.minimum(disc(P, (0.6, 0, 0), X, 0.27, 0.09, 0.03), disc(P, (0.42, -SH, 0), X, 0.22, 0.09, 0.03)))
+    t.pair("shin", [piece("metal_frame", shin_bone, 4200, 0.034, 0.11), piece("paint_krell", greave, 3600, 0.032, 0.1), piece("brass_trim", kneecap, 2200, 0.032, 0.1)])
+
+    TOES = [(0.0, 2.05), (0.52, 1.8), (-0.52, 1.8), (math.pi, 1.15)]
+
+    def toes(Q):
+        out = [ell(Q, (0, -0.08, 0), (0.4, 0.42, 0.42))]
+        for a, L in TOES:
+            s, c = math.sin(a), math.cos(a)
+            pt = lambda u, y: (s * L * u, y, c * L * u)
+            out.append(chain(Q, [pt(0.05, -0.1), pt(0.34, -0.2), pt(0.62, -0.5), pt(0.8, -0.54)], [0.28, 0.24, 0.2, 0.17], 0.05))
+            out += [ell(Q, pt(u, y), (0.27, 0.24, 0.27)) for u, y in ((0.36, -0.22), (0.63, -0.47))]
+        return np.min(np.stack(out), axis=0)
+
+    def claws(Q):
+        out = []
+        for a, L in TOES:
+            s, c = math.sin(a), math.cos(a)
+            out.append(chain(Q, [(s * L * 0.76, -0.47, c * L * 0.76), (s * L * 0.93, -0.5, c * L * 0.93), (s * L * 1.06, -0.68, c * L * 1.06)], [0.2, 0.14, 0.03], 0.04))
+            out.append(box(Q, (s * L * 0.62, -0.68, c * L * 0.62), (0.2, 0.05, 0.2), 0.03))
+        return np.maximum(np.min(np.stack(out), axis=0), -AN - Q[:, 1])
+    span((-1.8, -1.1, -1.9), (1.8, 0.8, 2.6))
+    t.pair("foot", [piece("hull_dark", toes, 5200, 0.036, 0.12), piece("brass_trim", claws, 2600, 0.03, 0.1)])
     t.add("drone", [el("enamel_white", (0, 0.03, 0), (0.62, 0.44, 0.62), 28, 16), rg("brass_trim", (0, 0, 0), (0, 1, 0), 0.68, 0.09, 40, 8), rg("dark_trim", (0, 0, 0.5), (0, 0, 1), 0.23, 0.06, 26, 6), bx("dark_trim", (0, 0.45, -0.05), (0.2, 0.14, 0.4), 0.5)] + [tb("brass_trim", [(0.6 * s, 0.05, -0.1), (0.95 * s, 0.25, -0.3)], [0.06, 0.01], 7) for s in (1, -1)])
-    t.done(1.5, {"hull": (0, 6.5, 0), "cannon_r": (4.1, 7.1, 1), "cannon_l": (-4.1, 7.1, 1), "leg_f_r": (3.2, 6, 3.2), "leg_f_l": (-3.2, 6, 3.2), "leg_b_r": (3.2, 6, -3.2), "leg_b_l": (-3.2, 6, -3.2), "drone": (7, 9.5, 0)}, ((0, 4.8, 0), 27.0, -34))
+    pl = {"hull": (0, 6.5, 0), "cannon_r": (4.1, 7.1, 1), "cannon_l": (-4.1, 7.1, 1), "thigh_r": (2.4, 5.0, 0), "thigh_l": (-2.4, 5.0, 0), "shin_r": (4.4, 5.0, 0), "foot_r": (4.4, 1.8, 0), "drone": (7, 9.5, 0)}
+    t.done(1.5, pl, ((0, 5.0, 0), 27.0, -38))
 
 if want("liquidator"):
     t = Boss("boss_liquidator")
@@ -493,19 +723,184 @@ if want("liquidator"):
     t.done(1.5, {"hull": (0, 0, 0), "turret_r": (5.6, 0.2, 3), "turret_l": (-5.6, 0.2, 3)}, ((0, 1.2, 0.5), 27.0, -36))
 
 if want("receiver"):
+    # A strongroom that walks: a vault door for a face, deposit boxes down its flanks, claws to take things with, and six crab's legs
     t = Boss("boss_receiver")
-    b = [hl("plates_hull", [(-4.1, (0, 2.8, 1.0)), (-3.4, (0, 3.4, 1.28)), (0, (0, 3.6, 1.36)), (3.4, (0, 3.35, 1.25)), (5.4, (-0.2, 2.2, 0.85)), (6.4, (-0.35, 1.2, 0.5))], 5.0, 0.4, 48), belt("paint_krell", [(-4.1, (0, 2.8, 1.0)), (-3.4, (0, 3.4, 1.28)), (0, (0, 3.6, 1.36)), (3.4, (0, 3.35, 1.25)), (5.4, (-0.2, 2.2, 0.85)), (6.4, (-0.35, 1.2, 0.5))], 0.8, 0.22), belt("dark_trim", [(-4.1, (0, 2.8, 1.0)), (-3.4, (0, 3.4, 1.28)), (0, (0, 3.6, 1.36)), (3.4, (0, 3.35, 1.25)), (5.4, (-0.2, 2.2, 0.85)), (6.4, (-0.35, 1.2, 0.5))], -0.9, 0.14), bx("deck_top", (0, 1.35, -1.6), (4.4, 0.4, 4.4), 0.35, n=6), cy("dark_trim", (0, 1.2, -3.0), (0, 2.6, -3.5), 0.45, 0.36), rg("metal_frame", (0, 2.6, -3.5), (0, 1, -0.3), 0.36, 0.08, 28), rg("metal_frame", (0, -1.35, 0.5), (0, 1, 0), 2.0, 0.24, 48, 8)]
+    Y0 = 0.3
+
+    def carapace(Q):
+        q = np.abs(np.stack([Q[:, 0] / 3.65, (Q[:, 1] - Y0) / 1.55, (Q[:, 2] - 0.2) / 4.75], axis=1))
+        k = (q[:, 0] ** 3.4 + q[:, 1] ** 2.6 + q[:, 2] ** 3.4) ** (1 / 3.4)
+        # Four plates, each lapped over the one behind it
+        lap = 0.13 * (((Q[:, 2] + 4.6) / 2.35) % 1.0)
+        return smax((k - 1.0) * 1.5 - lap, -1.15 - Q[:, 1], 0.12)
+
+    def shell(Q):
+        d = carapace(Q)
+        return np.maximum(d, -(np.hypot(Q[:, 0], Q[:, 1] + 0.1) - 1.95 + 10.0 * (Q[:, 2] < 4.1)))
+
+    def rivets(Q):
+        P = sym(Q)
+        on = carapace(P)
+        out = np.full(len(Q), 9.0)
+        for z in (-3.98, -1.62, 0.72, 3.08):
+            for a in np.linspace(0.25, 1.3, 7):
+                x, y = 3.65 * math.cos(a) ** 0.62, Y0 + 1.55 * math.sin(a) ** 0.75
+                out = np.minimum(out, np.linalg.norm(P - V(x, y, z), axis=1) - 0.26)
+        return np.maximum(np.maximum(on - 0.07, -on - 0.05), out + 0.16)
+
+    def skirt(Q):
+        """A yellow kerb round the foot of the shell."""
+        q = (np.abs(Q[:, 0] / 3.78) ** 3.4 + np.abs((Q[:, 2] - 0.2) / 4.9) ** 3.4) ** (1 / 3.4)
+        return smax(np.abs(q - 0.985) * 3.4 - 0.13, np.abs(Q[:, 1] + 0.98) - 0.2, 0.05)
+
+    def chevrons(Q):
+        q = (np.abs(Q[:, 0] / 3.78) ** 3.4 + np.abs((Q[:, 2] - 0.2) / 4.9) ** 3.4) ** (1 / 3.4)
+        band = np.maximum(np.abs(q - 0.985) * 3.4 - 0.16, np.abs(Q[:, 1] + 0.98) - 0.15)
+        along = np.where(np.abs(Q[:, 0]) / 3.78 > np.abs(Q[:, 2] - 0.2) / 4.9, Q[:, 2], Q[:, 0])
+        return np.maximum(band, np.abs(((along + Q[:, 1]) / 0.72) % 1.0 - 0.5) * 0.72 - 0.17)
+
+    def under(Q):
+        """The keel: hip blocks, and the cradle the core hangs in."""
+        P = sym(Q)
+        d = box(P, (0, -1.15, 0.2), (2.7, 0.35, 4.0), 0.2)
+        for z in (3.4, 1.6, -2.9):
+            d = np.minimum(d, np.minimum(cap(P, (1.6, -0.95, z), (3.5, -0.6, z), 0.5, 0.56), disc(P, (3.55, -0.6, z), X, 0.68, 0.24, 0.06)))
+        for a in np.arange(4) * math.tau / 4 + math.tau / 8:
+            c, n = math.cos(a), math.sin(a)
+            d = np.minimum(d, chain(Q, [(1.9 * c, -1.3, 0.5 + 1.9 * n), (1.98 * c, -2.1, 0.5 + 1.98 * n), (1.45 * c, -3.05, 0.5 + 1.45 * n)], [0.2, 0.17, 0.05], 0.05))
+        return np.minimum(d, hoop(Q, (0, -1.9, 0.5), Y, 1.98, 0.13))
+
+    def boxes(Q):
+        """The front of every deposit box, in rows between the legs."""
+        P = sym(Q)
+        z = P[:, 2] - 0.25
+        gz, gy = (z / 0.62) - np.round(z / 0.62), np.round((P[:, 1] - 0.12) / 0.5)
+        y = P[:, 1] - 0.12 - gy * 0.5
+        face = np.maximum(np.maximum(np.abs(gz) * 0.62 - 0.265, np.abs(y) - 0.2), np.abs(P[:, 0] - 3.8) - 0.09)
+        return np.maximum(np.maximum(face, np.abs(z) - 2.75), np.abs(P[:, 1] - 0.12) - 0.72)
+
+    def pulls(Q):
+        P = sym(Q)
+        z = P[:, 2] - 0.25
+        gz = z - np.round(z / 0.62) * 0.62
+        y = P[:, 1] - 0.12 - np.round((P[:, 1] - 0.12) / 0.5) * 0.5
+        q = np.stack([P[:, 0] - 3.93, y + 0.03, gz], axis=1)
+        d = np.minimum(hoop(q, (0, 0, 0), X, 0.075, 0.026), box(q, (-0.02, 0.12, 0), (0.025, 0.04, 0.12), 0.01))
+        return np.maximum(np.maximum(d, np.abs(z) - 2.75), np.abs(P[:, 1] - 0.12) - 0.72)
+
+    def rack(Q):
+        P = sym(Q)
+        return np.minimum(box(P, (3.35, 0.12, 0.25), (0.42, 0.86, 2.95), 0.08), disc(Q, (0, -0.1, 4.55), Z, 1.98, 0.55, 0.06))
+
+    def door(Q):
+        C = (0, -0.1, 5.2)
+        d = disc(Q, C, Z, 1.62, 0.3, 0.07)
+        r = np.hypot(Q[:, 0], Q[:, 1] + 0.1)
+        for at in (1.38, 0.62):
+            d = groove(d, r - at, 0.05, 0.07)
+        hinge = np.min(np.stack([cap(Q, (-1.75, y - 0.18, 5.15), (-1.75, y + 0.18, 5.15), 0.2) for y in (-0.75, 0.55)] + [box(Q, (-1.4, y, 5.3), (0.45, 0.13, 0.14), 0.04) for y in (-0.75, 0.55)]), axis=0)
+        frame_ = np.maximum(np.abs(r - 1.86) - 0.17, np.abs(Q[:, 2] - 4.98) - 0.24)
+        return np.min(np.stack([d, hinge, frame_]), axis=0)
+
+    def lock(Q):
+        """Bolts all round the door and the big wheel in the middle."""
+        q = Q + V(0, 0.1, 0)
+        k = math.tau / 12
+        a = np.arctan2(q[:, 1], q[:, 0])
+        a = a - np.round(a / k) * k
+        r = np.hypot(q[:, 0], q[:, 1])
+        f = np.stack([r * np.cos(a), r * np.sin(a), q[:, 2]], axis=1)
+        d = np.minimum(cap(f, (1.12, 0, 5.5), (1.66, 0, 5.5), 0.1), ball(f, (1.86, 0, 5.24), 0.09))
+        k5 = math.tau / 5
+        a5 = np.arctan2(q[:, 1], q[:, 0]) - math.tau / 4
+        a5 = a5 - np.round(a5 / k5) * k5
+        g5 = np.stack([r * np.cos(a5), r * np.sin(a5), q[:, 2]], axis=1)
+        wheel = np.minimum(hoop(q, (0, 0, 5.85), Z, 0.82, 0.085), np.minimum(cap(g5, (0, 0, 5.8), (1.08, 0, 5.85), 0.07), ball(g5, (1.1, 0, 5.85), 0.12)))
+        return np.min(np.stack([d, wheel, cap(q, (0, 0, 5.4), (0, 0, 5.98), 0.2, 0.16)]), axis=0)
+
+    span((-4.6, -3.6, -5.4), (4.6, 2.6, 6.6))
+    b = [piece("plates_hull", shell, 12000, 0.07, 0.2), piece("metal_frame", rivets, 5200, 0.04, 0.13), piece("paint_krell", skirt, 4200, 0.055, 0.16), piece("dark_trim", chevrons, 4200, 0.045, 0.14), piece("metal_frame", under, 9000, 0.06, 0.18),
+         piece("dark_trim", rack, 3000, 0.06, 0.18), piece("plates_hull", boxes, 6000, 0.04, 0.13), piece("brass_trim", pulls, 7000, 0.022, 0.08), piece("metal_frame", door, 7000, 0.045, 0.15), piece("brass_trim", lock, 7000, 0.035, 0.12),
+         cy("dark_trim", (0, 1.6, -3.4), (0, 2.9, -3.8), 0.42, 0.34), rg("metal_frame", (0, 2.9, -3.8), (0, 1, -0.3), 0.34, 0.08, 28), cy("dark_trim", (0, 1.6, 3.0), (0, 2.2, 3.0), 0.75, 0.6, 28), rg("metal_frame", (0, 2.0, 3.0), (0, 1, 0), 0.72, 0.09, 32)]
     for s in (1, -1):
-        b += [bx("glow_vent", (3.56 * s, -0.1, -0.4 + k * 1.1), (0.12, 0.5, 0.5), 0.4, n=3) for k in range(-2, 3)]
-        b += [el("glow_lamp", (1.4 * s, -0.1, 5.85), (0.35, 0.24, 0.2), 16, 8), tb("rubber_hose", [(1.0 * s, 1.2, -2.6), (2.2 * s, 1.9, -3.4), (3.2 * s, 0.8, -3.2)], [0.13] * 3, 10), cy("metal_frame", (3.3 * s, -0.6, 3.0), (3.9 * s, -0.6, 3.0), 0.6, 0.6), cy("metal_frame", (3.3 * s, -0.6, -3.0), (3.9 * s, -0.6, -3.0), 0.6, 0.6)]
-        b += bolts([(3.5 * s, 0.5, z) for z in (-2.4, 2.4)], 0.13, (0.5, 1, 1))
+        b += [el("glow_lamp", (2.55 * s, 0.55, 4.72), (0.32, 0.28, 0.2), 18, 10), rg("metal_frame", (2.55 * s, 0.55, 4.7), (0.25 * s, 0.1, 1), 0.33, 0.07, 26, 6), tb("rubber_hose", [(1.0 * s, 1.75, -2.6), (2.0 * s, 2.3, -3.5), (2.6 * s, 1.2, -3.9)], [0.13] * 3, 10), bx("glow_vent", (1.1 * s, 0.5, -4.52), (1.1, 0.5, 0.12), 0.4, n=4)]
     t.add("hull", b)
     t.add("head", [hl(lambda x, y, z: "paint_krell" if y > 0.55 else "plates_hull", [(-1.3, (0, 1.0, 0.6)), (-0.8, (0, 1.45, 0.82)), (0.6, (0, 1.5, 0.82)), (1.15, (-0.05, 1.3, 0.65))], 4.5, 0.2, 36), bx("dark_trim", (0, 0.1, 1.12), (2.5, 0.68, 0.2), 0.4), cy("metal_frame", (0.9, 0.7, -0.5), (0.95, 1.9, -0.7), 0.06, 0.03), el("glow_red", (0.95, 1.95, -0.7), (0.09, 0.09, 0.09), 10, 8)] + [bx("metal_frame", (1.5 * s, 0.05, 0.1), (0.3, 0.7, 0.9), 0.5) for s in (1, -1)])
     t.pair("pod", [bx("plates_hull", (0, 0, 0), (1.9, 1.35, 2.7), 0.3, n=8), bx("paint_krell", (0, 0.05, -1.3), (1.7, 1.0, 0.2), 0.35), bx("dark_trim", (0, 0.66, 0), (1.6, 0.16, 2.3), 0.3)] + [q for k in range(4) for q in (rg("metal_frame", (-0.45 + (k % 2) * 0.9, 0.76, -0.6 + (k // 2) * 1.2), (0, 1, 0), 0.25, 0.06, 22, 6), tb("paint_red", [(-0.45 + (k % 2) * 0.9, 0.62, -0.6 + (k // 2) * 1.2), (-0.45 + (k % 2) * 0.9, 0.78, -0.6 + (k // 2) * 1.2), (-0.45 + (k % 2) * 0.9, 0.98, -0.6 + (k // 2) * 1.2)], [0.18, 0.18, 0.01], 14))])
-    t.pair("upper", mech.thigh((0, 0, 0), (3.4, 1.8, 0), 0.78, "plates_hull", "paint_krell"))
-    t.pair("knee", mech.knee((0, 0, 0), 0.76, "plates_hull", "paint_krell", mech.V(0, 1, 0), mech.V(1, 0, 0)) + mech.shin((0, 0, 0), (1.15, -7.0, 0), 0.80, "plates_hull", "paint_krell", mech.V(1, 0, 0), -7.78, 1.05))
+
+    # The claws: an arm with its lower jaw, and the jaw that snaps
+    def arm(Q):
+        return np.min(np.stack([ball(Q, (0, 0, 0), 0.62), cap(Q, (0, 0, 0), (0.95, 0.25, 1.25), 0.4, 0.44), disc(Q, (0.95, 0.25, 1.25), Y, 0.56, 0.5, 0.06), cap(Q, (0.95, 0.25, 1.25), (0.6, -0.1, 2.3), 0.4, 0.5)]), axis=0)
+
+    def palm(Q):
+        d = smin(ell(Q, (0.55, -0.2, 2.95), (0.72, 0.62, 0.95)), chain(Q, [(0.8, -0.25, 3.4), (1.0, -0.4, 4.2), (0.62, -0.5, 5.1), (0.08, -0.52, 5.55)], [0.5, 0.42, 0.28, 0.05], 0.05), 0.12)
+        return groove(d, np.abs(Q[:, 1] + 0.3), 0.05, 0.05)
+
+    def teeth_(pts, side):
+        return lambda Q: np.min(np.stack([cap(Q, p, (p[0] + side * 0.3, p[1], p[2] + 0.02), 0.13, 0.03) for p in pts]), axis=0)
+
+    def arm_steel(Q):
+        return np.minimum(np.minimum(cap(Q, (0.35, 0.55, 0.5), (0.7, 0.62, 1.9), 0.13), cap(Q, (0.7, 0.62, 1.9), (0.62, 0.3, 2.7), 0.08)), np.minimum(disc(Q, (0.95, 0.75, 1.25), Y, 0.3, 0.09, 0.03), disc(Q, (0.1, 0.3, 3.05), Y, 0.33, 0.16, 0.04)))
+    span((-1.6, -1.6, -1.0), (2.2, 1.6, 6.2))
+    t.pair("arm", [piece("plates_hull", arm, 4200, 0.05, 0.15), piece("paint_krell", palm, 5200, 0.045, 0.14), piece("metal_frame", arm_steel, 1800, 0.035, 0.11), piece("bone_tooth", teeth_([(0.72, -0.4, 3.95), (0.62, -0.44, 4.4), (0.36, -0.48, 4.85)], -1), 900, 0.03, 0.1)])
+
+    def jaw(Q):
+        return groove(chain(Q, [(0, 0, 0), (-0.42, -0.05, 0.8), (-0.42, -0.15, 1.6), (0.0, -0.22, 2.3)], [0.42, 0.36, 0.24, 0.05], 0.05), np.abs(Q[:, 1] + 0.05), 0.05, 0.05)
+    span((-1.2, -0.9, -0.8), (1.0, 0.8, 2.8))
+    t.pair("jaw", [piece("paint_krell", jaw, 3200, 0.04, 0.13), piece("metal_frame", lambda Q: disc(Q, (0, 0, 0), Y, 0.26, 0.5, 0.04), 700, 0.035, 0.11), piece("bone_tooth", teeth_([(-0.2, -0.08, 0.95), (-0.24, -0.12, 1.4), (-0.1, -0.18, 1.85)], 1), 900, 0.03, 0.1)])
+
+    # A leg hangs straight down from its hip, its outer side towards -Z: the game bends it.  Thigh 3.6 long, shin 7.0, ankle 0.4 above the sole
+    def crab_thigh(Q):
+        y = -Q[:, 1]
+        r = np.interp(y, [-0.2, 0.4, 1.4, 2.6, 3.3], [0.5, 0.62, 0.66, 0.5, 0.42])
+        d = np.sqrt((Q[:, 0] / 0.86) ** 2 + (Q[:, 2] + 0.05) ** 2) - r + 0.05 * np.clip(np.cos((y - 0.2) * math.tau / 1.05), 0, 1) ** 8
+        ridge = np.maximum(np.maximum(np.abs(Q[:, 0]) - 0.12, -Q[:, 2] - r - 0.2), np.maximum(0.35 - y, y - 2.9))
+        return smax(np.minimum(d, np.maximum(ridge, Q[:, 2])), np.maximum(0.05 - y, y - 3.25), 0.06)
+
+    def crab_knee(Q):
+        ram = np.minimum(cap(Q, (0, -0.6, 0.72), (0, -2.0, 0.66), 0.14), cap(Q, (0, -2.0, 0.66), (0, -3.3, 0.36), 0.08))
+        return np.min(np.stack([ram, disc(Q, (0, -3.6, 0), X, 0.52, 0.5, 0.06), cap(Q, (0, -3.0, 0), (0, -3.6, 0), 0.34), disc(Q, (0, 0, 0), X, 0.5, 0.62, 0.06), cap(Q, (0, 0, 0), (0, -0.4, 0), 0.4)]), axis=0)
+
+    def crab_marks(Q):
+        y = -Q[:, 1]
+        r = np.interp(y, [2.6, 3.3], [0.5, 0.42])
+        band = np.maximum(np.abs(np.sqrt((Q[:, 0] / 0.86) ** 2 + (Q[:, 2] + 0.05) ** 2) - r) - 0.05, np.abs(y - 2.95) - 0.17)
+        return np.minimum(band, np.minimum(disc(sym(Q), (0.52, -3.6, 0), X, 0.3, 0.07, 0.03), disc(sym(Q), (0.64, 0, 0), X, 0.3, 0.07, 0.03)))
+    span((-1.2, -4.6, -1.3), (1.2, 0.9, 1.3))
+    t.add("thigh_r", [piece("plates_hull", crab_thigh, 3600, 0.045, 0.14), piece("metal_frame", crab_knee, 3000, 0.04, 0.13), piece("paint_krell", crab_marks, 1500, 0.034, 0.11)])
+
+    bow = lambda y: -0.55 * np.sin(np.clip(y / 7.0, 0, 1) * math.pi) ** 0.9
+
+    def crab_shin(Q):
+        y = -Q[:, 1]
+        r = np.interp(y, [-0.35, 0.5, 1.5, 3.4, 5.4, 6.9], [0.36, 0.6, 0.66, 0.5, 0.33, 0.2])
+        d = np.sqrt((Q[:, 0] / 0.8) ** 2 + (Q[:, 2] - bow(y)) ** 2) - r
+        for at in (2.35, 4.1, 5.6):
+            d = groove(d, y - at, 0.07, 0.09)
+        ridge = np.maximum(np.abs(Q[:, 0]) - 0.1, np.maximum(bow(y) - Q[:, 2] - r - 0.16, np.maximum(0.6 - y, y - 5.4)))
+        return smax(np.minimum(d, np.maximum(ridge, Q[:, 2] - bow(y))) * 0.8, np.maximum(-0.35 - y, y - 6.95), 0.05)
+
+    def crab_shin_marks(Q):
+        y = -Q[:, 1]
+        r = np.interp(y, [0.5, 1.5, 3.4], [0.6, 0.66, 0.5])
+        q = np.sqrt((Q[:, 0] / 0.8) ** 2 + (Q[:, 2] - bow(y)) ** 2) - r
+        spur = chain(Q, [(0, 0.05, -0.3), (0, 0.5, -0.62), (0, 1.05, -0.72)], [0.34, 0.24, 0.03], 0.05)
+        return np.minimum(np.minimum(spur, np.maximum(np.abs(q) - 0.05, np.abs(y - 1.75) - 0.24)), np.maximum(np.abs(q) - 0.05, np.abs(y - 3.0) - 0.08))
+    span((-1.1, -7.6, -1.7), (1.1, 1.4, 1.1))
+    t.add("shin_r", [piece("plates_hull", crab_shin, 4600, 0.045, 0.14), piece("paint_krell", crab_shin_marks, 2200, 0.036, 0.12)])
+
+    def hoof(Q):
+        r = np.hypot(Q[:, 0], Q[:, 2])
+        d = smax(r - np.interp(-Q[:, 1], [-0.25, 0.1, 0.3, 0.4], [0.24, 0.34, 0.56, 0.6]), np.maximum(-Q[:, 1] - 0.4, Q[:, 1] - 0.25), 0.04)
+        k = math.tau / 5
+        a = np.arctan2(Q[:, 0], Q[:, 2])
+        a = a - np.round(a / k) * k
+        f = np.stack([r * np.sin(a), Q[:, 1], r * np.cos(a)], axis=1)
+        return np.minimum(d, np.maximum(chain(f, [(0, -0.1, 0.35), (0, -0.2, 0.75), (0, -0.4, 1.05)], [0.18, 0.14, 0.03], 0.04), -0.4 - Q[:, 1]))
+    span((-1.4, -0.7, -1.4), (1.4, 0.6, 1.4))
+    t.add("foot_r", [piece("metal_frame", hoof, 1800, 0.034, 0.11)])
     t.pair("port", [bx("dark_trim", (-0.35, 0, 0), (0.8, 1.5, 1.5), 0.35, n=7), cy("plates_hull", (-1.8, 0, 0), (-0.6, 0, 0), 0.55, 0.65, 24), rg("paint_krell", (0.0, 0, 0), (1, 0, 0), 0.72, 0.1, 36), *bolts([(0.05, y, z) for y in (-0.6, 0.6) for z in (-0.6, 0.6)], 0.09, (0.5, 1, 1))])
-    pl = {"hull": (0, 8, 0), "head": (0, 9.9, 3), "pod_r": (2.6, 10, -1.8), "pod_l": (-2.6, 10, -1.8), "upper_r": (3.6, 7.4, 3), "upper_l": (-3.6, 7.4, 3), "knee_r": (7.0, 9.2, 3), "knee_l": (-7.0, 9.2, 3), "port_r": (6.6, 6.4, -0.5)}
+    pl = {"hull": (0, 8, 0), "head": (0, 10.5, 3), "pod_r": (2.6, 10, -1.8), "pod_l": (-2.6, 10, -1.8), "arm_r": (2.9, 7.3, 4.4), "arm_l": (-2.9, 7.3, 4.4), "jaw_r": (3.0, 7.3, 7.45), "jaw_l": (-3.0, 7.3, 7.45), "thigh_r": (7.4, 8.0, 0), "shin_r": (9.2, 8.0, 0), "foot_r": (9.2, 1.0, 0), "port_r": (6.6, 6.4, -0.5)}
     t.done(1.5, pl, ((0, 5.8, 1), 31.0, -32))
 
 if want("thunderhead"):

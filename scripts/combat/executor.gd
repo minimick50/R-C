@@ -1,7 +1,7 @@
 class_name Executor
 extends Node3D
-## The Executor: Chairwoman Crane's personal war-walker, a four-legged Krell Board chassis with a
-## glass command cockpit, standing guard at the foot of the Lantern. Crane rides it herself this time.
+## The Executor: Chairwoman Crane's personal war-walker, a Krell Board chassis on two long legs
+## that bend backwards like her own, with a glass command cockpit, standing guard at the foot of the Lantern. Crane rides it herself this time.
 ## A hardlight shield covers it, fed by three orbiting Auditor drones. Hit one drone and the others
 ## cover for it; the shield only drops if all three are shorted together, which takes one Ricochet
 ## Disc throw bouncing between them. Then the walker stalls, cockpit open, for a few seconds.
@@ -16,6 +16,7 @@ signal call_reinforcements
 const MAX_HP := 3000.0
 const EXPOSED_TIME := 7.0
 const SHORT_TIME := 2.6
+const GLASS := Vector3(0, 2.6, 2.4)        # where the dome of the cockpit sits on the hull
 
 var display_name := "THE EXECUTOR"
 var max_hp := MAX_HP
@@ -33,8 +34,9 @@ var exposed := false
 var _player: Player
 var _rig: Node3D
 var _hull: Node3D
-var _legs: Array[Node3D] = []
+var _legs: Stride
 var _cockpit: MeshInstance3D
+var _lamp: OmniLight3D
 var _bubble: MeshInstance3D
 var _light: OmniLight3D
 var _body: StaticBody3D
@@ -100,17 +102,26 @@ func _build() -> void:
 	_hull = Build.pivot(_rig, Vector3(0, 6.5, 0))
 	Models.skin(_hull, "boss_executor", "hull")
 	# The cockpit, with Crane inside: a gold-tinted glass dome
-	_cockpit = Build.sphere(_hull, 1.7, Build.mat(Color(0.95, 0.8, 0.4, 0.55), 0.05, 0.4), Vector3(0, 2.6, 2.4), Vector3(1.2, 0.8, 1.0), 16)
+	_cockpit = Build.sphere(_hull, 1.7, Build.mat(Color(0.95, 0.8, 0.4, 0.55), 0.05, 0.4), GLASS, Vector3(1.2, 0.8, 1.0), 32)
+	_lamp = Build.light(_hull, Vector3(0, 4.0, 3.4), Color(1.0, 0.85, 0.5), 4.0, 6.0)
+	_lamp.visible = false
 	_seat_crane(_hull, Vector3(0, 1.75, 2.05), 0.92)
 	for side in [-1, 1]:
 		var can := Build.pivot(_hull, Vector3(4.1 * side, 0.6, 1.0))
 		Models.skin(can, "boss_executor", "cannon_r" if side > 0 else "cannon_l")
 		_cannons.append(can)
-	for ix in [-1, 1]:
-		for iz in [-1, 1]:
-			var leg := Build.pivot(_rig, Vector3(3.2 * ix, 6.0, 3.2 * iz))
-			Models.skin(leg, "boss_executor", "leg_%s_%s" % ["f" if iz > 0 else "b", "r" if ix > 0 else "l"])
-			_legs.append(leg)
+	_legs = Stride.new()
+	_legs.hull = _hull
+	_legs.upper = 2.9
+	_legs.lower = 3.2
+	_legs.ankle = 0.72
+	_legs.reach = 1.5
+	_legs.floor_y = floor_y
+	_rig.add_child(_legs)
+	for ix in [-1.0, 1.0]:
+		_legs.add_leg("boss_executor", "r" if ix > 0 else "l", Vector3(2.45 * ix, -1.5, 0), Vector3(2.45 * ix, 0, 0.35), Vector3(0, 0.25, -1))
+	_legs.settle()
+	_legs.landed.connect(_footfall)
 	_bubble = Ward.bubble(_rig, 7.2, Color(1.0, 0.78, 0.3), Vector3(0, 6.5, 0), Vector3(1.0, 0.85, 1.0), 1.3)
 	Build.label(_hull, "KRELL BOARD  -  EXECUTIVE", Vector3(0, 3.4, -3.6), Color(1.0, 0.8, 0.3), 48)
 	_light = Build.light(_rig, Vector3(0, 9.0, 5.0), Color(1.0, 0.8, 0.4), 2.4, 20.0)
@@ -224,7 +235,10 @@ func _drop_shield() -> void:
 		Sfx.play("explode", 0.0, 0.6)
 		if _player:
 			_player.shake(0.6))
-	_cockpit.material_override = Build.glow(Color(1.0, 0.85, 0.5, 0.8), 2.5)
+	# The glass slides back, and there she sits
+	tw.parallel().tween_property(_cockpit, "position", GLASS + Vector3(0, 0.55, -2.3), 0.45).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.parallel().tween_property(_cockpit, "rotation:x", -0.5, 0.45)
+	_lamp.visible = true
 	Sfx.play_at("shield", walker_position(), 4.0, 0.5)
 	if _hint_t <= 2.0:
 		_hint_t = 10.0
@@ -235,12 +249,14 @@ func _raise_shield() -> void:
 	exposed = false
 	shield = 1.0
 	Ward.up(_bubble)
-	_cockpit.material_override = null
+	_lamp.visible = false
 	for d in _drones:
 		(d as Drone).shorted_at = -100.0
 	var tw := create_tween()
 	tw.tween_property(_hull, "position:y", 6.5, 0.7).set_trans(Tween.TRANS_SINE)
 	tw.parallel().tween_property(_hull, "rotation:x", 0.0, 0.7)
+	tw.parallel().tween_property(_cockpit, "position", GLASS, 0.4)
+	tw.parallel().tween_property(_cockpit, "rotation:x", 0.0, 0.4)
 	Sfx.play_at("shield", walker_position(), 0.0, 0.8)
 	_set_state("idle")
 
@@ -255,6 +271,7 @@ func _process(delta: float) -> void:
 			return
 		_player = ps[0]
 	_state_t += delta
+	_legs.walk(delta)
 	if _dead:
 		return
 	_place_drones(delta)
@@ -269,8 +286,6 @@ func _process(delta: float) -> void:
 	var want_yaw := atan2(to.x, to.z)
 	if _state != "ram":
 		_rig.rotation.y = lerp_angle(_rig.rotation.y, want_yaw, clampf(delta * 1.6, 0.0, 1.0))
-	for i in _legs.size():
-		_legs[i].rotation.x = sin(_anim * 2.2 + i * 1.6) * 0.06
 	_hull.position.y = 6.5 + sin(_anim * 1.5) * 0.15
 	match _state:
 		"idle":
@@ -295,6 +310,13 @@ func _process(delta: float) -> void:
 			_rig.global_position = _rig.global_position.lerp(Vector3(_home.x, floor_y, _home.z), clampf(delta * 1.5, 0.0, 1.0))
 			if _state_t > 2.0:
 				_set_state("idle")
+
+## Its weight coming down on a foot.
+func _footfall(at: Vector3) -> void:
+	if _dead:
+		return
+	FX.dust(Vector3(at.x, floor_y + 0.15, at.z), 7, 0.9)
+	Sfx.play_at("land_hard", at, -4.0, 0.62)
 
 func _choose_attack() -> void:
 	var pattern: Array
@@ -497,8 +519,8 @@ func _fall() -> void:
 		Sfx.play("explode", 0.0, 0.5))
 	tw.tween_property(_hull, "position:y", 2.4, 1.2).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
 	tw.parallel().tween_property(_hull, "rotation:z", 0.25, 1.2)
-	for l in _legs:
-		tw.parallel().tween_property(l, "rotation:x", 0.5, 1.2)
+	tw.parallel().tween_property(_hull, "rotation:x", 0.0, 1.2)
+	tw.parallel().tween_property(_legs, "splay", 1.0, 0.7)
 	tw.tween_callback(func():
 		FX.ring(Vector3(_rig.global_position.x, floor_y + 0.2, _rig.global_position.z), Color(1.0, 0.7, 0.3), 14.0, 0.8)
 		Sfx.play("explode", 2.0, 0.4)
@@ -531,7 +553,7 @@ func rest_wrecked() -> void:
 	_cockpit.visible = false
 	_hull.position.y = 2.4
 	_hull.rotation.z = 0.25
-	for l in _legs:
-		l.rotation.x = 0.5
+	_legs.splay = 1.0
+	_legs.settle()
 	_light.light_color = Color(1.0, 0.4, 0.2)
 	_light.light_energy = 0.8

@@ -184,8 +184,16 @@ func _wrecks() -> void:
 		var h: Array = HEAPS[k]
 		var heap := solid("wrecks/scrap_a" if k % 2 else "wrecks/scrap_b", at(h[0], h[1], -0.15), turn(h[2]), h[3], bones)
 		heap.name = "Scrap"
-	for q in [["boss_excavator", 58, 40, 200.0, -2.2, -22.0, 1.1],
-			["krell/dropship", -30, 40, 120.0, -1.2, 16.0, 1.1], ["krell/dropship", 60, -62, 300.0, -0.8, -12.0, 1.0],
+	# An Excavator on its side in the dust, one track in the air
+	var digger := StaticBody3D.new()
+	add_child(digger)
+	digger.position = at(58, 40, 0.55)
+	digger.rotation_degrees = Vector3(-6.0, turn(200.0), -34.0)
+	var parts := Boss.assemble(digger, rust)
+	(parts["drill"] as Node3D).rotation_degrees = Vector3(14.0, 0.0, 50.0)
+	Build.collider_box(digger, Vector3(6.6, 2.4, 6.0), Vector3(0, 1.2, 0))
+	Build.collider_box(digger, Vector3(3.8, 3.0, 4.6), Vector3(0, 3.6, 0))
+	for q in [["krell/dropship", -30, 40, 120.0, -1.2, 16.0, 1.1], ["krell/dropship", 60, -62, 300.0, -0.8, -12.0, 1.0],
 			["krell/tower", 100, -40, 60.0, -3.0, 24.0, 0.8]]:
 		var n := prop(q[0], at(q[1], q[2], q[4]), turn(q[3]), q[6], Vector3(6.0, 4.4, 7.0), rust)
 		n.rotation_degrees.z = q[5]

@@ -74,6 +74,7 @@ func run(L) -> void:
 				if a.size.length() < 60.0:
 					box = a if box.size == Vector3.ZERO else box.merge(a)
 		for n in s.find_children("*", "WorldEnvironment", true, false):
+			n.environment.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
 			n.environment.background_mode = Environment.BG_CLEAR_COLOR
 			n.environment.glow_enabled = false
 			n.environment.ambient_light_energy = 1.25

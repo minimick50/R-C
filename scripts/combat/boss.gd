@@ -1,6 +1,6 @@
 class_name Boss
 extends CharacterBody3D
-## The Krell Excavator: a four-legged mining machine. Mortar barrages, drill charges and shockwaves.
+## The Krell Excavator: a mining machine on caterpillar tracks. Mortar barrages, drill charges and shockwaves.
 ## Below half health it raises a phase shield that only the phaser can break quickly.
 
 signal defeated
@@ -22,7 +22,9 @@ var _player: Player
 var _model: Node3D
 var _body: Node3D
 var _drill: Node3D
-var _legs: Array[Node3D] = []
+var _tracks: Array[TrackRun] = []
+var _was := Vector3.INF
+var _was_yaw := 0.0
 var _shield_mesh: MeshInstance3D
 var _eye: MeshInstance3D
 var _state := "idle"
@@ -52,24 +54,29 @@ func _ready() -> void:
 	add_child(cs)
 	_build()
 
+## The machine itself, standing at the origin of `root`: for the fight, and for the ones that lie about in Kaldra's dust.
+static func assemble(root: Node3D, palette := {}) -> Dictionary:
+	Models.skin(root, "boss_excavator", "chassis", palette)
+	var body := Build.pivot(root, Vector3(0, 3.2, 0))
+	Models.skin(body, "boss_excavator", "body", palette)
+	var drill := Build.pivot(body, Vector3(0, -0.2, 2.3))
+	Models.skin(drill, "boss_excavator", "drill", palette)
+	var tracks: Array[TrackRun] = []
+	for side in [-1.0, 1.0]:
+		tracks.append(TrackRun.make(root, "boss_excavator", Vector3(2.75 * side, 1.18, 0), 1.95, 1.0, palette))
+	return {"body": body, "drill": drill, "tracks": tracks}
+
 func _build() -> void:
 	_model = Node3D.new()
 	add_child(_model)
-	_body = Build.pivot(_model, Vector3(0, 3.2, 0))
-	Models.skin(_body, "boss_excavator", "body")
+	var parts := assemble(_model)
+	_body = parts["body"]
+	_drill = parts["drill"]
+	_tracks = parts["tracks"]
 	_eye = Build.box(_body, Vector3(1.8, 0.35, 0.1), Build.glow(Color(1.0, 0.45, 0.15), 4.0), Vector3(0, 1.3, 1.92))
-	_drill = Build.pivot(_body, Vector3(0, -0.2, 2.3))
-	Models.skin(_drill, "boss_excavator", "drill")
 	# Exhaust and warning lights
 	for side in [-1, 1]:
 		Build.light(_body, Vector3(1.85 * side, 0.4, 2.0), Color(1.0, 0.5, 0.2), 1.5, 6.0)
-	# Legs
-	for i in 4:
-		var sx: float = -1.0 if i % 2 == 0 else 1.0
-		var sz: float = -1.0 if i < 2 else 1.0
-		var leg := Build.pivot(_model, Vector3(1.9 * sx, 3.0, 1.6 * sz))
-		Models.skin(leg, "boss_excavator", "leg_%s_%s" % ["f" if sz > 0.0 else "b", "r" if sx > 0.0 else "l"])
-		_legs.append(leg)
 	# Phase shield (hidden until phase 2)
 	_shield_mesh = Ward.bubble(self, 4.2, Color(0.3, 0.8, 1.0), Vector3(0, 3.0, 0), Vector3(1.0, 0.86, 1.0))
 	_shield_mesh.visible = false
@@ -222,12 +229,18 @@ func _update_wave(delta: float) -> void:
 		_wave_r = -1.0
 
 func _animate(speed: float) -> void:
-	for i in _legs.size():
-		var leg: Node3D = _legs[i]
-		var ph := _anim * (2.0 + speed * 0.6) + i * PI * 0.5
-		leg.rotation.x = sin(ph) * 0.25 * clamp(speed / 2.0, 0.0, 1.0)
+	# Each track goes as far as the ground under it went by: one forward and one back when it turns on the spot
+	if _was != Vector3.INF:
+		var ahead := (global_position - _was).dot(Basis(Vector3.UP, _model.rotation.y) * Vector3.BACK)
+		var turned := wrapf(_model.rotation.y - _was_yaw, -PI, PI) * 2.75
+		for i in 2:
+			var by := ahead + turned * (1.0 if i == 0 else -1.0)
+			if absf(by) > 0.0004:
+				_tracks[i].roll(by)
+	_was = global_position
+	_was_yaw = _model.rotation.y
 	if _state != "slam_windup":
-		_body.position.y = 3.2 + sin(_anim * 2.0) * 0.06
+		_body.position.y = 3.2 + sin(_anim * 2.0) * 0.04 + sin(_anim * 31.0) * 0.012 * minf(speed, 4.0)
 	if _shield_mesh.visible:
 		_shield_mesh.rotation.y += 0.01
 
@@ -283,7 +296,8 @@ func _die() -> void:
 		Pickup.drop(parent, global_position + Vector3.UP * 2.0, "health", 40)
 		defeated.emit()
 		var t := create_tween()
-		t.tween_property(_model, "position:y", -1.6, 1.5)
-		t.parallel().tween_property(_model, "rotation:z", 0.25, 1.5)
+		# The body drops on to its own tracks, and the drill goes down on its nose
+		t.tween_property(_body, "position:y", 2.75, 1.2).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
+		t.parallel().tween_property(_body, "rotation", Vector3(0.13, 0.0, 0.1), 1.2).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
 		_eye.visible = false
 		collision_layer = 1)

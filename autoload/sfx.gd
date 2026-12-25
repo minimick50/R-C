@@ -245,6 +245,7 @@ const FADE := 1.2
 
 var _music_b: AudioStreamPlayer      # the track that is fading away
 var _music_kind := ""
+var _music_at := {}                  # how far each tune had got when something else took over
 var _music_fade := 1.0
 var _duck := 0.0
 
@@ -266,6 +267,8 @@ func start_ambience(kind: String) -> void:
 func set_music(kind: String) -> void:
 	if kind == _music_kind and music.playing:
 		return
+	if music.playing and music.stream != null and music.stream.get_length() > 60.0:
+		_music_at[_music_kind] = music.get_playback_position()
 	_music_kind = kind
 	if _music_b == null:
 		_music_b = AudioStreamPlayer.new()
@@ -282,7 +285,8 @@ func set_music(kind: String) -> void:
 		return
 	music.stream = load(path)
 	music.volume_db = -60.0
-	music.play()
+	# A world's tune goes on from where a fight broke into it; the short ones for fights begin at the beginning
+	music.play(_music_at.get(kind, 0.0) if music.stream.get_length() > 60.0 else 0.0)
 
 ## The tune that is playing.
 func tune() -> String:

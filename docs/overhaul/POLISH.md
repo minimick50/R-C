@@ -6,7 +6,7 @@ The game is complete. These sessions make what is there better: worst things fir
 
 STATE: working
 SESSION: 2 of 32
-DOING: the six bosses that have not been seen in their arenas
+DOING: full regression, then the second release of session 2 (danger marks, zoom in flight, longer music, health packs that let go)
 PUBLISHED: main 994290e; first zip 74,959,987 bytes, sha256 b5f7f9b0c093469324ea91b74b51b6ab8c381bf5bbf9ec85efda67122ec6ae1d; second zip 35,105,259 bytes, sha256 e60f2b5c02b23dbb70f4226473e02f9b3afc4dff6085b4d3fa335767fb61799c
 NEXT: menus side by side; how people move; weather and water close up; loading times
 
@@ -84,7 +84,8 @@ Cross off, add, reorder.
 - [ ] Menus, map, shop, photo mode and the heads-up display side by side: one style, readable, quick to use
 - [x] First ten minutes: the controls are taught one card at a time since 25 December, and the first fight has somebody in it: Nettie, whose fruit van has been stopped on the south trail (`fruit_van.gd`, `van_test.gd`). Beating the four robots gets
   thanks, 45 credits and the hint that the first upgrade costs 40
-- [ ] Sound: loudness from world to world, anything missing, loops that can be heard starting again
+- [ ] Sound: loudness is even from world to world (measured 25 December). The fifteen pieces of the worlds were loops of 25 to 50 seconds and are now 64 bars, two minutes or more (`grow()` in `tools/audio/make_music.py`), and go on after a fight from
+  where they were. Still short: the nine pieces for fights (24 to 40 s, heard for minutes on end). Nobody has listened to any of it: it is only measured
 - [ ] How Jax, Pip and the people move: walking, turning, stopping, slopes, idling
 - [ ] Speed: the longest frame, the heaviest views, loading (Oriel and Kaldra take twice as long as Halcyon)
 - [ ] The wind on Tessaly, rain on Vesper, water everywhere: weather and water at close range

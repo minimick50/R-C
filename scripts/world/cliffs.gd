@@ -103,6 +103,7 @@ func _ready() -> void:
 	_rim(rng, spots, body)
 	_slopes(rng, spots, body, k[4], k[3])
 	_mouths(spots)
+	_pits(spots)
 	var more := Frontier.plan(world)
 	if more:
 		_ring(rng, spots, body, more)
@@ -201,6 +202,35 @@ func _mouths(spots: Dictionary) -> void:
 						Vector3(stand.x, y, stand.y)))
 					y += high * 0.82
 					step += 1
+
+## The arenas that lie in a pit: rock all round, close behind the edge of the floor, wherever the ground goes up there and there is no way in.
+func _pits(spots: Dictionary) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash("pits" + world)
+	for f in StarFloor._laid:
+		if not is_instance_valid(f[0]) or float(f[2]) < 15.0:
+			continue
+		var c: Vector2 = f[1]
+		var r := float(f[2]) + 3.6
+		var n := int(TAU * r / 8.6)
+		for k in n:
+			var a := (k + rng.randf_range(-0.12, 0.12)) * TAU / n
+			var out := Vector2(sin(a), cos(a))
+			var side := Vector2(out.y, -out.x)
+			var q := c + out * r
+			var low := Terrain.height_at(c.x + out.x * (r - 4.6), c.y + out.y * (r - 4.6))
+			var up := INF
+			for t: float in [-7.5, 0.0, 7.5]:
+				var h := q + out * 5.0 + side * t
+				up = minf(up, Terrain.height_at(h.x, h.y) - low)
+			if up < 5.0 or float(_path.call(q)) < 8.0 or _near(Vector3(q.x, 0, q.y), 5.0):
+				continue
+			var id: String = ["wall_a", "wall_b", "wall_c"][rng.randi() % 3]
+			if not spots.has(id):
+				spots[id] = []
+			spots[id].append(Transform3D(Basis(Vector3.UP, atan2(-out.x, -out.y) + rng.randf_range(-0.12, 0.12)).scaled(
+				Vector3(rng.randf_range(0.68, 0.8), minf(up + rng.randf_range(0.6, 3.4), 24.0) / float(TALL[id]),
+				rng.randf_range(0.42, 0.52))), Vector3(q.x, low - 1.0, q.y)))
 
 ## The same two rows round the land beyond the pass, which is a rounded square.
 func _ring(rng: RandomNumberGenerator, spots: Dictionary, body: StaticBody3D, more: Frontier.Plan) -> void:

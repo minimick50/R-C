@@ -145,7 +145,7 @@ func _pier(x: float, first: bool) -> void:
 		for sx in [-1.3, 1.3]:
 			Build.cyl(post, 0.07, 2.3, dark, Vector3(sx, 1.1, 0), Vector3.ZERO, -1.0, 8)
 		Cottage.board(post, "THE LOG RUN", Vector3(0, 1.95, 0), Color(0.2, 0.34, 0.24), "planks", Color(1.0, 0.92, 0.72), 4.0)
-		var stand: Vector3 = body.global_transform * Vector3(lx + 2.5, 0, -10.4)
+		var stand: Vector3 = body.global_transform * Vector3(lx + 2.5, 0, -8.6)
 		stand.y = Terrain.height_at(stand.x, stand.z)
 		NPC.create(self, "otis", "Otis", "Sends the timber down", stand, 200.0,
 			{"top": Color(0.72, 0.26, 0.2), "top2": Color(0.24, 0.3, 0.24), "pants": Color(0.34, 0.3, 0.26)}, _talk)

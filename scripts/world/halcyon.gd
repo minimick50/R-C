@@ -107,41 +107,22 @@ func _build_environment() -> void:
 	sun.shadow_blur = 1.5
 	add_child(sun)
 
+## No heap of cloud stands where it would swallow an island or a bridge.
+func _open_sky(at: Vector2, r: float) -> bool:
+	for m in Skyport.MESAS.values():
+		if at.distance_to(m[0]) < float(m[1]) + r + 12.0:
+			return false
+	for b in Skyport.BRIDGES:
+		if Geometry2D.get_closest_point_to_segment(at, b[0], b[1]).distance_to(at) < r + 10.0:
+			return false
+	return true
+
 func _build_sky_scenery() -> void:
-	# The cloud sea
-	var clouds := MeshInstance3D.new()
-	var pm := PlaneMesh.new()
-	pm.size = Vector2(3200, 3200)
-	clouds.mesh = pm
-	var cm := ShaderMaterial.new()
-	cm.shader = preload("res://shaders/clouds.gdshader")
-	clouds.material_override = cm
-	clouds.position = Vector3(0, -8, 0)
-	clouds.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(clouds)
-	# Cloud banks drifting around the city
+	CloudSea.add_to(self, {"level": -9.0, "tall": 17.0, "tile": 330.0, "drift": 1.6, "sun": sun, "count": 120, "near": 150.0, "far": 900.0,
+		"small": 14.0, "big": 40.0,
+		"top": Color(1.0, 0.9, 0.8), "mid": Color(0.95, 0.72, 0.7), "low": Color(0.56, 0.42, 0.62), "haze": Color(0.92, 0.7, 0.66), "free": _open_sky})
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 2024
-	var mm := MultiMesh.new()
-	mm.transform_format = MultiMesh.TRANSFORM_3D
-	var sm := SphereMesh.new()
-	sm.radius = 1.0
-	sm.height = 2.0
-	sm.radial_segments = 12
-	sm.rings = 6
-	mm.mesh = sm
-	mm.instance_count = 160
-	for i in mm.instance_count:
-		var a := rng.randf() * TAU
-		var r := rng.randf_range(190.0, 900.0)
-		var s := rng.randf_range(14.0, 46.0)
-		var p := Vector3(sin(a) * r, rng.randf_range(-10.0, 2.0), cos(a) * r)
-		mm.set_instance_transform(i, Transform3D(Basis().scaled(Vector3(s * 1.6, s * 0.45, s)), p))
-	var cmi := MultiMeshInstance3D.new()
-	cmi.multimesh = mm
-	cmi.material_override = Build.mat(Color(1.0, 0.88, 0.85), 1.0, 0.0, 0.25)
-	cmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(cmi)
 	# Distant districts of the city on their own mesas
 	var towers := [[], []]
 	for i in 14:

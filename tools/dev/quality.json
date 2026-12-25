@@ -2525,6 +2525,27 @@
 "parts": 2,
 "triangles": 7296
 },
+"assets/models/sky/heap_a.glb": {
+"bones": 0,
+"materials": 1,
+"moves": 0,
+"parts": 1,
+"triangles": 9000
+},
+"assets/models/sky/heap_b.glb": {
+"bones": 0,
+"materials": 1,
+"moves": 0,
+"parts": 1,
+"triangles": 9000
+},
+"assets/models/sky/heap_c.glb": {
+"bones": 0,
+"materials": 1,
+"moves": 0,
+"parts": 1,
+"triangles": 9000
+},
 "assets/models/sorter_core.glb": {
 "bones": 0,
 "materials": 3,
@@ -5114,6 +5135,10 @@
 "wide": 1024
 },
 "assets/textures/beach.png": {
+"high": 512,
+"wide": 512
+},
+"assets/textures/billows.png": {
 "high": 512,
 "wide": 512
 },

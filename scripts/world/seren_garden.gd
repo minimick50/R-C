@@ -12,19 +12,6 @@ const RING := [[97.0, 1.0], [171.5, 0.96], [239.0, 0.7], [351.0, 1.0]]
 
 const GREEN := {"leaf_hedge": Color(0.15, 0.4, 0.22)}
 
-## A heap of cloud, about a metre across: round on top, flat below.
-static func cumulus() -> ArrayMesh:
-	var st := SurfaceTool.new()
-	for b in [[0.0, 0.1, 0.0, 0.62], [0.62, 0.0, 0.1, 0.46], [-0.6, 0.02, -0.08, 0.5], [0.22, 0.04, 0.46, 0.44], [-0.25, 0.0, 0.5, 0.36],
-			[0.3, 0.02, -0.44, 0.42], [-0.3, 0.3, 0.05, 0.4], [0.95, -0.05, -0.1, 0.3], [-1.0, -0.05, 0.1, 0.32]]:
-		var m := SphereMesh.new()
-		m.radius = b[3]
-		m.height = float(b[3]) * 2.0
-		m.radial_segments = 16
-		m.rings = 9
-		st.append_from(m, 0, Transform3D(Basis.IDENTITY.scaled(Vector3(1, 0.72, 1)), Vector3(b[0], b[1], b[2])))
-	return st.commit()
-
 static func _c(id: String) -> Vector2:
 	return Garden.isle_centre(id)
 

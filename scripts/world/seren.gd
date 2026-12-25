@@ -50,7 +50,7 @@ var crane_npc: NPC
 
 var _motes: CPUParticles3D
 var _orb: MeshInstance3D
-var _clouds: Array[MeshInstance3D] = []
+var _clouds: Array[Node3D] = []
 var _safe_t := 0.0
 var _safe_pos := Vector3.ZERO
 var _recovering := false
@@ -234,35 +234,16 @@ func _build_terrain() -> void:
 		var s := Vector3(400, 160, 2) if side < 2 else Vector3(2, 160, 400)
 		Build.collider_box(wall, s, p)
 
+## Heaps roll by in the end, so only the islands themselves have to be left alone at the start.
+func _open_sky(at: Vector2, _r: float) -> bool:
+	return Garden.isle_at(at) == ""
+
 func _build_scenery() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 9090
-	# The cloud sea
-	var sea := MeshInstance3D.new()
-	var pm := PlaneMesh.new()
-	pm.size = Vector2(3200, 3200)
-	sea.mesh = pm
-	var sm := ShaderMaterial.new()
-	sm.shader = preload("res://shaders/clouds.gdshader")
-	sm.set_shader_parameter("top_color", Color(1.0, 0.98, 0.97))
-	sm.set_shader_parameter("low_color", Color(0.6, 0.7, 0.9))
-	sea.material_override = sm
-	sea.position = Vector3(0, Garden.CLOUD_Y - 1.0, 0)
-	sea.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(sea)
-	var puff := Build.mat(Color(0.9, 0.92, 1.0), 1.0, 0.0, 0.12, "plain")
-	var cumulus := SerenGarden.cumulus()
-	# Cloud banks: soft white heaps rolling on the sea
-	for i in 90:
-		var a := rng.randf() * TAU
-		var r := rng.randf_range(20.0, 520.0)
-		var cp := Vector3(cos(a) * r, Garden.CLOUD_Y + rng.randf_range(-1.0, 1.5), sin(a) * r)
-		if Garden.isle_at(Vector2(cp.x, cp.z)) != "":
-			continue
-		var heap := Build.mesh(self, cumulus, puff, cp - Vector3(0, 1.5, 0), Vector3(0, cp.x * 7.0, 0))
-		heap.scale = Vector3.ONE * rng.randf_range(6.0, 18.0)
-		heap.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		_clouds.append(heap)
+	_clouds = CloudSea.add_to(self, {"level": Garden.CLOUD_Y - 3.0, "tall": 15.0, "tile": 300.0, "drift": 1.3, "sun": sun, "count": 110,
+		"near": 20.0, "far": 620.0, "small": 8.0, "big": 26.0,
+		"top": Color(1.0, 0.99, 0.96), "mid": Color(0.86, 0.9, 0.98), "low": Color(0.55, 0.64, 0.86), "haze": Color(0.85, 0.9, 0.98), "free": _open_sky}).heaps
 	# Far islands on the horizon, and two pale moons
 	var roots := []
 	var trees := []

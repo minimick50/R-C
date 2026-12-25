@@ -6,7 +6,7 @@ extends RefCounted
 const SQUARE := 10.6
 ## [where, size, roof]: neighbours. Nobody needs to go in, but somebody is always home
 const COTTAGES := [
-	[Vector2(31, 0), Vector3(7, 4.2, 6), Color(0.5, 0.34, 0.24)], [Vector2(27, -21), Vector3(6.5, 4.0, 6), Color(0.42, 0.5, 0.36)],
+	[Vector2(44.5, -12.5), Vector3(7, 4.2, 6), Color(0.5, 0.34, 0.24)], [Vector2(27, -21), Vector3(6.5, 4.0, 6), Color(0.42, 0.5, 0.36)],
 	[Vector2(-33, -11), Vector3(7, 4.4, 6), Color(0.36, 0.42, 0.55)], [Vector2(-28, 25), Vector3(6.5, 4.0, 6), Color(0.62, 0.42, 0.22)],
 	[Vector2(17, 29), Vector3(7, 4.2, 6), Color(0.55, 0.28, 0.32)],
 ]
@@ -15,12 +15,13 @@ const LANES := [
 	[Vector2(-9, -5.5), Vector2(-16.5, -9.8)], [Vector2(7, -8.5), Vector2(11.4, -14.4)], [Vector2(-6, 9), Vector2(-11.0, 16.0)],
 	[Vector2(1, 10), Vector2(1.6, 17.8)],
 	[Vector2(-10, 2), Vector2(-19.6, 3.2)], [Vector2(9, 5.6), Vector2(11.4, 7.2)], [Vector2(-10, 4), Vector2(-28, 10)], [Vector2(-3, -10), Vector2(-4, -23)],
-	[Vector2(9.5, -3.6), Vector2(24, -9)], [Vector2(24, -5.4), Vector2(26.8, -0.6)], [Vector2(23, -9), Vector2(24.2, -18.0)],
+	[Vector2(9.5, -3.6), Vector2(24, -9)], [Vector2(23, -9), Vector2(24.2, -18.0)],
+	[Vector2(32.6, -15.2), Vector2(39.8, -11.6)],
 ]
 
 static func bare(p: Vector2) -> float:
 	var q := p - Homeland.HAVEN
-	if q.length() > 40.0:
+	if q.length() > 48.0:
 		return Homeland.path_distance(p)
 	var best := minf(Homeland.path_distance(p), maxf(0.0, q.length() - SQUARE + 0.6))
 	for l in LANES:
@@ -98,7 +99,7 @@ static func _gardens(w: Node3D, rng: RandomNumberGenerator) -> void:
 
 static func _trees(w: Node3D, rng: RandomNumberGenerator) -> void:
 	for t in [[-13.6, -4.0, 0.62], [13.4, -9.4, 0.6], [-7.6, 14.4, 0.58], [20.4, -2.4, 0.66], [-30.0, 3.0, 0.62], [-14.0, -20.0, 0.7],
-			[9.0, 34.0, 0.7], [36.0, 8.0, 0.66], [-22.0, 34.0, 0.7]]:
+			[9.0, 34.0, 0.7], [33.5, -4.0, 0.66], [-22.0, 34.0, 0.7]]:
 		Foliage.single(w, "blossom", _at(t[0], t[1], -0.1), t[2], rng.randf() * TAU)
 	for k in 12:
 		var a := k * TAU / 12.0 + 0.26

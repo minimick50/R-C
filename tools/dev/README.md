@@ -33,7 +33,7 @@ Older notes on single scripts:
 - `look <project> <steps.gd> <out>`: Forward+ screenshots (needs mesa-vulkan-drivers and xvfb). See `_look.gd` for the helpers.
 - `frontier_test.gd`, `undermail_test.gd`: play the second lands and the sorting stations with real input (CC_WORLD is the scene name).
 - Checkers, run with CC_TEST=script CC_SCRIPT=…: `feet.gd` (do feet slide), `facing.gd` (does everybody turn to Jax), `truce.gd` (do robots leave him be while he talks), `land_prints.gd` (fingerprints of all ground and rock, for proving
-  that a change to how they are built changes nothing), `loadtime.gd`. Pictures: `chat`, `chats` (conversations), `regard` (who looks where), `turn`.
+  that a change to how they are built changes nothing), `loadtime.gd`, `roads.gd` (is anything lying on the roads of the extra lands). Pictures: `spots` and `top` (places from above), `chat`, `chats` (conversations), `regard` (who looks where), `turn`.
 - `blend <script.py>`: runs a Blender script. `slot` limits heavy jobs to three at once.
 - `export.sh`, `package.sh`: Windows build and zips.
 

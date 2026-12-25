@@ -6,7 +6,7 @@ The game is complete. These sessions make what is there better: worst things fir
 
 STATE: working
 SESSION: 2 of 32
-DOING: full regression, walks of every land, then the third release of session 2
+DOING: publishing the third release of session 2 (all tests passed); after that feet on slopes
 PUBLISHED: main 516a3ba; first zip 76,159,820 bytes, sha256 dc527a3d97f4152b593e85a37ec94817e3e71159e8466770b0e7d36f5c84a27e; second zip 59,373,657 bytes, sha256 98553169775330df5801c609878ce5e4516c151e4410aebe9a6ef2cac7286719
 NEXT: weather and water close up; slopes, stairs and idling; photo mode and the heads-up display; arrival and boss scenes; the heaviest views
 

@@ -258,7 +258,7 @@ func _wilds() -> void:
 	plant("basalt", 26, 1.2, 3.0, {"solid": [0.6, 1.6], "clear": 6.0, "zone": 4.0})
 	for q in [[-10, -20, 30.0, 1.3], [44, 6, 100.0, 1.5], [-46, 40, 200.0, 1.2], [70, -60, 300.0, 1.4], [32, 60, 20.0, 1.2]]:
 		prop("dress/ruin_arch", at(q[0], q[1]), q[2], q[3], Vector3.ZERO)
-	prop("dress/skeleton", at(2, 4), 70.0, 1.6)
+	prop("dress/skeleton", at(24, 44), 70.0, 1.6)
 	datapad("pad_fr_wind", at(-8, -22))
 	treasure(at(100, 20), "credits", 120, "fr_wind_far")
 

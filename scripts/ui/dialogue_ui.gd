@@ -10,6 +10,7 @@ signal finished
 
 var panel: PanelContainer
 var speaker_label: Label
+var _cam_talk: TalkCam
 var text_label: RichTextLabel
 var choice_box: VBoxContainer
 var hint: Label
@@ -245,7 +246,7 @@ func _set_talking(speaker: String) -> void:
 	var face: Humanoid = null
 	for n in get_tree().get_nodes_in_group("npc"):
 		if n.model:
-			n.model.talking = n.visible and speaker != "" and (n.display_name == speaker or n.display_name.begins_with(speaker + " ") or n.display_name.ends_with(" " + speaker) or speaker.begins_with(n.display_name + " "))
+			n.model.talking = n.visible and speaker != "" and _is(n, speaker)
 			if n.model.talking:
 				face = n.model
 	var p := get_tree().get_first_node_in_group("player")
@@ -261,7 +262,32 @@ func _set_talking(speaker: String) -> void:
 			p.model.watching = null
 		elif speaker != "Jax" and NPC.speaker:
 			p.model.watching = NPC.speaker
+	if speaker == "":
+		if is_instance_valid(_cam_talk):
+			_cam_talk.leave()
+	elif p is Player:
+		if not is_instance_valid(_cam_talk):
+			var with := _partner()
+			if with:
+				_cam_talk = TalkCam.begin(p, with)
+		if is_instance_valid(_cam_talk):
+			_cam_talk.turn(NPC.speaker)
 	_show_face(speaker, face)
+
+## The first of those with something still to say who is standing here with Jax.
+func _partner() -> Humanoid:
+	var p := get_tree().get_first_node_in_group("player") as Player
+	for i in range(_index, _lines.size()):
+		if not (_lines[i] is Array):
+			continue
+		for n in get_tree().get_nodes_in_group("npc"):
+			if n.model and n.is_visible_in_tree() and _is(n, _lines[i][0]) and n.global_position.distance_to(p.global_position) < TalkCam.REACH:
+				return n.model
+	return null
+
+func _is(n: NPC, speaker: String) -> bool:
+	return (n.display_name == speaker or n.display_name.begins_with(speaker + " ") or n.display_name.ends_with(" " + speaker)
+		or speaker.begins_with(n.display_name + " "))
 
 func _end() -> void:
 	_set_talking("")

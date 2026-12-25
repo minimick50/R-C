@@ -98,10 +98,10 @@ func _process(delta: float) -> void:
 	model.watching = who if d < 8.0 else null
 	model.speed = _pace if moving else 0.0
 	if _name_label:
-		_name_label.visible = d < 9.0
+		_name_label.visible = d < 9.0 and speaker == null
 	if _marker:
 		var m: String = marker_check.call() if marker_check.is_valid() else ""
-		_marker.text = m
+		_marker.text = m if speaker == null else ""
 		_marker.modulate = Color(1.0, 0.85, 0.2) if m == "!" else Color(0.4, 0.9, 1.0)
 		_marker.position.y = _mark_y + sin(Time.get_ticks_msec() * 0.004) * 0.08
 

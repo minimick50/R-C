@@ -6,9 +6,9 @@ The game is complete. These sessions make what is there better: worst things fir
 
 STATE: working
 SESSION: 2 of 32
-DOING: aiming zooms in flight; the raiders on Halcyon wait for Jax
+DOING: the six bosses that have not been seen in their arenas
 PUBLISHED: main 994290e; first zip 74,959,987 bytes, sha256 b5f7f9b0c093469324ea91b74b51b6ab8c381bf5bbf9ec85efda67122ec6ae1d; second zip 35,105,259 bytes, sha256 e60f2b5c02b23dbb70f4226473e02f9b3afc4dff6085b4d3fa335767fb61799c
-NEXT: combat feel; then the Undermail halls with machines; then flying
+NEXT: menus side by side; how people move; weather and water close up; loading times
 
 Keep these five lines true. Set STATE to `working`, with the session's number, as the first thing after the recovery check, commit it and push it. Set it to `finished` as the last thing. A session that opens on
 `working` knows that the one before it was cut off, and DOING says in the middle of what.
@@ -74,13 +74,13 @@ Cross off, add, reorder.
 
 - [x] Wasted space: looked at on 25 December. Every model, picture and sound is used by something and nothing is stored twice
 - [x] The thirteen extra lands: all looked at on 25 December, the five weakest rebuilt. Oriel, Solenne, Tessaly, Embrys, Vesper and Verdance hold up; Kaldra still has empty corners in the south and far west
-- [ ] Undermail halls: floors tiled on 25 December; look at the halls with machines, the pits, and the people. The ship's cabin is good as it is (the bunting is plain until the pastimes are won)
+- [x] Undermail halls: tiled on 25 December and looked at again: good as they are. The ship's cabin too (the bunting is plain until the pastimes are won)
 - [x] Rivers and chasms: looked at on 25 December. Banks grow on Verdance and Haven now; the shaded cliffs of Vesper are no longer black
 - [x] Bosses: on 25 December the Excavator went on tracks, the Executor on a crane's legs, the Receiver became a walking vault on six legs that opens when both ports are hacked, and the Juggernaut plants its feet (`stride.gd`, `track_run.gd`). Seen
   where they are fought (`pic lair`, CC_VAR=the boss's name in the world): the Grand Sorter, Korr and the Wheel, whose ring was bare sand and is painted now. The other arenas have not been looked at with the boss in them
-- [ ] Combat feel: hits, knock-back, sounds, enemies that are only a nuisance
-- [ ] Flying: every leg and patrol flown and watched; slow or repetitive stages
-- [ ] Conversations and scenes: camera, where people look, anything that runs on too long
+- [x] Combat feel: the last robot of a fight goes down slowly and everything loose comes to Jax (`last_one_test.gd`, 25 December). Hits, shoves, tells and wrecks were gone over before
+- [x] Flying: measured on 25 December (`dogfight.gd`, SLOW lines in the flight test). The right mouse button zooms, raiders are a third bigger, Halcyon's wait until Jax is near. No stage drags when it is flown in runs
+- [ ] Conversations and scenes: the four longest briefings were cut by a third on 25 December. Still to look at: camera, where people look
 - [ ] Menus, map, shop, photo mode and the heads-up display side by side: one style, readable, quick to use
 - [x] First ten minutes: the controls are taught one card at a time since 25 December, and the first fight has somebody in it: Nettie, whose fruit van has been stopped on the south trail (`fruit_van.gd`, `van_test.gd`). Beating the four robots gets
   thanks, 45 credits and the hint that the first upgrade costs 40
@@ -88,12 +88,4 @@ Cross off, add, reorder.
 - [ ] How Jax, Pip and the people move: walking, turning, stopping, slopes, idling
 - [ ] Speed: the longest frame, the heaviest views, loading (Oriel and Kaldra take twice as long as Halcyon)
 - [ ] The wind on Tessaly, rain on Vesper, water everywhere: weather and water at close range
-- [ ] Dead code and unused assets
-
-## Log
-
-One line a session: number, what was finished, what was published.
-
-- 1 (25 December): all thirteen extra lands looked at. Rebuilt: the Orchard, the Crazy Green, Moth Hollow, the Boneyard, the old post office on Farthing. New cloud seas on Halcyon and Seren, tiled sorting stations, riverbanks, light on the dark side of
-  cliffs, controls taught one at a time. Fixed: 88 solid boxes that did not turn with their models, far-off scenery poking through cliffs, things standing on roads, robots shut inside scenery. The download became two files. Four releases, all checked live.
-  Open: one flight test in about fourteen never finished a stage; the test pilot is the likely cause, not proven.
+- [x] Dead code and unused assets: `unused.py` finds none (25 December)

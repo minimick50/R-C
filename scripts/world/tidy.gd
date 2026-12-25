@@ -38,7 +38,7 @@ static func run(scene: Node) -> void:
 			return
 	var tree := scene.get_tree()
 	Chores.begin()
-	for n: Variant in tree.get_nodes_in_group("npc") + scene.find_children("*", "Pickup", true, false):
+	for n: Variant in tree.get_nodes_in_group("npc") + tree.get_nodes_in_group("enemy") + scene.find_children("*", "Pickup", true, false):
 		if Chores.due():
 			await tree.process_frame
 			if not is_instance_valid(scene) or not scene.is_inside_tree():
@@ -51,7 +51,11 @@ static func run(scene: Node) -> void:
 			continue
 		if n is NPC:
 			person(n)
-		else:
+		elif n is Enemy:
+			# They saw to themselves on arrival, but what was moved or made solid since may have closed round them
+			if not n.active and not n.type in ["hornet", "paperwing", "duneborer"]:
+				robot(n)
+		elif n is Pickup:
 			thing(n)
 
 ## Out of the wall, and feet on the floor.

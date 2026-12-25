@@ -80,8 +80,14 @@ static func settle(scene: Node) -> void:
 			_lies(many.global_transform * many.multimesh.get_instance_transform(0) * many.multimesh.mesh.get_aabb()))
 
 static func _lies(box: AABB) -> float:
+	if box.size.y >= LOW:
+		return 0.8
+	# Not only in the middle: there may be a lake there
 	var c := box.get_center()
-	return 0.3 if box.size.y < LOW and box.end.y - Terrain.height_at(c.x, c.z) < 1.1 else 0.8
+	for d in [Vector2.ZERO, Vector2(0.36, 0.0), Vector2(-0.36, 0.0), Vector2(0.0, 0.36), Vector2(0.0, -0.36)]:
+		if box.end.y - Terrain.height_at(c.x + box.size.x * d.x, c.z + box.size.z * d.y) < 1.1:
+			return 0.3
+	return 0.8
 
 static func _goes(n: Node, scene: Node) -> bool:
 	while n != null and n != scene:

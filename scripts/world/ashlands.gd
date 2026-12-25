@@ -116,7 +116,7 @@ static func height_at(x: float, z: float) -> float:
 		var plat := lerpf(h, ARENA_H, 1.0 - smoothstep(ARENA_R, ARENA_R + 8.0, cd))
 		h = plat + rim
 		if cd < LAKE_R:
-			h = lerp(h, LAKE_Y - 0.25, 1.0 - smoothstep(LAKE_R - 1.5, LAKE_R, cd))
+			h = lerp(h, LAKE_Y - 1.2, 1.0 - smoothstep(LAKE_R - 1.5, LAKE_R, cd))
 	# Cliffs round the edge of the valley
 	var side: float = max(abs(x), abs(z))
 	h += pow(max(0.0, side - 160.0) / 40.0, 1.4) * 50.0
@@ -172,6 +172,22 @@ static func m_basalt_light() -> Material:
 
 static func m_steel() -> Material:
 	return Build.mat(Color(0.45, 0.46, 0.48), 0.4, 0.75)
+
+## A pipe lying on the ground: collars where its lengths are joined, saddles under them, and an elbow where it goes down at the end.
+static func pipe(parent: Node3D, from: Vector3, to: Vector3, thick: float, down: float) -> void:
+	var way := (to - from).normalized()
+	var long := from.distance_to(to)
+	var turn := Vector3(90, rad_to_deg(atan2(way.x, way.z)), 0)
+	Build.cyl(parent, thick, long, m_rust(), (from + to) * 0.5, turn, -1.0, 20)
+	var joints := maxi(2, int(long / 2.6))
+	for k in joints + 1:
+		var p := from + way * (0.3 + (long - 0.6) * k / joints)
+		Build.cyl(parent, thick * 1.32, 0.16, m_steel(), p, turn, -1.0, 20)
+		Build.cyl(parent, thick * 1.22, 0.42, m_dark(), p, turn, -1.0, 20)
+		Build.box(parent, Vector3(thick * 3.2, thick * 0.8, 0.5), m_dark(), p - Vector3.UP * thick * 0.95, Vector3(0, turn.y, 0))
+	Build.sphere(parent, thick * 1.12, m_rust(), to)
+	Build.cyl(parent, thick, down, m_rust(), to - Vector3.UP * down * 0.5, Vector3.ZERO, -1.0, 20)
+	Build.cyl(parent, thick * 1.3, 0.2, m_steel(), to - Vector3.UP * (thick * 1.3), Vector3.ZERO, -1.0, 20)
 
 static func m_rust() -> Material:
 	return Build.mat(Color(0.55, 0.3, 0.18), 0.7, 0.4)

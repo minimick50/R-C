@@ -536,7 +536,13 @@ func _cp(lift := 0.0) -> Vector3:
 func _build_caldera() -> void:
 	var c := _cp()
 	Build.torus(self, Ashlands.ARENA_R - 0.6, Ashlands.ARENA_R, Build.glow(Color(1.0, 0.5, 0.2), 1.6), c + Vector3(0, 0.08, 0))
-	Build.torus(self, Ashlands.LAKE_R, Ashlands.LAKE_R + 0.5, Ashlands.m_basalt_light(), c + Vector3(0, -0.2, 0))
+	# A kerb of basalt slabs round the lake, sloping in, with its light between them
+	for k in 30:
+		var a := (k + 0.5) * TAU / 30.0
+		var out := Vector3(sin(a), 0, cos(a))
+		var slab := Build.box(self, Vector3(1.72, 0.5, 2.5), Ashlands.m_basalt_light() if k % 5 else Ashlands.m_dark(), c + out * 8.75 + Vector3(0, -0.56, 0),
+			Vector3(-15.0, rad_to_deg(a), 0))
+		slab.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	StarFloor.arena(self, c, Ashlands.ARENA_R - 0.6, Build.mat(Color(0.4, 0.35, 0.37), 0.8, 0.0, 0.0, "stone"),
 		Build.mat(Color(0.09, 0.08, 0.1), 0.6, 0.1, 0.0, "stone"), Build.mat(Color(0.62, 0.55, 0.5), 0.5, 0.4), Color(0.45, 0.9, 1.0),
 		{"inner": Ashlands.LAKE_R + 0.8, "bands": 2.2, "salt": 13})
@@ -549,9 +555,8 @@ func _build_caldera() -> void:
 		var a := PI * 0.5 + i * TAU / 3.0 + 0.6
 		var pp := c + Vector3(sin(a) * (Ashlands.ARENA_R - 3.0), 0, cos(a) * (Ashlands.ARENA_R - 3.0))
 		Structures.stand(self, "devices/lava_pump", pp, Vector3(2.6, 3.4, 2.6), 1.0, {}, rad_to_deg(atan2(pp.x - c.x, pp.z - c.z)))
-		var mid := pp.lerp(c, 0.5)
-		Build.cyl(self, 0.35, pp.distance_to(c) - Ashlands.LAKE_R + 2.0, Ashlands.m_rust(), Vector3(mid.x, Ashlands.ARENA_H + 0.4, mid.z),
-			Vector3(90, rad_to_deg(atan2(c.x - pp.x, c.z - pp.z)), 0), -1.0, 8)
+		var out := (pp - c).normalized()
+		Ashlands.pipe(self, pp + Vector3.UP * 0.42, c + out * 6.9 + Vector3.UP * 0.42, 0.34, 1.6)
 	# The gate: a force wall the Krell put up, opened from the refinery
 	var gp := Ashlands.point(Ashlands.CALDERA_GATE.x, Ashlands.CALDERA_GATE.y)
 	for side in [-1, 1]:

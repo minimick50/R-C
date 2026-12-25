@@ -40,7 +40,7 @@ func run(L) -> void:
 		var a: float = [0.0, 0.9, -0.9, 2.8][i]
 		var out: Vector3 = (w.player.global_position - c) * Vector3(1, 0, 1)
 		out = (out.normalized() if out.length() > 1.0 else Vector3.BACK).rotated(Vector3.UP, a)
-		var at: Vector3 = c + out * [24.0, 19.0, 19.0, 24.0][i] * far + Vector3.UP * [4.0, 6.0, 9.0, 5.0][i] * far
+		var at: Vector3 = c + out * [24.0, 19.0, 19.0, 24.0][i] * far + Vector3.UP * ([4.0, 6.0, 9.0, 5.0][i] * far + (float(OS.get_environment("CC_UP")) if OS.get_environment("CC_UP") else 0.0))
 		var im = await L.cam("", at, c + Vector3.UP * 1.0, 55.0, false)
 		im.save_png("%s/l_%d.png" % [OS.get_environment("CC_SHOTS"), i])
 	print("LAIR done")

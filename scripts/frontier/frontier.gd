@@ -151,6 +151,14 @@ static func blend(w: String, x: float, z: float, h: float) -> float:
 	var u := x * p.out.x + z * p.out.y
 	return h if u < 148.0 else p.height(x, z, u, h)
 
+## Where the new land has the ground to itself, its height there, so that the old world need not work out one that will not count. NAN elsewhere.
+static func whole(w: String, x: float, z: float) -> float:
+	var p := plan(w)
+	if p == null:
+		return NAN
+	var u := x * p.out.x + z * p.out.y
+	return NAN if u < 234.0 or absf((x - p.mid.x) * p.side.x + (z - p.mid.y) * p.side.y) >= p.half + 40.0 else p.height(x, z, u, 0.0)
+
 ## The same for how far it is to the nearest road.
 static func near_road(w: String, at: Vector2, best: float) -> float:
 	best = Quarter.near(w, at, best)
@@ -292,48 +300,12 @@ func _find_land() -> MeshInstance3D:
 	return null
 
 func _lay_ground() -> void:
-	var n := CELLS + 1
-	var x0 := p.mid.x - p.half
-	var z0 := p.mid.y - p.half
-	var s := p.step
-	var hs := PackedFloat32Array()
-	hs.resize((n + 2) * (n + 2))
-	for iz in n + 2:
-		for ix in n + 2:
-			hs[iz * (n + 2) + ix] = Terrain.height_at(x0 + (ix - 1) * s, z0 + (iz - 1) * s)
-	var verts := PackedVector3Array()
-	var normals := PackedVector3Array()
-	var colors := PackedColorArray()
-	var index := PackedInt32Array()
-	var faces := PackedVector3Array()
-	verts.resize(n * n)
-	normals.resize(n * n)
-	colors.resize(n * n)
-	for iz in n:
-		for ix in n:
-			var i := iz * n + ix
-			var k := (iz + 1) * (n + 2) + ix + 1
-			var x := x0 + ix * s
-			var z := z0 + iz * s
-			verts[i] = Vector3(x, hs[k], z)
-			normals[i] = Vector3(hs[k - 1] - hs[k + 1], 2.0 * s, hs[k - n - 2] - hs[k + n + 2]).normalized()
-			colors[i] = _colour(x, z, hs[k])
-	for iz in CELLS:
-		for ix in CELLS:
-			var a := iz * n + ix
-			index.append_array([a, a + 1, a + n, a + 1, a + n + 1, a + n])
-			faces.append_array([verts[a], verts[a + 1], verts[a + n], verts[a + 1], verts[a + n + 1], verts[a + n]])
-	var arrays := []
-	arrays.resize(Mesh.ARRAY_MAX)
-	arrays[Mesh.ARRAY_VERTEX] = verts
-	arrays[Mesh.ARRAY_NORMAL] = normals
-	arrays[Mesh.ARRAY_COLOR] = colors
-	arrays[Mesh.ARRAY_INDEX] = index
-	var mesh := ArrayMesh.new()
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	var sheet := Groundwork.sheet(CELLS, p.mid.x - p.half, p.mid.y - p.half, p.step, Terrain.height_at,
+		func(x: float, z: float, h: float, _level: float) -> Color: return _colour(x, z, h), true)
+	var faces: PackedVector3Array = sheet["faces"]
 	land = MeshInstance3D.new()
 	land.name = "Land"
-	land.mesh = mesh
+	land.mesh = sheet["mesh"]
 	var old := _find_land()
 	land.material_override = old.material_override
 	add_child(land)

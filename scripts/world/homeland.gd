@@ -87,6 +87,9 @@ static func gate_point() -> Vector3:
 	return Vector3(GATE_X, height_at(GATE_X, ridge_z(GATE_X)), ridge_z(GATE_X))
 
 static func height_at(x: float, z: float) -> float:
+	var there := Frontier.whole("haven", x, z)
+	if not is_nan(there):
+		return there
 	_init_noise()
 	var p := Vector2(x, z)
 	var n := _noise.get_noise_2d(x, z)

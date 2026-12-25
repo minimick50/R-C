@@ -247,16 +247,17 @@ func _slopes(rng: RandomNumberGenerator, spots: Dictionary, body: StaticBody3D, 
 		for gz in range(int(mid.y - half), int(mid.y + half) + 1, 8):
 			if w >= 70:
 				break
+			# What is cheap to ask comes first: the lie of the land takes five heights
+			if Frontier.in_pass(gx, gz, 42.0) or float(_path.call(Vector2(gx, gz))) < 6.5 or _near(Vector3(gx, 0, gz), 8.0):
+				continue
 			var gy := Terrain.height_at(gx, gz)
 			if gy < -40.0 or (Terrain.water_level > -50.0 and gy < Terrain.water_level + 0.8):
 				continue
 			var gg := Vector2(Terrain.height_at(gx + 2.0, gz) - Terrain.height_at(gx - 2.0, gz),
 				Terrain.height_at(gx, gz + 2.0) - Terrain.height_at(gx, gz - 2.0)) / 4.0
+			if gg.length() < 1.35:
+				continue
 			var gp := Vector3(gx, gy, gz)
-			if Frontier.in_pass(gx, gz, 42.0):
-				continue
-			if gg.length() < 1.35 or float(_path.call(Vector2(gx, gz))) < 6.5 or _near(gp, 8.0):
-				continue
 			_face(spots, rng, gx, gz, gg)
 			w += 1
 			made.append(gp)
@@ -266,21 +267,22 @@ func _slopes(rng: RandomNumberGenerator, spots: Dictionary, body: StaticBody3D, 
 			break
 		var x := mid.x + rng.randf_range(-half, half)
 		var z := mid.y + rng.randf_range(-half, half)
+		if Frontier.in_pass(x, z, 11.0) or float(_path.call(Vector2(x, z))) < 7.5 or _near(Vector3(x, 0, z), 9.0):
+			continue
 		var y := Terrain.height_at(x, z)
 		if y < -40.0 or (Terrain.water_level > -50.0 and y < Terrain.water_level + 0.8) or (Frontier.here and Frontier.here.is_bare(x, z)):
 			continue
-		var g := Vector2(Terrain.height_at(x + 2.0, z) - Terrain.height_at(x - 2.0, z), Terrain.height_at(x, z + 2.0) - Terrain.height_at(x, z - 2.0)) / 4.0
-		var steep := g.length()
-		if steep < 0.3:
-			continue
 		var p := Vector3(x, y, z)
-		var pd: float = _path.call(Vector2(x, z))
 		var close := false
 		for q in made:
 			if p.distance_to(q) < 7.0:
 				close = true
 				break
-		if close or pd < 7.5 or _near(p, 9.0) or Frontier.in_pass(x, z, 11.0):
+		if close:
+			continue
+		var g := Vector2(Terrain.height_at(x + 2.0, z) - Terrain.height_at(x - 2.0, z), Terrain.height_at(x, z + 2.0) - Terrain.height_at(x, z - 2.0)) / 4.0
+		var steep := g.length()
+		if steep < 0.3:
 			continue
 		var face := atan2(-g.x, -g.y) + rng.randf_range(-0.5, 0.5)
 		if steep > 1.0 and w < spare:

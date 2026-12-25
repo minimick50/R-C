@@ -6,9 +6,9 @@ The game is complete. These sessions make what is there better: worst things fir
 
 STATE: working
 SESSION: 2 of 32
-DOING: the menus side by side
+DOING: full regression of the faster loading, then the third release of session 2
 PUBLISHED: main 516a3ba; first zip 76,159,820 bytes, sha256 dc527a3d97f4152b593e85a37ec94817e3e71159e8466770b0e7d36f5c84a27e; second zip 59,373,657 bytes, sha256 98553169775330df5801c609878ce5e4516c151e4410aebe9a6ef2cac7286719
-NEXT: menus side by side; how people move; weather and water close up; loading times
+NEXT: how people move; weather and water close up; photo mode and the heads-up display; the heaviest views
 
 Keep these five lines true. Set STATE to `working`, with the session's number, as the first thing after the recovery check, commit it and push it. Set it to `finished` as the last thing. A session that opens on
 `working` knows that the one before it was cut off, and DOING says in the middle of what.
@@ -81,12 +81,13 @@ Cross off, add, reorder.
 - [x] Combat feel: the last robot of a fight goes down slowly and everything loose comes to Jax (`last_one_test.gd`, 25 December). Hits, shoves, tells and wrecks were gone over before
 - [x] Flying: measured on 25 December (`dogfight.gd`, SLOW lines in the flight test). The right mouse button zooms, raiders are a third bigger, Halcyon's wait until Jax is near. No stage drags when it is flown in runs
 - [ ] Conversations and scenes: the four longest briefings were cut by a third on 25 December. Still to look at: camera, where people look
-- [ ] Menus, map, shop, photo mode and the heads-up display side by side: one style, readable, quick to use
+- [x] Menus, map, shop: every page seen side by side on 25 December (`pic tabs`). One style; map labels no longer cover each other or a marker, robots not yet beaten can be made out. Photo mode and the heads-up display were not looked at
 - [x] First ten minutes: the controls are taught one card at a time since 25 December, and the first fight has somebody in it: Nettie, whose fruit van has been stopped on the south trail (`fruit_van.gd`, `van_test.gd`). Beating the four robots gets
   thanks, 45 credits and the hint that the first upgrade costs 40
 - [x] Sound: loudness is even from world to world (measured 25 December). The music was loops of 24 to 50 seconds: the worlds' pieces are 64 bars now (1:40 to 3:30) and those for fights 48 (1:13 to 2:00), by `grow()` and `press()` in
   `tools/audio/make_music.py`; a tune goes on after a fight from where it was, a boss begins at the top (`music_test.gd`). Nobody has listened to any of it: notes are checked against their chords and loudness is measured (`tools/audio/measure.py`), no more
 - [ ] How Jax, Pip and the people move: walking, turning, stopping, slopes, idling
-- [ ] Speed: the longest frame, the heaviest views, loading (Oriel and Kaldra take twice as long as Halcyon)
+- [ ] Speed: loading takes about 28% less since 25 December (`loadtime.gd`; Kaldra 3.5 to 2.5 s on this machine): the ground of eleven worlds and the extra lands comes from one builder that uses every core (`groundwork.gd`), the cliffs ask the
+  cheap questions first, and new land no longer works out the old land under it. What is left: `Frontier.build` of the Boneyard (0.6 s), the slopes of the cliffs (0.4 s). Nothing longer than 45 ms after arriving. The heaviest views are still to be looked at
 - [ ] The wind on Tessaly, rain on Vesper, water everywhere: weather and water at close range
 - [x] Dead code and unused assets: `unused.py` finds none (25 December)

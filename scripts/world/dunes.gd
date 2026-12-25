@@ -70,6 +70,9 @@ static func in_dune_sea(p: Vector2) -> bool:
 	return p.x > 62.0 and p.y > -50.0 and p.y < 140.0
 
 static func height_at(x: float, z: float) -> float:
+	var there := Frontier.whole("solenne", x, z)
+	if not is_nan(there):
+		return there
 	_init_noise()
 	var n := _noise.get_noise_2d(x, z)
 	# Long dune ridges running north-east, stronger out in the dune sea

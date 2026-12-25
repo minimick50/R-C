@@ -58,6 +58,9 @@ static func in_vault(x: float) -> bool:
 	return x > 450.0
 
 static func height_at(x: float, z: float) -> float:
+	var there := Frontier.whole("tessaly", x, z)
+	if not is_nan(there):
+		return there
 	if x > 450.0:
 		return 0.0
 	_init_noise()

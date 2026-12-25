@@ -92,6 +92,9 @@ static func eye_entry_angle() -> float:
 	return atan2(d.y, d.x)
 
 static func height_at(x: float, z: float) -> float:
+	var there := Frontier.whole("vesper", x, z)
+	if not is_nan(there):
+		return there
 	_init_noise()
 	var p := Vector2(x, z)
 	var n := _noise.get_noise_2d(x, z)

@@ -67,6 +67,9 @@ static func river_factor(x: float, z: float) -> float:
 static func height_at(x: float, z: float) -> float:
 	if height_override.is_valid():
 		return height_override.call(x, z)
+	var there := Frontier.whole("verdance", x, z)
+	if not is_nan(there):
+		return there
 	_init_noise()
 	var h: float = _noise.get_noise_2d(x, z) * 9.0 + _detail.get_noise_2d(x, z) * 0.8 + 2.5
 	# Paths: gently smoothed toward a lower, flatter profile

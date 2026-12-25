@@ -155,52 +155,10 @@ func _build_environment() -> void:
 			w *= rng.randf_range(0.6, 0.8)
 
 func _build_terrain() -> void:
-	var res := Postlands.RES
-	var half := Postlands.HALF
-	var step := half * 2.0 / res
-	var n := res + 1
-	var heights := PackedFloat32Array()
-	heights.resize(n * n)
-	for iz in n:
-		for ix in n:
-			heights[iz * n + ix] = Postlands.height_at(-half + ix * step, -half + iz * step)
-	var verts := PackedVector3Array()
-	var normals := PackedVector3Array()
-	var colors := PackedColorArray()
-	verts.resize(n * n)
-	normals.resize(n * n)
-	colors.resize(n * n)
-	for iz in n:
-		for ix in n:
-			var i := iz * n + ix
-			var x := -half + ix * step
-			var z := -half + iz * step
-			var h := heights[i]
-			verts[i] = Vector3(x, h, z)
-			var hl := heights[iz * n + maxi(ix - 1, 0)]
-			var hr := heights[iz * n + mini(ix + 1, n - 1)]
-			var hd := heights[maxi(iz - 1, 0) * n + ix]
-			var hu := heights[mini(iz + 1, n - 1) * n + ix]
-			normals[i] = Vector3(hl - hr, 2.0 * step, hd - hu).normalized()
-			colors[i] = Postlands.ground_color(x, z, h, Postlands.path_distance(Vector2(x, z)))
-	var indices := PackedInt32Array()
-	var faces := PackedVector3Array()
-	for iz in res:
-		for ix in res:
-			var a := iz * n + ix
-			var b := a + 1
-			var c := a + n
-			var d := c + 1
-			indices.append_array([a, b, c, b, d, c])
-			faces.append_array([verts[a], verts[b], verts[c], verts[b], verts[d], verts[c]])
-	var arrays := []
-	arrays.resize(Mesh.ARRAY_MAX)
-	arrays[Mesh.ARRAY_VERTEX] = verts
-	arrays[Mesh.ARRAY_NORMAL] = normals
-	arrays[Mesh.ARRAY_COLOR] = colors
-	arrays[Mesh.ARRAY_INDEX] = indices
-	var mesh := ArrayMesh.new()
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	var sheet := Groundwork.sheet(Postlands.RES, -Postlands.HALF, -Postlands.HALF, Postlands.HALF * 2.0 / Postlands.RES, Postlands.height_at,
+		func(x: float, z: float, h: float, _level: float) -> Color: return Postlands.ground_color(x, z, h, Postlands.path_distance(Vector2(x, z))))
+	var mesh: ArrayMesh = sheet["mesh"]
+	var faces: PackedVector3Array = sheet["faces"]
 	var mi := MeshInstance3D.new()
 	mi.mesh = mesh
 	var mat := ShaderMaterial.new()

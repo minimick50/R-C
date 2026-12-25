@@ -90,6 +90,9 @@ static func causeway_north() -> Vector2:
 	return Vector2(CAUSEWAY_X, rift_z(CAUSEWAY_X) - RIFT_HALF - 4.0)
 
 static func height_at(x: float, z: float) -> float:
+	var there := Frontier.whole("oriel", x, z)
+	if not is_nan(there):
+		return there
 	_init_noise()
 	var p := Vector2(x, z)
 	var n := _noise.get_noise_2d(x, z)

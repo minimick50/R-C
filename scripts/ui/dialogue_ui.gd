@@ -62,7 +62,7 @@ func _ready() -> void:
 	_frame.add_child(holder)
 	_view = SubViewport.new()
 	_view.size = Vector2i(160, 160)
-	_view.msaa_3d = Viewport.MSAA_4X
+	_view.scaling_3d_scale = 2.0        # drawn at twice the size, for soft edges
 	_view.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	holder.add_child(_view)
 	_cam = Camera3D.new()
@@ -213,6 +213,8 @@ func _show_face(who: String, model: Humanoid) -> void:
 	_view.get_parent().visible = live
 	_radio.visible = not live
 	_view.render_target_update_mode = SubViewport.UPDATE_WHEN_VISIBLE if live and visible else SubViewport.UPDATE_DISABLED
+	# With edges smoothed as in the game itself: any other way, and the graphics driver has to prepare every material a second time, just as they begin to talk
+	_view.msaa_3d = get_viewport().msaa_3d
 	if not live:
 		return
 	if not _faces.has(who):

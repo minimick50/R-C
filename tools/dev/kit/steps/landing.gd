@@ -24,7 +24,7 @@ func run(L) -> void:
 		ShipScene.leave(w, w.get("korr_ship") if OS.get_environment("CC_WING") != "" else null)
 	var every := float(OS.get_environment("CC_EVERY")) if OS.get_environment("CC_EVERY") else 0.8
 	var last := []
-	for n in 14:
+	for n in (int(OS.get_environment("CC_MANY")) if OS.get_environment("CC_MANY") else 14):
 		RenderingServer.render_loop_enabled = false
 		var t := 0.0
 		while t < every:
@@ -37,7 +37,9 @@ func run(L) -> void:
 		await RenderingServer.frame_post_draw
 		if n == 0: await RenderingServer.frame_post_draw
 		print("LANDING shot %d at %.1f s, jax %s" % [n, Time.get_ticks_msec() / 1000.0, w._launching])
-		if n >= int(OS.get_environment("CC_FROM")): L.sheet_add(L.get_viewport().get_texture().get_image(), 480)
+		if n >= int(OS.get_environment("CC_FROM")):
+			L.sheet_add(L.get_viewport().get_texture().get_image(), 480)
+			L.get_viewport().get_texture().get_image().save_png("%s/one_%02d.png" % [OS.get_environment("CC_SHOTS"), n])
 		if out and n > 9 or not out and not w._launching: break
 	print("LANDING ", id, " still going ", w._launching, " controls ", w.player.controls_enabled, " camera his own ", L.get_viewport().get_camera_3d() == w.player.camera, " ship ", w.ship_root.global_position.snapped(Vector3.ONE * 0.1))
 	L.sheet_save("landing_" + id, 4)

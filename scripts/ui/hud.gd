@@ -53,6 +53,7 @@ func _ready() -> void:
 	canvas.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(canvas)
 	canvas.draw.connect(_draw_hud)
+	add_child(Coach.new())
 
 	vignette = TextureRect.new()
 	var g := GradientTexture2D.new()

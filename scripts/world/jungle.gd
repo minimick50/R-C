@@ -664,8 +664,7 @@ func _intro() -> void:
 	], func():
 		Game.quest_updated.emit("touchdown")
 		Game.notify.emit("New mission: Touchdown", Color(0.4, 0.95, 1.0))
-		Game.notify.emit("WASD move  |  Mouse look  |  Space jump (twice to boost)  |  Shift sprint  |  Q dodge (hold to slide)  |  E interact",
-			Color(0.85, 0.9, 0.95))
+		Game.flags["coach"] = 1
 		Game.save_game())
 
 # ================================================================== mission events
@@ -678,10 +677,9 @@ func _on_ship_hatch() -> void:
 		player._update_weapon_visibility()
 		_talk([
 			["Jax", "Courier blaster, Stamp Hammer, and one parcel addressed to Dr. Ilsa Varn, Mossgate. Let's get paid."],
-			["Pip", "Reminder: left mouse fires, right mouse aims, F swings the hammer. The blaster overheats if you hold the trigger like you hold opinions."],
+			["Pip", "Reminder: the hammer is for things that are close, and the blaster is for things that shouldn't get close. It overheats if you hold the trigger like you hold opinions."],
 		], func():
 			Game.notify.emit("Got the Courier Blaster and the Stamp Hammer", Color(1.0, 0.8, 0.4))
-			Game.notify.emit("Left mouse fire  |  Right mouse aim  |  F hammer (press repeatedly for a combo)", Color(0.85, 0.9, 0.95))
 			Game.advance_quest("touchdown"))
 	elif Game.at_stage("liftoff", 1) or Game.is_quest_done("liftoff"):
 		var opts := [["Launch for Port Halcyon", _launch]]

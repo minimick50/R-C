@@ -213,6 +213,7 @@ Looked at all thirteen extra lands from behind Jax and from the air (`lands.sh w
 - `Banks` (`scripts/world/banks.gd`): cattails, stones, long grass and lilies along any waterline; give it a level, and optionally the square to look in, the paths and where water is calm. Used on Verdance, Haven, the Canopy and the Orchard.
 - `Grade.BOUNCE`: on the five darkest worlds a faint light without a shadow comes from the side away from the sun, as a child of it. Walls in shade there were pure black.
 - `Models.many(..., {"one_shadow": true})`: one thinned mesh casts the shadow of the whole group in place of every surface at full detail.
+- `Coach` (`scripts/ui/coach.gd`): a new game teaches the controls one card at a time, each staying until it has been done; `Game.flags["coach"]` is 1 while it goes on, `coach_<name>` for each lesson. `tools/dev/coach_test.gd` goes through them all.
 - Measuring: `pic landcost` (triangles and draw calls all over an extra land), `pic weigh` (which kinds of thing weigh the most in one view, `CC_AT="a,b,direction"`), `pic shore` (the edges of water and chasms), `pic halls`, `pic cabin`.
 - The download is two files: see "Size" in POLISH.md.
 - `quality.py` and `golden/people.jpg`: see "Quality comes first" in POLISH.md.

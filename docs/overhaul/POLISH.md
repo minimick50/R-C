@@ -81,7 +81,7 @@ Cross off, add, reorder.
 - [ ] Flying: every leg and patrol flown and watched; slow or repetitive stages
 - [ ] Conversations and scenes: camera, where people look, anything that runs on too long
 - [ ] Menus, map, shop, photo mode and the heads-up display side by side: one style, readable, quick to use
-- [ ] First ten minutes: does a new player know what to do, and is it fun straight away
+- [ ] First ten minutes: the controls are taught one card at a time since 25 December. Still to look at: the walk to Mossgate, the first fight, the first reward
 - [ ] Sound: loudness from world to world, anything missing, loops that can be heard starting again
 - [ ] How Jax, Pip and the people move: walking, turning, stopping, slopes, idling
 - [ ] Speed: the longest frame, the heaviest views, loading (Oriel and Kaldra take twice as long as Halcyon)

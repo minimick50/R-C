@@ -41,6 +41,7 @@ global uniform vec4 biome_top;
 global uniform float biome_wet;
 
 #include "res://shaders/weather.gdshaderinc"
+#include "res://shaders/thin.gdshaderinc"
 
 // Per-object effects set from code (see Surf.fx): x = hit flash, y = frost, z = dissolve, w = highlight
 instance uniform vec4 fx = vec4(0.0);
@@ -66,6 +67,9 @@ void vertex() {
 }
 
 void fragment() {
+	if (thinned(FRAGCOORD.xy, fx_tint.a)) {
+		discard;
+	}
 	vec3 dpx = dFdx(v_pos);
 	vec3 dpy = dFdy(v_pos);
 	vec3 n = v_onrm;

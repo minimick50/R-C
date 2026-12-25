@@ -11,6 +11,12 @@ uniform float flicker = 0.0;
 instance uniform vec4 fx = vec4(0.0);
 instance uniform vec4 fx_tint : source_color = vec4(1.0, 1.0, 1.0, 1.0);
 
+void vertex() {
+	if (fx_tint.a < 0.8) {
+		VERTEX = vec3(0.0);        // whoever wears it is thinning out: see thin.gdshaderinc
+	}
+}
+
 void fragment() {
 	float facing = clamp(dot(normalize(NORMAL), VIEW), 0.0, 1.0);
 	vec3 c = tint.rgb;

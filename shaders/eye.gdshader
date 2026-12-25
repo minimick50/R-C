@@ -5,8 +5,15 @@ render_mode diffuse_burley, specular_schlick_ggx;
 uniform vec4 iris : source_color = vec4(0.45, 0.8, 0.12, 1.0);
 // Slot 4: the clothes on the same mesh keep their hit flash in the first slots
 instance uniform vec2 gaze : instance_index(4) = vec2(0.0);
+instance uniform vec4 fx_tint : source_color, instance_index(1) = vec4(1.0);
 uniform float iris_size = 0.62;
 uniform float pupil_size = 0.33;
+
+void vertex() {
+	if (fx_tint.a < 0.8) {
+		VERTEX = vec3(0.0);        // see thin.gdshaderinc
+	}
+}
 
 void fragment() {
 	vec2 q = (vec2(UV.x, 1.0 - UV.y) - 0.5) * 4.0;      // glTF turns V upside down

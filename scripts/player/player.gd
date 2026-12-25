@@ -48,6 +48,8 @@ var _cam_target := Vector3.ZERO
 var _side_k := 1.0
 var _aside := false
 var _aside_n := 0
+var _solid := 1.0
+var _thin: Array = []
 var _side_t := 0.0
 
 # Movement state
@@ -341,8 +343,19 @@ const UNSEEN := 1 << 17          # drawn for shadows and mirrors, not for the ca
 
 ## With his back to a wall the camera is almost inside his head. He is left out of the picture then, though not out of the light:
 ## his shadow stays.
-func _stand_aside(seen: Vector3) -> void:
+func _stand_aside(seen: Vector3, delta: float) -> void:
 	var d := camera.global_position.distance_to(seen + Vector3(0, 1.0 if sliding else 1.6, 0))
+	# On the way there he thins out
+	var want := clampf((d - 1.4) / 0.75, 0.12, 1.0) if get_viewport().get_camera_3d() == camera else 1.0
+	if want < 1.0 or _solid < 1.0:
+		_solid = move_toward(_solid, want, delta * 4.0)
+		if _thin.is_empty() or Engine.get_process_frames() % 12 == 0:
+			_thin = model.find_children("*", "MeshInstance3D", true, false)
+		for m in _thin:
+			if is_instance_valid(m):
+				m.set_instance_shader_parameter("fx_tint", Color(1.0, 1.0, 1.0, _solid))
+		if _solid >= 1.0:
+			_thin.clear()
 	if d < (1.75 if _aside else 1.5):
 		if not _aside:
 			camera.cull_mask &= ~UNSEEN
@@ -846,7 +859,7 @@ func _process(delta: float) -> void:
 	var s := _trauma * _trauma * Game.shake_scale
 	camera.rotation_degrees = Vector3(_kick.x + 1.8 * s * _wobble(0), _kick.y + 1.6 * s * _wobble(1), 2.8 * s * _wobble(2) + _roll * 3.2)
 	camera.position = Vector3(0.12 * s * _wobble(3), 0.12 * s * _wobble(4), 0.0)
-	_stand_aside(seen)
+	_stand_aside(seen, delta)
 	_animate_gun(delta)
 	_draw_trail()
 	_draw_streaks()

@@ -22,7 +22,12 @@ uniform sampler2D pores : filter_linear_mipmap, repeat_enable;
 instance uniform vec4 fx = vec4(0.0);
 instance uniform vec4 fx_tint : source_color = vec4(1.0, 1.0, 1.0, 1.0);
 
+#include "res://shaders/thin.gdshaderinc"
+
 void fragment() {
+	if (thinned(FRAGCOORD.xy, fx_tint.a)) {
+		discard;
+	}
 	vec3 c = albedo.rgb;
 	float ao = clamp(COLOR.r, 0.0, 1.0);
 	float r = roughness_v;

@@ -201,7 +201,7 @@ static func fx(root: Node, effect: String, amount: float, color := Color(1, 1, 1
 		cur[slot] = amount
 		mi.set_instance_shader_parameter("fx", cur)
 		if amount > 0.0:
-			mi.set_instance_shader_parameter("fx_tint", color)
+			mi.set_instance_shader_parameter("fx_tint", Color(color, 1.0))
 
 ## Every mesh under a node (cached on the node, refreshed when its children change).
 static func meshes(root: Node) -> Array:

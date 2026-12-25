@@ -17,6 +17,10 @@ const PLAN := {
 }
 const STONES := [Vector2(-10, -72), Vector2(-4, 76), Vector2(86, 6)]
 const HUB := Vector2(22, 0)
+const STRIDER := Vector2(-37, -25)
+## Heaps of scrap: [where, how far turned, how big]
+const HEAPS := [[-60, 24, 30.0, 0.8], [-84, 22, 200.0, 0.7], [-22, 30, 80.0, 1.1], [40, 58, 10.0, 1.0], [80, -30, 140.0, 1.2], [18, -52, 300.0, 0.9],
+	[-62, -58, 60.0, 1.1], [62, 78, 220.0, 1.0], [100, 34, 170.0, 0.9]]
 const EYE := 38.0
 const STEPS := 13                # floating stones, once round and a bit, up to the Eye
 
@@ -30,7 +34,7 @@ var _t := 0.0
 var _eye_disc: Node3D
 
 func bare(a: float, b: float) -> bool:
-	return Vector2(a, b).distance_to(HUB) < 34.0
+	return Vector2(a, b).distance_to(HUB) < 34.0 or Vector2(a, b).distance_to(STRIDER) < 19.0
 
 func tone(a: float, b: float, _h: float, c: Color) -> Color:
 	return c.lerp(Color(0.42, 0.36, 0.38), (1.0 - smoothstep(26.0, 40.0, Vector2(a, b).distance_to(HUB))) * 0.6)
@@ -170,7 +174,17 @@ func _wrecks() -> void:
 	# Machines that came for the brass and never left
 	var rust := {"paint_krell": Color(0.5, 0.33, 0.2), "paint_body": Color(0.5, 0.33, 0.2), "paint_hull": Color(0.46, 0.32, 0.22),
 		"paint_yellow": Color(0.5, 0.34, 0.2), "glow_eye": Color(0.1, 0.08, 0.08)}
-	for q in [["boss_excavator", -44, -22, 30.0, -1.4, 14.0, 1.0], ["boss_excavator", 58, 40, 200.0, -2.2, -22.0, 1.1],
+	# The biggest of them walked on four legs. It lies where it fell, and there is room under its knees
+	var bones := {"paint_krell": Color(0.52, 0.34, 0.17), "plates_steel": Color(0.36, 0.29, 0.26), "rust_pipe": Color(0.33, 0.24, 0.19),
+		"iron_cast": Color(0.22, 0.19, 0.19)}
+	var strider := solid("wrecks/strider", at(STRIDER.x, STRIDER.y, -0.35), turn(24.0), 1.0, bones)
+	Build.light(strider, Vector3(-1.4, 4.2, 1.0), Color(1.0, 0.5, 0.2), 2.4, 9.0)
+	treasure(strider.to_global(Vector3(-1.2, 3.1, 1.6)), "credits", 90, "fr_bone_strider")
+	for k in HEAPS.size():
+		var h: Array = HEAPS[k]
+		var heap := solid("wrecks/scrap_a" if k % 2 else "wrecks/scrap_b", at(h[0], h[1], -0.15), turn(h[2]), h[3], bones)
+		heap.name = "Scrap"
+	for q in [["boss_excavator", 58, 40, 200.0, -2.2, -22.0, 1.1],
 			["krell/dropship", -30, 40, 120.0, -1.2, 16.0, 1.1], ["krell/dropship", 60, -62, 300.0, -0.8, -12.0, 1.0],
 			["krell/tower", 100, -40, 60.0, -3.0, 24.0, 0.8]]:
 		var n := prop(q[0], at(q[1], q[2], q[4]), turn(q[3]), q[6], Vector3(6.0, 4.4, 7.0), rust)
@@ -178,9 +192,9 @@ func _wrecks() -> void:
 		n.rotation_degrees.x = float(q[5]) * 0.4
 	for q in [[-56, 16, 70.0], [-34, -6, 10.0], [40, -48, 200.0], [66, 24, 150.0], [-20, 56, 40.0], [10, -56, 0.0], [48, 60, 250.0],
 			[92, -18, 90.0], [-64, -26, 20.0]]:
-		prop(["krell/tank", "dress/hover_truck", "dress/wreck_pod", "dress/pipe_stack", "dress/cable_reel"][_rng.randi() % 5],
-			at(q[0], q[1], -0.4), q[2], 1.1, Vector3(3.0, 2.4, 3.0), rust).rotation_degrees.z = _rng.randf_range(-16, 16)
-	for q in [[-24, -40, 1.6], [66, -10, 2.0], [6, 48, 1.4], [-58, 34, 1.7]]:
+		solid(["krell/tank", "dress/hover_truck", "dress/wreck_pod", "dress/pipe_stack", "dress/cable_reel"][_rng.randi() % 5],
+			at(q[0], q[1], -0.4), q[2], 1.1, rust).rotation_degrees.z = _rng.randf_range(-16, 16)
+	for q in [[-10, -46, 1.6], [66, -10, 2.0], [6, 48, 1.4], [-58, 34, 1.7]]:
 		prop("ruins/colossus_head", at(q[0], q[1], -1.6), _rng.randf() * 360.0, q[2], Vector3(4.0, 4.6, 4.0) * float(q[2]) * 0.8,
 			{"glyph_stone": Color(0.52, 0.42, 0.36)})
 	for k in 14:

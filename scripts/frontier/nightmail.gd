@@ -6,7 +6,7 @@ const PLAN := {
 	"title": "The Night Mail Line", "out": Vector2(0, 1), "res": 170, "row": 18, "gate": -30.0, "gate_h": [2.2, 4.0], "from": Vector2(-20, 112),
 	"base": 6.0, "rough": 9.0, "grain": 0.012,
 	"zones": [
-		[Vector2(-78, 0), 13.0, 5.0, 10.0], [Vector2(84, 4), 13.0, 5.0, 12.0],
+		[Vector2(-78, 0), 13.0, 5.0, 10.0], [Vector2(84, 4), 13.0, 5.0, 12.0], [Vector2(6, 15), 14.0, 5.0, 10.0],
 	],
 	"roads": [
 		[Vector2(-92, 0), Vector2(-78, 0), Vector2(-66, 0)],
@@ -21,6 +21,7 @@ const LINE := [Vector2(-62, 0), Vector2(-60, -28), Vector2(-40, -58), Vector2(-4
 const DECK := 5.4
 const SIGNALS := [4, 8, 10]      # by which points of the line they stand
 const BAGS := [0.10, 0.22, 0.47, 0.70, 0.88]
+const OFFICE := Vector2(6, 15)
 const RAVINES := [[Vector2(18, -74), 22.0], [Vector2(34, 66), 20.0]]
 
 var train: Train
@@ -47,7 +48,7 @@ static func shape(a: float, b: float, h: float) -> float:
 	return h
 
 func bare(a: float, b: float) -> bool:
-	return _off_line(Vector2(a, b)) < 8.5
+	return _off_line(Vector2(a, b)) < 8.5 or Vector2(a, b).distance_to(OFFICE) < 16.0
 
 func tone(a: float, b: float, _h: float, c: Color) -> Color:
 	return c.lerp(Color(0.44, 0.39, 0.35), (1.0 - smoothstep(2.2, 5.0, _off_line(Vector2(a, b)))) * 0.7)
@@ -193,16 +194,45 @@ func _wilds() -> void:
 	plant("bush", 80, 0.8, 1.6, {"clear": 3.5})
 	plant("rock", 50, 0.8, 2.6, {"clear": 4.0, "zone": 2.0})
 	# Down in the middle of the ring: the old parcel road, and a village of post boxes that nobody empties
-	prop("post/rotunda", at(6, 14), 0.0, 0.9, Vector3(4.4, 5.0, 4.4))
+	_office()
 	for k in 9:
-		var a := k * TAU / 9.0
-		prop("post_box" if k % 3 == 0 else "dress/postbox", at(6 + cos(a) * 12.0, 14 + sin(a) * 12.0), rad_to_deg(-a) + 90.0, 1.2, Vector3(1.0, 1.8, 1.0))
+		var a := (k + 0.5) * TAU / 9.0
+		prop("post_box" if k % 3 == 0 else "dress/postbox", at(OFFICE.x + cos(a) * 13.6, OFFICE.y + sin(a) * 13.6), rad_to_deg(-a) + 90.0,
+			1.2, Vector3(1.0, 1.8, 1.0))
 	for q in [[-30, 24, 0.0], [30, 26, 60.0], [-22, -34, 20.0], [40, -26, 100.0]]:
 		prop("dress/parcel_heap", at(q[0], q[1]), q[2], 1.3, Vector3(2.6, 2.0, 2.6))
 	datapad("pad_fr_mail", at(12, 6))
 	treasure(at(6, 30), "credits", 90, "fr_mail_ring")
 	treasure(at(18, -80, 0.3), "credits", 120, "fr_mail_gorge")
 	treasure(at(34, 80, 0.3), "credits", 120, "fr_mail_gorge2")
+
+## The first post office on Farthing: a dome on ten columns, a floor with a map in it, and pigeonholes for a town that moved away.
+func _office() -> void:
+	var c := at(OFFICE.x, OFFICE.y, 0.55)
+	var b := StaticBody3D.new()
+	b.name = "OldOffice"
+	add_child(b)
+	b.position = c
+	var stone := Build.mat(Color(0.8, 0.72, 0.58), 0.75, 0.0, 0.0, "slabs")
+	for k in 2:
+		var r := 9.6 + k * 0.7
+		Build.cyl(b, r, 1.2, stone, Vector3(0, -0.6 - k * 0.28, 0), Vector3.ZERO, r, 48)
+		Build.collider_cyl(b, r, 1.2, Vector3(0, -0.6 - k * 0.28, 0))
+	StarFloor.arena(b, Vector3(0, 0.01, 0), 9.3, Build.mat(Color(0.88, 0.8, 0.66), 0.55, 0.0, 0.0, "stone"),
+		Build.mat(Color(0.24, 0.32, 0.46), 0.5, 0.0, 0.0, "stone"),
+		Build.mat(Color(0.86, 0.66, 0.32), 0.3, 0.9), Color(1.0, 0.85, 0.55), {"motif": "atlas", "salt": 12, "inner": 2.6})
+	for k in 10:
+		var a := k * TAU / 10.0
+		var q := Vector3(cos(a), 0, sin(a)) * 8.1
+		Models.place(b, "post/pillar", q, 90.0 - rad_to_deg(a), Vector3(0.8, 0.74, 0.8))
+		Build.collider_cyl(b, 0.66, 5.2, q + Vector3(0, 2.6, 0))
+	Models.place(b, "post/rotunda", Vector3(0, 5.18, 0), 0.0, 0.9)
+	for k in 5:
+		var a := k * TAU / 5.0
+		Models.place(b, "post/cubbies", Vector3(sin(a), 0, cos(a)) * 1.98, rad_to_deg(a), 0.37)
+	Build.collider_cyl(b, 2.55, 3.9, Vector3(0, 1.95, 0))
+	Build.light(b, Vector3(0, 4.6, 5.0), Color(1.0, 0.82, 0.55), 1.8, 12.0)
+	Build.light(b, Vector3(0, 4.6, -5.0), Color(1.0, 0.82, 0.55), 1.8, 12.0)
 
 func _people() -> void:
 	var penny := person("penny", "Penny Farthing", "Stationmaster", at(-74, 5), turn(180.0),

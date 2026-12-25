@@ -2917,6 +2917,27 @@
 "parts": 1,
 "triangles": 1717
 },
+"assets/models/wrecks/scrap_a.glb": {
+"bones": 0,
+"materials": 4,
+"moves": 0,
+"parts": 1,
+"triangles": 25757
+},
+"assets/models/wrecks/scrap_b.glb": {
+"bones": 0,
+"materials": 4,
+"moves": 0,
+"parts": 1,
+"triangles": 25748
+},
+"assets/models/wrecks/strider.glb": {
+"bones": 0,
+"materials": 5,
+"moves": 0,
+"parts": 1,
+"triangles": 42597
+},
 "assets/music/battle.ogg": {
 "bits_a_second": 89970,
 "channels": 2,

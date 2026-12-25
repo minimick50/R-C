@@ -470,7 +470,7 @@ static func stand(parent: Node3D, id: String, pos: Vector3, solid: Vector3, scal
 	parent.add_child(b)
 	b.position = pos
 	Models.place(b, id, Vector3.ZERO, yaw, scale, palette)
-	Build.collider_box(b, solid, Vector3(0, solid.y * 0.5, 0))
+	Build.collider_box(b, solid, Vector3(0, solid.y * 0.5, 0), Vector3(0, yaw, 0))
 	return b
 
 static func _pillar(root: Node3D, p: Vector3, h: float, fallen: bool) -> void:

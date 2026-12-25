@@ -27,7 +27,9 @@ const EXACT := ["crystals", "stump", "pots", "anchor", "anchor_block", "skeleton
 	"spire", "ice_cave", "brazier",
 	"telescope", "pipe_stack", "fish_traps", "gantry", "krell_frigate", "signpost", "great_tree", "snowcat", "burrow", "yard_wall",
 	"court_wall_broken", "log_pile",
-	"observatory", "drill_rig", "obelisk", "gauge_tower", "storm", "prop_stall", "souk", "horse", "chime"]
+	"observatory", "drill_rig", "obelisk", "gauge_tower", "storm", "prop_stall", "souk", "horse", "chime",
+	"colossus_head", "great_anvil", "tower", "wreck_pod", "flak", "smelter", "teacup", "shipwreck", "forge_pillar_broken", "column_broken", "golf_bag",
+	"bridge_stump", "stack", "lava_pump", "comet_station", "glass_furnace", "town_mast", "greenhouse", "coral_spire", "ice_spikes", "ticket_booth"]
 
 static func run(scene: Node) -> void:
 	for i in 3:

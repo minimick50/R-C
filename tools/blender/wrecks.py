@@ -164,8 +164,8 @@ for name, seed in (("scrap_a", 5), ("scrap_b", 17)):
                 P = ((Q - at) @ R.T) / s
                 rr, aa = np.hypot(P[:, 0], P[:, 2]), np.arctan2(P[:, 2], P[:, 0])
                 if kind == 0:       # a cog
-                    d = np.maximum(rr - 0.62 - 0.07 * np.clip(np.sin(aa * 11) * 3, -1, 1), np.abs(P[:, 1]) - 0.11)
-                    d = np.maximum(d, -np.maximum(np.abs(rr - 0.38) - 0.13, 0.06 - np.abs(np.sin(aa * 2.5)) * rr))
+                    d = np.maximum(rr - 0.68 - 0.09 * np.clip(np.sin(aa * 10) * 4, -1, 1), np.abs(P[:, 1]) - 0.10)
+                    d = np.maximum(d, -np.maximum(np.abs(rr - 0.36) - 0.15, 0.09 - np.abs(np.sin(aa * 2.0)) * rr))
                 elif kind == 1:     # a bent plate with holes along its edge
                     bow = P[:, 1] - 0.28 * P[:, 0] ** 2
                     d = np.maximum(np.maximum(np.abs(bow) * 0.8 - 0.05, np.abs(P[:, 0]) - 0.85), np.abs(P[:, 2]) - 0.55)
@@ -184,5 +184,6 @@ for name, seed in (("scrap_a", 5), ("scrap_b", 17)):
 
     def mound(Q):
         r = np.hypot(Q[:, 0], Q[:, 2])
-        return np.maximum((Q[:, 1] - 1.75 * (1 - np.clip(r / 3.5, 0, 1) ** 1.6) + 0.22 * noise(Q, 1.3) + 0.1 * noise(Q, 3.0)) * 0.7, -0.6 - Q[:, 1])
-    go(name, [["body", (0, 0, 0), [piece("rust_pipe", mound, 1800, 0.07, 0.25), piece("rust_pipe", bits(0), 5200, 0.035, 0.13), piece("plates_steel", bits(1), 5200, 0.035, 0.13), piece("paint_krell", bits(2), 5200, 0.035, 0.13), piece("brass_gold", bits(3), 5200, 0.035, 0.13)]]], ((0, 1.0, 0), 11.0, -28), 0.6)
+        d = np.maximum((Q[:, 1] - 1.85 * (1 - np.clip(r / 3.3, 0, 1) ** 1.6) + 0.12 + 0.2 * noise(Q, 1.3) + 0.1 * noise(Q, 3.0)) * 0.7, -0.6 - Q[:, 1])
+        return smax(d, r - 3.2 - 0.35 * noise(Q, 0.8), 0.3)
+    go(name, [["body", (0, 0, 0), [piece("rust_pipe", mound, 1800, 0.07, 0.25), piece("rust_pipe", bits(0), 6000, 0.028, 0.13), piece("plates_steel", bits(1), 6000, 0.028, 0.13), piece("paint_krell", bits(2), 6000, 0.028, 0.13), piece("brass_gold", bits(3), 6000, 0.028, 0.13)]]], ((0, 1.0, 0), 11.0, -28), 0.6)

@@ -6,8 +6,8 @@ The game is complete. These sessions make what is there better: worst things fir
 
 STATE: working
 SESSION: 2 of 32
-DOING: full regression, then the first release of session 2 (four bosses, the Big Top floor, the fruit van)
-PUBLISHED: main eb5386a; first zip 74,004,750 bytes, sha256 34c53a1a99da1ab919775be142eb749bb4de4a2bc413d0716534fbfe04e5aac6; second zip 33,676,777 bytes, sha256 40eb5fa7c7bb5bd244595b397c1b0ffe74f25011964d71abee1ecd8e7ff42ad0
+DOING: aiming zooms in flight; the raiders on Halcyon wait for Jax
+PUBLISHED: main 994290e; first zip 74,959,987 bytes, sha256 b5f7f9b0c093469324ea91b74b51b6ab8c381bf5bbf9ec85efda67122ec6ae1d; second zip 35,105,259 bytes, sha256 e60f2b5c02b23dbb70f4226473e02f9b3afc4dff6085b4d3fa335767fb61799c
 NEXT: combat feel; then the Undermail halls with machines; then flying
 
 Keep these five lines true. Set STATE to `working`, with the session's number, as the first thing after the recovery check, commit it and push it. Set it to `finished` as the last thing. A session that opens on

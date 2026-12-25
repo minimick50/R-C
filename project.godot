@@ -10,6 +10,7 @@ config/features=PackedStringArray("4.5", "Forward Plus")
 
 [autoload]
 
+Parts="*res://autoload/parts.gd"
 Game="*res://autoload/game.gd"
 Sfx="*res://autoload/sfx.gd"
 Feel="*res://autoload/feel.gd"

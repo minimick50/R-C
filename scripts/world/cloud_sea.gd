@@ -64,7 +64,11 @@ func _build(o: Dictionary) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 2024
 	var mat := _material(o, true)
-	var kinds := HEAPS.map(func(id: String) -> Mesh: return (Models.make("sky/" + id).find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D).mesh)
+	var kinds: Array[Mesh] = []
+	for id: String in HEAPS:
+		var one := Models.make("sky/" + id)
+		kinds.append((one.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D).mesh)
+		one.free()
 	var tries := 0
 	while heaps.size() < int(o["count"]) and tries < int(o["count"]) * 6:
 		tries += 1

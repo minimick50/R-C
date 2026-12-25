@@ -233,7 +233,68 @@ func _button(text: String, cb: Callable) -> Button:
 	panel.add_child(b)
 	return b
 
+## The second file is not there, or is of another version. Nothing can be started without it, so this is all there is to do.
+func _part_missing(news := "") -> void:
+	_clear()
+	panel.visible = true
+	var l := UI.label("The second part of the game is from another version. Get it again. If that does not help, download both files again."
+		if Parts.wrong else "One file of the game is missing: %s. It goes in the same folder as the program." % Parts.FILE, 21)
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.custom_minimum_size = Vector2(520, 0)
+	panel.add_child(l)
+	if news != "":
+		var n := UI.label(news, 19, UI.ORANGE)
+		n.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		n.custom_minimum_size = Vector2(520, 0)
+		panel.add_child(n)
+	_button("  Get it now", _fetch_part).call_deferred("grab_focus")
+	_button("  Look for it again", func():
+		Parts.look()
+		if Parts.whole:
+			get_tree().reload_current_scene()
+		else:
+			_part_missing("It is still not there."))
+	_button("  Quit", func(): get_tree().quit())
+
+func _fetch_part() -> void:
+	_clear()
+	var l := UI.label("Fetching the second part...", 24)
+	panel.add_child(l)
+	var get_ := HTTPRequest.new()
+	get_.use_threads = true
+	get_.download_file = "user://part2.zip"
+	add_child(get_)
+	_button("  Stop", func():
+		get_.cancel_request()
+		get_.queue_free()
+		_part_missing()).call_deferred("grab_focus")
+	var tick := Timer.new()
+	tick.wait_time = 0.25
+	tick.autostart = true
+	tick.timeout.connect(func():
+		if get_.get_body_size() > 0:
+			l.text = "Fetching the second part: %d of %d MB" % [get_.get_downloaded_bytes() / 1000000, get_.get_body_size() / 1000000])
+	get_.add_child(tick)
+	get_.request_completed.connect(func(result: int, code: int, _head: PackedStringArray, _body: PackedByteArray):
+		get_.queue_free()
+		var zip := ZIPReader.new()
+		var ok := false
+		if result == HTTPRequest.RESULT_SUCCESS and code == 200 and zip.open("user://part2.zip") == OK:
+			ok = zip.file_exists(Parts.FILE) and Parts.keep(zip.read_file(Parts.FILE))
+			zip.close()
+		DirAccess.remove_absolute(ProjectSettings.globalize_path("user://part2.zip"))
+		if ok:
+			get_tree().reload_current_scene()
+		else:
+			_part_missing("" if Parts.wrong else "That did not work. Is there a connection to the internet? It can also be downloaded by hand, from the same page as the game."))
+	if get_.request(Parts.LINK) != OK:
+		get_.queue_free()
+		_part_missing("That did not work. It can also be downloaded by hand, from the same page as the game.")
+
 func _main_buttons() -> void:
+	if not Parts.whole:
+		_part_missing()
+		return
 	_clear()
 	panel.visible = true
 	var first: Button = null

@@ -242,6 +242,8 @@ const MUSIC_DIR := "res://assets/music/"
 var world_kind := ""                 # the world whose ambience is playing
 const WORLD_MUSIC := {"jungle": "explore", "space": "explore", "vesper_clear": "home"}
 const FADE := 1.2
+## A boss begins with the beginning of its piece. Every other goes on from where it was when something else took over.
+const AFRESH := ["finale", "titan", "executor", "liquidator", "receiver", "thunderhead", "sorter", "wheel"]
 
 var _music_b: AudioStreamPlayer      # the track that is fading away
 var _music_kind := ""
@@ -267,7 +269,7 @@ func start_ambience(kind: String) -> void:
 func set_music(kind: String) -> void:
 	if kind == _music_kind and music.playing:
 		return
-	if music.playing and music.stream != null and music.stream.get_length() > 60.0:
+	if music.playing:
 		_music_at[_music_kind] = music.get_playback_position()
 	_music_kind = kind
 	if _music_b == null:
@@ -285,8 +287,7 @@ func set_music(kind: String) -> void:
 		return
 	music.stream = load(path)
 	music.volume_db = -60.0
-	# A world's tune goes on from where a fight broke into it; the short ones for fights begin at the beginning
-	music.play(_music_at.get(kind, 0.0) if music.stream.get_length() > 60.0 else 0.0)
+	music.play(0.0 if kind in AFRESH else _music_at.get(kind, 0.0))
 
 ## The tune that is playing.
 func tune() -> String:

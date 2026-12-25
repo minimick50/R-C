@@ -500,16 +500,10 @@ def check(name, chords, txt):
     return bad
 
 
-def grow(s, name):
-    """The rest of a world's piece: a quiet passage, the first tune in other hands, a middle part, the theme in thirds, a stretch of rhythm
-    with calls and answers, and a climb back to the beginning. The players and their parts are those of the first sixteen bars."""
-    c_ch, c_tune, d_ch, d_tune, soft, other, big = MORE[name]
-    soft, other, big = globals()[soft], globals()[other], globals()[big]
-    a, b = s.ch[:8], s.ch[8:16]
+def arranger(s):
+    """Two hands for grow() and press(): lay() repeats the parts of the first sixteen bars over other bars, and sing() puts tunes over them as loud
+    against what is under them as the first tune is."""
     layers = [q for q in s.log if q[0] != "melody" and len(list(q[1])) >= 8]
-    first = [q for q in s.log if q[0] == "melody" and q[1] == 0][0]
-    themes = [q for q in s.log if q[0] == "melody" and q[1] == 8]
-    s.ch = (a + b + c_ch + a + d_ch + b + [a[0], a[1], a[0], a[1], a[2], a[3], a[2], a[3]] + c_ch)[:64]
 
     def lay(bars, kinds, k=1.0, lanes=None, most=9):
         n = {}
@@ -543,7 +537,19 @@ def grow(s, name):
         g = more * stands * band(s.L.buf + s.drums.buf, bars) / band(s.tune.buf, bars)
         keep.buf += s.tune.buf * g
         s.tune = keep
+    return lay, sing
 
+
+def grow(s, name):
+    """The rest of a world's piece: a quiet passage, the first tune in other hands, a middle part, the theme in thirds, a stretch of rhythm
+    with calls and answers, and a climb back to the beginning. The players and their parts are those of the first sixteen bars."""
+    c_ch, c_tune, d_ch, d_tune, soft, other, big = MORE[name]
+    soft, other, big = globals()[soft], globals()[other], globals()[big]
+    a, b = s.ch[:8], s.ch[8:16]
+    first = [q for q in s.log if q[0] == "melody" and q[1] == 0][0]
+    themes = [q for q in s.log if q[0] == "melody" and q[1] == 8]
+    s.ch = (a + b + c_ch + a + d_ch + b + [a[0], a[1], a[0], a[1], a[2], a[3], a[2], a[3]] + c_ch)[:64]
+    lay, sing = arranger(s)
     _, _, a_tune, a_inst, a_oct, a_gain, a_pan, a_echo, _ = first
     cut = [q.strip() for q in a_tune.split("|")]
     # Quiet: no drums and no bass, only the chords and one line
@@ -586,6 +592,63 @@ def grow(s, name):
     return s
 
 
+# The same for fights, in 48 bars: chords and tune of a hush, then of a second attack.
+FIGHTS = {
+    "battle": ([6, 7, 1, 1, 6, 7, 5, 5], "6:2 1':2 | 7:2 2':2 | 3':3 1' | 1':4 | 6:1.5 7:.5 1':2 | 2':1.5 1':.5 7:2 | 5:2 7:2 | 2':4",
+               [4, 1, 7, 3, 4, 6, 5, 5], "4 r:.5 4:.5 6 1' | 5:1.5 3:.5 1:2 | 2 4 7 2' | 3':3 r | 4' r:.5 4':.5 1' 6 | 6:1.5 1':.5 3':2 | 2' 7 5 7 | 5:4"),
+    "finale": ([6, 4, 1, 5, 6, 4, 5, 5], "3':2 1':2 | 6:2 4':2 | 5':3 3' | 2':4 | 1':2 3':2 | 4':2 1':2 | 7:2 2':2 | 5':4",
+               [1, 4, 5, 1, 6, 4, 5, 5], "1' 5 3' 1' | 4':1.5 3':.5 1':2 | 2' 7 5 7 | 1':3 r | 3' 1' 6 1' | 4' 6' 4' 1' | 5':1.5 4':.5 2':2 | 7:4"),
+    "titan": ([6, 7, 1, 1, 4, 6, 5, 5], "6:4 | 7:4 | 5:3 3 | 1:4 | 4:2 6:2 | 1':2 3':2 | 2':2 7:2 | 5:4",
+              [1, 6, 4, 5, 1, 3, 4, 5], "1':2 5:2 | 6:3 1' | 4:2 1':2 | 7:4 | 3':2 1':2 | 5:2 7:2 | 6:2 4:2 | 5:4"),
+    "executor": ([4, 1, 5, 1, 4, 1, 5, 5], "6:1.5 5:.5 4:2 | 5:3 3 | 7:1.5 6:.5 5:2 | 1':4 | 4':1.5 3':.5 1':2 | 3':2 5:2 | 2':2 7:2 | 5:4",
+                 [6, 4, 1, 5, 6, 4, 5, 1], "1':.75 1':.25 1' 3' 1' | 4':.75 3':.25 1' 6:2 | 5:.75 5:.25 5 3' 1' | 7:4 | 6:.75 6:.25 6 1' 3' | 4' 3' 1' 6 | 7 2' 5' 2' | 1':4"),
+    "liquidator": ([6, 3, 7, 5, 6, 3, 4, 5], "1':2 6:2 | 7:2 5:2 | 4:2 2:2 | 5:4 | 3':2 1':2 | 5':1.5 3':.5 7:2 | 6:2 1':2 | 2':4",
+                   [1, 3, 7, 4, 1, 3, 6, 5], "1' 3' 5 1' | 7:1.5 5:.5 3:2 | 2':1.5 4':.5 7:2 | 6:4 | 3':1.5 2':.5 1':2 | 7 5 3' 7 | 6:1.5 1':.5 3':2 | 2':4"),
+    "receiver": ([6, 6, 1, 1, 4, 4, 5, 5], "6:2 r:2 | 1':1.5 7:.5 6:2 | 5:2 r:2 | 3:4 | 4:2 6:2 | 1':1.5 6:.5 4:2 | 2:2 7:2 | 5:4",
+                 [1, 7, 6, 5, 1, 7, 4, 5], "1' 1' 5 3 | 2':1.5 1':.5 7:2 | 6 1' 3' 1' | 2':4 | 5':1.5 3':.5 1':2 | 4' 2' 7 4 | 6 4' 1' 6 | 5:4"),
+    "sorter": ([6, 4, 1, 5, 6, 4, 5, 5], "1':.5 1':.5 6 3':2 | 4':1.5 3':.5 1':2 | 5:.5 5:.5 3 1':2 | 7:4 | 3':1.5 1':.5 6:2 | 4 6 1' 4' | 2':2 7:2 | 5:4",
+               [4, 7, 3, 6, 4, 7, 5, 5], "6:.5 6:.5 4 1' 6 | 7:.5 7:.5 4 2':2 | 5:.5 5:.5 3 7 5 | 1':3 r | 4':.5 4':.5 1' 6 4 | 4':1.5 2':.5 7:2 | 2' 5 7 2' | 5':4"),
+    "wheel": ([4, 1, 5, 1, 4, 1, 5, 5], "6:2 4:2 | 5:2 3:2 | 2':1.5 7:.5 5:2 | 1':4 | 4':.5 3':.5 1' 6:2 | 5:.5 3':.5 1' 5:2 | 7 2' 5 7 | 5:4",
+              [1, 4, 5, 1, 6, 4, 5, 5], "3':.5 2':.5 1' 5 3' | 4':.5 3':.5 1' 6 4' | 2':.5 1':.5 7 5 2' | 3':3 r | 6:.5 7:.5 1' 3' 6 | 4':1.5 1':.5 6:2 | 5' 2' 7 5 | 2':2 7:2"),
+    "thunderhead": ([6, 7, 1, 1, 6, 7, 5, 5], "1':3 6 | 2':3 7 | 3':2 5':2 | 1':4 | 6:1.5 1':.5 3':2 | 4':1.5 2':.5 7:2 | 5:2 2':2 | 7:4",
+                    [4, 1, 6, 7, 4, 1, 7, 5], "4' r:.5 4':.5 1' 6 | 5:1.5 1':.5 3':2 | 1' 6 3' 1' | 2':3 r | 6 1' 4' 6' | 5':1.5 3':.5 1':2 | 7 2' 4' 2' | 5':4"),
+}
+HUSH = ("taiko", "tick", "tock", "shaker", "hit", "anvil", "kick")
+
+
+def press(s, name):
+    """The rest of a piece for a fight: it drops to a murmur, the first tune comes back with fiddles in thirds, a second attack on chords of its own,
+    and the hero's theme over everything."""
+    c_ch, c_tune, d_ch, d_tune = FIGHTS[name]
+    a, b = s.ch[:8], s.ch[8:16]
+    first = [q for q in s.log if q[0] == "melody" and q[1] == 0][0]
+    theme = [q for q in s.log if q[0] == "melody" and q[1] == 8][0]
+    s.ch = a + b + c_ch + a + d_ch + b
+    lay, sing = arranger(s)
+    _, _, tune, lead, octave = first[:5]
+    everything = ("pad", "arp", "bass", "beat16")
+    q = range(16, 24)
+    lay(q, ("pad",), 1.3)
+    lay(q, ("bass",), 0.6)
+    lay(q, ("beat16",), lanes=HUSH[:4])
+    sing(q, [(c_tune, fiddles, 16, octave, 0.3, 0.15)], 0.9)
+    s.fill(23, snare, 0.3)
+    q = range(24, 32)
+    lay(q, everything)
+    sing(q, [(tune, fiddles, 24, octave + (1 if octave < 1 else 0), 0.3, -0.15, 0.0, 2), (tune, lead, 24, octave, 0.22, 0.15)])
+    s.fill(31, lambda: taiko(100))
+    q = range(32, 40)
+    lay(q, everything)
+    sing(q, [(d_tune, lead, 32, octave, 0.35)], 1.05)
+    s.fill(39, lambda: taiko(100))
+    q = range(40, 48)
+    lay(q, everything)
+    sing(q, [(theme[2], lead, 40, theme[4], 0.35, 0.0, 0.0, 2), (theme[2], fiddles, 40, theme[4] + 1, 0.14, -0.3)], 1.05)
+    s.fill(47, snare, 0.32)
+    s.beat16([24, 32, 40], crash="x...............")
+    return s
+
+
 TRACKS = [explore, city, ice, desert, forge, tide, foundry, meridian, seren, haven, home, vesper, battle, finale, titan, executor, liquidator, receiver, thunderhead, farthing, sorter, jubilee, wheel]
 STINGS = [st_mission, st_victory, st_area, st_item, st_death]
 LATER = [undermail]             # after the rest, so that the dice of the older tunes stay as they were
@@ -607,14 +670,15 @@ if __name__ == "__main__":
         if only and fn.__name__ not in only:
             continue
         synth.rng = globals()["rng"] = np.random.default_rng(100 + i)
-        Song.size = 64 if fn.__name__ in MORE else 16
+        Song.size = 64 if fn.__name__ in MORE else 48 if fn.__name__ in FIGHTS else 16
         r = fn()
         loop = isinstance(r, Song)
-        if fn.__name__ in MORE:
-            m = MORE[fn.__name__]
+        more = MORE.get(fn.__name__) or FIGHTS.get(fn.__name__)
+        if more:
+            m = more
             for bad in check(fn.__name__ + " quiet", m[0], m[1]) + check(fn.__name__ + " middle", m[2], m[3]):
                 print("  CHECK", bad)
-            grow(r, fn.__name__)
+            (grow if fn.__name__ in MORE else press)(r, fn.__name__)
         x = r.render() if loop else r
         save(x, os.path.join(out, fn.__name__ + ".ogg"), loop)
         spec = np.abs(np.fft.rfft(x.mean(1))) ** 2

@@ -84,8 +84,8 @@ Cross off, add, reorder.
 - [ ] Menus, map, shop, photo mode and the heads-up display side by side: one style, readable, quick to use
 - [x] First ten minutes: the controls are taught one card at a time since 25 December, and the first fight has somebody in it: Nettie, whose fruit van has been stopped on the south trail (`fruit_van.gd`, `van_test.gd`). Beating the four robots gets
   thanks, 45 credits and the hint that the first upgrade costs 40
-- [ ] Sound: loudness is even from world to world (measured 25 December). The fifteen pieces of the worlds were loops of 25 to 50 seconds and are now 64 bars, two minutes or more (`grow()` in `tools/audio/make_music.py`), and go on after a fight from
-  where they were. Still short: the nine pieces for fights (24 to 40 s, heard for minutes on end). Nobody has listened to any of it: it is only measured
+- [x] Sound: loudness is even from world to world (measured 25 December). The music was loops of 24 to 50 seconds: the worlds' pieces are 64 bars now (1:40 to 3:30) and those for fights 48 (1:13 to 2:00), by `grow()` and `press()` in
+  `tools/audio/make_music.py`; a tune goes on after a fight from where it was, a boss begins at the top (`music_test.gd`). Nobody has listened to any of it: notes are checked against their chords and loudness is measured (`tools/audio/measure.py`), no more
 - [ ] How Jax, Pip and the people move: walking, turning, stopping, slopes, idling
 - [ ] Speed: the longest frame, the heaviest views, loading (Oriel and Kaldra take twice as long as Halcyon)
 - [ ] The wind on Tessaly, rain on Vesper, water everywhere: weather and water at close range

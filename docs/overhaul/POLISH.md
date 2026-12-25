@@ -6,8 +6,8 @@ The game is complete. These sessions make what is there better: worst things fir
 
 STATE: working
 SESSION: 1 of 32
-DOING: testing the third release of the session
-PUBLISHED: main fb4c936; first zip 73,960,998 bytes, sha256 5db99aa2522f4268e8e8fda6cd1453e8ccd608e58f315c239a05309f2281d86b; second zip 33,676,777 bytes, sha256 69fba7c52889496e4d186b301c31e1a0493510dcb236f07c4f9b8077a7ae9c2b
+DOING: the walk from the ship to Mossgate, the first fight and the first reward
+PUBLISHED: main 8592028; first zip 74,004,642 bytes, sha256 5bbd6ff7d43a3ab308d605221485c646b3a01201c9a6afc54ee941372a75c80e; second zip 33,676,777 bytes, sha256 a8c0431af8479666c7d10dba2445ba1bb89101a1ab6f3c7d5942f507513363aa
 NEXT: a fresh look at every world, worst first; and see where space is being wasted (see "Size")
 
 Keep these five lines true. Set STATE to `working`, with the session's number, as the first thing after the recovery check, commit it and push it. Set it to `finished` as the last thing. A session that opens on

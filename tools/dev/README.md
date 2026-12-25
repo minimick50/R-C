@@ -14,6 +14,8 @@ phaser and ENEMY ATTACK, halcyon SCATTERGUN, vesper BOLT, embrys SLAM, farthingb
 **Playthroughs:** `allwalks.sh` plays the thirteen extra lands, the post round, the Undermail, Pip and the townsfolk; the result is `$S/walks_all.txt`, ending ALL WALKS DONE, and each land should say "2 quests done, 1 finished". `fly.sh tag leg tag leg` flies.
 `getsaves.sh` makes a save at every quest step and `loadsaves.sh` loads them all.
 
+**Pictures added on 25 December:** `pic moons` (every moon and planet, close and wide), `pic fires`, `pic hall` (the Warden's hall), `pic corners` (the Boneyard), `pic hudfull` (the display at 1920 by 1080 in a walk, a fight and before a boss), `pic spots3` (any views: CC_CAMS, CC_ABOUT), `pic lair` (a boss in its arena: CC_VAR, CC_UP). `whatis.gd` names what is at a pixel of such a view.
+
 **Checkers:** `allaud.sh <audit|reach|places|clutter|rocks|doors|robots|skin|camera|plain> <tag>` runs one over all thirteen worlds and writes `$S/all_<tag>.txt`, ending "all done".
 
 **Quality:** `$S/pyenv/bin/python tools/dev/quality.py` compares the detail of every model, picture and sound with `quality.json`; `people.sh out.png` takes ten close-ups to hold against `golden/people.jpg`. Both are mandatory before a build is published.
@@ -33,7 +35,7 @@ Older notes on single scripts:
 - `look <project> <steps.gd> <out>`: Forward+ screenshots (needs mesa-vulkan-drivers and xvfb). See `_look.gd` for the helpers.
 - `frontier_test.gd`, `undermail_test.gd`: play the second lands and the sorting stations with real input (CC_WORLD is the scene name).
 - Checkers, run with CC_TEST=script CC_SCRIPT=…: `feet.gd` (do feet slide), `slopes.gd` (do they stand on slopes and steps), `facing.gd` (does everybody turn to Jax), `truce.gd` (do robots leave him be while he talks), `land_prints.gd` (fingerprints of all ground and rock, for proving
-  that a change to how they are built changes nothing), `loadtime.gd`, `roads.gd` (is anything lying on the roads of the extra lands). `ship_test.gd` and `reveal_test.gd` (landing, take-off and boss scenes; with CC_SHIP=1), `treads.gd` (what each square metre sounds like to walk on), `chat_test.gd` (whose face the conversation camera can show), `shimmer.gd` (faces that share a plane), `drawers.gd` and `unwelded.gd` (who asks to be drawn how often). Pictures: `mapcost` and `split` (what a view costs), `habits`, `landing`, `reveal`, `shore`, `puffs`, `spots` and `top` (places from above), `chat`, `chats` (conversations), `regard` (who looks where), `turn`.
+  that a change to how they are built changes nothing), `loadtime.gd`, `roads.gd` (is anything lying on the roads of the extra lands). `ship_test.gd` and `reveal_test.gd` (landing, take-off and boss scenes; with CC_SHIP=1), `treads.gd` (what each square metre sounds like to walk on), `titles.gd` (no title of the old land in a new one), `sounds.py` and `tools/audio/start_sfx.py` (does a sound begin when it should), `chat_test.gd` (whose face the conversation camera can show), `shimmer.gd` (faces that share a plane), `drawers.gd` and `unwelded.gd` (who asks to be drawn how often). Pictures: `mapcost` and `split` (what a view costs), `habits`, `landing`, `reveal`, `shore`, `puffs`, `spots` and `top` (places from above), `chat`, `chats` (conversations), `regard` (who looks where), `turn`.
 - `blend <script.py>`: runs a Blender script. `slot` limits heavy jobs to three at once.
 - `export.sh`, `package.sh`: Windows build and zips.
 

@@ -287,3 +287,14 @@ Looked at all thirteen extra lands from behind Jax and from the air (`lands.sh w
   on open ground, the world's own ground and roads decide. Before, whatever stood 30 cm above the land rang like metal, stone ruins and wooden piers alike. Wood is a soft thump with a knock over it (`_tread`). `tools/dev/treads.gd` draws the map of a world.
 - **Sounds on time**: 40 takes swelled up for up to 0.6 s before the blow came, a hammer hit and a big explosion among them. `tools/audio/start_sfx.py` finds where each really begins and writes "from" into `index.json`; `Sfx` starts there. The recordings are untouched.
 - `shimmer.gd` goes indoors with CC_IN=undermail or cabin. `pic film` uses real edge smoothing; the mist near the sun in space glows in the nebula's colour.
+- **Aiming** moved half a metre back and to the side (`_shoulder`, `arm` in player.gd): Jax's head used to cover a third of the fight. Kaldra's shade has a neutral fill (`Grade.BOUNCE`).
+- **The cabin** has a `ReflectionProbe` of its own: brass and steel used to mirror the sky outside.
+- **The Warden's hall** (`warden_hall.gd`): `ruins/vault_arch` and `ruins/vault_panel` in a ring, `oldice.gdshader` in the arches (screen and depth behind it: what stands further in goes darker and bluer), models with one dark material behind the ice, a snowflake
+  motif for `StarFloor.arena`. The outdoor weather is taken off while Jax is in the Vault, as it is for other rooms.
+- **Fire** (`fire.gd`, `fire.gdshader`): two upright cards that turn to the camera, tongues from two layers of noise; kinds warm, day (for bright places), cold, violet, green. Every `props/prop_campfire` gets one in `Models.make`; braziers and the Cinder Organ have theirs.
+- **Moons and planets** (`far_world.gd`, `planet.gdshader`, `planet_ring.gdshader`): `FarWorld.moon()` and `FarWorld.giant()` in place of flat glowing balls. They follow the level's sun, three quarters turned towards the viewer so that they are never dark. `veil()` puts sky in
+  front of them. They are drawn before everything else that can be seen through (render_priority -100, the rings -99).
+- **Cliffs**: `_mouths()` puts rock on both flanks where a gorge or river leaves the world; tall shapes on the horizon stand in tiers (`_horizon`), and the beds of rock wobble less on them (`wobble`).
+- **The Boneyard** on Kaldra has two more places: the Rust Home (`rust_home.gd`, `OldRobot`: robots as people, with a picture in conversations from `OldRobot.faces`) and the casting floor (`castery.gd`).
+- **Titles**: `EpisodeWorld._beyond()` keeps the area titles of the old land out of the new one; `titles.gd` asks for every frontier.
+- **Floors**: `Finish._lies()` looks at five places under a flat piece, not one: a floor with a lake in the middle was taken for a roof and got a full coat of ash.

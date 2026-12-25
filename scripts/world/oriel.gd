@@ -226,18 +226,7 @@ func _build_water() -> void:
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 	var water := MeshInstance3D.new()
 	water.mesh = mesh
-	var mat := ShaderMaterial.new()
-	mat.shader = preload("res://shaders/water.gdshader")
-	var nt := NoiseTexture2D.new()
-	nt.seamless = true
-	var fn := FastNoiseLite.new()
-	fn.frequency = 0.02
-	nt.noise = fn
-	mat.set_shader_parameter("wave_noise", nt)
-	mat.set_shader_parameter("shallow", Color(0.35, 0.88, 0.85, 0.5))
-	mat.set_shader_parameter("deep", Color(0.08, 0.5, 0.62, 0.8))
-	water.material_override = mat
-	water.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	Water.make(water, 1.6, Color(0.35, 0.88, 0.85), Color(0.08, 0.5, 0.62))
 	add_child(water)
 	# The Sounding's glowing depths
 	var av := PackedVector3Array()

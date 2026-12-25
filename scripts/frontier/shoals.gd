@@ -59,7 +59,7 @@ func bare(_a: float, b: float) -> bool:
 	return Terrain.height_at(p.world_at(_a, b).x, p.world_at(_a, b).y) < 3.4
 
 func build() -> void:
-	_sea = water(LOW)
+	_sea = water(LOW, 1.6, Color(0.35, 0.88, 0.85), Color(0.08, 0.5, 0.62))
 	_tower()
 	_sands()
 	_isles()

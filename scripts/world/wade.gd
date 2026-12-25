@@ -10,6 +10,7 @@ var _last := Vector3.INF
 var _quiet := 0.0
 var _in := false
 var _fell := 0.0
+var _level := -INF             # how high the water stands where he is
 
 static func add_to(p: Player) -> void:
 	var w := Wade.new()
@@ -34,16 +35,16 @@ static func add_to(p: Player) -> void:
 	p.model.stepped.connect(w._step)
 
 func _ring(at: Vector3, wide: float, power: float, life := 1.5) -> void:
-	multimesh.set_instance_transform(_at, Transform3D(Basis(), Vector3(at.x, Terrain.water_level, at.z)))
+	multimesh.set_instance_transform(_at, Transform3D(Basis(), Vector3(at.x, _level, at.z)))
 	multimesh.set_instance_custom_data(_at, Color(_t, life, wide, power))
 	_at = (_at + 1) % MANY
 
 func _process(delta: float) -> void:
 	_t += delta
-	var level := Terrain.water_level
 	var p := him.global_position
 	var was := _in
-	_in = level > -50.0 and p.y < level + 0.05 and p.y > level - 3.0 and Terrain.height_at(p.x, p.z) < level
+	_level = Water.level_at(p)
+	_in = p.y < _level + 0.05 and p.y > _level - 3.0
 	if not _in:
 		_fell = maxf(0.0, -him.velocity.y)
 		return
@@ -55,7 +56,7 @@ func _process(delta: float) -> void:
 		for k in 1 + int(hard * 2.9):
 			_ring(p, 1.6 + 1.7 * k + 1.6 * hard, 0.42 + 0.16 * hard - 0.08 * k, 1.2 + 0.5 * k)
 		if hard > 0.15:
-			FX.splash(Vector3(p.x, level, p.z), int(8 + 26 * hard), 2.5 + 4.5 * hard)
+			FX.splash(Vector3(p.x, _level, p.z), int(8 + 26 * hard), 2.5 + 4.5 * hard)
 			Sfx.play("foot_water", -8.0 + 8.0 * hard)
 		return
 	var gone := Vector2(p.x - _last.x, p.z - _last.z).length()
@@ -68,4 +69,4 @@ func _process(delta: float) -> void:
 func _step(run: float) -> void:
 	if _in and run > 0.25 and not him.swimming:
 		var f := him.model.global_basis.z
-		FX.splash(Vector3(him.global_position.x, Terrain.water_level, him.global_position.z) + f * 0.3, int(4 + 6 * run), 1.6 + 1.8 * run)
+		FX.splash(Vector3(him.global_position.x, _level, him.global_position.z) + f * 0.3, int(4 + 6 * run), 1.6 + 1.8 * run)

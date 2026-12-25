@@ -46,8 +46,7 @@ func bare(a: float, b: float) -> bool:
 	return maxf(absf(a + 3.0) - 42.0, absf(b + 4.0) - 36.0) < 0.0 or Vector2(a, b).distance_to(TEMPLE) < 28.0
 
 func build() -> void:
-	var sheet := water(WATER)
-	(sheet.material_override as ShaderMaterial).set_shader_parameter("deep", Color(0.08, 0.42, 0.45))
+	water(WATER, 1.6, Color(0.18, 0.62, 0.62), Color(0.08, 0.42, 0.45))
 	_temple()
 	_court()
 	_ruins()

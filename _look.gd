@@ -158,7 +158,11 @@ func play(shot_name: String, pos: Vector3, yaw_deg := 0.0, pitch_deg := -6.0, se
 	hide_ui(_hud_hidden)
 	return await grab(shot_name, save)
 
+## Two samples a pixel, as the game asks for, is something a software renderer cannot do: shaders that ask for the depth then read nothing.
+## Players' graphics cards can. With four samples the picture is the one they see.
 func grab(shot_name: String, save := true) -> Image:
+	if get_viewport().msaa_3d == Viewport.MSAA_2X:
+		get_viewport().msaa_3d = Viewport.MSAA_DISABLED if OS.get_environment("CC_QUICK") != "" else Viewport.MSAA_4X
 	await settle(4)
 	await RenderingServer.frame_post_draw
 	var img := get_viewport().get_texture().get_image()

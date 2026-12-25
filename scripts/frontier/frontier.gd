@@ -584,24 +584,15 @@ func plant(id: String, count: int, low: float, high: float, opts := {}) -> void:
 	Foliage.scatter(self, Foliage.plant(id), spots, Foliage.make_material(opts.get("glow", 0.0), opts.get("sway", 0.1)), tints, true, opts.get("far", 0.0))
 
 ## A sheet of water over the whole region at this height.
-func water(level: float) -> MeshInstance3D:
+func water(level: float, clear := 1.0, shallow := Color(0.18, 0.62, 0.62), deep := Color(0.05, 0.25, 0.32)) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
 	var pm := PlaneMesh.new()
 	pm.size = Vector2.ONE * p.half * 2.0
 	pm.subdivide_width = 50
 	pm.subdivide_depth = 50
 	mi.mesh = pm
-	var m := ShaderMaterial.new()
-	m.shader = preload("res://shaders/water.gdshader")
-	var nt := NoiseTexture2D.new()
-	nt.seamless = true
-	var fn := FastNoiseLite.new()
-	fn.frequency = 0.02
-	nt.noise = fn
-	m.set_shader_parameter("wave_noise", nt)
-	mi.material_override = m
+	Water.make(mi, clear, shallow, deep)
 	mi.position = Vector3(p.mid.x, level, p.mid.y)
-	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(mi)
 	return mi
 

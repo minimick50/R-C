@@ -58,7 +58,7 @@ func tone(a: float, b: float, _h: float, c: Color) -> Color:
 	return c.lerp(Color(0.33, 0.21, 0.12), 0.85 * smoothstep(-1.2, 0.8, _tilled(a, b)))
 
 func build() -> void:
-	water(0.0)
+	water(0.0, 1.5)
 	Banks.add_to(self, 0.0, {"mid": p.mid, "half": p.half - 10.0, "path": road_distance})
 	_rows()
 	_mills()

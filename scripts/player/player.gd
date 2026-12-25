@@ -888,8 +888,7 @@ func _boots(strength: float, time: float) -> void:
 	_boot_t = maxf(_boot_t, time)
 
 func _surface() -> String:
-	if global_position.y < Terrain.water_level + 0.2 and Terrain.water_level > -50.0 and Terrain.height_at(global_position.x,
-			global_position.z) < Terrain.water_level:
+	if global_position.y < Water.level_at(global_position) + 0.2:
 		return "foot_water"
 	if global_position.y > Terrain.height_at(global_position.x, global_position.z) + 0.3:
 		return "foot_metal"

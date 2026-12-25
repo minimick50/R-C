@@ -198,17 +198,8 @@ func _build_water() -> void:
 	pm.subdivide_width = 60
 	pm.subdivide_depth = 60
 	water.mesh = pm
-	var mat := ShaderMaterial.new()
-	mat.shader = preload("res://shaders/water.gdshader")
-	var nt := NoiseTexture2D.new()
-	nt.seamless = true
-	var fn := FastNoiseLite.new()
-	fn.frequency = 0.02
-	nt.noise = fn
-	mat.set_shader_parameter("wave_noise", nt)
-	water.material_override = mat
+	Water.make(water, 1.3)
 	water.position.y = Homeland.WATER_H
-	water.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(water)
 	Banks.add_to(self, Homeland.WATER_H, {"path": Homeland.path_distance, "calm": func(_q: Vector2): return false})
 

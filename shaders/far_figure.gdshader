@@ -10,10 +10,11 @@ instance uniform vec4 fx_tint : source_color = vec4(1.0, 1.0, 1.0, 1.0);
 #include "res://shaders/weather.gdshaderinc"
 
 void fragment() {
-	vec3 c = pow(COLOR.rgb, vec3(2.2));
+	// Along the edge of a shape a colour can come out a hair below nothing, and has no power then: a black dot, and a glow round it
+	vec3 c = pow(max(COLOR.rgb, vec3(0.0)), vec3(2.2));
 	ALBEDO = c * under_clouds((INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz) * (1.0 - fx.x * 0.6);
 	EMISSION = fx_tint.rgb * fx.x * 1.6;
-	ROUGHNESS = COLOR.a;
+	ROUGHNESS = clamp(COLOR.a, 0.05, 1.0);
 	SPECULAR = 0.4;
 	RIM = rim;
 	RIM_TINT = 0.45;

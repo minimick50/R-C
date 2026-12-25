@@ -51,7 +51,7 @@ void fragment() {
 	float line = dot(e, w) * clamp(0.16 / wide, 0.0, 1.0);
 	float own = w.x > w.y && w.x > w.z ? cx.y : (w.y > w.z ? cy.y : cz.y);
 
-	float rim = pow(1.0 - abs(dot(NORMAL, VIEW)), 2.5);
+	float rim = pow(max(1.0 - abs(dot(NORMAL, VIEW)), 0.0), 2.5);
 	float beat = pow(sin(TIME * 0.9 + own * 40.0) * 0.5 + 0.5, 6.0);
 	vec2 hits = ripple(hit0) + ripple(hit1) + ripple(hit2) + ripple(hit3);
 

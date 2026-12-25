@@ -30,5 +30,5 @@ void fragment() {
 	float a = line(r, 0.93, 0.07) + 0.45 * line(r, 0.69, 0.06) + 0.2 * line(r, 0.44, 0.05);
 	ALBEDO = vec3(0.88, 0.97, 1.0);
 	ROUGHNESS = 0.35;
-	ALPHA = clamp(a * power * pow(1.0 - age, 1.4), 0.0, 0.8);
+	ALPHA = clamp(a * power * pow(max(1.0 - age, 0.0), 1.4), 0.0, 0.8);
 }

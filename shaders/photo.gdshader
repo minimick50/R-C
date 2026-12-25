@@ -53,7 +53,7 @@ void fragment() {
 	float l = luma(c);
 	if (look == 1) {
 		c = mix(vec3(l), c, 1.12);
-		c = pow(c, vec3(0.94, 1.0, 1.10)) * vec3(1.06, 1.0, 0.92) + vec3(0.02, 0.008, 0.0);
+		c = pow(max(c, vec3(0.0)), vec3(0.94, 1.0, 1.10)) * vec3(1.06, 1.0, 0.92) + vec3(0.02, 0.008, 0.0);
 	} else if (look == 2) {
 		c = mix(vec3(l), c, 0.75) * vec3(0.72, 0.88, 1.18);
 		c = c * c * 0.35 + c * 0.68;

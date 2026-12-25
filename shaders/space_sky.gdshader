@@ -48,11 +48,12 @@ void fragment() {
 	float n2 = tri(d + bend * 0.45 + 0.2, 0.9);
 	float n3 = tri(d + bend * 0.25 + 0.4, 2.3);
 	float n4 = tri(d + 0.6, 5.4);
-	float belt = exp(-pow(dot(d, normalize(band)) * 2.1, 2.0));
+	float across = dot(d, normalize(band)) * 2.1;
+	float belt = exp(-across * across);
 	float mass = n1 * 0.52 + n2 * 0.3 + n3 * 0.13 + n4 * 0.05 + belt * 0.17;
 	float cloud = smoothstep(0.47, 0.86, mass) * min(density, 1.1);
 	// Thin bright threads where the cloud folds, and dust lying in front of it
-	float thread = pow(1.0 - abs(n2 * 0.65 + n3 * 0.35 - 0.5) * 2.0, 9.0);
+	float thread = pow(max(1.0 - abs(n2 * 0.65 + n3 * 0.35 - 0.5) * 2.0, 0.0), 9.0);
 	float lanes = smoothstep(0.52, 0.68, n2 * 0.5 + n3 * 0.36 + n4 * 0.16);
 	vec3 hue = mix(neb_a.rgb, neb_b.rgb, smoothstep(0.36, 0.64, n1 * 0.45 + tri(d + 0.8, 0.42) * 0.55));
 	vec3 c = void_color.rgb;

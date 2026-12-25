@@ -272,3 +272,7 @@ Looked at all thirteen extra lands from behind Jax and from the air (`lands.sh w
 - **Jax waits and stops**: `HeroRig.skid()` (from `Player`, when he lets go at more than 6 m/s) and `HeroRig.HABITS`, one every few seconds once he has stood still for six. `_arm(side, place, palm, weight)` puts either hand anywhere. `pic habits`.
   Townsfolk (`PersonRig.habits`) only look about them: their hands belong to their stance.
 - A boss that has risen before the talk (Magmaw) is `_present`ed and let loose, not woken a second time.
+- **Black dots with a white glow round them** on people far away, 172 broken pixels in one crowd: `far_figure.gdshader` raised a colour to a power, and along the edge of a shape, with edge smoothing on, what a corner hands over can come out a hair below zero.
+  Seven more such places were made safe (the red warning circles, shields, crystal, ripples, the space sky, a photo look). In a shader, never `pow`, `sqrt` or `log` of something that comes from a corner or a dot product without `max(..., 0.0)`.
+  `people.sh` counts them now. Asking `isnan()` in the shader told nothing: this renderer leaves the question out.
+- `chat_test.gd`: whose face the conversation camera can show, all 150 people. Three stand too hard against a wall (Korr and Mags on Embrys, Otis on Verdance).

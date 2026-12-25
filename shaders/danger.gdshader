@@ -26,7 +26,7 @@ void fragment() {
 	if (kind == 0) {
 		float m = (1.0 - r) * size.x;
 		if (up > 0.0) {
-			alpha = pow(1.0 - up, 1.8) * (0.34 + 0.4 * fill) * (0.8 + 0.2 * sin(a * round(size.x * 7.0) + TIME * 4.0));
+			alpha = pow(max(1.0 - up, 0.0), 1.8) * (0.34 + 0.4 * fill) * (0.8 + 0.2 * sin(a * round(size.x * 7.0) + TIME * 4.0));
 			hot = 0.0;
 		} else {
 			float rim = smoothstep(0.3, 0.2, m) * smoothstep(0.0, 0.05, m);
@@ -43,7 +43,7 @@ void fragment() {
 		float lick = 0.5 + 0.25 * sin(a * 37.0 + TIME * 11.0) + 0.25 * sin(a * 61.0 - TIME * 17.0);
 		if (up > 0.0) {
 			alpha = smoothstep(0.45 + 0.55 * lick, 0.0, up) * 0.95;
-			hot = pow(1.0 - up, 3.0) * 0.6;
+			hot = pow(max(1.0 - up, 0.0), 3.0) * 0.6;
 		} else {
 			float crest = smoothstep(0.45, 0.1, behind);
 			alpha = exp(-behind * 1.1) * (0.45 + 0.25 * lick) + crest * 0.5;
@@ -54,7 +54,7 @@ void fragment() {
 		float along = q.y * 0.5 + 0.5;
 		float m = (1.0 - abs(q.x)) * size.x;
 		if (up > 0.0) {
-			alpha = pow(1.0 - up, 1.8) * (0.3 + 0.4 * fill);
+			alpha = pow(max(1.0 - up, 0.0), 1.8) * (0.3 + 0.4 * fill);
 			hot = 0.0;
 		} else {
 			float rim = smoothstep(0.3, 0.2, m);

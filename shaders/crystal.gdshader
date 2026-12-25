@@ -27,7 +27,7 @@ void fragment() {
 	vec3 look = normalize((INV_VIEW_MATRIX * vec4(VERTEX, 0.0)).xyz);
 	vec3 n = normalize(cross(dFdx(at), dFdy(at)));
 	n *= -sign(dot(n, look));
-	float facing = abs(dot(n, look));
+	float facing = min(abs(dot(n, look)), 1.0);
 	// Each face catches the light differently
 	float face = 0.5 + 0.5 * dot(n, normalize(vec3(0.45, 0.75, 0.4)));
 	face = mix(face, fract(sin(dot(floor(n * 5.0), vec3(12.9, 78.2, 37.7))) * 43758.5), 0.35);

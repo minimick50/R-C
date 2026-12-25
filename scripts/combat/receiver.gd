@@ -414,8 +414,7 @@ func _strike() -> void:
 		Game.say("Pip", "Missiles! Red circles are where they land - don't stand in them!")
 
 func _missile(from: Vector3, at: Vector3) -> void:
-	var marker := Build.cyl(get_parent(), 2.6, 0.05, Build.glow(Color(1.0, 0.3, 0.2, 0.5), 2.0), at + Vector3.UP * 0.07, Vector3.ZERO, -1.0, 18)
-	marker.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var marker := Danger.circle(get_parent(), at + Vector3.UP * 0.07, 2.6, Color(1.0, 0.3, 0.2), 1.1)
 	var m := Node3D.new()
 	get_parent().add_child(m)
 	m.global_position = from
@@ -451,8 +450,7 @@ func _stomp() -> void:
 			if _dead or not is_inside_tree() or exposed:
 				return
 			var c := Vector3(_rig.global_position.x, floor_y + 0.15, _rig.global_position.z)
-			var ring := Build.torus(get_parent(), 0.93, 1.0, Build.glow(Color(1.0, 0.55, 0.2, 0.9), 4.0), c)
-			ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			var ring := Danger.wave(get_parent(), c, Color(1.0, 0.55, 0.2))
 			ring.scale = Vector3(3.0, 1.0, 3.0)
 			_waves.append([ring, 3.0, false, c])
 			FX.ring(c, Color(1.0, 0.6, 0.25), 6.0, 0.4)
@@ -496,9 +494,9 @@ func _sweep() -> void:
 		_player.global_position.z - _beam_pivot.global_position.z) + PI * 0.6
 	var length := arena_radius * 2.2
 	for k in (2 if phase >= 3 else 1):
-		var b := Build.box(_beam_pivot, Vector3(0.5, 0.5, length), Build.glow(Color(1.0, 0.45, 0.2, 0.35), 1.2),
-			Vector3(0, 0, length * 0.5).rotated(Vector3.UP, k * PI), Vector3(0, k * 180.0, 0))
-		b.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var b := Danger.beam(_beam_pivot, length, 0.6, Color(1.0, 0.42, 0.16))
+		b.position = Vector3(0, 0, length * 0.5).rotated(Vector3.UP, k * PI)
+		Danger.live(b, false)
 		_beams.append(b)
 	Sfx.play_at("alarm", body_position(), 0.0, 1.3)
 	if not Game.flags.has("receiver_sweep_hint"):
@@ -510,7 +508,7 @@ func _update_beams(delta: float) -> void:
 		return
 	var live := _state_t > 0.9
 	for b in _beams:
-		(b as MeshInstance3D).material_override = Build.glow(Color(1.0, 0.4, 0.15, 0.85), 4.0) if live else null
+		Danger.live(b, live)
 	if not live:
 		return
 	var speed := TAU / (3.4 if phase < 3 else 2.9)

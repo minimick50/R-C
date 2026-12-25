@@ -35,6 +35,7 @@ var _charge_dir := Vector3.ZERO
 var _anim := 0.0
 var _wave_r := -1.0
 var _wave_hit := false
+var _wave: MeshInstance3D
 var _wave_origin := Vector3.ZERO
 var _stun := 0.0
 var _dead := false
@@ -156,7 +157,9 @@ func _physics_process(delta: float) -> void:
 					_wave_r = 0.5
 					_wave_hit = false
 					_wave_origin = global_position
-					FX.ring(global_position + Vector3.UP * 0.2, Color(1.0, 0.5, 0.2), 18.0, 1.0)
+					if is_instance_valid(_wave):
+						_wave.queue_free()
+					_wave = Danger.wave(get_parent(), global_position + Vector3.UP * 0.15, Color(1.0, 0.5, 0.2))
 					FX.sparks(global_position + Vector3.UP * 0.3, Color(1, 0.7, 0.3), 30, 10.0)
 					Sfx.play_at("explode", global_position, 2.0, 0.7)
 					_player.shake(0.8)
@@ -211,8 +214,7 @@ func _fire_barrage() -> void:
 		p.life = flight + 1.0
 		p.explode_radius = 3.2
 		p.exclude = [get_rid()]
-		var marker := Build.cyl(get_parent(), 3.0, 0.05, Build.glow(Color(1.0, 0.3, 0.15, 0.45), 2.0), target + Vector3.UP * 0.05, Vector3.ZERO, -1.0, 24)
-		marker.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var marker := Danger.circle(get_parent(), target + Vector3.UP * 0.05, 3.0, Color(1.0, 0.3, 0.15), flight)
 		p.target_marker = marker
 	Sfx.play_at("crossbow", global_position, 2.0, 0.5)
 
@@ -220,6 +222,8 @@ func _update_wave(delta: float) -> void:
 	if _wave_r < 0.0:
 		return
 	_wave_r += delta * 18.0
+	if is_instance_valid(_wave):
+		_wave.scale = Vector3(_wave_r, 1.4, _wave_r)
 	if _player and not _wave_hit:
 		var d := Vector2(_player.global_position.x - _wave_origin.x, _player.global_position.z - _wave_origin.z).length()
 		if abs(d - _wave_r) < 1.2 and _player.global_position.y - Terrain.height_at(_player.global_position.x, _player.global_position.z) < 0.9:
@@ -227,6 +231,8 @@ func _update_wave(delta: float) -> void:
 			_player.take_damage(20.0, _wave_origin, "shockwave")
 	if _wave_r > 18.0:
 		_wave_r = -1.0
+		if is_instance_valid(_wave):
+			_wave.queue_free()
 
 func _animate(speed: float) -> void:
 	# Each track goes as far as the ground under it went by: one forward and one back when it turns on the spot

@@ -327,8 +327,7 @@ func _firework(i: int) -> void:
 		_player.velocity.z) * 0.7 + Vector3(randf_range(-spread, spread), 0, randf_range(-spread, spread)))
 	var t := 1.5
 	var tint: Color = Fairground.TINTS[i % 5].lightened(0.2)
-	var warn := Build.cyl(get_parent(), 2.7, 0.05, Build.glow(Color(tint, 0.5), 1.8), at, Vector3.ZERO, -1.0, 28)
-	warn.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var warn := Danger.circle(get_parent(), at, 2.7, tint, t)
 	var p := Projectile.spawn(get_parent(), from, (at - from) / t + Vector3.UP * 0.5 * 15.0 * t, 14.0, "mortar", "enemy", tint)
 	p.gravity = 15.0
 	p.explode_radius = 2.8

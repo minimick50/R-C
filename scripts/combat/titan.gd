@@ -135,8 +135,8 @@ func _build() -> void:
 	_beam = Node3D.new()
 	add_child(_beam)
 	_beam.global_position = Vector3(_base_pos.x, floor_y + 0.8, _base_pos.z + 3.0)
-	_beam_mesh = Build.box(_beam, Vector3(0.5, 0.5, arena_radius * 2.2), Build.glow(Color(1.0, 0.45, 0.15), 4.0), Vector3(0, 0, arena_radius * 1.1))
-	_beam_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_beam_mesh = Danger.beam(_beam, arena_radius * 2.2, 0.7, Color(1.0, 0.45, 0.15))
+	_beam_mesh.position.z = arena_radius * 1.1
 	_beam.visible = false
 	_drive_clamps(PHASE_CLAMPS[0], false)
 
@@ -380,21 +380,30 @@ func _begin_slam() -> void:
 	_slam_arm = 0 if (_player.global_position.x < _base_pos.x) else 1
 	_set_state("slam_wind")
 	var at := _floor_point(_player.global_position + Vector3(_player.velocity.x, 0, _player.velocity.z) * 0.5)
-	var marker := Build.cyl(get_parent(), 4.0, 0.05, Build.glow(Color(1.0, 0.25, 0.15, 0.55), 2.5), at + Vector3.UP * 0.06, Vector3.ZERO, -1.0, 24)
-	marker.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var marker := Danger.circle(get_parent(), at + Vector3.UP * 0.06, 4.0, Color(1.0, 0.25, 0.15), 1.37)
 	Sfx.play_at("alarm", titan_position(), -2.0, 0.6)
-	var fist := Build.box(get_parent(), Vector3(3.2, 2.6, 3.2), Build.mat(Color(0.36, 0.31, 0.29), 0.85, 0.1), at + Vector3(0, 30.0, 0))
+	# The whole arm leaves the shoulder on a jet of fire, comes down knuckles first, and goes back where it belongs
+	var arm: Node3D = _arms[_slam_arm]
+	var fist := Node3D.new()
+	get_parent().add_child(fist)
+	fist.global_position = at + Vector3(0, 46.0, 0)
+	fist.rotation.y = _slam_arm * 0.8 - 0.4
+	Models.skin(fist, "boss_titan", "arm_r" if _slam_arm == 1 else "arm_l", {}, Vector3(0, 10.7, 0))
+	var jet := Build.cyl(fist, 1.3, 5.0, Build.glow(Color(1.0, 0.6, 0.2, 0.75), 5.0), Vector3(0, 13.4, 0), Vector3.ZERO, 0.1, 20)
+	jet.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	fist.visible = false
 	get_tree().create_timer(1.15, false).timeout.connect(func():
 		if not is_instance_valid(fist):
 			return
 		fist.visible = not _dead
+		arm.visible = _dead
 		var tw := fist.create_tween()
-		tw.tween_property(fist, "global_position", at + Vector3(0, 1.3, 0), 0.22).set_ease(Tween.EASE_IN)
+		tw.tween_property(fist, "global_position", at, 0.22).set_ease(Tween.EASE_IN)
 		tw.tween_callback(func():
 			if is_instance_valid(marker):
 				marker.queue_free()
 			if _dead or not is_inside_tree():
+				arm.visible = true
 				fist.queue_free()
 				return
 			FX.explosion(at + Vector3.UP * 0.5, 3.5, Color(1.0, 0.55, 0.2))
@@ -409,9 +418,11 @@ func _begin_slam() -> void:
 			if phase >= 3:
 				_spawn_wave(at)
 		)
-		tw.tween_interval(0.5)
-		tw.tween_property(fist, "scale", Vector3.ONE * 0.05, 0.3)
-		tw.tween_callback(fist.queue_free))
+		tw.tween_interval(0.55)
+		tw.tween_property(fist, "global_position", at + Vector3(0, 60.0, 0), 0.4).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		tw.tween_callback(func():
+			arm.visible = true
+			fist.queue_free()))
 
 func _slag() -> void:
 	_set_state("slag")
@@ -427,8 +438,7 @@ func _slag() -> void:
 			if i > 0:
 				target += Vector3(randf_range(-6, 6), 0, randf_range(-6, 6))
 			target = _floor_point(target)
-			var marker := Build.cyl(get_parent(), 2.2, 0.05, Build.glow(Color(1.0, 0.5, 0.15, 0.5), 2.0), target + Vector3.UP * 0.07, Vector3.ZERO, -1.0, 18)
-			marker.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			var marker := Danger.circle(get_parent(), target + Vector3.UP * 0.07, 2.2, Color(1.0, 0.5, 0.15), 1.3)
 			var tt := 1.3
 			var g := 14.0
 			var vel := (target - from) / tt + Vector3.UP * 0.5 * g * tt
@@ -481,8 +491,7 @@ func _update_sweep() -> void:
 		_set_state("idle")
 
 func _spawn_wave(at: Vector3) -> void:
-	var ring := Build.torus(get_parent(), 0.85, 1.0, Build.glow(Color(1.0, 0.55, 0.2, 0.85), 3.5), at + Vector3.UP * 0.15)
-	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var ring := Danger.wave(get_parent(), at + Vector3.UP * 0.15, Color(1.0, 0.55, 0.2))
 	_waves.append({"node": ring, "centre": at, "r": 2.0, "hit": false})
 
 func _update_waves(delta: float) -> void:

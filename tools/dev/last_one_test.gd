@@ -28,3 +28,12 @@ func run(L) -> void:
 		for p in s.find_children("*", "Pickup", true, false):
 			p.queue_free()
 		await L.wait(0.3)
+	# A health pack that was not wanted at the time stays where it fell when he is hurt later
+	Game.health = Game.max_health
+	var pack := Pickup.drop(s, Vector3(22.0, 0.5, 16.0), "health", 20)
+	await L.wait(0.3)
+	Pickup.call_in(s, Vector3.ZERO, 60.0)
+	await L.wait(1.5)
+	Game.health = Game.max_health - 30.0
+	await L.wait(2.5)
+	print("LASTONE pack left alone: ", is_instance_valid(pack), " health ", Game.max_health - Game.health, " short")

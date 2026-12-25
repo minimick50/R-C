@@ -89,7 +89,7 @@ var _stagger := 0.0
 var _wander_target := Vector3.ZERO
 var _wander_t := 0.0
 var _anim := 0.0
-var _circle: Node3D            # the danger circle under a slam that is on its way
+var _circle: MeshInstance3D            # the danger circle under a slam that is on its way
 var _menace_k := 0.0            # how red it glows while it winds up
 var _player: Player
 var _dead := false
@@ -465,8 +465,7 @@ func _jack(delta: float, to_player: Vector3, dist: float) -> void:
 
 func _build_stamper() -> void:
 	_use("enemy_stamper", {"wood_handle": Color(0.25, 0.14, 0.3), "paint_blue": Color(0.7, 0.16, 0.14)} if elite else {})
-	_warn = Build.cyl(self, 3.2, 0.05, Build.glow(Color(1.0, 0.3, 0.25, 0.5), 1.5), Vector3(0, 0.08, 0), Vector3.ZERO, -1.0, 28)
-	_warn.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_warn = Danger.circle(self, Vector3(0, 0.08, 0), 3.2, Color(1.0, 0.3, 0.25))
 	_warn.top_level = true
 	_warn.visible = false
 
@@ -481,7 +480,7 @@ func _stamper(delta: float, to_player: Vector3, dist: float) -> void:
 			velocity.x = 0.0
 			velocity.z = 0.0
 			_face(flat, delta, 10.0)
-			_warn.scale = Vector3.ONE * (0.4 + 0.6 * clampf(_state_t / 0.5, 0.0, 1.0))
+			_warn.set_instance_shader_parameter("fill", clampf(_state_t / 1.35, 0.02, 1.0))
 			if _state_t > 0.55:
 				_state = "leap"
 				_state_t = 0.0
@@ -492,6 +491,7 @@ func _stamper(delta: float, to_player: Vector3, dist: float) -> void:
 				Sfx.play_at("boost", global_position, -4.0, 0.7)
 		"leap":
 			squash = 1.15
+			_warn.set_instance_shader_parameter("fill", clampf((_state_t + 0.55) / 1.35, 0.02, 1.0))
 			if _state_t > 0.3 and is_on_floor():
 				_state = "recover"
 				_state_t = 0.0
@@ -641,8 +641,7 @@ func _build_duneborer() -> void:
 		f.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	Build.sphere(_fin, 0.9, Build.mat(Color(0.86, 0.68, 0.45), 0.95), Vector3(0, -0.1, -0.5), Vector3(1.0, 0.25, 1.8), 8)
 	_fin.visible = false
-	_warn = Build.cyl(self, 2.4, 0.05, Build.glow(Color(1.0, 0.45, 0.2, 0.5), 1.5), Vector3(0, 0.08, 0), Vector3.ZERO, -1.0, 24)
-	_warn.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_warn = Danger.circle(self, Vector3(0, 0.08, 0), 2.6, Color(1.0, 0.45, 0.2))
 	_warn.top_level = true
 	_warn.visible = false
 	_set_burrowed(true)
@@ -666,7 +665,7 @@ func _duneborer(delta: float, to_player: Vector3, dist: float) -> void:
 	match _state:
 		"windup":
 			_warn.global_position = Vector3(global_position.x, Terrain.height_at(global_position.x, global_position.z) + 0.08, global_position.z)
-			_warn.scale = Vector3.ONE * (0.5 + clamp(_state_t / 0.7, 0.0, 1.0) * 0.5)
+			_warn.set_instance_shader_parameter("fill", clampf(_state_t / 0.7, 0.02, 1.0))
 			if _state_t > 0.7:
 				_warn.visible = false
 				_set_burrowed(false)
@@ -1127,7 +1126,9 @@ func _telegraph() -> void:
 	FX.flash(_eye.global_position if _eye else global_position + Vector3.UP * float(cfg["height"]), red, 0.5 if type != "scrapper" else 0.32, 0.18)
 	if type == "bruiser" or type == "golem":
 		Sfx.play_at("alarm", global_position, -6.0, 0.7)
-		_circle = FX.danger(global_position + Basis(Vector3.UP, _model.rotation.y) * Vector3(0, 0, 1.5) + Vector3.UP * 0.08, 5.0, 0.75)
+		_circle = Danger.circle(get_parent(), global_position + Basis(Vector3.UP, _model.rotation.y) * Vector3(0, 0, 1.5) + Vector3.UP * 0.08, 5.0,
+			Color(1.0, 0.26, 0.18), 0.75)
+		_circle.create_tween().tween_callback(_circle.queue_free).set_delay(0.75)
 	else:
 		Sfx.play_at("ui", global_position, -14.0, 1.9)
 

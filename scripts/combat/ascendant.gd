@@ -246,10 +246,7 @@ func _begin_dash() -> void:
 	_goal = _hover_point(_angle)
 	# A sweeping dash: it skims low across the arena, and burns anything in the way
 	var low := Vector3(_goal.x, floor_y + 1.6, _goal.z)
-	_dash_marker = Build.cyl(get_parent(), 0.6, 0.05, Build.glow(Color(1.0, 0.5, 0.8, 0.5), 2.0), Vector3(_goal.x, floor_y + 0.08, _goal.z),
-		Vector3.ZERO, -1.0, 16)
-	_dash_marker.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_dash_marker.scale = Vector3(3.0, 1, 3.0)
+	_dash_marker = Danger.circle(get_parent(), Vector3(_goal.x, floor_y + 0.08, _goal.z), 1.8, Color(1.0, 0.5, 0.8), 0.95)
 	_goal = low
 	_set_state("dash_wind")
 	Sfx.play_at("alarm", _frame.global_position, -6.0, 1.1)
@@ -279,8 +276,7 @@ func _rain() -> void:
 			if i > 0:
 				target += Vector3(randf_range(-5, 5), 0, randf_range(-5, 5))
 			target = _clamp_to_arena(target)
-			var marker := Build.cyl(get_parent(), 2.1, 0.05, Build.glow(Color(0.5, 0.95, 1.0, 0.5), 2.0), target + Vector3.UP * 0.07, Vector3.ZERO, -1.0, 18)
-			marker.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			var marker := Danger.circle(get_parent(), target + Vector3.UP * 0.07, 2.1, Color(0.5, 0.95, 1.0), 1.2)
 			var from := target + Vector3(randf_range(-3, 3), 26.0, randf_range(-3, 3))
 			var tt := 1.2
 			var g := 10.0
@@ -300,8 +296,7 @@ func _clamp_to_arena(p: Vector3) -> Vector3:
 
 func _spawn_wave() -> void:
 	var c := Vector3(arena_center.x, floor_y + 0.15, arena_center.z)
-	var ring := Build.torus(get_parent(), 0.85, 1.0, Build.glow(Color(1.0, 0.7, 0.95, 0.85), 3.5), c)
-	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var ring := Danger.wave(get_parent(), c, Color(1.0, 0.7, 0.95))
 	_waves.append({"node": ring, "centre": c, "r": 2.0, "hit": false})
 	Sfx.play_at("phaser", c, 0.0, 0.4)
 

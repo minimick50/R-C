@@ -254,8 +254,7 @@ func _missiles() -> void:
 			flat = flat.normalized() * (arena_radius - 1.0)
 			target = Vector3(arena_center.x + flat.x, target.y, arena_center.z + flat.y)
 		target.y = Terrain.height_at(target.x, target.z) + 0.05
-		var marker := Build.cyl(get_parent(), 2.4, 0.05, Build.glow(Color(1.0, 0.3, 0.2, 0.45), 2.0), target + Vector3.UP * 0.06, Vector3.ZERO, -1.0, 20)
-		marker.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var marker := Danger.circle(get_parent(), target + Vector3.UP * 0.06, 2.4, Color(1.0, 0.3, 0.2), 1.23 + i * 0.16)
 		var from := shield_point() + Vector3(randf_range(-1.5, 1.5), 1.5, -1.4)
 		FX.flash(from, Color(1.0, 0.6, 0.3), 0.3, 0.1)
 		get_tree().create_timer(0.5 + i * 0.16, false).timeout.connect(func():
@@ -293,8 +292,7 @@ func _stomp() -> void:
 		_next_attack = randf_range(1.0, 1.6))
 
 func _spawn_wave(c: Vector3) -> void:
-	var ring := Build.torus(get_parent(), 0.85, 1.0, Build.glow(Color(1.0, 0.55, 0.25, 0.8), 3.0), c)
-	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var ring := Danger.wave(get_parent(), c, Color(1.0, 0.55, 0.25))
 	_waves.append({"node": ring, "centre": c, "r": 1.0, "hit": false})
 
 func _update_waves(delta: float) -> void:

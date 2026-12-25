@@ -58,10 +58,9 @@ func _build() -> void:
 	_body.collision_mask = 0
 	_core.add_child(_body)
 	Build.collider_box(_body, Vector3(2.0, 3.4, 2.0), Vector3.ZERO)
-	_beam = Build.box(self, Vector3(0.25, 0.25, arena_radius * 2.2), Build.glow(Color(1.0, 0.45, 0.6), 5.0), Vector3.ZERO)
+	_beam = Danger.beam(self, arena_radius * 2.2, 0.36, Color(1.0, 0.4, 0.6))
 	_beam.top_level = true
 	_beam.visible = false
-	_beam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 ## Called by the level once the Warden is in place (hands need world positions).
 func spawn_hands() -> void:
@@ -176,8 +175,7 @@ func _slam(h: WardenHand) -> void:
 	h.busy = true
 	var target := _player.global_position
 	target.y = Terrain.height_at(target.x, target.z)
-	var marker := Build.cyl(get_parent(), 3.2, 0.05, Build.glow(Color(1.0, 0.25, 0.3, 0.45), 2.0), target + Vector3.UP * 0.06, Vector3.ZERO, -1.0, 24)
-	marker.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var marker := Danger.circle(get_parent(), target + Vector3.UP * 0.06, 3.2, Color(1.0, 0.25, 0.3), 1.33 if phase == 1 else 1.18)
 	Sfx.play_at("alarm", target, -6.0, 1.2)
 	var t := h.create_tween()
 	t.tween_property(h, "global_position", target + Vector3.UP * 6.0, 0.8).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
@@ -226,8 +224,7 @@ func _rain() -> void:
 			target = Vector3(arena_center.x + flat.x, target.y, arena_center.z + flat.y)
 		target.y = Terrain.height_at(target.x, target.z) + 0.05
 		var delay := 0.25 + i * 0.18
-		var marker := Build.cyl(get_parent(), 2.2, 0.05, Build.glow(Color(0.5, 0.85, 1.0, 0.4), 2.0), target + Vector3.UP * 0.06, Vector3.ZERO, -1.0, 20)
-		marker.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var marker := Danger.circle(get_parent(), target + Vector3.UP * 0.06, 2.2, Color(0.5, 0.85, 1.0), delay + 0.62)
 		get_tree().create_timer(delay, false).timeout.connect(func():
 			if _dead or not is_inside_tree():
 				if is_instance_valid(marker):

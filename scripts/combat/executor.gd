@@ -368,8 +368,7 @@ func _invoice() -> void:
 		if i > 0:
 			target += Vector3(randf_range(-7, 7), 0, randf_range(-7, 7))
 		target = _floor_point(target)
-		var marker := Build.cyl(get_parent(), 2.6, 0.05, Build.glow(Color(1.0, 0.82, 0.3, 0.5), 2.0), target + Vector3.UP * 0.07, Vector3.ZERO, -1.0, 20)
-		marker.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var marker := Danger.circle(get_parent(), target + Vector3.UP * 0.07, 2.6, Color(1.0, 0.82, 0.3), 1.2 + i * 0.12)
 		get_tree().create_timer(1.2 + i * 0.12, false).timeout.connect(func():
 			if is_instance_valid(marker):
 				marker.queue_free()
@@ -399,12 +398,8 @@ func _begin_ram() -> void:
 	_ram_to.y = floor_y
 	_ram_hit = false
 	_rig.rotation.y = atan2(dir.x, dir.z)
-	var length := _ram_from.distance_to(_ram_to)
-	var mid := (_ram_from + _ram_to) * 0.5
 	_clear_ram()
-	_ram_marker = Build.box(get_parent(), Vector3(5.0, 0.05, length), Build.glow(Color(1.0, 0.3, 0.2, 0.45), 2.0), mid + Vector3.UP * 0.08,
-		Vector3(0, rad_to_deg(atan2(dir.x, dir.z)), 0))
-	_ram_marker.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_ram_marker = Danger.lane(get_parent(), _ram_from + Vector3.UP * 0.08, _ram_to + Vector3.UP * 0.08, 7.0, Color(1.0, 0.3, 0.2), 1.3)
 	Sfx.play_at("alarm", walker_position(), 0.0, 0.7)
 	if not Game.flags.has("executor_ram_hint"):
 		Game.flags["executor_ram_hint"] = true
@@ -437,8 +432,7 @@ func _update_ram(_delta: float) -> void:
 		_set_state("ram_back")
 
 func _spawn_wave(at: Vector3) -> void:
-	var ring := Build.torus(get_parent(), 0.85, 1.0, Build.glow(Color(1.0, 0.8, 0.35, 0.85), 3.5), at + Vector3.UP * 0.15)
-	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var ring := Danger.wave(get_parent(), at + Vector3.UP * 0.15, Color(1.0, 0.8, 0.35))
 	_waves.append({"node": ring, "centre": at, "r": 2.0, "hit": false})
 
 func _update_waves(delta: float) -> void:

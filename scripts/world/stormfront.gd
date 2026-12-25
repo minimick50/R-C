@@ -333,11 +333,11 @@ static func lightning(parent: Node3D, at: Vector3, delay: float, dmg: float, rad
 	if airborne:
 		mark = Build.torus(parent, radius - 0.2, radius, Build.glow(Color(0.7, 0.85, 1.0, 0.8), 3.0), at)
 	else:
-		mark = Build.cyl(parent, radius, 0.05, Build.glow(Color(0.6, 0.8, 1.0, 0.45), 2.0), at + Vector3.UP * 0.08, Vector3.ZERO, -1.0, 18)
+		mark = Danger.circle(parent, at + Vector3.UP * 0.08, radius, Color(0.6, 0.8, 1.0), delay)
 	mark.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var tree := parent.get_tree()
-	var grow := mark.create_tween()
-	grow.tween_property(mark, "scale", Vector3(0.4, 1.0, 0.4), delay).from(Vector3.ONE)
+	if airborne:
+		mark.create_tween().tween_property(mark, "scale", Vector3(0.4, 1.0, 0.4), delay).from(Vector3.ONE)
 	tree.create_timer(delay).timeout.connect(func():
 		if is_instance_valid(mark):
 			mark.queue_free()

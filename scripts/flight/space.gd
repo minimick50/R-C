@@ -1948,7 +1948,8 @@ func _camera(delta: float) -> void:
 	cam.rotate_object_local(Vector3.FORWARD, -_bank * 0.09 + randfn(0, 1) * s * 0.03)
 	# Taking aim brings whatever is under the crosshair half as near again
 	_focus = move_toward(_focus, 1.0 if Input.is_action_pressed("aim") and not burning and state == "fly" else 0.0, delta * 5.0)
-	cam.fov = lerpf(cam.fov, clampf(68.0 + 20.0 * fast + 5.0 * _surge, 60.0, 94.0) * lerpf(1.0, 0.68, smoothstep(0.0, 1.0, _focus)), clampf(delta * (5.0 + 9.0 * _focus), 0.0, 1.0))
+	cam.fov = lerpf(cam.fov, clampf(68.0 + 20.0 * fast + 5.0 * _surge, 60.0, 94.0) * lerpf(1.0, 0.68, smoothstep(0.0, 1.0, _focus)),
+		clampf(delta * (5.0 + 9.0 * _focus), 0.0, 1.0))
 
 func _start_jump() -> void:
 	state = "jump"

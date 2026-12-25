@@ -243,8 +243,7 @@ func _throw_grenades() -> void:
 		p.life = flight + 1.0
 		p.explode_radius = 3.0
 		p.exclude = [get_rid()]
-		var marker := Build.cyl(get_parent(), 3.0, 0.05, Build.glow(Color(1.0, 0.35, 0.15, 0.45), 2.0), target + Vector3.UP * 0.05, Vector3.ZERO, -1.0, 24)
-		marker.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var marker := Danger.circle(get_parent(), target + Vector3.UP * 0.05, 3.0, Color(1.0, 0.35, 0.15), flight)
 		p.target_marker = marker
 	_model.attack(0)
 	Sfx.play_at("crossbow", global_position, 0.0, 0.6)

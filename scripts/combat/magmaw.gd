@@ -264,8 +264,7 @@ func _spit() -> void:
 			if i > 0:
 				target += Vector3(randf_range(-4.5, 4.5), 0, randf_range(-4.5, 4.5))
 			target = _clamp_to_platform(target)
-			var marker := Build.cyl(get_parent(), 2.0, 0.05, Build.glow(Color(1.0, 0.4, 0.1, 0.5), 2.0), target + Vector3.UP * 0.07, Vector3.ZERO, -1.0, 18)
-			marker.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			var marker := Danger.circle(get_parent(), target + Vector3.UP * 0.07, 2.0, Color(1.0, 0.4, 0.1), 1.15)
 			var from := _head.global_position + _head.global_basis.z * 2.4 - Vector3.UP * 0.4
 			var t := 1.15
 			var g := 16.0
@@ -287,8 +286,7 @@ func _clamp_to_platform(p: Vector3) -> Vector3:
 
 func _begin_slam() -> void:
 	_slam_at = _clamp_to_platform(_player.global_position + Vector3(_player.velocity.x, 0, _player.velocity.z) * 0.3)
-	_slam_marker = Build.cyl(get_parent(), 3.4, 0.05, Build.glow(Color(1.0, 0.3, 0.1, 0.55), 2.5), _slam_at + Vector3.UP * 0.08, Vector3.ZERO, -1.0, 24)
-	_slam_marker.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_slam_marker = Danger.circle(get_parent(), _slam_at + Vector3.UP * 0.08, 3.4, Color(1.0, 0.3, 0.1), 1.35)
 	_set_state("rear")
 	Sfx.play_at("alarm", _head.global_position, -4.0, 0.45)
 
@@ -408,8 +406,7 @@ func _break_spike(i: int) -> void:
 
 func _spawn_wave() -> void:
 	var c := Vector3(arena_center.x, floor_y + 0.15, arena_center.z)
-	var ring := Build.torus(get_parent(), 0.85, 1.0, Build.glow(Color(1.0, 0.45, 0.1, 0.85), 3.5), c)
-	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var ring := Danger.wave(get_parent(), c, Color(1.0, 0.45, 0.1))
 	_waves.append({"node": ring, "centre": c, "r": lake_radius, "hit": false})
 	Sfx.play_at("explode", c, -4.0, 0.5)
 

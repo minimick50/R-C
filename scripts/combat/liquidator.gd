@@ -376,8 +376,7 @@ func _update_run(delta: float) -> void:
 		_set_state("idle")
 
 func _drop_bomb(at: Vector3) -> void:
-	var marker := Build.cyl(get_parent(), 2.4, 0.05, Build.glow(Color(1.0, 0.45, 0.25, 0.5), 2.0), at + Vector3.UP * 0.07, Vector3.ZERO, -1.0, 18)
-	marker.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var marker := Danger.circle(get_parent(), at + Vector3.UP * 0.07, 2.4, Color(1.0, 0.45, 0.25), 0.85)
 	get_tree().create_timer(0.85, false).timeout.connect(func():
 		if is_instance_valid(marker):
 			marker.queue_free()
@@ -401,9 +400,9 @@ func _sweep() -> void:
 		_player.global_position.z - _beam_pivot.global_position.z) + PI * 0.6
 	var length := arena_radius * 2.2
 	for k in (2 if phase >= 3 else 1):
-		var b := Build.box(_beam_pivot, Vector3(0.35, 0.35, length), Build.glow(Color(1.0, 0.35, 0.25, 0.35), 1.2),
-			Vector3(0, 0, length * 0.5).rotated(Vector3.UP, k * PI), Vector3(0, k * 180.0, 0))
-		b.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var b := Danger.beam(_beam_pivot, length, 0.5, Color(1.0, 0.33, 0.22))
+		b.position = Vector3(0, 0, length * 0.5).rotated(Vector3.UP, k * PI)
+		Danger.live(b, false)
 		_beams.append(b)
 	Sfx.play_at("alarm", barge_position(), 0.0, 1.3)
 	if not Game.flags.has("liquidator_sweep_hint"):
@@ -415,7 +414,7 @@ func _update_beams(delta: float) -> void:
 		return
 	var live := _state_t > 0.9
 	for b in _beams:
-		(b as MeshInstance3D).material_override = Build.glow(Color(1.0, 0.3, 0.2, 0.85), 4.0) if live else null
+		Danger.live(b, live)
 	if not live:
 		return
 	var speed := TAU / (3.2 if phase < 3 else 2.8)

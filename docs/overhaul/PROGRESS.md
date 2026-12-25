@@ -194,3 +194,21 @@ New models: great_anvil, bridge_stump, lava_pump, road_gate (tinted for each wor
 A material in a model whose first word is not in Surf.KINDS or Models.ALIAS has no surface at all: coral, paper, feather, adobe, tile and whale were like that.
 With the camera within a metre and a half of his head Jax is left out of the picture (Player._stand_aside): he goes to layer 18, which still casts his shadow.
 Notice boards stand where they can be seen from the ship's hatch (Landing._in_view).
+
+## Polish sessions
+
+### Session 1 (25 December 2026)
+Looked at all thirteen extra lands from behind Jax and from the air (`lands.sh worlds…`; `CC_AT="a,b,degrees,distance,height;…"` for one place in the land's own measure, distance 0 for behind Jax).
+- **Haven, the Orchard** (`scripts/frontier/orchard.gd`): it was a barn on bare hills. Now fields of wheat (`FIELDS`), walls (`_wall`), beds, Nan's farmhouse, hives, ladders and crates. `farm/supper_table` has a part "laid" that is shown when the harvest is
+  saved. Models: `tools/blender/farm.py`, and wheat, cabbage and pumpkin in `plants.py`.
+- **Jubilee, the Crazy Green** (`green.gd`): a gate at every tee in the hole's colour, a clubhouse, lamps along the paths (`_lamps`), bulbs round the big ball (`_bulbs`), bunkers of real sand (`SAND`, `_bunkers`). `tools/blender/golf.py`.
+- **Meridian, Moth Hollow** (`hollow.gd`): sculpted giants (`_giants`, `tools/blender/gloom.py`), some with a light under the cap; the dark there is moonlight, not black.
+- **Kaldra, the Boneyard**: a fallen strider that can be walked into, heaps of scrap (`tools/blender/wrecks.py`).
+- **Farthing, the Night Mail**: the old post office stands on columns (`_office`). Its dome used to lie on the ground.
+- **Halcyon and Seren**: `CloudSea` (`scripts/world/cloud_sea.gd`, `shaders/clouds.gdshader`): a displaced sea of billows from one baked map (`tools/textures/billows.py`: height, slopes, openness) and sculpted heaps (`tools/blender/clouds.py`). Height fog used
+  to paint over the clouds, so the shader takes no fog and makes its own haze.
+- **Sorting stations**: `DeckFloor.glazed` lays tiles with a border; the pattern goes by the hall's number.
+- `Frontier.bare_ground(q)` says how far it is to where no grass grows; a region can add to it. `Frontier._clear_away` also takes away far-off scenery that reaches in over the edge, not only what has its middle there.
+- `Structures.stand` turns the solid box with the model; it never did, in 88 places. `Tidy.EXACT` has the big wrecks, heads and anvils. Checkers: `shells.gd` (solid part much smaller than the look), `onroad.gd` (what stands on the roads).
+- The download is two files: see "Size" in POLISH.md.
+- `quality.py` and `golden/people.jpg`: see "Quality comes first" in POLISH.md.

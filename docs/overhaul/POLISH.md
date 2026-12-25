@@ -6,7 +6,7 @@ The game is complete. These sessions make what is there better: worst things fir
 
 STATE: working
 SESSION: 1 of 32
-DOING: the floors of the Undermail halls
+DOING: testing and publishing the second release of the session, then the cabin
 PUBLISHED: main 7497cd3; first zip 73,956,349 bytes, sha256 34a2d219bbd6f80759a5676e2cf293c4f5b2607a8b560a4b5c02cb760178e09d; second zip 32,561,259 bytes, sha256 0a8cc54a16c85bbf15234dfc385c84f036fe5b52bdac3a6d765a0b0d3361574f
 NEXT: a fresh look at every world, worst first; and see where space is being wasted (see "Size")
 
@@ -73,8 +73,8 @@ GitHub refuses any single file of 104,857,600 bytes or more. The game passed tha
 Cross off, add, reorder.
 
 - [x] Wasted space: looked at on 25 December. Every model, picture and sound is used by something and nothing is stored twice
-- [ ] The thirteen extra lands have not been looked at from the air or from behind Jax since they were built
-- [ ] Undermail halls and the ship's cabin: the same look as the worlds now have? light, floors, people
+- [x] The thirteen extra lands: all looked at on 25 December, the five weakest rebuilt. Oriel, Solenne, Tessaly, Embrys, Vesper and Verdance hold up; Kaldra still has empty corners in the south and far west
+- [ ] Undermail halls: floors tiled on 25 December; look at the halls with machines, the pits, and the people. The ship's cabin has not been looked at
 - [ ] Rivers and chasms on other worlds: does the edge show the squares of the ground, as Oriel's did?
 - [ ] Bosses, all thirteen: does each fight read clearly, is it fair, does it look as good as its arena
 - [ ] Combat feel: hits, knock-back, sounds, enemies that are only a nuisance

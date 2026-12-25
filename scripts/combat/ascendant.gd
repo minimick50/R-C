@@ -307,7 +307,7 @@ func _update_waves(delta: float) -> void:
 		var ring: MeshInstance3D = w["node"]
 		var r: float = w["r"]
 		ring.scale = Vector3(r, 1.4, r)
-		if r > arena_radius + 2.0:
+		if r > Danger.reach(w["centre"], arena_center, arena_radius):
 			ring.queue_free()
 			_waves.erase(w)
 			continue

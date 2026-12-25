@@ -472,7 +472,7 @@ func _update_waves(delta: float) -> void:
 			_waves.erase(w)
 			continue
 		ring.scale = Vector3(r, 1.0, r)
-		if r > arena_radius + 2.0:
+		if r > Danger.reach(c, arena_center, arena_radius):
 			ring.queue_free()
 			_waves.erase(w)
 			continue
@@ -523,7 +523,7 @@ func _update_beams(delta: float) -> void:
 		var dir := Vector3(sin(a), 0, cos(a))
 		var along := Vector3(rel.x, 0, rel.z).dot(dir)
 		var side := absf(Vector3(rel.x, 0, rel.z).cross(dir).y)
-		if along > 0.0 and along < arena_radius * 2.2 and side < 0.8:
+		if along > 0.0 and along < arena_radius * 2.2 and side < maxf(0.8, along * speed * delta * 0.5 + 0.05):
 			_beam_hit = true
 			_player.take_damage(18.0, _beam_pivot.global_position, "laser")
 			_player.velocity += Vector3.UP * 5.0

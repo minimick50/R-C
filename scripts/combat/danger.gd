@@ -18,6 +18,10 @@ static func circle(parent: Node, at: Vector3, radius: float, color: Color, time 
 static func wave(parent: Node, at: Vector3, color: Color) -> MeshInstance3D:
 	return _put(parent, "wave", 1, color, at)
 
+## How far a ring from `at` has to run before it has crossed the whole arena, since whoever made it need not stand in the middle.
+static func reach(at: Vector3, middle: Vector3, radius: float) -> float:
+	return radius + 2.0 + Vector2(at.x - middle.x, at.z - middle.z).length()
+
 ## From one place to another, `width` across.
 static func lane(parent: Node, from: Vector3, to: Vector3, width: float, color: Color, time := 0.0) -> MeshInstance3D:
 	var m := _put(parent, "lane", 2, color, (from + to) * 0.5)

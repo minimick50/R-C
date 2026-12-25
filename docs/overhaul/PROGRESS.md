@@ -307,3 +307,4 @@ Looked at all thirteen extra lands from behind Jax and from the air (`lands.sh w
 - **Fires crackle**: `assets/sfx/amb_fire_1.ogg`, made by `tools/audio/fire.py`; volume by the distance to the nearest one that burns, eight times a second.
 - **Extra lands seen again** from behind Jax (`pic lands2`): basalt in the lands of Embrys and Vesper had no tint and stood there beige; steep ground was glossier in the rain than the rock beside it.
 - `Groundwork._cut()`: every square of ground is cut along the diagonal that is nearer to level, drawn and solid alike.
+- **Safe spots in boss fights:** `Danger.reach()` lets a shockwave run until it has crossed the whole arena (it used to stop at the arena's radius from the boss, who may stand at the edge: Receiver, Juggernaut, Ascendant). The turning beams of the Receiver and the Liquidator count everything they pass over between two ticks. The short rings of the Executor (20 m) and the Titan (18 m) are meant to be short.

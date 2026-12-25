@@ -255,6 +255,22 @@ for i in range(17):
     p.add((v, f), (0.78 * k, 0.55 * k, 0.2 * k), LEAF, (1.0 * k, 0.8 * k, 0.4 * k), vary=0.0)
 p.save("wheat", 0.4, 0.4, ((0, 0.55, 0), 3.2))
 
+p = blades(20, 0.34, 1.5, 0.3, (0.12, 0.27, 0.12), (0.46, 0.66, 0.28), 0.035, 31, 4)     # The water's edge: cattails
+r = random.Random(32)
+for i in range(6):
+    d, a, h, l = 0.26 * math.sqrt(r.random()), r.random() * math.tau, r.uniform(1.35, 1.85), r.uniform(0.02, 0.16)
+    b = r.random() * math.tau
+    foot, fw = Vector((math.cos(a) * d, math.sin(a) * d, 0)), Vector((math.cos(b), math.sin(b), 0))
+    top = foot + fw * l + Vector((0, 0, h))
+    v, f = tube([foot, foot + fw * l * 0.3 + Vector((0, 0, h * 0.55)), top], [(0.016, 0.016), (0.013, 0.013), (0.01, 0.01)], 5, up_hint=Vector((-fw.y, fw.x, 0.1)))
+    p.add((v, f), (0.2, 0.34, 0.14), LEAF, (0.5, 0.6, 0.28), vary=0.0)
+    up = (fw * l * 0.5 + Vector((0, 0, h * 0.5))).normalized()
+    v, f = tube([top - up * 0.02, top + up * 0.03, top + up * 0.24, top + up * 0.28], [(0.014, 0.014), (0.046, 0.046), (0.044, 0.044), (0.012, 0.012)], 9, up_hint=Vector((-fw.y, fw.x, 0.1)))
+    p.add((v, f), (0.3, 0.15, 0.07), LEAF, (0.44, 0.25, 0.12), vary=0.0)
+    v, f = tube([top + up * 0.27, top + up * 0.42], [(0.01, 0.01), (0.003, 0.003)], 4, up_hint=Vector((-fw.y, fw.x, 0.1)))
+    p.add((v, f), (0.6, 0.55, 0.3), LEAF, (0.75, 0.68, 0.4), vary=0.0)
+p.save("cattail", 0.35, 0.4, ((0, 0.9, 0), 4.6))
+
 p = Plant()     # Haven: a cabbage, its outer leaves lying open
 for ring_, (n, l, w, up, droop, y) in enumerate([(7, 0.5, 0.2, 0.55, 0.9, 0.05), (6, 0.42, 0.19, 0.95, 0.5, 0.08), (5, 0.32, 0.17, 1.25, 0.1, 0.1)]):
     for i in range(n):
@@ -297,6 +313,29 @@ petals(6, 1.22, 0.42, 0.13, 0.75, (0.7, 0.7, 0.75), (1, 1, 1), p)
 petals(6, 1.24, 0.28, 0.1, 1.15, (0.85, 0.85, 0.88), (1, 1, 1), p, 0.5)
 p.add(ellipsoid(G(0, 1.32, 0), (0.09, 0.09, 0.07), 8, 6), (1.0, 0.85, 0.4), STONE, (1.0, 0.97, 0.7))
 p.save("flower", 0.3, 0.3, ((0, 0.8, 0), 3.4))
+
+p = Plant()     # Calm water: lily pads round a flower
+r = random.Random(41)
+for i, (x, z, s_) in enumerate([(0.0, 0.0, 0.42), (0.72, 0.2, 0.34), (-0.5, 0.52, 0.3), (0.25, -0.66, 0.36), (-0.72, -0.3, 0.26), (0.62, 0.86, 0.24)]):
+    turn, c = r.random() * math.tau, G(x, 0.02 + 0.006 * i, z)
+    v, f = [c + Vector((0, 0, 0.006))], []
+    n = 22
+    for ring_, (q, lift) in enumerate(((0.55, 0.004), (0.93, 0.0), (1.0, 0.028))):
+        for k in range(n + 1):
+            a = turn + 0.22 + (math.tau - 0.44) * k / n
+            w = q * s_ * (1 + 0.03 * math.sin(a * 5 + i))
+            v.append(c + Vector((math.cos(a) * w, math.sin(a) * w, lift)))
+    for k in range(n):
+        f.append((0, 1 + k, 2 + k))
+        for ring_ in range(2):
+            b = 1 + ring_ * (n + 1) + k
+            f.append((b, b + n + 1, b + n + 2, b + 1))
+    k = r.uniform(0.9, 1.1)
+    p.add((v, f), (0.16 * k, 0.4 * k, 0.17 * k), LEAF, (0.3 * k, 0.58 * k, 0.24 * k), axis=lambda q, c=c, s_=s_: min(1, (q - c).length / s_) ** 3, vary=0.03)
+petals(9, 0.05, 0.24, 0.07, 0.55, (0.86, 0.5, 0.66), (1.0, 0.9, 0.95), p)
+petals(7, 0.07, 0.17, 0.06, 0.95, (0.92, 0.6, 0.74), (1.0, 0.95, 0.98), p, 0.4)
+p.add(ellipsoid(G(0, 0.12, 0), (0.05, 0.05, 0.04), 9, 6), (1.0, 0.75, 0.25), STONE, (1.0, 0.9, 0.5))
+p.save("lily", 0.4, 0.2, ((0, 0.05, 0), 3.4), floor=False)
 
 p = Plant()
 for x, z, s, l in [(0, 0, 1.0, 0.06), (0.42, 0.2, 0.55, -0.12), (-0.3, 0.3, 0.4, 0.15)]:

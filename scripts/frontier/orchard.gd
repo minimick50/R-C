@@ -59,6 +59,7 @@ func tone(a: float, b: float, _h: float, c: Color) -> Color:
 
 func build() -> void:
 	water(0.0)
+	Banks.add_to(self, 0.0, {"mid": p.mid, "half": p.half - 10.0, "path": road_distance})
 	_rows()
 	_mills()
 	_farm()

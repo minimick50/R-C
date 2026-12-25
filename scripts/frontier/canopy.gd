@@ -54,6 +54,7 @@ func bare(a: float, b: float) -> bool:
 
 func build() -> void:
 	water(Terrain.WATER_LEVEL)
+	Banks.add_to(self, Terrain.WATER_LEVEL, {"mid": p.mid, "half": p.half - 10.0, "path": road_distance})
 	_giants()
 	_village()
 	_shore()

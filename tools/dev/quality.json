@@ -2083,6 +2083,13 @@
 "parts": 1,
 "triangles": 5804
 },
+"assets/models/plants/cattail.glb": {
+"bones": 0,
+"materials": 1,
+"moves": 0,
+"parts": 1,
+"triangles": 848
+},
 "assets/models/plants/copperleaf.glb": {
 "bones": 0,
 "materials": 1,
@@ -2145,6 +2152,13 @@
 "moves": 0,
 "parts": 1,
 "triangles": 100
+},
+"assets/models/plants/lily.glb": {
+"bones": 0,
+"materials": 1,
+"moves": 0,
+"parts": 1,
+"triangles": 1262
 },
 "assets/models/plants/mushroom.glb": {
 "bones": 0,

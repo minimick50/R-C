@@ -218,6 +218,7 @@ func _build_water() -> void:
 	water.position.y = Terrain.WATER_LEVEL
 	water.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(water)
+	Banks.add_to(self, Terrain.WATER_LEVEL, {"path": Terrain.path_distance})
 
 func _ok_for_plant(x: float, z: float, zone_margin: float, path_margin: float) -> bool:
 	if abs(x) > 188.0 or abs(z) > 188.0:

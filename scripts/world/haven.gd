@@ -251,6 +251,7 @@ func _build_water() -> void:
 	water.position.y = Homeland.WATER_H
 	water.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(water)
+	Banks.add_to(self, Homeland.WATER_H, {"path": Homeland.path_distance, "calm": func(_q: Vector2): return false})
 
 func _ok_for_plant(x: float, z: float, zone_margin: float, path_margin: float) -> bool:
 	if absf(x) > 186.0 or absf(z) > 186.0:

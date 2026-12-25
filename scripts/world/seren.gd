@@ -1303,14 +1303,12 @@ func _talk_lio() -> void:
 	if Game.at_stage("the_garden", 1):
 		_talk([
 			["Lio", "I am Lio, Keeper-Warden. We keep the garden. We have kept it a long time."],
-			["Jax", "Jax Vega. Courier. We followed the Builders' road here - the Lantern sent us."],
-			["Lio", "The Lantern! Then you walked the whole road. The Makers will be glad. Or they would be, if they were awake."],
+			["Jax", "Jax Vega. Courier. The Lantern sent us."],
+			["Lio", "Then you walked the whole road! The Makers will be glad. Or they would be, if they were awake."],
 			["Ilsa", "The Makers. The Builders. They're here?"],
-			["Lio", "In the Heartseed, at the centre of the garden. They grew tired of travelling, and became a tree. They sleep in the light. We wind the spires that keep the light flowing to them."],
-			["Lio", "But the Board people came. They clamped siphons on our Bloom Spires and turned the light toward their ark. The spires are closing. If they close, the Heartseed goes dark."],
-			["Jax", "And the Makers with it. Right. How do I get to the spires? They're out on their own islands."],
-			["Lio", "With this. (it opens a porcelain case) A Lumen Tether. The Makers crossed their garden with these. Aim at a glowing ring and it will carry you there. Rings that float in the air will hold you while you look for the next."],
-			["Lio", "It also pulls. Board clamps have rings - we put rings on everything, it is a habit. Pull, and the clamp comes off. The big Board men with shields? Their shields have rings too."],
+			["Lio", "In the Heartseed. They grew tired of travelling, and became a tree. But the Board clamped siphons on our Bloom Spires and turned the light toward their ark. If the spires close, the Heartseed goes dark."],
+			["Jax", "And the Makers with it. How do I get to the spires? They're out on their own islands."],
+			["Lio", "With this. (it opens a porcelain case) A Lumen Tether. Aim at a glowing ring and it will carry you there. It also pulls: Board clamps have rings, and so do the shields of the big Board men. We put rings on everything. It is a habit."],
 			["Pip", "Key G, Jax. Look at a ring, press G. I'll draw a little target round anything you can grab. Please don't grab me."],
 		], func():
 			Game.flags["tether"] = true

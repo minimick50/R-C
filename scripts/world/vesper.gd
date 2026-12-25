@@ -949,16 +949,14 @@ func _rest_point() -> Vector3:
 func _talk_hollis() -> void:
 	if Game.at_stage("stormwatch", 0):
 		_talk([
-			["Hollis", "(an old snowy owl in a storm coat, goggles pushed up into white feathers) So the parcel got through. I didn't think a stolen Syndicate drone could find its way out of this sky."],
-			["Jax", "It found Vega Courier Co. My sister nearly opened it. It had a Builder key in it and your name."],
-			["Hollis", "Hollis Brand. Keeper of Stormwatch, since my mother, and hers. We measure the storm. It's what we do. Vesper's storm is old - the Builders couldn't stop it, so they pinned it down instead."],
-			["Hollis", "Three storm anchors on the high mesas - the Needle, the Anvil, the Spindle - and the Stormwell in the crater we call the Eye. They hold the worst of it off the flats. Kept people alive here for three centuries."],
-			["Hollis", "Then the Board fell, and its security men didn't go home. They painted their ships red, called themselves the Gale Syndicate, and came here. Their captain's Maren Vex."],
-			["Hollis", "Vex has clamped storm taps on all three anchors and she's pulling the power into a war machine in the Eye. The Thunderhead. She means to sell storms. Point it at a city, name your price."],
+			["Hollis", "(an old snowy owl in a storm coat, goggles pushed up into white feathers) So the parcel got through. I didn't think a stolen drone could find its way out of this sky."],
+			["Jax", "It found Vega Courier Co. It had a Builder key in it and your name."],
+			["Hollis", "Hollis Brand, Keeper of Stormwatch. The Builders couldn't stop this storm, so they pinned it down: three anchors on the high mesas, and the Stormwell in the crater we call the Eye."],
+			["Hollis", "Then the Board fell. Some of its security men painted their ships red and came here, and now they're the Gale Syndicate. Their captain, Maren Vex, has clamped storm taps on all three anchors."],
+			["Hollis", "She's pouring the power into a war machine. The Thunderhead. She means to sell storms. Point it at a city, name your price."],
 			["Pip", "Selling weather. That's the worst business plan I've ever heard. Also the most frightening."],
-			["Jax", "The anchors are on top of those mesas. Sheer cliffs. How do I get up there?"],
-			["Hollis", "The same way my sonde runners do. (she hands over a folded pack with orange wings) A Gust Glider. Vesper's rock is full of vents - the storm pushes air up through them like chimneys."],
-			["Hollis", "Jump, and hold it. The glider opens when you're falling. Open it over a vent and the updraft will carry you right up. There's one by the weather mast. Ride it up to the deck - show me you won't splatter."],
+			["Jax", "The anchors are on top of those mesas. How do I get up there?"],
+			["Hollis", "(she hands over a folded pack with orange wings) A Gust Glider. This rock is full of vents. Jump, hold it, and the air will carry you right up. There's one by the weather mast: ride it to the deck, and show me you won't splatter."],
 		], func():
 			Game.flags["glider"] = true
 			Sfx.play("pickup")

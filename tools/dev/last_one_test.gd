@@ -1,0 +1,30 @@
+extends RefCounted
+## The end of a fight: two robots down is nothing special, the last of three is, and then everything loose comes to Jax from wherever it
+## lies. While somebody is still after him nothing moves.
+func run(L) -> void:
+	L.get_viewport().disable_3d = true
+	Game.new_game()
+	var s = await L.arena(Vector3(0, 0, 0))
+	await L.wait(0.5)
+	var loose := func() -> int: return s.find_children("*", "Pickup", true, false).filter(func(p): return p.uid == "" and p.kind == "credits").size()
+	for n in [2, 4]:
+		var gang := []
+		for i in n:
+			var e := Enemy.create("scrapper", Vector3(16.0 + i * 3.0, 0.3, 14.0))
+			s.add_child(e)
+			gang.append(e)
+		await L.wait(0.3)
+		var before: int = Game.credits
+		for e in gang:
+			e.set_physics_process(false)
+			e.active = true
+		for i in n:
+			gang[i].take_damage(999.0, gang[i].global_position + Vector3(1, 0, 0), "blaster")
+			if n == 4 and i == 2:
+				await L.wait(1.4)
+				print("LASTONE one still up: loose ", loose.call(), " gained ", Game.credits - before)
+		await L.wait(3.0)
+		print("LASTONE ", n, " down: loose ", loose.call(), " gained ", Game.credits - before)
+		for p in s.find_children("*", "Pickup", true, false):
+			p.queue_free()
+		await L.wait(0.3)

@@ -5,7 +5,6 @@ extends Node3D
 
 var _half := 1.95
 var _radius := 1.0
-var _wheel_r := 0.8
 var _links: MultiMesh
 var _wheels: Array[Node3D] = []
 var _rollers: Array[Node3D] = []

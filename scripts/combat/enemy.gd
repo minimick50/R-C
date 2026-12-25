@@ -67,6 +67,8 @@ const HORNET_AIM := 0.42        # how long a hornet takes aim, in seconds
 const WEIGHT := {"scrapper": 0.8, "hornet": 0.8, "duskhound": 0.8, "paperwing": 0.6, "stamper": 2.2, "bulwark": 1.5, "duneborer": 1.5,
 	"rimeback": 1.5, "bruiser": 3.0, "golem": 3.0}
 static var _corpses := 0
+static var _down := 0           # how many have gone down in the fight that is on
+static var _down_at := -100.0
 var _impulse := Vector3.ZERO
 var _gait := randf() * TAU
 var _frost_shown := 0.0
@@ -1317,6 +1319,24 @@ func take_damage(amount: float, from: Vector3, kind := "") -> void:
 		_die()
 
 ## The body is handed to the level so that it can fall apart properly while the enemy itself is already gone.
+## Three or more of them gone, and nobody left who is after him: the last goes down a little slowly, and what they dropped comes to him.
+func _was_it_the_last() -> void:
+	_down = _down + 1 if Game.clock - _down_at < 14.0 else 1
+	_down_at = Game.clock
+	if _down < 3 or _player == null or not is_inside_tree():
+		return
+	for e in get_tree().get_nodes_in_group("enemy"):
+		if e != self and e.get("active") == true and (e as Node3D).global_position.distance_to(_player.global_position) < 45.0:
+			return
+	for b in get_tree().get_nodes_in_group("boss"):
+		if b.get("active") == true:
+			return
+	_down = 0
+	Feel.slowmo(0.3, 0.16, 0.4)
+	Sfx.play("sparkle", -4.0, 0.8)
+	FX.ring(global_position + Vector3.UP * 0.2, Color(1.0, 0.85, 0.45), 6.0, 0.7)
+	Pickup.call_in(get_parent(), _player.global_position, 45.0)
+
 func _play_death() -> void:
 	var mid := global_position + Vector3.UP * float(cfg["height"]) * 0.5
 	var level := get_parent()
@@ -1504,5 +1524,6 @@ func _die() -> void:
 	if drop_bolts and Game.weapons.has("crossbow") and randf() < 0.4:
 		Pickup.drop(parent, origin, "thorns", 3)
 	get_tree().call_group("hud", "on_kill", elite)
+	_was_it_the_last()
 	defeated.emit(self)
 	queue_free()

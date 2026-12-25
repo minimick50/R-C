@@ -1050,19 +1050,18 @@ func _talk_rina() -> void:
 		return
 	if Game.at_stage("homecoming", 1):
 		_talk([
-			["Rina", "Two years, Jax. Two years of postcards from planets I can't pronounce. 'Fought a lava serpent, love Jax.' That's not a letter. That's a threat."],
+			["Rina", "Two years, Jax. Two years of postcards. 'Fought a lava serpent, love Jax.' That's not a letter. That's a threat."],
 			["Jax", "I brought you a rock from Embrys. It's still warm."],
 			["Rina", "...Give it here. (a long hug; she doesn't let go for a while) Idiot. Welcome home."],
-			["Pip", "Rina! Hello! I've been to ten worlds! I've met a tree! I have so many logs for you!"],
-			["Rina", "There's my favourite project. You kept him in one piece, at least. Mostly. Who dented your casing?"],
-			["Pip", "A golem. Long story. He apologised. Well - he exploded. Same thing."],
-			["Rina", "Right. The bad news. Three weeks ago a Board machine walked onto the Old Launch Field and declared Verdance 'collateral'. It calls itself the Receiver. It doesn't eat, doesn't sleep, doesn't negotiate."],
-			["Rina", "It's put lien towers on the hills, sealed the Ridge with a lien field, and its drones have been hauling everything we own to a yard up north. The co-op harvester. Old Tam's boat. Mossgate's generator. Oona brought her people up to stop it. They got pushed back to the bridge."],
-			["Jax", "The Board's bankrupt. Crane's in a cell. There's nobody left to give it orders."],
+			["Pip", "Rina! I've been to ten worlds! I've met a tree! I have so many logs for you!"],
+			["Rina", "There's my favourite project. Who dented your casing?"],
+			["Pip", "A golem. He apologised. Well - he exploded. Same thing."],
+			["Rina", "Right. The bad news. Three weeks ago a Board machine walked onto the Old Launch Field and declared Verdance 'collateral'. It calls itself the Receiver, and it's hauling off everything we own."],
+			["Jax", "The Board's bankrupt. There's nobody left to give it orders."],
 			["Rina", "That's the problem. There's nobody left to tell it to stop. ...Pip. Come here. Hold still."],
-			["Rina", "(she opens a panel on Pip's side and works fast) When I built you I gave you a maintenance port for talking to farm machinery. Board towers are just ugly farm machinery with guns. Now you can fly over and talk to them. Firmly."],
+			["Rina", "(she opens a panel on Pip's side and works fast) I built you to talk to farm machinery. Board towers are just ugly farm machinery with guns. Now you can talk to them. Firmly."],
 			["Pip", "Oh. OH. Jax, I can feel every machine in the valley. Most of them are very rude."],
-			["Rina", "It's called an Uplink. Point him at a machine and he'll hack it. Point him at a robot and he'll scramble it for a few seconds - shields and all. Hack the three lien towers and the field on the Ridge goes down."],
+			["Rina", "It's called an Uplink. Three lien towers on the hills hold up the field round the Ridge: hack all three and it comes down. It scrambles robots too, shields and all."],
 		], func():
 			Game.flags["uplink"] = true
 			Sfx.play("pickup")

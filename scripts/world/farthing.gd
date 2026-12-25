@@ -1095,16 +1095,15 @@ func _rest_point() -> Vector3:
 func _talk_clem() -> void:
 	if Game.at_stage("returns_desk", 0):
 		_talk([
-			["Clementine", "(a tall heron in a faded courier's tailcoat, a rubber stamp in each hand) No stamps on you? Turn round. Good. Clementine Postle, Nine Worlds Express. Six years I've been here. I came to pick up ONE parcel."],
-			["Jax", "Jax Vega. Vega Courier Co. My sister's lost eleven drones this month, and they all seem to be in your sky."],
-			["Clementine", "Vega? The one who keeps ending up on the news? ...Huh. You're bluer than I expected."],
-			["Clementine", "This is Farthing. When the Builders couldn't deliver something, they sent it here, to be kept safe until somebody could. And they built a postmaster to look after it all. The Grand Sorter. Lovely manners. Slept for eleven thousand years."],
-			["Clementine", "Then a month ago something woke the lanes up. All of them at once, like somebody had switched the lights on."],
+			["Clementine", "(a tall heron in a faded courier's tailcoat, a rubber stamp in each hand) No stamps on you? Turn round. Good. Clementine Postle, Nine Worlds Express. I came here six years ago to pick up ONE parcel."],
+			["Jax", "Jax Vega. My sister's lost eleven drones this month, and they all seem to be in your sky."],
+			["Clementine", "Vega? Off the news? ...Huh. You're bluer than I expected."],
+			["Clementine", "This is Farthing. What the Builders couldn't deliver, they sent here, and they built a postmaster to look after it. The Grand Sorter. Lovely manners. Slept for eleven thousand years, until a month ago."],
 			["Pip", "A month ago? That's when the storm broke on Vesper. That's when WE..."],
 			["Jax", "Don't say it."],
-			["Clementine", "It woke up with eleven thousand years of catching up to do. As far as it knows, NOTHING has been delivered. So it's collecting everything. Every parcel, every drone. Anything that stands still for long enough."],
-			["Clementine", "It's locked itself in the Great Sorting Hall. The gate takes three seals, and they're in the sorting yards. Trouble is, the moment you lift one, the shutters come down and you're filed. I've been filed four times."],
-			["Clementine", "(she holds out the smaller stamp; it hums) Took me five years to build this. The Postmark. Stamp the ground, go wherever you like, and when you press it again you're back on your stamp. Post always goes back to its postmark. Try it on my practice bay."],
+			["Clementine", "As far as it knows, NOTHING has been delivered since. So it's collecting everything that stands still for long enough."],
+			["Clementine", "It's in the Great Sorting Hall, and the gate takes three seals from the sorting yards. The moment you lift one, the shutters come down and you're filed. I've been filed four times."],
+			["Clementine", "(she holds out the smaller stamp; it hums) So I built this. The Postmark. Stamp the ground, go wherever you like, press it again and you're back on your stamp. Try it on my practice bay."],
 		], func():
 			Game.flags["postmark"] = true
 			Sfx.sting("item")

@@ -13,6 +13,7 @@ var _settled := false
 var _visual: Node3D
 var _base_y := 0.0
 var _pull := 0.0
+var _called := false          # the fight is over: it comes to him from wherever it fell
 static var _player: Player
 
 static func drop(parent: Node, pos: Vector3, p_kind: String, p_amount: int) -> Pickup:
@@ -23,6 +24,12 @@ static func drop(parent: Node, pos: Vector3, p_kind: String, p_amount: int) -> P
 	parent.add_child(p)
 	p.global_position = pos
 	return p
+
+## Everything loose that robots have dropped within `reach` of `around` gets up and comes to Jax.
+static func call_in(level: Node, around: Vector3, reach: float) -> void:
+	for n in level.get_children():
+		if n is Pickup and n.uid == "" and n.kind in ["credits", "health", "thorns"] and n.global_position.distance_to(around) < reach:
+			n._called = true
 
 static func place(parent: Node, pos: Vector3, p_kind: String, p_amount: int, p_uid := "") -> Pickup:
 	if p_uid != "" and Game.collected.has(p_uid):
@@ -177,6 +184,8 @@ func _physics_process(delta: float) -> void:
 	var target := player.global_position + Vector3.UP * 1.0
 	var d := global_position.distance_to(target)
 	var magnet := 6.0 + 3.0 * Mastery.rank("magnet") if kind in ["credits", "health", "thorns"] else (3.4 if kind == "star" else 1.6)
+	if _called and _t > 0.8:
+		magnet = 80.0
 	if kind == "health" and Game.health >= Game.max_health:
 		magnet = 0.0
 	if kind == "thorns" and Game.thorns >= Game.max_thorns:

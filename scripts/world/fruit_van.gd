@@ -13,7 +13,6 @@ var _driver: Humanoid
 var _nettie: NPC
 var _t := 0.0
 var _state := "held"                          # held, shouted, clear, out
-var _far := false
 
 ## robots: those that have to go before the driver comes out.
 static func make(world: Node3D, at: Vector3, yaw: float, robots: Array) -> FruitVan:

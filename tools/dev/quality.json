@@ -1,0 +1,5419 @@
+{
+"assets/fx/bolt.png": {
+"high": 128,
+"wide": 128
+},
+"assets/fx/flash.png": {
+"high": 128,
+"wide": 128
+},
+"assets/fx/glow.png": {
+"high": 128,
+"wide": 128
+},
+"assets/fx/muzzle_a.png": {
+"high": 128,
+"wide": 128
+},
+"assets/fx/muzzle_b.png": {
+"high": 128,
+"wide": 128
+},
+"assets/fx/puff.png": {
+"high": 128,
+"wide": 128
+},
+"assets/fx/puff2.png": {
+"high": 128,
+"wide": 128
+},
+"assets/fx/ring.png": {
+"high": 128,
+"wide": 128
+},
+"assets/fx/scorch.png": {
+"high": 128,
+"wide": 128
+},
+"assets/fx/sprig.png": {
+"high": 256,
+"wide": 256
+},
+"assets/fx/star.png": {
+"high": 128,
+"wide": 128
+},
+"assets/models/boss_ascendant.glb": {
+"bones": 0,
+"materials": 6,
+"moves": 0,
+"parts": 4,
+"triangles": 17310,
+"triangles of arm_l": 2134,
+"triangles of arm_r": 2134,
+"triangles of blade": 672,
+"triangles of frame": 12370
+},
+"assets/models/boss_excavator.glb": {
+"bones": 0,
+"materials": 7,
+"moves": 0,
+"parts": 6,
+"triangles": 66992,
+"triangles of body": 12752,
+"triangles of drill": 2144,
+"triangles of leg_b_l": 13024,
+"triangles of leg_b_r": 13024,
+"triangles of leg_f_l": 13024,
+"triangles of leg_f_r": 13024
+},
+"assets/models/boss_executor.glb": {
+"bones": 0,
+"materials": 10,
+"moves": 0,
+"parts": 8,
+"triangles": 70536,
+"triangles of cannon_l": 2104,
+"triangles of cannon_r": 2104,
+"triangles of drone": 2208,
+"triangles of hull": 12248,
+"triangles of leg_b_l": 13036,
+"triangles of leg_b_r": 13036,
+"triangles of leg_f_l": 12900,
+"triangles of leg_f_r": 12900
+},
+"assets/models/boss_juggernaut.glb": {
+"bones": 0,
+"materials": 10,
+"moves": 0,
+"parts": 8,
+"triangles": 72380,
+"triangles of arm_l": 3004,
+"triangles of arm_r": 3004,
+"triangles of drone": 2236,
+"triangles of hull": 11984,
+"triangles of leg_b_l": 13038,
+"triangles of leg_b_r": 13038,
+"triangles of leg_f_l": 13038,
+"triangles of leg_f_r": 13038
+},
+"assets/models/boss_liquidator.glb": {
+"bones": 0,
+"materials": 7,
+"moves": 0,
+"parts": 4,
+"triangles": 29444,
+"triangles of hull": 23164,
+"triangles of plate": 2320,
+"triangles of turret_l": 1980,
+"triangles of turret_r": 1980
+},
+"assets/models/boss_magmaw.glb": {
+"bones": 0,
+"materials": 8,
+"moves": 0,
+"parts": 5,
+"triangles": 17280,
+"triangles of collar": 7164,
+"triangles of head": 4660,
+"triangles of jaw": 1360,
+"triangles of segment": 3200,
+"triangles of spike": 896
+},
+"assets/models/boss_receiver.glb": {
+"bones": 0,
+"materials": 11,
+"moves": 0,
+"parts": 10,
+"triangles": 48994,
+"triangles of head": 2308,
+"triangles of hull": 11400,
+"triangles of knee_l": 8851,
+"triangles of knee_r": 8851,
+"triangles of pod_l": 3072,
+"triangles of pod_r": 3072,
+"triangles of port_l": 1720,
+"triangles of port_r": 1720,
+"triangles of upper_l": 4000,
+"triangles of upper_r": 4000
+},
+"assets/models/boss_sorter.glb": {
+"bones": 0,
+"materials": 13,
+"moves": 0,
+"parts": 10,
+"triangles": 33988,
+"triangles of arm_l": 2808,
+"triangles of arm_r": 2808,
+"triangles of base": 2232,
+"triangles of body": 16048,
+"triangles of hand_long": 360,
+"triangles of hand_short": 360,
+"triangles of head": 4020,
+"triangles of jaw_bottom": 2160,
+"triangles of jaw_top": 2160,
+"triangles of throat": 1032
+},
+"assets/models/boss_thunderhead.glb": {
+"bones": 0,
+"materials": 8,
+"moves": 0,
+"parts": 4,
+"triangles": 29317,
+"triangles of arm": 96,
+"triangles of coil": 4078,
+"triangles of hull": 20411,
+"triangles of rotor": 4732
+},
+"assets/models/boss_titan.glb": {
+"bones": 0,
+"materials": 4,
+"moves": 0,
+"parts": 5,
+"triangles": 68346,
+"triangles of arm_l": 11597,
+"triangles of arm_r": 11597,
+"triangles of head": 10254,
+"triangles of legs": 10400,
+"triangles of torso": 24498
+},
+"assets/models/boss_warden.glb": {
+"bones": 0,
+"materials": 5,
+"moves": 0,
+"parts": 3,
+"triangles": 22344,
+"triangles of core": 8052,
+"triangles of hand_l": 7146,
+"triangles of hand_r": 7146
+},
+"assets/models/cabin/bunk.glb": {
+"bones": 0,
+"materials": 7,
+"moves": 0,
+"parts": 1,
+"triangles": 3858
+},
+"assets/models/cabin/cockpit.glb": {
+"bones": 0,
+"materials": 6,
+"moves": 0,
+"parts": 1,
+"triangles": 12525
+},
+"assets/models/cabin/galley.glb": {
+"bones": 0,
+"materials": 6,
+"moves": 0,
+"parts": 1,
+"triangles": 3512
+},
+"assets/models/cabin/hull_bay.glb": {
+"bones": 0,
+"materials": 6,
+"moves": 0,
+"parts": 1,
+"triangles": 7975
+},
+"assets/models/cabin/jacket.glb": {
+"bones": 0,
+"materials": 3,
+"moves": 0,
+"parts": 1,
+"triangles": 1040
+},
+"assets/models/cabin/map_table.glb": {
+"bones": 0,
+"materials": 3,
+"moves": 0,
+"parts": 1,
+"triangles": 2841
+},
+"assets/models/cabin/wardrobe.glb": {
+"bones": 0,
+"materials": 3,
+"moves": 0,
+"parts": 1,
+"triangles": 2172
+},
+"assets/models/cliffs/crag.glb": {
+"bones": 0,
+"materials": 1,
+"moves": 0,
+"parts": 1,
+"triangles": 1498
+},
+"assets/models/cliffs/mesa.glb": {
+"bones": 0,
+"materials": 1,
+"moves": 0,
+"parts": 1,
+"triangles": 3200
+},
+"assets/models/cliffs/peak.glb": {
+"bones": 0,
+"materials": 1,
+"moves": 0,
+"parts": 1,
+"triangles": 3200
+},
+"assets/models/cliffs/pillar.glb": {
+"bones": 0,
+"materials": 1,
+"moves": 0,
+"parts": 1,
+"triangles": 1500
+},
+"assets/models/cliffs/slabs.glb": {
+"bones": 0,
+"materials": 1,
+"moves": 0,
+"parts": 1,
+"triangles": 1000
+},
+"assets/models/cliffs/wall_a.glb": {
+"bones": 0,
+"materials": 1,
+"moves": 0,
+"parts": 1,
+"triangles": 3000
+},
+"assets/models/cliffs/wall_b.glb": {
+"bones": 0,
+"materials": 1,
+"moves": 0,
+"parts": 1,
+"triangles": 2600
+},
+"assets/models/cliffs/wall_c.glb": {
+"bones": 0,
+"materials": 1,
+"moves": 0,
+"parts": 1,
+"triangles": 3200
+},
+"assets/models/clock_tower.glb": {
+"bones": 0,
+"materials": 6,
+"moves": 0,
+"parts": 1,
+"triangles": 13916
+},
+"assets/models/colossus.glb": {
+"bones": 0,
+"materials": 4,
+"moves": 0,
+"parts": 6,
+"triangles": 67292,
+"triangles of core": 898,
+"triangles of eyes": 400,
+"triangles of halo": 5199,
+"triangles of head": 12500,
+"triangles of seams": 2196,
+"triangles of seat": 46099
+},
+"assets/models/devices/airship.glb": {
+"bones": 0,
+"materials": 5,
+"moves": 0,
+"parts": 3,
+"triangles": 16367
+},
+"assets/models/devices/anchor.glb": {
+"bones": 0,
+"materials": 3,
+"moves": 0,
+"parts": 1,
+"triangles": 5900
+},
+"assets/models/devices/anchor_block.glb": {
+"bones": 0,
+"materials": 2,
+"moves": 0,
+"parts": 2,
+"triangles": 6155
+},
+"assets/models/devices/beacon.glb": {
+"bones": 0,
+"materials": 3,
+"moves": 0,
+"parts": 3,
+"triangles": 8760
+},
+"assets/models/devices/bridge_stump.glb": {
+"bones": 0,
+"materials": 6,
+"moves": 0,
+"parts": 2,
+"triangles": 8163
+},
+"assets/models/devices/chime.glb": {
+"bones": 0,
+"materials": 2,
+"moves": 0,
+"parts": 1,
+"triangles": 5769
+},
+"assets/models/devices/chime_post.glb": {
+"bones": 0,
+"materials": 1,
+"moves": 0,
+"parts": 1,
+"triangles": 1400
+},
+"assets/models/devices/lava_pump.glb": {
+"bones": 0,
+"materials": 5,
+"moves": 0,
+"parts": 2,
+"triangles": 4929
+},
+"assets/models/devices/lien.glb": {
+"bones": 0,
+"materials": 2,
+"moves": 0,
+"parts": 2,
+"triangles": 7157
+},
+"assets/models/devices/node.glb": {
+"bones": 0,
+"materials": 3,
+"moves": 0,
+"parts": 1,
+"triangles": 4276
+},
+"assets/models/devices/storm.glb": {
+"bones": 0,
+"materials": 2,
+"moves": 0,
+"parts": 1,
+"triangles": 6792
+},
+"assets/models/devices/valve.glb": {
+"bones": 0,
+"materials": 6,
+"moves": 0,
+"parts": 4,
+"triangles": 8944
+},
+"assets/models/devices/vent.glb": {
+"bones": 0,
+"materials": 4,
+"moves": 0,
+"parts": 4,
+"triangles": 6890
+},
+"assets/models/devices/well.glb": {
+"bones": 0,
+"materials": 3,
+"moves": 0,
+"parts": 3,
+"triangles": 4220
+},
+"assets/models/dress/ac_unit.glb": {
+"bones": 0,
+"materials": 5,
+"moves": 0,
+"parts": 1,
+"triangles": 2624
+},
+"assets/models/dress/anchor.glb": {
+"bones": 0,
+"materials": 1,
+"moves": 0,
+"parts": 1,
+"triangles": 2536
+},
+"assets/models/dress/antenna.glb": {
+"bones": 0,
+"materials": 6,
+"moves": 0,
+"parts": 1,
+"triangles": 1360
+},
+"assets/models/dress/barrier.glb": {
+"bones": 0,
+"materials": 3,
+"moves": 0,
+"parts": 1,
+"triangles": 1680
+},
+"assets/models/dress/bird.glb": {
+"bones": 0,
+"materials": 5,
+"moves": 0,
+"parts": 3,
+"triangles": 6078
+},
+"assets/models/dress/buoy.glb": {
+"bones": 0,
+"materials": 5,
+"moves": 0,
+"parts": 1,
+"triangles": 1120
+},
+"assets/models/dress/cable_reel.glb": {
+"bones": 0,
+"materials": 3,
+"moves": 0,
+"parts": 1,
+"triangles": 2480
+},
+"assets/models/dress/cache.glb": {
+"bones": 0,
+"materials": 5,
+"moves": 0,
+"parts": 2,
+"triangles": 4808
+},
+"assets/models/dress/cairn.glb": {
+"bones": 0,
+"materials": 4,
+"moves": 0,
+"parts": 1,
+"triangles": 976
+},
+"assets/models/dress/cart.glb": {
+"bones": 0,
+"materials": 8,
+"moves": 0,
+"parts": 1,
+"triangles": 7708
+},
+"assets/models/dress/crab.glb": {
+"bones": 0,
+"materials": 4,
+"moves": 0,
+"parts": 3,
+"triangles": 4300
+},
+"assets/models/dress/crystals.glb": {
+"bones": 0,
+"materials": 2,
+"moves": 0,
+"parts": 1,
+"triangles": 840
+},
+"assets/models/dress/fallen_log.glb": {
+"bones": 0,
+"materials": 5,
+"moves": 0,
+"parts": 1,
+"triangles": 1312
+},
+"assets/models/dress/fish_traps.glb": {
+"bones": 0,
+"materials": 4,
+"moves": 0,
+"parts": 1,
+"triangles": 1856
+},
+"assets/models/dress/flag_line.glb": {
+"bones": 0,
+"materials": 6,
+"moves": 0,
+"parts": 1,
+"triangles": 290
+},
+"assets/models/dress/flutter.glb": {
+"bones": 0,
+"materials": 2,
+"moves": 0,
+"parts": 3,
+"triangles": 2200
+},
+"assets/models/dress/generator.glb": {
+"bones": 0,
+"materials": 5,
+"moves": 0,
+"parts": 1,
+"triangles": 2608
+},
+"assets/models/dress/hay_bale.glb": {
+"bones": 0,
+"materials": 2,
+"moves": 0,
+"parts": 1,
+"triangles": 2544
+},
+"assets/models/dress/hopper.glb": {
+"bones": 0,
+"materials": 4,
+"moves": 0,
+"parts": 3,
+"triangles": 4876
+},
+"assets/models/dress/hover_truck.glb": {
+"bones": 0,
+"materials": 7,
+"moves": 0,
+"parts": 1,
+"triangles": 9215
+},
+"assets/models/dress/ice_spikes.glb": {
+"bones": 0,
+"materials": 2,
+"moves": 0,
+"parts": 1,
+"triangles": 540
+},
+"assets/models/dress/log_pile.glb": {
+"bones": 0,
+"materials": 4,
+"moves": 0,
+"parts": 1,
+"triangles": 1736
+},
+"assets/models/dress/milestone.glb": {
+"bones": 0,
+"materials": 4,
+"moves": 0,
+"parts": 1,
+"triangles": 792
+},
+"assets/models/dress/parcel_heap.glb": {
+"bones": 0,
+"materials": 6,
+"moves": 0,
+"parts": 1,
+"triangles": 8944
+},
+"assets/models/dress/pipe_stack.glb": {
+"bones": 0,
+"materials": 6,
+"moves": 0,
+"parts": 1,
+"triangles": 7704,
+"triangles of pipe_stack": 7704
+},
+"assets/models/dress/planter.glb": {
+"bones": 0,
+"materials": 7,
+"moves": 0,
+"parts": 1,
+"triangles": 3160
+},
+"assets/models/dress/postbox.glb": {
+"bones": 0,
+"materials": 6,
+"moves": 0,
+"parts": 1,
+"triangles": 2224
+},
+"assets/models/dress/pots.glb": {
+"bones": 0,
+"materials": 4,
+"moves": 0,
+"parts": 1,
+"triangles": 2560
+},
+"assets/models/dress/rowboat.glb": {
+"bones": 0,
+"materials": 3,
+"moves": 0,
+"parts": 1,
+"triangles": 1948
+},
+"assets/models/dress/ruin_arch.glb": {
+"bones": 0,
+"materials": 3,
+"moves": 0,
+"parts": 1,
+"triangles": 5184
+},
+"assets/models/dress/ruin_column.glb": {
+"bones": 0,
+"materials": 3,
+"moves": 0,
+"parts": 1,
+"triangles": 3497
+},
+"assets/models/dress/ruin_head.glb": {
+"bones": 0,
+"materials": 4,
+"moves": 0,
+"parts": 1,
+"triangles": 6286
+},
+"assets/models/dress/ruin_wall.glb": {
+"bones": 0,
+"materials": 3,
+"moves": 0,
+"parts": 1,
+"triangles": 5284
+},
+"assets/models/dress/sat_dish.glb": {
+"bones": 0,
+"materials": 6,
+"moves": 0,
+"parts": 1,
+"triangles": 2456
+},
+"assets/models/dress/shrine.glb": {
+"bones": 0,
+"materials": 6,
+"moves": 0,
+"parts": 1,
+"triangles": 3040
+},
+"assets/models/dress/signpost.glb": {
+"bones": 0,
+"materials": 6,
+"moves": 0,
+"parts": 1,
+"triangles": 2490
+},
+"assets/models/dress/skeleton.glb": {
+"bones": 0,
+"materials": 2,
+"moves": 0,
+"parts": 1,
+"triangles": 3652
+},
+"assets/models/dress/sled.glb": {
+"bones": 0,
+"materials": 6,
+"moves": 0,
+"parts": 1,
+"triangles": 2612
+},
+"assets/models/dress/stump.glb": {
+"bones": 0,
+"materials": 6,
+"moves": 0,
+"parts": 1,
+"triangles": 1664
+},
+"assets/models/dress/telescope.glb": {
+"bones": 0,
+"materials": 5,
+"moves": 0,
+"parts": 1,
+"triangles": 908
+},
+"assets/models/dress/terminal.glb": {
+"bones": 0,
+"materials": 4,
+"moves": 0,
+"parts": 1,
+"triangles": 1232
+},
+"assets/models/dress/vending.glb": {
+"bones": 0,
+"materials": 9,
+"moves": 0,
+"parts": 1,
+"triangles": 3720
+},
+"assets/models/dress/vent.glb": {
+"bones": 0,
+"materials": 2,
+"moves": 0,
+"parts": 1,
+"triangles": 606
+},
+"assets/models/dress/well.glb": {
+"bones": 0,
+"materials": 7,
+"moves": 0,
+"parts": 1,
+"triangles": 5052
+},
+"assets/models/dress/wreck_pod.glb": {
+"bones": 0,
+"materials": 6,
+"moves": 0,
+"parts": 1,
+"triangles": 8055
+},
+"assets/models/enemy_boxer.glb": {
+"bones": 0,
+"materials": 11,
+"moves": 0,
+"parts": 9,
+"triangles": 9940,
+"triangles of arm_l": 692,
+"triangles of arm_r": 692,
+"triangles of body": 2528,
+"triangles of eye": 1056,
+"triangles of glove_l": 644,
+"triangles of glove_r": 644,
+"triangles of head": 1564,
+"triangles of leg_l": 1060,
+"triangles of leg_r": 1060
+},
+"assets/models/enemy_bruiser.glb": {
+"bones": 0,
+"materials": 6,
+"moves": 0,
+"parts": 6,
+"triangles": 33718,
+"triangles of arm_l": 6599,
+"triangles of arm_r": 6599,
+"triangles of body": 13464,
+"triangles of eye": 360,
+"triangles of leg_l": 3348,
+"triangles of leg_r": 3348
+},
+"assets/models/enemy_duneborer.glb": {
+"bones": 0,
+"materials": 7,
+"moves": 0,
+"parts": 5,
+"triangles": 6740,
+"triangles of arm_l.002": 300,
+"triangles of arm_r.002": 300,
+"triangles of body.002": 3644,
+"triangles of eye.002": 672,
+"triangles of head.002": 1824
+},
+"assets/models/enemy_duskhound.glb": {
+"bones": 0,
+"materials": 7,
+"moves": 0,
+"parts": 7,
+"triangles": 5804,
+"triangles of arm_l.001": 556,
+"triangles of arm_r.001": 556,
+"triangles of body.001": 2068,
+"triangles of eye.001": 336,
+"triangles of head.001": 1176,
+"triangles of leg_l.001": 556,
+"triangles of leg_r.001": 556
+},
+"assets/models/enemy_golem.glb": {
+"bones": 0,
+"materials": 4,
+"moves": 0,
+"parts": 7,
+"triangles": 29690,
+"triangles of arm_l": 5298,
+"triangles of arm_r": 5298,
+"triangles of body": 10854,
+"triangles of eye": 720,
+"triangles of heart": 1520,
+"triangles of leg_l": 3000,
+"triangles of leg_r": 3000
+},
+"assets/models/enemy_goose.glb": {
+"bones": 0,
+"materials": 9,
+"moves": 0,
+"parts": 7,
+"triangles": 7028,
+"triangles of arm_l": 536,
+"triangles of arm_r": 536,
+"triangles of body": 1908,
+"triangles of eye": 240,
+"triangles of head": 2688,
+"triangles of leg_l": 560,
+"triangles of leg_r": 560
+},
+"assets/models/enemy_hornet.glb": {
+"bones": 0,
+"materials": 5,
+"moves": 0,
+"parts": 4,
+"triangles": 16279,
+"triangles of body": 13991,
+"triangles of eye": 572,
+"triangles of rotor_l": 858,
+"triangles of rotor_r": 858
+},
+"assets/models/enemy_jack.glb": {
+"bones": 0,
+"materials": 12,
+"moves": 0,
+"parts": 5,
+"triangles": 7210,
+"triangles of body.002": 3168,
+"triangles of eye.002": 336,
+"triangles of head.001": 2132,
+"triangles of lid": 720,
+"triangles of spring": 854
+},
+"assets/models/enemy_magmite.glb": {
+"bones": 0,
+"materials": 4,
+"moves": 0,
+"parts": 8,
+"triangles": 8468,
+"triangles of arm_l.002": 904,
+"triangles of arm_r.002": 904,
+"triangles of body.002": 3204,
+"triangles of eye.002": 336,
+"triangles of head": 1088,
+"triangles of leg_l.002": 904,
+"triangles of leg_r.002": 904,
+"triangles of maw": 224
+},
+"assets/models/enemy_paperwing.glb": {
+"bones": 0,
+"materials": 5,
+"moves": 0,
+"parts": 4,
+"triangles": 308,
+"triangles of arm_l.002": 32,
+"triangles of arm_r.002": 32,
+"triangles of body.002": 84,
+"triangles of eye.002": 160
+},
+"assets/models/enemy_rimeback.glb": {
+"bones": 0,
+"materials": 6,
+"moves": 0,
+"parts": 7,
+"triangles": 11316,
+"triangles of arm_l": 1332,
+"triangles of arm_r": 1332,
+"triangles of body": 3452,
+"triangles of eye": 336,
+"triangles of head": 2200,
+"triangles of leg_l": 1332,
+"triangles of leg_r": 1332
+},
+"assets/models/enemy_scrapper.glb": {
+"bones": 0,
+"materials": 5,
+"moves": 0,
+"parts": 6,
+"triangles": 23202,
+"triangles of arm_l": 3598,
+"triangles of arm_r": 3598,
+"triangles of body": 9570,
+"triangles of eye": 240,
+"triangles of leg_l": 3098,
+"triangles of leg_r": 3098
+},
+"assets/models/enemy_skittle.glb": {
+"bones": 0,
+"materials": 5,
+"moves": 0,
+"parts": 4,
+"triangles": 3668,
+"triangles of arm_l.001": 216,
+"triangles of arm_r.001": 216,
+"triangles of body.001": 2948,
+"triangles of eye.001": 288
+},
+"assets/models/enemy_stamper.glb": {
+"bones": 0,
+"materials": 10,
+"moves": 0,
+"parts": 5,
+"triangles": 6852,
+"triangles of arm_l.001": 396,
+"triangles of arm_r.001": 396,
+"triangles of body.001": 2256,
+"triangles of eye.001": 540,
+"triangles of head.001": 3264
+},
+"assets/models/fair/balloons.glb": {
+"bones": 0,
+"materials": 7,
+"moves": 0,
+"parts": 1,
+"triangles": 3160
+},
+"assets/models/fair/bear.glb": {
+"bones": 0,
+"materials": 4,
+"moves": 0,
+"parts": 1,
+"triangles": 3152
+},
+"assets/models/fair/big_top.glb": {
+"bones": 0,
+"materials": 4,
+"moves": 0,
+"parts": 1,
+"triangles": 3572
+},
+"assets/models/fair/boss_wheel.glb": {
+"bones": 0,
+"materials": 9,
+"moves": 0,
+"parts": 5,
+"triangles": 23660,
+"triangles of base": 6620,
+"triangles of door_l": 500,
+"triangles of door_r": 500,
+"triangles of hub": 3608,
+"triangles of wheel": 12432
+},
+"assets/models/fair/carousel.glb": {
+"bones": 0,
+"materials": 10,
+"moves": 0,
+"parts": 2,
+"triangles": 12108
+},
+"assets/models/fair/coaster_car.glb": {
+"bones": 0,
+"materials": 7,
+"moves": 0,
+"parts": 1,
+"triangles": 2848
+},
+"assets/models/fair/dandy.glb": {
+"bones": 0,
+"materials": 12,
+"moves": 0,
+"parts": 7,
+"triangles": 8068,
+"triangles of arm_l.002": 240,
+"triangles of arm_r.002": 488,
+"triangles of body.003": 2364,
+"triangles of eye.003": 336,
+"triangles of head.002": 3056,
+"triangles of leg_l.001": 792,
+"triangles of leg_r.001": 792
+},
+"assets/models/fair/duck.glb": {
+"bones": 0,
+"materials": 6,
+"moves": 0,
+"parts": 1,
+"triangles": 1428
+},
+"assets/models/fair/fair_lamp.glb": {
+"bones": 0,
+"materials": 5,
+"moves": 0,
+"parts": 1,
+"triangles": 900
+},
+"assets/models/fair/golden_bulb.glb": {
+"bones": 0,
+"materials": 2,
+"moves": 0,
+"parts": 1,
+"triangles": 1456
+},
+"assets/models/fair/horse.glb": {
+"bones": 0,
+"materials": 5,
+"moves": 0,
+"parts": 1,
+"triangles": 2664
+},
+"assets/models/fair/popcorn.glb": {
+"bones": 0,
+"materials": 6,
+"moves": 0,
+"parts": 1,
+"triangles": 6740
+},
+"assets/models/fair/teacup.glb": {
+"bones": 0,
+"materials": 4,
+"moves": 0,
+"parts": 1,
+"triangles": 2504
+},
+"assets/models/fair/ticket_booth.glb": {
+"bones": 0,
+"materials": 10,
+"moves": 0,
+"parts": 1,
+"triangles": 3816
+},
+"assets/models/fair/wheel_cabin.glb": {
+"bones": 0,
+"materials": 6,
+"moves": 0,
+"parts": 1,
+"triangles": 2768
+},
+"assets/models/folk_big.glb": {
+"bones": 20,
+"materials": 16,
+"moves": 0,
+"parts": 8,
+"triangles": 50246,
+"triangles of armor": 10914,
+"triangles of arms": 2500,
+"triangles of boots": 4376,
+"triangles of captain": 8818,
+"triangles of dungarees": 7520,
+"triangles of jumper": 6600,
+"triangles of legs": 1700,
+"triangles of robe": 7818
+},
+"assets/models/folk_heads.glb": {
+"bones": 3,
+"materials": 42,
+"moves": 0,
+"parts": 58,
+"triangles": 177849,
+"triangles of axolotl": 9259,
+"triangles of axolotl_fronds": 4188,
+"triangles of axolotl_lash": 520,
+"triangles of back_brush": 900,
+"triangles of back_fin": 898,
+"triangles of back_long": 800,
+"triangles of back_shell": 3036,
+"triangles of badger": 8919,
+"triangles of badger_lash": 520,
+"triangles of badger_scar": 420,
+"triangles of badger_tash": 640,
+"triangles of frog": 8598,
+"triangles of frog_lash": 520,
+"triangles of hat_beanie": 3200,
+"triangles of hat_captain": 2898,
+"triangles of hat_flat": 1820,
+"triangles of hat_goggles": 1360,
+"triangles of hat_hard": 2240,
+"triangles of hat_ranger": 2760,
+"triangles of hat_topper": 2060,
+"triangles of hat_wrap": 2520,
+"triangles of helmet": 5220,
+"triangles of heron": 8599,
+"triangles of heron_fan": 3200,
+"triangles of heron_lash": 520,
+"triangles of heron_sweep": 2000,
+"triangles of keeper": 4719,
+"triangles of keeper_crest": 500,
+"triangles of keeper_halo": 1100,
+"triangles of lizard": 8539,
+"triangles of lizard_casque": 1300,
+"triangles of lizard_frill": 1500,
+"triangles of lizard_lash": 520,
+"triangles of lizard_spikes": 1300,
+"triangles of moth": 6919,
+"triangles of moth_feelers": 1691,
+"triangles of moth_lash": 520,
+"triangles of moth_mane": 3000,
+"triangles of octopus": 10620,
+"triangles of octopus_lash": 520,
+"triangles of otter": 9488,
+"triangles of otter_lash": 520,
+"triangles of owl": 8820,
+"triangles of owl_lash": 520,
+"triangles of owl_specs": 1100,
+"triangles of ram": 7480,
+"triangles of ram_beard": 420,
+"triangles of ram_horns": 2200,
+"triangles of ram_lash": 520,
+"triangles of ram_wool": 3400,
+"triangles of tortoise": 8278,
+"triangles of tortoise_beard": 420,
+"triangles of tortoise_lash": 520,
+"triangles of tortoise_tash": 640,
+"triangles of walrus": 8540,
+"triangles of walrus_lash": 520,
+"triangles of walrus_tash": 3500,
+"triangles of walrus_thin": 600
+},
+"assets/models/folk_mid.glb": {
+"bones": 20,
+"materials": 17,
+"moves": 0,
+"parts": 10,
+"triangles": 70544,
+"triangles of armor": 10918,
+"triangles of arms": 2500,
+"triangles of boots": 4074,
+"triangles of captain": 8818,
+"triangles of dungarees": 7520,
+"triangles of frock": 8460,
+"triangles of jacket": 9494,
+"triangles of legs": 1700,
+"triangles of poncho": 7860,
+"triangles of waistcoat": 9200
+},
+"assets/models/folk_small.glb": {
+"bones": 20,
+"materials": 15,
+"moves": 0,
+"parts": 8,
+"triangles": 48371,
+"triangles of apron": 8330,
+"triangles of arms": 2500,
+"triangles of boots": 3962,
+"triangles of frock": 8459,
+"triangles of jacket": 8960,
+"triangles of jumper": 6600,
+"triangles of legs": 1700,
+"triangles of poncho": 7860
+},
+"assets/models/folk_tall.glb": {
+"bones": 20,
+"materials": 18,
+"moves": 0,
+"parts": 9,
+"triangles": 51960,
+"triangles of arms": 2500,
+"triangles of bell": 7700,
+"triangles of boots": 3964,
+"triangles of legs": 1700,
+"triangles of poncho": 7860,
+"triangles of robe": 7818,
+"triangles of shins": 1800,
+"triangles of tailcoat": 9420,
+"triangles of waistcoat": 9198
+},
+"assets/models/glider.glb": {
+"bones": 0,
+"materials": 4,
+"moves": 0,
+"parts": 1,
+"triangles": 2870
+},
+"assets/models/gun_arc.glb": {
+"bones": 0,
+"materials": 7,
+"moves": 0,
+"parts": 1,
+"triangles": 10198
+},
+"assets/models/gun_blaster.glb": {
+"bones": 0,
+"materials": 5,
+"moves": 0,
+"parts": 1,
+"triangles": 8570
+},
+"assets/models/gun_commander.glb": {
+"bones": 0,
+"materials": 5,
+"moves": 0,
+"parts": 1,
+"triangles": 8527
+},
+"assets/models/gun_crossbow.glb": {
+"bones": 0,
+"materials": 7,
+"moves": 0,
+"parts": 1,
+"triangles": 9838
+},
+"assets/models/gun_disc.glb": {
+"bones": 0,
+"materials": 6,
+"moves": 0,
+"parts": 2,
+"triangles": 9002
+},
+"assets/models/gun_frost.glb": {
+"bones": 0,
+"materials": 5,
+"moves": 0,
+"parts": 1,
+"triangles": 9400
+},
+"assets/models/gun_grav.glb": {
+"bones": 0,
+"materials": 5,
+"moves": 0,
+"parts": 2,
+"triangles": 9086
+},
+"assets/models/gun_hammer.glb": {
+"bones": 0,
+"materials": 7,
+"moves": 0,
+"parts": 1,
+"triangles": 8722
+},
+"assets/models/gun_krell.glb": {
+"bones": 0,
+"materials": 5,
+"moves": 0,
+"parts": 1,
+"triangles": 7452
+},
+"assets/models/gun_phaser.glb": {
+"bones": 0,
+"materials": 6,
+"moves": 0,
+"parts": 1,
+"triangles": 9492
+},
+"assets/models/gun_pip.glb": {
+"bones": 0,
+"materials": 6,
+"moves": 0,
+"parts": 3,
+"triangles": 5508,
+"triangles of Crown": 1436,
+"triangles of Drum": 880,
+"triangles of body": 3192
+},
+"assets/models/gun_prism.glb": {
+"bones": 0,
+"materials": 6,
+"moves": 0,
+"parts": 2,
+"triangles": 8321
+},
+"assets/models/gun_scattergun.glb": {
+"bones": 0,
+"materials": 5,
+"moves": 0,
+"parts": 1,
+"triangles": 9220
+},
+"assets/models/gun_seeker.glb": {
+"bones": 0,
+"materials": 5,
+"moves": 0,
+"parts": 1,
+"triangles": 9710
+},
+"assets/models/jax.glb": {
+"bones": 22,
+"materials": 17,
+"moves": 14,
+"parts": 6,
+"triangles": 101235,
+"triangles of Jax_body": 70284,
+"triangles of Jax_crest_long.001": 2200,
+"triangles of Jax_gauntlet": 1320,
+"triangles of Jax_head": 19499,
+"triangles of Jax_lashes": 432,
+"triangles of Jax_pack": 7500
+},
+"assets/models/krell/claw.glb": {
+"bones": 0,
+"materials": 3,
+"moves": 0,
+"parts": 1,
+"triangles": 3658,
+"triangles of body": 3658
+},
+"assets/models/krell/drill_rig.glb": {
+"bones": 0,
+"materials": 6,
+"moves": 0,
+"parts": 2,
+"triangles": 12125,
+"triangles of bit": 2200,
+"triangles of body": 9925
+},
+"assets/models/krell/dropship.glb": {
+"bones": 0,
+"materials": 7,
+"moves": 0,
+"parts": 1,
+"triangles": 19393,
+"triangles of body": 19393
+},
+"assets/models/krell/flak.glb": {
+"bones": 0,
+"materials": 5,
+"moves": 0,
+"parts": 1,
+"triangles": 9391,
+"triangles of body": 9391
+},
+"assets/models/krell/gantry.glb": {
+"bones": 0,
+"materials": 5,
+"moves": 0,
+"parts": 2,
+"triangles": 12584,
+"triangles of body": 11788,
+"triangles of load": 796
+},
+"assets/models/krell/hall.glb": {
+"bones": 0,
+"materials": 5,
+"moves": 0,
+"parts": 1,
+"triangles": 14921,
+"triangles of body": 14921
+},
+"assets/models/krell/hut.glb": {
+"bones": 0,
+"materials": 5,
+"moves": 0,
+"parts": 1,
+"triangles": 6079,
+"triangles of body": 6079
+},
+"assets/models/krell/lift_frame.glb": {
+"bones": 0,
+"materials": 4,
+"moves": 0,
+"parts": 1,
+"triangles": 11015,
+"triangles of body": 11015
+},
+"assets/models/krell/reactor_core.glb": {
+"bones": 0,
+"materials": 4,
+"moves": 0,
+"parts": 4,
+"triangles": 11900,
+"triangles of body": 8400,
+"triangles of plasma": 900,
+"triangles of ring_a": 1300,
+"triangles of ring_b": 1300
+},
+"assets/models/krell/stack.glb": {
+"bones": 0,
+"materials": 4,
+"moves": 0,
+"parts": 1,
+"triangles": 9987,
+"triangles of body": 9987
+},
+"assets/models/krell/tank.glb": {
+"bones": 0,
+"materials": 5,
+"moves": 0,
+"parts": 1,
+"triangles": 12142,
+"triangles of body.001": 12142
+},
+"assets/models/krell/toll_gate.glb": {
+"bones": 0,
+"materials": 6,
+"moves": 0,
+"parts": 2,
+"triangles": 10025,
+"triangles of body": 8513,
+"triangles of boom": 1512
+},
+"assets/models/krell/tower.glb": {
+"bones": 0,
+"materials": 6,
+"moves": 0,
+"parts": 1,
+"triangles": 15125,
+"triangles of body": 15125
+},
+"assets/models/krell/yard_wall.glb": {
+"bones": 0,
+"materials": 5,
+"moves": 0,
+"parts": 1,
+"triangles": 3568,
+"triangles of body.002": 3568
+},
+"assets/models/krell_frigate.glb": {
+"bones": 0,
+"materials": 6,
+"moves": 0,
+"parts": 1,
+"triangles": 16672
+},
+"assets/models/lantern.glb": {
+"bones": 0,
+"materials": 3,
+"moves": 0,
+"parts": 1,
+"triangles": 18418
+},
+"assets/models/makers/arch.glb": {
+"bones": 0,
+"materials": 3,
+"moves": 0,
+"parts": 1,
+"triangles": 11100,
+"triangles of arch": 11100
+},
+"assets/models/makers/fountain.glb": {
+"bones": 0,
+"materials": 3,
+"moves": 0,
+"parts": 1,
+"triangles": 14099,
+"triangles of fountain": 14099
+},
+"assets/models/makers/heart.glb": {
+"bones": 0,
+"materials": 1,
+"moves": 0,
+"parts": 1,
+"triangles": 14999,
+"triangles of heart": 14999
+},
+"assets/models/makers/lamp.glb": {
+"bones": 0,
+"materials": 3,
+"moves": 0,
+"parts": 1,
+"triangles": 4599,
+"triangles of lamp": 4599
+},
+"assets/models/makers/petal.glb": {
+"bones": 0,
+"materials": 2,
+"moves": 0,
+"parts": 1,
+"triangles": 3299,
+"triangles of petal": 3299
+},
+"assets/models/makers/spire.glb": {
+"bones": 0,
+"materials": 2,
+"moves": 0,
+"parts": 1,
+"triangles": 15000,
+"triangles of spire": 15000
+},
+"assets/models/outlands/barn.glb": {
+"bones": 0,
+"materials": 4,
+"moves": 0,
+"parts": 1,
+"triangles": 7531
+},
+"assets/models/outlands/bell.glb": {
+"bones": 0,
+"materials": 2,
+"moves": 0,
+"parts": 2,
+"triangles": 2256
+},
+"assets/models/outlands/bow_wagon.glb": {
+"bones": 0,
+"materials": 5,
+"moves": 0,
+"parts": 1,
+"triangles": 9758
+},
+"assets/models/outlands/builder_ring.glb": {
+"bones": 0,
+"materials": 3,
+"moves": 0,
+"parts": 2,
+"triangles": 11800
+},
+"assets/models/outlands/burrow.glb": {
+"bones": 0,
+"materials": 5,
+"moves": 0,
+"parts": 1,
+"triangles": 6438
+},
+"assets/models/outlands/chime.glb": {
+"bones": 0,
+"materials": 3,
+"moves": 0,
+"parts": 2,
+"triangles": 3096
+},
+"assets/models/outlands/cloud_boat.glb": {
+"bones": 0,
+"materials": 4,
+"moves": 0,
+"parts": 2,
+"triangles": 6551
+},
+"assets/models/outlands/cocoon.glb": {
+"bones": 0,
+"materials": 2,
+"moves": 0,
+"parts": 2,
+"triangles": 3600
+},
+"assets/models/outlands/comet_station.glb": {
+"bones": 0,
+"materials": 6,
+"moves": 0,
+"parts": 1,
+"triangles": 11806
+},
+"assets/models/outlands/gauge_tower.glb": {
+"bones": 0,
+"materials": 5,
+"moves": 0,
+"parts": 2,
+"triangles": 10108
+},
+"assets/models/outlands/giant_shell.glb": {
+"bones": 0,
+"materials": 1,
+"moves": 0,
+"parts": 1,
+"triangles": 3000
+},
+"assets/models/outlands/glass_furnace.glb": {
+"bones": 0,
+"materials": 4,
+"moves": 0,
+"parts": 2,
+"triangles": 11384
+},
+"assets/models/outlands/golf_face.glb": {
+"bones": 0,
+"materials": 6,
+"moves": 0,
+"parts": 2,
+"triangles": 7362
+},
+"assets/models/outlands/great_anvil.glb": {
+"bones": 0,
+"materials": 5,
+"moves": 0,
+"parts": 2,
+"triangles": 14524
+},
+"assets/models/outlands/great_moth.glb": {
+"bones": 0,
+"materials": 5,
+"moves": 0,
+"parts": 3,
+"triangles": 10038,
+"triangles of body": 5040,
+"triangles of wing_l": 2497,
+"triangles of wing_r": 2501
+},
+"assets/models/outlands/great_tree.glb": {
+"bones": 0,
+"materials": 2,
+"moves": 0,
+"parts": 1,
+"triangles": 7199
+},
+"assets/models/outlands/greenhouse.glb": {
+"bones": 0,
+"materials": 1,
+"moves": 0,
+"parts": 1,
+"triangles": 8999
+},
+"assets/models/outlands/hedge_arc.glb": {
+"bones": 0,
+"materials": 3,
+"moves": 0,
+"parts": 1,
+"triangles": 3298
+},
+"assets/models/outlands/ice_block.glb": {
+"bones": 0,
+"materials": 1,
+"moves": 0,
+"parts": 1,
+"triangles": 898
+},
+"assets/models/outlands/ice_cave.glb": {
+"bones": 0,
+"materials": 1,
+"moves": 0,
+"parts": 2,
+"triangles": 6400
+},
+"assets/models/outlands/icebreaker.glb": {
+"bones": 0,
+"materials": 5,
+"moves": 0,
+"parts": 1,
+"triangles": 20695
+},
+"assets/models/outlands/keeper_dome.glb": {
+"bones": 0,
+"materials": 4,
+"moves": 0,
+"parts": 1,
+"triangles": 6304
+},
+"assets/models/outlands/kite_dragon.glb": {
+"bones": 0,
+"materials": 4,
+"moves": 0,
+"parts": 1,
+"triangles": 5256
+},
+"assets/models/outlands/lighthouse.glb": {
+"bones": 0,
+"materials": 5,
+"moves": 0,
+"parts": 2,
+"triangles": 9806
+},
+"assets/models/outlands/loco.glb": {
+"bones": 0,
+"materials": 5,
+"moves": 0,
+"parts": 1,
+"triangles": 10622
+},
+"assets/models/outlands/mail_coach.glb": {
+"bones": 0,
+"materials": 5,
+"moves": 0,
+"parts": 1,
+"triangles": 6305
+},
+"assets/models/outlands/maker_statue.glb": {
+"bones": 0,
+"materials": 3,
+"moves": 0,
+"parts": 1,
+"triangles": 3896
+},
+"assets/models/outlands/moss_gate.glb": {
+"bones": 0,
+"materials": 3,
+"moves": 0,
+"parts": 1,
+"triangles": 8685
+},
+"assets/models/outlands/moth_lamp.glb": {
+"bones": 0,
+"materials": 2,
+"moves": 0,
+"parts": 2,
+"triangles": 2800
+},
+"assets/models/outlands/net_winch.glb": {
+"bones": 0,
+"materials": 4,
+"moves": 0,
+"parts": 1,
+"triangles": 3760
+},
+"assets/models/outlands/observatory.glb": {
+"bones": 0,
+"materials": 6,
+"moves": 0,
+"parts": 2,
+"triangles": 16801
+},
+"assets/models/outlands/ore_cart.glb": {
+"bones": 0,
+"materials": 4,
+"moves": 0,
+"parts": 1,
+"triangles": 2440
+},
+"assets/models/outlands/pearl_fountain.glb": {
+"bones": 0,
+"materials": 4,
+"moves": 0,
+"parts": 2,
+"triangles": 11132
+},
+"assets/models/outlands/pergola.glb": {
+"bones": 0,
+"materials": 4,
+"moves": 0,
+"parts": 1,
+"triangles": 5719
+},
+"assets/models/outlands/phoenix.glb": {
+"bones": 0,
+"materials": 2,
+"moves": 0,
+"parts": 2,
+"triangles": 4615
+},
+"assets/models/outlands/ring_block.glb": {
+"bones": 0,
+"materials": 3,
+"moves": 0,
+"parts": 1,
+"triangles": 1414
+},
+"assets/models/outlands/road_gate.glb": {
+"bones": 0,
+"materials": 5,
+"moves": 0,
+"parts": 1,
+"triangles": 8674
+},
+"assets/models/outlands/salt_belfry.glb": {
+"bones": 0,
+"materials": 4,
+"moves": 0,
+"parts": 2,
+"triangles": 10274
+},
+"assets/models/outlands/saw_rig.glb": {
+"bones": 0,
+"materials": 4,
+"moves": 0,
+"parts": 2,
+"triangles": 6688
+},
+"assets/models/outlands/shipwreck.glb": {
+"bones": 0,
+"materials": 2,
+"moves": 0,
+"parts": 1,
+"triangles": 10678
+},
+"assets/models/outlands/shroom.glb": {
+"bones": 0,
+"materials": 3,
+"moves": 0,
+"parts": 1,
+"triangles": 2898
+},
+"assets/models/outlands/sky_whale.glb": {
+"bones": 0,
+"materials": 4,
+"moves": 0,
+"parts": 4,
+"triangles": 9340,
+"triangles of body": 7040,
+"triangles of fin_l": 700,
+"triangles of fin_r": 700,
+"triangles of tail": 900
+},
+"assets/models/outlands/slag_bucket.glb": {
+"bones": 0,
+"materials": 3,
+"moves": 0,
+"parts": 1,
+"triangles": 3922
+},
+"assets/models/outlands/smelter.glb": {
+"bones": 0,
+"materials": 3,
+"moves": 0,
+"parts": 1,
+"triangles": 5060
+},
+"assets/models/outlands/smithy.glb": {
+"bones": 0,
+"materials": 7,
+"moves": 0,
+"parts": 1,
+"triangles": 6404
+},
+"assets/models/outlands/snowcat.glb": {
+"bones": 0,
+"materials": 5,
+"moves": 0,
+"parts": 1,
+"triangles": 12138
+},
+"assets/models/outlands/souk.glb": {
+"bones": 0,
+"materials": 5,
+"moves": 0,
+"parts": 1,
+"triangles": 6998
+},
+"assets/models/outlands/storm_tower.glb": {
+"bones": 0,
+"materials": 6,
+"moves": 0,
+"parts": 2,
+"triangles": 14424
+},
+"assets/models/outlands/sun_engine.glb": {
+"bones": 0,
+"materials": 3,
+"moves": 0,
+"parts": 5,
+"triangles": 18178
+},
+"assets/models/outlands/sun_mirror.glb": {
+"bones": 0,
+"materials": 3,
+"moves": 0,
+"parts": 2,
+"triangles": 3016
+},
+"assets/models/outlands/sun_pyramid.glb": {
+"bones": 0,
+"materials": 3,
+"moves": 0,
+"parts": 1,
+"triangles": 11928
+},
+"assets/models/outlands/sun_temple.glb": {
+"bones": 0,
+"materials": 3,
+"moves": 0,
+"parts": 3,
+"triangles": 12386
+},
+"assets/models/outlands/sun_wall.glb": {
+"bones": 0,
+"materials": 2,
+"moves": 0,
+"parts": 1,
+"triangles": 3130
+},
+"assets/models/outlands/topiary.glb": {
+"bones": 0,
+"materials": 3,
+"moves": 0,
+"parts": 1,
+"triangles": 2700
+},
+"assets/models/outlands/town_mast.glb": {
+"bones": 0,
+"materials": 5,
+"moves": 0,
+"parts": 1,
+"triangles": 9198
+},
+"assets/models/outlands/tree_hut.glb": {
+"bones": 0,
+"materials": 4,
+"moves": 0,
+"parts": 1,
+"triangles": 7600
+},
+"assets/models/outlands/turbine.glb": {
+"bones": 0,
+"materials": 3,
+"moves": 0,
+"parts": 2,
+"triangles": 5942
+},
+"assets/models/outlands/vault_gate.glb": {
+"bones": 0,
+"materials": 4,
+"moves": 0,
+"parts": 3,
+"triangles": 12819
+},
+"assets/models/outlands/verdance_one.glb": {
+"bones": 0,
+"materials": 5,
+"moves": 0,
+"parts": 1,
+"triangles": 14193
+},
+"assets/models/outlands/wayfarer_tent.glb": {
+"bones": 0,
+"materials": 4,
+"moves": 0,
+"parts": 1,
+"triangles": 8669
+},
+"assets/models/outlands/windmill.glb": {
+"bones": 0,
+"materials": 5,
+"moves": 0,
+"parts": 2,
+"triangles": 11644
+},
+"assets/models/outlands/woolly.glb": {
+"bones": 0,
+"materials": 4,
+"moves": 0,
+"parts": 4,
+"triangles": 3526,
+"triangles of body.001": 1500,
+"triangles of head": 1380,
+"triangles of legs_a": 410,
+"triangles of legs_b": 236
+},
+"assets/models/parcel_stack.glb": {
+"bones": 0,
+"materials": 3,
+"moves": 0,
+"parts": 1,
+"triangles": 6840
+},
+"assets/models/pip.glb": {
+"bones": 0,
+"materials": 8,
+"moves": 0,
+"parts": 21,
+"triangles": 53298,
+"triangles of Pip_antenna": 2200,
+"triangles of Pip_arm_l": 2298,
+"triangles of Pip_arm_r": 2298,
+"triangles of Pip_eye": 684,
+"triangles of Pip_fan_l": 1652,
+"triangles of Pip_fan_r": 1652,
+"triangles of Pip_foot_l": 1700,
+"triangles of Pip_foot_r": 1700,
+"triangles of Pip_fore_l": 2300,
+"triangles of Pip_fore_r": 2300,
+"triangles of Pip_hand_l": 1660,
+"triangles of Pip_hand_r": 1660,
+"triangles of Pip_head": 9226,
+"triangles of Pip_leg_l": 1900,
+"triangles of Pip_leg_r": 1900,
+"triangles of Pip_lid": 1500,
+"triangles of Pip_shin_l": 2198,
+"triangles of Pip_shin_r": 2198,
+"triangles of Pip_torso": 10820,
+"triangles of Pip_wing_l": 726,
+"triangles of Pip_wing_r": 726
+},
+"assets/models/pip_poppers.glb": {
+"bones": 0,
+"materials": 3,
+"moves": 0,
+"parts": 1,
+"triangles": 1192,
+"triangles of body.001": 1192
+},
+"assets/models/pip_pouch.glb": {
+"bones": 0,
+"materials": 3,
+"moves": 0,
+"parts": 1,
+"triangles": 605,
+"triangles of body": 605
+},
+"assets/models/plants/basalt.glb": {
+"bones": 0,
+"materials": 1,
+"moves": 0,
+"parts": 1,
+"triangles": 288
+},
+"assets/models/plants/blossom.glb": {
+"bones": 0,
+"materials": 1,
+"moves": 0,
+"parts": 1,
+"triangles": 3036
+},
+"assets/models/plants/bush.glb": {
+"bones": 0,
+"materials": 1,
+"moves": 0,
+"parts": 1,
+"triangles": 1820
+},
+"assets/models/plants/canopy.glb": {
+"bones": 0,
+"materials": 1,
+"moves": 0,
+"parts": 1,
+"triangles": 5804
+},
+"assets/models/plants/copperleaf.glb": {
+"bones": 0,
+"materials": 1,
+"moves": 0,
+"parts": 1,
+"triangles": 1994
+},
+"assets/models/plants/coral.glb": {
+"bones": 0,
+"materials": 1,
+"moves": 0,
+"parts": 1,
+"triangles": 2394
+},
+"assets/models/plants/duskbulb.glb": {
+"bones": 0,
+"materials": 1,
+"moves": 0,
+"parts": 1,
+"triangles": 552
+},
+"assets/models/plants/fern.glb": {
+"bones": 0,
+"materials": 1,
+"moves": 0,
+"parts": 1,
+"triangles": 720
+},
+"assets/models/plants/flower.glb": {
+"bones": 0,
+"materials": 1,
+"moves": 0,
+"parts": 1,
+"triangles": 596
+},
+"assets/models/plants/grass.glb": {
+"bones": 0,
+"materials": 1,
+"moves": 0,
+"parts": 1,
+"triangles": 120
+},
+"assets/models/plants/grass_dry.glb": {
+"bones": 0,
+"materials": 1,
+"moves": 0,
+"parts": 1,
+"triangles": 80
+},
+"assets/models/plants/grass_dusk.glb": {
+"bones": 0,
+"materials": 1,
+"moves": 0,
+"parts": 1,
+"triangles": 70
+},
+"assets/models/plants/grass_mint.glb": {
+"bones": 0,
+"materials": 1,
+"moves": 0,
+"parts": 1,
+"triangles": 100
+},
+"assets/models/plants/mushroom.glb": {
+"bones": 0,
+"materials": 1,
+"moves": 0,
+"parts": 1,
+"triangles": 2016
+},
+"assets/models/plants/palm.glb": {
+"bones": 0,
+"materials": 1,
+"moves": 0,
+"parts": 1,
+"triangles": 2136
+},
+"assets/models/plants/pebbles.glb": {
+"bones": 0,
+"materials": 1,
+"moves": 0,
+"parts": 1,
+"triangles": 810
+},
+"assets/models/plants/pine.glb": {
+"bones": 0,
+"materials": 1,
+"moves": 0,
+"parts": 1,
+"triangles": 2070
+},
+"assets/models/plants/rock.glb": {
+"bones": 0,
+"materials": 1,
+"moves": 0,
+"parts": 1,
+"triangles": 1716
+},
+"assets/models/plants/rock_bare.glb": {
+"bones": 0,
+"materials": 1,
+"moves": 0,
+"parts": 1,
+"triangles": 1716
+},
+"assets/models/post/bay.glb": {
+"bones": 0,
+"materials": 5,
+"moves": 0,
+"parts": 1,
+"triangles": 10762
+},
+"assets/models/post/cubbies.glb": {
+"bones": 0,
+"materials": 7,
+"moves": 0,
+"parts": 1,
+"triangles": 13184
+},
+"assets/models/post/hatch.glb": {
+"bones": 0,
+"materials": 5,
+"moves": 0,
+"parts": 1,
+"triangles": 5402
+},
+"assets/models/post/parcel.glb": {
+"bones": 0,
+"materials": 4,
+"moves": 0,
+"parts": 1,
+"triangles": 1824
+},
+"assets/models/post/pillar.glb": {
+"bones": 0,
+"materials": 2,
+"moves": 0,
+"parts": 1,
+"triangles": 4114
+},
+"assets/models/post/rotunda.glb": {
+"bones": 0,
+"materials": 4,
+"moves": 0,
+"parts": 1,
+"triangles": 17965
+},
+"assets/models/post/sash.glb": {
+"bones": 0,
+"materials": 5,
+"moves": 0,
+"parts": 1,
+"triangles": 2648
+},
+"assets/models/post_box.glb": {
+"bones": 0,
+"materials": 5,
+"moves": 0,
+"parts": 1,
+"triangles": 2608
+},
+"assets/models/props/dome_coral.glb": {
+"bones": 0,
+"materials": 4,
+"moves": 0,
+"parts": 1,
+"triangles": 11272
+},
+"assets/models/props/lamp_coral.glb": {
+"bones": 0,
+"materials": 4,
+"moves": 0,
+"parts": 1,
+"triangles": 1524
+},
+"assets/models/props/lamp_gold.glb": {
+"bones": 0,
+"materials": 2,
+"moves": 0,
+"parts": 1,
+"triangles": 2012
+},
+"assets/models/props/lamp_lantern.glb": {
+"bones": 0,
+"materials": 5,
+"moves": 0,
+"parts": 1,
+"triangles": 3708
+},
+"assets/models/props/lamp_paper.glb": {
+"bones": 0,
+"materials": 4,
+"moves": 0,
+"parts": 1,
+"triangles": 1324
+},
+"assets/models/props/lamp_pole.glb": {
+"bones": 0,
+"materials": 5,
+"moves": 0,
+"parts": 1,
+"triangles": 2224
+},
+"assets/models/props/lamp_street.glb": {
+"bones": 0,
+"materials": 3,
+"moves": 0,
+"parts": 1,
+"triangles": 2144
+},
+"assets/models/props/pick_coin.glb": {
+"bones": 0,
+"materials": 1,
+"moves": 0,
+"parts": 1,
+"triangles": 1000
+},
+"assets/models/props/pick_health.glb": {
+"bones": 0,
+"materials": 4,
+"moves": 0,
+"parts": 1,
+"triangles": 1664
+},
+"assets/models/props/pick_pad.glb": {
+"bones": 0,
+"materials": 4,
+"moves": 0,
+"parts": 1,
+"triangles": 2144
+},
+"assets/models/props/pick_thorns.glb": {
+"bones": 0,
+"materials": 4,
+"moves": 0,
+"parts": 1,
+"triangles": 1808
+},
+"assets/models/props/prop_barrel.glb": {
+"bones": 0,
+"materials": 3,
+"moves": 0,
+"parts": 1,
+"triangles": 1952
+},
+"assets/models/props/prop_bench.glb": {
+"bones": 0,
+"materials": 2,
+"moves": 0,
+"parts": 1,
+"triangles": 2152
+},
+"assets/models/props/prop_campfire.glb": {
+"bones": 0,
+"materials": 5,
+"moves": 0,
+"parts": 1,
+"triangles": 1538
+},
+"assets/models/props/prop_container.glb": {
+"bones": 0,
+"materials": 5,
+"moves": 0,
+"parts": 1,
+"triangles": 14944
+},
+"assets/models/props/prop_crate.glb": {
+"bones": 0,
+"materials": 3,
+"moves": 0,
+"parts": 1,
+"triangles": 9008
+},
+"assets/models/props/prop_crate_wood.glb": {
+"bones": 0,
+"materials": 4,
+"moves": 0,
+"parts": 1,
+"triangles": 8552
+},
+"assets/models/props/prop_fence.glb": {
+"bones": 0,
+"materials": 2,
+"moves": 0,
+"parts": 1,
+"triangles": 544
+},
+"assets/models/props/prop_floodlight.glb": {
+"bones": 0,
+"materials": 4,
+"moves": 0,
+"parts": 1,
+"triangles": 5232
+},
+"assets/models/props/prop_jump_pad.glb": {
+"bones": 0,
+"materials": 5,
+"moves": 0,
+"parts": 1,
+"triangles": 5432
+},
+"assets/models/props/prop_stall.glb": {
+"bones": 0,
+"materials": 8,
+"moves": 0,
+"parts": 1,
+"triangles": 22344
+},
+"assets/models/props/prop_tent.glb": {
+"bones": 0,
+"materials": 11,
+"moves": 0,
+"parts": 1,
+"triangles": 13162
+},
+"assets/models/rock_solids.glb": {
+"bones": 0,
+"materials": 0,
+"moves": 0,
+"parts": 9,
+"triangles": 1350
+},
+"assets/models/ruins/block.glb": {
+"bones": 0,
+"materials": 1,
+"moves": 0,
+"parts": 1,
+"triangles": 1700
+},
+"assets/models/ruins/brazier.glb": {
+"bones": 0,
+"materials": 3,
+"moves": 0,
+"parts": 1,
+"triangles": 4599
+},
+"assets/models/ruins/colossus_head.glb": {
+"bones": 0,
+"materials": 2,
+"moves": 0,
+"parts": 1,
+"triangles": 6100,
+"triangles of body": 6100
+},
+"assets/models/ruins/column.glb": {
+"bones": 0,
+"materials": 2,
+"moves": 0,
+"parts": 1,
+"triangles": 5200
+},
+"assets/models/ruins/column_broken.glb": {
+"bones": 0,
+"materials": 2,
+"moves": 0,
+"parts": 1,
+"triangles": 3998
+},
+"assets/models/ruins/coral_spire.glb": {
+"bones": 0,
+"materials": 3,
+"moves": 0,
+"parts": 1,
+"triangles": 5341
+},
+"assets/models/ruins/court_wall.glb": {
+"bones": 0,
+"materials": 2,
+"moves": 0,
+"parts": 1,
+"triangles": 3160
+},
+"assets/models/ruins/court_wall_broken.glb": {
+"bones": 0,
+"materials": 1,
+"moves": 0,
+"parts": 1,
+"triangles": 2400
+},
+"assets/models/ruins/forge_leaf.glb": {
+"bones": 0,
+"materials": 2,
+"moves": 0,
+"parts": 1,
+"triangles": 6716
+},
+"assets/models/ruins/forge_pillar.glb": {
+"bones": 0,
+"materials": 3,
+"moves": 0,
+"parts": 1,
+"triangles": 3798
+},
+"assets/models/ruins/forge_pillar_broken.glb": {
+"bones": 0,
+"materials": 2,
+"moves": 0,
+"parts": 1,
+"triangles": 2900
+},
+"assets/models/ruins/gate_tower.glb": {
+"bones": 0,
+"materials": 4,
+"moves": 0,
+"parts": 1,
+"triangles": 15645
+},
+"assets/models/ruins/great_anvil.glb": {
+"bones": 0,
+"materials": 4,
+"moves": 0,
+"parts": 1,
+"triangles": 8176
+},
+"assets/models/ruins/obelisk.glb": {
+"bones": 0,
+"materials": 3,
+"moves": 0,
+"parts": 1,
+"triangles": 4999
+},
+"assets/models/ruins/road_post.glb": {
+"bones": 0,
+"materials": 3,
+"moves": 0,
+"parts": 1,
+"triangles": 2228
+},
+"assets/models/ruins/wall_run.glb": {
+"bones": 0,
+"materials": 2,
+"moves": 0,
+"parts": 1,
+"triangles": 6691
+},
+"assets/models/shield_aegis.glb": {
+"bones": 0,
+"materials": 5,
+"moves": 0,
+"parts": 3,
+"triangles": 2268
+},
+"assets/models/shield_bulwark.glb": {
+"bones": 0,
+"materials": 8,
+"moves": 0,
+"parts": 2,
+"triangles": 7296
+},
+"assets/models/sorter_core.glb": {
+"bones": 0,
+"materials": 3,
+"moves": 0,
+"parts": 4,
+"triangles": 5456
+},
+"assets/models/sorting_press.glb": {
+"bones": 0,
+"materials": 6,
+"moves": 0,
+"parts": 2,
+"triangles": 2960
+},
+"assets/models/space/ace.glb": {
+"bones": 0,
+"materials": 7,
+"moves": 0,
+"parts": 1,
+"triangles": 2488
+},
+"assets/models/space/asteroid_a.glb": {
+"bones": 0,
+"materials": 1,
+"moves": 0,
+"parts": 1,
+"triangles": 2376
+},
+"assets/models/space/asteroid_b.glb": {
+"bones": 0,
+"materials": 1,
+"moves": 0,
+"parts": 1,
+"triangles": 2376
+},
+"assets/models/space/asteroid_ice.glb": {
+"bones": 0,
+"materials": 2,
+"moves": 0,
+"parts": 1,
+"triangles": 2700
+},
+"assets/models/space/carrier.glb": {
+"bones": 0,
+"materials": 8,
+"moves": 0,
+"parts": 1,
+"triangles": 32916
+},
+"assets/models/space/dart.glb": {
+"bones": 0,
+"materials": 8,
+"moves": 0,
+"parts": 1,
+"triangles": 2920
+},
+"assets/models/space/freighter.glb": {
+"bones": 0,
+"materials": 11,
+"moves": 0,
+"parts": 1,
+"triangles": 35108
+},
+"assets/models/space/giant_arch.glb": {
+"bones": 0,
+"materials": 1,
+"moves": 0,
+"parts": 1,
+"triangles": 7000
+},
+"assets/models/space/giant_crag.glb": {
+"bones": 0,
+"materials": 1,
+"moves": 0,
+"parts": 1,
+"triangles": 5000
+},
+"assets/models/space/giant_hollow.glb": {
+"bones": 0,
+"materials": 1,
+"moves": 0,
+"parts": 1,
+"triangles": 9500
+},
+"assets/models/space/giant_spindle.glb": {
+"bones": 0,
+"materials": 1,
+"moves": 0,
+"parts": 1,
+"triangles": 5000
+},
+"assets/models/space/giant_split.glb": {
+"bones": 0,
+"materials": 1,
+"moves": 0,
+"parts": 1,
+"triangles": 7000
+},
+"assets/models/space/giant_tunnel.glb": {
+"bones": 0,
+"materials": 1,
+"moves": 0,
+"parts": 1,
+"triangles": 11000
+},
+"assets/models/space/lancer.glb": {
+"bones": 0,
+"materials": 9,
+"moves": 0,
+"parts": 1,
+"triangles": 7156
+},
+"assets/models/space/mine.glb": {
+"bones": 0,
+"materials": 4,
+"moves": 0,
+"parts": 1,
+"triangles": 2412
+},
+"assets/models/space/pod.glb": {
+"bones": 0,
+"materials": 5,
+"moves": 0,
+"parts": 1,
+"triangles": 2576
+},
+"assets/models/space/sentinel.glb": {
+"bones": 0,
+"materials": 4,
+"moves": 0,
+"parts": 2,
+"triangles": 4652
+},
+"assets/models/space/shield_node.glb": {
+"bones": 0,
+"materials": 4,
+"moves": 0,
+"parts": 1,
+"triangles": 1260
+},
+"assets/models/space/skiff.glb": {
+"bones": 0,
+"materials": 6,
+"moves": 0,
+"parts": 1,
+"triangles": 1256
+},
+"assets/models/space/spire.glb": {
+"bones": 0,
+"materials": 4,
+"moves": 0,
+"parts": 1,
+"triangles": 8472
+},
+"assets/models/space/star_whale.glb": {
+"bones": 0,
+"materials": 2,
+"moves": 0,
+"parts": 1,
+"triangles": 9320
+},
+"assets/models/space/station.glb": {
+"bones": 0,
+"materials": 11,
+"moves": 0,
+"parts": 2,
+"triangles": 29580
+},
+"assets/models/space/turret.glb": {
+"bones": 0,
+"materials": 5,
+"moves": 0,
+"parts": 2,
+"triangles": 3328
+},
+"assets/models/space/wasp.glb": {
+"bones": 0,
+"materials": 6,
+"moves": 0,
+"parts": 1,
+"triangles": 1588
+},
+"assets/models/space/wreck_ribs.glb": {
+"bones": 0,
+"materials": 4,
+"moves": 0,
+"parts": 1,
+"triangles": 3680
+},
+"assets/models/space/wreck_stern.glb": {
+"bones": 0,
+"materials": 4,
+"moves": 0,
+"parts": 1,
+"triangles": 2378
+},
+"assets/models/town/dome_desert.glb": {
+"bones": 0,
+"materials": 2,
+"moves": 0,
+"parts": 1,
+"triangles": 4644
+},
+"assets/models/town/door_desert.glb": {
+"bones": 0,
+"materials": 5,
+"moves": 0,
+"parts": 1,
+"triangles": 10484
+},
+"assets/models/town/door_forge.glb": {
+"bones": 0,
+"materials": 5,
+"moves": 0,
+"parts": 1,
+"triangles": 7836
+},
+"assets/models/town/krell_pylon.glb": {
+"bones": 0,
+"materials": 3,
+"moves": 0,
+"parts": 1,
+"triangles": 6543
+},
+"assets/models/town/roof_forge.glb": {
+"bones": 0,
+"materials": 3,
+"moves": 0,
+"parts": 1,
+"triangles": 6235
+},
+"assets/models/town/sky_tower.glb": {
+"bones": 0,
+"materials": 4,
+"moves": 0,
+"parts": 1,
+"triangles": 3725
+},
+"assets/models/town/window_desert.glb": {
+"bones": 0,
+"materials": 3,
+"moves": 0,
+"parts": 1,
+"triangles": 6959
+},
+"assets/models/town/window_forge.glb": {
+"bones": 0,
+"materials": 3,
+"moves": 0,
+"parts": 1,
+"triangles": 2476
+},
+"assets/models/tuppence.glb": {
+"bones": 0,
+"materials": 16,
+"moves": 0,
+"parts": 6,
+"triangles": 64352
+},
+"assets/models/undermail/clerk.glb": {
+"bones": 0,
+"materials": 7,
+"moves": 0,
+"parts": 4,
+"triangles": 4712
+},
+"assets/models/undermail/counter.glb": {
+"bones": 0,
+"materials": 4,
+"moves": 0,
+"parts": 1,
+"triangles": 6358
+},
+"assets/models/undermail/desk_bell.glb": {
+"bones": 0,
+"materials": 3,
+"moves": 0,
+"parts": 2,
+"triangles": 1204
+},
+"assets/models/undermail/gold_letter.glb": {
+"bones": 0,
+"materials": 3,
+"moves": 0,
+"parts": 1,
+"triangles": 1000
+},
+"assets/models/undermail/kiosk.glb": {
+"bones": 0,
+"materials": 5,
+"moves": 0,
+"parts": 2,
+"triangles": 8333
+},
+"assets/models/undermail/pigeonholes.glb": {
+"bones": 0,
+"materials": 3,
+"moves": 0,
+"parts": 1,
+"triangles": 4400
+},
+"assets/models/undermail/pilaster.glb": {
+"bones": 0,
+"materials": 3,
+"moves": 0,
+"parts": 1,
+"triangles": 1239
+},
+"assets/models/undermail/portal.glb": {
+"bones": 0,
+"materials": 3,
+"moves": 0,
+"parts": 3,
+"triangles": 4666
+},
+"assets/models/undermail/rib.glb": {
+"bones": 0,
+"materials": 3,
+"moves": 0,
+"parts": 1,
+"triangles": 2730
+},
+"assets/models/undermail/sorter.glb": {
+"bones": 0,
+"materials": 5,
+"moves": 0,
+"parts": 3,
+"triangles": 7150
+},
+"assets/models/undermail/stamper.glb": {
+"bones": 0,
+"materials": 4,
+"moves": 0,
+"parts": 1,
+"triangles": 4880
+},
+"assets/models/undermail/sweeper.glb": {
+"bones": 0,
+"materials": 4,
+"moves": 0,
+"parts": 1,
+"triangles": 3096
+},
+"assets/models/undermail/tray.glb": {
+"bones": 0,
+"materials": 4,
+"moves": 0,
+"parts": 1,
+"triangles": 1717
+},
+"assets/music/battle.ogg": {
+"bits_a_second": 89970,
+"channels": 2,
+"rate": 44100,
+"seconds": 27.0
+},
+"assets/music/city.ogg": {
+"bits_a_second": 85801,
+"channels": 2,
+"rate": 44100,
+"seconds": 33.7
+},
+"assets/music/desert.ogg": {
+"bits_a_second": 89974,
+"channels": 2,
+"rate": 44100,
+"seconds": 37.6
+},
+"assets/music/executor.ogg": {
+"bits_a_second": 80877,
+"channels": 2,
+"rate": 44100,
+"seconds": 30.0
+},
+"assets/music/explore.ogg": {
+"bits_a_second": 90257,
+"channels": 2,
+"rate": 44100,
+"seconds": 35.6
+},
+"assets/music/farthing.ogg": {
+"bits_a_second": 90294,
+"channels": 2,
+"rate": 44100,
+"seconds": 34.3
+},
+"assets/music/finale.ogg": {
+"bits_a_second": 89853,
+"channels": 2,
+"rate": 44100,
+"seconds": 25.6
+},
+"assets/music/forge.ogg": {
+"bits_a_second": 88696,
+"channels": 2,
+"rate": 44100,
+"seconds": 36.2
+},
+"assets/music/foundry.ogg": {
+"bits_a_second": 87618,
+"channels": 2,
+"rate": 44100,
+"seconds": 41.7
+},
+"assets/music/haven.ogg": {
+"bits_a_second": 89809,
+"channels": 2,
+"rate": 44100,
+"seconds": 36.9
+},
+"assets/music/home.ogg": {
+"bits_a_second": 71331,
+"channels": 2,
+"rate": 44100,
+"seconds": 51.9
+},
+"assets/music/ice.ogg": {
+"bits_a_second": 88535,
+"channels": 2,
+"rate": 44100,
+"seconds": 49.2
+},
+"assets/music/jubilee.ogg": {
+"bits_a_second": 89788,
+"channels": 2,
+"rate": 44100,
+"seconds": 25.3
+},
+"assets/music/liquidator.ogg": {
+"bits_a_second": 90692,
+"channels": 2,
+"rate": 44100,
+"seconds": 28.7
+},
+"assets/music/meridian.ogg": {
+"bits_a_second": 92276,
+"channels": 2,
+"rate": 44100,
+"seconds": 40.9
+},
+"assets/music/receiver.ogg": {
+"bits_a_second": 82829,
+"channels": 2,
+"rate": 44100,
+"seconds": 32.0
+},
+"assets/music/seren.ogg": {
+"bits_a_second": 86714,
+"channels": 2,
+"rate": 44100,
+"seconds": 42.7
+},
+"assets/music/sorter.ogg": {
+"bits_a_second": 82480,
+"channels": 2,
+"rate": 44100,
+"seconds": 29.1
+},
+"assets/music/st_area.ogg": {
+"bits_a_second": 93241,
+"channels": 2,
+"rate": 44100,
+"seconds": 5.0
+},
+"assets/music/st_death.ogg": {
+"bits_a_second": 69528,
+"channels": 2,
+"rate": 44100,
+"seconds": 4.0
+},
+"assets/music/st_item.ogg": {
+"bits_a_second": 104418,
+"channels": 2,
+"rate": 44100,
+"seconds": 3.0
+},
+"assets/music/st_mission.ogg": {
+"bits_a_second": 103740,
+"channels": 2,
+"rate": 44100,
+"seconds": 3.2
+},
+"assets/music/st_victory.ogg": {
+"bits_a_second": 90041,
+"channels": 2,
+"rate": 44100,
+"seconds": 6.0
+},
+"assets/music/thunderhead.ogg": {
+"bits_a_second": 91089,
+"channels": 2,
+"rate": 44100,
+"seconds": 26.3
+},
+"assets/music/tide.ogg": {
+"bits_a_second": 91337,
+"channels": 2,
+"rate": 44100,
+"seconds": 44.7
+},
+"assets/music/titan.ogg": {
+"bits_a_second": 84031,
+"channels": 2,
+"rate": 44100,
+"seconds": 40.0
+},
+"assets/music/undermail.ogg": {
+"bits_a_second": 87991,
+"channels": 2,
+"rate": 44100,
+"seconds": 40.0
+},
+"assets/music/vesper.ogg": {
+"bits_a_second": 92346,
+"channels": 2,
+"rate": 44100,
+"seconds": 31.0
+},
+"assets/music/wheel.ogg": {
+"bits_a_second": 83275,
+"channels": 2,
+"rate": 44100,
+"seconds": 24.3
+},
+"assets/sfx/alarm_1.ogg": {
+"bits_a_second": 88445,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.6
+},
+"assets/sfx/alarm_2.ogg": {
+"bits_a_second": 75366,
+"channels": 1,
+"rate": 44100,
+"seconds": 1.4
+},
+"assets/sfx/alarm_3.ogg": {
+"bits_a_second": 155510,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.1
+},
+"assets/sfx/alarm_4.ogg": {
+"bits_a_second": 80651,
+"channels": 1,
+"rate": 44100,
+"seconds": 1.7
+},
+"assets/sfx/amb_birds_1.ogg": {
+"bits_a_second": 72033,
+"channels": 2,
+"rate": 44100,
+"seconds": 27.1
+},
+"assets/sfx/amb_city_1.ogg": {
+"bits_a_second": 60937,
+"channels": 2,
+"rate": 44100,
+"seconds": 27.5
+},
+"assets/sfx/amb_crowd_1.ogg": {
+"bits_a_second": 75474,
+"channels": 2,
+"rate": 44100,
+"seconds": 14.2
+},
+"assets/sfx/amb_jungle_insects_1.ogg": {
+"bits_a_second": 79501,
+"channels": 2,
+"rate": 44100,
+"seconds": 3.1
+},
+"assets/sfx/amb_machine_room_1.ogg": {
+"bits_a_second": 66848,
+"channels": 2,
+"rate": 44100,
+"seconds": 17.4
+},
+"assets/sfx/amb_night_insects_1.ogg": {
+"bits_a_second": 72840,
+"channels": 2,
+"rate": 44100,
+"seconds": 11.5
+},
+"assets/sfx/amb_quake_rumble_1.ogg": {
+"bits_a_second": 58968,
+"channels": 2,
+"rate": 44100,
+"seconds": 20.1
+},
+"assets/sfx/amb_rain_1.ogg": {
+"bits_a_second": 76014,
+"channels": 2,
+"rate": 44100,
+"seconds": 10.1
+},
+"assets/sfx/amb_river_1.ogg": {
+"bits_a_second": 65559,
+"channels": 2,
+"rate": 44100,
+"seconds": 7.0
+},
+"assets/sfx/amb_wind_1.ogg": {
+"bits_a_second": 73446,
+"channels": 2,
+"rate": 44100,
+"seconds": 12.3
+},
+"assets/sfx/amb_wind_cold_1.ogg": {
+"bits_a_second": 64414,
+"channels": 2,
+"rate": 44100,
+"seconds": 37.8
+},
+"assets/sfx/arena_horn_1.ogg": {
+"bits_a_second": 88796,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.6
+},
+"assets/sfx/arena_horn_2.ogg": {
+"bits_a_second": 84168,
+"channels": 1,
+"rate": 44100,
+"seconds": 2.3
+},
+"assets/sfx/arena_horn_3.ogg": {
+"bits_a_second": 84062,
+"channels": 1,
+"rate": 44100,
+"seconds": 2.0
+},
+"assets/sfx/boss_shield_up_1.ogg": {
+"bits_a_second": 63234,
+"channels": 1,
+"rate": 44100,
+"seconds": 1.2
+},
+"assets/sfx/boss_shield_up_2.ogg": {
+"bits_a_second": 73508,
+"channels": 1,
+"rate": 44100,
+"seconds": 1.6
+},
+"assets/sfx/boss_shield_up_3.ogg": {
+"bits_a_second": 56345,
+"channels": 1,
+"rate": 44100,
+"seconds": 1.0
+},
+"assets/sfx/boss_shield_up_4.ogg": {
+"bits_a_second": 58585,
+"channels": 1,
+"rate": 44100,
+"seconds": 1.0
+},
+"assets/sfx/city_traffic_1.ogg": {
+"bits_a_second": 60430,
+"channels": 2,
+"rate": 44100,
+"seconds": 10.0
+},
+"assets/sfx/computer_beeps_1.ogg": {
+"bits_a_second": 175042,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.1
+},
+"assets/sfx/computer_beeps_2.ogg": {
+"bits_a_second": 131192,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.2
+},
+"assets/sfx/computer_beeps_3.ogg": {
+"bits_a_second": 160813,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.1
+},
+"assets/sfx/computer_beeps_4.ogg": {
+"bits_a_second": 127512,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.2
+},
+"assets/sfx/crowd_cheer_1.ogg": {
+"bits_a_second": 84558,
+"channels": 1,
+"rate": 44100,
+"seconds": 1.7
+},
+"assets/sfx/crowd_cheer_2.ogg": {
+"bits_a_second": 77129,
+"channels": 1,
+"rate": 44100,
+"seconds": 5.0
+},
+"assets/sfx/crowd_cheer_3.ogg": {
+"bits_a_second": 80889,
+"channels": 1,
+"rate": 44100,
+"seconds": 4.6
+},
+"assets/sfx/crystal_break_1.ogg": {
+"bits_a_second": 108049,
+"channels": 1,
+"rate": 44100,
+"seconds": 1.1
+},
+"assets/sfx/crystal_break_2.ogg": {
+"bits_a_second": 113404,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.8
+},
+"assets/sfx/crystal_break_3.ogg": {
+"bits_a_second": 105221,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.9
+},
+"assets/sfx/crystal_break_4.ogg": {
+"bits_a_second": 86820,
+"channels": 1,
+"rate": 44100,
+"seconds": 1.3
+},
+"assets/sfx/crystal_ring_1.ogg": {
+"bits_a_second": 63469,
+"channels": 1,
+"rate": 44100,
+"seconds": 3.1
+},
+"assets/sfx/crystal_ring_2.ogg": {
+"bits_a_second": 72445,
+"channels": 1,
+"rate": 44100,
+"seconds": 3.5
+},
+"assets/sfx/crystal_ring_3.ogg": {
+"bits_a_second": 68775,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.7
+},
+"assets/sfx/crystal_ring_4.ogg": {
+"bits_a_second": 80716,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.3
+},
+"assets/sfx/electric_loop_1.ogg": {
+"bits_a_second": 82171,
+"channels": 2,
+"rate": 44100,
+"seconds": 2.0
+},
+"assets/sfx/en_die_robot_1.ogg": {
+"bits_a_second": 80242,
+"channels": 1,
+"rate": 44100,
+"seconds": 1.0
+},
+"assets/sfx/en_die_robot_2.ogg": {
+"bits_a_second": 68008,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.9
+},
+"assets/sfx/en_die_robot_3.ogg": {
+"bits_a_second": 84502,
+"channels": 1,
+"rate": 44100,
+"seconds": 1.4
+},
+"assets/sfx/en_die_robot_4.ogg": {
+"bits_a_second": 76216,
+"channels": 1,
+"rate": 44100,
+"seconds": 2.0
+},
+"assets/sfx/en_recall_1.ogg": {
+"bits_a_second": 96908,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.6
+},
+"assets/sfx/en_recall_2.ogg": {
+"bits_a_second": 99465,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.5
+},
+"assets/sfx/en_shield_break_1.ogg": {
+"bits_a_second": 91976,
+"channels": 1,
+"rate": 44100,
+"seconds": 1.6
+},
+"assets/sfx/en_shield_break_2.ogg": {
+"bits_a_second": 93251,
+"channels": 1,
+"rate": 44100,
+"seconds": 1.1
+},
+"assets/sfx/en_shield_break_3.ogg": {
+"bits_a_second": 74733,
+"channels": 1,
+"rate": 44100,
+"seconds": 1.3
+},
+"assets/sfx/en_trooper_shot_1.ogg": {
+"bits_a_second": 127635,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.2
+},
+"assets/sfx/en_trooper_shot_2.ogg": {
+"bits_a_second": 126499,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.2
+},
+"assets/sfx/en_trooper_shot_3.ogg": {
+"bits_a_second": 123266,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.3
+},
+"assets/sfx/en_trooper_shot_4.ogg": {
+"bits_a_second": 118618,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.3
+},
+"assets/sfx/en_voice_duneborer_1.ogg": {
+"bits_a_second": 77736,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.9
+},
+"assets/sfx/en_voice_duneborer_2.ogg": {
+"bits_a_second": 81300,
+"channels": 1,
+"rate": 44100,
+"seconds": 1.7
+},
+"assets/sfx/en_voice_duneborer_3.ogg": {
+"bits_a_second": 80228,
+"channels": 1,
+"rate": 44100,
+"seconds": 1.5
+},
+"assets/sfx/en_voice_duneborer_4.ogg": {
+"bits_a_second": 86659,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.9
+},
+"assets/sfx/en_voice_duskhound_1.ogg": {
+"bits_a_second": 105864,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.3
+},
+"assets/sfx/en_voice_duskhound_2.ogg": {
+"bits_a_second": 116103,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.3
+},
+"assets/sfx/en_voice_duskhound_3.ogg": {
+"bits_a_second": 85176,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.5
+},
+"assets/sfx/en_voice_duskhound_4.ogg": {
+"bits_a_second": 82003,
+"channels": 1,
+"rate": 44100,
+"seconds": 1.7
+},
+"assets/sfx/en_voice_golem_1.ogg": {
+"bits_a_second": 65131,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.5
+},
+"assets/sfx/en_voice_golem_2.ogg": {
+"bits_a_second": 78923,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.4
+},
+"assets/sfx/en_voice_golem_3.ogg": {
+"bits_a_second": 67139,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.4
+},
+"assets/sfx/en_voice_golem_4.ogg": {
+"bits_a_second": 57237,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.9
+},
+"assets/sfx/en_voice_magmite_1.ogg": {
+"bits_a_second": 89814,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.4
+},
+"assets/sfx/en_voice_magmite_2.ogg": {
+"bits_a_second": 101854,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.3
+},
+"assets/sfx/en_voice_magmite_3.ogg": {
+"bits_a_second": 85863,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.5
+},
+"assets/sfx/en_voice_magmite_4.ogg": {
+"bits_a_second": 88320,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.4
+},
+"assets/sfx/en_voice_rimeback_1.ogg": {
+"bits_a_second": 86823,
+"channels": 1,
+"rate": 44100,
+"seconds": 1.1
+},
+"assets/sfx/en_voice_rimeback_2.ogg": {
+"bits_a_second": 88677,
+"channels": 1,
+"rate": 44100,
+"seconds": 1.2
+},
+"assets/sfx/en_voice_rimeback_3.ogg": {
+"bits_a_second": 75110,
+"channels": 1,
+"rate": 44100,
+"seconds": 1.1
+},
+"assets/sfx/en_voice_rimeback_4.ogg": {
+"bits_a_second": 72744,
+"channels": 1,
+"rate": 44100,
+"seconds": 1.5
+},
+"assets/sfx/exp_boss_final_1.ogg": {
+"bits_a_second": 68081,
+"channels": 1,
+"rate": 44100,
+"seconds": 5.0
+},
+"assets/sfx/exp_boss_final_2.ogg": {
+"bits_a_second": 73155,
+"channels": 1,
+"rate": 44100,
+"seconds": 3.4
+},
+"assets/sfx/exp_boss_final_3.ogg": {
+"bits_a_second": 66378,
+"channels": 1,
+"rate": 44100,
+"seconds": 5.1
+},
+"assets/sfx/exp_debris_rock_1.ogg": {
+"bits_a_second": 80580,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.8
+},
+"assets/sfx/exp_debris_rock_2.ogg": {
+"bits_a_second": 116396,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.6
+},
+"assets/sfx/exp_debris_rock_3.ogg": {
+"bits_a_second": 107884,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.5
+},
+"assets/sfx/exp_debris_rock_4.ogg": {
+"bits_a_second": 103695,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.5
+},
+"assets/sfx/exp_large_1.ogg": {
+"bits_a_second": 71751,
+"channels": 1,
+"rate": 44100,
+"seconds": 4.1
+},
+"assets/sfx/exp_large_2.ogg": {
+"bits_a_second": 58472,
+"channels": 1,
+"rate": 44100,
+"seconds": 4.6
+},
+"assets/sfx/exp_large_3.ogg": {
+"bits_a_second": 75771,
+"channels": 1,
+"rate": 44100,
+"seconds": 4.2
+},
+"assets/sfx/exp_large_4.ogg": {
+"bits_a_second": 79461,
+"channels": 1,
+"rate": 44100,
+"seconds": 2.4
+},
+"assets/sfx/exp_medium_1.ogg": {
+"bits_a_second": 89293,
+"channels": 1,
+"rate": 44100,
+"seconds": 1.4
+},
+"assets/sfx/exp_medium_2.ogg": {
+"bits_a_second": 84526,
+"channels": 1,
+"rate": 44100,
+"seconds": 1.6
+},
+"assets/sfx/exp_medium_3.ogg": {
+"bits_a_second": 85872,
+"channels": 1,
+"rate": 44100,
+"seconds": 1.4
+},
+"assets/sfx/exp_medium_4.ogg": {
+"bits_a_second": 77909,
+"channels": 1,
+"rate": 44100,
+"seconds": 1.9
+},
+"assets/sfx/exp_small_1.ogg": {
+"bits_a_second": 79839,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.8
+},
+"assets/sfx/exp_small_2.ogg": {
+"bits_a_second": 86145,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.6
+},
+"assets/sfx/exp_small_3.ogg": {
+"bits_a_second": 91753,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.5
+},
+"assets/sfx/exp_small_4.ogg": {
+"bits_a_second": 83047,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.7
+},
+"assets/sfx/exp_sub_layer_1.ogg": {
+"bits_a_second": 49327,
+"channels": 1,
+"rate": 44100,
+"seconds": 1.4
+},
+"assets/sfx/exp_sub_layer_2.ogg": {
+"bits_a_second": 48295,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.8
+},
+"assets/sfx/exp_sub_layer_3.ogg": {
+"bits_a_second": 57878,
+"channels": 1,
+"rate": 44100,
+"seconds": 1.7
+},
+"assets/sfx/exp_sub_layer_4.ogg": {
+"bits_a_second": 35406,
+"channels": 1,
+"rate": 44100,
+"seconds": 1.7
+},
+"assets/sfx/foot_dirt_1.ogg": {
+"bits_a_second": 121937,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.2
+},
+"assets/sfx/foot_dirt_2.ogg": {
+"bits_a_second": 115564,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.2
+},
+"assets/sfx/foot_dirt_3.ogg": {
+"bits_a_second": 125254,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.2
+},
+"assets/sfx/foot_dirt_4.ogg": {
+"bits_a_second": 117746,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.3
+},
+"assets/sfx/foot_grass_1.ogg": {
+"bits_a_second": 165920,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.1
+},
+"assets/sfx/foot_grass_2.ogg": {
+"bits_a_second": 168436,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.1
+},
+"assets/sfx/foot_grass_3.ogg": {
+"bits_a_second": 40107,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.7
+},
+"assets/sfx/foot_grass_4.ogg": {
+"bits_a_second": 40131,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.7
+},
+"assets/sfx/foot_metal_1.ogg": {
+"bits_a_second": 116325,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.2
+},
+"assets/sfx/foot_metal_2.ogg": {
+"bits_a_second": 134616,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.2
+},
+"assets/sfx/foot_metal_3.ogg": {
+"bits_a_second": 117824,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.2
+},
+"assets/sfx/foot_metal_4.ogg": {
+"bits_a_second": 88666,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.5
+},
+"assets/sfx/foot_sand_1.ogg": {
+"bits_a_second": 99801,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.4
+},
+"assets/sfx/foot_sand_2.ogg": {
+"bits_a_second": 98527,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.4
+},
+"assets/sfx/foot_sand_3.ogg": {
+"bits_a_second": 110335,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.3
+},
+"assets/sfx/foot_sand_4.ogg": {
+"bits_a_second": 101015,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.3
+},
+"assets/sfx/foot_snow_1.ogg": {
+"bits_a_second": 78488,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.4
+},
+"assets/sfx/foot_snow_2.ogg": {
+"bits_a_second": 74976,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.4
+},
+"assets/sfx/foot_snow_3.ogg": {
+"bits_a_second": 75386,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.4
+},
+"assets/sfx/foot_snow_4.ogg": {
+"bits_a_second": 77109,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.4
+},
+"assets/sfx/foot_stone_1.ogg": {
+"bits_a_second": 98722,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.4
+},
+"assets/sfx/foot_stone_2.ogg": {
+"bits_a_second": 100806,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.4
+},
+"assets/sfx/foot_stone_3.ogg": {
+"bits_a_second": 102464,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.3
+},
+"assets/sfx/foot_stone_4.ogg": {
+"bits_a_second": 107929,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.3
+},
+"assets/sfx/foot_water_1.ogg": {
+"bits_a_second": 115059,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.2
+},
+"assets/sfx/foot_water_2.ogg": {
+"bits_a_second": 105447,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.3
+},
+"assets/sfx/foot_water_3.ogg": {
+"bits_a_second": 103897,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.3
+},
+"assets/sfx/foot_water_4.ogg": {
+"bits_a_second": 133441,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.2
+},
+"assets/sfx/glider_loop_1.ogg": {
+"bits_a_second": 46182,
+"channels": 2,
+"rate": 44100,
+"seconds": 6.0
+},
+"assets/sfx/gust_1.ogg": {
+"bits_a_second": 75133,
+"channels": 1,
+"rate": 44100,
+"seconds": 1.7
+},
+"assets/sfx/gust_2.ogg": {
+"bits_a_second": 79893,
+"channels": 1,
+"rate": 44100,
+"seconds": 1.3
+},
+"assets/sfx/gust_3.ogg": {
+"bits_a_second": 76885,
+"channels": 1,
+"rate": 44100,
+"seconds": 1.6
+},
+"assets/sfx/imp_armour_ping_1.ogg": {
+"bits_a_second": 130984,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.2
+},
+"assets/sfx/imp_armour_ping_2.ogg": {
+"bits_a_second": 126483,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.2
+},
+"assets/sfx/imp_armour_ping_3.ogg": {
+"bits_a_second": 146327,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.1
+},
+"assets/sfx/imp_armour_ping_4.ogg": {
+"bits_a_second": 109309,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.2
+},
+"assets/sfx/imp_beast_1.ogg": {
+"bits_a_second": 86346,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.4
+},
+"assets/sfx/imp_beast_2.ogg": {
+"bits_a_second": 91271,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.4
+},
+"assets/sfx/imp_beast_3.ogg": {
+"bits_a_second": 84698,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.5
+},
+"assets/sfx/imp_beast_4.ogg": {
+"bits_a_second": 88511,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.5
+},
+"assets/sfx/imp_body_heavy_1.ogg": {
+"bits_a_second": 77060,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.6
+},
+"assets/sfx/imp_body_heavy_2.ogg": {
+"bits_a_second": 85516,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.5
+},
+"assets/sfx/imp_body_heavy_3.ogg": {
+"bits_a_second": 80195,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.5
+},
+"assets/sfx/imp_body_heavy_4.ogg": {
+"bits_a_second": 88592,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.5
+},
+"assets/sfx/imp_boss_metal_1.ogg": {
+"bits_a_second": 66164,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.6
+},
+"assets/sfx/imp_boss_metal_2.ogg": {
+"bits_a_second": 57807,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.8
+},
+"assets/sfx/imp_boss_metal_3.ogg": {
+"bits_a_second": 103700,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.2
+},
+"assets/sfx/imp_boss_metal_4.ogg": {
+"bits_a_second": 78668,
+"channels": 1,
+"rate": 44100,
+"seconds": 1.0
+},
+"assets/sfx/imp_robot_1.ogg": {
+"bits_a_second": 91882,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.3
+},
+"assets/sfx/imp_robot_2.ogg": {
+"bits_a_second": 135074,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.1
+},
+"assets/sfx/imp_robot_3.ogg": {
+"bits_a_second": 136666,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.1
+},
+"assets/sfx/imp_robot_4.ogg": {
+"bits_a_second": 163333,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.1
+},
+"assets/sfx/imp_shield_1.ogg": {
+"bits_a_second": 69444,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.7
+},
+"assets/sfx/imp_shield_2.ogg": {
+"bits_a_second": 69323,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.7
+},
+"assets/sfx/imp_shield_3.ogg": {
+"bits_a_second": 74268,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.7
+},
+"assets/sfx/imp_shield_4.ogg": {
+"bits_a_second": 69380,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.7
+},
+"assets/sfx/imp_stone_1.ogg": {
+"bits_a_second": 52244,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.9
+},
+"assets/sfx/imp_stone_2.ogg": {
+"bits_a_second": 54289,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.9
+},
+"assets/sfx/imp_stone_3.ogg": {
+"bits_a_second": 59452,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.8
+},
+"assets/sfx/imp_stone_4.ogg": {
+"bits_a_second": 87328,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.2
+},
+"assets/sfx/imp_world_dirt_1.ogg": {
+"bits_a_second": 129501,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.3
+},
+"assets/sfx/imp_world_dirt_2.ogg": {
+"bits_a_second": 116276,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.3
+},
+"assets/sfx/imp_world_dirt_3.ogg": {
+"bits_a_second": 117247,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.3
+},
+"assets/sfx/imp_world_dirt_4.ogg": {
+"bits_a_second": 131058,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.2
+},
+"assets/sfx/imp_world_metal_1.ogg": {
+"bits_a_second": 102613,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.2
+},
+"assets/sfx/imp_world_metal_2.ogg": {
+"bits_a_second": 79347,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.5
+},
+"assets/sfx/imp_world_metal_3.ogg": {
+"bits_a_second": 78243,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.7
+},
+"assets/sfx/imp_world_metal_4.ogg": {
+"bits_a_second": 77852,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.5
+},
+"assets/sfx/jax_dash_1.ogg": {
+"bits_a_second": 96421,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.4
+},
+"assets/sfx/jax_dash_2.ogg": {
+"bits_a_second": 95273,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.4
+},
+"assets/sfx/jax_dash_3.ogg": {
+"bits_a_second": 105478,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.3
+},
+"assets/sfx/jax_dash_4.ogg": {
+"bits_a_second": 80469,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.6
+},
+"assets/sfx/jax_double_jump_1.ogg": {
+"bits_a_second": 92994,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.4
+},
+"assets/sfx/jax_double_jump_2.ogg": {
+"bits_a_second": 137087,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.2
+},
+"assets/sfx/jax_double_jump_3.ogg": {
+"bits_a_second": 86762,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.6
+},
+"assets/sfx/jax_hurt_thud_1.ogg": {
+"bits_a_second": 102211,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.3
+},
+"assets/sfx/jax_hurt_thud_2.ogg": {
+"bits_a_second": 86490,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.5
+},
+"assets/sfx/jax_hurt_thud_3.ogg": {
+"bits_a_second": 87984,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.5
+},
+"assets/sfx/jax_hurt_thud_4.ogg": {
+"bits_a_second": 87136,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.5
+},
+"assets/sfx/jax_jump_spring_1.ogg": {
+"bits_a_second": 115098,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.2
+},
+"assets/sfx/jax_jump_spring_2.ogg": {
+"bits_a_second": 129787,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.2
+},
+"assets/sfx/jax_jump_spring_3.ogg": {
+"bits_a_second": 113730,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.3
+},
+"assets/sfx/jax_jump_spring_4.ogg": {
+"bits_a_second": 142880,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.1
+},
+"assets/sfx/jet_boots_1.ogg": {
+"bits_a_second": 81424,
+"channels": 2,
+"rate": 44100,
+"seconds": 4.2
+},
+"assets/sfx/land_hard_1.ogg": {
+"bits_a_second": 67136,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.2
+},
+"assets/sfx/land_hard_2.ogg": {
+"bits_a_second": 58998,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.5
+},
+"assets/sfx/land_hard_3.ogg": {
+"bits_a_second": 124453,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.2
+},
+"assets/sfx/land_hard_4.ogg": {
+"bits_a_second": 96717,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.4
+},
+"assets/sfx/land_soft_1.ogg": {
+"bits_a_second": 125723,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.1
+},
+"assets/sfx/land_soft_2.ogg": {
+"bits_a_second": 123095,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.1
+},
+"assets/sfx/land_soft_3.ogg": {
+"bits_a_second": 104459,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.3
+},
+"assets/sfx/land_soft_4.ogg": {
+"bits_a_second": 125693,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.2
+},
+"assets/sfx/lava_loop_1.ogg": {
+"bits_a_second": 47036,
+"channels": 2,
+"rate": 44100,
+"seconds": 6.8
+},
+"assets/sfx/mach_door_hydraulic_1.ogg": {
+"bits_a_second": 71635,
+"channels": 1,
+"rate": 44100,
+"seconds": 3.0
+},
+"assets/sfx/mach_door_hydraulic_2.ogg": {
+"bits_a_second": 72598,
+"channels": 1,
+"rate": 44100,
+"seconds": 2.9
+},
+"assets/sfx/mach_door_hydraulic_3.ogg": {
+"bits_a_second": 75972,
+"channels": 1,
+"rate": 44100,
+"seconds": 3.5
+},
+"assets/sfx/mach_jumppad_1.ogg": {
+"bits_a_second": 79811,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.9
+},
+"assets/sfx/mach_jumppad_2.ogg": {
+"bits_a_second": 67760,
+"channels": 1,
+"rate": 44100,
+"seconds": 1.0
+},
+"assets/sfx/mach_jumppad_3.ogg": {
+"bits_a_second": 93376,
+"channels": 1,
+"rate": 44100,
+"seconds": 1.4
+},
+"assets/sfx/pick_coin_1.ogg": {
+"bits_a_second": 120892,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.6
+},
+"assets/sfx/pick_coin_2.ogg": {
+"bits_a_second": 144215,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.3
+},
+"assets/sfx/pick_coin_3.ogg": {
+"bits_a_second": 143194,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.3
+},
+"assets/sfx/pick_coin_4.ogg": {
+"bits_a_second": 122915,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.3
+},
+"assets/sfx/pick_health_1.ogg": {
+"bits_a_second": 85407,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.9
+},
+"assets/sfx/pick_health_2.ogg": {
+"bits_a_second": 75152,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.9
+},
+"assets/sfx/pick_health_3.ogg": {
+"bits_a_second": 66092,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.8
+},
+"assets/sfx/pick_item_1.ogg": {
+"bits_a_second": 99597,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.4
+},
+"assets/sfx/pick_item_2.ogg": {
+"bits_a_second": 97816,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.4
+},
+"assets/sfx/pick_item_3.ogg": {
+"bits_a_second": 74048,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.6
+},
+"assets/sfx/pick_quest_1.ogg": {
+"bits_a_second": 56889,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.5
+},
+"assets/sfx/pick_quest_2.ogg": {
+"bits_a_second": 51419,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.9
+},
+"assets/sfx/pick_quest_3.ogg": {
+"bits_a_second": 129024,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.2
+},
+"assets/sfx/pick_thorns_1.ogg": {
+"bits_a_second": 104478,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.3
+},
+"assets/sfx/pick_thorns_2.ogg": {
+"bits_a_second": 104072,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.4
+},
+"assets/sfx/pick_thorns_3.ogg": {
+"bits_a_second": 112734,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.3
+},
+"assets/sfx/pip_chirp_1.ogg": {
+"bits_a_second": 142452,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.2
+},
+"assets/sfx/pip_chirp_2.ogg": {
+"bits_a_second": 144831,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.2
+},
+"assets/sfx/pip_chirp_3.ogg": {
+"bits_a_second": 117070,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.2
+},
+"assets/sfx/pip_chirp_4.ogg": {
+"bits_a_second": 70702,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.3
+},
+"assets/sfx/portal_loop_1.ogg": {
+"bits_a_second": 55351,
+"channels": 2,
+"rate": 44100,
+"seconds": 5.5
+},
+"assets/sfx/power_charge_1.ogg": {
+"bits_a_second": 80640,
+"channels": 1,
+"rate": 44100,
+"seconds": 1.3
+},
+"assets/sfx/power_charge_2.ogg": {
+"bits_a_second": 84608,
+"channels": 1,
+"rate": 44100,
+"seconds": 3.2
+},
+"assets/sfx/power_charge_3.ogg": {
+"bits_a_second": 80902,
+"channels": 1,
+"rate": 44100,
+"seconds": 2.0
+},
+"assets/sfx/power_up_1.ogg": {
+"bits_a_second": 62978,
+"channels": 1,
+"rate": 44100,
+"seconds": 1.0
+},
+"assets/sfx/power_up_2.ogg": {
+"bits_a_second": 68169,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.7
+},
+"assets/sfx/power_up_3.ogg": {
+"bits_a_second": 76278,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.4
+},
+"assets/sfx/power_up_4.ogg": {
+"bits_a_second": 68308,
+"channels": 1,
+"rate": 44100,
+"seconds": 2.6
+},
+"assets/sfx/raider_pass_1.ogg": {
+"bits_a_second": 69801,
+"channels": 1,
+"rate": 44100,
+"seconds": 1.3
+},
+"assets/sfx/raider_pass_2.ogg": {
+"bits_a_second": 88766,
+"channels": 1,
+"rate": 44100,
+"seconds": 1.1
+},
+"assets/sfx/raider_pass_3.ogg": {
+"bits_a_second": 86832,
+"channels": 1,
+"rate": 44100,
+"seconds": 1.4
+},
+"assets/sfx/raider_pass_4.ogg": {
+"bits_a_second": 73838,
+"channels": 1,
+"rate": 44100,
+"seconds": 1.5
+},
+"assets/sfx/ship_afterburner_1.ogg": {
+"bits_a_second": 86351,
+"channels": 2,
+"rate": 44100,
+"seconds": 1.8
+},
+"assets/sfx/ship_bolt_in_1.ogg": {
+"bits_a_second": 90865,
+"channels": 1,
+"rate": 44100,
+"seconds": 1.2
+},
+"assets/sfx/ship_bolt_in_2.ogg": {
+"bits_a_second": 76173,
+"channels": 1,
+"rate": 44100,
+"seconds": 3.5
+},
+"assets/sfx/ship_bolt_in_3.ogg": {
+"bits_a_second": 80423,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.7
+},
+"assets/sfx/ship_engine_1.ogg": {
+"bits_a_second": 75062,
+"channels": 2,
+"rate": 44100,
+"seconds": 5.0
+},
+"assets/sfx/ship_guns_1.ogg": {
+"bits_a_second": 86618,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.7
+},
+"assets/sfx/ship_guns_2.ogg": {
+"bits_a_second": 85701,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.7
+},
+"assets/sfx/ship_guns_3.ogg": {
+"bits_a_second": 111416,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.3
+},
+"assets/sfx/ship_guns_4.ogg": {
+"bits_a_second": 116070,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.3
+},
+"assets/sfx/ship_jump_1.ogg": {
+"bits_a_second": 75481,
+"channels": 1,
+"rate": 44100,
+"seconds": 4.6
+},
+"assets/sfx/ship_jump_2.ogg": {
+"bits_a_second": 61847,
+"channels": 1,
+"rate": 44100,
+"seconds": 4.7
+},
+"assets/sfx/ship_launch_1.ogg": {
+"bits_a_second": 70724,
+"channels": 1,
+"rate": 44100,
+"seconds": 3.0
+},
+"assets/sfx/ship_launch_2.ogg": {
+"bits_a_second": 71468,
+"channels": 1,
+"rate": 44100,
+"seconds": 2.4
+},
+"assets/sfx/ship_launch_3.ogg": {
+"bits_a_second": 76148,
+"channels": 1,
+"rate": 44100,
+"seconds": 1.6
+},
+"assets/sfx/slam_heavy_1.ogg": {
+"bits_a_second": 83847,
+"channels": 1,
+"rate": 44100,
+"seconds": 1.3
+},
+"assets/sfx/slam_heavy_2.ogg": {
+"bits_a_second": 92990,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.6
+},
+"assets/sfx/slam_heavy_3.ogg": {
+"bits_a_second": 56440,
+"channels": 1,
+"rate": 44100,
+"seconds": 3.1
+},
+"assets/sfx/slam_heavy_4.ogg": {
+"bits_a_second": 53806,
+"channels": 1,
+"rate": 44100,
+"seconds": 3.2
+},
+"assets/sfx/sparkle_1.ogg": {
+"bits_a_second": 80749,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.9
+},
+"assets/sfx/sparkle_2.ogg": {
+"bits_a_second": 89102,
+"channels": 1,
+"rate": 44100,
+"seconds": 1.1
+},
+"assets/sfx/sparkle_3.ogg": {
+"bits_a_second": 101233,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.5
+},
+"assets/sfx/sparkle_4.ogg": {
+"bits_a_second": 74807,
+"channels": 1,
+"rate": 44100,
+"seconds": 1.3
+},
+"assets/sfx/swing_heavy_1.ogg": {
+"bits_a_second": 84599,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.7
+},
+"assets/sfx/swing_heavy_2.ogg": {
+"bits_a_second": 81321,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.7
+},
+"assets/sfx/swing_heavy_3.ogg": {
+"bits_a_second": 86069,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.5
+},
+"assets/sfx/swing_heavy_4.ogg": {
+"bits_a_second": 66751,
+"channels": 1,
+"rate": 44100,
+"seconds": 1.8
+},
+"assets/sfx/swing_light_1.ogg": {
+"bits_a_second": 110196,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.3
+},
+"assets/sfx/swing_light_2.ogg": {
+"bits_a_second": 124925,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.2
+},
+"assets/sfx/swing_light_3.ogg": {
+"bits_a_second": 100118,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.4
+},
+"assets/sfx/swing_light_4.ogg": {
+"bits_a_second": 184880,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.1
+},
+"assets/sfx/tell_target_1.ogg": {
+"bits_a_second": 72741,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.3
+},
+"assets/sfx/tell_target_2.ogg": {
+"bits_a_second": 152253,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.1
+},
+"assets/sfx/tell_target_3.ogg": {
+"bits_a_second": 154720,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.1
+},
+"assets/sfx/ui_click_1.ogg": {
+"bits_a_second": 112160,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.0
+},
+"assets/sfx/ui_click_2.ogg": {
+"bits_a_second": 113760,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.0
+},
+"assets/sfx/ui_click_3.ogg": {
+"bits_a_second": 140800,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.0
+},
+"assets/sfx/ui_click_4.ogg": {
+"bits_a_second": 107468,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.2
+},
+"assets/sfx/ui_confirm_1.ogg": {
+"bits_a_second": 67650,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.3
+},
+"assets/sfx/ui_confirm_2.ogg": {
+"bits_a_second": 65884,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.5
+},
+"assets/sfx/ui_confirm_3.ogg": {
+"bits_a_second": 70203,
+"channels": 1,
+"rate": 44100,
+"seconds": 1.2
+},
+"assets/sfx/ui_open_1.ogg": {
+"bits_a_second": 67959,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.4
+},
+"assets/sfx/ui_open_2.ogg": {
+"bits_a_second": 91390,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.2
+},
+"assets/sfx/ui_tick_1.ogg": {
+"bits_a_second": 145760,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.0
+},
+"assets/sfx/ui_tick_2.ogg": {
+"bits_a_second": 128400,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.0
+},
+"assets/sfx/ui_tick_3.ogg": {
+"bits_a_second": 109920,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.0
+},
+"assets/sfx/whale_song_1.ogg": {
+"bits_a_second": 54508,
+"channels": 1,
+"rate": 32000,
+"seconds": 9.0
+},
+"assets/sfx/whale_song_2.ogg": {
+"bits_a_second": 53688,
+"channels": 1,
+"rate": 32000,
+"seconds": 9.0
+},
+"assets/sfx/whale_song_3.ogg": {
+"bits_a_second": 57321,
+"channels": 1,
+"rate": 32000,
+"seconds": 9.0
+},
+"assets/sfx/wpn_arc_1.ogg": {
+"bits_a_second": 77669,
+"channels": 1,
+"rate": 44100,
+"seconds": 2.7
+},
+"assets/sfx/wpn_arc_2.ogg": {
+"bits_a_second": 63625,
+"channels": 1,
+"rate": 44100,
+"seconds": 1.4
+},
+"assets/sfx/wpn_arc_3.ogg": {
+"bits_a_second": 73295,
+"channels": 1,
+"rate": 44100,
+"seconds": 2.2
+},
+"assets/sfx/wpn_arc_4.ogg": {
+"bits_a_second": 123950,
+"channels": 1,
+"rate": 44100,
+"seconds": 1.8
+},
+"assets/sfx/wpn_arc_hop_1.ogg": {
+"bits_a_second": 125332,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.2
+},
+"assets/sfx/wpn_arc_hop_2.ogg": {
+"bits_a_second": 112573,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.4
+},
+"assets/sfx/wpn_arc_hop_3.ogg": {
+"bits_a_second": 112187,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.3
+},
+"assets/sfx/wpn_arc_hop_4.ogg": {
+"bits_a_second": 140282,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.2
+},
+"assets/sfx/wpn_blaster_1.ogg": {
+"bits_a_second": 88675,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.4
+},
+"assets/sfx/wpn_blaster_2.ogg": {
+"bits_a_second": 73684,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.6
+},
+"assets/sfx/wpn_blaster_3.ogg": {
+"bits_a_second": 81305,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.4
+},
+"assets/sfx/wpn_blaster_4.ogg": {
+"bits_a_second": 97553,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.3
+},
+"assets/sfx/wpn_crossbow_1.ogg": {
+"bits_a_second": 126959,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.2
+},
+"assets/sfx/wpn_crossbow_2.ogg": {
+"bits_a_second": 96635,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.4
+},
+"assets/sfx/wpn_crossbow_3.ogg": {
+"bits_a_second": 95018,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.8
+},
+"assets/sfx/wpn_crossbow_4.ogg": {
+"bits_a_second": 132670,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.2
+},
+"assets/sfx/wpn_crossbow_recock_1.ogg": {
+"bits_a_second": 112859,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.5
+},
+"assets/sfx/wpn_crossbow_recock_2.ogg": {
+"bits_a_second": 74987,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.5
+},
+"assets/sfx/wpn_disc_throw_1.ogg": {
+"bits_a_second": 98342,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.4
+},
+"assets/sfx/wpn_disc_throw_2.ogg": {
+"bits_a_second": 107299,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.7
+},
+"assets/sfx/wpn_disc_throw_3.ogg": {
+"bits_a_second": 90706,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.6
+},
+"assets/sfx/wpn_dry_1.ogg": {
+"bits_a_second": 105058,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.4
+},
+"assets/sfx/wpn_dry_2.ogg": {
+"bits_a_second": 158320,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.1
+},
+"assets/sfx/wpn_frost_1.ogg": {
+"bits_a_second": 111730,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.8
+},
+"assets/sfx/wpn_frost_2.ogg": {
+"bits_a_second": 93133,
+"channels": 1,
+"rate": 44100,
+"seconds": 1.6
+},
+"assets/sfx/wpn_frost_3.ogg": {
+"bits_a_second": 117445,
+"channels": 1,
+"rate": 44100,
+"seconds": 1.1
+},
+"assets/sfx/wpn_frost_4.ogg": {
+"bits_a_second": 116285,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.5
+},
+"assets/sfx/wpn_grav_open_1.ogg": {
+"bits_a_second": 69252,
+"channels": 1,
+"rate": 44100,
+"seconds": 3.5
+},
+"assets/sfx/wpn_grav_open_2.ogg": {
+"bits_a_second": 45513,
+"channels": 1,
+"rate": 44100,
+"seconds": 3.5
+},
+"assets/sfx/wpn_grav_open_3.ogg": {
+"bits_a_second": 26987,
+"channels": 1,
+"rate": 44100,
+"seconds": 2.1
+},
+"assets/sfx/wpn_hammer_hit_1.ogg": {
+"bits_a_second": 88767,
+"channels": 1,
+"rate": 44100,
+"seconds": 1.2
+},
+"assets/sfx/wpn_hammer_hit_2.ogg": {
+"bits_a_second": 86638,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.6
+},
+"assets/sfx/wpn_hammer_hit_3.ogg": {
+"bits_a_second": 92808,
+"channels": 1,
+"rate": 44100,
+"seconds": 1.1
+},
+"assets/sfx/wpn_hammer_hit_4.ogg": {
+"bits_a_second": 79639,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.9
+},
+"assets/sfx/wpn_hammer_swing_1.ogg": {
+"bits_a_second": 121883,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.2
+},
+"assets/sfx/wpn_hammer_swing_2.ogg": {
+"bits_a_second": 90067,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.5
+},
+"assets/sfx/wpn_hammer_swing_3.ogg": {
+"bits_a_second": 108089,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.3
+},
+"assets/sfx/wpn_hammer_swing_4.ogg": {
+"bits_a_second": 93508,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.4
+},
+"assets/sfx/wpn_overheat_1.ogg": {
+"bits_a_second": 81182,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.9
+},
+"assets/sfx/wpn_overheat_2.ogg": {
+"bits_a_second": 81725,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.9
+},
+"assets/sfx/wpn_overheat_3.ogg": {
+"bits_a_second": 74806,
+"channels": 1,
+"rate": 44100,
+"seconds": 3.5
+},
+"assets/sfx/wpn_phaser_end_1.ogg": {
+"bits_a_second": 84036,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.6
+},
+"assets/sfx/wpn_phaser_loop_1.ogg": {
+"bits_a_second": 72688,
+"channels": 2,
+"rate": 44100,
+"seconds": 2.8
+},
+"assets/sfx/wpn_phaser_start_1.ogg": {
+"bits_a_second": 86016,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.6
+},
+"assets/sfx/wpn_phaser_start_2.ogg": {
+"bits_a_second": 80984,
+"channels": 1,
+"rate": 44100,
+"seconds": 1.3
+},
+"assets/sfx/wpn_plasma_spit_1.ogg": {
+"bits_a_second": 93053,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.3
+},
+"assets/sfx/wpn_plasma_spit_2.ogg": {
+"bits_a_second": 77142,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.9
+},
+"assets/sfx/wpn_plasma_spit_3.ogg": {
+"bits_a_second": 79815,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.9
+},
+"assets/sfx/wpn_plasma_spit_4.ogg": {
+"bits_a_second": 87201,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.5
+},
+"assets/sfx/wpn_prism_fire_1.ogg": {
+"bits_a_second": 72530,
+"channels": 1,
+"rate": 44100,
+"seconds": 3.5
+},
+"assets/sfx/wpn_prism_fire_2.ogg": {
+"bits_a_second": 82286,
+"channels": 1,
+"rate": 44100,
+"seconds": 1.2
+},
+"assets/sfx/wpn_prism_fire_3.ogg": {
+"bits_a_second": 81780,
+"channels": 1,
+"rate": 44100,
+"seconds": 1.1
+},
+"assets/sfx/wpn_scatter_1.ogg": {
+"bits_a_second": 88557,
+"channels": 1,
+"rate": 44100,
+"seconds": 1.1
+},
+"assets/sfx/wpn_scatter_2.ogg": {
+"bits_a_second": 72551,
+"channels": 1,
+"rate": 44100,
+"seconds": 1.0
+},
+"assets/sfx/wpn_scatter_3.ogg": {
+"bits_a_second": 74737,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.8
+},
+"assets/sfx/wpn_scatter_4.ogg": {
+"bits_a_second": 104800,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.4
+},
+"assets/sfx/wpn_scatter_pump_1.ogg": {
+"bits_a_second": 111830,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.5
+},
+"assets/sfx/wpn_scatter_pump_2.ogg": {
+"bits_a_second": 105546,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.4
+},
+"assets/sfx/wpn_seeker_1.ogg": {
+"bits_a_second": 80758,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.9
+},
+"assets/sfx/wpn_seeker_2.ogg": {
+"bits_a_second": 89382,
+"channels": 1,
+"rate": 44100,
+"seconds": 1.3
+},
+"assets/sfx/wpn_seeker_3.ogg": {
+"bits_a_second": 75683,
+"channels": 1,
+"rate": 44100,
+"seconds": 1.0
+},
+"assets/sfx/wpn_seeker_4.ogg": {
+"bits_a_second": 85675,
+"channels": 1,
+"rate": 44100,
+"seconds": 1.7
+},
+"assets/sfx/wpn_switch_1.ogg": {
+"bits_a_second": 102892,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.5
+},
+"assets/sfx/wpn_switch_2.ogg": {
+"bits_a_second": 134500,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.2
+},
+"assets/sfx/wpn_switch_3.ogg": {
+"bits_a_second": 137606,
+"channels": 1,
+"rate": 44100,
+"seconds": 0.2
+},
+"assets/sfx/wx_lightning_near_1.ogg": {
+"bits_a_second": 80782,
+"channels": 1,
+"rate": 44100,
+"seconds": 1.4
+},
+"assets/sfx/wx_lightning_near_2.ogg": {
+"bits_a_second": 94657,
+"channels": 1,
+"rate": 44100,
+"seconds": 1.2
+},
+"assets/sfx/wx_lightning_near_3.ogg": {
+"bits_a_second": 59305,
+"channels": 1,
+"rate": 44100,
+"seconds": 3.5
+},
+"assets/textures/bark.png": {
+"high": 512,
+"wide": 512
+},
+"assets/textures/bark_pale.png": {
+"high": 512,
+"wide": 512
+},
+"assets/textures/basalt.png": {
+"high": 1024,
+"wide": 1024
+},
+"assets/textures/beach.png": {
+"high": 512,
+"wide": 512
+},
+"assets/textures/bricks.png": {
+"high": 512,
+"wide": 512
+},
+"assets/textures/canvas.png": {
+"high": 512,
+"wide": 512
+},
+"assets/textures/chitin.png": {
+"high": 512,
+"wide": 512
+},
+"assets/textures/cliff.png": {
+"high": 1024,
+"wide": 1024
+},
+"assets/textures/clover.png": {
+"high": 512,
+"wide": 512
+},
+"assets/textures/cobble.png": {
+"high": 512,
+"wide": 512
+},
+"assets/textures/concrete.png": {
+"high": 512,
+"wide": 512
+},
+"assets/textures/copper.png": {
+"high": 512,
+"wide": 512
+},
+"assets/textures/corrugated.png": {
+"high": 512,
+"wide": 512
+},
+"assets/textures/deck.png": {
+"high": 512,
+"wide": 512
+},
+"assets/textures/dirt.png": {
+"high": 512,
+"wide": 512
+},
+"assets/textures/fur.png": {
+"high": 512,
+"wide": 512
+},
+"assets/textures/glyph.png": {
+"high": 512,
+"wide": 512
+},
+"assets/textures/grain.png": {
+"high": 512,
+"wide": 512
+},
+"assets/textures/grass.png": {
+"high": 512,
+"wide": 512
+},
+"assets/textures/grate.png": {
+"high": 512,
+"wide": 512
+},
+"assets/textures/hexmesh.png": {
+"high": 512,
+"wide": 512
+},
+"assets/textures/hull.png": {
+"high": 512,
+"wide": 512
+},
+"assets/textures/ice.png": {
+"high": 512,
+"wide": 512
+},
+"assets/textures/lava.png": {
+"high": 512,
+"wide": 512
+},
+"assets/textures/leather.png": {
+"high": 512,
+"wide": 512
+},
+"assets/textures/metal.png": {
+"high": 512,
+"wide": 512
+},
+"assets/textures/moss.png": {
+"high": 512,
+"wide": 512
+},
+"assets/textures/mud.png": {
+"high": 1024,
+"wide": 1024
+},
+"assets/textures/paint.png": {
+"high": 512,
+"wide": 512
+},
+"assets/textures/paving.png": {
+"high": 512,
+"wide": 512
+},
+"assets/textures/pebbles.png": {
+"high": 512,
+"wide": 512
+},
+"assets/textures/planks.png": {
+"high": 512,
+"wide": 512
+},
+"assets/textures/planks_dark.png": {
+"high": 512,
+"wide": 512
+},
+"assets/textures/planks_pale.png": {
+"high": 512,
+"wide": 512
+},
+"assets/textures/plaster.png": {
+"high": 512,
+"wide": 512
+},
+"assets/textures/plastic.png": {
+"high": 512,
+"wide": 512
+},
+"assets/textures/plates.png": {
+"high": 512,
+"wide": 512
+},
+"assets/textures/quilt.png": {
+"high": 512,
+"wide": 512
+},
+"assets/textures/red_ground.png": {
+"high": 1024,
+"wide": 1024
+},
+"assets/textures/rock.png": {
+"high": 512,
+"wide": 512
+},
+"assets/textures/rock_blue.png": {
+"high": 1024,
+"wide": 1024
+},
+"assets/textures/rock_dark.png": {
+"high": 1024,
+"wide": 1024
+},
+"assets/textures/rubber.png": {
+"high": 512,
+"wide": 512
+},
+"assets/textures/rubble.png": {
+"high": 512,
+"wide": 512
+},
+"assets/textures/rust.png": {
+"high": 512,
+"wide": 512
+},
+"assets/textures/sand.png": {
+"high": 1024,
+"wide": 1024
+},
+"assets/textures/sand_fine.png": {
+"high": 512,
+"wide": 512
+},
+"assets/textures/sandstone.png": {
+"high": 1024,
+"wide": 1024
+},
+"assets/textures/scales.png": {
+"high": 512,
+"wide": 512
+},
+"assets/textures/skin.png": {
+"high": 512,
+"wide": 512
+},
+"assets/textures/slabs.png": {
+"high": 512,
+"wide": 512
+},
+"assets/textures/slate.png": {
+"high": 512,
+"wide": 512
+},
+"assets/textures/snow.png": {
+"high": 1024,
+"wide": 1024
+},
+"assets/textures/snow_rock.png": {
+"high": 1024,
+"wide": 1024
+},
+"assets/textures/solar.png": {
+"high": 512,
+"wide": 512
+},
+"assets/textures/steel.png": {
+"high": 512,
+"wide": 512
+},
+"assets/textures/thatch.png": {
+"high": 512,
+"wide": 512
+},
+"assets/textures/tiles.png": {
+"high": 512,
+"wide": 512
+},
+"assets/textures/weave.png": {
+"high": 512,
+"wide": 512
+},
+"assets/ui/icons/gun_arc.png": {
+"high": 100,
+"wide": 192
+},
+"assets/ui/icons/gun_blaster.png": {
+"high": 100,
+"wide": 192
+},
+"assets/ui/icons/gun_crossbow.png": {
+"high": 100,
+"wide": 192
+},
+"assets/ui/icons/gun_disc.png": {
+"high": 100,
+"wide": 192
+},
+"assets/ui/icons/gun_frost.png": {
+"high": 100,
+"wide": 192
+},
+"assets/ui/icons/gun_grav.png": {
+"high": 100,
+"wide": 192
+},
+"assets/ui/icons/gun_hammer.png": {
+"high": 100,
+"wide": 192
+},
+"assets/ui/icons/gun_phaser.png": {
+"high": 100,
+"wide": 192
+},
+"assets/ui/icons/gun_pip.png": {
+"high": 100,
+"wide": 192
+},
+"assets/ui/icons/gun_prism.png": {
+"high": 100,
+"wide": 192
+},
+"assets/ui/icons/gun_scattergun.png": {
+"high": 100,
+"wide": 192
+},
+"assets/ui/icons/gun_seeker.png": {
+"high": 100,
+"wide": 192
+},
+"assets/ui/rogues/aegis.webp": {
+"high": 400,
+"wide": 400
+},
+"assets/ui/rogues/ascendant.webp": {
+"high": 400,
+"wide": 400
+},
+"assets/ui/rogues/boxer.webp": {
+"high": 400,
+"wide": 400
+},
+"assets/ui/rogues/bruiser.webp": {
+"high": 400,
+"wide": 400
+},
+"assets/ui/rogues/bulwark.webp": {
+"high": 400,
+"wide": 400
+},
+"assets/ui/rogues/duneborer.webp": {
+"high": 400,
+"wide": 400
+},
+"assets/ui/rogues/duskhound.webp": {
+"high": 400,
+"wide": 400
+},
+"assets/ui/rogues/excavator.webp": {
+"high": 400,
+"wide": 400
+},
+"assets/ui/rogues/executor.webp": {
+"high": 400,
+"wide": 400
+},
+"assets/ui/rogues/golem.webp": {
+"high": 400,
+"wide": 400
+},
+"assets/ui/rogues/goose.webp": {
+"high": 400,
+"wide": 400
+},
+"assets/ui/rogues/hornet.webp": {
+"high": 400,
+"wide": 400
+},
+"assets/ui/rogues/jack.webp": {
+"high": 400,
+"wide": 400
+},
+"assets/ui/rogues/juggernaut.webp": {
+"high": 400,
+"wide": 400
+},
+"assets/ui/rogues/korr.webp": {
+"high": 400,
+"wide": 400
+},
+"assets/ui/rogues/liquidator.webp": {
+"high": 400,
+"wide": 400
+},
+"assets/ui/rogues/magmaw.webp": {
+"high": 400,
+"wide": 400
+},
+"assets/ui/rogues/magmite.webp": {
+"high": 400,
+"wide": 400
+},
+"assets/ui/rogues/paperwing.webp": {
+"high": 400,
+"wide": 400
+},
+"assets/ui/rogues/receiver.webp": {
+"high": 400,
+"wide": 400
+},
+"assets/ui/rogues/rimeback.webp": {
+"high": 400,
+"wide": 400
+},
+"assets/ui/rogues/scrapper.webp": {
+"high": 400,
+"wide": 400
+},
+"assets/ui/rogues/skittle.webp": {
+"high": 400,
+"wide": 400
+},
+"assets/ui/rogues/sorter.webp": {
+"high": 400,
+"wide": 400
+},
+"assets/ui/rogues/stamper.webp": {
+"high": 400,
+"wide": 400
+},
+"assets/ui/rogues/thunderhead.webp": {
+"high": 400,
+"wide": 400
+},
+"assets/ui/rogues/titan.webp": {
+"high": 400,
+"wide": 400
+},
+"assets/ui/rogues/trooper.webp": {
+"high": 400,
+"wide": 400
+},
+"assets/ui/rogues/warden.webp": {
+"high": 400,
+"wide": 400
+},
+"assets/ui/rogues/wheel.webp": {
+"high": 400,
+"wide": 400
+},
+"autoload/game.gd#0": {
+"value": 2
+},
+"project.godot#0": {
+"value": 4096
+},
+"project.godot#1": {
+"value": 1
+}
+}

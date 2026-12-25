@@ -16,6 +16,8 @@ phaser and ENEMY ATTACK, halcyon SCATTERGUN, vesper BOLT, embrys SLAM, farthingb
 
 **Checkers:** `allaud.sh <audit|reach|places|clutter|rocks|doors|robots|skin|camera|plain> <tag>` runs one over all thirteen worlds and writes `$S/all_<tag>.txt`, ending "all done".
 
+**Quality:** `$S/pyenv/bin/python tools/dev/quality.py` compares the detail of every model, picture and sound with `quality.json`; `people.sh out.png` takes ten close-ups to hold against `golden/people.jpg`. Both are mandatory before a build is published.
+
 **Pictures:** `pic <step> <folder> <seconds> [worlds]` with a step from `$S/steps`: `eyes` (from behind Jax), `above` (from the air), `feet` (at eye height), `spots`, `signs`, `shapes` (menus at every screen shape), `shots`. `strip out.png columns width files...`
 puts them on one sheet. `survey.sh worlds...` and `air.sh "world:x,z,y,away,degrees;..." ...` do many in the background. `cost` measures loading, the longest frame, physics and memory.
 

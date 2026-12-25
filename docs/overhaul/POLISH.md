@@ -13,6 +13,17 @@ NEXT: a fresh look at every world, worst first; and see where space is being was
 Keep these five lines true. Set STATE to `working`, with the session's number, as the first thing after the recovery check, commit it and push it. Set it to `finished` as the last thing. A session that opens on
 `working` knows that the one before it was cut off, and DOING says in the middle of what.
 
+## Quality comes first
+
+This is mandatory, in every session and for every change. Quality may go up or stay the same. It never goes down: not for size, not for speed, not to finish in time.
+
+- No model, picture or sound loses detail. That goes above all for Jax, Pip and everybody else with a face. No fewer triangles, no smaller textures, no duller sound, no simpler version drawn sooner or from nearer by.
+- `tools/dev/quality.py` compares all 829 of them with what they were on 25 December 2026, characters piece by piece. Run it after any change to an asset. `ship.sh` runs it on the project and again on the packed copy, and does not publish if
+  anything has lost detail. After a real improvement, `quality.py --raise` makes the better version the new minimum. Do not lower a figure to get past it.
+- Before every publish run `people.sh <out.png>` and hold the sheet next to `tools/dev/golden/people.jpg`: ten close-ups, one of them from a distance and one of the crowd. If anybody looks worse, it is not published.
+- Every visible change gets a picture before and after, from as close as a player can get. If it is not clearly better, it goes back to how it was.
+- Something that turns out worse in an earlier session's work is a bug, and comes before new work.
+
 ## Every session
 
 1. **Was the last one cut off?** Read the five lines above, `git status`, `git log -5`, and whether anything is still running that an earlier session started (Godot, Blender, ship.sh): stop it if it is left over.
@@ -25,7 +36,7 @@ Keep these five lines true. Set STATE to `working`, with the session's number, a
    unfair, dull, slow, broken. Write the pick in DOING.
 3. **Do one piece at a time, all the way:** change it, look at pictures before and after, test it, commit, push, cross it off here. The allowance is shared and can run out at any moment, without a warning: pick pieces that are safe on main within half an hour,
    and never leave edits lying about while something slow runs.
-4. **Publish early.** As soon as one or two good pieces are on main: full regression, playthroughs, checkers, then `ship.sh`, then compare the live download. Do it again later only if there is much more. The tests take the machine's
+4. **Publish early.** As soon as one or two good pieces are on main: `quality.py` and `people.sh`, full regression, playthroughs, checkers, then `ship.sh`, then compare the live download. Do it again later only if there is much more. The tests take the machine's
    time and hardly any usage: start them, and wait with few, long looks. If the allowance runs out first, the last good build stays live and the next session publishes: an untested build is never published.
 5. **Close:** the five lines, one line in the log below, commit, push.
 
@@ -38,15 +49,16 @@ Times: a session starts a few minutes after the usage window opens and has up to
 - The engine stays the standard one. Old saves must load. The play link must keep working. One download file for as long as it fits (see "Size").
 - No flying through hoops. Nothing copied from another game: names, gadgets, characters or looks.
 - People are appealing creatures in the style of Jax and Pip, never realistic or ugly humans.
-- Smaller and faster only where nobody could see, hear or feel the difference.
+- Smaller and faster only by leaving out what is not used and packing better. Never by taking detail away.
 - Build on what is there. Finish things: no half-done areas, no placeholder text, no feature that is only reachable by accident.
 - Other games by the same person are separate projects. Nothing goes from one to another.
 
 ## Size
 
-There is no size target and no limit on what may be added. The point is not to waste space: nothing unused, nothing stored twice, nothing far bigger than it needs to be for how it looks or sounds. Never hold back or cut down a
+There is no size target and no limit on what may be added. The point is not to waste space: nothing unused, nothing stored twice, nothing packed badly. Never hold back or cut down a
 good improvement for the sake of a number.
-Look for waste as part of the work: models, textures and sounds that nothing uses, meshes with more triangles than can be seen, textures that compress badly, the same thing kept twice. `tools/dev/slim.py`, `repack.py` and
+Look for waste as part of the work, and only of these kinds: things that nothing in the game uses, the same thing kept twice, and tighter packing that gives back exactly the same picture. Making anything simpler, smaller or
+duller is not a way to save space. `tools/dev/slim.py`, `repack.py` and
 `squeeze_scripts.py` do the lossless part already. Prove "no loss" with pictures or `same_test.gd` before and after.
 One fact about the hosting, which is nobody's choice: GitHub refuses any single file of 104,857,600 bytes or more, and `ship.sh` stops there. The build is at 102,972,308. If good work takes it past that and there is no waste left to
 remove, the download becomes two files. That is agreed, but only for when it is needed: while one file fits, it stays one file. How to do it:

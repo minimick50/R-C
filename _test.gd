@@ -3855,6 +3855,7 @@ func fly_leg(leg: String, active: bool, tag: String, limit := 640.0) -> void:
 	var stage_t := 0.0
 	var lock_for := 0.0
 	var worst := 100.0
+	var out := Vector3.INF
 	while w.state in ["intro", "fly", "dead"] and t < limit:
 		await get_tree().process_frame
 		var d := get_process_delta_time()
@@ -3897,9 +3898,15 @@ func fly_leg(leg: String, active: bool, tag: String, limit := 640.0) -> void:
 		if doing in ["reach", "gate"] or (doing in ["collect", "locks"] and (aim == Vector3.INF or bd > 260.0)) or (doing == "strike" and (aim == Vector3.INF or bd > 70.0)):
 			aim = w.goal.global_position
 			if doing == "strike":
-				# Come at the ship from above, and break off before hitting it
-				if here.distance_to(aim) < 120.0:
-					aim = here + Vector3(0, 200, 0) + w.forward() * 80.0
+				# In a run: straight at it, off to one side before hitting it, out to where there is room to turn, and in again
+				if here.distance_to(aim) < 130.0 and out == Vector3.INF:
+					var side: Vector3 = w.look.x * (1.0 if randf() < 0.5 else -1.0)
+					out = aim + (w.forward() + side * 0.6 + Vector3.UP * 0.5).normalized() * 520.0
+				if out != Vector3.INF:
+					if here.distance_to(aim) > 400.0 or here.distance_to(out) < 90.0:
+						out = Vector3.INF
+					else:
+						aim = out
 			far = here.distance_to(aim) > 420.0
 		if aim == Vector3.INF:
 			aim = here + w.forward() * 100.0

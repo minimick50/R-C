@@ -28,7 +28,7 @@ var _root: Node3D
 var _hull: Node3D
 var _bubble: MeshInstance3D    # what the drones hold up around it
 var _body: StaticBody3D
-var _legs: Array[Node3D] = []
+var _legs: Stride
 var _cannons: Array[Node3D] = []
 var _vance: Humanoid
 var _eye: MeshInstance3D
@@ -70,12 +70,19 @@ func _build() -> void:
 		arm.add_child(m)
 		_cannons.append(arm)
 	# Four legs
-	for i in 4:
-		var sx := -1.0 if i % 2 == 0 else 1.0
-		var sz := -1.0 if i < 2 else 1.0
-		var hip := Build.pivot(_root, Vector3(2.1 * sx, 4.6, 1.8 * sz))
-		Models.skin(hip, "boss_juggernaut", "leg_%s_%s" % ["f" if sz > 0.0 else "b", "r" if sx > 0.0 else "l"])
-		_legs.append(hip)
+	_legs = Stride.new()
+	_legs.hull = _hull
+	_legs.upper = 2.35
+	_legs.lower = 4.77
+	_legs.ankle = 0.55
+	_legs.reach = 1.1
+	_legs.pace = 0.36
+	_legs.slump = Vector3(1.6, 0, 0)
+	_root.add_child(_legs)
+	for q in [Vector2(1, 1), Vector2(-1, -1), Vector2(-1, 1), Vector2(1, -1)]:
+		_legs.add_leg("boss_juggernaut", "r", Vector3(2.1 * q.x, -0.6, 1.8 * q.y), Vector3(4.4 * q.x, 0, 2.5 * q.y), Vector3(q.x, 0.6, 0.2 * q.y),
+			atan2(q.x, q.y * 0.9))
+	_legs.landed.connect(_footfall)
 	Build.light(_hull, Vector3(0, -1.5, 2.5), Color(1.0, 0.6, 0.35), 2.0, 14.0)
 	_body = StaticBody3D.new()
 	_body.collision_layer = 4
@@ -135,6 +142,8 @@ func activate() -> void:
 func _process(delta: float) -> void:
 	_anim += delta
 	_update_waves(delta)
+	_legs.floor_y = global_position.y
+	_legs.walk(delta)
 	if _dead:
 		return
 	if _player == null or not is_instance_valid(_player):
@@ -172,10 +181,6 @@ func _process(delta: float) -> void:
 			global_position += step.normalized() * min(step.length(), delta * 3.2)
 	global_position.y = Terrain.height_at(global_position.x, global_position.z)
 	var gait := _anim * 4.0 if moving else 0.0
-	for i in _legs.size():
-		var ph := gait + (PI if i == 1 or i == 2 else 0.0)
-		_legs[i].rotation.x = sin(ph) * 0.22
-		_legs[i].position.y = 4.6 + max(0.0, sin(ph)) * 0.25
 	_hull.position.y = 5.2 + abs(sin(gait)) * 0.12
 	_vance.rotation.y = sin(_anim * 0.7) * 0.4
 	_eye.visible = fmod(_anim, 1.6) < 1.3 or not active
@@ -352,6 +357,7 @@ func _wreck() -> void:
 		t.tween_interval(0.3)
 	t.tween_property(_hull, "position:y", 2.0, 0.6).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
 	t.parallel().tween_property(_hull, "rotation_degrees:z", 12.0, 0.6)
+	t.parallel().tween_property(_legs, "splay", 1.0, 0.5)
 	t.tween_callback(func():
 		FX.explosion(shield_point(), 6.0, Color(1.0, 0.6, 0.3))
 		FX.ring(global_position + Vector3.UP * 0.3, Color(1.0, 0.6, 0.3), 14.0, 0.8)
@@ -359,6 +365,12 @@ func _wreck() -> void:
 		_vance.visible = false
 		_eye.visible = false
 		defeated.emit())
+
+func _footfall(at: Vector3) -> void:
+	if _dead:
+		return
+	FX.dust(at + Vector3.DOWN * 0.4, 5, 0.8)
+	Sfx.play_at("land_hard", at, -7.0, 0.75)
 
 ## Where the level puts the escaping Director for the cutscene.
 func cockpit_position() -> Vector3:

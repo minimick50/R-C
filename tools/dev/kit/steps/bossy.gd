@@ -13,7 +13,7 @@ func run(L) -> void:
 	var big: float = {"excavator": 1.0, "juggernaut": 1.4, "executor": 1.75, "receiver": 2.2}[id]
 	if OS.get_environment("CC_FAR") != "": big *= float(OS.get_environment("CC_FAR"))
 	b.activate()
-	var calls := OS.get_environment("CC_CALL").split(",", false)
+	var calls := OS.get_environment("CC_CALL").split(",")
 	for i in 4:
 		if i < calls.size() and b.has_method(calls[i]):
 			b.call(calls[i])

@@ -2,11 +2,11 @@ class_name Receiver
 extends Node3D
 ## The Receiver: the Krell Board's bankruptcy machine. When the Board went insolvent, its receivership
 ## protocol woke up on its own and began repossessing every asset the Board had ever written down.
-## Verdance was the Board's first claim, so it came here first, in a four-legged walker the size of a
-## house. It speaks politely and never stops.
-## Its core sits inside a firewall dome. Two data ports hang on its flanks: Pip's Uplink hacks a port
-## open, and it stays open for a while. With both ports open the firewall drops, the walker kneels, and
-## the core can be hurt for a few seconds.
+## Verdance was the Board's first claim, so it came here first: a strongroom the size of a house on
+## six legs, with a vault door for a face and claws to take things with. It speaks politely and never stops.
+## Its core sits in the vault, behind a round door, and a firewall dome sits over all of it. Two data ports hang on its flanks: Pip's Uplink hacks a port
+## open, and it stays open for a while. With both ports open the firewall drops, the walker kneels, the
+## vault swings open and the core can be hurt for a few seconds.
 ## Phase 1: "final notice" missile strikes (red circles; get out) and stomp shockwaves (jump them).
 ## Phase 2 (two thirds health): repossession drones, and the repo sweep, a floor beam that goes all the
 ## way round (jump it). Phase 3 (one third): everything faster, double shockwaves, shorter port windows.
@@ -19,6 +19,7 @@ const MAX_HP := 4200.0
 const EXPOSED_TIME := 8.0
 const STAND_H := 6.5
 const KNEEL_H := 2.6
+const CORE_AT := Vector3(0, -0.1, 4.2)      # in the vault, just behind its door
 
 var display_name := "THE RECEIVER"
 var max_hp := MAX_HP
@@ -36,13 +37,17 @@ var exposed := false
 var _player: Player
 var _rig: Node3D
 var _hull: Node3D
-var _legs: Array = []          # [hip pivot, knee pivot, angle]
+var _legs: Stride
+var _claws: Array = []         # [arm, its jaw, which side]
 var _eye: MeshInstance3D
 var _core: MeshInstance3D
 var _core_light: OmniLight3D
 var _firewall: MeshInstance3D
 var _pods: Array[Node3D] = []
 var _body: StaticBody3D
+var _front: StaticBody3D
+var _door: Node3D
+var _swing: Tween
 var _core_target: Node3D
 var _ports: Array = []
 var _anim := 0.0
@@ -101,31 +106,45 @@ func _build() -> void:
 	var h := _home()
 	_rig.global_position = Vector3(h.x, floor_y, h.z)
 	_hull = Build.pivot(_rig, Vector3(0, STAND_H, 0))
-	# The chassis: a heavy armoured box with a sloped front, a sensor head and two missile pods
+	# The strongroom, a sensor head and two missile pods
 	Models.skin(_hull, "boss_receiver", "hull")
-	var head := Build.pivot(_hull, Vector3(0, 1.9, 3.0))
+	var head := Build.pivot(_hull, Vector3(0, 2.75, 3.0))
 	Models.skin(head, "boss_receiver", "head")
 	_eye = Build.box(head, Vector3(2.2, 0.45, 0.12), red, Vector3(0, 0.1, 1.22))
 	_eye.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	Build.label(_hull, "KRELL BOARD  -  OFFICE OF THE RECEIVER", Vector3(0, 3.6, 0), Color(1.0, 0.8, 0.3), 56)
+	Build.label(_hull, "KRELL BOARD  -  OFFICE OF THE RECEIVER", Vector3(0, 4.3, 0), Color(1.0, 0.8, 0.3), 56)
 	for side in [-1, 1]:
 		var pod := Build.pivot(_hull, Vector3(2.6 * side, 2.0, -1.8))
 		Models.skin(pod, "boss_receiver", "pod_r" if side > 0 else "pod_l")
 		_pods.append(pod)
-	# Four legs: hip pivots on the chassis corners, each with an upper strut and a lower strut
-	for k in 4:
-		var sx := -1.0 if k % 2 == 0 else 1.0
-		var sz := -1.0 if k < 2 else 1.0
-		var hip := Build.pivot(_hull, Vector3(3.6 * sx, -0.6, 3.0 * sz))
-		var upper := Build.pivot(hip, Vector3.ZERO)
-		Models.skin(upper, "boss_receiver", "upper_r" if sx > 0.0 else "upper_l")
-		var knee := Build.pivot(upper, Vector3(3.4 * sx, 1.8, 0))
-		Models.skin(knee, "boss_receiver", "knee_r" if sx > 0.0 else "knee_l")
-		_legs.append([hip, upper, knee, sx, sz])
-	# The core, inside the firewall dome
-	_core = Build.sphere(_hull, 1.4, Build.glow(Color(1.0, 0.5, 0.2), 1.2), Vector3(0, -1.9, 0.5), Vector3.ONE, 14)
+	_legs = Stride.new()
+	_legs.hull = _hull
+	_legs.upper = 3.6
+	_legs.lower = 7.0
+	_legs.ankle = 0.4
+	_legs.reach = 1.3
+	_legs.lift = 1.3
+	_legs.pace = 0.34
+	_legs.floor_y = floor_y
+	_legs.slump = Vector3(1.4, 0, 0)
+	_rig.add_child(_legs)
+	# The gap in the middle is for the data ports. The order is the one they step in: never two neighbours at once
+	for q in [[1.0, 3.4, 6.6], [-1.0, 1.6, 2.7], [1.0, -2.9, -5.8], [-1.0, 3.4, 6.6], [1.0, 1.6, 2.7], [-1.0, -2.9, -5.8]]:
+		_legs.add_leg("boss_receiver", "r", Vector3(3.9 * q[0], -0.6, q[1]), Vector3(7.7 * q[0], 0, q[2]), Vector3(q[0], 1.5, 0))
+	_legs.settle()
+	_legs.landed.connect(_footfall)
+	for side in [-1.0, 1.0]:
+		var arm := Build.pivot(_hull, Vector3(2.9 * side, -0.75, 4.4))
+		Models.skin(arm, "boss_receiver", "arm_r" if side > 0.0 else "arm_l")
+		var jaw := Build.pivot(arm, Vector3(0.1 * side, 0.12, 3.05))
+		Models.skin(jaw, "boss_receiver", "jaw_r" if side > 0.0 else "jaw_l")
+		_claws.append([arm, jaw, side])
+	# The core, behind the vault door
+	_door = Build.pivot(_hull, Vector3(-1.75, -0.1, 5.2))
+	Models.skin(_door, "boss_receiver", "door")
+	_core = Build.sphere(_hull, 1.2, Build.glow(Color(1.0, 0.5, 0.2), 1.2), CORE_AT, Vector3.ONE, 24)
 	_core.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_core_light = Build.light(_hull, Vector3(0, -2.8, 0.5), Color(1.0, 0.5, 0.2), 1.0, 14.0)
+	_core_light = Build.light(_hull, Vector3(0, -2.6, -0.6), Color(1.0, 0.5, 0.2), 1.0, 14.0)
 	_firewall = Ward.bubble(_hull, 6.4, Color(1.0, 0.42, 0.18), Vector3(0, -0.4, 0.3), Vector3(1, 0.75, 1.05), 1.2)
 	# Two data ports on the flanks, just outside the firewall, low enough to see from the floor
 	for side in [-1, 1]:
@@ -144,11 +163,16 @@ func _build() -> void:
 	_body.collision_layer = 8
 	_body.collision_mask = 0
 	_hull.add_child(_body)
-	Build.collider_box(_body, Vector3(7.0, 3.0, 10.0), Vector3(0, 0.3, 0.8))
+	Build.collider_box(_body, Vector3(7.0, 3.0, 7.0), Vector3(0, 0.3, -0.7))
+	_front = StaticBody3D.new()                 # out of the way while the door is open
+	_front.collision_layer = 8
+	_front.collision_mask = 0
+	_hull.add_child(_front)
+	Build.collider_box(_front, Vector3(7.0, 3.0, 3.0), Vector3(0, 0.3, 4.3))
 	_core_target = CoreTarget.new()
 	_core_target.boss = self
 	_hull.add_child(_core_target)
-	_core_target.position = Vector3(0, -1.9, 0.5)
+	_core_target.position = CORE_AT
 	_core_target.add_to_group("damageable")
 	_beam_pivot = Node3D.new()
 	add_child(_beam_pivot)
@@ -228,14 +252,24 @@ func _expose() -> void:
 	Ward.down(_firewall)
 	_core.material_override = Build.glow(Color(1.0, 0.85, 0.5), 6.0)
 	_core_light.light_energy = 3.0
+	_core_light.position = CORE_AT + Vector3(0, 0, 2.4)
+	_swing_door(true)
 	Sfx.play_at("shield", body_position(), 4.0, 0.5)
 	Sfx.play("explode", -2.0, 0.6)
 	if _player:
 		_player.shake(0.5)
 	if _hint_t <= 3.0:
 		_hint_t = 10.0
-		Game.say("Pip", ["Firewall's down! It's kneeling - hit the core, the big glowing thing underneath!",
+		Game.say("Pip", ["Firewall's down! It's kneeling - hit the core, the big glowing thing in the vault!",
 			"Both ports! It's open! Everything at the core, Jax!", "I own its legs for eight seconds. Make them count!"].pick_random())
+
+func _swing_door(wide: bool) -> void:
+	if _swing:
+		_swing.kill()
+	_front.collision_layer = 0 if wide else 8
+	_swing = create_tween()
+	_swing.tween_property(_door, "rotation:y", -1.8 if wide else 0.0,
+		0.5 if wide else 0.35).set_trans(Tween.TRANS_BACK if wide else Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 
 func _close() -> void:
 	exposed = false
@@ -243,6 +277,8 @@ func _close() -> void:
 	Ward.up(_firewall)
 	_core.material_override = null
 	_core_light.light_energy = 1.0
+	_core_light.position = Vector3(0, -2.6, -0.6)
+	_swing_door(false)
 	for p in _ports:
 		var pt := p as Port
 		if pt.open:
@@ -260,15 +296,19 @@ func _process(delta: float) -> void:
 			return
 		_player = ps[0]
 	_state_t += delta
+	_legs.walk(delta)
 	if _dead:
 		return
 	_firewall.rotation.y += delta * 0.5
 	var want_h := KNEEL_H if exposed else STAND_H
 	_height = lerpf(_height, want_h, clampf(delta * 3.0, 0.0, 1.0))
 	_hull.position.y = _height + sin(_anim * 2.0) * 0.08
-	_update_legs()
+	_update_claws()
 	if exposed:
 		_exposed_t -= delta
+		# It comes round to face whoever broke in, door open, and goes on dragging itself after them
+		var way := _player.global_position - _rig.global_position
+		_rig.rotation.y = lerp_angle(_rig.rotation.y, atan2(way.x, way.z), clampf(delta * (5.0 if _state_t < 1.0 else 1.2), 0.0, 1.0))
 		if int(_anim * 8.0) % 3 == 0:
 			FX.sparks(core_position(), Color(1.0, 0.75, 0.4), 2, 3.0)
 		if _exposed_t <= 0.0:
@@ -315,19 +355,21 @@ func _physics_process(delta: float) -> void:
 	_update_beams(delta)
 	_update_waves(delta)
 
-func _update_legs() -> void:
-	## Walking gait: legs lift in diagonal pairs; kneeling folds them out flat.
+## The claws weigh the air while it walks and hang when it kneels; the jaws snap now and then, one after the other.
+func _update_claws() -> void:
 	var kneel := clampf((STAND_H - _height) / (STAND_H - KNEEL_H), 0.0, 1.0)
-	var moving := _state == "idle" and active
-	for i in _legs.size():
-		var l: Array = _legs[i]
-		var upper: Node3D = l[1]
-		var knee: Node3D = l[2]
-		var sx: float = l[3]
-		var phase_off := 0.0 if (i == 0 or i == 3) else PI
-		var lift := maxf(0.0, sin(_anim * 3.0 + phase_off)) * 0.25 if moving else 0.0
-		upper.rotation.z = (lift + kneel * 0.5) * sx
-		knee.rotation.z = (-lift * 1.6 + kneel * 0.3) * sx
+	for c in _claws:
+		var side: float = c[2]
+		var snap := maxf(0.0, sin(_anim * 1.7 + side * 1.2)) ** 12.0
+		(c[0] as Node3D).rotation = Vector3(-0.1 + sin(_anim * 1.1 + side) * 0.12 + kneel * 0.2,
+			side * (0.22 + sin(_anim * 0.8 + side * 2.0) * 0.12 + kneel * 0.7), 0)
+		(c[1] as Node3D).rotation.y = side * (-0.42 * (1.0 - kneel * 0.4) + 0.42 * snap)
+
+func _footfall(at: Vector3) -> void:
+	if _dead:
+		return
+	FX.dust(Vector3(at.x, floor_y + 0.15, at.z), 4, 0.8)
+	Sfx.play_at("land_hard", at, -9.0, 0.85)
 
 func _choose_attack() -> void:
 	var pattern: Array
@@ -551,11 +593,7 @@ func _fall() -> void:
 	tw.tween_property(_hull, "position:y", 1.6, 1.4).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
 	tw.parallel().tween_property(_hull, "rotation:z", 0.18, 1.4)
 	tw.parallel().tween_property(_hull, "rotation:x", 0.12, 1.4)
-	tw.parallel().tween_method(func(k: float):
-		for l in _legs:
-			var sx: float = l[3]
-			(l[1] as Node3D).rotation.z = sx * (0.5 + k * 0.4)
-			(l[2] as Node3D).rotation.z = sx * (0.3 + k * 0.3), 0.0, 1.0, 1.4)
+	tw.parallel().tween_property(_legs, "splay", 1.0, 0.9)
 	tw.tween_callback(func():
 		FX.ring(wreck_position() + Vector3.UP * 0.2, Color(1.0, 0.6, 0.3), 16.0, 0.8)
 		FX.explosion(body_position(), 3.0, Color(1.0, 0.55, 0.25))
@@ -581,10 +619,9 @@ func rest_wrecked() -> void:
 	_hull.position.y = 1.6
 	_hull.rotation.z = 0.18
 	_hull.rotation.x = 0.12
-	for l in _legs:
-		var sx: float = l[3]
-		(l[1] as Node3D).rotation.z = sx * 0.9
-		(l[2] as Node3D).rotation.z = sx * 0.6
+	_legs.splay = 1.0
+	_legs.settle()
+	_door.rotation.y = -1.8
 	_firewall.visible = false
 	_eye.material_override = Build.mat(Color(0.15, 0.12, 0.12), 0.7)
 	_core.material_override = Build.mat(Color(0.2, 0.18, 0.16), 0.6)

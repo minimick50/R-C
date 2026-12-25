@@ -166,8 +166,9 @@ def shin(a, b, r, main, accent, out, ground, foot=1.0):
             clay(DARK, toe_shape, *fbox, 0.075 * fr, 1500), clay(accent, toe_plate, *fbox, 0.06 * fr, 500), clay(STEEL, claws, *fbox, 0.055 * fr, 500)]
 
 
-def leg(hip, kn, ankle, ground, r, main, accent, foot=1.0):
-    """A whole leg in one piece."""
-    out = unit(g(kn) * V(1, 1, 0) - g(hip) * V(1, 1, 0))
-    side = V(-out[1], out[0], 0)
-    return thigh(hip, kn, r, main, accent) + knee(kn, r * 0.95, main, accent, side, out) + shin(kn, ankle, r * 1.05, main, accent, out, ground, foot)
+def hung(upper, lower, ankle, r, main, accent):
+    """A leg in the three parts that the game bends (scripts/combat/stride.gd): each hangs straight down from its own joint, the way it bends towards -Z."""
+    back, side = V(0, 1, 0), V(1, 0, 0)
+    calf = shin((0, 0, 0), (0, -lower, 0), r * 1.05, main, accent, back, -lower - ankle)
+    paw = shin((0, lower, 0), (0, 0, 0), r * 1.05, main, accent, V(0, -1, 0), -ankle)
+    return thigh((0, 0, 0), (0, -upper, 0), r, main, accent, back), knee((0, 0, 0), r * 0.95, main, accent, side, back) + calf[:4], paw[4:]

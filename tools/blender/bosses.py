@@ -62,11 +62,6 @@ class Boss(Thing):
         self.add(name + "_r", pieces)
         self.add(name + "_l", mirror_x(pieces))
 
-    def corners(self, name, fn):
-        """fn(sz) gives the +X leg for front (1) or back (-1)."""
-        for sz, n in ((1, "f"), (-1, "b")):
-            self.pair(name + "_" + n, fn(sz))
-
     def done(self, distance=0.8, place=None, view=((0, 3, 0), 14.0, -32)):
         bpy.context.view_layer.update()
         obs = list(self.obs.values())
@@ -230,9 +225,10 @@ if want("juggernaut"):
     b += [tb("metal_frame", [(-0.95, 1.95, 2.05), (0.95, 1.95, 2.05)], [0.06, 0.06], 10)]
     t.add("hull", b)
     t.pair("arm", [el("dark_trim", (0, 0, 0), (0.62, 0.62, 0.62)), rg("metal_frame", (0.1, 0, 0), (1, 0, 0), 0.5, 0.12, 28), hl(lambda x, y, z: "paint_red" if 0.2 < z < 0.45 else "paint_krell", [(-0.3, (0, 0.36, 0.36)), (0.2, (0, 0.5, 0.48)), (1.4, (0, 0.48, 0.46)), (2.0, (0, 0.34, 0.34))], 4.0, 0.16, 28), cy("metal_frame", (0, 0, 1.9), (0, 0, 3.3), 0.24, 0.2, 24), rg("dark_trim", (0, 0, 2.3), (0, 0, 1), 0.24, 0.06, 24), rg("dark_trim", (0, 0, 2.6), (0, 0, 1), 0.23, 0.06, 24), cy("steel_drill", (0, 0, 3.15), (0, 0, 3.4), 0.32, 0.35, 24), cy("glow_vent", (0, 0, 3.38), (0, 0, 3.41), 0.2, 0.2), tb("rubber_hose", [(0.2, 0.4, -0.1), (0.4, 0.7, 0.8), (0.15, 0.3, 1.9)], [0.08] * 3, 8)])
-    t.corners("leg", lambda sz: mech.leg((0, 0, 0), (2.2, 0.72, 0.4 * sz), (2.2, -4.05, 0.42 * sz), -4.6, 0.60, "paint_krell", "paint_red"))
+    for part, q in zip(("thigh_r", "shin_r", "foot_r"), mech.hung(2.35, 4.77, 0.55, 0.60, "paint_krell", "paint_red")):
+        t.add(part, q)
     t.add("drone", [el("paint_krell", (0, 0.05, 0), (0.6, 0.42, 0.6), 24, 14), cy("dark_trim", (0, -0.1, 0), (0, 0.04, 0), 0.72, 0.74, 32), cy("metal_frame", (0, -0.25, 0), (0, -0.1, 0), 0.4, 0.55), el("glow_blue", (0, -0.33, 0), (0.24, 0.16, 0.24), 18, 10), bx("metal_frame", (0, 0.42, 0), (0.3, 0.16, 0.3), 0.5)] + [bx("metal_frame", (0.85 * s, 0.05, 0), (0.55, 0.06, 0.3), 0.5, (0, 0, 12 * s)) for s in (1, -1)])
-    t.done(1.0, {"hull": (0, 5.2, 0), "arm_r": (2.6, 5.1, 0.8), "arm_l": (-2.6, 5.1, 0.8), "leg_f_r": (2.1, 4.6, 1.8), "leg_f_l": (-2.1, 4.6, 1.8), "leg_b_r": (2.1, 4.6, -1.8), "leg_b_l": (-2.1, 4.6, -1.8), "drone": (5.5, 7, 0)}, ((0, 3.6, 0.5), 19.0, -34))
+    t.done(1.0, {"hull": (0, 5.2, 0), "arm_r": (2.6, 5.1, 0.8), "arm_l": (-2.6, 5.1, 0.8), "thigh_r": (4.6, 7.0, 0), "shin_r": (6.4, 7.0, 0), "foot_r": (6.4, 1.0, 0), "drone": (5.5, 9, 0)}, ((0, 3.6, 0.5), 19.0, -34))
 
 if want("warden"):
     t = Boss("boss_warden")
@@ -734,9 +730,23 @@ if want("receiver"):
         lap = 0.13 * (((Q[:, 2] + 4.6) / 2.35) % 1.0)
         return smax((k - 1.0) * 1.5 - lap, -1.15 - Q[:, 1], 0.12)
 
-    def shell(Q):
-        d = carapace(Q)
-        return np.maximum(d, -(np.hypot(Q[:, 0], Q[:, 1] + 0.1) - 1.95 + 10.0 * (Q[:, 2] < 4.1)))
+    hollow = lambda Q, r=1.6: np.maximum(np.hypot(Q[:, 0], Q[:, 1] + 0.1) - r, 2.6 - Q[:, 2])      # the room behind the door, where the core is
+    kept = lambda f, r=1.6: lambda Q: np.maximum(f(Q), -hollow(Q, r))
+    shell = kept(carapace, 1.9)
+
+    def lining(Q):
+        r = np.hypot(Q[:, 0], Q[:, 1] + 0.1)
+        d = np.maximum(np.abs(r - 1.62) - 0.07, np.abs(Q[:, 2] - 3.85) - 1.3)
+        back = np.maximum(r - 1.66, np.abs(Q[:, 2] - 2.62) - 0.08)
+        k = math.tau / 8
+        a = np.arctan2(Q[:, 1] + 0.1, Q[:, 0])
+        a = a - np.round(a / k) * k
+        ribs = np.maximum(np.maximum(np.abs(r * np.sin(a)) - 0.09, np.abs(r - 1.5) - 0.12), np.abs(Q[:, 2] - 3.85) - 1.25)
+        return np.min(np.stack([d, back, ribs]), axis=0)
+
+    def gilt(Q):
+        q = Q + V(0, 0.1, 0)
+        return np.min(np.stack([hoop(q, (0, 0, z), Z, 1.42, 0.07) for z in (2.95, 3.85, 4.75)]), axis=0)
 
     def rivets(Q):
         P = sym(Q)
@@ -760,15 +770,15 @@ if want("receiver"):
         return np.maximum(band, np.abs(((along + Q[:, 1]) / 0.72) % 1.0 - 0.5) * 0.72 - 0.17)
 
     def under(Q):
-        """The keel: hip blocks, and the cradle the core hangs in."""
+        """The keel: hip blocks, and the grate its furnace breathes through."""
         P = sym(Q)
         d = box(P, (0, -1.15, 0.2), (2.7, 0.35, 4.0), 0.2)
         for z in (3.4, 1.6, -2.9):
             d = np.minimum(d, np.minimum(cap(P, (1.6, -0.95, z), (3.5, -0.6, z), 0.5, 0.56), disc(P, (3.55, -0.6, z), X, 0.68, 0.24, 0.06)))
         for a in np.arange(4) * math.tau / 4 + math.tau / 8:
             c, n = math.cos(a), math.sin(a)
-            d = np.minimum(d, chain(Q, [(1.9 * c, -1.3, 0.5 + 1.9 * n), (1.98 * c, -2.1, 0.5 + 1.98 * n), (1.45 * c, -3.05, 0.5 + 1.45 * n)], [0.2, 0.17, 0.05], 0.05))
-        return np.minimum(d, hoop(Q, (0, -1.9, 0.5), Y, 1.98, 0.13))
+            d = np.minimum(d, chain(Q, [(1.8 * c, -1.3, -0.6 + 1.8 * n), (1.8 * c, -1.85, -0.6 + 1.8 * n), (1.25 * c, -2.3, -0.6 + 1.25 * n)], [0.2, 0.17, 0.05], 0.05))
+        return np.minimum(d, hoop(Q, (0, -1.62, -0.6), Y, 1.8, 0.13))
 
     def boxes(Q):
         """The front of every deposit box, in rows between the legs."""
@@ -799,8 +809,10 @@ if want("receiver"):
         for at in (1.38, 0.62):
             d = groove(d, r - at, 0.05, 0.07)
         hinge = np.min(np.stack([cap(Q, (-1.75, y - 0.18, 5.15), (-1.75, y + 0.18, 5.15), 0.2) for y in (-0.75, 0.55)] + [box(Q, (-1.4, y, 5.3), (0.45, 0.13, 0.14), 0.04) for y in (-0.75, 0.55)]), axis=0)
-        frame_ = np.maximum(np.abs(r - 1.86) - 0.17, np.abs(Q[:, 2] - 4.98) - 0.24)
-        return np.min(np.stack([d, hinge, frame_]), axis=0)
+        return np.minimum(d, hinge)
+
+    def frame_(Q):
+        return np.maximum(np.abs(np.hypot(Q[:, 0], Q[:, 1] + 0.1) - 1.86) - 0.17, np.abs(Q[:, 2] - 4.98) - 0.24)
 
     def lock(Q):
         """Bolts all round the door and the big wheel in the middle."""
@@ -819,12 +831,17 @@ if want("receiver"):
         return np.min(np.stack([d, wheel, cap(q, (0, 0, 5.4), (0, 0, 5.98), 0.2, 0.16)]), axis=0)
 
     span((-4.6, -3.6, -5.4), (4.6, 2.6, 6.6))
-    b = [piece("plates_hull", shell, 12000, 0.07, 0.2), piece("metal_frame", rivets, 5200, 0.04, 0.13), piece("paint_krell", skirt, 4200, 0.055, 0.16), piece("dark_trim", chevrons, 4200, 0.045, 0.14), piece("metal_frame", under, 9000, 0.06, 0.18),
-         piece("dark_trim", rack, 3000, 0.06, 0.18), piece("plates_hull", boxes, 6000, 0.04, 0.13), piece("brass_trim", pulls, 7000, 0.022, 0.08), piece("metal_frame", door, 7000, 0.045, 0.15), piece("brass_trim", lock, 7000, 0.035, 0.12),
+    b = [piece("plates_hull", shell, 12000, 0.07, 0.2), piece("metal_frame", lining, 4200, 0.05, 0.13), piece("brass_trim", gilt, 1800, 0.04, 0.12), piece("metal_frame", frame_, 2200, 0.05, 0.15), piece("metal_frame", rivets, 5200, 0.04, 0.13), piece("paint_krell", kept(skirt), 4200, 0.055, 0.16), piece("dark_trim", kept(chevrons), 4200, 0.045, 0.14), piece("metal_frame", kept(under), 9000, 0.06, 0.18),
+         piece("dark_trim", kept(rack), 3000, 0.06, 0.18), piece("plates_hull", boxes, 6000, 0.04, 0.13), piece("brass_trim", pulls, 7000, 0.022, 0.08),
+         cy("glow_vent", (0, -1.62, -0.6), (0, -1.46, -0.6), 1.5, 1.5, 32),
          cy("dark_trim", (0, 1.6, -3.4), (0, 2.9, -3.8), 0.42, 0.34), rg("metal_frame", (0, 2.9, -3.8), (0, 1, -0.3), 0.34, 0.08, 28), cy("dark_trim", (0, 1.6, 3.0), (0, 2.2, 3.0), 0.75, 0.6, 28), rg("metal_frame", (0, 2.0, 3.0), (0, 1, 0), 0.72, 0.09, 32)]
     for s in (1, -1):
         b += [el("glow_lamp", (2.55 * s, 0.55, 4.72), (0.32, 0.28, 0.2), 18, 10), rg("metal_frame", (2.55 * s, 0.55, 4.7), (0.25 * s, 0.1, 1), 0.33, 0.07, 26, 6), tb("rubber_hose", [(1.0 * s, 1.75, -2.6), (2.0 * s, 2.3, -3.5), (2.6 * s, 1.2, -3.9)], [0.13] * 3, 10), bx("glow_vent", (1.1 * s, 0.5, -4.52), (1.1, 0.5, 0.12), 0.4, n=4)]
     t.add("hull", b)
+    # The door turns on its hinge, so it is modelled about it
+    hinge_ = V(-1.75, -0.1, 5.2)
+    span((-0.9, -2.4, -0.9), (4.2, 2.4, 1.2))
+    t.add("door", [piece("metal_frame", lambda Q: door(Q + hinge_), 7000, 0.045, 0.15), piece("brass_trim", lambda Q: lock(Q + hinge_), 7000, 0.035, 0.12)])
     t.add("head", [hl(lambda x, y, z: "paint_krell" if y > 0.55 else "plates_hull", [(-1.3, (0, 1.0, 0.6)), (-0.8, (0, 1.45, 0.82)), (0.6, (0, 1.5, 0.82)), (1.15, (-0.05, 1.3, 0.65))], 4.5, 0.2, 36), bx("dark_trim", (0, 0.1, 1.12), (2.5, 0.68, 0.2), 0.4), cy("metal_frame", (0.9, 0.7, -0.5), (0.95, 1.9, -0.7), 0.06, 0.03), el("glow_red", (0.95, 1.95, -0.7), (0.09, 0.09, 0.09), 10, 8)] + [bx("metal_frame", (1.5 * s, 0.05, 0.1), (0.3, 0.7, 0.9), 0.5) for s in (1, -1)])
     t.pair("pod", [bx("plates_hull", (0, 0, 0), (1.9, 1.35, 2.7), 0.3, n=8), bx("paint_krell", (0, 0.05, -1.3), (1.7, 1.0, 0.2), 0.35), bx("dark_trim", (0, 0.66, 0), (1.6, 0.16, 2.3), 0.3)] + [q for k in range(4) for q in (rg("metal_frame", (-0.45 + (k % 2) * 0.9, 0.76, -0.6 + (k // 2) * 1.2), (0, 1, 0), 0.25, 0.06, 22, 6), tb("paint_red", [(-0.45 + (k % 2) * 0.9, 0.62, -0.6 + (k // 2) * 1.2), (-0.45 + (k % 2) * 0.9, 0.78, -0.6 + (k // 2) * 1.2), (-0.45 + (k % 2) * 0.9, 0.98, -0.6 + (k // 2) * 1.2)], [0.18, 0.18, 0.01], 14))])
 
@@ -900,7 +917,7 @@ if want("receiver"):
     span((-1.4, -0.7, -1.4), (1.4, 0.6, 1.4))
     t.add("foot_r", [piece("metal_frame", hoof, 1800, 0.034, 0.11)])
     t.pair("port", [bx("dark_trim", (-0.35, 0, 0), (0.8, 1.5, 1.5), 0.35, n=7), cy("plates_hull", (-1.8, 0, 0), (-0.6, 0, 0), 0.55, 0.65, 24), rg("paint_krell", (0.0, 0, 0), (1, 0, 0), 0.72, 0.1, 36), *bolts([(0.05, y, z) for y in (-0.6, 0.6) for z in (-0.6, 0.6)], 0.09, (0.5, 1, 1))])
-    pl = {"hull": (0, 8, 0), "head": (0, 10.5, 3), "pod_r": (2.6, 10, -1.8), "pod_l": (-2.6, 10, -1.8), "arm_r": (2.9, 7.3, 4.4), "arm_l": (-2.9, 7.3, 4.4), "jaw_r": (3.0, 7.3, 7.45), "jaw_l": (-3.0, 7.3, 7.45), "thigh_r": (7.4, 8.0, 0), "shin_r": (9.2, 8.0, 0), "foot_r": (9.2, 1.0, 0), "port_r": (6.6, 6.4, -0.5)}
+    pl = {"hull": (0, 8, 0), "head": (0, 10.75, 3), "door": (-1.75, 7.9, 5.2), "pod_r": (2.6, 10, -1.8), "pod_l": (-2.6, 10, -1.8), "arm_r": (2.9, 7.3, 4.4), "arm_l": (-2.9, 7.3, 4.4), "jaw_r": (3.0, 7.3, 7.45), "jaw_l": (-3.0, 7.3, 7.45), "thigh_r": (7.4, 8.0, 0), "shin_r": (9.2, 8.0, 0), "foot_r": (9.2, 1.0, 0), "port_r": (6.6, 6.4, -0.5)}
     t.done(1.5, pl, ((0, 5.8, 1), 31.0, -32))
 
 if want("thunderhead"):

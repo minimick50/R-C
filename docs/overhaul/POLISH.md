@@ -6,9 +6,9 @@ The game is complete. These sessions make what is there better: worst things fir
 
 STATE: working
 SESSION: 1 of 32
-DOING: the walk from the ship to Mossgate, the first fight and the first reward
+DOING: full regression, then the fourth release of the session (robots helped out of what settles round them)
 PUBLISHED: main 8592028; first zip 74,004,642 bytes, sha256 5bbd6ff7d43a3ab308d605221485c646b3a01201c9a6afc54ee941372a75c80e; second zip 33,676,777 bytes, sha256 a8c0431af8479666c7d10dba2445ba1bb89101a1ab6f3c7d5942f507513363aa
-NEXT: a fresh look at every world, worst first; and see where space is being wasted (see "Size")
+NEXT: the bosses that share one four-legged body; then the first fight and the first reward on Verdance
 
 Keep these five lines true. Set STATE to `working`, with the session's number, as the first thing after the recovery check, commit it and push it. Set it to `finished` as the last thing. A session that opens on
 `working` knows that the one before it was cut off, and DOING says in the middle of what.
@@ -76,7 +76,8 @@ Cross off, add, reorder.
 - [x] The thirteen extra lands: all looked at on 25 December, the five weakest rebuilt. Oriel, Solenne, Tessaly, Embrys, Vesper and Verdance hold up; Kaldra still has empty corners in the south and far west
 - [ ] Undermail halls: floors tiled on 25 December; look at the halls with machines, the pits, and the people. The ship's cabin is good as it is (the bunting is plain until the pastimes are won)
 - [x] Rivers and chasms: looked at on 25 December. Banks grow on Verdance and Haven now; the shaded cliffs of Vesper are no longer black
-- [ ] Bosses, all thirteen: does each fight read clearly, is it fair, does it look as good as its arena
+- [ ] Bosses: ten of the thirteen seen side by side on 25 December (`pic bosses`, CC_BOSS=names). The models are sound, but the Excavator, the Juggernaut, the Executor and the Receiver are all a machine on four legs: give some of them a body of
+  their own, without losing detail or changing how the fight works. Not yet looked at: the Grand Sorter, the Wheel, Korr, and all the fights in their arenas
 - [ ] Combat feel: hits, knock-back, sounds, enemies that are only a nuisance
 - [ ] Flying: every leg and patrol flown and watched; slow or repetitive stages
 - [ ] Conversations and scenes: camera, where people look, anything that runs on too long

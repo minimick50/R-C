@@ -281,3 +281,9 @@ Looked at all thirteen extra lands from behind Jax and from the air (`lands.sh w
 - Dust was hardly to be seen on any world: the picture of a puff is as dark as smoke, and it faded from its first moment. `FX.dust` has a lighter paint of its own (`_dust_material`), hangs for a moment, and takes the colour of the world's ground from `FX.EARTH` when it is
   asked for plain dust. `pic brawl` shows a slam, two wrecks and a stop.
 - The little portrait in conversations uses the game's own edge smoothing, at twice the size: another setting made every material be prepared a second time, just as the first conversation opened. Not measured on a real graphics card.
+
+### Session 4 (25 December, evening)
+- **What one walks on**: `Underfoot` keeps a map of every board, slab and plate, by the picture on it (`SOUND`). `Weld` shows it each piece before joining (`learn`), and one background job finishes it (`work`). `Player._surface()` asks it first; until it is ready, and
+  on open ground, the world's own ground and roads decide. Before, whatever stood 30 cm above the land rang like metal, stone ruins and wooden piers alike. Wood is a soft thump with a knock over it (`_tread`). `tools/dev/treads.gd` draws the map of a world.
+- **Sounds on time**: 40 takes swelled up for up to 0.6 s before the blow came, a hammer hit and a big explosion among them. `tools/audio/start_sfx.py` finds where each really begins and writes "from" into `index.json`; `Sfx` starts there. The recordings are untouched.
+- `shimmer.gd` goes indoors with CC_IN=undermail or cabin. `pic film` uses real edge smoothing; the mist near the sun in space glows in the nebula's colour.

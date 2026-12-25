@@ -39,6 +39,7 @@ void fragment() {
 	vec4 at = INV_PROJECTION_MATRIX * vec4(SCREEN_UV * 2.0 - 1.0, z, 1.0);
 	a *= clamp((-at.z / at.w + VERTEX.z) / 45.0, 0.0, 1.0);
 	vec3 c = mix(tint_a.rgb, tint_b.rgb, smoothstep(0.3, 0.7, v_odd + (n - 0.5))) * (0.55 + 0.8 * n);
-	ALBEDO = c + sun_color.rgb * v_sun * 0.55;
+	// Lit from behind it glows in its own colour. White light alone over the dark of space is a dirty grey.
+	ALBEDO = c * (1.0 + v_sun * 2.6) + sun_color.rgb * v_sun * 0.16;
 	ALPHA = a * v_k * thick;
 }

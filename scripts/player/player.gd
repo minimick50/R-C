@@ -651,6 +651,8 @@ func _step(delta: float) -> void:
 			if is_on_floor() and not swimming and wish.length() < 0.05 and model.speed > 6.2 and hv.length() < model.speed - 0.3 and _skid_in <= 0.0:
 				_skid_in = 0.6
 				model.skid()
+				_tread(-8.0)
+				get_tree().create_timer(0.09, false).timeout.connect(_tread.bind(-11.0))
 				FX.dust(global_position + Basis(Vector3.UP, _facing) * Vector3(0, 0.05, 0.3), 4, 0.4)
 	if wind != Vector3.ZERO:
 		if gliding:
@@ -893,18 +895,48 @@ func _boots(strength: float, time: float) -> void:
 	model.set_boot_glow(true, strength)
 	_boot_t = maxf(_boot_t, time)
 
+## What it is that he walks on: water, wood, metal, stone, sand, snow, grass or dirt.
 func _surface() -> String:
-	if global_position.y < Water.level_at(global_position) + 0.2:
-		return "foot_water"
-	if global_position.y > Terrain.height_at(global_position.x, global_position.z) + 0.3:
-		return "foot_metal"
-	return {"verdance": "foot_grass", "haven": "foot_grass", "seren": "foot_grass", "halcyon": "foot_metal", "tessaly": "foot_snow", "solenne": "foot_sand",
-		"oriel": "foot_sand", "kaldra": "foot_dirt", "farthing": "foot_grass", "jubilee": "foot_grass"}.get(Game.location, "foot_stone")
+	var at := global_position
+	if at.y < Water.level_at(at) + 0.2:
+		return "water"
+	var here := Underfoot.at(at)
+	if here != "":
+		return here
+	if at.y > 500.0:
+		return "metal" if at.y > 740.0 else "stone"       # aboard the ship, and in the sorting stations
+	if is_on_floor() and get_slide_collision_count() > 0:
+		var on := get_last_slide_collision().get_collider() as AnimatableBody3D
+		if on and Underfoot.of_body(on) != "":
+			return Underfoot.of_body(on)
+	if at.y > Terrain.height_at(at.x, at.z) + 0.3:
+		return "stone"
+	var ground: String = {"verdance": "grass", "haven": "grass", "seren": "grass", "halcyon": "metal", "tessaly": "snow", "solenne": "sand",
+		"oriel": "sand", "kaldra": "dirt", "farthing": "grass", "jubilee": "grass"}.get(Game.location, "stone")
+	if ground == "grass" and Cliffs.ROCK.has(Game.location):
+		var here2 := Vector2(at.x, at.z)
+		if Game.location in ["farthing", "jubilee"]:
+			# Their squares are cobbled; the lanes between them are earth
+			if (Postlands.path_distance(here2) if Game.location == "farthing" else Fairground.path_distance(here2)) < 2.0:
+				return "dirt"
+			ground = "stone" if float(Cliffs.path_of(Game.location).call(here2)) < 0.5 else "grass"
+		elif float(Cliffs.path_of(Game.location).call(here2)) < 2.0:
+			return "dirt"
+	return ground
+
+func _tread(volume_db: float) -> void:
+	var what := _surface()
+	if what == "wood":
+		# A board gives a dull thump, and a knock
+		Sfx.play("foot_dirt", volume_db + 1.0, 1.25)
+		Sfx.play("foot_stone", volume_db - 9.0, 0.5)
+	else:
+		Sfx.play("foot_" + what, volume_db)
 
 func _on_step(run: float) -> void:
 	if not is_on_floor() or _dash_t > 0.0:
 		return
-	Sfx.play(_surface(), lerpf(-15.0, -9.0, run))
+	_tread(lerpf(-15.0, -9.0, run))
 	if run > 0.8:
 		FX.dust(global_position, 1, 0.3, Color(0.75, 0.7, 0.62, 0.3), 0.6)
 
@@ -912,7 +944,7 @@ func _check_landing() -> void:
 	var on := is_on_floor()
 	if on and not _was_floor and _fall_v > 4.0:
 		_jump_cut_ok = false
-		Sfx.play(_surface(), -6.0)
+		_tread(-6.0)
 		if _fall_v > 10.0:
 			Sfx.play("land_soft" if _fall_v < 17.0 else "land_hard", -6.0)
 			FX.dust(global_position, 8, 0.6, Color(0.75, 0.7, 0.62, 0.5), 2.6)

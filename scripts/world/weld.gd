@@ -104,11 +104,13 @@ func _choose() -> void:
 	if _todo.is_empty():
 		_held.clear()
 		_frames = 0
+		Underfoot.work()
 		_stage = Stage.WATCHING
 		return
 	var m: Variant = _todo.pop_back()
 	if not is_instance_valid(m) or not m.is_inside_tree():
 		return
+	Underfoot.learn(m)
 	var home := _home(m, get_parent())
 	if home:
 		_seen[m] = [_within(home, m), m.material_override, m.mesh, m.cast_shadow, m.visibility_range_end, home]
@@ -428,6 +430,7 @@ func _wear_thinned() -> void:
 			return
 
 func _exit_tree() -> void:
+	Underfoot.forget()
 	for job in _thinning:
 		WorkerThreadPool.wait_for_task_completion(job[0])
 	_thinning.clear()

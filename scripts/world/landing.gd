@@ -176,6 +176,13 @@ func _place(out: Vector2, deg: float, far: float, r: float, seen := false) -> Ve
 func _in_view(p: Vector2) -> bool:
 	var hatch: Vector3 = w.markers["ship_hatch"].global_position if "markers" in w and w.markers.has("ship_hatch") else Vector3(at.x, 0, at.y)
 	var from := Vector3(hatch.x, Terrain.height_at(hatch.x, hatch.z) + 1.7, hatch.z)
+	# Not in front of another board either, nor behind it, from the hatch or from where that one is read
+	for o: Node3D in get_tree().get_nodes_in_group("notice"):
+		var there := Vector2(o.global_position.x, o.global_position.z)
+		var face := there + Vector2(o.global_basis.z.x, o.global_basis.z.z) * 7.0
+		if p.distance_to(there) < 4.6 or p.distance_to(Geometry2D.get_closest_point_to_segment(p, face, there)) < 2.4 \
+				or p.distance_to(Geometry2D.get_closest_point_to_segment(p, Vector2(from.x, from.z), there)) < 2.2:
+			return false
 	for high: float in [1.4, 2.9]:
 		var ray := PhysicsRayQueryParameters3D.create(from, Vector3(p.x, Terrain.height_at(p.x, p.y) + high, p.y), 1)
 		if not get_world_3d().direct_space_state.intersect_ray(ray).is_empty():

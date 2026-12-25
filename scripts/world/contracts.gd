@@ -137,6 +137,7 @@ func _ready() -> void:
 	add_child(board)
 	board.global_position = at
 	board.rotation.y = PI * 0.85
+	board.add_to_group("notice")
 	var wood := Build.mat(Color(0.42, 0.28, 0.17), 0.85, 0.0, 0.0, "planks")
 	for sx in [-1, 1]:
 		Build.box(board, Vector3(0.16, 2.7, 0.16), wood, Vector3(sx * 1.25, 1.2, 0))

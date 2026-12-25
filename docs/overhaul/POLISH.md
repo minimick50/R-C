@@ -4,9 +4,9 @@ The game is complete. These sessions make what is there better: worst things fir
 
 ## Where things stand
 
-STATE: finished
-SESSION: 1 of 32
-DOING: nothing
+STATE: working
+SESSION: 2 of 32
+DOING: bodies of their own for some of the four bosses that share one on four legs
 PUBLISHED: main eb5386a; first zip 74,004,750 bytes, sha256 34c53a1a99da1ab919775be142eb749bb4de4a2bc413d0716534fbfe04e5aac6; second zip 33,676,777 bytes, sha256 40eb5fa7c7bb5bd244595b397c1b0ffe74f25011964d71abee1ecd8e7ff42ad0
 NEXT: the bosses that share one four-legged body; then the first fight and the first reward on Verdance
 

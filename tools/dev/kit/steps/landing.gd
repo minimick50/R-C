@@ -28,8 +28,8 @@ func run(L) -> void:
 		RenderingServer.render_loop_enabled = false
 		var t := 0.0
 		while t < every:
-			# Puffs of dust only take shape on frames that are drawn
-			if OS.get_environment("CC_FINE") != "" and t > every - 0.45 and n >= int(OS.get_environment("CC_FROM")): RenderingServer.render_loop_enabled = true
+			# Puffs of dust only take shape on frames that are drawn: CC_FINE is for how many seconds before each picture
+			if t > every - float(OS.get_environment("CC_FINE")) and n >= int(OS.get_environment("CC_FROM")): RenderingServer.render_loop_enabled = true
 			t += L.get_process_delta_time()
 			await L.get_tree().process_frame
 		RenderingServer.render_loop_enabled = true

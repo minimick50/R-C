@@ -21,7 +21,10 @@ static func begin(player: Player, with: Humanoid) -> TalkCam:
 	c.him = player
 	c.other = with
 	player.get_parent().add_child(c)
-	c._sight = Sight.new(player.get_parent(), (player.global_position + with.global_position) * 0.5, 6.0)
+	# People are looked past here, and minded one by one in _clear()
+	var people: Array[Node] = [player]
+	people.append_array(player.get_tree().get_nodes_in_group("npc"))
+	c._sight = Sight.new(player.get_parent(), (player.global_position + with.global_position) * 0.5, 6.0, people)
 	return c
 
 ## Somebody has begun to speak: `who` is a Humanoid, or Pip, or nobody who can be seen.

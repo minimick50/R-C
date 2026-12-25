@@ -261,3 +261,14 @@ Looked at all thirteen extra lands from behind Jax and from the air (`lands.sh w
 - `Sight.new(world, middle, reach, without)`: can a camera see from here to there, minding also what is drawn and not solid? Used by the conversations, the ship and the bosses.
 - Puffs of dust and smoke had all been a metre wide, whatever size was asked for: a billboard of particles forgets its scale unless `billboard_keep_scale` is set. `FX.dust` was tuned again with it (`pic puffs`).
 - `slot` no longer hands its lock to what it starts: a display server left over from a stopped run used to block the next ones for good.
+- **Fewer drawing orders** (`Weld`). It now joins three more kinds of thing: pieces inside something that moves in one piece or that a script keeps hold of (joined within that thing, `_home()`), windows (`pane.gdshader` takes the middle of each pane from
+  CUSTOM0), and shadows: every neighbourhood, and every such thing, gets one unseen "Shade" for all its colours. Measured in the same view, before and after: Verdance 3119 to about 2650, Halcyon's town 3175 to 2093 with the joining as against without.
+  Things remembered as node metadata now count as held. Code that wants one child of a held thing must keep it in a variable, not ask for child number n: the number changes when pieces are joined.
+- Measuring: `pic mapcost` (the heaviest of forty views of a main map), `pic split` (who asks for how much in one view, shadows apart; CC_AT="x,y,z,degrees"), `drawers.gd` (the same counted without drawing), `unwelded.gd` (what the joining left alone and why).
+  Still the largest askers: people (three to eight pieces each), enemies seen from afar, models of two colours.
+- `same_test.gd` (the same view before and after the joining) turns the shadows of clouds off now: they wander, and one of them passing made a quarter of the picture look different.
+- **Shimmer**: two faces of different colour in the same plane flicker as one walks by. `tools/dev/shimmer.gd` finds them all: 575 pairs on 25 December (every shop door on Halcyon, the corners of every cottage, whole roofs on Embrys), now about 40, all tiny or
+  out of sight. When adding boards to a wall, let each stand out by at least 1 cm more than the last.
+- **Jax waits and stops**: `HeroRig.skid()` (from `Player`, when he lets go at more than 6 m/s) and `HeroRig.HABITS`, one every few seconds once he has stood still for six. `_arm(side, place, palm, weight)` puts either hand anywhere. `pic habits`.
+  Townsfolk (`PersonRig.habits`) only look about them: their hands belong to their stance.
+- A boss that has risen before the talk (Magmaw) is `_present`ed and let loose, not woken a second time.

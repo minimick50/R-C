@@ -4,19 +4,19 @@ extends Node3D
 ## and of its friends, and each kind has its own habits (see KINDS). Movement is plain steering: no physics bodies.
 
 const KINDS := {
-	"dart": {"model": "dart", "hp": 112.0, "speed": 78.0, "turn": 1.5, "size": 5.9, "scale": 1.88, "range": 380.0, "dmg": 7.0, "burst": 4,
+	"dart": {"model": "dart", "hp": 112.0, "speed": 78.0, "turn": 1.5, "size": 7.3, "scale": 2.44, "range": 380.0, "dmg": 7.0, "burst": 4,
 	"rest": 2.4, "credits": 14, "label": "DART"},
-	"lancer": {"model": "lancer", "hp": 260.0, "speed": 52.0, "turn": 0.8, "size": 8.4, "scale": 2.25, "range": 620.0, "dmg": 24.0,
+	"lancer": {"model": "lancer", "hp": 260.0, "speed": 52.0, "turn": 0.8, "size": 9.6, "scale": 2.65, "range": 620.0, "dmg": 24.0,
 	"burst": 1, "rest": 4.2, "credits": 32, "label": "PIKE"},
-	"wasp": {"model": "wasp", "hp": 34.0, "speed": 88.0, "turn": 2.1, "size": 4.2, "scale": 2.55, "range": 260.0, "dmg": 4.0, "burst": 2,
+	"wasp": {"model": "wasp", "hp": 34.0, "speed": 88.0, "turn": 2.1, "size": 5.4, "scale": 3.44, "range": 260.0, "dmg": 4.0, "burst": 2,
 	"rest": 1.9, "credits": 5, "label": "WASP"},
-	"skiff": {"model": "skiff", "hp": 135.0, "speed": 92.0, "turn": 1.7, "size": 6.7, "scale": 2.03, "range": 200.0, "dmg": 13.0,
+	"skiff": {"model": "skiff", "hp": 135.0, "speed": 92.0, "turn": 1.7, "size": 8.0, "scale": 2.54, "range": 200.0, "dmg": 13.0,
 	"burst": 1, "rest": 3.0, "credits": 20, "label": "SKIFF"},
 	"sentinel": {"model": "sentinel", "hp": 330.0, "speed": 30.0, "turn": 0.9, "size": 9.8, "scale": 3.00, "range": 420.0, "dmg": 5.5,
 	"burst": 3, "rest": 3.4, "credits": 40, "label": "SENTINEL"},
 	"runner": {"model": "skiff", "hp": 600.0, "speed": 96.0, "turn": 2.6, "size": 7.4, "scale": 2.0, "range": 0.0, "dmg": 0.0,
 	"burst": 0, "rest": 9.0, "credits": 160, "label": "THIEF"},
-	"ace": {"model": "ace", "hp": 900.0, "speed": 96.0, "turn": 1.75, "size": 7.3, "scale": 2.10, "range": 460.0, "dmg": 9.0, "burst": 6,
+	"ace": {"model": "ace", "hp": 900.0, "speed": 96.0, "turn": 1.75, "size": 8.5, "scale": 2.52, "range": 460.0, "dmg": 9.0, "burst": 6,
 	"rest": 1.9, "credits": 150, "label": "ACE"},
 }
 

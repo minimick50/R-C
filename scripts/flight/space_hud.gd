@@ -201,8 +201,8 @@ func _draw_targets(s: Vector2) -> void:
 		var c := Color(red, 1.0 if f.awake else 0.45)
 		_bracket(p, r, c)
 		if d < 700.0:
-			_str(p + Vector2(-60, r + 17), "%s  %dm" % [f.title if f.title != "" else f.cfg["label"], int(d)], 13, Color(c, 0.9),
-				HORIZONTAL_ALIGNMENT_CENTER, 120)
+			_str(p + Vector2(-80, r + 19), "%s  %dm" % [f.title if f.title != "" else f.cfg["label"], int(d)], 15, Color(c.lerp(UI.CREAM, 0.4), 0.95),
+				HORIZONTAL_ALIGNMENT_CENTER, 160)
 		if f.hp < f.max_hp:
 			canvas.draw_rect(Rect2(p + Vector2(-22, -r - 9), Vector2(44, 4)), Color(0, 0, 0, 0.6))
 			canvas.draw_rect(Rect2(p + Vector2(-22, -r - 9), Vector2(44.0 * clampf(f.hp / f.max_hp, 0, 1), 4)), c)
@@ -266,6 +266,8 @@ func _draw_gauges(s: Vector2) -> void:
 	_str(c + Vector2(r + 26, 6), "%d" % int(space.speed * 3.6), 22, UI.CREAM, HORIZONTAL_ALIGNMENT_LEFT, 90, UI.title_font)
 	_str(c + Vector2(r + 26, 24), "KM/S", 11, UI.MUTED)
 	var n := space.max_missiles()
+	var half := maxf(n * 9.0 + 12.0, 46.0)
+	canvas.draw_style_box(UI.box(Color(UI.NAVY, 0.6), 12), Rect2(s.x * 0.5 - half, s.y - 67, half * 2.0, 49))
 	for i in n:
 		var p := Vector2(s.x * 0.5 - (n - 1) * 9.0 + i * 18.0, s.y - 34)
 		var on: bool = i < space.missiles

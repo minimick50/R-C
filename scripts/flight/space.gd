@@ -62,6 +62,7 @@ var things: Array = []         # beacons, recorders, locks: {node, at, done, t, 
 var _turn := Vector3.ZERO      # how fast the ship is coming round, in radians a second
 var _eye := Basis()
 var _back := 16.0
+var _focus := 0.0             # how far he has gone into taking aim
 var _drift_t := 0.0
 var _surge := 0.0              # a shove from behind, dying away
 var _was_burning := false
@@ -1011,12 +1012,17 @@ func _target_hulk() -> SpaceHulk:
 
 func _spawn_wave(kinds: Dictionary, around := Vector3.INF, prey: Node3D = null) -> void:
 	var c := ship_pos() if around == Vector3.INF else around
+	var off := 470.0
+	if prey != null:
+		# They want the freighter, but they come in where the fight is: close to it, and on his side of it
+		c = around.lerp(ship_pos(), 0.35) if around.distance_to(ship_pos()) < 700.0 else around
+		off = 300.0
 	var dir := (forward() + Vector3(randf_range(-0.5, 0.5), randf_range(-0.15, 0.35), randf_range(-0.3, 0.3))).normalized()
 	# Come in from open space, not out of the side of a big ship
 	for i in 14:
-		var mid := c + dir * 520.0
+		var mid := c + dir * (off + 50.0)
 		var ok := mid.distance_to(Vector3(0, 0, -600)) < BOUNDS * 0.8
-		if rock_near(mid, 40.0) >= 0 or rock_near(c + dir * 300.0, 40.0) >= 0:
+		if rock_near(mid, 40.0) >= 0 or rock_near(c + dir * off * 0.62, 40.0) >= 0:
 			ok = false
 		for h in hulks:
 			if h.kind != "freighter" and Geometry3D.get_closest_point_to_segment(h.global_position, ship_pos(),
@@ -1029,7 +1035,7 @@ func _spawn_wave(kinds: Dictionary, around := Vector3.INF, prey: Node3D = null) 
 	var k := 0
 	for kind in kinds:
 		for i in int(kinds[kind]):
-			var f := SpaceFoe.make(self, kind, c + dir * (470.0 + (k % 3) * 45.0) + side * ((k % 5) - 2) * 38.0 + Vector3.UP * ((k * 7) % 5 - 2) * 20.0)
+			var f := SpaceFoe.make(self, kind, c + dir * (off + (k % 3) * 45.0) + side * ((k % 5) - 2) * 38.0 + Vector3.UP * ((k * 7) % 5 - 2) * 20.0)
 			f.arrive(k * 0.09)
 			if prey != null and i % 3 != 2:
 				f.prey = prey
@@ -1158,6 +1164,9 @@ func _run_escort(delta: float) -> void:
 	goal.global_position = freighter.global_position + Vector3.UP * 14.0
 	_wave_t -= delta
 	var waves: Array = stage["waves"]
+	# Nobody jumps her until he is nearly there to do something about it
+	if _wave_i == 0 and _wave_t > -18.0 and freighter.global_position.distance_to(ship_pos()) > 620.0:
+		return
 	if _wave_i < waves.size() and (_wave_t <= 0.0 and foes.size() <= 1):
 		if _wave_i > 0:
 			say("Doris", ["(over comms) There's more of them!", "(over comms) That's my LEFT ENGINE, you hooligans!"][_wave_i % 2])
@@ -1930,14 +1939,16 @@ func _camera(delta: float) -> void:
 	_back = lerpf(_back, back, clampf(delta * (12.0 if back < _back else 3.0), 0.0, 1.0))
 	var near := clampf(_back / 15.5, 0.4, 1.0)
 	cam.global_basis = _eye
-	cam.global_position = ship_pos() + _eye.y * 4.4 * near + _eye.z * _back
+	cam.global_position = ship_pos() + _eye.y * (4.4 + 1.5 * _focus) * near + _eye.z * _back
 	var s := _trauma * _trauma * Game.shake_scale
 	if burning:
 		s += 0.004 * Game.shake_scale
 	cam.rotate_object_local(Vector3.RIGHT, randfn(0, 1) * s * 0.05)
 	cam.rotate_object_local(Vector3.UP, randfn(0, 1) * s * 0.05)
 	cam.rotate_object_local(Vector3.FORWARD, -_bank * 0.09 + randfn(0, 1) * s * 0.03)
-	cam.fov = lerpf(cam.fov, clampf(68.0 + 20.0 * fast + 5.0 * _surge, 60.0, 94.0), clampf(delta * 5.0, 0.0, 1.0))
+	# Taking aim brings whatever is under the crosshair half as near again
+	_focus = move_toward(_focus, 1.0 if Input.is_action_pressed("aim") and not burning and state == "fly" else 0.0, delta * 5.0)
+	cam.fov = lerpf(cam.fov, clampf(68.0 + 20.0 * fast + 5.0 * _surge, 60.0, 94.0) * lerpf(1.0, 0.68, smoothstep(0.0, 1.0, _focus)), clampf(delta * (5.0 + 9.0 * _focus), 0.0, 1.0))
 
 func _start_jump() -> void:
 	state = "jump"

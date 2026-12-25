@@ -206,8 +206,9 @@ void fragment() {
 
 	ALBEDO = c * under_clouds(world_pos);
 	EMISSION = e;
-	ROUGHNESS = r;
-	SPECULAR = mix(0.25, 0.5, biome_wet);
+	// Upright rock sheds the rain, just as the pieces of cliff do
+	ROUGHNESS = mix(r, mix(0.94, 0.68, biome_wet), sheer);
+	SPECULAR = mix(mix(0.25, 0.5, biome_wet), 0.3, sheer);
 	METALLIC = mirror;
 	NORMAL = normalize((VIEW_MATRIX * vec4(wn, 0.0)).xyz);
 	AO = mix(0.6, 1.0, smoothstep(0.0, 0.5, height));

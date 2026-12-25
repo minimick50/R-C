@@ -255,7 +255,7 @@ func tick(delta: float) -> void:
 func _wilds() -> void:
 	plant("rock_bare", 70, 0.8, 3.0, {"clear": 4.5, "zone": 2.0, "tint": Color(0.72, 0.6, 0.56)})
 	plant("grass_dry", 260, 0.8, 1.7, {"clear": 2.0})
-	plant("basalt", 26, 1.2, 3.0, {"solid": [0.6, 1.6], "clear": 6.0, "zone": 4.0})
+	plant("basalt", 26, 1.2, 3.0, {"solid": [0.6, 1.6], "clear": 6.0, "zone": 4.0, "tint": Color(0.42, 0.35, 0.37)})
 	for q in [[-10, -20, 30.0, 1.3], [44, 6, 100.0, 1.5], [-46, 40, 200.0, 1.2], [70, -60, 300.0, 1.4], [32, 60, 20.0, 1.2]]:
 		prop("dress/ruin_arch", at(q[0], q[1]), q[2], q[3], Vector3.ZERO)
 	prop("dress/skeleton", at(24, 44), 70.0, 1.6)

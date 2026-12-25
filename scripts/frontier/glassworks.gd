@@ -206,8 +206,8 @@ func _rim() -> void:
 			continue
 		prop("dress/crystals", at(q.x, q.y, -0.3), _rng.randf() * 360.0, _rng.randf_range(1.2, 3.0), Vector3.ZERO,
 			{"glow_cool": HUES[k % 4], "glow_crystal": HUES[k % 4]})
-	plant("basalt", 90, 0.8, 2.2, {"clear": 4.0, "zone": 3.0})
-	plant("rock_bare", 50, 0.8, 2.6, {"clear": 4.0, "zone": 3.0, "tint": Color(0.42, 0.34, 0.36)})
+	plant("basalt", 90, 0.8, 2.2, {"clear": 4.0, "zone": 3.0, "tint": Color(0.27, 0.22, 0.24)})
+	plant("rock_bare", 50, 0.8, 2.6, {"clear": 4.0, "zone": 3.0, "tint": Color(0.25, 0.2, 0.22)})
 
 func _people() -> void:
 	var hut := prop("krell/hut", at(-80, 46), turn(140.0), 0.68, Vector3(5.4, 3.0, 3.6), {"paint_krell": Color(0.35, 0.55, 0.6)})

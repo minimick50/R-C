@@ -190,10 +190,7 @@ func _take_off() -> void:
 	Game.flags["flight_leg"] = "patrol_" + world
 	Game.has_position = false
 	Game.save_game()
-	Sfx.play("ship_launch", 0.0)
-	await level.hud.fade_to(1.0, 0.9).finished
-	Sfx.start_ambience("")
-	get_tree().change_scene_to_file("res://scenes/flight.tscn")
+	level._fly_off()
 
 ## Writes down a rank and pays for it. Returns the credits earned.
 static func record(w: String, id: String, rank: int, time: float) -> int:

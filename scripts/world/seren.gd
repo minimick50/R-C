@@ -98,10 +98,7 @@ func _ready() -> void:
 	print("Seren built in %d ms" % (Time.get_ticks_msec() - t0))
 	Sfx.start_ambience("seren")
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-	if not Game.flags.has("seren_intro"):
-		_intro()
-	else:
-		hud.show_area("SEREN")
+	_open("seren_intro", "SEREN")
 
 # ================================================================== environment
 func _build_environment() -> void:
@@ -295,6 +292,7 @@ func _build_scenery() -> void:
 	var emat := StandardMaterial3D.new()
 	emat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	emat.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	emat.billboard_keep_scale = true
 	emat.albedo_color = Color(0.6, 1.0, 0.85)
 	_motes.material_override = emat
 	_motes.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -448,6 +446,7 @@ func _build_terrace() -> void:
 	var wet := StandardMaterial3D.new()
 	wet.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	wet.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	wet.billboard_keep_scale = true
 	wet.albedo_color = Color(0.85, 0.97, 1.0, 0.75)
 	spill.material_override = wet
 	spill.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -1259,36 +1258,7 @@ func _launch_seren() -> void:
 	Game.flags["flight_leg"] = "seren"
 	Game.has_position = false
 	Game.save_game()
-	await hud.fade_to(1.0, 0.8).finished
-	player.visible = false
-	pip.visible = false
-	hud.canvas.visible = false
-	for c in hud.get_children():
-		if c is Control and c != hud.fade:
-			c.visible = false
-	var cam := Camera3D.new()
-	add_child(cam)
-	var sp := ship_root.global_position
-	cam.global_position = sp + Vector3(18, 6, -14)
-	cam.look_at(sp + Vector3(0, 3, 0))
-	cam.current = true
-	cam.far = 1500.0
-	hud.fade_to(0.0, 1.0)
-	Sfx.play("engine", 0.0)
-	var t := create_tween()
-	t.tween_property(ship_root, "position:y", sp.y + 8.0, 2.2).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	t.parallel().tween_property(ship_root, "rotation_degrees:x", -8.0, 2.2)
-	t.parallel().tween_property(ship_root, "rotation_degrees:y", 180.0, 2.2)
-	t.parallel().tween_callback(Structures.ship_landed.bind(ship_root, false)).set_delay(1.3)
-	t.tween_property(ship_root, "position", sp + Vector3(0, 140, -320), 3.0).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	t.parallel().tween_property(ship_root, "rotation_degrees:x", -22.0, 1.0)
-	var follow := func(_v: float):
-		cam.look_at(ship_root.global_position + Vector3(0, 2, 0))
-	t.parallel().tween_method(follow, 0.0, 1.0, 3.0)
-	await t.finished
-	await hud.fade_to(1.0, 0.6).finished
-	Sfx.start_ambience("")
-	get_tree().change_scene_to_file("res://scenes/flight.tscn")
+	_fly_off()
 
 # ================================================================== The Garden in the Sky
 func _on_reach_terrace() -> void:
@@ -1520,8 +1490,7 @@ func _start_fight() -> void:
 	_set_checkpoint(_hz(0.5) + Vector3(sin(e) * (Garden.ARENA_R - 5.0), 0, cos(e) * (Garden.ARENA_R - 5.0)), e + PI)
 	hud.show_area("THE LIQUIDATOR")
 	Sfx.set_music("liquidator")
-	if not liquidator.active:
-		liquidator.activate()
+	await _meet(liquidator)
 	Game.notify.emit("Look up at the barge's armour plates and press G to tether them off. With all three gone, shoot the glowing reactor. Leave the marker lines; jump the floor laser.",
 		Color(1.0, 0.8, 0.4))
 

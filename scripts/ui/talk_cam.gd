@@ -14,14 +14,14 @@ var _to := Transform3D()
 var _k := 0.0                   # how far it has glided
 var _on: Node3D
 var _leaving := false
-var _round: Array = []          # what stands about here without being solid, bushes and the like: [Transform3D into its own space, TriangleMesh]
+var _sight: Sight
 
 static func begin(player: Player, with: Humanoid) -> TalkCam:
 	var c := TalkCam.new()
 	c.him = player
 	c.other = with
 	player.get_parent().add_child(c)
-	c._look_round()
+	c._sight = Sight.new(player.get_parent(), (player.global_position + with.global_position) * 0.5, 6.0)
 	return c
 
 ## Somebody has begun to speak: `who` is a Humanoid, or Pip, or nobody who can be seen.
@@ -99,7 +99,9 @@ func _process(delta: float) -> void:
 ## Where to stand to see `who` speak, or nothing if there is nowhere to. [Transform3D]
 func _shot(who: Node3D) -> Array:
 	var sides := [_side] if _side != 0.0 else [1.0, -1.0]
-	for kind: Callable in [_over, _alone] if who is Humanoid else [_alone]:
+	# Nose to nose, there is no room for a shoulder in the picture
+	var near := flat(other.face_at() - him.model.face_at()).length() < 1.6
+	for kind: Callable in [_over, _alone] if who is Humanoid and not near else [_alone]:
 		for s: float in sides:
 			for tight in [0.0, 0.5, 1.0]:
 				var t: Transform3D = kind.call(who, s, tight)
@@ -147,57 +149,15 @@ func _both(s: float, tight: float) -> Transform3D:
 	var at := mid + aside * (along.length() * lerpf(0.9, 0.7, tight) + lerpf(2.3, 1.8, tight)) + Vector3.UP * 0.1
 	return Transform3D(Basis(), at).looking_at(mid - Vector3.UP * 0.42)
 
-## Finds the things that can be seen and not bumped into. What is lower than a knee, or as big as a house, does not count.
-func _look_round() -> void:
-	var mid := (him.global_position + other.global_position) * 0.5
-	for id in RenderingServer.instances_cull_aabb(AABB(mid - Vector3(6, 2, 6), Vector3(12, 6, 12)), get_world_3d().scenario):
-		var g := instance_from_id(id) as GeometryInstance3D
-		if g == null or not g.is_visible_in_tree():
-			continue
-		if g is MultiMeshInstance3D:
-			var mm := (g as MultiMeshInstance3D).multimesh
-			if mm == null or mm.mesh == null or mm.transform_format != MultiMesh.TRANSFORM_3D or mm.mesh.get_aabb().size.y < 0.25:
-				continue
-			var tris: TriangleMesh = null
-			for i in mm.visible_instance_count if mm.visible_instance_count >= 0 else mm.instance_count:
-				var t := g.global_transform * mm.get_instance_transform(i)
-				var box := t * mm.mesh.get_aabb()
-				if box.size.y > 0.6 and box.size.y < 7.0 and flat(box.get_center() - mid).length() < 7.0:
-					if tris == null:
-						tris = mm.mesh.generate_triangle_mesh()
-					_round.append([t.affine_inverse(), tris])
-		elif g is MeshInstance3D and (g as MeshInstance3D).mesh and (g as MeshInstance3D).skin == null and not _is_somebody(g):
-			var box := g.global_transform * g.get_aabb()
-			if box.size.y > 0.6 and box.size.length() < 7.0:
-				_round.append([g.global_transform.affine_inverse(), (g as MeshInstance3D).mesh.generate_triangle_mesh()])
-
-func _is_somebody(n: Node) -> bool:
-	while n and n != him.get_parent():
-		if n is Humanoid or n is Pip or n is Player:
-			return true
-		n = n.get_parent()
-	return false
-
 ## Nothing between the camera and a face, solid or only seen, and nobody else standing in the way.
 func _clear(at: Vector3, who: Node3D) -> bool:
 	var face := _face(who)
-	var space := him.get_world_3d().direct_space_state
-	var ball := PhysicsShapeQueryParameters3D.new()
-	var s := SphereShape3D.new()
-	s.radius = 0.22
-	ball.shape = s
-	ball.transform.origin = at
-	ball.collision_mask = 1
-	if not space.intersect_shape(ball, 1).is_empty():
+	if not _sight.roomy(at, 0.22):
 		return false
 	var across := flat(face - at).normalized().cross(Vector3.UP) * 0.24
 	for shift in [Vector3.ZERO, Vector3.DOWN * 0.3, across, -across]:
-		if not space.intersect_ray(PhysicsRayQueryParameters3D.create(face + shift, at, 1)).is_empty():
+		if not _sight.clear(at, face + shift):
 			return false
-		for thing in _round:
-			var into: Transform3D = thing[0]
-			if not (thing[1] as TriangleMesh).intersect_segment(into * at, into * (face + shift)).is_empty():
-				return false
 	if who is Pip:
 		for m: Humanoid in [him.model, other]:
 			if Geometry3D.get_closest_point_to_segment(m.face_at(), at, face).distance_to(m.face_at()) < 0.6:

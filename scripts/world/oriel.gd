@@ -99,10 +99,7 @@ func _ready() -> void:
 	print("Oriel built in %d ms" % (Time.get_ticks_msec() - t0))
 	Sfx.start_ambience("tide")
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-	if not Game.flags.has("oriel_intro"):
-		_intro()
-	else:
-		hud.show_area("ORIEL")
+	_open("oriel_intro", "ORIEL")
 
 # ================================================================== environment
 func _build_environment() -> void:
@@ -327,6 +324,7 @@ func _build_scenery() -> void:
 	var mmat := StandardMaterial3D.new()
 	mmat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	mmat.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	mmat.billboard_keep_scale = true
 	mmat.albedo_color = Color(1.0, 0.9, 0.97)
 	_motes.material_override = mmat
 	_motes.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -1078,38 +1076,7 @@ func _launch_oriel() -> void:
 	Game.flags["flight_leg"] = "oriel"
 	Game.has_position = false
 	Game.save_game()
-	await hud.fade_to(1.0, 0.8).finished
-	player.visible = false
-	pip.visible = false
-	hud.canvas.visible = false
-	for c in hud.get_children():
-		if c is Control and c != hud.fade:
-			c.visible = false
-	var cam := Camera3D.new()
-	add_child(cam)
-	var sp := ship_root.global_position
-	cam.global_position = sp + Vector3(18, 6, -14)
-	cam.look_at(sp + Vector3(0, 3, 0))
-	cam.current = true
-	cam.far = 1500.0
-	hud.fade_to(0.0, 1.0)
-	Sfx.play("engine", 0.0)
-	var t := create_tween()
-	t.tween_property(ship_root, "position:y", sp.y + 8.0, 2.2).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	t.parallel().tween_property(ship_root, "rotation_degrees:x", -8.0, 2.2)
-	t.parallel().tween_property(ship_root, "rotation_degrees:y", 180.0, 2.2)
-	t.parallel().tween_callback(Structures.ship_landed.bind(ship_root, false)).set_delay(1.3)
-	t.parallel().tween_property(korr_ship, "position:y", korr_ship.position.y + 10.0, 2.2).set_trans(Tween.TRANS_SINE)
-	t.tween_property(ship_root, "position", sp + Vector3(0, 140, -320), 3.0).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	t.parallel().tween_property(ship_root, "rotation_degrees:x", -22.0, 1.0)
-	t.parallel().tween_property(korr_ship, "position", korr_ship.position + Vector3(14, 150, -330), 3.2).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	var follow := func(_v: float):
-		cam.look_at(ship_root.global_position + Vector3(0, 2, 0))
-	t.parallel().tween_method(follow, 0.0, 1.0, 3.0)
-	await t.finished
-	await hud.fade_to(1.0, 0.6).finished
-	Sfx.start_ambience("")
-	get_tree().change_scene_to_file("res://scenes/flight.tscn")
+	_fly_off(korr_ship)
 
 # ================================================================== Deep Water
 func _on_reach_hamlet() -> void:
@@ -1372,8 +1339,7 @@ func _start_fight() -> void:
 	_set_checkpoint(Tidelands.point(Tidelands.CRADLE_GATE.x, Tidelands.CRADLE_GATE.y + 6.0, 0.5), PI)
 	hud.show_area("THE ASCENDANT")
 	Sfx.set_music("finale")
-	if not vance.active:
-		vance.activate()
+	await _meet(vance)
 	Game.notify.emit("Shatter the barrier with a full-charge Prism shot, then hit him with everything. Jump the light rings.", Color(1.0, 0.8, 0.95))
 
 func _on_vance_phase(phase: int) -> void:

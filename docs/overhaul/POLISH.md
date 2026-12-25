@@ -81,7 +81,7 @@ Cross off, add, reorder.
 - [x] Combat feel: the last robot of a fight goes down slowly and everything loose comes to Jax (`last_one_test.gd`, 25 December). Hits, shoves, tells and wrecks were gone over before
 - [x] Flying: measured on 25 December (`dogfight.gd`, SLOW lines in the flight test). The right mouse button zooms, raiders are a third bigger, Halcyon's wait until Jax is near. No stage drags when it is flown in runs
 - [x] Conversations: the four longest briefings were cut by a third, and since 25 December there is a camera for them (`talk_cam.gd`): over the shoulder of whoever listens, on to the face of whoever speaks, Pip too. Seen on all 13 worlds (`pic chats`).
-  Everybody looks at whoever has the word, all 150 named people turn to Jax (`facing.gd`), his weapon is put away, and robots leave him alone until it is over (`truce.gd`). The arrival scenes and those before a boss have not been gone over
+  Everybody looks at whoever has the word, all 150 named people turn to Jax (`facing.gd`), his weapon is put away, and robots leave him alone until it is over (`truce.gd`).
 - [x] Menus, map, shop: every page seen side by side on 25 December (`pic tabs`). One style; map labels no longer cover each other or a marker, robots not yet beaten can be made out. Photo mode and the heads-up display were not looked at
 - [x] First ten minutes: the controls are taught one card at a time since 25 December, and the first fight has somebody in it: Nettie, whose fruit van has been stopped on the south trail (`fruit_van.gd`, `van_test.gd`). Beating the four robots gets
   thanks, 45 credits and the hint that the first upgrade costs 40
@@ -91,8 +91,8 @@ Cross off, add, reorder.
   head and body follow whoever is looked at (`pic regard`), and feet stand on slopes and steps (`slopes.gd`, `pic slope`; they went 18 cm into a steep slope and hung 42 cm over it). Still to look at: starting and stopping, idling, Pip
 - [ ] Speed: loading takes about 28% less since 25 December (`loadtime.gd`; Kaldra 3.5 to 2.5 s on this machine): the ground of eleven worlds and the extra lands comes from one builder that uses every core (`groundwork.gd`), the cliffs ask the
   cheap questions first, and new land no longer works out the old land under it. What is left: `Frontier.build` of the Boneyard (0.6 s), the slopes of the cliffs (0.4 s). Nothing longer than 45 ms after arriving. The heaviest views are still to be looked at
-- [ ] Weather and water close up: since 25 December rain stops at roofs and splashes where it lands (`rain.gd`, `pic rainy`), and rings and drops follow Jax through the water of a world (`wade.gd`, `pic wade`). Still to do: the lagoons and ponds of
-  the extra lands (their level is not `Terrain.water_level`, so nothing happens there yet), Oriel's sea, the wind on Tessaly, falling snow
+- [x] Weather and water close up: on 25 December the water was rebuilt (clear bottom, light on it, foam, rings and drops from Jax), rain and snow stop at roofs, snow blows along the ground (`pic shore`, `wade`, `rainy`, `snowy`)
+- [x] Arriving, leaving and meeting a boss: since 25 December the ship is seen to land and take off on every world, and every boss is shown before its fight (`ship_scene.gd`, `boss_reveal.gd`)
 - [x] Dead code and unused assets: `unused.py` finds none (25 December)
 
 ## Log

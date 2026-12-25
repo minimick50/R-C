@@ -121,6 +121,31 @@ func _set_checkpoint(pos: Vector3, yaw: float) -> void:
 	checkpoint_yaw = yaw
 	Game.flags[checkpoint_key] = [pos.x, pos.y, pos.z, yaw]
 
+## The first thing that happens here. Whoever has just flown in sees the landing; a saved game goes on from where it was.
+func _open(flag: String, title: String) -> void:
+	var first := not Game.flags.has(flag)
+	if ShipScene.wanted and not Game.has_position:
+		await ShipScene.land(self, first)
+	if first:
+		call("_intro")
+	elif title != "":
+		hud.show_area(title)
+
+## Wakes a boss. The first time, the camera takes it in from top to toe before it begins.
+func _meet(foe: Node3D) -> void:
+	var key := "seen_" + String(foe.get("display_name"))
+	if BossReveal.wanted and not Game.flags.has(key):
+		Game.flags[key] = true
+		await BossReveal.play(self, foe)
+	if not foe.get("active"):
+		foe.call("activate")
+
+## Off the pad and into the next flight.
+func _fly_off(wing: Node3D = null) -> void:
+	await ShipScene.leave(self, wing)
+	Sfx.start_ambience("")
+	get_tree().change_scene_to_file("res://scenes/flight.tscn")
+
 ## Leaves for another world. The scene and the place in the save share a name, except Verdance, whose scene is the jungle.
 func _travel(world: String) -> void:
 	_launching = true
@@ -128,7 +153,7 @@ func _travel(world: String) -> void:
 	Game.location = world
 	Game.has_position = false
 	Game.save_game()
-	await hud.fade_to(1.0, 1.0).finished
+	await ShipScene.leave(self, null, true)
 	Sfx.start_ambience("")
 	if flown_first and SpaceFlight.divert(get_tree(), world):
 		return

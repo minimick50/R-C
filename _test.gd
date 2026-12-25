@@ -4,6 +4,8 @@ var shots := "/tmp/claude-0/s/798204228421/scratchpad/shots/"
 var w: Node
 
 func _ready():
+	ShipScene.wanted = OS.get_environment("CC_SHIP") != ""
+	BossReveal.wanted = ShipScene.wanted
 	if OS.get_environment("CC_SHOTS") != "":
 		shots = OS.get_environment("CC_SHOTS").trim_suffix("/") + "/"
 	DirAccess.make_dir_recursive_absolute(shots)

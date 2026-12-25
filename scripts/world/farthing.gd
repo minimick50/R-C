@@ -78,10 +78,7 @@ func _ready() -> void:
 	print("Farthing built in %d ms" % (Time.get_ticks_msec() - t0))
 	Sfx.start_ambience("farthing")
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-	if not Game.flags.has("farthing_intro"):
-		_intro()
-	else:
-		hud.show_area("FARTHING\nThe Dead Letter World")
+	_open("farthing_intro", "FARTHING\nThe Dead Letter World")
 
 # ================================================================== environment
 func _build_environment() -> void:
@@ -1201,8 +1198,7 @@ func _start_fight() -> void:
 	_set_checkpoint(_vp(Postlands.HALL, 0.4) + Vector3(e.x, 0, e.y) * 24.0, atan2(-e.x, -e.y))
 	hud.show_area("THE GRAND SORTER")
 	Sfx.set_music("sorter")
-	if not sorter.active:
-		sorter.activate()
+	await _meet(sorter)
 	Game.notify.emit("Its casing is solid. Shoot its throat while it breathes in, or stamp a postmark (T), let it swallow you, wreck the core and snap back out.",
 		Color(1.0, 0.75, 0.5))
 

@@ -90,6 +90,7 @@ static func _puff_material() -> StandardMaterial3D:
 	_puff.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	_puff.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	_puff.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	_puff.billboard_keep_scale = true
 	_puff.vertex_color_use_as_albedo = true
 	_puff.disable_receive_shadows = true
 	return _puff
@@ -183,11 +184,12 @@ static func dust(pos: Vector3, amount := 5, size := 0.5, color := Color(0.75, 0.
 	p.damping_max = 4.0
 	p.gravity = Vector3(0, 0.5, 0)
 	p.angle_max = 360.0
-	p.scale_amount_min = size * 0.6
-	p.scale_amount_max = size * 1.2
+	p.scale_amount_min = size * 1.1
+	p.scale_amount_max = size * 2.1
 	var grow := Curve.new()
-	grow.add_point(Vector2(0, 0.45))
-	grow.add_point(Vector2(1, 1))
+	grow.add_point(Vector2(0, 0.42))
+	grow.add_point(Vector2(0.35, 0.85))
+	grow.add_point(Vector2(1, 1.15))
 	p.scale_amount_curve = grow
 	var q := QuadMesh.new()
 	p.mesh = q

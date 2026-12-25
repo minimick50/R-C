@@ -71,10 +71,7 @@ func _ready() -> void:
 	if Game.flags.has("party"):
 		Sfx.set_music("home")
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-	if not Game.flags.has("haven_intro"):
-		_intro()
-	else:
-		hud.show_area("HAVEN FALLS")
+	_open("haven_intro", "HAVEN FALLS")
 
 # ================================================================== environment
 func _build_environment() -> void:
@@ -1272,8 +1269,7 @@ func _start_fight() -> void:
 	_set_checkpoint(_fc(0.5) + Vector3(sin(e) * (Homeland.ARENA_R - 5.0), 0, cos(e) * (Homeland.ARENA_R - 5.0)), e + PI)
 	hud.show_area("THE RECEIVER")
 	Sfx.set_music("receiver")
-	if not receiver.active:
-		receiver.activate()
+	await _meet(receiver)
 	Game.notify.emit("Look at a data port on the Receiver's flank and press H: Pip hacks it open. Open both, then shoot the core. Out of the red circles; jump the shockwaves and the floor beam.",
 		Color(1.0, 0.75, 0.4))
 

@@ -247,3 +247,17 @@ Looked at all thirteen extra lands from behind Jax and from the air (`lands.sh w
 - Pictures of a world with people: stop `RenderingServer.render_loop_enabled` between shots; switching `disable_3d` off and on costs seconds.
 - Rain: `Rain.create(world, player)`; `emitting` turns it on and off. It keeps the height of the first solid thing for each square metre round the camera in a small repeating texture, which the streaks (stop there) and splashes (land there) read.
 - Water: `Wade` hangs on the player and lays rings on `Terrain.water_level`; `FX.splash()` throws up drops, for anybody. The rings ride on the same swell as `water.gdshader`: change both together.
+
+### Session 3 (25 December)
+- **Pictures lied about water.** The software renderer here cannot do the two samples a pixel that the game asks for, and then every shader that asks for the depth reads nothing. `_look.gd` `smooth()` uses four, or one with CC_QUICK=1. Anything that
+  uses depth (water, shields, the space clouds, photo mode's blur) and was judged from a picture before 25 December 15:00 has to be looked at again.
+- Water: `Water.make(mesh, clear, shallow, deep)` turns any sheet into water and puts it in the group "water_sheet"; `Water.level_at(place)` says how high it stands. `shaders/water.gdshader` bends the picture behind it, lights the bottom and foams where
+  the ground slopes. `clear` is how far one sees into it: Oriel has 0.42, the Canopy 2.
+- Oriel had a blue slab 25 cm under the whole map. It is the open sea now, outside the cliffs only. The Sounding's floor is `shaders/abyss.gdshader`, with three sheets of mist over it.
+- Snow: `Rain.snow(world)`, the same roof map as the rain. Flakes, and wisps that the wind drives along the ground in gusts.
+- **Landing and take-off**: `ShipScene.land(world, first)` and `.leave(world, wing, brief)`, for all thirteen worlds; `EpisodeWorld._open(flag, title)` begins a world, `_fly_off(wing)` ends it. Any key skips. Whoever travels with Jax is hidden till she
+  is down (`_aboard`). Off in the tests: set CC_SHIP=1 to have them (`ship_test.gd`, `pic landing`, CC_OUT=1 for the take-off).
+- **Bosses are shown first**: `EpisodeWorld._meet(boss)` in place of `activate()`; `BossReveal` films it once a game, with a line from `LINES` by its `display_name` (`reveal_test.gd`, `pic reveal`).
+- `Sight.new(world, middle, reach, without)`: can a camera see from here to there, minding also what is drawn and not solid? Used by the conversations, the ship and the bosses.
+- Puffs of dust and smoke had all been a metre wide, whatever size was asked for: a billboard of particles forgets its scale unless `billboard_keep_scale` is set. `FX.dust` was tuned again with it (`pic puffs`).
+- `slot` no longer hands its lock to what it starts: a display server left over from a stopped run used to block the next ones for good.

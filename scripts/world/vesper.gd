@@ -80,12 +80,10 @@ func _ready() -> void:
 	print("Vesper built in %d ms" % (Time.get_ticks_msec() - t0))
 	Sfx.start_ambience("vesper_clear" if Game.flags.has("stormbreak") else "vesper")
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-	if not Game.flags.has("vesper_intro"):
-		_intro()
-	else:
-		hud.show_area("VESPER\nStormwatch")
-		if Game.flags.has("vesper_done"):
-			_call_from_rina()
+	var before := Game.flags.has("vesper_intro")
+	await _open("vesper_intro", "VESPER\nStormwatch")
+	if before and Game.flags.has("vesper_done"):
+		_call_from_rina()
 
 # ================================================================== environment
 func _build_environment() -> void:
@@ -1157,8 +1155,7 @@ func _start_fight() -> void:
 	_set_checkpoint(_fe(0.5) + Vector3(cos(ea) * (Stormfront.ARENA_R - 5.0), 0, sin(ea) * (Stormfront.ARENA_R - 5.0)), -ea - PI * 0.5)
 	hud.show_area("THE THUNDERHEAD")
 	Sfx.set_music("thunderhead")
-	if not thunderhead.active:
-		thunderhead.activate()
+	await _meet(thunderhead)
 	Game.notify.emit("Its belly is armoured. Glide into a vent (hold jump), ride the updraft above it, and shoot down into the core. Move out of lightning rings; sidestep the gale.",
 		Color(0.55, 0.9, 1.0))
 

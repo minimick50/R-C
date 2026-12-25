@@ -87,10 +87,7 @@ func _ready() -> void:
 	print("Jubilee built in %d ms" % (Time.get_ticks_msec() - t0))
 	Sfx.start_ambience("jubilee")
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-	if not Game.flags.has("jubilee_intro"):
-		_intro()
-	else:
-		hud.show_area("JUBILEE\nThe Funfair Moon")
+	_open("jubilee_intro", "JUBILEE\nThe Funfair Moon")
 
 # ================================================================== environment
 func _build_environment() -> void:
@@ -1256,8 +1253,7 @@ func _start_fight() -> void:
 	_set_checkpoint(_vp(Fairground.BIGTOP, 0.4) + Vector3(e.x, 0, e.y) * 29.0, atan2(-e.x, -e.y))
 	hud.show_area("THE WHEEL OF FORTUNE")
 	Sfx.set_music("wheel")
-	if not wheel.active:
-		wheel.activate()
+	await _meet(wheel)
 	Game.notify.emit("Ride the ring rail past the bells to jam the brake. On a JACKPOT, shoot the hub.", Color(1.0, 0.8, 0.5))
 
 func _on_wheel_phase(phase: int) -> void:

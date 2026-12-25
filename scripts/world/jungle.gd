@@ -35,8 +35,7 @@ func _ready() -> void:
 	print("Verdance built in %d ms" % (Time.get_ticks_msec() - t0))
 	Sfx.start_ambience("jungle")
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-	if not Game.flags.has("intro_done"):
-		_intro()
+	_open("intro_done", "")
 
 # ================================================================== environment
 func _build_environment() -> void:
@@ -862,7 +861,7 @@ func _start_boss() -> void:
 	_set_checkpoint(Vector3(Terrain.RUINS.x + 34, Terrain.height_at(Terrain.RUINS.x + 34, Terrain.RUINS.y) + 0.5, Terrain.RUINS.y), -PI * 0.5)
 	hud.show_area("KRELL EXCAVATOR")
 	Sfx.set_music("battle")
-	boss.activate()
+	await _meet(boss)
 	Game.say("Excavator", "Unauthorised personnel detected. Commencing site clearance.")
 	get_tree().create_timer(3.0).timeout.connect(func():
 		Game.say("Jax", "I'm just here for a signature!"))
@@ -1034,48 +1033,4 @@ func _launch() -> void:
 	Game.flags["flight_leg"] = "verdance"
 	Game.has_position = false
 	Game.save_game()
-	await hud.fade_to(1.0, 0.8).finished
-	player.visible = false
-	pip.visible = false
-	hud.canvas.visible = false
-	for c in hud.get_children():
-		if c is Control and c != hud.fade:
-			c.visible = false
-	var cam := Camera3D.new()
-	add_child(cam)
-	var sp := ship_root.global_position
-	cam.global_position = sp + Vector3(20, 5, -16)
-	cam.look_at(sp + Vector3(0, 3, 0))
-	cam.current = true
-	cam.far = 900.0
-	hud.fade_to(0.0, 1.0)
-	Sfx.play("engine", 0.0)
-	var dust := CPUParticles3D.new()
-	dust.amount = 60
-	dust.lifetime = 1.5
-	dust.direction = Vector3(1, 0.2, 0)
-	dust.spread = 180.0
-	dust.flatness = 0.9
-	dust.initial_velocity_min = 6.0
-	dust.initial_velocity_max = 12.0
-	var dm := SphereMesh.new()
-	dm.radius = 0.5
-	dm.height = 1.0
-	dust.mesh = dm
-	dust.material_override = Build.mat(Color(0.6, 0.55, 0.45, 0.5), 1.0)
-	add_child(dust)
-	dust.global_position = sp + Vector3(0, 0.3, 0)
-	var t := create_tween()
-	t.tween_property(ship_root, "position:y", sp.y + 9.0, 2.5).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	t.parallel().tween_property(ship_root, "rotation_degrees:x", -8.0, 2.5)
-	t.parallel().tween_callback(Structures.ship_landed.bind(ship_root, false)).set_delay(1.3)
-	t.tween_callback(func(): dust.emitting = false)
-	t.tween_property(ship_root, "position", sp + Vector3(0, 140, 300), 3.0).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	t.parallel().tween_property(ship_root, "rotation_degrees:x", -25.0, 1.0)
-	var follow := func(_v: float):
-		cam.look_at(ship_root.global_position + Vector3(0, 2, 0))
-	t.parallel().tween_method(follow, 0.0, 1.0, 3.0)
-	await t.finished
-	await hud.fade_to(1.0, 0.6).finished
-	Sfx.start_ambience("")
-	get_tree().change_scene_to_file("res://scenes/flight.tscn")
+	_fly_off()

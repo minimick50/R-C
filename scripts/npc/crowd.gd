@@ -33,6 +33,7 @@ func _ready() -> void:
 
 func _one_look(i: int) -> void:
 	var h := Humanoid.new()
+	h.plants = false
 	add_child(h)
 	h.position = Vector3(0, -400, 0)
 	h.set_process(false)

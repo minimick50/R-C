@@ -98,6 +98,7 @@ class Cart extends AnimatableBody3D:
 			Build.box(c, Vector3(1.5, 0.12, 0.8), Structures.m_wood_dark(), Vector3(0, 0.98, c.box.z * 0.5 + 0.02))
 			# Somebody on the step with the reins
 			var who := Humanoid.new()
+			who.plants = false
 			c.add_child(who)
 			who.build(Cast.local(randi() % 40, paint.lerp(Color(0.8, 0.7, 0.5), 0.4), false))
 			who.position = Vector3(0, 1.04, c.box.z * 0.5 + 0.05)

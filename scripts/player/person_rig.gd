@@ -314,6 +314,7 @@ func update(delta: float, h: Humanoid) -> void:
 			every = 4
 		elif d > 14.0:
 			every = 2
+	_close = every <= 2
 	_skip += 1
 	if _skip < every:
 		return

@@ -6,9 +6,9 @@ The game is complete. These sessions make what is there better: worst things fir
 
 STATE: working
 SESSION: 2 of 32
-DOING: feet on slopes and steps, then weather and water close up (nothing published after this yet)
+DOING: publishing the fourth release of session 2 (all tests passed), then closing the session
 PUBLISHED: main 7a6dd88; first zip 76,161,393 bytes, sha256 abd7bdb7f7679936ccae76577ad108a26f27d671578159497077b36691bab626; second zip 59,373,657 bytes, sha256 b53b955b2def994eac3c2ba0685b5fda35e9f4b4d5086ff9782162969082078e
-NEXT: weather and water close up; slopes, stairs and idling; photo mode and the heads-up display; arrival and boss scenes; the heaviest views
+NEXT: weather and water close up; starting, stopping and idling; photo mode and the heads-up display; arrival and boss scenes; the heaviest views
 
 Keep these five lines true. Set STATE to `working`, with the session's number, as the first thing after the recovery check, commit it and push it. Set it to `finished` as the last thing. A session that opens on
 `working` knows that the one before it was cut off, and DOING says in the middle of what.
@@ -87,9 +87,19 @@ Cross off, add, reorder.
   thanks, 45 credits and the hint that the first upgrade costs 40
 - [x] Sound: loudness is even from world to world (measured 25 December). The music was loops of 24 to 50 seconds: the worlds' pieces are 64 bars now (1:40 to 3:30) and those for fights 48 (1:13 to 2:00), by `grow()` and `press()` in
   `tools/audio/make_music.py`; a tune goes on after a fight from where it was, a boss begins at the top (`music_test.gd`). Nobody has listened to any of it: notes are checked against their chords and loudness is measured (`tools/audio/measure.py`), no more
-- [ ] How Jax, Pip and the people move: on 25 December strides were made to fit the length of the legs (feet slid by 38% of the way for Jax at a walk and up to 71% for the small, now 0 to 13%, `feet.gd`), turning on the spot is done in steps, and eyes,
-  head and body follow whoever is looked at (`pic regard`). Still to look at: slopes and stairs, starting and stopping, idling, Pip
+- [ ] How Jax, Pip and the people move: on 25 December strides were made to fit the length of the legs (feet slid by 38% of the way for Jax at a walk and up to 71% for the small, now 0 to 13%, `feet.gd`), turning on the spot is done in steps, eyes,
+  head and body follow whoever is looked at (`pic regard`), and feet stand on slopes and steps (`slopes.gd`, `pic slope`; they went 18 cm into a steep slope and hung 42 cm over it). Still to look at: starting and stopping, idling, Pip
 - [ ] Speed: loading takes about 28% less since 25 December (`loadtime.gd`; Kaldra 3.5 to 2.5 s on this machine): the ground of eleven worlds and the extra lands comes from one builder that uses every core (`groundwork.gd`), the cliffs ask the
   cheap questions first, and new land no longer works out the old land under it. What is left: `Frontier.build` of the Boneyard (0.6 s), the slopes of the cliffs (0.4 s). Nothing longer than 45 ms after arriving. The heaviest views are still to be looked at
 - [ ] The wind on Tessaly, rain on Vesper, water everywhere: weather and water at close range
 - [x] Dead code and unused assets: `unused.py` finds none (25 December)
+
+## Log
+
+One line a session: number, what was finished, what was published. Keep this heading last in the file, and add to the list weak spots above it, not below.
+
+- 1 (25 December): the Orchard, Jubilee's golf course, Moth Hollow, the Boneyard and the Night Mail rebuilt; real clouds under Halcyon and Seren; tiled sorting stations; plants at the water's edge; controls taught one at a time; the download became two
+  files. Published three times, last from 8592028.
+- 2 (25 December): the Excavator, Executor, Receiver and Juggernaut move like what they are; danger is marked on the ground in one clear way; the first fight has somebody to rescue; music two to four times as long; zoom and bigger raiders in space;
+  worlds load in three quarters of the time; everybody looks at whoever speaks, walks without sliding and stands on slopes; conversations have a camera, and robots wait until they are over; a cottage and a skeleton cleared off the roads. Published
+  four times.

@@ -54,6 +54,7 @@ func _build() -> void:
 	_bubble.visible = false
 	# Vance sits behind an open windscreen, where everyone can see him
 	_vance = Humanoid.new()
+	_vance.plants = false
 	_hull.add_child(_vance)
 	_vance.build(Cast.style("Rhys Vance", {}))
 	_vance.scale = Vector3.ONE * 0.62

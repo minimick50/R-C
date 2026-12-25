@@ -19,6 +19,7 @@ var grounded := true
 var aiming := false
 var aim_pitch := 0.0        # radians, positive = up
 var talking := false
+var plants := true          # their feet follow the lie of the ground
 var watching: Node3D        # whoever they have their eye on: eyes, head and shoulders turn that way
 var _attack_t := -1.0
 var _attack_kind := 0

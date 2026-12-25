@@ -37,6 +37,11 @@ var _gaze_t := 0.0
 var _watch := Vector2.ZERO      # how far the head is turned, across and up, in radians
 var _watch_eye := Vector2.ZERO  # and how far off whoever it is stands, which the eyes make up for
 var _watch_w := 0.0
+var _close := true              # near enough to the camera for such things to be seen
+var _stand_w := 0.0             # how much the feet follow the lie of the ground
+var _lift := [0.0, 0.0]         # how far the ground under each foot is above where he stands
+var _tilt := [Vector3.UP, Vector3.UP]
+var _drop := 0.0
 var _heading := INF             # which way the body faced last time
 var _shuffle := 0.0             # steps taken on the spot while it turns, as a speed
 var _phase := 0.0
@@ -343,6 +348,80 @@ func _watch_pose(delta: float, h: Humanoid) -> void:
 	for part in [["spine", 0.14], ["neck", 0.3], ["head", 0.56]]:
 		_premul(bone[part[0]], Quaternion(Vector3.UP, _watch.x * part[1]) * Quaternion(Vector3.RIGHT, -_watch.y * part[1]))
 
+## Feet stand on the ground that is there. On a slope or a step the hips sink until the lower foot is down, and the other knee bends.
+func _plant(delta: float, h: Humanoid) -> void:
+	var on := h.grounded and h.plants and _close and h.pose == "" and not h.gliding and not h.sliding and not h.slamming and h.flip_t < 0.0
+	_stand_w = move_toward(_stand_w, 1.0 if on else 0.0, delta * (5.0 if on else 12.0))
+	if _stand_w <= 0.0:
+		_drop = 0.0
+		_lift = [0.0, 0.0]
+		return
+	var space := h.get_world_3d().direct_space_state
+	var frame := skel.global_transform
+	var base := h.global_position.y
+	var soon := 1.0 - exp(-20.0 * delta)
+	var toes := h.global_basis.z.normalized() * 0.2 * _leg / 0.774
+	for i in 2:
+		var at := frame * skel.get_bone_global_pose(bone["foot_r" if i == 0 else "foot_l"]).origin
+		var up := Vector3.UP
+		var by := -INF
+		# Heel and toes: over the edge of a step either will do to stand on
+		for q: Vector3 in [at, at + toes]:
+			var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(q.x, base + 0.6, q.z), Vector3(q.x, base - 0.5, q.z), 1))
+			if hit.is_empty() or hit["normal"].y < 0.6:
+				continue
+			var n: Vector3 = hit["normal"]
+			var here: float = hit["position"].y - base + (n.x * (q.x - at.x) + n.z * (q.z - at.z)) / n.y
+			if here > by + 0.02:
+				by = here
+				up = n
+		if by == -INF:
+			by = 0.0
+		_lift[i] = lerpf(_lift[i], by, soon)
+		_tilt[i] = (_tilt[i] as Vector3).lerp(up, soon).normalized()
+	var tall := frame.basis.get_scale().y
+	_drop = clampf(minf(_lift[0], _lift[1]), -0.4, 0.0) * _stand_w / h.scale.y
+	if absf(_lift[0]) + absf(_lift[1]) < 0.01:
+		return
+	for i in 2:
+		_bend_leg("r" if i == 0 else "l", (maxf(_lift[i], -0.4) * _stand_w - _drop * h.scale.y) / tall, frame.basis.inverse() * (_tilt[i] as Vector3))
+
+## Raises an ankle by `by`, the knee going the way it bends already, and lays the foot along the ground, whose upright is `up`.
+func _bend_leg(side: String, by: float, up: Vector3) -> void:
+	var ta: int = bone["thigh_" + side]
+	var sa: int = bone["shin_" + side]
+	var fa: int = bone["foot_" + side]
+	var hip := skel.get_bone_global_pose(ta).origin
+	var knee := skel.get_bone_global_pose(sa).origin
+	var foot := skel.get_bone_global_pose(fa)
+	var l1 := hip.distance_to(knee)
+	var l2 := knee.distance_to(foot.origin)
+	var to := foot.origin + Vector3.UP * by - hip
+	var d := clampf(to.length(), absf(l1 - l2) + 0.02, l1 + l2 - 0.002)
+	to = to.normalized()
+	var line := (foot.origin - hip).normalized()
+	var out := (knee - hip) - line * (knee - hip).dot(line)
+	out = out.normalized() * minf(out.length() * 12.0, 1.0) + Vector3.BACK * 0.25
+	out = (out - to * out.dot(to)).normalized()
+	var a := acos(clampf((l1 * l1 + d * d - l2 * l2) / (2.0 * l1 * d), -1.0, 1.0))
+	var knee2 := hip + (to * cos(a) + out * sin(a)) * l1
+	var foot2 := hip + to * d
+	_swing(ta, Quaternion((knee - hip).normalized(), (knee2 - hip).normalized()))
+	knee = skel.get_bone_global_pose(sa).origin
+	var now := skel.get_bone_global_pose(fa).origin
+	_swing(sa, Quaternion((now - knee).normalized(), (foot2 - knee).normalized()))
+	# A foot in the air points as it likes; one that is down lies flat
+	var rest := skel.get_bone_global_rest(fa).origin.y
+	var down := 1.0 - smoothstep(rest + 0.04, rest + 0.2, foot.origin.y)
+	var flat := Quaternion(Vector3.UP, up) if up.y > 0.1 else Quaternion.IDENTITY
+	var turned := Basis(Quaternion.IDENTITY.slerp(flat, down * _stand_w)) * foot.basis
+	skel.set_bone_pose_rotation(fa, (skel.get_bone_global_pose(sa).basis.inverse() * turned).get_rotation_quaternion())
+
+## Turns a bone about its own joint, by `q` as the whole body sees it.
+func _swing(b: int, q: Quaternion) -> void:
+	var up := skel.get_bone_global_pose(skel.get_bone_parent(b)).basis
+	skel.set_bone_pose_rotation(b, (up.inverse() * Basis(q) * skel.get_bone_global_pose(b).basis).get_rotation_quaternion())
+
 ## For other bodies to add to the pose, before it reaches the bones and after.
 func _shape_pose(_delta: float, _h: Humanoid) -> void:
 	pass
@@ -505,6 +584,7 @@ func _update_pose(delta: float, h: Humanoid) -> void:
 		skel.set_bone_pose_rotation(b, _rot[b])
 		skel.set_bone_pose_position(b, _pos[b])
 	_late_pose(h)
+	_plant(delta, h)
 	if h.hold and _aim_w > 0.02 and h._attack_t < 0.0:
 		_reach(h.hold, _aim_w)
 
@@ -548,5 +628,5 @@ func _update_pose(delta: float, h: Humanoid) -> void:
 			h.flip_t = -1.0
 			spin = 0.0
 	root.rotation.x = spin
-	root.position = Vector3(0, 1.0, 0) - Basis(Vector3.RIGHT, spin) * Vector3(0, 1.0, 0)
+	root.position = Vector3(0, 1.0 + _drop, 0) - Basis(Vector3.RIGHT, spin) * Vector3(0, 1.0, 0)
 	root.scale = Vector3(1.0 + 0.08 * sq - 0.03 * st, 1.0 - 0.12 * sq + 0.06 * st, 1.0 + 0.08 * sq - 0.03 * st)

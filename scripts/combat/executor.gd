@@ -91,6 +91,7 @@ func _ready() -> void:
 ## Chairwoman Crane at the controls: white tailcoat, black beak, not a feather out of place.
 static func _seat_crane(parent: Node3D, pos: Vector3, size: float) -> void:
 	var crane := Humanoid.new()
+	crane.plants = false
 	parent.add_child(crane)
 	crane.build(Cast.style("Director Crane", {"scale": size}))
 	crane.position = pos

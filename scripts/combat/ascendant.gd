@@ -86,6 +86,7 @@ func _build() -> void:
 		Models.skin(arm, "boss_ascendant", "arm_r" if side > 0 else "arm_l")
 	# Vance himself, in his good suit
 	_vance = Humanoid.new()
+	_vance.plants = false
 	_frame.add_child(_vance)
 	_vance.build(Cast.style("Rhys Vance", {}))
 	_vance.position = Vector3(0, -0.85, -0.1)

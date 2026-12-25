@@ -690,6 +690,7 @@ func _step(delta: float) -> void:
 	model.slamming = slamming
 	model.sliding = sliding or (_dash_t > 0.0 and is_on_floor())
 	model.grounded = is_on_floor() or swimming
+	model.plants = not swimming
 	model.aiming = (aiming or firing or _face_aim_t > 0.0) and current_weapon != "" and _melee_cd <= 0.15
 	model.aim_pitch = pitch + 0.15
 
@@ -1888,6 +1889,7 @@ func _rail_move(delta: float, input: Vector2, sprinting: bool, aiming: bool, fir
 	model.lean = lerpf(model.lean, clampf(-turn * 0.12, -0.5, 0.5), clampf(delta * 6.0, 0.0, 1.0))
 	model.speed = 0.0
 	model.grounded = _rail_y <= 0.0 and _rail_hop.is_empty()
+	model.plants = false
 	model.aiming = (aiming or firing or _face_aim_t > 0.0) and current_weapon != "" and _melee_cd <= 0.15
 	model.aim_pitch = pitch + 0.15
 	_fall_v = 0.0

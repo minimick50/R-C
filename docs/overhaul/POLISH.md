@@ -6,8 +6,8 @@ The game is complete. These sessions make what is there better: worst things fir
 
 STATE: working
 SESSION: 2 of 32
-DOING: full regression, then the second release of session 2 (danger marks, zoom in flight, longer music, health packs that let go)
-PUBLISHED: main 994290e; first zip 74,959,987 bytes, sha256 b5f7f9b0c093469324ea91b74b51b6ab8c381bf5bbf9ec85efda67122ec6ae1d; second zip 35,105,259 bytes, sha256 e60f2b5c02b23dbb70f4226473e02f9b3afc4dff6085b4d3fa335767fb61799c
+DOING: the menus side by side
+PUBLISHED: main 516a3ba; first zip 76,159,820 bytes, sha256 dc527a3d97f4152b593e85a37ec94817e3e71159e8466770b0e7d36f5c84a27e; second zip 59,373,657 bytes, sha256 98553169775330df5801c609878ce5e4516c151e4410aebe9a6ef2cac7286719
 NEXT: menus side by side; how people move; weather and water close up; loading times
 
 Keep these five lines true. Set STATE to `working`, with the session's number, as the first thing after the recovery check, commit it and push it. Set it to `finished` as the last thing. A session that opens on

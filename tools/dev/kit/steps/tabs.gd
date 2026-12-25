@@ -9,7 +9,7 @@ func run(L) -> void:
 	for q in ["blaster", "hammer", "crossbow", "phaser", "scattergun", "arc", "seeker", "frost"]:
 		Game.give_weapon(q)
 	var m = w.menus
-	for t in m.TABS.map(func(a): return a[0]) + ["shop"]:
+	for t in (OS.get_environment("CC_TABS").split(",") if OS.get_environment("CC_TABS") != "" else PackedStringArray(m.TABS.map(func(a): return a[0]) + ["shop"])):
 		m.open(t)
 		await L.wait(0.7)
 		await RenderingServer.frame_post_draw

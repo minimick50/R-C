@@ -721,7 +721,9 @@ func _build_rogues() -> void:
 	pic.custom_minimum_size = Vector2(0, 320)
 	pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	side.add_child(pic)
+	var frame := PanelContainer.new()
+	side.add_child(frame)
+	frame.add_child(pic)
 	var who := UI.label("", 28, UI.GOLD, UI.title_font)
 	who.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	side.add_child(who)
@@ -734,6 +736,8 @@ func _build_rogues() -> void:
 		var met := Rogues.known(id)
 		pic.texture = Rogues.picture(id)
 		pic.modulate = Color.WHITE if met else shadow
+		# Against the light, so that the shape can be made out
+		frame.add_theme_stylebox_override("panel", UI.box(Color(1, 1, 1, 0.0) if met else Color(0.21, 0.3, 0.41), 12, Vector2(8, 8)))
 		who.text = Rogues.LIST[id][0] if met else "Not beaten yet"
 		place.text = Rogues.home(id) + ("   \u2022   beaten %s" % ["once" if Rogues.times(id) < 2 else "%d times" % Rogues.times(id)] if met else "")
 		about.text = Rogues.LIST[id][2] if met else ("Something big." if Rogues.is_boss(id) else "It is out there somewhere.")
@@ -748,7 +752,7 @@ func _build_rogues() -> void:
 		b.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 		var tint := UI.ORANGE if Rogues.is_boss(id) else UI.CYAN
 		for k in ["normal", "hover", "pressed", "focus"]:
-			var st := UI.box(Color(tint, 0.16) if met else Color(0.1, 0.15, 0.23), 10, Vector2(6, 6))
+			var st := UI.box(Color(tint, 0.16) if met else Color(0.21, 0.3, 0.41), 10, Vector2(6, 6))
 			if k != "normal":
 				st.set_border_width_all(3)
 				st.border_color = tint
@@ -972,21 +976,35 @@ func _draw_map() -> void:
 	c.draw_rect(Rect2(7, 7, side - 14, side - 14), Color(ink, 0.55), false, 1.0)
 	# Place names on little paper flags, kept clear of each other and of the edges
 	var taken: Array[Rect2] = []
+	var dots: Array = info["places"].map(func(q: Array) -> Vector2: return to_map.call(Vector3(q[1].x, 0, q[1].y)))
+	for mp: Vector2 in dots:
+		c.draw_circle(mp, 6.5 if type > 13 else 5.5, ink)
+		c.draw_circle(mp, 4.0 if type > 13 else 3.3, Color(0.98, 0.9, 0.7))
+	# Where to go next and where he is are kept clear too
+	var marks: Array = dots.duplicate()
+	for n in [Game.tracked_marker_node(), player]:
+		if n:
+			marks.append(to_map.call(Indoors.spot(n) if n == player else (n as Node3D).global_position))
 	for pl in info["places"]:
 		var mp: Vector2 = to_map.call(Vector3(pl[1].x, 0, pl[1].y))
 		var wide := font.get_string_size(pl[0], HORIZONTAL_ALIGNMENT_LEFT, -1, type).x + 14.0
 		var best := Rect2(mp + Vector2(11, -11), Vector2(wide, tag))
 		best.position = best.position.clamp(Vector2(9, 9), Vector2(side - 9 - wide, side - 9 - tag))
-		for off in [Vector2(11, -11), Vector2(-11 - wide, -11), Vector2(-wide * 0.5, 11), Vector2(-wide * 0.5, -33), Vector2(11, 12), Vector2(11, -34),
-				Vector2(-11 - wide, 12), Vector2(-11 - wide, -34), Vector2(24, -11), Vector2(-24 - wide, -11), Vector2(-wide * 0.5, 30),
-				Vector2(-wide * 0.5, -52)]:
-			var r := Rect2(mp + off, Vector2(wide, tag))
-			if r.position.x > 8 and r.end.x < side - 8 and r.position.y > 8 and r.end.y < side - 8 and not taken.any(func(o: Rect2) -> bool: return o.intersects(r)):
-				best = r
+		# First a place that covers nothing at all, then one that covers no other name
+		for strict in [true, false]:
+			var free := false
+			for off in [Vector2(11, -11), Vector2(-11 - wide, -11), Vector2(-wide * 0.5, 11), Vector2(-wide * 0.5, -33), Vector2(11, 12), Vector2(11, -34),
+					Vector2(-11 - wide, 12), Vector2(-11 - wide, -34), Vector2(24, -11), Vector2(-24 - wide, -11), Vector2(-wide * 0.5, 30),
+					Vector2(-wide * 0.5, -52)]:
+				var r := Rect2(mp + off, Vector2(wide, tag))
+				if r.position.x > 8 and r.end.x < side - 8 and r.position.y > 8 and r.end.y < side - 8 and not taken.any(func(o: Rect2) -> bool: return o.intersects(r)) and \
+						not (strict and marks.any(func(o: Vector2) -> bool: return o != mp and r.grow(6.0).has_point(o))):
+					best = r
+					free = true
+					break
+			if free:
 				break
 		taken.append(best)
-		c.draw_circle(mp, 6.5 if type > 13 else 5.5, ink)
-		c.draw_circle(mp, 4.0 if type > 13 else 3.3, Color(0.98, 0.9, 0.7))
 		c.draw_rect(Rect2(best.position + Vector2(2, 2), best.size), Color(0, 0, 0, 0.3))
 		c.draw_rect(best, Color(0.97, 0.91, 0.76, 0.94))
 		c.draw_rect(best, ink, false, 1.2)

@@ -6,7 +6,7 @@ The game is complete. These sessions make what is there better: worst things fir
 
 STATE: working
 SESSION: 1 of 32
-DOING: looking at the thirteen extra lands from behind Jax and from the air, then fixing the weakest places in them
+DOING: the clouds of Halcyon and Seren (a rolling cloud sea and heaped clouds in place of a flat sheet and plain balls)
 PUBLISHED: main 1fe5302, zip 102,972,308 bytes, sha256 248bda14b7cd1e008f2f220d8b77948735e316c5ccd9d3437a804191e6273483
 NEXT: a fresh look at every world, worst first; and see where space is being wasted (see "Size")
 

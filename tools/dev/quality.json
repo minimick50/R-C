@@ -1209,6 +1209,34 @@
 "parts": 1,
 "triangles": 2870
 },
+"assets/models/golf/club_arch.glb": {
+"bones": 0,
+"materials": 6,
+"moves": 0,
+"parts": 1,
+"triangles": 13895
+},
+"assets/models/golf/clubhouse.glb": {
+"bones": 0,
+"materials": 6,
+"moves": 0,
+"parts": 1,
+"triangles": 29705
+},
+"assets/models/golf/golf_bag.glb": {
+"bones": 0,
+"materials": 4,
+"moves": 0,
+"parts": 1,
+"triangles": 11200
+},
+"assets/models/golf/golf_lamp.glb": {
+"bones": 0,
+"materials": 3,
+"moves": 0,
+"parts": 1,
+"triangles": 8000
+},
 "assets/models/gun_arc.glb": {
 "bones": 0,
 "materials": 7,

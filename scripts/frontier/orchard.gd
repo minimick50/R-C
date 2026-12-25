@@ -50,6 +50,10 @@ static func _tilled(a: float, b: float) -> float:
 		best = maxf(best, -maxf(d.x, d.y) + 0.8)
 	return best
 
+func bare_ground(q: Vector2) -> float:
+	var l := p.local(q.x, q.y)
+	return minf(super(q), maxf(0.0, 1.0 - _tilled(l.x, l.y)))
+
 func tone(a: float, b: float, _h: float, c: Color) -> Color:
 	return c.lerp(Color(0.33, 0.21, 0.12), 0.85 * smoothstep(-1.2, 0.8, _tilled(a, b)))
 

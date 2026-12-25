@@ -247,6 +247,10 @@ func _world_script() -> GDScript:
 func road_distance(q: Vector2) -> float:
 	return near_road(p.world, q, 1e9)
 
+## How far it is to the nearest place where no grass grows: the roads, and whatever a region adds to them.
+func bare_ground(q: Vector2) -> float:
+	return road_distance(q)
+
 func _colour(x: float, z: float, h: float) -> Color:
 	var c: Color = _world_script().ground_color(x, z, h, road_distance(Vector2(x, z)))
 	if has_method("tone"):
@@ -340,7 +344,7 @@ func _lay_ground() -> void:
 	cs.shape = shape
 	body.add_child(cs)
 	add_child(body)
-	GroundCover.add_to(self, p.world, road_distance, p.mid, p.half - 14.0, land)
+	GroundCover.add_to(self, p.world, bare_ground, p.mid, p.half - 14.0, land)
 
 ## The old invisible wall gets a gap where the pass is, and the new land a ring of its own.
 func _fence() -> void:

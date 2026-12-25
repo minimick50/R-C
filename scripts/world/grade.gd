@@ -24,6 +24,29 @@ const WEATHER := {
 	"jubilee": [Color(0.4, 0.5, 0.46), 0.16, 0.0, 0.22],
 }
 
+## What the ground and the sky throw back at the sides that the sun does not reach, on the worlds where those were as good as black:
+## [colour, how strong from the far side, how much of the fill has this colour whichever way a wall faces (0: the level sets that itself)]
+const BOUNCE := {
+	"vesper": [Color(0.55, 0.62, 0.85), 0.5, 0.42], "embrys": [Color(1.0, 0.52, 0.38), 0.55, 0.0], "meridian": [Color(0.62, 0.52, 0.85), 0.4, 0.0],
+	"kaldra": [Color(0.95, 0.62, 0.5), 0.4, 0.0], "jubilee": [Color(0.55, 0.56, 0.95), 0.3, 0.22],
+}
+
+## A faint light with no shadow, from the far side and a little above the ground. It hangs on the sun, so that it goes out with it indoors.
+static func _bounce(sun: DirectionalLight3D) -> void:
+	if not BOUNCE.has(Game.location) or sun.has_node("Bounce"):
+		return
+	var b := DirectionalLight3D.new()
+	b.name = "Bounce"
+	b.light_color = BOUNCE[Game.location][0]
+	b.light_energy = BOUNCE[Game.location][1]
+	b.light_specular = 0.0
+	b.sky_mode = DirectionalLight3D.SKY_MODE_LIGHT_ONLY
+	b.shadow_enabled = false
+	sun.add_child(b)
+	var z := sun.global_basis.z
+	var from := Vector3(-z.x, 0.0, -z.z).normalized() + Vector3.UP * 0.22
+	b.global_basis = Basis.looking_at(-from.normalized())
+
 ## Puts a world's weather on everything in it, or takes it off again for a room.
 static func weather(world: String, out_of_doors := true) -> void:
 	var k: Array = WEATHER.get(world, [Color.WHITE, 0.0, 0.0, 0.0])
@@ -52,6 +75,9 @@ static func apply(scene: Node) -> void:
 	e.tonemap_exposure = k[0]
 	e.tonemap_white = 8.0
 	e.ambient_light_energy *= float(k[1])
+	if BOUNCE.has(Game.location) and BOUNCE[Game.location][2] > 0.0:
+		e.ambient_light_color = BOUNCE[Game.location][0]
+		e.ambient_light_sky_contribution = 1.0 - float(BOUNCE[Game.location][2])
 	e.fog_density *= float(k[3])
 	e.fog_sun_scatter = maxf(e.fog_sun_scatter, 0.12)
 	e.adjustment_enabled = true
@@ -79,3 +105,4 @@ static func apply(scene: Node) -> void:
 				# far away: the ground close by was lit as if there were none, in a pattern of dots.
 				sun.shadow_blur = 1.3
 				sun.light_angular_distance = 0.0
+				_bounce(sun)

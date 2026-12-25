@@ -226,7 +226,8 @@ func _burn(astern: float, under: float) -> void:
 		j.position = (j.get_meta("at") as Vector3) + (Vector3(0, 0, -long * 0.5) if k < 2 else Vector3(0, -long * 0.5, 0))
 
 func _tone() -> Color:
-	return DUST.get(Game.location if Game.location in DUST else String(w.name).to_lower(), Color(0.72, 0.66, 0.54, 0.45))
+	var c: Color = DUST.get(Game.location if Game.location in DUST else String(w.name).to_lower(), Color(0.72, 0.66, 0.54, 0.5))
+	return Color(c.lerp(Color.WHITE, 0.3), c.a * 1.55)
 
 func _dust(delta: float, hard: float) -> void:
 	_puff -= delta * hard
@@ -235,13 +236,13 @@ func _dust(delta: float, hard: float) -> void:
 	_puff = 0.045
 	var a := randf() * TAU
 	var r := randf_range(1.0, 4.5)
-	FX.dust(home + Vector3(sin(a) * r, 0.2, cos(a) * r), 3, randf_range(0.8, 1.5), _tone(), 7.5)
+	FX.dust(home + Vector3(sin(a) * r, 0.3, cos(a) * r), 3, randf_range(1.1, 1.9), _tone(), 9.0, 1.3)
 
 ## The last of it, all round, as she touches down.
 func _ring() -> void:
 	for k in 14:
 		var a := k * TAU / 14.0
-		FX.dust(home + Vector3(sin(a) * 3.0, 0.15, cos(a) * 4.0), 3, 1.1, _tone(), 6.0)
+		FX.dust(home + Vector3(sin(a) * 3.0, 0.3, cos(a) * 4.0), 3, 1.6, _tone(), 7.5, 1.5)
 
 func _film(from: Vector3, at: Vector3, lens: float, delta: float) -> void:
 	_jolt = move_toward(_jolt, 0.0, delta * 0.8)

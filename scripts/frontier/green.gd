@@ -204,7 +204,8 @@ func _course() -> void:
 	_paddle.global_position = (h6.pts[3] as Vector3) + Vector3.UP * 0.5
 	Build.cyl(_paddle, 0.4, 1.2, Build.mat(Color(0.95, 0.75, 0.3), 0.3, 0.7), Vector3.ZERO, Vector3.ZERO, 0.3, 14)
 	for k in 2:
-		Build.box(_paddle, Vector3(3.2, 0.6, 0.22), Build.mat([Color(0.9, 0.3, 0.3), Color(0.3, 0.6, 0.9)][k], 0.5), Vector3(1.0 * (1 if k else -1), 0, 0))
+		Build.box(_paddle, Vector3(3.2, 0.6 - 0.02 * k, 0.22 - 0.02 * k), Build.mat([Color(0.9, 0.3, 0.3), Color(0.3, 0.6, 0.9)][k], 0.5),
+			Vector3(1.0 * (1 if k else -1), 0, 0))
 	Build.collider_box(_paddle, Vector3(4.6, 0.9, 0.24), Vector3.ZERO)
 	marker("golf", (holes[0] as GolfHole).pts[0] + Vector3.UP * 2.0)
 

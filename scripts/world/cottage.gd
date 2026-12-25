@@ -23,9 +23,9 @@ static func dress(b: Node3D, size: Vector3, roof: Color, base := 0.3, style := {
 		var deep: float = size.z if side % 2 == 0 else size.x
 		var f := Build.pivot(b, Vector3.ZERO, Vector3(0, side * 90.0, 0))
 		var z := deep * 0.5 + 0.03
-		Build.box(f, Vector3(wide + 0.36, 0.26, 0.16), wood, Vector3(0, base + 0.42, z))
-		Build.box(f, Vector3(wide + 0.36, 0.26, 0.16), wood, Vector3(0, high - 0.1, z))
-		Build.box(f, Vector3(0.36, size.y, 0.36), wood, Vector3(-wide * 0.5, base + size.y * 0.5, deep * 0.5))
+		Build.box(f, Vector3(wide + 0.34, 0.26, 0.16), wood, Vector3(0, base + 0.42, z))
+		Build.box(f, Vector3(wide + 0.34, 0.26, 0.16), wood, Vector3(0, high - 0.1, z))
+		Build.box(f, Vector3(0.36, size.y + 0.04, 0.36), wood, Vector3(-wide * 0.5, base + size.y * 0.5, deep * 0.5))
 		if side == 0:
 			continue
 		var bays := maxi(2, int(round(wide / 2.6)))
@@ -44,7 +44,7 @@ static func dress(b: Node3D, size: Vector3, roof: Color, base := 0.3, style := {
 	var fz := size.z * 0.5 + 0.03
 	b.set_meta("door", fz)
 	var paint := Build.mat(roof.lerp(Color(0.15, 0.2, 0.25), 0.35), 0.5, 0.05, 0.0, "planks")
-	Build.box(b, Vector3(1.75, 2.55, 0.16), wood, Vector3(0, 1.55, fz))
+	Build.box(b, Vector3(1.75, 2.55, 0.16), wood, Vector3(0, 1.55, fz + 0.012))
 	Build.box(b, Vector3(1.35, 2.3, 0.14), paint, Vector3(0, 1.48, fz + 0.06))
 	for y in [0.95, 2.05]:
 		_quiet(Build.box(b, Vector3(1.2, 0.09, 0.05), Structures.m_metal(), Vector3(0, y, fz + 0.15)))
@@ -170,7 +170,7 @@ static func module(b: Node3D, size: Vector3, base: float, accent: Color, warm :=
 	var top := base + size.y
 	for sx in [-1, 1]:
 		for sz in [-1, 1]:
-			Build.box(b, Vector3(0.4, size.y + 0.1, 0.4), trim, Vector3(sx * size.x * 0.5, base + size.y * 0.5, sz * size.z * 0.5))
+			Build.box(b, Vector3(0.43, size.y + 0.15, 0.43), trim, Vector3(sx * size.x * 0.5, base + size.y * 0.5, sz * size.z * 0.5))
 	for side in range(1, 4):
 		var wide: float = size.x if side == 2 else size.z
 		var deep: float = size.z if side == 2 else size.x
@@ -213,7 +213,7 @@ static func board(p: Node3D, text: String, at: Vector3, back: Color, kind: Strin
 	for side in [-1, 1]:
 		_quiet(Build.box(p, Vector3(w + 0.14, 0.09, 0.18), rim, at + Vector3(0, 0.44 * side, 0.01)))
 		_quiet(Build.box(p, Vector3(0.09, 0.96, 0.18), rim, at + Vector3((w * 0.5 + 0.03) * side, 0, 0.01)))
-		_quiet(Build.box(p, Vector3(0.1, 0.7, 0.1), rim, at + Vector3(w * 0.32 * side, -0.55, -0.06)))
+		_quiet(Build.box(p, Vector3(0.1, 0.7, 0.1), rim, at + Vector3(w * 0.32 * side, -0.55, -0.053)))
 	var l := Build.label(p, text, at + Vector3(0, 0, 0.075), paint, 96, false)
 	l.outline_size = 10
 	l.pixel_size *= minf(1.0, (w - 0.4) / maxf(text.length() * 0.32, 0.1))
@@ -231,7 +231,7 @@ static func adobe(b: Node3D, size: Vector3, accent: Color) -> void:
 		var z := deep * 0.5
 		var teeth := maxi(3, int(wide / 1.1))
 		for k in teeth:
-			Build.box(f, Vector3(0.55, 0.42, 0.34), clay, Vector3(-wide * 0.5 + (k + 0.5) * wide / teeth, size.y + 0.36, z - 0.02))
+			Build.box(f, Vector3(0.55, 0.42, 0.34), clay, Vector3(-wide * 0.5 + (k + 0.5) * wide / teeth, size.y + 0.36, z - 0.026))
 		for k in maxi(3, int(wide / 1.4)):
 			_quiet(Build.cyl(f, 0.09, 0.6, wood, Vector3(-wide * 0.5 + 0.6 + k * (wide - 1.2) / (maxi(3, int(wide / 1.4)) - 1),
 				size.y - 0.5, z + 0.12), Vector3(90, 0, 0), -1.0, 10))

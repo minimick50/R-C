@@ -6,6 +6,7 @@ var index := 0
 var lit := false
 var on_hit: Callable
 var _mesh: MeshInstance3D
+var _under: MeshInstance3D
 var _light: OmniLight3D
 var _t := 0.0
 
@@ -23,11 +24,11 @@ func _ready() -> void:
 	_mesh = MeshInstance3D.new()
 	_mesh.mesh = prism
 	add_child(_mesh)
-	var bottom := MeshInstance3D.new()
-	bottom.mesh = prism
-	bottom.rotation_degrees.x = 180
-	bottom.position.y = -1.2
-	_mesh.add_child(bottom)
+	_under = MeshInstance3D.new()
+	_under.mesh = prism
+	_under.rotation_degrees.x = 180
+	_under.position.y = -1.2
+	_mesh.add_child(_under)
 	_mesh.position.y = 0.6
 	_light = OmniLight3D.new()
 	_light.omni_range = 7.0
@@ -39,7 +40,7 @@ func set_lit(on: bool) -> void:
 	var col := Color(0.35, 0.95, 1.0) if on else Color(0.45, 0.35, 0.6)
 	var m := Build.glow(col, 3.5 if on else 0.6)
 	_mesh.material_override = m
-	_mesh.get_child(0).material_override = m
+	_under.material_override = m
 	_light.light_color = col
 	_light.light_energy = 3.0 if on else 0.4
 

@@ -300,9 +300,9 @@ static func building(parent: Node3D, pos: Vector3, facing: float, size: Vector3,
 	var front := size.z * 0.5
 	Build.box(body, Vector3(2.3, 3.0, 0.2), m_gold(), Vector3(0, 1.5, front + 0.02))
 	for side in [-1, 1]:
-		Build.box(body, Vector3(0.94, 2.7, 0.12), Build.mat(accent.darkened(0.35), 0.45, 0.1, 0.0, "planks"), Vector3(0.49 * side, 1.4, front + 0.12))
-		Build.box(body, Vector3(0.56, 1.0, 0.08), Surf.pane(Color(1.0, 0.82, 0.56), 1.0), Vector3(0.49 * side, 1.95, front + 0.17))
-		Build.box(body, Vector3(0.06, 0.4, 0.1), m_gold(), Vector3(0.13 * side, 1.2, front + 0.22))
+		Build.box(body, Vector3(0.94, 2.7, 0.12), Build.mat(accent.darkened(0.35), 0.45, 0.1, 0.0, "planks"), Vector3(0.49 * side, 1.4, front + 0.15))
+		Build.box(body, Vector3(0.56, 1.0, 0.08), Surf.pane(Color(1.0, 0.82, 0.56), 1.0), Vector3(0.49 * side, 1.95, front + 0.20))
+		Build.box(body, Vector3(0.06, 0.4, 0.1), m_gold(), Vector3(0.13 * side, 1.2, front + 0.25))
 		var wx: float = size.x * 0.3 * side
 		var ww := size.x * 0.24
 		Build.box(body, Vector3(ww + 0.3, 1.9, 0.14), m_white(), Vector3(wx, 1.95, front + 0.02))

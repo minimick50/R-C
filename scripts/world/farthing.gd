@@ -512,7 +512,7 @@ func _build_cards() -> void:
 		_vp(Vector2(-76, -80) + Vector2(-7, 2), 0.7)]
 	for i in 5:
 		var n := Build.pivot(self, at[i])
-		Build.box(n, Vector3(0.75, 0.5, 0.04), Build.mat(Color(0.98, 0.95, 0.86), 0.8), Vector3(0, 0.4, 0))
+		Build.box(n, Vector3(0.75, 0.5, 0.03), Build.mat(Color(0.98, 0.95, 0.86), 0.8), Vector3(0, 0.4, 0))
 		Build.box(n, Vector3(0.66, 0.4, 0.05), Build.mat([Color(0.3, 0.7, 0.85), Color(0.9, 0.5, 0.3), Color(0.5, 0.75, 0.4),
 			Color(0.75, 0.5, 0.85), Color(0.95, 0.75, 0.3)][i], 0.6), Vector3(0, 0.4, 0.005))
 		Build.light(n, Vector3(0, 0.6, 0), Color(1.0, 0.9, 0.7), 0.8, 3.5)

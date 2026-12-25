@@ -419,7 +419,7 @@ func _build_gallery() -> void:
 	var g := _vp(Fairground.GALLERY)
 	# Three rows of ducks behind a counter, facing west
 	var back := g + Vector3(12.0, 0, 0)
-	Build.solid_box(self, Vector3(1.0, 9.0, 22.0), Fairground.m_navy(), back + Vector3(1.5, 4.5, 0))
+	Build.solid_box(self, Vector3(1.0, 9.0, 22.0), Fairground.m_navy(), back + Vector3(1.47, 4.5, 0))
 	for z in [-11.0, 11.0]:
 		Build.solid_box(self, Vector3(12.0, 9.0, 0.8), Fairground.m_red(), back + Vector3(-4.0, 4.5, z))
 		for k in 5:
@@ -636,7 +636,7 @@ func _build_big_top() -> void:
 		var block := Build.solid_box(self, Vector3(broad, 9.5, 2.0), Fairground.m_white() if k % 2 == 0 else Fairground.m_red(),
 			c + out * (r + 1.4) + Vector3(0, 4.75, 0), turned)
 		for g in [[0.36, 0.3], [4.55, 0.3], [-4.45, 0.5]]:
-			Build.box(block, Vector3(broad, g[1], 2.24), Fairground.m_gold(), Vector3(0, g[0], 0))
+			Build.box(block, Vector3(broad + 0.03, g[1], 2.24), Fairground.m_gold(), Vector3(0, g[0], 0))
 		if k % 2 == 1:
 			Build.sphere(self, 0.3, Fairground.m_bulb(), c + out * (r + 2.55) + Vector3(0, 5.1, 0), Vector3.ONE, 14)
 		for j in 3:

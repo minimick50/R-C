@@ -110,8 +110,8 @@ static func _front(b: Node3D, w: float, d: float, low: float, wood: Material, st
 	_hush(Build.sphere(b, 0.07, brass, Vector3(dx - side * 0.46, 1.32, z + 0.21), Vector3.ONE, 10))
 	_hush(Build.box(b, Vector3(0.42, 0.1, 0.04), brass, Vector3(dx, 1.5, z + 0.18)))
 	_hush(Build.torus(b, 0.09, 0.12, brass, Vector3(dx, 1.95, z + 0.2), Vector3(90, 0, 0)))
-	Build.box(b, Vector3(1.9, 0.2, 0.9), stone, Vector3(dx, 0.2, z + 0.45))
-	_hush(Build.box(b, Vector3(1.0, 0.05, 0.6), Build.mat(door.darkened(0.4), 0.95, 0.0, 0.0, "canvas"), Vector3(dx, 0.32, z + 0.42)))
+	Build.box(b, Vector3(1.9, 0.2, 0.9), stone, Vector3(dx, 0.215, z + 0.45))
+	_hush(Build.box(b, Vector3(1.0, 0.05, 0.6), Build.mat(door.darkened(0.4), 0.95, 0.0, 0.0, "canvas"), Vector3(dx, 0.332, z + 0.42)))
 	_hush(Build.box(b, Vector3(0.07, 0.07, 0.5), Structures.m_metal(), Vector3(dx + side * 1.12, 2.5, z + 0.25)))
 	_hush(Build.sphere(b, 0.16, Build.glow(Color(1.0, 0.78, 0.45), 2.4), Vector3(dx + side * 1.12, 2.24, z + 0.45), Vector3(1, 1.25, 1), 12))
 	# A bow window, or a shop's

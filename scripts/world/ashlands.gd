@@ -210,7 +210,7 @@ static func cabin(parent: Node3D, pos: Vector3, yaw: float, size: Vector3, accen
 	Build.box(root, size, m_steel(), Vector3(0, size.y * 0.5 + 0.6, 0))
 	Build.collider_box(body, Vector3(size.x + 0.6, size.y + 0.6, size.z + 0.6), Vector3(0, (size.y + 0.6) * 0.5, 0))
 	Build.box(root, Vector3(size.x + 0.05, 0.5, size.z + 0.05), Build.mat(accent, 0.5, 0.3), Vector3(0, size.y * 0.75 + 0.6, 0))
-	Build.box(root, Vector3(size.x + 0.4, 0.3, size.z + 0.4), m_dark(), Vector3(0, size.y + 0.75, 0))
+	Build.box(root, Vector3(size.x + 0.4, 0.3, size.z + 0.4), m_dark(), Vector3(0, size.y + (0.72 if flat else 0.75), 0))
 	for k in 3:
 		Build.box(root, Vector3(size.x + 0.08, 0.06, 0.08), m_dark(), Vector3(0, 1.2 + k * size.y * 0.25, size.z * 0.5))
 	var front := size.z * 0.5

@@ -170,11 +170,11 @@ static func _water() -> StandardMaterial3D:
 		_drops.roughness = 0.15
 	return _drops
 
-static func dust(pos: Vector3, amount := 5, size := 0.5, color := Color(0.75, 0.7, 0.62, 0.5), outward := 1.6) -> void:
+static func dust(pos: Vector3, amount := 5, size := 0.5, color := Color(0.75, 0.7, 0.62, 0.5), outward := 1.6, life := 0.7) -> void:
 	var root := _root()
 	if root == null:
 		return
-	var p := _burst(root, pos, amount, 0.7)
+	var p := _burst(root, pos, amount, life)
 	p.direction = Vector3.UP
 	p.spread = 88.0
 	p.flatness = 0.75

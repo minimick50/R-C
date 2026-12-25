@@ -164,7 +164,7 @@ static func office(parent: Node3D, pos: Vector3, yaw: float, size: Vector3, sign
 	b.add_to_group("house")
 	Cottage._roof(b, size, size.y + 0.2, Color(0.16, 0.4, 0.5), size.x >= size.z, "tiles")
 	for sx in [-1, 1]:
-		Build.box(b, Vector3(0.5, size.y, 0.5), m_cream(), Vector3(sx * size.x * 0.5, size.y * 0.5, size.z * 0.5))
+		Build.box(b, Vector3(0.53, size.y, 0.53), m_cream(), Vector3(sx * size.x * 0.5, size.y * 0.5, size.z * 0.5))
 		Models.place(b, "post/sash", Vector3(sx * size.x * 0.36, 1.35, size.z * 0.5), 0.0, 0.95)
 		for k in maxi(1, int(size.z / 2.6)):
 			Models.place(b, "post/sash", Vector3(sx * size.x * 0.5, 1.35, -size.z * 0.5 + (k + 0.5) * size.z / maxi(1, int(size.z / 2.6))), 90.0 * sx, 0.95)
@@ -219,7 +219,7 @@ static func _glazing(parent: Node3D, c: Vector3, half: float, high: float) -> vo
 	for k in 4:
 		var side := Build.pivot(parent, c, Vector3(0, k * 90.0, 0))
 		var out := half + 0.52
-		Build.box(side, Vector3(half * 2.0 + 1.5, 1.7, 1.24), m_brick(), Vector3(0, 0.0, half))
+		Build.box(side, Vector3(half * 2.0 + 1.46, 1.7, 1.24), m_brick(), Vector3(0, 0.0, half))
 		Build.box(side, Vector3(half * 2.0 + 1.7, 0.16, 1.44), m_cream(), Vector3(0, 0.92, half))
 		for j in 7:
 			var x := -half + j * half / 3.0

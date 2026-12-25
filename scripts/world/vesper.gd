@@ -403,8 +403,8 @@ func _build_corsair() -> void:
 	jetty.global_position = _cl(22, -4, -0.2)
 	Build.box(jetty, Vector3(14.0, 0.5, 6.0), Structures.m_wood(), Vector3(7.0, 0, 0))
 	for k in 4:
-		Build.box(jetty, Vector3(0.4, 6.0, 0.4), Structures.m_wood_dark(), Vector3(2.0 + k * 3.6, -3.0, 2.8))
-		Build.box(jetty, Vector3(0.4, 6.0, 0.4), Structures.m_wood_dark(), Vector3(2.0 + k * 3.6, -3.0, -2.8))
+		Build.box(jetty, Vector3(0.4, 6.0, 0.4), Structures.m_wood_dark(), Vector3(2.0 + k * 3.6, -3.0, 2.78))
+		Build.box(jetty, Vector3(0.4, 6.0, 0.4), Structures.m_wood_dark(), Vector3(2.0 + k * 3.6, -3.0, -2.78))
 	Build.collider_box(jetty, Vector3(14.0, 0.5, 6.0), Vector3(7.0, 0, 0))
 	squall_queen = Stormfront.airship(self, _cl(46, -4, 8.0), PI * 0.5, 0.9)
 	for i in 3:

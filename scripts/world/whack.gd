@@ -62,7 +62,7 @@ func _ready() -> void:
 	add_child(booth)
 	booth.position = back
 	booth.rotation_degrees.y = yaw
-	Build.box(booth, Vector3(6.6, 3.0, 0.2), Fairground.m_navy(), Vector3(0, 1.6, -0.9))
+	Build.box(booth, Vector3(6.6, 3.0, 0.2), Fairground.m_navy(), Vector3(0, 1.6, -0.885))
 	Build.collider_box(booth, Vector3(6.6, 4.0, 2.2), Vector3(0, 2.0, 0))
 	for x in [-3.3, 3.3]:
 		Build.box(booth, Vector3(0.22, 3.3, 2.0), Fairground.m_red(), Vector3(x, 1.65, 0))

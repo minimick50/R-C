@@ -246,7 +246,7 @@ static func shed(parent: Node3D, pos: Vector3, yaw: float, size: Vector3, accent
 		Cottage._roof(root, size, size.y + 0.4, Color(0.62, 0.26, 0.18), size.x >= size.z, "tiles")
 	for sx in [-1, 1]:
 		for sz in [-1, 1]:
-			Build.box(root, Vector3(0.45, size.y, 0.45), m_brass(), Vector3(sx * size.x * 0.5, size.y * 0.5 + 0.4, sz * size.z * 0.5))
+			Build.box(root, Vector3(0.45, size.y + 0.04, 0.45), m_brass(), Vector3(sx * size.x * 0.5, size.y * 0.5 + 0.4, sz * size.z * 0.5))
 	if not flat:
 		Build.cyl(root, 0.38, 3.0, m_copper(), Vector3(size.x * 0.28, size.y + 2.2, -size.z * 0.15), Vector3.ZERO, 0.3, 16)
 		Cottage._smoke(root, Vector3(size.x * 0.28, size.y + 3.8, -size.z * 0.15))

@@ -35,7 +35,7 @@ static func dress(w: Node3D, c: Vector3, half: float, high: float, title: String
 			b.basis = at.basis
 		flat.call(Vector3(half * 2.0 - 1.0, 1.5, 0.14), 0.75, 0.07, paint)
 		flat.call(Vector3(half * 2.0 - 1.0, 0.16, 0.3), 1.58, 0.13, Postlands.m_brass())
-		flat.call(Vector3(half * 2.0 - 1.0, 0.3, 0.26), 0.12, 0.13, Postlands.m_cream())
+		flat.call(Vector3(half * 2.0 - 1.0, 0.3, 0.26), 0.12, 0.14, Postlands.m_cream())
 		flat.call(Vector3(half * 2.0 - 1.0, 0.5, 0.34), high - 0.55, 0.16, Postlands.m_cream())
 		for j in 4:
 			columns.append(on(c, half, k, (j - 1.5) * step, 0.0, 0.0, Vector3(0.8, (high - 0.3) / 8.0, 0.95)))
@@ -70,7 +70,7 @@ static func _board(n: Node3D, at: Transform3D, text: String, tint: Color) -> voi
 	var b := Build.pivot(n, at.origin)
 	b.basis = at.basis
 	Build.box(b, Vector3(6.0, 1.5, 0.16), Postlands.m_brass(), Vector3.ZERO)
-	Build.box(b, Vector3(5.75, 1.26, 0.2), Postlands.m_blue(), Vector3(0, 0, 0.02))
+	Build.box(b, Vector3(5.75, 1.26, 0.2), Postlands.m_blue(), Vector3(0, 0, 0.03))
 	var l := Build.label(b, text, Vector3(0, 0, 0.15), Color(1.0, 0.93, 0.76).lerp(tint, 0.2), 150, false)
 	if text.length() > 11:
 		l.pixel_size *= 0.75

@@ -5,14 +5,18 @@ extends Node3D
 ## mesh. Where on its own board every corner used to be travels along in the vertices, so the grain, the joints and the worn edges
 ## stay exactly where they were. Small plants that are all alike become one batch.
 ##
-## Only what will never change is touched: nothing that a script keeps hold of, nothing with a name or in a group, nothing that is
-## part of somebody or something that moves, and nothing that is seen to change while it is watched for a moment first.
+## What moves in one piece, a rolling log or a thing to pick up, and what a script keeps hold of as a whole, is joined within itself
+## and goes on moving, turning and hiding as before. Each neighbourhood, and each such thing, then gets one shadow for all its colours.
+##
+## Only what will never change is touched: no piece that a script keeps hold of, none with a name or in a group, none that is
+## part of somebody alive, and none that is seen to change while it is watched for a moment first.
 
 const CELL := 30.0
 const PLAIN := 200               # triangles below which a piece is simple enough already
 const RINGS := [60.0, 100.0]     # small pieces stop being drawn at these distances, as they did when they were loose
 const BIG := 45.0                # already a large piece: better left to be hidden on its own
 const WATCH := 75                # frames
+const ALIVE := ["boss", "enemy", "npc", "player", "pip"]
 
 static var _mats := {}
 static var wait := false          # tools/dev/same_test.gd looks at a level before and after
@@ -20,7 +24,7 @@ static var wait := false          # tools/dev/same_test.gd looks at a level befo
 var pieces := 0                  # how many there were, and how many there are now
 var welds := 0
 var finished := false
-enum Stage {WAITING, TIDYING, ASKING, CHOOSING, WATCHING, JOINING, DONE}
+enum Stage {WAITING, TIDYING, ASKING, CHOOSING, WATCHING, JOINING, SHADING, DONE}
 var _stage := Stage.WAITING
 var _frames := 0
 var _todo: Array = []
@@ -28,6 +32,7 @@ var _seen := {}
 var _piles: Array = []           # [what they have in common, the pieces]
 var _seam: Seam
 var _held := {}
+var _dark := {}                  # neighbourhood or thing -> what is to cast its shadow in one piece
 var _thinning: Array = []        # [task, piece, who is to wear it]
 static var _fields := {}         # script -> the names of the variables in it that could hold something
 
@@ -67,6 +72,7 @@ func _process(_delta: float) -> void:
 			Stage.ASKING: _ask()
 			Stage.CHOOSING: _choose()
 			Stage.JOINING: _join()
+			Stage.SHADING: _shade()
 		if Chores.due():
 			return
 
@@ -87,8 +93,12 @@ func _ask() -> void:
 		_stage = Stage.CHOOSING
 		return
 	var n: Variant = _todo.pop_back()
-	if is_instance_valid(n) and n != self and n.get_script() != null:
+	if not is_instance_valid(n) or n == self:
+		return
+	if n.get_script() != null:
 		_look_in(n)
+	for k in n.get_meta_list():
+		_note(n.get_meta(k), 0)
 
 func _choose() -> void:
 	if _todo.is_empty():
@@ -97,8 +107,21 @@ func _choose() -> void:
 		_stage = Stage.WATCHING
 		return
 	var m: Variant = _todo.pop_back()
-	if is_instance_valid(m) and m.is_inside_tree() and _still(m, get_parent()):
-		_seen[m] = [m.global_transform, m.material_override, m.mesh, m.cast_shadow, m.visibility_range_end]
+	if not is_instance_valid(m) or not m.is_inside_tree():
+		return
+	var home := _home(m, get_parent())
+	if home:
+		_seen[m] = [_within(home, m), m.material_override, m.mesh, m.cast_shadow, m.visibility_range_end, home]
+
+## Where a piece is, as seen from what it belongs to.
+func _within(home: Node3D, m: Node3D) -> Transform3D:
+	return m.global_transform if home == get_parent() else home.global_transform.affine_inverse() * m.global_transform
+
+## What moves is worked out from two places far from the middle of the world, and comes out a hair different every time.
+func _same(home: Node3D, a: Transform3D, b: Transform3D) -> bool:
+	if home == get_parent():
+		return a == b
+	return a.origin.distance_to(b.origin) < 0.002 and a.basis.x.distance_to(b.basis.x) + a.basis.y.distance_to(b.basis.y) + a.basis.z.distance_to(b.basis.z) < 0.006
 
 ## Those that did not change while they were watched, by material and neighbourhood.
 func _sort() -> void:
@@ -107,36 +130,39 @@ func _sort() -> void:
 		if not is_instance_valid(m) or not m.is_inside_tree() or not m.is_visible_in_tree() or m.get_child_count() > 0:
 			continue
 		var was: Array = _seen[m]
-		if m.global_transform != was[0] or m.material_override != was[1] or m.mesh != was[2] or m.cast_shadow != was[3] or m.visibility_range_end != was[4]:
+		var home: Node3D = was[5] if is_instance_valid(was[5]) else null
+		if home == null or not _same(home, _within(home, m), was[0]) or m.material_override != was[1] or m.mesh != was[2] or m.cast_shadow != was[3] or m.visibility_range_end != was[4]:
 			continue
 		var at: Vector3 = (m as MeshInstance3D).global_position
 		var far: float = m.visibility_range_end
 		var ring := 0.0 if far <= 0.0 else (RINGS[0] if far <= RINGS[0] else (RINGS[1] if far <= RINGS[1] else snappedf(far, 40.0)))
 		var plant: bool = (m.material_override as ShaderMaterial).shader == Foliage.foliage_shader
-		var key := [m.material_override, m.cast_shadow, ring, m.layers, Vector3i((at / CELL).floor()), m.mesh if plant else null]
+		var key := [m.material_override, m.cast_shadow, ring, m.layers, Vector3i((at / CELL).floor()) if home == get_parent() else home,
+			m.mesh if plant else null,
+			Vector3i.ZERO if home == get_parent() else Vector3i((home.to_local(at) / CELL).round())]
 		if not piles.has(key):
 			piles[key] = []
 		piles[key].append(m)
 	_seen.clear()
 	for key in piles:
-		if piles[key].size() >= (3 if key[5] else 2):
+		# One alone stays as it is, but its shadow can still be part of the one that everything round it casts
+		if piles[key].size() >= (3 if key[5] else (1 if key[1] == GeometryInstance3D.SHADOW_CASTING_SETTING_ON else 2)):
 			_piles.append([key, piles[key]])
 
 ## The next piece of the pile in hand, or the next pile.
 func _join() -> void:
 	if _seam == null:
 		if _piles.is_empty():
-			finished = true
-			_stage = Stage.DONE
+			_stage = Stage.SHADING
 			return
 		var next: Array = _piles.pop_back()
 		var pile: Array = next[1].filter(func(m): return is_instance_valid(m) and m.is_inside_tree())
 		var key: Array = next[0]
-		if pile.size() < (3 if key[5] else 2):
+		if pile.size() < (3 if key[5] else 1) or not _stands(key[4]):
 			return
-		var mid := (Vector3(key[4]) + Vector3.ONE * 0.5) * CELL
+		var mid := (Vector3(key[4]) + Vector3.ONE * 0.5) * CELL if typeof(key[4]) == TYPE_VECTOR3I else Vector3.ZERO
 		if key[5]:
-			_put(_flock(pile, mid), key, pile, mid)
+			_put(_flock(pile, _from(key[4], mid)), key, pile, mid)
 			return
 		_seam = Seam.new()
 		_seam.key = key
@@ -146,11 +172,71 @@ func _join() -> void:
 	if _seam.done < _seam.pile.size():
 		var m: Variant = _seam.pile[_seam.done]
 		_seam.done += 1
-		if is_instance_valid(m):
-			_seam.add(m)
+		if is_instance_valid(m) and _stands(_seam.key[4]):
+			_seam.add(m, _from(_seam.key[4], _seam.mid))
 		return
-	_put(_seam.close(self), _seam.key, _seam.pile, _seam.mid)
+	if _stands(_seam.key[4]):
+		var one: MeshInstance3D = _seam.pile[0] if is_instance_valid(_seam.pile[0]) else null
+		if _seam.pile.size() > 1:
+			one = _seam.close(self)
+			_put(one, _seam.key, _seam.pile, _seam.mid)
+		if _seam.key[1] == GeometryInstance3D.SHADOW_CASTING_SETTING_ON:
+			var of := [_seam.key[4], _seam.key[3], _seam.key[6]]
+			if not _dark.has(of):
+				_dark[of] = [PackedVector3Array(), PackedVector3Array(), PackedInt32Array(), [], _seam.key[2]]
+			var d: Array = _dark[of]
+			var first: int = d[0].size()
+			d[0].append_array(_seam.v)
+			d[1].append_array(_seam.nrm)
+			for i in _seam.ids:
+				d[2].append(first + i)
+			d[3].append(one)
+			d[4] = 0.0 if d[4] <= 0.0 or _seam.key[2] <= 0.0 else maxf(d[4], _seam.key[2])
 	_seam = null
+
+## From the world into where a neighbourhood has its middle, or into the thing that the pieces belong to, which may be on the move.
+static func _from(where: Variant, mid: Vector3) -> Transform3D:
+	return Transform3D(Basis(), -mid) if typeof(where) == TYPE_VECTOR3I else (where as Node3D).global_transform.affine_inverse()
+
+## Whether a neighbourhood (always) or a thing (while it has not been taken away) is still there.
+static func _stands(where: Variant) -> bool:
+	return typeof(where) == TYPE_VECTOR3I or is_instance_valid(where)
+
+## The sun's shadow has no colours: what was joined by colour casts it as one.
+func _shade() -> void:
+	if _dark.is_empty():
+		finished = true
+		_stage = Stage.DONE
+		return
+	var of: Array = _dark.keys()[0]
+	var d: Array = _dark[of]
+	_dark.erase(of)
+	var joined: Array = d[3].filter(func(m): return is_instance_valid(m))
+	if joined.size() < 2 or joined.size() < d[3].size() or not _stands(of[0]):
+		return
+	var arr := []
+	arr.resize(Mesh.ARRAY_MAX)
+	arr[Mesh.ARRAY_VERTEX] = d[0]
+	arr[Mesh.ARRAY_NORMAL] = d[1]
+	arr[Mesh.ARRAY_INDEX] = d[2]
+	var one := MeshInstance3D.new()
+	var shape := ArrayMesh.new()
+	shape.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+	one.mesh = shape
+	one.name = "Shade"
+	one.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+	one.layers = of[1]
+	if d[4] > 0.0:
+		one.visibility_range_end = d[4]
+	if typeof(of[0]) == TYPE_VECTOR3I:
+		add_child(one)
+		one.global_position = (Vector3(of[0]) + Vector3.ONE * 0.5) * CELL
+	else:
+		(of[0] as Node3D).add_child(one, false, Node.INTERNAL_MODE_BACK)
+	if d[2].size() > PLAIN * 3 and DisplayServer.get_name() != "headless":
+		_thin(one, arr, 0)
+	for m in joined:
+		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 func _put(one: GeometryInstance3D, key: Array, pile: Array, mid: Vector3) -> void:
 	one.material_override = key[0] if key[5] or (key[0] as ShaderMaterial).shader != Surf.SHADER else _baked(key[0])
@@ -158,8 +244,11 @@ func _put(one: GeometryInstance3D, key: Array, pile: Array, mid: Vector3) -> voi
 	one.layers = key[3]
 	if key[2] > 0.0:
 		one.visibility_range_end = key[2]
-	add_child(one)
-	one.global_position = mid
+	if typeof(key[4]) == TYPE_VECTOR3I:
+		add_child(one)
+		one.global_position = mid
+	else:
+		(key[4] as Node3D).add_child(one, false, Node.INTERNAL_MODE_BACK)
 	pieces += pile.size()
 	welds += 1
 	for m in pile:
@@ -202,40 +291,47 @@ func _note(v: Variant, deep: int) -> void:
 				_note(x, deep + 1)
 				_note(v[x], deep + 1)
 
-func _still(m: MeshInstance3D, scene: Node) -> bool:
+## What this piece belongs to: the level, if it never moves; otherwise the nearest thing above it that a script holds on to or that moves in
+## one piece; nothing, if it has to be left alone.
+func _home(m: MeshInstance3D, scene: Node3D) -> Node3D:
 	if m.mesh == null or m.get_script() != null or m.get_child_count() > 0 or m.skin != null or m.mesh.get_surface_count() != 1 or not m.is_visible_in_tree():
-		return false
+		return null
 	var s := m.material_override as ShaderMaterial
-	if s == null:
-		return false
+	if s == null or _held.has(m):
+		return null
 	if s.shader == Surf.SHADER:
 		if not Surf.shared(s) or int(s.get_shader_parameter("mode")) != 0:
-			return false
-	elif not (s.shader in [Surf.GLOW, Surf.CRYSTAL] and Surf.shared(s) or s.shader == Foliage.foliage_shader):
-		return false
+			return null
+	elif not (s.shader in [Surf.GLOW, Surf.CRYSTAL] and Surf.shared(s) or s.shader == Surf.PANE or s.shader == Foliage.foliage_shader):
+		return null
 	if m.transparency > 0.0 or m.visibility_range_begin > 0.0 or not String(m.name).begins_with("@") or m.global_basis.determinant() <= 0.0:
-		return false
+		return null
 	if m.mesh.get_aabb().size.length() * m.global_basis.get_scale().x > BIG:
-		return false
-	var p: Node = m
+		return null
+	for g in m.get_groups():
+		if g != "house" and not String(g).begins_with("_"):
+			return null
+	var home: Node3D = null
+	var p := m.get_parent()
 	while p != null and p != scene:
-		if _held.has(p):
-			return false
+		if not p is Node3D or p is CharacterBody3D or p is Skeleton3D or p is BoneAttachment3D or p is Townsfolk or p is Wildlife or p is Traffic or p is NPC or p is Weld:
+			return null
+		var land: bool = (p.get_parent() == scene or p.get_parent() is Frontier) and p.get_script() != null and not p is PhysicsBody3D and not p is Pickup \
+			and (not _held.has(p) or p is Frontier)
+		var apart: bool = not land and (_held.has(p) or p.get_script() != null) or p is AnimatableBody3D or p is RigidBody3D or p is Area3D
 		for g in p.get_groups():
-			if g != "house" and not String(g).begins_with("_"):
-				return false
-		if p != m:
-			var home := p.get_parent() == scene or p.get_parent() is Frontier
-			if p.get_script() != null and not (home and not p is PhysicsBody3D and not p is Townsfolk and not p is Wildlife and not p is Traffic and not p is NPC and not p is Pickup and not p is Weld):
-				return false
-			if p is CharacterBody3D or p is AnimatableBody3D or p is RigidBody3D or p is Area3D or not p is Node3D:
-				return false
-			if p.get_script() == null:
-				for c in p.get_children():
-					if c is Turning or c is Swaying or c is AnimationPlayer:
-						return false
+			if g in ALIVE:
+				return null
+			apart = apart or g != "house" and not String(g).begins_with("_")
+		if p.get_script() == null:
+			for c in p.get_children():
+				if c is AnimationPlayer:
+					return null
+				apart = apart or c is Turning or c is Swaying
+		if apart and home == null:
+			home = p
 		p = p.get_parent()
-	return true
+	return home if home else scene
 
 # ------------------------------------------------------------------ the joining
 static func _baked(m: ShaderMaterial) -> ShaderMaterial:
@@ -258,17 +354,18 @@ class Seam extends RefCounted:
 	var was := PackedVector3Array()
 	var way := PackedVector3Array()
 	var ids := PackedInt32Array()
+	var mids := PackedFloat32Array()      # for windows: the middle of its own pane, for every corner
 
-	func add(m: MeshInstance3D) -> void:
+	func add(m: MeshInstance3D, from_world: Transform3D) -> void:
 		var a: Array = m.mesh.surface_get_arrays(0)
 		var pv: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
 		var pn: PackedVector3Array = a[Mesh.ARRAY_NORMAL]
 		var t := m.global_transform
 		var s := t.basis.get_scale().abs()
-		t.origin -= mid
+		t = from_world * t
 		var from := v.size()
 		v.append_array(t * pv)
-		if s.is_equal_approx(Vector3.ONE):
+		if t.basis.get_scale().is_equal_approx(Vector3.ONE):
 			nrm.append_array(Transform3D(t.basis, Vector3.ZERO) * pn)
 		else:
 			var nb := t.basis.inverse().transposed()
@@ -280,8 +377,12 @@ class Seam extends RefCounted:
 			uv2.append_array(a[Mesh.ARRAY_TEX_UV2])
 		uv.resize(v.size())
 		uv2.resize(v.size())
-		was.append_array(Transform3D(Basis.from_scale(s), Vector3.ZERO) * pv)
-		way.append_array(pn)
+		if (key[0] as ShaderMaterial).shader == Surf.PANE:
+			for i in pv.size():
+				mids.append_array([t.origin.x, t.origin.y, t.origin.z, 1.0])
+		else:
+			was.append_array(Transform3D(Basis.from_scale(s), Vector3.ZERO) * pv)
+			way.append_array(pn)
 		if a[Mesh.ARRAY_INDEX] == null:
 			for i in pv.size():
 				ids.append(from + i)
@@ -296,11 +397,11 @@ class Seam extends RefCounted:
 		arr[Mesh.ARRAY_NORMAL] = nrm
 		arr[Mesh.ARRAY_TEX_UV] = uv
 		arr[Mesh.ARRAY_TEX_UV2] = uv2
-		arr[Mesh.ARRAY_CUSTOM0] = was.to_byte_array().to_float32_array()
-		arr[Mesh.ARRAY_CUSTOM1] = way.to_byte_array().to_float32_array()
+		arr[Mesh.ARRAY_CUSTOM0] = was.to_byte_array().to_float32_array() if mids.is_empty() else mids
+		arr[Mesh.ARRAY_CUSTOM1] = (way if mids.is_empty() else nrm).to_byte_array().to_float32_array()
 		arr[Mesh.ARRAY_INDEX] = ids
 		var out := ArrayMesh.new()
-		var flags := (Mesh.ARRAY_CUSTOM_RGB_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT) | (Mesh.ARRAY_CUSTOM_RGB_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM1_SHIFT)
+		var flags := ((Mesh.ARRAY_CUSTOM_RGB_FLOAT if mids.is_empty() else Mesh.ARRAY_CUSTOM_RGBA_FLOAT) << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT) | (Mesh.ARRAY_CUSTOM_RGB_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM1_SHIFT)
 		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr, [], {}, flags)
 		var one := MeshInstance3D.new()
 		one.mesh = out
@@ -331,15 +432,13 @@ func _exit_tree() -> void:
 		WorkerThreadPool.wait_for_task_completion(job[0])
 	_thinning.clear()
 
-static func _flock(pile: Array, mid: Vector3) -> MultiMeshInstance3D:
+static func _flock(pile: Array, from_world: Transform3D) -> MultiMeshInstance3D:
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.mesh = pile[0].mesh
 	mm.instance_count = pile.size()
 	for i in pile.size():
-		var t: Transform3D = pile[i].global_transform
-		t.origin -= mid
-		mm.set_instance_transform(i, t)
+		mm.set_instance_transform(i, from_world * (pile[i] as Node3D).global_transform)
 	var one := MultiMeshInstance3D.new()
 	one.multimesh = mm
 	return one

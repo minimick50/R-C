@@ -388,10 +388,10 @@ func _stone_bridge(a: Vector2, b: Vector2, w: float) -> void:
 		var h1 := lerpf(ha, hb, t1) - 0.25
 		var mid := Vector3((p0.x + p1.x) * 0.5, (h0 + h1) * 0.5, (p0.y + p1.y) * 0.5)
 		var pitch := rad_to_deg(atan2(h1 - h0, length / segs))
-		Build.solid_box(self, Vector3(w, 0.5, length / segs + 0.15), Garden.m_stone(), mid, Vector3(-pitch, yaw, 0))
+		Build.solid_box(self, Vector3(w, 0.5, length / segs + 0.15), Garden.m_stone(), mid + Vector3.UP * 0.012 * (k % 2), Vector3(-pitch, yaw, 0))
 		for side in [-1, 1]:
-			var off: Vector3 = Vector3(cos(deg_to_rad(yaw)), 0, -sin(deg_to_rad(yaw))) * (w * 0.5 - 0.15) * side
-			Build.solid_box(self, Vector3(0.3, 0.8, length / segs + 0.15), Garden.m_porcelain(), mid + off + Vector3(0, 0.55, 0), Vector3(-pitch, yaw, 0))
+			var off: Vector3 = Vector3(cos(deg_to_rad(yaw)), 0, -sin(deg_to_rad(yaw))) * (w * 0.5 - 0.135) * side
+			Build.solid_box(self, Vector3(0.3, 0.8, length / segs + 0.12), Garden.m_porcelain(), mid + off + Vector3(0, 0.55, 0), Vector3(-pitch, yaw, 0))
 		if k % 3 == 0:
 			for side2 in [-1, 1]:
 				var off2: Vector3 = Vector3(cos(deg_to_rad(yaw)), 0, -sin(deg_to_rad(yaw))) * (w * 0.5 - 0.15) * side2

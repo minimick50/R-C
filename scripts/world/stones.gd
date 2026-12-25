@@ -118,7 +118,7 @@ func _furnish() -> void:
 	Build.collider_box(b, Vector3(3.4, 2.4, 0.3), Vector3(0, 1.2, 0))
 	for x in [-1.55, 1.55]:
 		Build.box(b, Vector3(0.16, 2.6, 0.16), wood, Vector3(x, 1.2, 0))
-	Build.box(b, Vector3(3.3, 1.3, 0.1), Build.mat(Color(0.13, 0.2, 0.24), 0.9), Vector3(0, 1.75, 0))
+	Build.box(b, Vector3(3.3, 1.3, 0.1), Build.mat(Color(0.13, 0.2, 0.24), 0.9), Vector3(0, 1.75, -0.01))
 	Build.box(b, Vector3(3.6, 0.12, 0.3), snow, Vector3(0, 2.5, 0))
 	Cottage.board(b, "STONES", Vector3(0, 2.75, 0.06), Color(0.16, 0.3, 0.42), "metal", Color(1.0, 0.92, 0.75), 2.6)
 	_score = Build.label(b, "", Vector3(0, 1.72, 0.07), Color(0.92, 0.95, 0.92), 60, false)

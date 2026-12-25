@@ -218,7 +218,7 @@ static func town(parent: Node3D, c: Vector3) -> Dictionary:
 	root.add_child(board)
 	Build.box(board, Vector3(0.2, 2.6, 0.2), wood_d, Vector3(-1.2, 1.3, 0))
 	Build.box(board, Vector3(0.2, 2.6, 0.2), wood_d, Vector3(1.2, 1.3, 0))
-	Build.box(board, Vector3(2.8, 1.6, 0.12), wood, Vector3(0, 1.8, 0))
+	Build.box(board, Vector3(2.8, 1.61, 0.12), wood, Vector3(0, 1.8, 0))
 	for k in 4:
 		Build.box(board, Vector3(0.5, 0.6, 0.02), Build.mat(Color(0.95, 0.92, 0.82)), Vector3(-0.9 + k * 0.6, 1.85 + (k % 2) * 0.1, 0.07),
 			Vector3(0, 0, randf_range(-6, 6)))

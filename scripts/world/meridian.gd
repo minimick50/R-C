@@ -328,7 +328,7 @@ func _build_gate() -> void:
 	wall.name = "Wall"
 	wall.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	for k in 5:
-		var line := Build.box(gate_wall, Vector3(14.0, 0.08, 0.45), Build.glow(Color(0.85, 0.7, 1.0), 3.0), Vector3(0, 1.5 + k * 2.8, 0))
+		var line := Build.box(gate_wall, Vector3(13.96, 0.08, 0.45), Build.glow(Color(0.85, 0.7, 1.0), 3.0), Vector3(0, 1.5 + k * 2.8, 0))
 		line.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	Build.collider_box(gate_wall, Vector3(14.0, 14.0, 1.0), Vector3(0, 7.0, 0))
 	Build.label(self, "THE DUSK GATE", gp + Vector3(0, 17.5, 0), Color(0.85, 0.75, 1.0), 64)

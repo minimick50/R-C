@@ -60,7 +60,7 @@ func _box(at: Vector3, yaw: float) -> void:
 		Build.box(b, s, Build.mat(Color(0.78, 0.57, 0.35), 0.85, 0.0, 0.0, "canvas"), Vector3(g[0], y, 0), Vector3(0, g[3], 0))
 		Build.box(b, Vector3(s.x * 0.16, s.y + 0.02, s.z + 0.02), red, Vector3(g[0], y, 0), Vector3(0, g[3], 0))
 	for x in [-0.8, 1.2]:
-		Build.box(b, Vector3(0.1, 2.5, 0.1), wood, Vector3(x, 1.25, -0.42))
+		Build.box(b, Vector3(0.1, 2.5, 0.08), wood, Vector3(x, 1.25, -0.42))
 	Build.box(b, Vector3(2.3, 0.9, 0.1), Build.mat(Color(0.14, 0.2, 0.3), 0.6, 0.0, 0.0, "planks"), Vector3(0.2, 2.05, -0.42))
 	Build.label(b, q.plan["name"].to_upper(), Vector3(0.2, 2.2, -0.36), Color(1.0, 0.9, 0.66), 62, false)
 	Build.label(b, "POST ROUND", Vector3(0.2, 1.84, -0.36), Color(0.95, 0.5, 0.4), 44, false)

@@ -18,6 +18,7 @@ static var _scenes := {}
 static var _glass := {}
 static var _kits := {}
 static var _shades := {}          # model mesh -> its one-piece shadow shape
+static var _joined := {}         # the same for many() at once, by the name of the model
 static var _waiting := {}
 static var _tasks := {}
 
@@ -68,6 +69,30 @@ static func many(parent: Node, id: String, at: Array, palette := {}, opts := {})
 	m.multimesh = mm
 	if not opts.get("shadow", true):
 		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	elif opts.get("one_shadow", false):
+		# One plain mesh of the same shape casts it, in place of every surface by itself
+		if not _joined.has(id):
+			var im := _one_piece(shape)
+			im.generate_lods(25.0, 60.0, [])
+			var whole := im.get_mesh()
+			var arr := whole.surface_get_arrays(0)
+			var index: PackedInt32Array = arr[Mesh.ARRAY_INDEX]
+			# A shadow is an outline: this many triangles show it as well as all of them
+			arr[Mesh.ARRAY_INDEX] = OneShadow._thin(whole, 0, index, minf(1.0, 7000.0 / index.size()))
+			var thin := ArrayMesh.new()
+			thin.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+			_joined[id] = thin
+		var dark := MultiMesh.new()
+		dark.transform_format = MultiMesh.TRANSFORM_3D
+		dark.mesh = _joined[id]
+		dark.instance_count = at.size()
+		for i in at.size():
+			dark.set_instance_transform(i, at[i])
+		var s := MultiMeshInstance3D.new()
+		s.multimesh = dark
+		s.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		m.add_child(s)
 	parent.add_child(m)
 	return m
 

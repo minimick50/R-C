@@ -6,7 +6,7 @@ The game is complete. These sessions make what is there better: worst things fir
 
 STATE: working
 SESSION: 1 of 32
-DOING: the edges of water, lava and chasms on every world (shore.gd takes the pictures)
+DOING: testing the third release of the session
 PUBLISHED: main fb4c936; first zip 73,960,998 bytes, sha256 5db99aa2522f4268e8e8fda6cd1453e8ccd608e58f315c239a05309f2281d86b; second zip 33,676,777 bytes, sha256 69fba7c52889496e4d186b301c31e1a0493510dcb236f07c4f9b8077a7ae9c2b
 NEXT: a fresh look at every world, worst first; and see where space is being wasted (see "Size")
 
@@ -75,7 +75,7 @@ Cross off, add, reorder.
 - [x] Wasted space: looked at on 25 December. Every model, picture and sound is used by something and nothing is stored twice
 - [x] The thirteen extra lands: all looked at on 25 December, the five weakest rebuilt. Oriel, Solenne, Tessaly, Embrys, Vesper and Verdance hold up; Kaldra still has empty corners in the south and far west
 - [ ] Undermail halls: floors tiled on 25 December; look at the halls with machines, the pits, and the people. The ship's cabin is good as it is (the bunting is plain until the pastimes are won)
-- [ ] Rivers and chasms on other worlds: does the edge show the squares of the ground, as Oriel's did?
+- [x] Rivers and chasms: looked at on 25 December. Banks grow on Verdance and Haven now; the shaded cliffs of Vesper are no longer black
 - [ ] Bosses, all thirteen: does each fight read clearly, is it fair, does it look as good as its arena
 - [ ] Combat feel: hits, knock-back, sounds, enemies that are only a nuisance
 - [ ] Flying: every leg and patrol flown and watched; slow or repetitive stages

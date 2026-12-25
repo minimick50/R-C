@@ -210,5 +210,9 @@ Looked at all thirteen extra lands from behind Jax and from the air (`lands.sh w
 - **Sorting stations**: `DeckFloor.glazed` lays tiles with a border; the pattern goes by the hall's number.
 - `Frontier.bare_ground(q)` says how far it is to where no grass grows; a region can add to it. `Frontier._clear_away` also takes away far-off scenery that reaches in over the edge, not only what has its middle there.
 - `Structures.stand` turns the solid box with the model; it never did, in 88 places. `Tidy.EXACT` has the big wrecks, heads and anvils. Checkers: `shells.gd` (solid part much smaller than the look), `onroad.gd` (what stands on the roads).
+- `Banks` (`scripts/world/banks.gd`): cattails, stones, long grass and lilies along any waterline; give it a level, and optionally the square to look in, the paths and where water is calm. Used on Verdance, Haven, the Canopy and the Orchard.
+- `Grade.BOUNCE`: on the five darkest worlds a faint light without a shadow comes from the side away from the sun, as a child of it. Walls in shade there were pure black.
+- `Models.many(..., {"one_shadow": true})`: one thinned mesh casts the shadow of the whole group in place of every surface at full detail.
+- Measuring: `pic landcost` (triangles and draw calls all over an extra land), `pic weigh` (which kinds of thing weigh the most in one view, `CC_AT="a,b,direction"`), `pic shore` (the edges of water and chasms), `pic halls`, `pic cabin`.
 - The download is two files: see "Size" in POLISH.md.
 - `quality.py` and `golden/people.jpg`: see "Quality comes first" in POLISH.md.

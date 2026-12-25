@@ -146,7 +146,7 @@ func _giants() -> void:
 		var kind := _rng.randi() % 3
 		var hue := _rng.randi() % 3
 		var t := Transform3D(Basis(Vector3.UP, _rng.randf() * TAU).scaled(Vector3.ONE * s), g - Vector3.UP * 0.1)
-		var key := "%d|%d|%d|%d" % [kind, hue, floori(q.x / 60.0), floori(q.y / 60.0)]
+		var key := "%d|%d|%d|%d" % [kind, hue, floori(q.x / 26.0), floori(q.y / 26.0)]
 		if not groups.has(key):
 			groups[key] = []
 		groups[key].append(t)
@@ -165,7 +165,7 @@ func _giants() -> void:
 		var hue: Color = HUES[int(k[1])]
 		Models.many(self, GIANTS[int(k[0])][0], groups[key], {"skin_gloom": hue, "skin_stem": Color(0.74, 0.7, 0.88),
 			"glow_gill": [Color(0.5, 0.65, 1.0), Color(0.3, 0.95, 1.0), Color(1.0, 0.55, 0.9)][int(k[1])], "glow_gill:energy": 1.1,
-			"glow_spot": hue.lightened(0.6), "glow_spot:energy": 0.9})
+			"glow_spot": hue.lightened(0.6), "glow_spot:energy": 0.9}, {"one_shadow": true})
 
 func _lamps() -> void:
 	for i in LAMPS.size():

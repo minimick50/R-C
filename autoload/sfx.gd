@@ -206,6 +206,9 @@ func loop(key: String, id: String, on: bool, volume_db := -6.0, pitch := 1.0) ->
 		p.queue_free()
 		_loops.erase(key)
 
+func has_loop(key: String) -> bool:
+	return _loops.has(key)
+
 func stop_loops() -> void:
 	for k in _loops:
 		_loops[k].queue_free()
@@ -309,9 +312,10 @@ func sting(id: String) -> void:
 	p.play()
 	_duck = 1.0
 
-## Every change of volume makes the engine hand its mixer a new record and throw the old one away, so only real changes count.
+## Every change of volume makes the engine hand its mixer a new record and throw the old one away, and once in a great while the two meet and the
+## game goes down. So a volume moves in steps that can just be heard, and not sixty times a second.
 func _level(p: AudioStreamPlayer, db: float) -> void:
-	if absf(p.volume_db - db) > 0.02:
+	if absf(p.volume_db - db) > 0.3:
 		p.volume_db = db
 
 func _mix_music(delta: float) -> void:
@@ -322,9 +326,9 @@ func _mix_music(delta: float) -> void:
 	if _music_fade < 1.0:
 		_level(music, linear_to_db(maxf(0.001, sin(_music_fade * PI * 0.5))) + MUSIC_DB)
 	else:
-		_level(music, lerpf(music.volume_db, want, 0.2) if absf(music.volume_db - want) > 0.1 else want)
+		_level(music, move_toward(music.volume_db, want, maxf(absf(music.volume_db - want) * 0.2, 0.35)))
 	if _music_b and _music_b.playing:
-		_music_b.volume_db = linear_to_db(maxf(0.001, cos(_music_fade * PI * 0.5))) + MUSIC_DB
+		_level(_music_b, linear_to_db(maxf(0.001, cos(_music_fade * PI * 0.5))) + MUSIC_DB)
 		if _music_fade >= 1.0:
 			_music_b.stop()
 

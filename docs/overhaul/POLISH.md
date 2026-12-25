@@ -36,7 +36,7 @@ This is mandatory, in every session and for every change. Quality may go up or s
    unfair, dull, slow, broken. Write the pick in DOING.
 3. **Do one piece at a time, all the way:** change it, look at pictures before and after, test it, commit, push, cross it off here. The allowance is shared and can run out at any moment, without a warning: pick pieces that are safe on main within half an hour,
    and never leave edits lying about while something slow runs.
-4. **Publish early.** As soon as one or two good pieces are on main: `quality.py` and `people.sh`, full regression, playthroughs, checkers, then `ship.sh`, then compare the live download. Do it again later only if there is much more. The tests take the machine's
+4. **Publish early.** As soon as one or two good pieces are on main: `quality.py`, `people.sh` and `shaders.sh`, full regression, playthroughs, checkers, then `ship.sh`, then compare the live download. Do it again later only if there is much more. The tests take the machine's
    time and hardly any usage: start them, and wait with few, long looks. If the allowance runs out first, the last good build stays live and the next session publishes: an untested build is never published.
 5. **Close:** the five lines, one line in the log below, commit, push.
 

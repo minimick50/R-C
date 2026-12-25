@@ -39,7 +39,8 @@ Packaging: copy the project, run tools/dev/slim.py on the copy (drops UVs that o
 Photo mode (scripts/ui/photo_mode.gd, pause menu): looks and the lens blur live in photo.gdshader. The blur reads a second hidden view that holds distances (distance.gdshader), because Camera attributes' depth of field ignored
 distance here. capital.py makes the Ledger, critters.py the wildlife, roadside.py the hover truck and crashed pod.
 Rare crash, seen twice in several hundred sped-up test runs (Kaldra, flight): Godot's own mixer thread copies a sound's volume record while the main thread throws it away. Never seen at normal speed and not reproduced on
-purpose. Sfx._level keeps fades from making new records every frame.
+purpose. Sfx._level keeps fades from making new records every frame. Seen a third time on 25 December (flight, sped up), at the same address in the engine. Volumes now move in steps of 0.3 dB or more. A 3D sound that plays has its volume renewed
+by the engine on every tick, so never leave many of them playing: the crackle of all fires is one plain sound that follows the nearest (`Fire.hear`).
 
 Ninth run, machines and menus: krell.py (dropship, flak gun, control tower, refinery hall, chimney, tank, yard wall), devices.py (everything a quest makes you charge, hack, freeze or ring; lamps, wheels and ice are parts of their
 own that the scripts find by name) and lantern.py. Ward (ward.gd, shield.gdshader) is every energy shield: Ward.bubble / struck / up / down. Rogues (rogues.gd) counts what is beaten in Game.flags["beat_*"] and holds the gallery's
@@ -298,3 +299,9 @@ Looked at all thirteen extra lands from behind Jax and from the air (`lands.sh w
 - **The Boneyard** on Kaldra has two more places: the Rust Home (`rust_home.gd`, `OldRobot`: robots as people, with a picture in conversations from `OldRobot.faces`) and the casting floor (`castery.gd`).
 - **Titles**: `EpisodeWorld._beyond()` keeps the area titles of the old land out of the new one; `titles.gd` asks for every frontier.
 - **Floors**: `Finish._lies()` looks at five places under a flat piece, not one: a floor with a lake in the middle was taken for a roof and got a full coat of ash.
+- **One recipe for rock** (`rock.gdshaderinc`, `rock_paint()`): the pieces of cliff and steep ground (`ground.gdshader`, uniforms `rock_*`, set in `Surf.ground` from `Cliffs.PAINT`) look the same, so nothing pale shows between the pieces any more.
+- **Pits**: `Cliffs._pits()` lines the slope round every arena that lies in a hollow (floors of `StarFloor` wider than 15 m), where the ground goes up at least five metres and no road leads in. `_face()` keeps its pieces 7.5 m off a floor, which had buried them in that slope.
+- **Shaders are not compiled by the headless tests**: a broken one goes unnoticed there. `shaders.sh` draws every one of them once and counts the errors. Run it before every release.
+- **Too near the camera**: `Player._stand_aside` thins Jax out in dots from 2.15 m on (`thin.gdshaderinc`, the alpha of `fx_tint`) before he is left out of the picture at 1.5 m. Plain transparency showed his eyes and teeth from behind.
+- **The star chamber** on Tessaly: `gate.gdshader` (awake 0 or 1) stands in the gate. **Haven**: the founders' stone (`_founders`). **Meridian**: real cages (`_cage`).
+- **Fires crackle**: `assets/sfx/amb_fire_1.ogg`, made by `tools/audio/fire.py`; volume by the distance to the nearest one that burns, eight times a second.

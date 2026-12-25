@@ -1,7 +1,7 @@
 class_name Fire
 extends RefCounted
 ## A fire that looks like one: two cards of licking flame, one inside the other, and sparks if it is large. No light: whoever puts it up
-## has a lamp there already, or can do without.
+## has a lamp there already, or can do without. Those with sparks can be heard.
 
 const KINDS := {
 	"warm": [Color(1.0, 0.93, 0.62), Color(1.0, 0.5, 0.1), Color(0.75, 0.12, 0.03)],
@@ -11,6 +11,7 @@ const KINDS := {
 	"green": [Color(0.95, 1.0, 0.8), Color(0.35, 0.95, 0.5), Color(0.05, 0.45, 0.4)],
 }
 static var _mats := {}
+static var _burning: Array = []   # [the fire, from how far off it is heard]
 
 ## tall and wide in metres; pos is the fire's foot.
 static func put(parent: Node3D, pos: Vector3, tall: float, wide: float, kind := "warm", sparks := false) -> Node3D:
@@ -48,7 +49,20 @@ static func put(parent: Node3D, pos: Vector3, tall: float, wide: float, kind := 
 		s.material_override = FX.sprite("glow", KINDS[kind][1], 2.4)
 		s.position.y = tall * 0.35
 		root.add_child(s)
+		_burning.append([root, 7.0 + tall * 3.0])
 	return root
+
+## The crackle of the nearest fire that burns, for somebody standing here. One sound for all of them, whose volume follows the way there: every 3D sound
+## that plays has its volume renewed sixty times a second by the engine, which is what its one known fault feeds on (see PROGRESS.md, "Rare crash").
+static func hear(from: Vector3) -> void:
+	var near := 1.0
+	_burning = _burning.filter(func(f): return is_instance_valid(f[0]))
+	for f in _burning:
+		if (f[0] as Node3D).is_visible_in_tree():
+			near = minf(near, (f[0] as Node3D).global_position.distance_to(from) / float(f[1]))
+	# Asked for again and again until it has died away
+	if near < 1.0 or Sfx.has_loop("fire"):
+		Sfx.loop("fire", "amb_fire", near < 1.0, snappedf(lerpf(-12.0, -40.0, pow(near, 0.8)), 1.0))
 
 static func _mat(kind: String) -> ShaderMaterial:
 	if not _mats.has(kind):

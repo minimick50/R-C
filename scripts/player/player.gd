@@ -115,6 +115,7 @@ var _combo := 0
 var _combo_window := 0.0
 var _invuln := 0.0
 var _since_hurt := 10.0
+var _ear_t := 0.0
 var _wind_cd := 0.0
 var _phaser_tick := 0.0
 var _phaser_ramp := 0.0
@@ -1076,6 +1077,10 @@ func _timers(delta: float) -> void:
 	_tether_cd -= delta
 	_uplink_cd -= delta
 	_since_hurt += delta
+	_ear_t -= delta
+	if _ear_t <= 0.0:
+		_ear_t = 0.12
+		Fire.hear(global_position)
 	_wind_cd -= delta
 	_rail_cd -= delta
 	_look_t += delta

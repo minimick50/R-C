@@ -11,6 +11,8 @@ Before a commit run `python3 tools/dev/wrap.py`, then `git add -A` and `$S/bin/c
 Differences that do not matter: meridian "EXEC after disc 1" and "DISC chain hounds", solenne JAMMER volleys, tessaly VALVE and ARC shot 1, jubilee JACK 7, WHEEL, PRIZES and SIDES, jubileeboss WHEEL, havenboss SWEEP or STOMP, combat HORNET,
 phaser and ENEMY ATTACK, halcyon SCATTERGUN, vesper BOLT, embrys SLAM, farthingboss LETTERS, stage lines in flight, "Detailed # walls", and "Lambda capture ... freed". combat and mexec end with NO-FINISH-LINE.
 
+**Shaders:** `shaders.sh` compiles every shader by drawing it once ("shader errors: 0" is what it should say). The headless tests cannot do that.
+
 **Playthroughs:** `allwalks.sh` plays the thirteen extra lands, the post round, the Undermail, Pip and the townsfolk; the result is `$S/walks_all.txt`, ending ALL WALKS DONE, and each land should say "2 quests done, 1 finished". `fly.sh tag leg tag leg` flies.
 `getsaves.sh` makes a save at every quest step and `loadsaves.sh` loads them all.
 

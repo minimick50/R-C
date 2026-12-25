@@ -190,6 +190,7 @@ func _physics_process(delta: float) -> void:
 		magnet = 0.0
 		# Not wanted when it was called: it stays where it is, and does not come running at the next scratch
 		_called = _called and _t <= 0.8
+		_pull = 0.0
 	if magnet > 0.0 and (d < magnet or _pull > 0.0) and (_t > 0.45 or _settled):
 		# Once caught it only speeds up, so nothing ever slips away
 		_pull += delta

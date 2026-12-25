@@ -37,3 +37,15 @@ func run(L) -> void:
 	Game.health = Game.max_health - 30.0
 	await L.wait(2.5)
 	print("LASTONE pack left alone: ", is_instance_valid(pack), " health ", Game.max_health - Game.health, " short")
+	# Nor does one that was on its way when he got well
+	Game.health = Game.max_health - 30.0
+	var other := Pickup.drop(s, Vector3(40.0, 0.5, 30.0), "health", 20)
+	await L.wait(0.3)
+	Pickup.call_in(s, Vector3.ZERO, 80.0)
+	await L.wait(0.75)
+	Game.health = Game.max_health
+	await L.wait(0.5)
+	var where: Vector3 = other.global_position if is_instance_valid(other) else Vector3.INF
+	Game.health = Game.max_health - 30.0
+	await L.wait(1.0)
+	print("LASTONE pack on its way let go: ", is_instance_valid(other) and other.global_position.distance_to(where) < 0.3, " ", where.round())

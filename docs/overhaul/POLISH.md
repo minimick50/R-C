@@ -6,8 +6,8 @@ The game is complete. These sessions make what is there better: worst things fir
 
 STATE: working
 SESSION: 2 of 32
-DOING: publishing the third release of session 2 (all tests passed); after that feet on slopes
-PUBLISHED: main 516a3ba; first zip 76,159,820 bytes, sha256 dc527a3d97f4152b593e85a37ec94817e3e71159e8466770b0e7d36f5c84a27e; second zip 59,373,657 bytes, sha256 98553169775330df5801c609878ce5e4516c151e4410aebe9a6ef2cac7286719
+DOING: feet on slopes and steps, then weather and water close up (nothing published after this yet)
+PUBLISHED: main 7a6dd88; first zip 76,161,393 bytes, sha256 abd7bdb7f7679936ccae76577ad108a26f27d671578159497077b36691bab626; second zip 59,373,657 bytes, sha256 b53b955b2def994eac3c2ba0685b5fda35e9f4b4d5086ff9782162969082078e
 NEXT: weather and water close up; slopes, stairs and idling; photo mode and the heads-up display; arrival and boss scenes; the heaviest views
 
 Keep these five lines true. Set STATE to `working`, with the session's number, as the first thing after the recovery check, commit it and push it. Set it to `finished` as the last thing. A session that opens on

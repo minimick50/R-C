@@ -9,6 +9,7 @@ extends CanvasLayer
 signal finished
 
 var panel: PanelContainer
+static var open := false        # somebody is talking to Jax: robots leave him be until it is over
 var speaker_label: Label
 var _cam_talk: TalkCam
 var text_label: RichTextLabel
@@ -109,11 +110,16 @@ func _ready() -> void:
 	vb.add_child(hint)
 	visible = false
 
+func _exit_tree() -> void:
+	open = false
+	NPC.speaker = null
+
 func start(lines: Array, on_done := Callable()) -> void:
 	_lines = lines
 	_index = 0
 	_on_done = on_done
 	active = true
+	open = true
 	visible = true
 	_show_current()
 
@@ -292,6 +298,7 @@ func _is(n: NPC, speaker: String) -> bool:
 func _end() -> void:
 	_set_talking("")
 	active = false
+	open = false
 	visible = false
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	finished.emit()

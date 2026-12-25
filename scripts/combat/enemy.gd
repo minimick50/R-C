@@ -818,10 +818,12 @@ func _physics_process(delta: float) -> void:
 		return
 	if not active and dist > 65.0:
 		return  # Far-away idle robots sleep until Jax comes near
-	if not active and dist < aggro_range and not _player.dead:
+	# Nobody attacks a man who is lying down, or in the middle of a conversation
+	var spared := _player.dead or DialogueUI.open
+	if not active and dist < aggro_range and not spared:
 		active = true
 		_state = "chase"
-	if active and (_player.dead or global_position.distance_to(home) > 55.0 and dist > 25.0):
+	if active and (spared or global_position.distance_to(home) > 55.0 and dist > 25.0):
 		active = false
 		_state = "return"
 	if type == "boxer":

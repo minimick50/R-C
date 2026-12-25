@@ -609,6 +609,10 @@ func _something() -> Vector3:
 				return n.global_position + Vector3.UP * 1.5
 	return Vector3.INF if k < 0.85 else global_position + Vector3(randf_range(-6, 6), randf_range(0.5, 5.0), randf_range(-6, 6))
 
+## Where others look to look him in the eye.
+func face_at() -> Vector3:
+	return global_position + Vector3.UP * 1.02
+
 ## Never a wall in front of the camera: too near it, or in the way of the view, he turns to glass until he has moved.
 func _keep_clear(delta: float) -> void:
 	var cam := get_viewport().get_camera_3d()

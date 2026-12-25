@@ -52,6 +52,7 @@ func turn(who: Node3D) -> void:
 		global_transform = _from
 		fov = _from_lens
 		make_current()
+		him.put_weapon_away(true)
 
 func leave() -> void:
 	if not current:
@@ -61,6 +62,10 @@ func leave() -> void:
 		_from = global_transform
 		_from_lens = fov
 		_k = 0.0
+
+func _exit_tree() -> void:
+	if is_instance_valid(him) and him.put_away:
+		him.put_weapon_away(false)
 
 static func flat(v: Vector3) -> Vector3:
 	return Vector3(v.x, 0, v.z)
@@ -116,10 +121,10 @@ func _over(who: Humanoid, s: float, tight: float) -> Transform3D:
 	var b := ear.face_at()
 	var back := flat(b - a).normalized()
 	var aside := back.cross(Vector3.UP) * (s if who == other else -s)
-	var wide: float = 0.62 + 0.24 * float(ear.look.get("frame", "") == "big")
-	var at := b + back * lerpf(1.05, 0.35, tight) + aside * lerpf(wide, wide + 0.12, tight)
+	var wide: float = 0.86 + 0.24 * float(ear.look.get("frame", "") == "big")
+	var at := b + back * lerpf(1.55, 0.4, tight) + aside * lerpf(wide, wide - 0.12, tight)
 	at.y = lerpf(b.y, a.y, 0.35) + 0.16
-	return Transform3D(Basis(), at).looking_at(a - Vector3.UP * 0.2 - aside * 0.12)
+	return Transform3D(Basis(), at).looking_at(a - Vector3.UP * 0.2 - aside * 0.3)
 
 ## Only the one who speaks, from between the two; Pip too, who is lower down.
 func _alone(who: Node3D, s: float, tight: float) -> Transform3D:
@@ -130,7 +135,7 @@ func _alone(who: Node3D, s: float, tight: float) -> Transform3D:
 	return Transform3D(Basis(), at).looking_at(a - Vector3.UP * (0.12 if who is Pip else 0.22))
 
 func _face(who: Node3D) -> Vector3:
-	return (who as Humanoid).face_at() if who is Humanoid else who.global_position + Vector3.UP * 0.6
+	return who.call("face_at")
 
 ## Both of them from the side.
 func _both(s: float, tight: float) -> Transform3D:
@@ -197,6 +202,10 @@ func _clear(at: Vector3, who: Node3D) -> bool:
 		for m: Humanoid in [him.model, other]:
 			if Geometry3D.get_closest_point_to_segment(m.face_at(), at, face).distance_to(m.face_at()) < 0.6:
 				return false
+	for e: Node3D in get_tree().get_nodes_in_group("enemy"):
+		var p := e.global_position + Vector3.UP
+		if Geometry3D.get_closest_point_to_segment(p, at, face).distance_to(p) < 1.3:
+			return false
 	for n: Node3D in get_tree().get_nodes_in_group("npc"):
 		var m := n.get("model") as Humanoid
 		if m == null or m == who or m == other or not m.is_visible_in_tree():

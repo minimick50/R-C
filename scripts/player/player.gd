@@ -18,6 +18,7 @@ const DASH_TIME := 0.22
 const GUNS := ["blaster", "crossbow", "phaser", "scattergun", "arc", "seeker", "frost", "prism", "grav", "disc"]
 
 var controls_enabled := true
+var put_away := false
 var current_weapon := ""
 var model: Humanoid
 var weapon_models := {}
@@ -422,6 +423,11 @@ func guns() -> Array:
 			list.append(w)
 	return list
 
+## What he carries goes away while he talks to somebody face to face.
+func put_weapon_away(away: bool) -> void:
+	put_away = away
+	_update_weapon_visibility()
+
 func _cycle_weapon(dir: int) -> void:
 	var list := guns()
 	if list.is_empty():
@@ -440,7 +446,7 @@ func equip(id: String) -> void:
 
 func _update_weapon_visibility() -> void:
 	for id in weapon_models:
-		weapon_models[id].visible = (id == current_weapon)
+		weapon_models[id].visible = id == current_weapon and not put_away
 	model.hold = weapon_models[current_weapon].get_node_or_null("Hold") if weapon_models.has(current_weapon) else null
 	if hammer_model:
 		hammer_model.visible = Game.weapons.has("hammer")
@@ -1650,7 +1656,7 @@ func _melee_hit(step: int) -> void:
 
 # ------------------------------------------------------------------ damage
 func take_damage(amount: float, from: Vector3, kind := "") -> void:
-	if dead or (_invuln > 0.0 and kind != "fall"):
+	if dead or ((_invuln > 0.0 or DialogueUI.open) and kind != "fall"):
 		return
 	amount *= (1.0 - 0.05 * Mastery.rank("skin")) * Game.damage_taken_multiplier() * (Game.threat() if kind != "fall" else 1.0)
 	Game.health -= amount

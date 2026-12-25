@@ -329,7 +329,7 @@ func _watch_pose(delta: float, h: Humanoid) -> void:
 	var free := h.grounded and h.speed < 5.0 and not h.aiming and not h.sliding and h._attack_t < 0.0 and h._hurt_t <= 0.0 and h.pose == ""
 	var on := false
 	if at and free:
-		var there: Vector3 = (at as Humanoid).face_at() if at is Humanoid else at.global_position + Vector3.UP * 0.6
+		var there: Vector3 = at.call("face_at") if at.has_method("face_at") else at.global_position
 		var to := h.global_basis.orthonormalized().inverse() * (there - h.face_at())
 		var across := atan2(to.x, to.z)
 		if absf(across) < 2.0 and to.length() > 0.3:

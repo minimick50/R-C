@@ -87,14 +87,16 @@ func _process(delta: float) -> void:
 		_stood = position
 	if not moving:
 		# The head does for a glance; the body comes round when that is not enough, or to talk
-		var off := angle_difference(model.rotation.y, atan2(to.x, to.z) if d < 7.0 else _base_yaw)
+		var by := global_basis.inverse() * to         # what they stand on may itself be turned
+		var off := angle_difference(model.rotation.y, atan2(by.x, by.z) if d < 7.0 else _base_yaw)
 		if absf(off) > (0.75 if d < 7.0 and not model.talking else 0.2):
 			_turning = true
 		elif absf(off) < 0.04:
 			_turning = false
 		if _turning:
 			model.rotation.y += clampf(off * 5.0, -3.4, 3.4) * minf(delta, 0.1)
-	var who := speaker if is_instance_valid(speaker) and speaker != model else _player.get("model") as Node3D
+	var listening := is_instance_valid(speaker) and speaker != model and speaker.global_position.distance_to(global_position) < 8.0
+	var who := speaker if listening else _player.get("model") as Node3D
 	model.watching = who if d < 8.0 else null
 	model.speed = _pace if moving else 0.0
 	if _name_label:

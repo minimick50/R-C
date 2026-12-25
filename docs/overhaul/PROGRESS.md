@@ -214,6 +214,8 @@ Looked at all thirteen extra lands from behind Jax and from the air (`lands.sh w
 - `Grade.BOUNCE`: on the five darkest worlds a faint light without a shadow comes from the side away from the sun, as a child of it. Walls in shade there were pure black.
 - `Models.many(..., {"one_shadow": true})`: one thinned mesh casts the shadow of the whole group in place of every surface at full detail.
 - `Coach` (`scripts/ui/coach.gd`): a new game teaches the controls one card at a time, each staying until it has been done; `Game.flags["coach"]` is 1 while it goes on, `coach_<name>` for each lesson. `tools/dev/coach_test.gd` goes through them all.
+- One flight test out of about fourteen never finished Tessaly's "collect" stage (25 December). Not reproduced in twelve more. `tools/dev/reachable_things.gd` shows that all 25 things to fly up to, on every run, are clear of rock and open from most sides, and
+  they lie in the same places every time, so the test pilot is the likely cause, not proven. It now prints SLOW lines with where it is and what is left when a stage takes over 90 s: read those if it happens again.
 - Measuring: `pic landcost` (triangles and draw calls all over an extra land), `pic weigh` (which kinds of thing weigh the most in one view, `CC_AT="a,b,direction"`), `pic shore` (the edges of water and chasms), `pic halls`, `pic cabin`.
 - The download is two files: see "Size" in POLISH.md.
 - `quality.py` and `golden/people.jpg`: see "Quality comes first" in POLISH.md.

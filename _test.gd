@@ -3881,6 +3881,9 @@ func fly_leg(leg: String, active: bool, tag: String, limit := 640.0) -> void:
 		if not active or w.state != "fly":
 			continue
 		var here: Vector3 = w.ship_pos()
+		if stage_t > 90.0 and fmod(stage_t, 15.0) < d:
+			print("  SLOW %s %s %.0f s: ship %s goal %.0f m off, speed %.0f, things left %d, awake %d, rock %d" % [tag, w.stage.get("do", ""), stage_t, here.round(), here.distance_to(w.goal.global_position), w.vel.length(),
+				w.things.filter(func(q): return not q["done"]).size(), w.foes.filter(func(q): return q.awake).size(), w.rock_near(here + w.vel * 0.8, 16.0)])
 		var aim := Vector3.INF
 		var bd := 1e9
 		for f in w.foes:

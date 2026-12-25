@@ -8,6 +8,7 @@ func run(L) -> void:
 	await L.skip()
 	Game.quests["touchdown"] = {"stage": 2, "done": true, "counter": 0}
 	if OS.get_environment("CC_ALL") != "":
+		for g in ["blaster", "crossbow", "phaser", "scattergun", "arc", "seeker", "frost", "prism", "grav", "disc"]: Game.give_weapon(g)
 		for wd in Post.STATIONS:
 			Game.quests["um_" + wd] = {"stage": 2, "done": true, "counter": 0}
 			Game.quests[Contracts.FINALE[wd]] = {"stage": 9, "done": true, "counter": 0}

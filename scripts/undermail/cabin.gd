@@ -178,6 +178,21 @@ func _build() -> void:
 	for sx in [-1.0, 1.0]:
 		Build.box(room, Vector3(0.5, 0.34, LONG), Build.mat(Color(0.34, 0.22, 0.14), 0.7, 0.0, 0.0, "planks_dark"), Vector3(4.0 * sx, 0.1, LONG * 0.5))
 		_solid(Vector3(1.0, 5.0, 30), Vector3(4.5 * sx, 2.0, 10))
+		# A cast shoe under every rib
+		for k in range(1, 8):
+			Build.box(room, Vector3(0.62, 0.2, 0.42), Build.mat(Color(0.3, 0.27, 0.27), 0.5, 0.1, 0.0, "paint"), Vector3(3.5 * sx, 0.1, 2.5 * k))
+			Build.box(room, Vector3(0.4, 0.1, 0.34), brass, Vector3(3.6 * sx, 0.25, 2.5 * k))
+	# What shines in here mirrors the room, not the weather outside
+	var mirror := ReflectionProbe.new()
+	mirror.size = Vector3(8.8, 4.8, LONG + 4.0)
+	mirror.interior = true
+	mirror.box_projection = true
+	mirror.ambient_mode = ReflectionProbe.AMBIENT_DISABLED
+	mirror.update_mode = ReflectionProbe.UPDATE_ONCE
+	mirror.max_distance = 40.0
+	mirror.position = Vector3(0, 2.2, LONG * 0.5 + 1.0)
+	mirror.origin_offset = Vector3(0, 0.2, 0)
+	room.add_child(mirror)
 	_solid(Vector3(10, 5.0, 1.0), Vector3(0, 2.0, -0.45))
 	_solid(Vector3(10, 5.0, 1.0), Vector3(0, 2.0, LONG + 2.75))
 	for s in [-1.15, 1.15]:
@@ -253,12 +268,13 @@ func _wardrobe() -> void:
 
 func _weapons() -> void:
 	var board := Build.mat(Color(0.3, 0.21, 0.14), 0.8, 0.0, 0.0, "planks_dark")
-	Build.box(room, Vector3(0.1, 2.1, 3.0), board, Vector3(3.86, 1.95, 4.4))
-	Build.box(room, Vector3(0.14, 0.1, 3.16), Build.mat(Color(0.84, 0.63, 0.3), 0.3, 0.85), Vector3(3.86, 3.03, 4.4))
-	Build.label(room, "PLEASE PUT THEM BACK", Vector3(3.78, 2.84, 4.4), Color(1.0, 0.86, 0.5), 20, false).rotation_degrees.y = -90.0
+	Build.box(room, Vector3(0.1, 2.1, 3.0), board, Vector3(3.76, 1.75, 4.4))
+	_solid(Vector3(0.7, 3.0, 3.0), Vector3(3.95, 1.5, 4.4))
+	Build.box(room, Vector3(0.14, 0.1, 3.16), Build.mat(Color(0.84, 0.63, 0.3), 0.3, 0.85), Vector3(3.76, 2.83, 4.4))
+	Build.label(room, "PLEASE PUT THEM BACK", Vector3(3.68, 2.64, 4.4), Color(1.0, 0.86, 0.5), 20, false).rotation_degrees.y = -90.0
 	var n := 0
 	for id in ["blaster", "crossbow", "phaser", "scattergun", "arc", "seeker", "frost", "prism", "grav", "disc", "hammer"]:
-		var at := Vector3(3.74, 2.52 - (n / 3) * 0.46, 3.4 + (n % 3) * 0.95)
+		var at := Vector3(3.64, 2.32 - (n / 3) * 0.46, 3.4 + (n % 3) * 0.95)
 		n += 1
 		Build.cyl(room, 0.018, 0.12, Build.mat(Color(0.84, 0.63, 0.3), 0.3, 0.85), at + Vector3(0.04, -0.06, 0), Vector3(0, 0, 90), -1.0, 8)
 		if not Game.weapons.has(id):

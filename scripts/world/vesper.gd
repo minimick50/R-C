@@ -26,7 +26,7 @@ var stormwell_glows: Array[MeshInstance3D] = []
 var arena_seal: StaticBody3D
 var thunderhead: Thunderhead
 var verdict: Node3D
-var rain: CPUParticles3D
+var rain: Rain
 var spinner: Node3D
 
 var _respawning := false
@@ -290,29 +290,7 @@ func _build_foliage() -> void:
 		cx += chunk
 
 func _build_rain() -> void:
-	rain = CPUParticles3D.new()
-	rain.amount = 700
-	rain.lifetime = 1.1
-	rain.local_coords = false
-	rain.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
-	rain.emission_box_extents = Vector3(26, 1, 26)
-	rain.direction = Vector3(0.15, -1, 0.1)
-	rain.spread = 3.0
-	rain.gravity = Vector3(0, -20, 0)
-	rain.initial_velocity_min = 26.0
-	rain.initial_velocity_max = 32.0
-	var qm := QuadMesh.new()
-	qm.size = Vector2(0.03, 0.9)
-	var rm := StandardMaterial3D.new()
-	rm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	rm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	rm.albedo_color = Color(0.75, 0.82, 0.95, 0.35)
-	rm.billboard_mode = BaseMaterial3D.BILLBOARD_FIXED_Y
-	qm.material = rm
-	rain.mesh = qm
-	rain.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(rain)
-	rain.global_position = player.global_position + Vector3.UP * 18.0
+	rain = Rain.create(self, player)
 	rain.emitting = not Game.flags.has("stormbreak")
 
 func _sp(x: float, z: float, lift := 0.0) -> Vector3:
@@ -752,7 +730,6 @@ func _process(delta: float) -> void:
 	else:
 		_ui_cooldown -= delta
 	player.controls_enabled = _ui_cooldown <= 0.0 and not _launching
-	rain.global_position = player.global_position + Vector3(player.velocity.x * 0.4, 18.0, player.velocity.z * 0.4)
 	if spinner:
 		spinner.rotation.y += delta * (6.0 if not Game.flags.has("stormbreak") else 1.5)
 	for s in sondes:

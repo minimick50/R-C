@@ -219,3 +219,20 @@ Looked at all thirteen extra lands from behind Jax and from the air (`lands.sh w
 - Measuring: `pic landcost` (triangles and draw calls all over an extra land), `pic weigh` (which kinds of thing weigh the most in one view, `CC_AT="a,b,direction"`), `pic shore` (the edges of water and chasms), `pic halls`, `pic cabin`.
 - The download is two files: see "Size" in POLISH.md.
 - `quality.py` and `golden/people.jpg`: see "Quality comes first" in POLISH.md.
+
+### Session 2 (25 December)
+
+- Bosses with legs stand on `Stride` (`scripts/combat/stride.gd`): feet stay planted until the body has gone `reach` from them, two bones bend to them. A leg is modelled as `thigh_`, `shin_` and `foot_`, each hanging straight down from its own joint with the
+  way it bends towards -Z (`mech.hung()` makes one from the old leg). The Excavator runs on `TrackRun` (links along an oval, `roll(metres)`); `Boss.assemble()` also builds the wreck on Kaldra.
+- The Receiver's core is behind its front door now (`CORE_AT`): when both ports are open it turns to face Jax, the door swings (`_swing_door`) and the front half of its solid box (`_front`) goes away.
+- All warnings on the ground come from `Danger` (`danger.gd`, `danger.gdshader`): `circle` with the seconds until something lands, `wave` (whoever makes it sets its scale to radius, height, radius), `lane`, `beam` with `live()`. Do not make new ones out of
+  `Build.cyl` and `Build.glow`.
+- End of a fight: `Enemy._was_it_the_last()` (three or more down, nobody left within 45 m, no boss up) slows time for a moment and calls loose things in with `Pickup.call_in`. A pack that is not wanted lets go for good (`_pull` and `_called` are cleared). Before
+  that, one that had started towards Jax finished the journey at the next scratch, which is why "health down" lines used to go missing in the regression. They still may when he is thrown on to a pack.
+- First fight: `FruitVan` on the south trail of Verdance while `Game.flags["van_saved"]` is not set. Traffic stays off that road meanwhile. Afterwards Nettie and the van are in Mossgate.
+- Flight: holding "aim" zooms (`_focus`), raiders are about 30% bigger, the Doris is left alone until Jax is within 620 m. The test pilot attacks ships in runs.
+- Music: `Song.size` is 64 bars for the pieces in MORE and 48 for those in FIGHTS; the first sixteen are what the piece's own function writes, `grow()` and `press()` add the rest from what it logged. `check()` prints notes on strong beats that are not in the
+  chord. Render to a scratch folder, wait until ALL have been written, then copy the .ogg files only.
+- `Townsfolk` keeps its measuring shape on itself: one held in a paused `await` is never freed if the scene closes meanwhile, and the release script counts that as an error.
+- New tools: `van_test`, `last_one_test`, `music_test`, `reachable_things`, `dogfight` (.gd), `unused.py`, `tools/audio/measure.py`; picture steps `bossy` (one boss on bare ground), `lair` (a boss where it is fought), `fight` (the same with its attacks called
+  one by one, from behind Jax), `marks`, `near`.

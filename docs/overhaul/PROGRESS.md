@@ -278,3 +278,6 @@ Looked at all thirteen extra lands from behind Jax and from the air (`lands.sh w
 - `chat_test.gd`: whose face the conversation camera can show, all 150 people. Three stand too hard against a wall (Korr and Mags on Embrys, Otis on Verdance).
 - `Grade.BOUNCE` has Oriel, Haven and Verdance too: whatever lay in shade there took on the colour of the sky, and white walls and the ship were blue. `pic fill` puts any number of settings side by side (CC_VIEWS, CC_FILLS). Solenne and Farthing were tried and do not need it.
 - `pic dots` hunts for broken pixels from eight places of a world. All thirteen gone over on 25 December: none left with a glow round them; what it still rings are dark specks between leaves.
+- Dust was hardly to be seen on any world: the picture of a puff is as dark as smoke, and it faded from its first moment. `FX.dust` has a lighter paint of its own (`_dust_material`), hangs for a moment, and takes the colour of the world's ground from `FX.EARTH` when it is
+  asked for plain dust. `pic brawl` shows a slam, two wrecks and a stop.
+- The little portrait in conversations uses the game's own edge smoothing, at twice the size: another setting made every material be prepared a second time, just as the first conversation opened. Not measured on a real graphics card.

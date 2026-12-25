@@ -5,6 +5,7 @@ extends RefCounted
 const DIR := "res://assets/fx/"
 static var _sprites := {}
 static var _puff: StandardMaterial3D = null
+static var _dust: StandardMaterial3D
 static var _drops: StandardMaterial3D
 static var _scorches: Array = []
 
@@ -95,6 +96,13 @@ static func _puff_material() -> StandardMaterial3D:
 	_puff.disable_receive_shadows = true
 	return _puff
 
+## The picture of a puff is as dark as smoke is. Dust has to come out in the colour that was asked for.
+static func _dust_material() -> StandardMaterial3D:
+	if _dust == null:
+		_dust = _puff_material().duplicate() as StandardMaterial3D
+		_dust.albedo_color = Color(1.6, 1.6, 1.6)
+	return _dust
+
 static func _burst(root: Node, pos: Vector3, amount: int, life: float) -> CPUParticles3D:
 	var p := CPUParticles3D.new()
 	p.one_shot = true
@@ -170,10 +178,27 @@ static func _water() -> StandardMaterial3D:
 		_drops.roughness = 0.15
 	return _drops
 
+## What a boot, a hammer or an engine whirls up off the ground, by world. The last number is how thick it is.
+const EARTH := {
+	"verdance": Color(0.8, 0.66, 0.48, 0.5), "haven": Color(0.8, 0.68, 0.5, 0.5), "farthing": Color(0.86, 0.72, 0.48, 0.5),
+	"jubilee": Color(0.72, 0.7, 0.78, 0.45),
+	"meridian": Color(0.74, 0.62, 0.66, 0.5),
+	"tessaly": Color(0.80, 0.88, 1.0, 0.6), "halcyon": Color(0.9, 0.92, 0.98, 0.35), "seren": Color(0.95, 0.93, 0.98, 0.4),
+	"embrys": Color(0.3, 0.26, 0.26, 0.5),
+	"kaldra": Color(0.62, 0.4, 0.3, 0.5), "solenne": Color(0.9, 0.76, 0.54, 0.5), "oriel": Color(0.9, 0.84, 0.68, 0.45), "vesper": Color(0.6, 0.62, 0.68, 0.4),
+}
+const PLAIN := Color(0.75, 0.7, 0.62)
+
+static func earth() -> Color:
+	return EARTH.get(Game.location, Color(PLAIN, 0.5))
+
 static func dust(pos: Vector3, amount := 5, size := 0.5, color := Color(0.75, 0.7, 0.62, 0.5), outward := 1.6, life := 0.7) -> void:
 	var root := _root()
 	if root == null:
 		return
+	if Color(color, 1.0).is_equal_approx(PLAIN):
+		var here := earth()
+		color = Color(here, color.a * here.a * 2.0)
 	var p := _burst(root, pos, amount, life)
 	p.direction = Vector3.UP
 	p.spread = 88.0
@@ -193,10 +218,13 @@ static func dust(pos: Vector3, amount := 5, size := 0.5, color := Color(0.75, 0.
 	p.scale_amount_curve = grow
 	var q := QuadMesh.new()
 	p.mesh = q
-	p.material_override = _puff_material()
+	p.material_override = _dust_material()
 	var fade := Gradient.new()
-	fade.set_color(0, color)
+	# It hangs in the air for a moment, and only then thins out
+	var thick := Color(color, minf(color.a * 1.45, 1.0))
+	fade.set_color(0, thick)
 	fade.set_color(1, Color(color, 0.0))
+	fade.add_point(0.45, Color(thick, thick.a * 0.85))
 	p.color_ramp = fade
 	p.emitting = true
 

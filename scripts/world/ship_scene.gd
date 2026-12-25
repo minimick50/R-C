@@ -4,11 +4,6 @@ extends Node3D
 
 static var wanted := true         # the tests go without
 ## What her jets blow off the ground, where that is not plain dust.
-const DUST := {
-	"tessaly": Color(0.80, 0.88, 1.0, 0.6), "halcyon": Color(0.9, 0.92, 0.98, 0.35), "seren": Color(0.95, 0.93, 0.98, 0.4),
-	"embrys": Color(0.3, 0.26, 0.26, 0.5),
-	"kaldra": Color(0.62, 0.4, 0.3, 0.5), "solenne": Color(0.9, 0.76, 0.54, 0.5), "oriel": Color(0.9, 0.84, 0.68, 0.45), "vesper": Color(0.6, 0.62, 0.68, 0.4),
-}
 var w: EpisodeWorld
 var ship: Node3D
 var home := Vector3.ZERO          # where she stands on the pad
@@ -226,8 +221,8 @@ func _burn(astern: float, under: float) -> void:
 		j.position = (j.get_meta("at") as Vector3) + (Vector3(0, 0, -long * 0.5) if k < 2 else Vector3(0, -long * 0.5, 0))
 
 func _tone() -> Color:
-	var c: Color = DUST.get(Game.location if Game.location in DUST else String(w.name).to_lower(), Color(0.72, 0.66, 0.54, 0.5))
-	return Color(c.lerp(Color.WHITE, 0.3), c.a * 1.55)
+	var c := FX.earth()
+	return Color(c, c.a * 1.1)
 
 func _dust(delta: float, hard: float) -> void:
 	_puff -= delta * hard

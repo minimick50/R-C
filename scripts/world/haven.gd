@@ -674,7 +674,7 @@ func _party_positions() -> void:
 	_korr_at("party")
 	_move_npc("oona", _hv(5.5, 2.0), 250.0)
 	_move_npc("dez", _hv(-6.0, 3.0), 120.0)
-	_move_npc("kito", _hv(-4.5, 5.0), 140.0)
+	_move_npc("kito", _hv(-2.5, 4.3), 150.0)
 	npcs["dez"].visible = true
 	npcs["kito"].visible = true
 	npcs["korr"].visible = true

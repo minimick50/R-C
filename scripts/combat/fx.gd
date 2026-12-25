@@ -5,6 +5,7 @@ extends RefCounted
 const DIR := "res://assets/fx/"
 static var _sprites := {}
 static var _puff: StandardMaterial3D = null
+static var _drops: StandardMaterial3D
 static var _scorches: Array = []
 
 static func _root() -> Node:
@@ -134,6 +135,40 @@ static func sparks(pos: Vector3, color: Color, amount := 12, speed := 6.0) -> vo
 	p.emitting = true
 
 ## Soft kicked-up dust, for landings, dashes and footsteps.
+## Drops of water thrown up from a surface.
+static func splash(pos: Vector3, amount := 10, speed := 3.0) -> void:
+	var root := _root()
+	if root == null:
+		return
+	var p := _burst(root, pos, amount, 0.6)
+	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+	p.emission_sphere_radius = 0.22
+	p.direction = Vector3.UP
+	p.spread = 42.0
+	p.initial_velocity_min = speed * 0.45
+	p.initial_velocity_max = speed * 1.2
+	p.gravity = Vector3(0, -12, 0)
+	p.scale_amount_min = 0.4
+	p.scale_amount_max = 1.2
+	p.scale_amount_curve = _shrink()
+	p.set_particle_flag(CPUParticles3D.PARTICLE_FLAG_ALIGN_Y_TO_VELOCITY, true)
+	var m := SphereMesh.new()
+	m.radius = 0.035
+	m.height = 0.13
+	m.radial_segments = 8
+	m.rings = 4
+	p.mesh = m
+	p.material_override = _water()
+	p.emitting = true
+
+static func _water() -> StandardMaterial3D:
+	if _drops == null:
+		_drops = StandardMaterial3D.new()
+		_drops.albedo_color = Color(0.86, 0.96, 1.0, 0.75)
+		_drops.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		_drops.roughness = 0.15
+	return _drops
+
 static func dust(pos: Vector3, amount := 5, size := 0.5, color := Color(0.75, 0.7, 0.62, 0.5), outward := 1.6) -> void:
 	var root := _root()
 	if root == null:

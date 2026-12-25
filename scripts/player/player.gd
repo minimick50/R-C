@@ -195,6 +195,7 @@ func _build_model() -> void:
 	model.build({"hero": true, "glow": true, "backpack": true, "gauntlet": true})
 	model.set_boot_glow(false)
 	model.stepped.connect(_on_step)
+	Wade.add_to(self)
 	for id in GUNS:
 		var w: Node3D
 		match id:

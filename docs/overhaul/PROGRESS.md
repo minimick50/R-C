@@ -245,3 +245,5 @@ Looked at all thirteen extra lands from behind Jax and from the air (`lands.sh w
 - Conversations: `DialogueUI.open` is true while one is on: `Enemy` treats Jax as if he were lying down and `Player.take_damage` lets only falls through. `TalkCam` takes over from the player's camera and gives it back; if something else takes the picture
   (a launch, a boss), it frees itself and leaves that alone. It looks for things that are drawn without being solid once, when it starts (`_look_round`).
 - Pictures of a world with people: stop `RenderingServer.render_loop_enabled` between shots; switching `disable_3d` off and on costs seconds.
+- Rain: `Rain.create(world, player)`; `emitting` turns it on and off. It keeps the height of the first solid thing for each square metre round the camera in a small repeating texture, which the streaks (stop there) and splashes (land there) read.
+- Water: `Wade` hangs on the player and lays rings on `Terrain.water_level`; `FX.splash()` throws up drops, for anybody. The rings ride on the same swell as `water.gdshader`: change both together.

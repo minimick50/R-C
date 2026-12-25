@@ -19,6 +19,7 @@ var grounded := true
 var aiming := false
 var aim_pitch := 0.0        # radians, positive = up
 var talking := false
+var watching: Node3D        # whoever they have their eye on: eyes, head and shoulders turn that way
 var _attack_t := -1.0
 var _attack_kind := 0
 var _air_t := 0.0
@@ -65,6 +66,14 @@ func recolour(top: Color, pants: Color) -> void:
 	look["pants"] = pants
 	if _rig:
 		_rig.recolour(top, pants)
+
+## How fast this one strolls: short legs take shorter steps, and not all that many more of them.
+func stroll() -> float:
+	return 1.4 * sqrt((_rig as HeroRig).leg_length() * scale.y / 0.774) if _rig else 1.4
+
+## Where others look to look this one in the eye.
+func face_at() -> Vector3:
+	return global_position + Vector3.UP * tall * scale.y * 0.86
 
 func attack(kind := 0) -> void:
 	_attack_t = 0.0

@@ -458,6 +458,7 @@ class Walker extends Node3D:
 	var _player: Player
 	var _tag := 0.0
 	var _v := 0.0
+	var _pace := 1.4
 
 	static func make(t: Townsfolk, i: int, p_kid: bool, wear: Color, near: Vector2) -> Walker:
 		var w := Walker.new()
@@ -467,6 +468,7 @@ class Walker extends Node3D:
 		w.model = Humanoid.new()
 		w.add_child(w.model)
 		w.model.build(Cast.local(i, wear, p_kid))
+		w._pace = w.model.stroll()
 		w._bubble = Build.label(w, "", Vector3(0, w.model.tall * w.model.scale.y + 0.2, 0), Color(1.0, 0.97, 0.88), 40)
 		w._bubble.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		w._bubble.width = 620
@@ -530,8 +532,7 @@ class Walker extends Node3D:
 				else:
 					moving = true
 					look = atan2(go.x, go.z)
-					var top := 2.6 if kid else 1.45
-					_v = move_toward(_v, top, delta * 4.0)
+					_v = move_toward(_v, 2.6 if kid else _pace, delta * 4.0)
 					global_position += go.normalized() * minf(_v * delta, go.length())
 		if not moving:
 			_v = move_toward(_v, 0.0, delta * 6.0)
@@ -553,9 +554,10 @@ class Walker extends Node3D:
 					if town._free(global_position + step):
 						global_position += step
 		global_position.y = lerpf(global_position.y, town.floor_at(global_position), clampf(delta * 12.0, 0.0, 1.0))
-		_face = lerp_angle(_face, look, clampf(delta * 6.0, 0.0, 1.0))
+		_face += clampf(angle_difference(_face, look) * 6.0, -5.0, 5.0) * minf(delta, 0.1)
 		model.rotation.y = _face
 		model.speed = _v
+		model.watching = _player.model if _says > 0.0 or (kid and _tag > 0.0) or (_with == null and d < 4.5) else _with.model if _with else null
 		var my_turn := (fmod(_chat, 5.0) > 2.5) == (get_instance_id() > _with.get_instance_id()) if _with else false
 		model.talking = _says > 0.0 or my_turn
 

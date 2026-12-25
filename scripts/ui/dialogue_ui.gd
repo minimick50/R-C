@@ -254,6 +254,13 @@ func _set_talking(speaker: String) -> void:
 		if speaker == "Jax":
 			face = p.model
 	get_tree().call_group("pip", "chat", 3.0 if speaker == "Pip" else 0.0)
+	# Everyone looks at whoever has the word, and Jax at the last one to have had it
+	NPC.speaker = face if speaker != "Pip" else get_tree().get_first_node_in_group("pip") as Node3D
+	if p and p.model:
+		if speaker == "":
+			p.model.watching = null
+		elif speaker != "Jax" and NPC.speaker:
+			p.model.watching = NPC.speaker
 	_show_face(speaker, face)
 
 func _end() -> void:

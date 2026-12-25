@@ -2,6 +2,7 @@ class_name NPC
 extends Node3D
 ## A townsperson or story character. Faces the player when nearby and shows a quest marker above the head.
 
+static var speaker: Node3D     # whoever has the word in a conversation: everyone standing by looks at them
 var npc_id := ""
 var display_name := ""
 var title := ""
@@ -13,9 +14,11 @@ var _target := Vector3.ZERO
 var _wait := 0.0
 var _path := PackedVector3Array()
 var _base_yaw := 0.0
+var _pace := 1.4
 var _marker: Label3D
 var _name_label: Label3D
 var _mark_y := 2.75
+var _turning := false
 var _player: Node3D
 var _stood := Vector3.INF       # the last place that Tidy has looked at
 var marker_check: Callable   # returns "!" "?" or ""
@@ -32,6 +35,7 @@ static func create(parent: Node, id: String, p_name: String, p_title: String, po
 	n.add_child(n.model)
 	n.model.build(Cast.style(p_name, style))
 	n.model.rotation.y = n._base_yaw
+	n._pace = n.model.stroll()
 	var body := StaticBody3D.new()
 	n.add_child(body)
 	Build.collider_cyl(body, 0.5 if n.model.look.get("frame") == "big" else 0.35, 1.8, Vector3(0, 0.9, 0))
@@ -63,7 +67,7 @@ func _process(delta: float) -> void:
 		var tw := _target - position
 		tw.y = 0
 		if tw.length() > 0.3:
-			position += tw.normalized() * 1.4 * delta
+			position += tw.normalized() * _pace * delta
 			position.y = lerpf(position.y, Townsfolk.here.floor_at(position) if Townsfolk.here else _target.y, clampf(delta * 12.0, 0.0, 1.0))
 			model.rotation.y = lerp_angle(model.rotation.y, atan2(tw.x, tw.z), clamp(delta * 6.0, 0.0, 1.0))
 			moving = true
@@ -82,11 +86,17 @@ func _process(delta: float) -> void:
 		Tidy.person(self)
 		_stood = position
 	if not moving:
-		var face := _base_yaw
-		if d < 7.0:
-			face = atan2(to.x, to.z)
-		model.rotation.y = lerp_angle(model.rotation.y, face, clamp(delta * 4.0, 0.0, 1.0))
-	model.speed = 1.4 if moving else 0.0
+		# The head does for a glance; the body comes round when that is not enough, or to talk
+		var off := angle_difference(model.rotation.y, atan2(to.x, to.z) if d < 7.0 else _base_yaw)
+		if absf(off) > (0.75 if d < 7.0 and not model.talking else 0.2):
+			_turning = true
+		elif absf(off) < 0.04:
+			_turning = false
+		if _turning:
+			model.rotation.y += clampf(off * 5.0, -3.4, 3.4) * minf(delta, 0.1)
+	var who := speaker if is_instance_valid(speaker) and speaker != model else _player.get("model") as Node3D
+	model.watching = who if d < 8.0 else null
+	model.speed = _pace if moving else 0.0
 	if _name_label:
 		_name_label.visible = d < 9.0
 	if _marker:

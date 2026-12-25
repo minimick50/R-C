@@ -34,7 +34,13 @@ var _eyes: MeshInstance3D
 var _gaze := Vector2.ZERO
 var _gaze_to := Vector2.ZERO
 var _gaze_t := 0.0
+var _watch := Vector2.ZERO      # how far the head is turned, across and up, in radians
+var _watch_eye := Vector2.ZERO  # and how far off whoever it is stands, which the eyes make up for
+var _watch_w := 0.0
+var _heading := INF             # which way the body faced last time
+var _shuffle := 0.0             # steps taken on the spot while it turns, as a speed
 var _phase := 0.0
+var _leg := 0.0                 # hip to ankle, in the world
 var _idle_t := 0.0
 var _glide_t := 0.0
 var _air_w := 0.0
@@ -317,6 +323,26 @@ func _premul(b: int, q: Quaternion) -> void:
 func update(delta: float, h: Humanoid) -> void:
 	_update_pose(delta, h)
 
+## Head, neck and shoulders turn to whoever they have an eye on, as far as a neck goes.
+func _watch_pose(delta: float, h: Humanoid) -> void:
+	var at := h.watching if is_instance_valid(h.watching) and h.watching.is_inside_tree() else null
+	var free := h.grounded and h.speed < 5.0 and not h.aiming and not h.sliding and h._attack_t < 0.0 and h._hurt_t <= 0.0 and h.pose == ""
+	var on := false
+	if at and free:
+		var there: Vector3 = (at as Humanoid).face_at() if at is Humanoid else at.global_position + Vector3.UP * 0.6
+		var to := h.global_basis.orthonormalized().inverse() * (there - h.face_at())
+		var across := atan2(to.x, to.z)
+		if absf(across) < 2.0 and to.length() > 0.3:
+			on = true
+			_watch_eye = Vector2(across, atan2(to.y, Vector2(to.x, to.z).length()))
+	_watch_w = move_toward(_watch_w, 1.0 if on else 0.0, delta * 4.0)
+	var far := _watch_eye.clamp(Vector2(-1.2, -0.55), Vector2(1.2, 0.5)) if on else Vector2.ZERO
+	_watch = _watch.lerp(far, 1.0 - exp(-(6.0 if on else 3.5) * delta))
+	if _watch.length_squared() < 0.0001:
+		return
+	for part in [["spine", 0.14], ["neck", 0.3], ["head", 0.56]]:
+		_premul(bone[part[0]], Quaternion(Vector3.UP, _watch.x * part[1]) * Quaternion(Vector3.RIGHT, -_watch.y * part[1]))
+
 ## For other bodies to add to the pose, before it reaches the bones and after.
 func _shape_pose(_delta: float, _h: Humanoid) -> void:
 	pass
@@ -324,18 +350,35 @@ func _shape_pose(_delta: float, _h: Humanoid) -> void:
 func _late_pose(_h: Humanoid) -> void:
 	pass
 
+## Hip to ankle on this body as it was modelled.
+func leg_length() -> float:
+	var hip := skel.get_bone_global_rest(bone["thigh_r"]).origin
+	var knee := skel.get_bone_global_rest(bone["shin_r"]).origin
+	return hip.distance_to(knee) + knee.distance_to(skel.get_bone_global_rest(bone["foot_r"]).origin)
+
 func _update_pose(delta: float, h: Humanoid) -> void:
 	var speed := h.speed
 	var grounded := h.grounded
-	var walk_w := clampf(speed / 2.2, 0.0, 1.0)
-	var run_w := clampf((speed - 3.2) / 3.4, 0.0, 1.0)
+	# Nobody swivels like a figure on a turntable: turning on the spot is done in small steps
+	var yaw := h.global_rotation.y
+	var turn := absf(angle_difference(_heading, yaw)) / maxf(delta, 0.001) if _heading != INF else 0.0
+	_heading = yaw
+	_shuffle = lerpf(_shuffle, clampf(turn * 0.32, 0.0, 0.9) if turn > 0.35 and turn < 12.0 else 0.0, 1.0 - exp(-10.0 * delta))
+	if grounded and speed < _shuffle:
+		speed = _shuffle
+	# Long legs or short: how soon a walk is a full one, and a run a run, and how far a stride takes them (tools/dev/feet.gd measures it)
+	if _leg <= 0.0:
+		_leg = leg_length() * h.scale.y
+	var size := _leg / 0.774
+	var walk_w := clampf(speed / (1.6 * size), 0.0, 1.0)
+	var run_w := clampf((speed - 3.2 * size) / (3.4 * size), 0.0, 1.0)
 	if grounded:
 		if not _was_grounded and _last_air > 0.3:
 			_land_t = 0.0
 			_squash = clampf(_last_air * 1.2, 0.4, 1.0)
 			_crest_v -= 6.0
 			_pack_v -= 5.0
-		var stride := lerpf(1.55, 3.3, run_w)
+		var stride := maxf(lerpf(2.4 * pow(walk_w, 1.42), 4.22, run_w), 0.3) * _leg
 		var before := _phase
 		_phase = fposmod(_phase + delta * speed / stride * (-1.0 if h.backwards else 1.0), 1.0)
 		if speed > 1.0 and ((before < 0.5) != (_phase < 0.5)):
@@ -428,6 +471,7 @@ func _update_pose(delta: float, h: Humanoid) -> void:
 		_premul(bone["upper_arm_r"], Quaternion(Vector3.RIGHT, pitch))
 		_premul(bone["upper_arm_l"], Quaternion(Vector3.RIGHT, pitch))
 		_premul(bone["head"], Quaternion(Vector3.RIGHT, pitch * 0.5))
+	_watch_pose(delta, h)
 	var hip_y: float = _pos[bone["hips"]].y
 	var hip_v := (hip_y - _last_hip_y) / maxf(delta, 0.001)
 	_last_hip_y = hip_y
@@ -481,13 +525,14 @@ func _update_pose(delta: float, h: Humanoid) -> void:
 		_laugh = move_toward(_laugh, 0.0 if h.talking or h._hurt_t > 0.0 else joy, delta * 5.0)
 		if _laugh_shape >= 0:
 			head_mesh.set_blend_shape_value(_laugh_shape, smoothstep(0.0, 1.0, _laugh))
-	# The eyes flick about when idle, and settle straight ahead when he is busy
+	# The eyes flick about when idle, and settle straight ahead when he is busy. They are on whoever is being watched before the head has turned
 	_gaze_t -= delta
 	if _gaze_t <= 0.0:
 		_gaze_t = randf_range(0.7, 2.6)
 		_gaze_to = Vector2(randf_range(-0.3, 0.3), randf_range(-0.14, 0.16)) if randf() < 0.7 else Vector2.ZERO
 	var busy := _aim_w > 0.3 or speed > 5.0 or h._attack_t >= 0.0
-	_gaze = _gaze.lerp(Vector2.ZERO if busy else _gaze_to, 1.0 - exp(-22.0 * delta))
+	var idle := _gaze_to * lerpf(1.0, 0.22, _watch_w) + ((_watch_eye - _watch) * Vector2(-1, 1) / (PI * 0.5) * _watch_w).limit_length(0.32)
+	_gaze = _gaze.lerp(Vector2.ZERO if busy else idle, 1.0 - exp(-22.0 * delta))
 	if _eyes:
 		_eyes.set_instance_shader_parameter("gaze", _gaze)
 	_squash = maxf(0.0, _squash - delta * 5.0)

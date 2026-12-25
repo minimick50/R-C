@@ -40,6 +40,7 @@ var _kick_v := Vector2.ZERO
 var _fov_add := 0.0
 var _fov_punch := 0.0
 var _look_ahead := Vector3.ZERO
+var _notice_t := 0.0
 var _dip := 0.0
 var _dip_v := 0.0
 var _cam_target := Vector3.ZERO
@@ -679,6 +680,7 @@ func _step(delta: float) -> void:
 	model.lean = lerpf(model.lean, clampf(turn * 0.035, -0.2, 0.2) * clampf(hv.length() / 8.0, 0.0, 1.0), clampf(delta * 9.0, 0.0, 1.0))
 	model.pitch_lean = lerpf(model.pitch_lean, clampf((hv.length() - model.speed) / maxf(delta, 0.001) * 0.0028, -0.14, 0.14), clampf(delta * 9.0, 0.0, 1.0))
 	model.speed = hv.length()
+	_notice(delta)
 	model.slamming = slamming
 	model.sliding = sliding or (_dash_t > 0.0 and is_on_floor())
 	model.grounded = is_on_floor() or swimming
@@ -754,6 +756,20 @@ func _end_slide() -> void:
 		sliding = false
 		_dash_cd = maxf(_dash_cd, 0.35)
 		_dash_dir = Vector3.ZERO
+
+## He looks at people he comes close to, as anybody would.
+func _notice(delta: float) -> void:
+	_notice_t -= delta
+	if _notice_t > 0.0 or NPC.speaker:
+		return
+	_notice_t = 0.35
+	var near := 5.0
+	model.watching = null
+	for n: Node3D in get_tree().get_nodes_in_group("npc"):
+		var d := n.global_position.distance_to(global_position)
+		if d < near and n.is_visible_in_tree() and n.get("model") is Humanoid:
+			near = d
+			model.watching = n.model
 
 func _gamepad_look(delta: float) -> void:
 	var look := Input.get_vector("look_left", "look_right", "look_up", "look_down")

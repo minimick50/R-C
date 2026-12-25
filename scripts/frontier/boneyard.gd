@@ -8,6 +8,7 @@ const PLAN := {
 	"zones": [
 		[Vector2(-74, 2), 13.0, 4.6, 12.0], [Vector2(-10, -72), 11.0, 5.0, 10.0], [Vector2(-4, 76), 11.0, 5.0, 10.0],
 		[Vector2(86, 6), 12.0, 6.0, 10.0], [Vector2(22, 0), 34.0, 3.0, 14.0],
+		[Vector2(80, -78), 14.0, 6.0, 10.0], [Vector2(84, 68), 12.0, 5.0, 9.0],
 	],
 	"roads": [
 		[Vector2(-88, 1), Vector2(-74, 2), Vector2(-44, 4), Vector2(-16, 2)],
@@ -34,7 +35,8 @@ var _t := 0.0
 var _eye_disc: Node3D
 
 func bare(a: float, b: float) -> bool:
-	return Vector2(a, b).distance_to(HUB) < 34.0 or Vector2(a, b).distance_to(STRIDER) < 19.0
+	var p := Vector2(a, b)
+	return p.distance_to(HUB) < 34.0 or p.distance_to(STRIDER) < 19.0 or p.distance_to(Vector2(80, -78)) < 15.0 or p.distance_to(Vector2(84, 68)) < 11.0
 
 func tone(a: float, b: float, _h: float, c: Color) -> Color:
 	return c.lerp(Color(0.42, 0.36, 0.38), (1.0 - smoothstep(26.0, 40.0, Vector2(a, b).distance_to(HUB))) * 0.6)
@@ -46,6 +48,8 @@ func build() -> void:
 	_wrecks()
 	_people()
 	_foes()
+	RustHome.build(self, Vector2(84, 68))
+	Castery.build(self, Vector2(80, -78))
 
 func _hub() -> Vector3:
 	return at(HUB.x, HUB.y)

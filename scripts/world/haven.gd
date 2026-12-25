@@ -862,6 +862,9 @@ func _region(p: Vector2) -> String:
 	return "valley"
 
 func _check_area() -> void:
+	if _beyond():
+		_area = "beyond"
+		return
 	var p := player.global_position
 	var id := _region(Vector2(p.x, p.z))
 	if not _seen.has(id) and player.is_on_floor():

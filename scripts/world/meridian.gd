@@ -804,6 +804,9 @@ func _process(delta: float) -> void:
 		player.recover_from_fall(checkpoint, checkpoint_yaw)
 
 func _check_area() -> void:
+	if _beyond():
+		_area = "beyond"
+		return
 	var p := player.global_position
 	var p2 := Vector2(p.x, p.z)
 	var id := ""

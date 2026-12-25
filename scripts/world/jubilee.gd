@@ -1056,6 +1056,9 @@ func _region(p: Vector3) -> String:
 	return "lawns"
 
 func _check_area() -> void:
+	if _beyond():
+		_area = "beyond"
+		return
 	var p := player.global_position
 	var id := _region(p)
 	if not _seen.has(id) and player.is_on_floor():

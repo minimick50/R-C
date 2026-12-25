@@ -853,6 +853,9 @@ func _on_stair() -> bool:
 	return p.y > Foundry.LOW_H + 3.0 and p.y < Foundry.PLAT_H - 0.5 and absf(p.z - Foundry.cliff_z(p.x)) < 8.0
 
 func _check_area() -> void:
+	if _beyond():
+		_area = "beyond"
+		return
 	var p := player.global_position
 	var p2 := Vector2(p.x, p.z)
 	var id := ""

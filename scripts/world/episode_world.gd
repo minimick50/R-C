@@ -131,6 +131,10 @@ func _open(flag: String, title: String) -> void:
 	elif title != "":
 		hud.show_area(title)
 
+## In the land beyond the pass, which says its own name: no title of the old one belongs there.
+func _beyond() -> bool:
+	return Frontier.inside(player.global_position.x, player.global_position.z)
+
 ## The camera takes a boss in from top to toe, the first time only.
 func _present(foe: Node3D) -> void:
 	var key := "seen_" + String(foe.get("display_name"))

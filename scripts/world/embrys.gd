@@ -909,6 +909,9 @@ func _check_lava(delta: float) -> void:
 		Game.say("Pip", "That's lava, Jax! We're not crossing that until it's crusted over.")
 
 func _check_area() -> void:
+	if _beyond():
+		_area = "beyond"
+		return
 	var p := player.global_position
 	var p2 := Vector2(p.x, p.z)
 	var id := ""

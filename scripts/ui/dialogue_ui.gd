@@ -209,7 +209,8 @@ func _show_face(who: String, model: Humanoid) -> void:
 	for k in _faces:
 		_faces[k].visible = false
 	var thing := Post.portrait(who) if model == null else ""
-	var live := model != null or who == "Pip" or thing != ""
+	var old: Array = OldRobot.faces.get(who, [])
+	var live := model != null or who == "Pip" or thing != "" or not old.is_empty()
 	_view.get_parent().visible = live
 	_radio.visible = not live
 	_view.render_target_update_mode = SubViewport.UPDATE_WHEN_VISIBLE if live and visible else SubViewport.UPDATE_DISABLED
@@ -227,6 +228,8 @@ func _show_face(who: String, model: Humanoid) -> void:
 			_faces[who] = pip
 		elif thing != "":
 			_faces[who] = Models.place(_view, thing)
+		elif not old.is_empty():
+			_faces[who] = Models.place(_view, old[0], Vector3.ZERO, 0.0, 1.0, old[1])
 		else:
 			var h := Humanoid.new()
 			_view.add_child(h)
@@ -246,6 +249,8 @@ func _show_face(who: String, model: Humanoid) -> void:
 	elif thing != "":
 		var y := 2.2 if thing.ends_with("clerk") else 0.0
 		_cam.look_at_from_position(Vector3(0, y + 0.05, 2.4), Vector3(0, y, 0))
+	elif not old.is_empty():
+		_cam.look_at_from_position(Vector3(0, float(old[2]) + 0.1, old[3]), Vector3(0, old[2], 0))
 	else:
 		_cam.look_at_from_position(Vector3(0, 0.0, 1.3), Vector3(0, 0.0, 0))
 
@@ -265,6 +270,8 @@ func _set_talking(speaker: String) -> void:
 	get_tree().call_group("pip", "chat", 3.0 if speaker == "Pip" else 0.0)
 	# Everyone looks at whoever has the word, and Jax at the last one to have had it
 	NPC.speaker = face if speaker != "Pip" else get_tree().get_first_node_in_group("pip") as Node3D
+	if face == null and is_instance_valid(OldRobot.here.get(speaker)):
+		NPC.speaker = OldRobot.here[speaker]
 	if p and p.model:
 		if speaker == "":
 			p.model.watching = null

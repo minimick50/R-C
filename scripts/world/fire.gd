@@ -45,7 +45,7 @@ static func put(parent: Node3D, pos: Vector3, tall: float, wide: float, kind := 
 		var bit := QuadMesh.new()
 		bit.size = Vector2.ONE * 0.045
 		s.mesh = bit
-		s.material_override = FX.sprite("spark", KINDS[kind][1], 2.4)
+		s.material_override = FX.sprite("glow", KINDS[kind][1], 2.4)
 		s.position.y = tall * 0.35
 		root.add_child(s)
 	return root

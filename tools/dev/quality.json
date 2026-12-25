@@ -1209,6 +1209,27 @@
 "parts": 1,
 "triangles": 2870
 },
+"assets/models/gloom/gloom_a.glb": {
+"bones": 0,
+"materials": 4,
+"moves": 0,
+"parts": 1,
+"triangles": 23789
+},
+"assets/models/gloom/gloom_b.glb": {
+"bones": 0,
+"materials": 4,
+"moves": 0,
+"parts": 1,
+"triangles": 24132
+},
+"assets/models/gloom/gloom_c.glb": {
+"bones": 0,
+"materials": 4,
+"moves": 0,
+"parts": 1,
+"triangles": 26917
+},
 "assets/models/golf/club_arch.glb": {
 "bones": 0,
 "materials": 6,

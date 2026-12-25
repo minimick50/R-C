@@ -20,7 +20,7 @@ reset()
 paint(planks_wood=((0.42, 0.28, 0.16), 0.8, 0), thatch_straw=((0.62, 0.5, 0.26), 0.95, 0), glow_warm=((1.0, 0.78, 0.42), 0.3, 0, 1.8), iron_cast=((0.27, 0.28, 0.31), 0.5, 0.7), stone_block=((0.62, 0.56, 0.48), 0.85, 0),
       brass_gold=((0.84, 0.63, 0.3), 0.3, 0.9), plaster_cream=((0.93, 0.87, 0.74), 0.8, 0), paint_red=((0.78, 0.24, 0.18), 0.45, 0.1), paint_blue=((0.2, 0.42, 0.62), 0.45, 0.1), canvas_sail=((0.9, 0.85, 0.74), 0.9, 0),
       bark_old=((0.34, 0.25, 0.17), 0.95, 0), rubber_dark=((0.07, 0.07, 0.08), 0.7, 0), bricks_red=((0.5, 0.26, 0.2), 0.9, 0), cloth_red=((0.62, 0.16, 0.16), 0.85, 0), moss_green=((0.3, 0.45, 0.16), 0.95, 0), coral_pink=((0.95, 0.52, 0.48), 0.75, 0),
-      sack_tan=((0.74, 0.58, 0.38), 0.95, 0), carrot=((0.95, 0.48, 0.12), 0.6, 0), crust_pie=((0.78, 0.5, 0.22), 0.7, 0))
+      canvas_sack=((0.74, 0.58, 0.38), 0.95, 0), skin_carrot=((0.95, 0.48, 0.12), 0.6, 0), bone_crust=((0.78, 0.5, 0.22), 0.7, 0))
 
 
 def want(n):
@@ -200,7 +200,7 @@ if want("scarecrow"):
 
     def cheeks(Q):
         return ell(sym(Q), (0.175, 2.215, 0.225), (0.055, 0.045, 0.03))
-    go("scarecrow", [["body", (0, 0, 0), [piece("cloth_red", coat, 2600, 0.03, 0.09), piece("thatch_straw", straw, 3400, 0.018, 0.06), piece("sack_tan", sack, 1200, 0.022, 0.08), piece("rubber_dark", dark, 1100, 0.008, 0.03), piece("carrot", nose, 300, 0.01, 0.04), piece("coral_pink", cheeks, 200, 0.012, 0.03),
+    go("scarecrow", [["body", (0, 0, 0), [piece("cloth_red", coat, 2600, 0.03, 0.09), piece("thatch_straw", straw, 3400, 0.018, 0.06), piece("canvas_sack", sack, 1200, 0.022, 0.08), piece("rubber_dark", dark, 1100, 0.008, 0.03), piece("skin_carrot", nose, 300, 0.01, 0.04), piece("coral_pink", cheeks, 200, 0.012, 0.03),
                                           cy("planks_wood", (0, -0.4, -0.02), (0, 2.1, 0), 0.07, 0.06, 10), cy("planks_wood", (-1.3, 1.62, 0), (1.3, 1.62, 0), 0.045, 0.045, 8), bx("paint_blue", (0.17, 1.12, 0.29), (0.2, 0.2, 0.05), 0.3, (0, 20, 8)), bx("brass_gold", (0, 1.62, 0.26), (0.05, 0.05, 0.03), 0.5),
                                           bx("brass_gold", (0, 1.42, 0.27), (0.05, 0.05, 0.03), 0.5), rg("paint_red", (0.24 * 0.1, 2.58, 0), (0.1, -1, 0), 0.29, 0.035)]]], ((0, 1.4, 0), 6.0, -24), 0.5)
 
@@ -280,7 +280,7 @@ if want("supper_table"):
 
     def flame(Q):
         return least(*[ell(Q, (x, 1.14, 0), (0.06, 0.11, 0.06)) for x in (-2.3, 2.35)])
-    go("supper_table", [["body", (0, 0, 0), [piece("planks_wood", wood, 1800, 0.03, 0.1)]], ["laid", (0, 0, 0), [piece("canvas_sail", cloth_, 2400, 0.028, 0.09), piece("crust_pie", crust, 4200, 0.013, 0.05), piece("brass_gold", tin, 3000, 0.012, 0.045), piece("paint_blue", china, 5200, 0.012, 0.045),
+    go("supper_table", [["body", (0, 0, 0), [piece("planks_wood", wood, 1800, 0.03, 0.1)]], ["laid", (0, 0, 0), [piece("canvas_sail", cloth_, 2400, 0.028, 0.09), piece("bone_crust", crust, 4200, 0.013, 0.05), piece("brass_gold", tin, 3000, 0.012, 0.045), piece("paint_blue", china, 5200, 0.012, 0.045),
                                              piece("paint_red", fruit, 2000, 0.016, 0.05), piece("glow_warm", flame, 160, 0.02, 0.06)], "body"]], ((0, 0.7, 0), 9.0, -24), 0.4)
 
 if want("apple_crates"):

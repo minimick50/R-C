@@ -38,7 +38,7 @@ func bare(a: float, b: float) -> bool:
 	return Vector2(a, b).distance_to(NEST) < 19.0 or Vector2(a, b).distance_to(PEAK) < 9.0
 
 func tone(_a: float, _b: float, _h: float, c: Color) -> Color:
-	return c.lerp(Color(0.15, 0.17, 0.27), 0.68)
+	return c.lerp(Color(0.2, 0.25, 0.38), 0.68)
 
 func build() -> void:
 	_forest()
@@ -79,15 +79,17 @@ func _shade(delta: float) -> void:
 			_apply()
 		return
 	if _dark == 0.0:
-		_base = {"amb": _env.ambient_light_energy, "sun": w.sun.light_energy, "fog": _env.fog_density, "col": _env.fog_light_color}
+		_base = {"amb": _env.ambient_light_energy, "sun": w.sun.light_energy, "fog": _env.fog_density, "col": _env.fog_light_color,
+			"tint": _env.ambient_light_color}
 	_dark = move_toward(_dark, goal, delta * 0.45)
 	_apply()
 
 func _apply() -> void:
-	_env.ambient_light_energy = _base["amb"] * lerpf(1.0, 0.16, _dark)
-	w.sun.light_energy = _base["sun"] * lerpf(1.0, 0.05, _dark)
-	_env.fog_density = _base["fog"] + 0.012 * _dark
-	_env.fog_light_color = (_base["col"] as Color).lerp(Color(0.05, 0.04, 0.12), _dark)
+	_env.ambient_light_energy = _base["amb"] * lerpf(1.0, 0.62, _dark)
+	w.sun.light_energy = _base["sun"] * lerpf(1.0, 0.1, _dark)
+	_env.ambient_light_color = (_base["tint"] as Color).lerp(Color(0.42, 0.5, 0.95), 0.75 * _dark)
+	_env.fog_density = _base["fog"] + 0.007 * _dark
+	_env.fog_light_color = (_base["col"] as Color).lerp(Color(0.09, 0.1, 0.24), _dark)
 
 func _exit_tree() -> void:
 	super()
@@ -97,15 +99,73 @@ func _exit_tree() -> void:
 
 func _forest() -> void:
 	# Mushrooms like trees, mushrooms like bushes, and things that glow in between
-	plant("mushroom", 170, 5.0, 11.5, {"solid": [0.16, 1.4], "clear": 5.5, "zone": 3.0, "glow": 0.55, "sway": 0.02, "tint": Color(0.75, 0.6, 1.0)})
-	plant("mushroom", 280, 1.0, 3.4, {"clear": 2.8, "glow": 0.9, "sway": 0.02, "tint": Color(0.5, 0.9, 1.0)})
+	_giants()
+	plant("mushroom", 300, 0.6, 1.3, {"clear": 2.2, "glow": 0.28, "sway": 0.02, "tint": Color(0.5, 0.9, 1.0)})
 	plant("duskbulb", 300, 0.9, 2.0, {"clear": 2.2, "glow": 1.1})
-	plant("grass_dusk", 420, 0.8, 1.6, {"clear": 1.8})
+	plant("grass_dusk", 900, 0.8, 1.7, {"clear": 1.7})
+	plant("fern", 160, 0.7, 1.3, {"clear": 2.6, "tint": Color(0.5, 0.55, 1.1)})
 	plant("rock_bare", 40, 0.8, 2.4, {"clear": 4.0, "zone": 3.0, "tint": Color(0.5, 0.44, 0.62)})
 	for q in [[-30, 58], [40, 44], [-4, -62], [50, -34], [84, 48], [-62, -40]]:
 		prop("dress/crystals", at(q[0], q[1], -0.2), _rng.randf() * 360.0, _rng.randf_range(1.4, 2.4), Vector3.ZERO, {"glow_cool": Color(0.6, 0.45, 1.0)})
 	treasure(at(86, 50), "credits", 120, "fr_hollow_deep")
 	datapad("pad_fr_hollow", at(-64, -38))
+
+## [the model, how wide its stalks are to walk into: x, z and radius of each]
+const GIANTS := [["gloom/gloom_a", [[0.0, 0.0, 1.0]]], ["gloom/gloom_b", [[0.0, 0.0, 0.95], [2.4, 1.25, 0.5]]],
+	["gloom/gloom_c", [[-0.7, -0.1, 0.8], [0.8, 0.3, 0.8], [0.25, 1.3, 0.55]]]]
+const HUES := [Color(0.36, 0.24, 0.66), Color(0.2, 0.34, 0.68), Color(0.6, 0.22, 0.52)]
+
+## The forest itself: big ones wherever there is room, lesser ones round their feet, and a light under those that stand by a road.
+func _giants() -> void:
+	var body := StaticBody3D.new()
+	add_child(body)
+	var stands := []
+	var groups := {}
+	var lights_ := []
+	var tries := 0
+	while stands.size() < 250 and tries < 6000:
+		tries += 1
+		var big := stands.size() < 105
+		var s := _rng.randf_range(0.75, 1.3) if big else _rng.randf_range(0.22, 0.5)
+		var q := Vector2(_rng.randf_range(-1.0, 1.0), _rng.randf_range(-1.0, 1.0)) * p.half
+		var g := at(q.x, q.y)
+		var here := Vector2(g.x, g.z)
+		var road := road_distance(here)
+		if p.rim(q.x, q.y) > 0.84 or bare(q.x, q.y) or in_pass(g.x, g.z, 14.0) or road < (5.6 if big else 3.2):
+			continue
+		if q.distance_to(p.zones[0][0]) < 15.0 + s * 3.0 or q.distance_to(NEST) < 23.0 + s * 5.0:
+			continue
+		var bad := false
+		for k in LAMPS:
+			bad = bad or q.distance_to(k) < 3.0 + s * 4.2
+		for k in stands:
+			bad = bad or here.distance_to(k[0]) < (float(k[1]) + s) * (3.7 if big else 2.1)
+		if bad or absf(Terrain.height_at(g.x + 2.0, g.z) - g.y) > 1.6 or absf(Terrain.height_at(g.x, g.z + 2.0) - g.y) > 1.6:
+			continue
+		stands.append([here, s])
+		var kind := _rng.randi() % 3
+		var hue := _rng.randi() % 3
+		var t := Transform3D(Basis(Vector3.UP, _rng.randf() * TAU).scaled(Vector3.ONE * s), g - Vector3.UP * 0.1)
+		var key := "%d|%d|%d|%d" % [kind, hue, floori(q.x / 60.0), floori(q.y / 60.0)]
+		if not groups.has(key):
+			groups[key] = []
+		groups[key].append(t)
+		for c in GIANTS[kind][1]:
+			var foot: Vector3 = t * Vector3(c[0], 0, c[1])
+			Build.collider_cyl(body, float(c[2]) * s, 6.0 * s, foot + Vector3.UP * 2.6 * s)
+		if big and road < 11.0:
+			var apart := true
+			for l in lights_:
+				apart = apart and (l as Vector3).distance_to(g) > 17.0
+			if apart and lights_.size() < 26:
+				lights_.append(g)
+				Build.light(self, g + Vector3.UP * 4.4 * s, [Color(0.5, 0.75, 1.0), Color(0.4, 0.95, 1.0), Color(0.8, 0.6, 1.0)][hue], 2.2, 15.0)
+	for key: String in groups:
+		var k := key.split("|")
+		var hue: Color = HUES[int(k[1])]
+		Models.many(self, GIANTS[int(k[0])][0], groups[key], {"skin_gloom": hue, "skin_stem": Color(0.74, 0.7, 0.88),
+			"glow_gill": [Color(0.5, 0.65, 1.0), Color(0.3, 0.95, 1.0), Color(1.0, 0.55, 0.9)][int(k[1])], "glow_gill:energy": 1.1,
+			"glow_spot": hue.lightened(0.6), "glow_spot:energy": 0.9})
 
 func _lamps() -> void:
 	for i in LAMPS.size():

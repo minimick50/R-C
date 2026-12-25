@@ -105,6 +105,16 @@ func _kite(pos: Vector3, tie: Vector3, tint: Color, s := 1.0) -> Node3D:
 	return n
 
 func _stacks() -> void:
+	# Storm lanterns round the feet of the stacks: the far side of each stands in its own shadow, and it was as black as a cupboard
+	for k in STACKS.size():
+		for j in 4:
+			var a := j * TAU / 4.0 + k * 0.7
+			var q: Vector2 = STACKS[k][0] + Vector2.from_angle(a) * (float(STACKS[k][1]) + 6.4)
+			var g := at(q.x, q.y)
+			if p.rim(q.x, q.y) > 0.86 or g.y > 8.0 or road_distance(Vector2(g.x, g.z)) < 2.6:
+				continue
+			prop("props/lamp_lantern", g - Vector3.UP * 0.05, _rng.randf() * 360.0, 1.0, Vector3(0.4, 2.6, 0.4))
+			Build.light(self, g + Vector3.UP * 2.8, Color(1.0, 0.76, 0.45), 2.4, 13.0)
 	for i in VENTS.size():
 		var v := Updraft.new()
 		v.radius = 3.4

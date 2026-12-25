@@ -6,8 +6,8 @@ The game is complete. These sessions make what is there better: worst things fir
 
 STATE: working
 SESSION: 3 of 32
-DOING: water and weather close up: rings in the lagoons of the extra lands, wind and snow on Tessaly (the rain and the rings of session 2 are not published yet)
-PUBLISHED: main 69aea6b; first zip 76,164,320 bytes, sha256 b050079ca0988e811e3ba15084f866ed1a671e0db082b5f1c06dcef366a167f1; second zip 59,373,657 bytes, sha256 d3e8a7fa4902d44d6d976b114aa37dcf8e929d63f1f7a7be1d7771a2cdf201a4
+DOING: a hunt for broken pixels on every world, then more of the weakest places
+PUBLISHED: main eb3aba5; first zip 76,188,107 bytes, sha256 c6269ddf90e6e6ed91de6e0bf296e462da6ec90b3009e12f145f6133f8600fca; second zip 59,373,657 bytes, sha256 c984adefb225faef017c6b23c9c24383ceb510d7c7a21e2fe32fea14d6913713
 NEXT: rings in the lagoons of the extra lands, wind and snow on Tessaly; then starting, stopping and idling; photo mode and the heads-up display; arrival and boss scenes; the heaviest views
 
 Keep these five lines true. Set STATE to `working`, with the session's number, as the first thing after the recovery check, commit it and push it. Set it to `finished` as the last thing. A session that opens on

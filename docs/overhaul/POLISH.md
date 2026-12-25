@@ -23,9 +23,10 @@ Keep these five lines true. Set STATE to `working`, with the session's number, a
    - Then finish the piece named in DOING.
 2. **Look for what needs work most.** Pictures from behind Jax (`survey.sh`), from the air (`air.sh`), the checkers, a playthrough, and "Known weak spots" below. Judge as somebody playing it: ugly, empty, confusing,
    unfair, dull, slow, broken. Write the pick in DOING.
-3. **Do one piece at a time, all the way:** change it, look at pictures before and after, test it, commit, push, cross it off here. No piece should need more than about an hour before it is safe on main.
-4. **Publish once a session**, when there is something worth having and with plenty of usage left: about three hours in, or sooner. Full regression, playthroughs, checkers, then `ship.sh`, then compare the live download. If time is
-   short, leave the last good build live and say so in NEXT: an untested build is never published.
+3. **Do one piece at a time, all the way:** change it, look at pictures before and after, test it, commit, push, cross it off here. The allowance is shared and can run out at any moment, without a warning: pick pieces that are safe on main within half an hour,
+   and never leave edits lying about while something slow runs.
+4. **Publish early.** As soon as one or two good pieces are on main: full regression, playthroughs, checkers, then `ship.sh`, then compare the live download. Do it again later only if there is much more. The tests take the machine's
+   time and hardly any usage: start them, and wait with few, long looks. If the allowance runs out first, the last good build stays live and the next session publishes: an untested build is never published.
 5. **Close:** the five lines, one line in the log below, commit, push.
 
 Times: a session starts a few minutes after the usage window opens and has up to five hours. If the window turns out to reset later than the next booked session, move that session to five minutes after the reset.

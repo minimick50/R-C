@@ -35,7 +35,7 @@ Times: a session starts a few minutes after the usage window opens and has up to
 
 - main always works and is never force-pushed. The `windows-build` branch holds one commit, the newest build. The `gale-isles` branch is not to be touched.
 - No email address or anything else personal in the project or its commits.
-- The engine stays the standard one. Old saves must load. The play link must keep working. One download file.
+- The engine stays the standard one. Old saves must load. The play link must keep working. One download file for as long as it fits (see "Size").
 - No flying through hoops. Nothing copied from another game: names, gadgets, characters or looks.
 - People are appealing creatures in the style of Jax and Pip, never realistic or ugly humans.
 - Smaller and faster only where nobody could see, hear or feel the difference.
@@ -48,8 +48,13 @@ There is no size target and no limit on what may be added. The point is not to w
 good improvement for the sake of a number.
 Look for waste as part of the work: models, textures and sounds that nothing uses, meshes with more triangles than can be seen, textures that compress badly, the same thing kept twice. `tools/dev/slim.py`, `repack.py` and
 `squeeze_scripts.py` do the lossless part already. Prove "no loss" with pictures or `same_test.gd` before and after.
-One fact about the hosting, which is nobody's choice: GitHub refuses any single file of 104,857,600 bytes or more, and `ship.sh` stops there. The build is at 102,972,308. If good work would take it past that and there is no waste left to
-remove, keep the work on main, leave the last build that fits live, and say so plainly in NEXT and to the person whose game it is: how to host a bigger download is for them to decide.
+One fact about the hosting, which is nobody's choice: GitHub refuses any single file of 104,857,600 bytes or more, and `ship.sh` stops there. The build is at 102,972,308. If good work takes it past that and there is no waste left to
+remove, the download becomes two files. That is agreed, but only for when it is needed: while one file fits, it stays one file. How to do it:
+- `JaxAndPipAdventures_Windows.zip` keeps its name and its link, and holds the program and most of the game. The second zip holds one extra pack, for things that are only needed later in the game. Both are unzipped into the same folder.
+- The program loads the extra pack when it starts. If it is not there, the title screen says so in plain words, with the name of the file that is missing, and nothing crashes.
+- `export.sh`, `package.sh`, `ship.sh` and `publish.sh` have to know about both files: each one under the limit, both replaced together in the one commit on `windows-build`, and both compared with the live copies afterwards. The checks
+  that open every scene, and the Windows program under Wine, run on what comes out of the two zips, and once more without the second.
+- The readme on `windows-build` and the one in the game say what to download and where to put it. Say it in the closing message too.
 
 ## Known weak spots
 

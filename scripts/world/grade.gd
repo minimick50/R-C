@@ -24,11 +24,12 @@ const WEATHER := {
 	"jubilee": [Color(0.4, 0.5, 0.46), 0.16, 0.0, 0.22],
 }
 
-## What the ground and the sky throw back at the sides that the sun does not reach, on the worlds where those were as good as black:
+## What the ground and the sky throw back at the sides that the sun does not reach, on the worlds where those were as good as black, or blue:
 ## [colour, how strong from the far side, how much of the fill has this colour whichever way a wall faces (0: the level sets that itself)]
 const BOUNCE := {
 	"vesper": [Color(0.55, 0.62, 0.85), 0.5, 0.42], "embrys": [Color(1.0, 0.52, 0.38), 0.55, 0.0], "meridian": [Color(0.62, 0.52, 0.85), 0.4, 0.0],
 	"kaldra": [Color(0.95, 0.62, 0.5), 0.4, 0.0], "jubilee": [Color(0.55, 0.56, 0.95), 0.3, 0.22],
+	"oriel": [Color(0.9, 0.86, 0.76), 0.35, 0.3], "haven": [Color(0.86, 0.86, 0.72), 0.28, 0.25], "verdance": [Color(0.86, 0.86, 0.72), 0.28, 0.25],
 }
 
 ## A faint light with no shadow, from the far side and a little above the ground. It hangs on the sun, so that it goes out with it indoors.

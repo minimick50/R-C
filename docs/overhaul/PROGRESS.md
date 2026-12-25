@@ -276,3 +276,5 @@ Looked at all thirteen extra lands from behind Jax and from the air (`lands.sh w
   Seven more such places were made safe (the red warning circles, shields, crystal, ripples, the space sky, a photo look). In a shader, never `pow`, `sqrt` or `log` of something that comes from a corner or a dot product without `max(..., 0.0)`.
   `people.sh` counts them now. Asking `isnan()` in the shader told nothing: this renderer leaves the question out.
 - `chat_test.gd`: whose face the conversation camera can show, all 150 people. Three stand too hard against a wall (Korr and Mags on Embrys, Otis on Verdance).
+- `Grade.BOUNCE` has Oriel, Haven and Verdance too: whatever lay in shade there took on the colour of the sky, and white walls and the ship were blue. `pic fill` puts any number of settings side by side (CC_VIEWS, CC_FILLS). Solenne and Farthing were tried and do not need it.
+- `pic dots` hunts for broken pixels from eight places of a world. All thirteen gone over on 25 December: none left with a glow round them; what it still rings are dark specks between leaves.

@@ -6,8 +6,8 @@ The game is complete. These sessions make what is there better: worst things fir
 
 STATE: working
 SESSION: 4 of 32
-DOING: sounds that arrive on time; then space, the sorting stations and the display at full size
-PUBLISHED: main 6510749; first zip 76,188,653 bytes, sha256 f8566fd28402e33cd2e505b8dbbf40a64080775b66dc6015c509247c35989bf2; second zip 59,373,657 bytes, sha256 44a3ce6fd207fa8f356e69a537b574a806d3b8c67ff9c875646559f67732ed2d
+DOING: a look round from behind Jax with the new skies; then the weakest places found
+PUBLISHED: main 89c1082; first zip 76,226,548 bytes, sha256 42148d1d2e66672d891076bf4b6d23eb06bab3051602d2097dafb691b3e6f682; second zip 59,613,589 bytes, sha256 0c25b925d2248a4d8550158e35c2318ff49d2d775a4d2993ce0555dd6dd36b4f
 NEXT: publish the new dust first (on main, six modes tested, not in the downloads yet: full regression, walks, `ship.sh`); then space clouds and shields seen with real edge smoothing; the Undermail and the cabin with the new checks (`shimmer.gd`, `pic dots`, `pic fill`); the heads-up display and photo mode at full size; people and robots far away drawn in fewer pieces; three people who stand too close to a wall to be filmed
 
 Keep these five lines true. Set STATE to `working`, with the session's number, as the first thing after the recovery check, commit it and push it. Set it to `finished` as the last thing. A session that opens on

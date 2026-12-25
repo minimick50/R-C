@@ -320,7 +320,8 @@ static func heart_tree(parent: Node3D, pos: Vector3) -> Dictionary:
 	# Asleep it is a dull green gem in a gold setting
 	var seed_core := Build.sphere(root, 2.0, Surf.crystal(Color(0.24, 0.5, 0.44), 0.35), Vector3(0, 5.5, 0), Vector3(1, 1.3, 1), 9)
 	for k in 3:
-		Build.torus(root, 2.04, 2.2, m_gold(), Vector3(0, 5.5, 0), Vector3(90 if k < 2 else 0, k * 90.0 - 45.0, 0)).scale = Vector3(1, 1, 1.3) if k < 2 else Vector3.ONE
+		Build.torus(root, 2.04, 2.2, m_gold(), Vector3(0, 5.5, 0), Vector3(90 if k < 2 else 0, k * 90.0 - 45.0, 0)).scale = Vector3(1, 1,
+			1.3) if k < 2 else Vector3.ONE
 	seed_core.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	Build.collider_cyl(body, 3.2, 26.0, Vector3(0, 13.0, 0))
 	return {"root": root, "crown": crown, "lights": lights, "seed": seed_core}

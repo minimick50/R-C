@@ -61,7 +61,8 @@ static func build(w: Node3D, mid: Vector3, stone: Material) -> void:
 	for k in 8:
 		var a := k * TAU / 8.0 + PI / 8.0
 		var p := mid + Vector3(sin(a), 0, cos(a)) * 15.9
-		Structures.stand(w, "ruins/brazier", p, Vector3(1.1, 1.5, 1.1), 0.52, {"glyph_stone": Color(0.4, 0.46, 0.6), "glow_melt": Color(0.4, 0.85, 1.0)}, rad_to_deg(a) + 180.0)
+		Structures.stand(w, "ruins/brazier", p, Vector3(1.1, 1.5, 1.1), 0.52,
+			{"glyph_stone": Color(0.4, 0.46, 0.6), "glow_melt": Color(0.4, 0.85, 1.0)}, rad_to_deg(a) + 180.0)
 		Fire.put(w, p + Vector3(0, 2.1, 0), 1.8, 1.0, "cold")
 
 static func _ice() -> ShaderMaterial:

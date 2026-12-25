@@ -115,7 +115,8 @@ func _build_environment() -> void:
 	sun.shadow_blur = 1.4
 	add_child(sun)
 	# Vesper's parent world: a banded blue storm giant filling a corner of the sky
-	_giant = FarWorld.giant(self, Vector3(520, 300, -480), 160.0, Color(0.7, 0.72, 0.86), Color(0.36, 0.38, 0.58), Vector3(-10, 30, 25), {"bands": 11.0, "haze": 0.5})
+	_giant = FarWorld.giant(self, Vector3(520, 300, -480), 160.0, Color(0.7, 0.72, 0.86), Color(0.36, 0.38, 0.58), Vector3(-10, 30, 25),
+		{"bands": 11.0, "haze": 0.5})
 	_set_sky(Game.flags.has("stormbreak"))
 
 func _set_sky(clear: bool) -> void:

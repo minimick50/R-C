@@ -1,7 +1,7 @@
 extends RefCounted
 # bosses where they are fought (CC_WORLD's own), from behind Jax and from two sides: CC_VAR names the boss in the world, CC_SHOW calls first
 func run(L) -> void:
-	L.get_window().size = Vector2i(640, 360)
+	L.get_window().size = Vector2i(960, 540)
 	var id := OS.get_environment("CC_WORLD").split(",")[0]
 	var w = await L.level(id, {"wait": 2.0, "flags": [id + "_intro"]})
 	L.hide_ui(true)
@@ -26,6 +26,7 @@ func run(L) -> void:
 	var mid: Vector3 = b.arena_center if "arena_center" in b else c
 	var r: float = b.arena_radius if "arena_radius" in b else 18.0
 	print("LAIR ", id, " boss at ", c.round(), " middle ", mid.round(), " radius ", r)
+	if OS.get_environment("CC_QUICK") == "": L.smooth()
 	w.player.global_position = mid + (mid - c).limit_length(r * 0.5) * Vector3(1, 0, 1) + Vector3.UP
 	await L.wait(0.8)
 	await L.skip()

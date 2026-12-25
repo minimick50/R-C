@@ -13,6 +13,7 @@ uniform float streaks : hint_range(0.0, 1.0) = 0.4;
 uniform float gloss : hint_range(0.0, 1.0) = 0.0;
 uniform sampler2D surface : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform float tile = 0.13;
+uniform float wobble = 1.0;                                      // how far the beds stray from level: less for a whole mountain
 uniform float bump = 1.4;
 uniform float dressing : hint_range(0.0, 1.0) = 0.6;
 
@@ -90,7 +91,7 @@ void fragment() {
 	float shade = mix(a.w, b.w, mix(0.35, 0.72, big));
 
 	// Beds of rock, a little out of level and thicker in some places than others
-	float lie = v_at.y * bed + (wander - 0.5) * 1.7 + (noise(v_at * 0.16) - 0.5) * 0.4 + (shade - 0.5) * 0.35;
+	float lie = v_at.y * bed + ((wander - 0.5) * 1.7 + (noise(v_at * 0.16) - 0.5) * 0.4 + (shade - 0.5) * 0.35) * wobble;
 	float beds = flat_noise(vec2(lie, 3.5));
 	float fine = flat_noise(vec2(lie * 4.3, 9.5));
 	float level = beds * 0.68 + fine * 0.32;

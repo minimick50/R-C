@@ -49,6 +49,7 @@ static func rock(w: String, tint: Color, kind: String, far := false) -> ShaderMa
 		m.set_shader_parameter("streaks", k[4])
 		m.set_shader_parameter("gloss", k[5])
 		m.set_shader_parameter("tile", 0.13 if not far else 0.06)
+		m.set_shader_parameter("wobble", 1.0 if not far else 0.28)
 		_mats[key] = m
 	return _mats[key]
 
@@ -101,6 +102,7 @@ func _ready() -> void:
 	add_child(body)
 	_rim(rng, spots, body)
 	_slopes(rng, spots, body, k[4], k[3])
+	_mouths(spots)
 	var more := Frontier.plan(world)
 	if more:
 		_ring(rng, spots, body, more)
@@ -158,6 +160,47 @@ func _rim(rng: RandomNumberGenerator, spots: Dictionary, body: StaticBody3D) -> 
 				if row == 0:
 					Build.collider_box(body, Vector3(15.0 * s, 30.0, 6.0 * s),
 						at + Vector3(0, 12.0, 0) + Vector3(sin(face), 0, cos(face)) * -2.6, Vector3(0, rad_to_deg(face), 0))
+
+## Where a gorge or a river runs out through the border, the high ground breaks off on both sides of it: rock on those two faces as well,
+## in courses, one on top of the other. Its dice are its own, so that no other rock moves because of it.
+func _mouths(spots: Dictionary) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash("mouths" + world)
+	for side in 4:
+		var out := Vector2([0, 1, 0, -1][side], [1, 0, -1, 0][side])
+		var along := Vector2(out.y, -out.x)
+		for far: float in [186.0, 197.0]:
+			# How much it drops within ten metres, all along this side; rock where that is most
+			var drop := PackedFloat32Array()
+			for k in 177:
+				var q := out * far + along * (k * 2.0 - 176.0)
+				drop.append(Terrain.height_at(q.x - along.x * 5.0, q.y - along.y * 5.0) - Terrain.height_at(q.x + along.x * 5.0, q.y + along.y * 5.0))
+			for k in range(4, 173):
+				if absf(drop[k]) < 14.0 or range(-4, 5).any(func(d): return absf(drop[k + d]) > absf(drop[k]) or (d < 0 and drop[k + d] == drop[k])):
+					continue
+				var q := out * far + along * (k * 2.0 - 176.0)
+				if Frontier.in_pass(q.x, q.y, 45.0) or _near(Vector3(q.x, 0, q.y), 9.0) or float(_path.call(q)) < 8.0:
+					continue
+				var a := Terrain.height_at(q.x - along.x * 5.0, q.y - along.y * 5.0)
+				var b := Terrain.height_at(q.x + along.x * 5.0, q.y + along.y * 5.0)
+				var way := along if a > b else -along
+				var face := atan2(way.x, way.y)
+				var top := maxf(a, b) + rng.randf_range(2.0, 5.0)
+				var y := maxf(minf(a, b), Terrain.water_level if Terrain.water_level > -50.0 else -26.0) - 2.0
+				var step := 0
+				while y < top and step < 6:
+					var id: String = ["wall_a", "wall_b", "wall_c"][rng.randi() % 3]
+					var high := clampf(top - y, 9.0, 21.0)
+					# The higher, the further back
+					var stand := q + way * (3.0 - step * 0.9)
+					# Not through _put(): these stand on one another, not on the ground
+					if not spots.has(id):
+						spots[id] = []
+					spots[id].append(Transform3D(Basis(Vector3.UP, face + rng.randf_range(-0.15,
+						0.15)).scaled(Vector3(rng.randf_range(0.85, 1.05), high / float(TALL[id]), 0.9)),
+						Vector3(stand.x, y, stand.y)))
+					y += high * 0.82
+					step += 1
 
 ## The same two rows round the land beyond the pass, which is a rounded square.
 func _ring(rng: RandomNumberGenerator, spots: Dictionary, body: StaticBody3D, more: Frontier.Plan) -> void:
@@ -398,7 +441,14 @@ func _horizon(shape: String, kind: String, tint: Color) -> void:
 		var wide := maxf(b.size.x, b.size.z) * 1.12
 		var s := Vector3(wide / own.size.x, b.size.y * rng.randf_range(0.95, 1.2) / own.size.y, wide / own.size.z * 0.85)
 		var at := b.get_center()
-		list.append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(s), Vector3(at.x, b.position.y - own.position.y * s.y - 2.0, at.z)))
+		var turn := rng.randf() * TAU
+		# Drawn out too far it would look like wax: a tall one stands in tiers, each narrower than the one it stands on
+		var tiers := clampi(ceili(s.y / s.x / 2.2), 1, 5)
+		var foot := b.position.y - 2.0
+		for k in tiers:
+			var q := Vector3(s.x * (1.0 - 0.17 * k), s.y / tiers * 1.05, s.z * (1.0 - 0.17 * k))
+			list.append(Transform3D(Basis(Vector3.UP, turn + k * 1.9).scaled(q), Vector3(at.x, foot - own.position.y * q.y, at.z)))
+			foot += s.y / tiers * own.size.y * 0.97
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.mesh = m

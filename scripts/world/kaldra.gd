@@ -226,7 +226,8 @@ func _build_scenery() -> void:
 		if (k > 13 and k < 20) or k == 34 or k == 35:
 			if k % 2 == 0:
 				var loose := here * Basis.from_euler(Vector3(rng.randf() * 1.2, rng.randf() * 1.2, rng.randf() * 1.2))
-				blocks.append(Transform3D(loose.scaled_local(Vector3.ONE * rng.randf_range(4.0, 9.0)), out * rng.randf_range(590.0, 660.0) + Vector3.UP * rng.randf_range(-30.0, 30.0)))
+				blocks.append(Transform3D(loose.scaled_local(Vector3.ONE * rng.randf_range(4.0, 9.0)),
+					out * rng.randf_range(590.0, 660.0) + Vector3.UP * rng.randf_range(-30.0, 30.0)))
 			continue
 		blocks.append(Transform3D(here.scaled_local(Vector3(16.1, 9.0, 11.0)), out * 620.0))
 	Models.many(_sky_ring, "outlands/ring_block", blocks, {"glyph_stone": Color(0.62, 0.5, 0.46), "glow_cool": Color(0.78, 0.62, 1.0)}, {"shadow": false})

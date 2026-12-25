@@ -251,28 +251,50 @@ func _film(from: Vector3, at: Vector3, lens: float, delta: float) -> void:
 	cam.fov = lens
 	cam.look_at_from_position(from + shake, at + shake * 0.5)
 
-## A place low by the pad from which nothing stands before her, on whichever side there is one, and nothing looms at the edge of the picture.
+## The best place low by the pad: nothing before her, and as little as can be that crowds the picture from the sides.
 func _stand() -> Vector3:
 	var space := w.get_world_3d().direct_space_state
-	var sight := Sight.new(w, home, 26.0, [ship])
+	var sight := Sight.new(w, home, 27.0, [ship])
 	var mask: Array[RID] = [(ship.get_meta("body") as StaticBody3D).get_rid()]
+	var best := home + Vector3(15, 9, -17)
+	var least := 60.0
 	for far: float in [18.0, 22.0, 15.0]:
-		for deg: float in [135.0, 225.0, 115.0, 245.0, 60.0, 300.0, 160.0, 200.0, 90.0, 270.0]:
+		for deg: float in [135.0, 225.0, 115.0, 245.0, 60.0, 300.0, 160.0, 200.0, 90.0, 270.0, 45.0, 315.0]:
 			var d := Basis(Vector3.UP, deg_to_rad(deg)) * Vector3(0, 0, far)
 			var top := space.intersect_ray(PhysicsRayQueryParameters3D.create(home + d + Vector3.UP * 14.0, home + d - Vector3.UP * 12.0, 1, mask))
 			if top.is_empty() or absf(top["position"].y - home.y) > 3.5:
 				continue
 			var at: Vector3 = top["position"] + Vector3.UP * 1.5
-			var across := d.normalized().cross(Vector3.UP)
-			var good := sight.roomy(at, 1.2)
-			for h: float in [1.6, 4.0, 10.0]:
-				good = good and sight.clear(at, home + Vector3(0, h, 0))
-			for k in 17:
-				good = good and sight.clear(at, home + across * (k - 8) * 0.8 + Vector3(0, 2.6, 0))
-			for k in 12:
-				var edge := (-d).normalized().rotated(Vector3.UP, (k - 5.5) * 0.115)
-				good = good and sight.clear(at, at + edge * 7.0) and sight.clear(at, at + (edge + Vector3.UP * 0.3) * 7.0) \
-					and sight.clear(at, at + (edge + Vector3.DOWN * 0.17) * 6.0)
-			if good:
-				return at
-	return home + Vector3(15, 9, -17)
+			var bad := _crowded(sight, at, d, far, least)
+			if bad < least:
+				least = bad
+				best = at
+			if least <= 0.0:
+				return best
+	return best
+
+## How much there is in the way at a place, up to `enough`.
+func _crowded(sight: Sight, at: Vector3, d: Vector3, far: float, enough: float) -> float:
+	var bad := 0.0 if sight.roomy(at, 1.2) else 12.0
+	var across := d.normalized().cross(Vector3.UP)
+	# Not from the top of a crate or a roof, whose edge would be in the picture
+	for k in 4:
+		var side := at + Vector3(2.4, 0, 0).rotated(Vector3.UP, k * PI * 0.5)
+		bad += 4.0 if sight.clear(side, side - Vector3.UP * 2.6) else 0.0
+	for h: float in [1.6, 4.0, 10.0]:
+		bad += 0.0 if sight.clear(at, home + Vector3(0, h, 0)) else 6.0
+	for k in 9:
+		if bad >= enough:
+			return bad
+		bad += 0.0 if sight.clear(at, home + across * (k - 4) * 1.6 + Vector3(0, 2.6, 0)) else 5.0
+	# As wide as the lens is, near by and as far as she stands
+	for k in 15:
+		var way := (-d).normalized().rotated(Vector3.UP, (k - 7) * 0.1)
+		for up: float in [-0.13, 0.06, 0.3]:
+			if bad >= enough:
+				return bad
+			if not sight.clear(at, at + (way + Vector3.UP * up) * 7.5):
+				bad += 3.0
+			elif up > 0.0 and not sight.clear(at, at + (way + Vector3.UP * up) * (far - 3.0)):
+				bad += 0.7
+	return bad

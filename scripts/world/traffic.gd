@@ -38,6 +38,9 @@ const MUTTER := ["After you.", "No rush. It's only the post.", "Lovely spot to s
 static func add_to(scene: Node) -> void:
 	if scene == null or not ("player" in scene) or not ROUNDS.has(Game.location) or scene.has_node("Traffic"):
 		return
+	# Nothing gets past Bo's van until it has been let go
+	if scene.get_tree().get_first_node_in_group("keep_clear") is FruitVan:
+		return
 	var t := Traffic.new()
 	t.name = "Traffic"
 	scene.add_child(t)

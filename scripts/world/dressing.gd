@@ -205,6 +205,8 @@ func _find_keep_clear() -> void:
 		for n in get_tree().get_nodes_in_group(g):
 			if n is Node3D:
 				_keep.append([(n as Node3D).global_position, 4.0 if g != "boss" else 26.0])
+	for n in get_tree().get_nodes_in_group("keep_clear"):
+		_keep.append([(n as Node3D).global_position, 12.0])
 	if _player:
 		_keep.append([_player.global_position, 7.0])
 

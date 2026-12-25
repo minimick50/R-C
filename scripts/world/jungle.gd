@@ -444,6 +444,11 @@ func _build_npcs() -> void:
 		if not Game.quests.has("glowfruit") and Game.is_quest_done("signed_for"): return "!"
 		if Game.at_stage("glowfruit", 1): return "?"
 		return ""
+	if Game.flags.has("van_saved"):
+		NPC.create(self, "nettie", "Nettie", "Drives for Bo", tc + Vector3(21.4, 0, -6.6), -70.0, {}, func():
+			_talk([["Nettie", ["Two crates down and one lunch sat on. Bo says that's a good week.",
+				"Hero of the melons! Dez wound that blaster up for you yet?",
+				"I've started parking her where I can see her. And where she can see me."].pick_random()]]))
 	# Townsfolk who wander about
 	var folk := [
 		["Tomas", Color(0.2, 0.6, 0.65), "cap", Vector3(4, 0, -6)],
@@ -472,8 +477,8 @@ func _build_npcs() -> void:
 
 func _build_enemies() -> void:
 	var groups := [
-		# South trail ambush
-		["scrapper", 8, 96], ["scrapper", 2, 86], ["scrapper", 12, 84], ["hornet", -16, 100],
+		# Those who have stopped the fruit van on the south trail (see FruitVan: the first four)
+		["scrapper", 5, 96], ["scrapper", 3, 88], ["scrapper", 9, 83], ["hornet", 0, 90],
 		# Wanderers between the ship and the river
 		["scrapper", -40, 110], ["scrapper", 40, 100], ["hornet", 30, 120],
 		# North trail
@@ -491,9 +496,14 @@ func _build_enemies() -> void:
 		# Far reaches
 		["hornet", -120, -40], ["scrapper", -110, -30], ["scrapper", 120, -30], ["hornet", 110, 60], ["scrapper", -100, 90], ["scrapper", 90, -140],
 	]
+	var first := []
 	for g in groups:
 		var e := Enemy.create(g[0], _ground(g[1], g[2], 0.5 if g[0] == "scrapper" else 4.0))
 		add_child(e)
+		if first.size() < 4:
+			first.append(e)
+	if not Game.flags.has("van_saved"):
+		FruitVan.make(self, _ground(10.4, 91.0, 0.0), -14.0, first)
 	if not Game.flags.has("rustjaw_dead"):
 		rustjaw = Enemy.create("bruiser", _ground(Terrain.GULLY.x, Terrain.GULLY.y, 0.5), true, "RUSTJAW")
 		rustjaw.aggro_range = 16.0

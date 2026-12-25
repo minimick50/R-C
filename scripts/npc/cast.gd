@@ -281,6 +281,8 @@ static var _named := {
 	"Pia": ["axolotl", 3, "small", "frock", "", ["lash"], {"stance": "back"}],
 	"Dot": ["frog", 4, "small", "jumper", "", ["lash"], {"stance": "hips", "mood": "wide", "scale": 0.80}],
 	"jubilee/Wren": ["owl", 1, "small", "jacket", "goggles", ["lash"], {"stance": "hips", "mood": "wide", "scale": 0.92}],
+	"Nettie": ["axolotl", 3, "small", "apron", "flat", ["lash"], {"stance": "hips", "mood": "wide", "back": "fin", "top": Color(0.88, 0.40, 0.26),
+	"top2": Color(0.96, 0.88, 0.70), "pants": Color(0.30, 0.36, 0.50)}],
 	"Topsy": ["axolotl", 1, "mid", "waistcoat", "flat", ["lash"], {"stance": "hip"}],
 	# Villains
 	"Rhys Vance": ["lizard", 5, "tall", "tailcoat", "", ["casque"], {"stance": "back", "mood": "stern", "top": Color(0.95, 0.95, 0.92),

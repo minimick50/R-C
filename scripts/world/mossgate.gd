@@ -77,7 +77,8 @@ static func dress(root: Node3D) -> void:
 		["dress/hay_bale", 7.4, -15.0, 20.0, 1.0, Vector3(1.6, 1.1, 1.6)],
 		["dress/hay_bale", 8.8, -16.2, 70.0, 1.0, Vector3(1.6, 1.1, 1.6)], ["dress/well", -14.6, 10.2, 0.0, 1.1, Vector3(2.0, 2.2, 2.0)],
 		["dress/pots", 20.6, -9.6, 280.0, 1.1, Vector3.ZERO],
-		["dress/pots", -22.4, -11.4, 20.0, 1.0, Vector3.ZERO], ["dress/hover_truck", 23.8, -9.6, 200.0, 1.15, Vector3(2.3, 1.7, 3.2)],
+		["dress/pots", -22.4, -11.4, 20.0, 1.0, Vector3.ZERO], ["dress/fruit_van" if Game.flags.has("van_saved") else "dress/hover_truck",
+		24.0, -9.8, 200.0, 0.92, Vector3(2.3, 1.7, 4.6)],
 		["post_box", 4.6, -11.8, 180.0, 1.0, Vector3(0.9, 1.8, 0.9)], ["parcel_stack", 8.0, -12.2, 160.0, 0.62, Vector3(2.4, 1.8, 1.2)],
 		["props/prop_barrel", 20.8, -1.4, 0.0, 0.9, Vector3(0.8, 1.1, 0.8)], ["dress/flag_line", 0.0, 13.6, 0.0, 1.1, Vector3.ZERO],
 		["dress/flag_line", 0.0, -13.8, 0.0, 1.1, Vector3.ZERO], ["dress/flag_line", -14.0, 0.0, 90.0, 1.1, Vector3.ZERO]]:

@@ -6,9 +6,9 @@ The game is complete. These sessions make what is there better: worst things fir
 
 STATE: working
 SESSION: 2 of 32
-DOING: bodies of their own for some of the four bosses that share one on four legs
+DOING: full regression, then the first release of session 2 (four bosses, the Big Top floor, the fruit van)
 PUBLISHED: main eb5386a; first zip 74,004,750 bytes, sha256 34c53a1a99da1ab919775be142eb749bb4de4a2bc413d0716534fbfe04e5aac6; second zip 33,676,777 bytes, sha256 40eb5fa7c7bb5bd244595b397c1b0ffe74f25011964d71abee1ecd8e7ff42ad0
-NEXT: the bosses that share one four-legged body; then the first fight and the first reward on Verdance
+NEXT: combat feel; then the Undermail halls with machines; then flying
 
 Keep these five lines true. Set STATE to `working`, with the session's number, as the first thing after the recovery check, commit it and push it. Set it to `finished` as the last thing. A session that opens on
 `working` knows that the one before it was cut off, and DOING says in the middle of what.
@@ -82,7 +82,8 @@ Cross off, add, reorder.
 - [ ] Flying: every leg and patrol flown and watched; slow or repetitive stages
 - [ ] Conversations and scenes: camera, where people look, anything that runs on too long
 - [ ] Menus, map, shop, photo mode and the heads-up display side by side: one style, readable, quick to use
-- [ ] First ten minutes: the controls are taught one card at a time since 25 December. Still to look at: the walk to Mossgate, the first fight, the first reward
+- [x] First ten minutes: the controls are taught one card at a time since 25 December, and the first fight has somebody in it: Nettie, whose fruit van has been stopped on the south trail (`fruit_van.gd`, `van_test.gd`). Beating the four robots gets
+  thanks, 45 credits and the hint that the first upgrade costs 40
 - [ ] Sound: loudness from world to world, anything missing, loops that can be heard starting again
 - [ ] How Jax, Pip and the people move: walking, turning, stopping, slopes, idling
 - [ ] Speed: the longest frame, the heaviest views, loading (Oriel and Kaldra take twice as long as Halcyon)

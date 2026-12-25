@@ -128,6 +128,7 @@ var _grid := AStarGrid2D.new()
 var _floor := {}                 # cell -> height of the ground there
 var _open: Array[Vector2i] = []
 var _people: Array[Walker] = []
+var _room := _body()             # kept here and not in the survey, which may be cut short by leaving
 var _said: Array[String] = []
 var _names: Array[NPC] = []
 var _turn := 0.0                 # how long until another of them may speak up
@@ -199,7 +200,6 @@ func _survey() -> void:
 	_grid.update()
 	_grid.fill_solid_region(_grid.region, true)
 	var space := get_world_3d().direct_space_state
-	var room := _room()
 	var done := 0
 	for x in range(low.x, high.x + 1):
 		for z in range(low.y, high.y + 1):
@@ -215,7 +215,7 @@ func _survey() -> void:
 			var hit := space.intersect_ray(ray)
 			if hit.is_empty() or hit.normal.y < 0.8 or hit.position.y - h > 0.5:
 				continue
-			if _clear(space, room, hit.position):
+			if _clear(space, hit.position):
 				_floor[c] = hit.position.y
 				_grid.set_point_solid(c, false)
 			done += 1
@@ -249,7 +249,7 @@ func _survey() -> void:
 			best = patch
 	_open = best
 
-func _room() -> PhysicsShapeQueryParameters3D:
+static func _body() -> PhysicsShapeQueryParameters3D:
 	var room := PhysicsShapeQueryParameters3D.new()
 	var ball := CapsuleShape3D.new()
 	ball.radius = 0.5
@@ -257,9 +257,9 @@ func _room() -> PhysicsShapeQueryParameters3D:
 	room.shape = ball
 	return room
 
-func _clear(space: PhysicsDirectSpaceState3D, room: PhysicsShapeQueryParameters3D, feet: Vector3) -> bool:
-	room.transform = Transform3D(Basis.IDENTITY, feet + Vector3.UP * 1.1)
-	for o in space.intersect_shape(room, 6):
+func _clear(space: PhysicsDirectSpaceState3D, feet: Vector3) -> bool:
+	_room.transform = Transform3D(Basis.IDENTITY, feet + Vector3.UP * 1.1)
+	for o in space.intersect_shape(_room, 6):
 		var who: Node = o.collider
 		if not (who is CharacterBody3D or who is AnimatableBody3D or who.get_parent() is NPC):
 			return false
@@ -271,7 +271,6 @@ func look_again() -> void:
 		await get_tree().process_frame
 		if not is_inside_tree():
 			return
-	var room := _room()
 	var still: Array[Vector2i] = []
 	var done := 0
 	for c in _open:
@@ -280,11 +279,40 @@ func look_again() -> void:
 			await get_tree().physics_frame
 			if not is_inside_tree():
 				return
-		if _clear(get_world_3d().direct_space_state, room, Vector3(mid.x + c.x * CELL, _floor[c], mid.y + c.y * CELL)):
+		if _clear(get_world_3d().direct_space_state, Vector3(mid.x + c.x * CELL, _floor[c], mid.y + c.y * CELL)):
 			still.append(c)
 		else:
 			_grid.set_point_solid(c, true)
 	_open = still
+	# A fence can run between two rows of footholds and touch neither
+	done = 0
+	for c in _open:
+		done += 1
+		if done % 300 == 0:
+			await get_tree().physics_frame
+			if not is_inside_tree():
+				return
+		for d in [Vector2i(1, 0), Vector2i(0, 1)]:
+			if _floor.has(c + d) and not _grid.is_point_solid(c + d) and _fenced(c, c + d):
+				_grid.set_point_solid(c, true)
+	_open = _open.filter(func(c): return not _grid.is_point_solid(c))
+	# Anybody already on the way somewhere thinks again, and whoever is standing where something has been put steps off it
+	for w in _people:
+		w._path = PackedVector3Array()
+		if not _free(w.global_position):
+			var c := _near_cell(w.global_position)
+			if c.x != 999:
+				w._path = PackedVector3Array([Vector3(mid.x + c.x * CELL, _floor[c], mid.y + c.y * CELL)])
+	for n in _names:
+		if is_instance_valid(n) and n.wander:
+			n._path = PackedVector3Array()
+			n._target = n.position
+
+func _fenced(a: Vector2i, b: Vector2i) -> bool:
+	var from := Vector3(mid.x + a.x * CELL, _floor[a] + 0.7, mid.y + a.y * CELL)
+	var to := Vector3(mid.x + b.x * CELL, _floor[b] + 0.7, mid.y + b.y * CELL)
+	var hit := get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(from, to, 1))
+	return not hit.is_empty() and not (hit.collider is CharacterBody3D or hit.collider is AnimatableBody3D or hit.collider.get_parent() is NPC)
 
 func _off_road(c: Vector2i) -> float:
 	var p := mid + Vector2(c) * CELL

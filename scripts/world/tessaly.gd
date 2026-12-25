@@ -534,7 +534,9 @@ func _build_vault() -> void:
 		for k in 3:
 			panels.append(Transform3D(Basis(Vector3.UP, -PI * 0.5 * side) * Basis.from_scale(Vector3(2.4, 2.6, 1.0)), _vp(22.3 * side, -37.0 - k * 13.5)))
 			columns.append(Transform3D(Basis.from_scale(Vector3(1.35, 1.68, 1.35)), _vp(21.2 * side, -43.7 - k * 13.5)))
-	var disc := Build.cyl(self, 6.2, 0.08, Build.glow(Color(0.45, 0.3, 0.8, 0.35), 1.0), gp + Vector3(0, 7.8, 0), Vector3(90, 0, 0), -1.0, 40)
+	var glass := ShaderMaterial.new()
+	glass.shader = preload("res://shaders/gate.gdshader")
+	var disc := Build.cyl(self, 6.2, 0.02, glass, gp + Vector3(0, 7.8, 0), Vector3(90, 0, 0), -1.0, 64)
 	disc.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	gate["disc"] = disc
 	var inner := Node3D.new()
@@ -576,6 +578,13 @@ func _build_vault() -> void:
 	for side in [-1, 1]:
 		for k in 3:
 			Build.light(self, _vp(14.0 * side, -36.0 - k * 12.0, 7.0), Color(0.65, 0.5, 1.0), 1.5, 14.0)
+	# Their sky again, underfoot, with a cold violet fire at each corner of it
+	StarFloor.arena(self, _vp(0, -45.0, 0.0), 14.5, Build.mat(Color(0.3, 0.3, 0.44), 0.42, 0.1, 0.0, "slabs"),
+		Build.mat(Color(0.1, 0.1, 0.2), 0.35, 0.2, 0.0, "slate"),
+		gold, Color(0.8, 0.65, 1.0), {"motif": "atlas", "salt": 58, "worn": 0.02})
+	for q in [[-15.0, -34.0], [15.0, -34.0], [-15.0, -56.0], [15.0, -56.0]]:
+		Structures.stand(self, "ruins/brazier", _vp(q[0], q[1]), Vector3(1.1, 1.5, 1.1), 0.52, {"glyph_stone": rock, "glow_melt": Color(0.75, 0.5, 1.0)})
+		Fire.put(self, _vp(q[0], q[1], 2.1), 1.8, 1.0, "violet")
 	_marker("star_chamber", _vp(0, -38.0, 1.0))
 	# Resonance wells in the hall
 	var well_at := [_vp(-7, 50), _vp(7, 38), _vp(-7, 26)]
@@ -599,9 +608,8 @@ func _build_vault() -> void:
 		if z > 14.0:
 			x = side * rng.randf_range(9.0, 10.0)
 		var s := rng.randf_range(0.6, 1.6)
-		var spike := Build.cyl(self, s * 0.5, s * 3.0, Build.glow(Color(0.55, 0.85, 1.0, 0.8), 0.8), _vp(x, z, s * 1.5),
-			Vector3(rng.randf_range(-15, 15), 0, -side * rng.randf_range(5, 25)), 0.0, 5)
-		spike.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		Models.place(self, "dress/crystals", _vp(x, z, -0.15), rng.randf_range(0.0, 360.0), Vector3(0.75, 1.25, 0.75) * s * 1.25,
+			{"glow_cool": Color(0.6, 0.86, 1.0), "rock": Color(0.62, 0.74, 0.88)}, {"shadow": false})
 
 func _set_inner_door(open: bool) -> void:
 	var d: StaticBody3D = vault["inner_door"]
@@ -615,7 +623,7 @@ func _set_chamber_door(open: bool) -> void:
 
 func _set_gate(on: bool) -> void:
 	gate["inner"].visible = on
-	gate["disc"].material_override = Build.glow(Color(0.55, 0.4, 1.0, 0.55) if on else Color(0.45, 0.3, 0.8, 0.35), 2.2 if on else 1.0)
+	(gate["disc"].material_override as ShaderMaterial).set_shader_parameter("awake", 1.0 if on else 0.0)
 	gate["light"].light_energy = 3.5 if on else 1.0
 
 # ================================================================== people

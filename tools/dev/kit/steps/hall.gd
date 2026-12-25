@@ -7,6 +7,7 @@ func run(L) -> void:
 	await L.skip()
 	if w.warden: w.warden.queue_free()
 	var c: Vector3 = w.vault["arena"]
+	if OS.get_environment("CC_GATE"): w._set_gate(true)
 	w.player.global_position = c + Vector3(0, 0.3, 4)
 	await L.wait(4.0)
 	L.hide_ui(true)

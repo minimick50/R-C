@@ -6,8 +6,8 @@ The game is complete. These sessions make what is there better: worst things fir
 
 STATE: working
 SESSION: 1 of 32
-DOING: full regression, then the fourth release of the session (robots helped out of what settles round them)
-PUBLISHED: main 8592028; first zip 74,004,642 bytes, sha256 5bbd6ff7d43a3ab308d605221485c646b3a01201c9a6afc54ee941372a75c80e; second zip 33,676,777 bytes, sha256 a8c0431af8479666c7d10dba2445ba1bb89101a1ab6f3c7d5942f507513363aa
+DOING: nothing
+PUBLISHED: main eb5386a; first zip 74,004,750 bytes, sha256 34c53a1a99da1ab919775be142eb749bb4de4a2bc413d0716534fbfe04e5aac6; second zip 33,676,777 bytes, sha256 40eb5fa7c7bb5bd244595b397c1b0ffe74f25011964d71abee1ecd8e7ff42ad0
 NEXT: the bosses that share one four-legged body; then the first fight and the first reward on Verdance
 
 Keep these five lines true. Set STATE to `working`, with the session's number, as the first thing after the recovery check, commit it and push it. Set it to `finished` as the last thing. A session that opens on

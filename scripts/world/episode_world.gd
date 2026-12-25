@@ -136,6 +136,7 @@ func _present(foe: Node3D) -> void:
 	var key := "seen_" + String(foe.get("display_name"))
 	if BossReveal.wanted and not Game.flags.has(key):
 		Game.flags[key] = true
+		hud.hide_area()
 		await BossReveal.play(self, foe)
 
 ## Shows a boss and wakes it.

@@ -24,6 +24,7 @@ var vignette: TextureRect
 var _rush: ColorRect
 var fade: ColorRect
 var area_label: Label
+var _area_tween: Tween
 
 var _numbers: Array = []     # [world_pos, text, color, age]
 var _hurt_flash := 0.0
@@ -224,13 +225,22 @@ func show_subtitle(speaker: String, text: String) -> void:
 	if speaker == "Pip":
 		Sfx.play("pip_chirp", -8.0)
 
+## The title goes at once: whatever it says has just been said better.
+func hide_area() -> void:
+	if _area_tween:
+		_area_tween.kill()
+	area_label.modulate.a = 0.0
+
 func show_area(title: String) -> void:
 	Sfx.sting("area")
 	area_label.text = title
 	area_label.pivot_offset = Vector2(450, 40)
 	area_label.scale = Vector2.ONE * 0.86
 	create_tween().tween_property(area_label, "scale", Vector2.ONE, 4.0).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
+	if _area_tween:
+		_area_tween.kill()
 	var t := create_tween()
+	_area_tween = t
 	t.tween_property(area_label, "modulate:a", 1.0, 0.5)
 	t.tween_interval(2.5)
 	t.tween_property(area_label, "modulate:a", 0.0, 1.2)
@@ -535,7 +545,7 @@ func _draw_weapon(size: Vector2) -> void:
 		var on := id == w
 		_pill(Rect2(sx, size.y - 48, 34, 26), Color(c, 0.9) if on else UI.PANEL, 7)
 		_icon("gun_" + id, Rect2(sx + 3, size.y - 43, 28, 16), Color.WHITE if on else Color(1, 1, 1, 0.75))
-		canvas.draw_string(font, Vector2(sx, size.y - 9), str((i + 1) % 10), HORIZONTAL_ALIGNMENT_CENTER, 34, 12, c if on else UI.MUTED)
+		canvas.draw_string(font, Vector2(sx, size.y - 9), str((i + 1) % 10), HORIZONTAL_ALIGNMENT_CENTER, 34, 15, c if on else UI.CREAM)
 		sx += 38.0
 
 func _draw_compass(size: Vector2) -> void:

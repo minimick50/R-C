@@ -816,10 +816,10 @@ func _process(delta: float) -> void:
 	cam_rig.global_position = _cam_target + Vector3(0, _dip, 0)
 	cam_rig.rotation = Vector3(0, yaw, 0)
 	cam_pitch_node.rotation = Vector3(pitch, 0, 0)
-	spring.position.x = lerpf(spring.position.x, _shoulder(0.8 if aiming else 0.6, delta), clampf(delta * 9.0, 0.0, 1.0))
-	var arm := 2.3 if aiming else 4.4
+	spring.position.x = lerpf(spring.position.x, _shoulder(0.98 if aiming else 0.6, delta), clampf(delta * 9.0, 0.0, 1.0))
+	var arm := 2.9 if aiming else 4.4
 	if prism_charge > 0.0:
-		arm = lerpf(arm, 2.2, prism_charge * 0.6)
+		arm = lerpf(arm, 2.6, prism_charge * 0.6)
 	for b in get_tree().get_nodes_in_group("boss"):
 		if b.get("active") and not aiming and b.global_position.distance_to(global_position) < 60.0:
 			arm = 5.6

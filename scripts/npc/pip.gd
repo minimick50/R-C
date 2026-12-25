@@ -246,6 +246,9 @@ func _can_bump() -> bool:
 		return false
 	if global_position.distance_to(player.global_position) > 2.8:
 		return false
+	for b in get_tree().get_nodes_in_group("boss"):
+		if b.get("active"):
+			return false
 	# Whatever else there is to do here comes first
 	for n in get_tree().get_nodes_in_group("interactable"):
 		if n.get_parent() != self and n.is_visible_in_tree() and n.global_position.distance_to(player.global_position) < n.radius + 0.4:

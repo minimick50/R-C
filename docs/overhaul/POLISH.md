@@ -4,11 +4,11 @@ The game is complete. These sessions make what is there better: worst things fir
 
 ## Where things stand
 
-STATE: working
+STATE: finished
 SESSION: 4 of 32
-DOING: closing the session: notes; then small pieces on main if there is time
+DOING: nothing
 PUBLISHED: main 438e9f0; first zip 76,336,526 bytes, sha256 839bd180dedd4ce34eb8e269ab1e4daff12f75b104f0131765bc2adb3d9d789a; second zip 59,613,589 bytes, sha256 9b5028c3f74b462b201d7780c4994e9c97b4ca939fc8360f794bee7b2b84d6eb
-NEXT: publish the new dust first (on main, six modes tested, not in the downloads yet: full regression, walks, `ship.sh`); then space clouds and shields seen with real edge smoothing; the Undermail and the cabin with the new checks (`shimmer.gd`, `pic dots`, `pic fill`); the heads-up display and photo mode at full size; people and robots far away drawn in fewer pieces; three people who stand too close to a wall to be filmed
+NEXT: if main is ahead of PUBLISHED, test and publish that first; then the extra lands from behind Jax with the new rock and skies (`survey.sh` shows the old lands only), little pyramids of ground at the foot of steep slopes (Haven's gorge, Vesper's Eye), people and robots far away drawn in fewer pieces
 
 Keep these five lines true. Set STATE to `working`, with the session's number, as the first thing after the recovery check, commit it and push it. Set it to `finished` as the last thing. A session that opens on
 `working` knows that the one before it was cut off, and DOING says in the middle of what.
@@ -73,16 +73,16 @@ GitHub refuses any single file of 104,857,600 bytes or more. The game passed tha
 Cross off, add, reorder.
 
 - [x] Wasted space: looked at on 25 December. Every model, picture and sound is used by something and nothing is stored twice
-- [x] The thirteen extra lands: all looked at on 25 December, the five weakest rebuilt. Oriel, Solenne, Tessaly, Embrys, Vesper and Verdance hold up; Kaldra still has empty corners in the south and far west
+- [x] The thirteen extra lands: all looked at on 25 December, the five weakest rebuilt. Oriel, Solenne, Tessaly, Embrys, Vesper and Verdance hold up; Kaldra's empty corners were filled in session 4 (the Rust Home, the casting floor)
 - [x] Undermail halls: tiled on 25 December and looked at again: good as they are. The ship's cabin too (the bunting is plain until the pastimes are won)
 - [x] Rivers and chasms: looked at on 25 December. Banks grow on Verdance and Haven now; the shaded cliffs of Vesper are no longer black
 - [x] Bosses: on 25 December the Excavator went on tracks, the Executor on a crane's legs, the Receiver became a walking vault on six legs that opens when both ports are hacked, and the Juggernaut plants its feet (`stride.gd`, `track_run.gd`). Seen
-  where they are fought (`pic lair`, CC_VAR=the boss's name in the world): the Grand Sorter, Korr and the Wheel, whose ring was bare sand and is painted now. The other arenas have not been looked at with the boss in them
+  where they are fought (`pic lair`, CC_VAR=the boss's name in the world): the Grand Sorter, Korr and the Wheel, whose ring was bare sand and is painted now. Since session 4 all of them: the Warden's hall was rebuilt, and every arena in a pit has walls of rock (`Cliffs._pits`)
 - [x] Combat feel: the last robot of a fight goes down slowly and everything loose comes to Jax (`last_one_test.gd`, 25 December). Hits, shoves, tells and wrecks were gone over before
 - [x] Flying: measured on 25 December (`dogfight.gd`, SLOW lines in the flight test). The right mouse button zooms, raiders are a third bigger, Halcyon's wait until Jax is near. No stage drags when it is flown in runs
 - [x] Conversations: the four longest briefings were cut by a third, and since 25 December there is a camera for them (`talk_cam.gd`): over the shoulder of whoever listens, on to the face of whoever speaks, Pip too. Seen on all 13 worlds (`pic chats`).
   Everybody looks at whoever has the word, all 150 named people turn to Jax (`facing.gd`), his weapon is put away, and robots leave him alone until it is over (`truce.gd`).
-- [x] Menus, map, shop: every page seen side by side on 25 December (`pic tabs`). One style; map labels no longer cover each other or a marker, robots not yet beaten can be made out. Photo mode and the heads-up display were not looked at
+- [x] Menus, map, shop: every page seen side by side on 25 December (`pic tabs`). One style; map labels no longer cover each other or a marker, robots not yet beaten can be made out. Photo mode and the display were gone over at full size in session 4: aiming no longer puts Jax's head in front of the fight
 - [x] First ten minutes: the controls are taught one card at a time since 25 December, and the first fight has somebody in it: Nettie, whose fruit van has been stopped on the south trail (`fruit_van.gd`, `van_test.gd`). Beating the four robots gets
   thanks, 45 credits and the hint that the first upgrade costs 40
 - [x] Sound: loudness is even from world to world (measured 25 December). The music was loops of 24 to 50 seconds: the worlds' pieces are 64 bars now (1:40 to 3:30) and those for fights 48 (1:13 to 2:00), by `grow()` and `press()` in
@@ -93,6 +93,11 @@ Cross off, add, reorder.
   cheap questions first, and new land no longer works out the old land under it. What is left: `Frontier.build` of the Boneyard (0.6 s), the slopes of the cliffs (0.4 s). Nothing longer than 45 ms after arriving. The heaviest views ask for 11 to 16% less since session 3 (`pic mapcost`, `split`); people and enemies are what is left
 - [x] Weather and water close up: on 25 December the water was rebuilt (clear bottom, light on it, foam, rings and drops from Jax), rain and snow stop at roofs, snow blows along the ground (`pic shore`, `wade`, `rainy`, `snowy`)
 - [x] Arriving, leaving and meeting a boss: since 25 December the ship is seen to land and take off on every world, and every boss is shown before its fight (`ship_scene.gd`, `boss_reveal.gd`)
+- [x] Skies: since session 4 every moon and planet is a real one (`far_world.gd`)
+- [x] Fire: campfires, braziers and the Cinder Organ burn and crackle since session 4 (`fire.gd`)
+- [x] Footsteps: they sound like what is under them, all of it, since session 4 (`underfoot.gd`, `treads.gd`)
+- [ ] Little pyramids of ground at the foot of steep slopes, where the grid of the land is too coarse: Haven's gorge, Vesper's Eye
+- [ ] The engine's mixer can bring the game down once in some thirty hours of sped-up play (see "Rare crash" in PROGRESS.md). Fewer changes of volume make it rarer
 - [x] Dead code and unused assets: `unused.py` finds none (25 December)
 
 ## Log
@@ -105,3 +110,5 @@ One line a session: number, what was finished, what was published. Keep this hea
   worlds load in three quarters of the time; everybody looks at whoever speaks, walks without sliding and stands on slopes; conversations have a camera, and robots wait until they are over; a cottage and a skeleton cleared off the roads. Published four times, last from 69aea6b. Rain that splashes and water that ripples came after that.
 - 3 (25 December): clear water with rings and splashes, rain and snow that stop at roofs; the ship is seen to land and take off, every boss is introduced; Jax skids to a stop and has habits while he waits; 11 to 16% fewer drawing orders in the
   towns with the same picture; 575 pairs of shimmering faces and the black dots on people far away are gone; shade is no longer blue on Oriel, Haven and Verdance; conversations show faces again after a slip of the same day. Published twice.
+- 4 (25 December): footsteps like the ground, sounds on time, fire that burns and crackles, moons, planets and rings in every sky, one kind of rock for cliffs and steep ground, walls of rock round every arena, the Warden's hall and the star chamber on
+  Tessaly, the Rust Home and the casting floor on Kaldra, aiming and the camera close to walls. Published three times, last from 438e9f0.

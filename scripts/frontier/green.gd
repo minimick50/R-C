@@ -13,7 +13,7 @@ const PLAN := {
 		[Vector2(-90, 7), Vector2(-76, 5), Vector2(-46, 2), Vector2(-14, 0)],
 		[Vector2(-70, -6), Vector2(-58, -30), Vector2(-54, -44)],
 		[Vector2(-20, -52), Vector2(-4, -66)],
-		[Vector2(32, -76), Vector2(48, -66)],
+		[Vector2(32, -76), Vector2(46.5, -70)],
 		[Vector2(72, -34), Vector2(76, -6)],
 		[Vector2(78, 36), Vector2(66, 56)],
 		[Vector2(24, 72), Vector2(0, 68)],

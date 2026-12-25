@@ -17,9 +17,9 @@ const PLAN := {
 }
 const STONES := [Vector2(-10, -72), Vector2(-4, 76), Vector2(86, 6)]
 const HUB := Vector2(22, 0)
-const STRIDER := Vector2(-37, -25)
+const STRIDER := Vector2(-29, -25)
 ## Heaps of scrap: [where, how far turned, how big]
-const HEAPS := [[-60, 24, 30.0, 0.8], [-84, 22, 200.0, 0.7], [-22, 30, 80.0, 1.1], [40, 58, 10.0, 1.0], [80, -30, 140.0, 1.2], [18, -52, 300.0, 0.9],
+const HEAPS := [[-54, 21, 30.0, 0.8], [-84, 22, 200.0, 0.7], [-22, 30, 80.0, 1.1], [40, 58, 10.0, 1.0], [80, -30, 140.0, 1.2], [18, -52, 300.0, 0.9],
 	[-62, -58, 60.0, 1.1], [62, 78, 220.0, 1.0], [100, 34, 170.0, 0.9]]
 const EYE := 38.0
 const STEPS := 13                # floating stones, once round and a bit, up to the Eye
@@ -190,11 +190,11 @@ func _wrecks() -> void:
 		var n := prop(q[0], at(q[1], q[2], q[4]), turn(q[3]), q[6], Vector3(6.0, 4.4, 7.0), rust)
 		n.rotation_degrees.z = q[5]
 		n.rotation_degrees.x = float(q[5]) * 0.4
-	for q in [[-56, 16, 70.0], [-34, -6, 10.0], [40, -48, 200.0], [66, 24, 150.0], [-20, 56, 40.0], [10, -56, 0.0], [48, 60, 250.0],
-			[92, -18, 90.0], [-64, -26, 20.0]]:
+	for q in [[-56, 16, 70.0], [-34, -6, 10.0], [40, -48, 200.0], [66, 24, 150.0], [-20, 56, 40.0], [10, -56, 0.0], [50, 54, 250.0],
+			[92, -18, 90.0], [-72, -28, 20.0]]:
 		solid(["krell/tank", "dress/hover_truck", "dress/wreck_pod", "dress/pipe_stack", "dress/cable_reel"][_rng.randi() % 5],
 			at(q[0], q[1], -0.4), q[2], 1.1, rust).rotation_degrees.z = _rng.randf_range(-16, 16)
-	for q in [[-10, -46, 1.6], [66, -10, 2.0], [6, 48, 1.4], [-58, 34, 1.7]]:
+	for q in [[-10, -46, 1.6], [66, -10, 2.0], [6, 48, 1.4], [-49, 30, 1.7]]:
 		prop("ruins/colossus_head", at(q[0], q[1], -1.6), _rng.randf() * 360.0, q[2], Vector3(4.0, 4.6, 4.0) * float(q[2]) * 0.8,
 			{"glyph_stone": Color(0.52, 0.42, 0.36)})
 	for k in 14:

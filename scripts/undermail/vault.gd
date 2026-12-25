@@ -63,11 +63,18 @@ func _paint() -> void:
 		"low": Build.mat((look["dado"] as Color).lerp(Color(0.1, 0.1, 0.12), 0.7), 0.8, 0.0, 0.0, "bricks"),
 		"roof": Build.mat((look["wall"] as Color).darkened(0.12), 0.5, 0.0, 0.0, "bricks"),
 		"floor": Build.mat(look["floor"], 0.42, 0.0, 0.0, "slabs"),
+		"tile": _glaze((look["floor"] as Color).lerp(look["wall"], 0.55)),
+		"tile2": _glaze((look["floor"] as Color).lerp(look["dado"], 0.28)),
+		"tile3": _glaze((look["dado"] as Color).lightened(0.04)),
+		"grout": Build.mat((look["floor"] as Color).darkened(0.62), 0.9, 0.0, 0.0, "concrete"),
 		"brass": Build.mat(Color(0.84, 0.63, 0.3), 0.3, 0.85),
 		"iron": Build.mat(Color(0.22, 0.23, 0.26), 0.5, 0.65),
 		"cream": Build.mat((look["wall"] as Color).lightened(0.15), 0.4, 0.0, 0.0, "plaster"),
 		"glass": _glass(),
 	}
+
+static func _glaze(c: Color) -> Material:
+	return Surf.make("enamel", c, 0.3, 0.0, {"model": true})
 
 static func _glass() -> StandardMaterial3D:
 	var g := StandardMaterial3D.new()
@@ -307,6 +314,11 @@ func _slab(r: Dictionary, x0: float, x1: float, z0: float, z1: float, y := 0.0, 
 	Build.box(b, size, _mat["floor"], Vector3(0, -skirt * 0.5, 0))
 	Build.box(b, Vector3(size.x + 0.14, 0.16, size.z + 0.14), _mat["brass"], Vector3(0, -0.13, 0))
 	Build.collider_box(b, size, Vector3(0, -skirt * 0.5, 0))
+	if minf(size.x, size.z) > 2.6:
+		var tiles := DeckFloor.lay(1.0)
+		tiles.glazed(Vector2(size.x, size.z) * 0.5, int(r["index"]) % 3, _mat["tile"], _mat["tile2"], _mat["tile3"], _mat["grout"],
+			0.92 if minf(size.x, size.z) > 6.0 else 0.62)
+		tiles.done(b, Vector3.ZERO)
 	_floor_at(r["node"], x0, x1, z0, z1, y)
 	return b
 

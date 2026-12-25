@@ -1,5 +1,5 @@
 extends RefCounted
-# every hall of the sorting station under CC_WORLD, from behind Jax as he comes in, and once from a corner under the ceiling
+# (CC_N="0,4" for some of them) every hall of the sorting station under CC_WORLD, from behind Jax as he comes in, and once from a corner under the ceiling
 func run(L) -> void:
 	L.get_viewport().disable_3d = true
 	L.get_window().size = Vector2i(640, 360)
@@ -18,6 +18,8 @@ func run(L) -> void:
 	var p = w.player
 	print("HALLS ", id, " ", u.vault.rooms.size(), " ", u.vault.rooms.map(func(r): return r.get("kind", r.keys())))
 	for i in u.vault.rooms.size():
+		if OS.has_environment("CC_N") and not str(i) in OS.get_environment("CC_N").split(","):
+			continue
 		var r: Dictionary = u.vault.rooms[i]
 		p.respawn(r["spot"], r["yaw"])
 		p.yaw = r["yaw"] + PI

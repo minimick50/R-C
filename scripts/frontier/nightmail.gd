@@ -197,7 +197,10 @@ func _wilds() -> void:
 	_office()
 	for k in 9:
 		var a := (k + 0.5) * TAU / 9.0
-		prop("post_box" if k % 3 == 0 else "dress/postbox", at(OFFICE.x + cos(a) * 13.6, OFFICE.y + sin(a) * 13.6), rad_to_deg(-a) + 90.0,
+		var g := at(OFFICE.x + cos(a) * 13.6, OFFICE.y + sin(a) * 13.6)
+		if road_distance(Vector2(g.x, g.z)) < 2.6:
+			continue
+		prop("post_box" if k % 3 == 0 else "dress/postbox", g, rad_to_deg(-a) + 90.0,
 			1.2, Vector3(1.0, 1.8, 1.0))
 	for q in [[-30, 24, 0.0], [30, 26, 60.0], [-22, -34, 20.0], [40, -26, 100.0]]:
 		prop("dress/parcel_heap", at(q[0], q[1]), q[2], 1.3, Vector3(2.6, 2.0, 2.6))

@@ -70,12 +70,12 @@ static func machine(of: Undermail) -> void:
 	Build.cyl(b, 0.05, 0.4, brass, Vector3(0.5, 1.3, 0.1), Vector3(0, 0, -34), -1.0, 8)
 	Build.sphere(b, 0.09, Build.mat(Color(0.8, 0.2, 0.18), 0.35), Vector3(0.62, 1.48, 0.1), Vector3.ONE, 12)
 	var p := pars(of.world)
-	var lines := "EXPRESS\nGOLD %s   SILVER %s   BRONZE %s" % [Contracts._clock(p[0]), Contracts._clock(p[1]), Contracts._clock(p[2])]
-	var back := Build.box(b, Vector3(3.1, 0.9, 0.06), Build.mat(Color(0.1, 0.2, 0.3), 0.6, 0.0, 0.0, "paint"), Vector3(0, 3.1, 0))
+	var lines := "EXPRESS\nGOLD  %s\nSILVER  %s\nBRONZE  %s" % [Contracts._clock(p[0]), Contracts._clock(p[1]), Contracts._clock(p[2])]
+	var back := Build.box(b, Vector3(1.9, 1.5, 0.06), Build.mat(Color(0.1, 0.2, 0.3), 0.6, 0.0, 0.0, "paint"), Vector3(0, 3.4, 0))
 	back.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	Build.box(b, Vector3(3.24, 1.04, 0.04), brass, Vector3(0, 3.1, -0.02))
+	Build.box(b, Vector3(2.04, 1.64, 0.04), brass, Vector3(0, 3.4, -0.02))
 	Build.cyl(b, 0.04, 0.4, brass, Vector3(0, 2.6, 0), Vector3.ZERO, -1.0, 8)
-	var l := Build.label(b, lines, Vector3(0, 3.1, 0.045), Color(1.0, 0.88, 0.6), 40, false)
+	var l := Build.label(b, lines, Vector3(0, 3.4, 0.045), Color(1.0, 0.88, 0.6), 40, false)
 	l.pixel_size *= 0.94
 	Build.light(b, Vector3(0, 2.6, 1.0), Color(1.0, 0.86, 0.6), 0.9, 3.6)
 	Interactable.create(n, b.position + Vector3(-0.9 * side, 1.2, 0), "Clock in for the Express", of.express, 2.2,

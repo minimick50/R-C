@@ -95,7 +95,7 @@ func _ship() -> void:
 
 func _camp() -> void:
 	prop("props/prop_tent", at(-60, 20), turn(140.0), 1.1, Vector3(2.8, 1.6, 3.4))
-	prop("props/prop_tent", at(-52, 24), turn(190.0), 1.0, Vector3(2.8, 1.6, 3.4))
+	prop("props/prop_tent", at(-66, 25), turn(190.0), 1.0, Vector3(2.8, 1.6, 3.4))
 	prop("props/prop_campfire", at(-56, 14))
 	Build.light(self, at(-56, 14, 1.2), Color(1.0, 0.55, 0.22), 2.4, 12.0)
 	for k in [[-61, 11, 20.0], [-50, 17, 70.0], [-49, 19, 10.0]]:

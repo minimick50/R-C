@@ -76,6 +76,76 @@ func boards(tones: Array, size: Vector2, turn: float, border: float, stagger := 
 				shape(tones[rng.randi() % tones.size()], piece, TOP - rng.randf() * 0.006, Color(rng.randf_range(0.78, 1.0), rng.randf_range(0.0, 0.3), 0.0))
 			x += long
 
+## Glazed tiles over an oblong floor, the way old stations have them: a border of bands, and a field inside it. `kind` is 0 for eight-sided
+## tiles with a small square between them, 1 for chequers set cornerwise, 2 for squares in a frame of narrow ones.
+func glazed(half: Vector2, kind: int, light: Material, second: Material, dark: Material, grout: Material, pitch := 0.92, y := 0.01) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = int(half.x * 100.0 + half.y * 7.0) + kind
+	var box := func(h: Vector2) -> PackedVector2Array: return PackedVector2Array([-h, Vector2(h.x, -h.y), h, Vector2(-h.x, h.y)])
+	var tone := func() -> Color: return Color(rng.randf_range(0.84, 1.0), rng.randf_range(0.0, 0.22), 0.0)
+	shape(grout, box.call(half), y - 0.005, Color(0.8, 0.2, 0.0))
+	# The border, from the wall in: a broad band, a thin one, and a row of small tiles set on their corners
+	var edge_ := half
+	for band: Array in [[0.34, dark, 1.1], [0.10, light, 0.55]]:
+		var inner := edge_ - Vector2.ONE * float(band[0])
+		for side in 4:
+			var along := edge_.x if side % 2 == 0 else edge_.y
+			var out := edge_.y if side % 2 == 0 else edge_.x
+			var n := maxi(1, roundi(along * 2.0 / float(band[2])))
+			for k in n:
+				var a := lerpf(-along, along, float(k) / n)
+				var b := lerpf(-along, along, float(k + 1) / n)
+				var d := out - float(band[0])
+				var pts := PackedVector2Array([Vector2(a + 0.012, out - 0.012), Vector2(b - 0.012, out - 0.012),
+					Vector2(b - 0.012, d + 0.012), Vector2(a + 0.012, d + 0.012)])
+				var piece := PackedVector2Array()
+				for q in pts:
+					# Mitred where two sides meet
+					q.x = clampf(q.x, -along + (out - q.y), along - (out - q.y))
+					piece.append(q.rotated(side * PI / 2.0))
+				shape(band[1], piece, y, tone.call())
+		edge_ = inner
+	var field: PackedVector2Array = box.call(edge_ - Vector2.ONE * 0.05)
+	var lay_ := func(m: Material, pts: PackedVector2Array) -> void:
+		for piece in Geometry2D.intersect_polygons(pts, field):
+			shape(m, piece, y, tone.call())
+	var nx := int(ceil(edge_.x / pitch)) + 1
+	var ny := int(ceil(edge_.y / pitch)) + 1
+	var g := 0.014
+	for i in range(-nx, nx + 1):
+		for j in range(-ny, ny + 1):
+			var c := Vector2(i, j) * pitch
+			match kind:
+				0:
+					var h := pitch * 0.5 - g
+					var k := pitch * 0.5 - pitch * 0.2
+					lay_.call(light if (i + j) % 2 == 0 else second, PackedVector2Array([c + Vector2(-k, -h), c + Vector2(k, -h),
+						c + Vector2(h, -k), c + Vector2(h, k), c + Vector2(k, h),
+						c + Vector2(-k, h), c + Vector2(-h, k), c + Vector2(-h, -k)]))
+					var o := c + Vector2.ONE * pitch * 0.5
+					var q := pitch * 0.2 - g
+					lay_.call(dark, PackedVector2Array([o + Vector2(0, -q), o + Vector2(q, 0), o + Vector2(0, q), o + Vector2(-q, 0)]))
+				1:
+					# Set cornerwise: every other place on a finer grid
+					for m in 2:
+						var o := c + Vector2.ONE * pitch * 0.5 * m
+						var q := pitch * 0.5 - g * 1.4
+						lay_.call(light if m == 0 else (second if (i + j) % 3 else dark),
+							PackedVector2Array([o + Vector2(0, -q), o + Vector2(q, 0), o + Vector2(0, q), o + Vector2(-q, 0)]))
+				_:
+					var w_ := pitch * 0.24
+					var h := (pitch - w_) * 0.5 - g
+					var o := c - Vector2.ONE * w_ * 0.5
+					lay_.call(light if (i + j) % 2 == 0 else second, PackedVector2Array([o + Vector2(-h, -h), o + Vector2(h, -h),
+						o + Vector2(h, h), o + Vector2(-h, h)]))
+					var f := c + Vector2.ONE * (pitch * 0.5 - w_ * 0.5)
+					var t := w_ * 0.5 - g
+					lay_.call(second, PackedVector2Array([Vector2(o.x - h, f.y - t), Vector2(o.x + h, f.y - t), Vector2(o.x + h, f.y + t),
+						Vector2(o.x - h, f.y + t)]))
+					lay_.call(second, PackedVector2Array([Vector2(f.x - t, o.y - h), Vector2(f.x + t, o.y - h), Vector2(f.x + t, o.y + h),
+						Vector2(f.x - t, o.y + h)]))
+					lay_.call(dark, PackedVector2Array([f + Vector2(-t, -t), f + Vector2(t, -t), f + Vector2(t, t), f + Vector2(-t, t)]))
+
 ## A striped edge: `n` pairs of the two paints.
 func edge(one: Material, two: Material, wide: float, n: int) -> void:
 	for k in n * 2:

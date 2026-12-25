@@ -144,25 +144,8 @@ func _build_sky_scenery() -> void:
 		Models.many(self, "town/sky_tower", towers[k], {"plates_steel": [Color(0.92, 0.88, 0.86), Color(0.78, 0.68, 0.74)][k],
 			"glow_cool": [Color(1.0, 0.7, 0.4), Color(0.4, 0.9, 1.0)][k]}, {"shadow": false, "bump": 0.0})
 	# A ringed giant low on the horizon
-	var planet := MeshInstance3D.new()
-	var psm := SphereMesh.new()
-	psm.radius = 260.0
-	psm.height = 520.0
-	planet.mesh = psm
-	var pmat := ShaderMaterial.new()
-	pmat.shader = preload("res://shaders/planet.gdshader")
-	pmat.set_shader_parameter("color_a", Color(0.85, 0.55, 0.65))
-	pmat.set_shader_parameter("color_b", Color(0.45, 0.4, 0.7))
-	pmat.set_shader_parameter("bands", 7.0)
-	pmat.set_shader_parameter("light_dir", Vector3(0.45, 0.25, 0.85))
-	planet.material_override = pmat
-	planet.position = Vector3(-700, 160, -1050)
-	planet.rotation_degrees = Vector3(12, 0, -18)
-	planet.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(planet)
-	var ring := Build.torus(planet, 320.0, 430.0, Build.glow(Color(1.0, 0.85, 0.75, 0.3), 0.5))
-	ring.scale = Vector3(1, 0.02, 1)
-	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	FarWorld.giant(self, Vector3(-700, 160, -1050), 260.0, Color(0.95, 0.66, 0.7), Color(0.46, 0.4, 0.7), Vector3(12, 0, -18),
+		{"bands": 8.0, "ring": [1.23, 1.66], "ring_tone": Color(1.0, 0.86, 0.78), "ring_strength": 0.7, "haze": 0.45})
 	# Sky traffic: skiffs circling the city
 	for i in 10:
 		var pivot := Node3D.new()

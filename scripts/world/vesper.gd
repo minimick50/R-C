@@ -25,6 +25,7 @@ var mooring_lines: Array[MeshInstance3D] = []
 var stormwell_glows: Array[MeshInstance3D] = []
 var arena_seal: StaticBody3D
 var thunderhead: Thunderhead
+var _giant: FarWorld
 var verdict: Node3D
 var rain: Rain
 var spinner: Node3D
@@ -114,22 +115,11 @@ func _build_environment() -> void:
 	sun.shadow_blur = 1.4
 	add_child(sun)
 	# Vesper's parent world: a banded blue storm giant filling a corner of the sky
-	var planet := MeshInstance3D.new()
-	var pm := SphereMesh.new()
-	pm.radius = 160.0
-	pm.height = 320.0
-	planet.mesh = pm
-	var mat := ShaderMaterial.new()
-	mat.shader = preload("res://shaders/planet.gdshader")
-	mat.set_shader_parameter("light_dir", Vector3(0.6, 0.2, 0.75))
-	planet.material_override = mat
-	planet.position = Vector3(520, 300, -480)
-	planet.rotation_degrees = Vector3(-10, 30, 25)
-	planet.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(planet)
+	_giant = FarWorld.giant(self, Vector3(520, 300, -480), 160.0, Color(0.7, 0.72, 0.86), Color(0.36, 0.38, 0.58), Vector3(-10, 30, 25), {"bands": 11.0, "haze": 0.5})
 	_set_sky(Game.flags.has("stormbreak"))
 
 func _set_sky(clear: bool) -> void:
+	_giant.veil(0.5 if clear else 0.93)
 	_calm = Vector2.ZERO
 	var sm := env.sky.sky_material as ProceduralSkyMaterial
 	if clear:

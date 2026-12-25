@@ -128,9 +128,8 @@ func _build_environment() -> void:
 	add_child(sun)
 	# Farthing's moon, franked with a postmark
 	var moon := Build.pivot(self, Vector3(-420, 330, -520))
-	Build.sphere(moon, 70.0, Build.plain(Color(0.96, 0.9, 0.78), 0.9), Vector3.ZERO, Vector3.ONE,
-		40).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	moon.look_at(Vector3.ZERO, Vector3.UP)
+	FarWorld.moon(moon, Vector3.ZERO, 70.0, Color(0.98, 0.92, 0.8), Color(0.74, 0.62, 0.5), {"haze": 0.5, "salt": 3.0})
 	for r in [[44.0, 47.0], [31.0, 33.0]]:
 		Build.torus(moon, r[0], r[1], Build.glow(Color(0.85, 0.35, 0.28), 0.6), Vector3(0, 0, -57.0),
 			Vector3(90, 0, 0)).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

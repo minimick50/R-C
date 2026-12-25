@@ -86,38 +86,9 @@ func _build_environment() -> void:
 	sun.shadow_blur = 1.5
 	add_child(sun)
 	# Gas giant and moon in the sky
-	var planet := MeshInstance3D.new()
-	var pm := SphereMesh.new()
-	pm.radius = 140.0
-	pm.height = 280.0
-	pm.radial_segments = 48
-	pm.rings = 24
-	planet.mesh = pm
-	var mat := ShaderMaterial.new()
-	mat.shader = preload("res://shaders/planet.gdshader")
-	mat.set_shader_parameter("light_dir", Vector3(-0.5, 0.1, 0.85))
-	planet.material_override = mat
-	planet.position = Vector3(420, 330, -560)
-	planet.rotation_degrees = Vector3(18, 0, 24)
-	planet.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(planet)
-	var ring := Build.torus(planet, 175.0, 230.0, Build.glow(Color(0.95, 0.85, 0.7, 0.35), 0.6))
-	ring.scale = Vector3(1, 0.02, 1)
-	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	var moon := MeshInstance3D.new()
-	var mm := SphereMesh.new()
-	mm.radius = 28.0
-	mm.height = 56.0
-	moon.mesh = mm
-	var mmat := ShaderMaterial.new()
-	mmat.shader = preload("res://shaders/planet.gdshader")
-	mmat.set_shader_parameter("color_a", Color(0.85, 0.88, 0.9))
-	mmat.set_shader_parameter("color_b", Color(0.6, 0.65, 0.72))
-	mmat.set_shader_parameter("bands", 3.0)
-	moon.material_override = mmat
-	moon.position = Vector3(-520, 280, -420)
-	moon.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(moon)
+	FarWorld.giant(self, Vector3(420, 330, -560), 140.0, Color(0.98, 0.72, 0.46), Color(0.72, 0.36, 0.46), Vector3(18, 0, 24),
+		{"ring": [1.25, 1.66], "ring_tone": Color(0.98, 0.88, 0.74), "haze": 0.55})
+	FarWorld.moon(self, Vector3(-520, 280, -420), 28.0, Color(0.95, 0.96, 0.98), Color(0.56, 0.6, 0.68), {"haze": 0.7})
 
 func _build_terrain() -> void:
 	var sheet := Groundwork.sheet(Terrain.RES, -Terrain.HALF_SIZE, -Terrain.HALF_SIZE, Terrain.HALF_SIZE * 2.0 / Terrain.RES, Terrain.height_at,

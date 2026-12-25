@@ -261,9 +261,8 @@ func _build_scenery() -> void:
 				base + Vector3(o.x, rad * 0.14 * sqrt(1.0 - pow(o.length() / rad, 2.0)) - 0.6, o.y)))
 	Foliage.scatter(self, Cliffs.model("peak"), roots, Cliffs.rock("seren", Color(0.66, 0.63, 0.74), "cliff"), [], false)
 	Foliage.scatter(self, Foliage.plant("canopy"), trees, Foliage.tinted(Color(0.7, 1.25, 1.15)), [], false)
-	for m in [[Vector3(-380, 260, -560), 46.0, Color(0.95, 0.95, 1.0)], [Vector3(300, 180, -620), 22.0, Color(0.95, 0.85, 0.9)]]:
-		var moon := Build.sphere(self, m[1], Build.glow(m[2], 0.5), m[0], Vector3.ONE, 20)
-		moon.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	FarWorld.moon(self, Vector3(-380, 260, -560), 46.0, Color(1.0, 0.99, 0.96), Color(0.64, 0.66, 0.78), {"haze": 0.75})
+	FarWorld.moon(self, Vector3(300, 180, -620), 22.0, Color(1.0, 0.9, 0.92), Color(0.72, 0.54, 0.62), {"haze": 0.75})
 	# Undersides: a hanging root of rock under every island, so they read as floating
 	var unders := []
 	for isl in Garden.ISLES:

@@ -217,15 +217,20 @@ func _build_scenery() -> void:
 	add_child(_sky_ring)
 	_sky_ring.position = Vector3(120, -60, -200)
 	_sky_ring.rotation_degrees = Vector3(62, 18, 0)
-	var ring_mat := Build.glow(Color(0.95, 0.75, 0.55, 0.7), 0.35)
-	for k in 26:
-		if k in [7, 8, 9, 17]:
+	# The same blocks that Anvilhome's arch is made of, forty times as far off; two stretches of it are missing, and pieces drift in the gaps
+	var blocks := []
+	for k in 52:
+		var a2 := k * TAU / 52.0
+		var out := Vector3(cos(a2), 0, sin(a2))
+		var here := Basis(Vector3(-sin(a2), 0, cos(a2)), out, Vector3.UP)
+		if (k > 13 and k < 20) or k == 34 or k == 35:
+			if k % 2 == 0:
+				var loose := here * Basis.from_euler(Vector3(rng.randf() * 1.2, rng.randf() * 1.2, rng.randf() * 1.2))
+				blocks.append(Transform3D(loose.scaled_local(Vector3.ONE * rng.randf_range(4.0, 9.0)), out * rng.randf_range(590.0, 660.0) + Vector3.UP * rng.randf_range(-30.0, 30.0)))
 			continue
-		var a2 := k * TAU / 26.0
-		var seg := Build.box(_sky_ring, Vector3(120, 6, 30), ring_mat, Vector3(cos(a2) * 620.0, 0, sin(a2) * 620.0), Vector3(0, -rad_to_deg(a2) + 90.0, 0))
-		seg.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	var moon := Build.sphere(self, 60.0, Build.glow(Color(0.8, 0.82, 0.95), 0.5), Vector3(-380, 320, -560), Vector3.ONE, 24)
-	moon.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		blocks.append(Transform3D(here.scaled_local(Vector3(16.1, 9.0, 11.0)), out * 620.0))
+	Models.many(_sky_ring, "outlands/ring_block", blocks, {"glyph_stone": Color(0.62, 0.5, 0.46), "glow_cool": Color(0.78, 0.62, 1.0)}, {"shadow": false})
+	FarWorld.moon(self, Vector3(-380, 320, -560), 60.0, Color(0.95, 0.9, 0.95), Color(0.52, 0.46, 0.62), {"haze": 0.4})
 	# Embers drifting on the wind round the player
 	_embers = CPUParticles3D.new()
 	_embers.amount = 90

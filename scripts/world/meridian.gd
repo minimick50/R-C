@@ -158,8 +158,7 @@ func _build_scenery() -> void:
 		var sp := Vector3(sin(a) * cos(el), sin(el), -cos(a) * cos(el)) * 800.0
 		var star := Build.sphere(self, rng.randf_range(0.8, 2.0), Build.glow(Color(0.85, 0.85, 1.0), 2.5), sp, Vector3.ONE, 4)
 		star.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	var moon := Build.sphere(self, 40.0, Build.glow(Color(0.7, 0.75, 0.95), 0.6), Vector3(-300, 260, -620), Vector3.ONE, 20)
-	moon.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	FarWorld.moon(self, Vector3(-300, 260, -620), 40.0, Color(0.92, 0.94, 1.0), Color(0.5, 0.54, 0.74), {"haze": 0.15})
 	# Distant mesas: gold to the south, blue-black to the north
 	for i in 24:
 		var a2 := i * TAU / 24.0 + rng.randf_range(-0.1, 0.1)

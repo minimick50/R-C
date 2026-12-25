@@ -163,14 +163,8 @@ func _build_scenery() -> void:
 				rad * (1.0 - (k + 1) * 0.06), 8)
 			m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	# A ringed giant hanging in the sky, and the Veil shimmering low on the horizon
-	_gas_giant = Node3D.new()
-	add_child(_gas_giant)
-	_gas_giant.position = Vector3(-420, 260, -620)
-	var planet := Build.sphere(_gas_giant, 90.0, Build.glow(Color(0.85, 0.6, 0.75), 0.35), Vector3.ZERO, Vector3.ONE, 32)
-	planet.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	var pring := Build.torus(_gas_giant, 125.0, 175.0, Build.glow(Color(0.95, 0.8, 0.7, 0.45), 0.3), Vector3.ZERO, Vector3(70, 20, 0))
-	pring.scale = Vector3(1.0, 0.05, 1.0)
-	pring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_gas_giant = FarWorld.giant(self, Vector3(-420, 260, -620), 90.0, Color(0.98, 0.78, 0.72), Color(0.76, 0.46, 0.58), Vector3(24, 0, -16),
+		{"bands": 10.0, "ring": [1.32, 1.95], "ring_tone": Color(1.0, 0.9, 0.8), "haze": 0.6})
 	var veil := MeshInstance3D.new()
 	var vm := CylinderMesh.new()
 	vm.top_radius = 900.0

@@ -297,13 +297,8 @@ func _build_scenery() -> void:
 	sea.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(sea)
 	# A ringed gas giant in the sky
-	_moon = Node3D.new()
-	add_child(_moon)
-	_moon.position = Vector3(-420, 260, -620)
-	var planet := Build.sphere(_moon, 90.0, Build.glow(Color(0.85, 0.75, 0.95), 0.5), Vector3.ZERO, Vector3.ONE, 28)
-	planet.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	var ring := Build.torus(_moon, 120.0, 165.0, Build.glow(Color(0.95, 0.85, 0.75, 0.6), 0.4), Vector3.ZERO, Vector3(70, 20, 0))
-	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_moon = FarWorld.giant(self, Vector3(-420, 260, -620), 90.0, Color(0.92, 0.86, 1.0), Color(0.56, 0.5, 0.82), Vector3(20, 0, 22),
+		{"bands": 8.0, "ring": [1.3, 1.85], "ring_tone": Color(1.0, 0.93, 0.86), "haze": 0.6})
 	# Light motes drifting up off the water round the player
 	_motes = CPUParticles3D.new()
 	_motes.amount = 120

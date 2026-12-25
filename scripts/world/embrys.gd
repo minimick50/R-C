@@ -204,16 +204,7 @@ func _build_scenery() -> void:
 			var cap := Build.cyl(self, rad * 0.17, 2.0, Build.glow(Color(1.0, 0.45, 0.12), 3.0), base + Vector3(0, hgt + 0.5, 0), Vector3.ZERO, rad * 0.12, 10)
 			cap.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	# A cracked, glowing moon in the sky
-	_moon = Node3D.new()
-	add_child(_moon)
-	_moon.position = Vector3(380, 300, -560)
-	var moon := Build.sphere(_moon, 70.0, Build.glow(Color(0.55, 0.45, 0.6), 0.4), Vector3.ZERO, Vector3.ONE, 28)
-	moon.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	for k in 5:
-		var crack := Build.box(_moon, Vector3(3.0, 60.0, 3.0), Build.glow(Color(1.0, 0.5, 0.2), 1.5), Vector3(0, 0, 0),
-			Vector3(rng.randf() * 180.0, rng.randf() * 180.0, rng.randf() * 180.0))
-		crack.position = crack.basis * Vector3(0, 0, 66.0)
-		crack.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_moon = FarWorld.moon(self, Vector3(380, 300, -560), 70.0, Color(0.72, 0.58, 0.66), Color(0.34, 0.26, 0.36), {"haze": 0.15, "cracks": 1.0})
 	# Rising embers that follow the camera
 	_embers = CPUParticles3D.new()
 	_embers.amount = 180

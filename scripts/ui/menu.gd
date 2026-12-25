@@ -114,17 +114,8 @@ func _build_scene() -> void:
 		p.y = sqrt(maxf(0.0, 3600.0 - p.x * p.x - p.z * p.z)) * 0.25 - 15.0 - 0.04
 		blades.append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * rng.randf_range(0.55, 1.05)), p))
 	Foliage.scatter(self, Foliage.grass_tuft(), blades, mat, [], false)
-	var planet := MeshInstance3D.new()
-	var pm := SphereMesh.new()
-	pm.radius = 120.0
-	pm.height = 240.0
-	planet.mesh = pm
-	var pmat := ShaderMaterial.new()
-	pmat.shader = preload("res://shaders/planet.gdshader")
-	pmat.set_shader_parameter("light_dir", Vector3(0.8, 0.3, 0.6))
-	planet.material_override = pmat
-	planet.position = Vector3(-90, 210, -560)
-	add_child(planet)
+	FarWorld.giant(self, Vector3(-90, 210, -560), 120.0, Color(0.98, 0.72, 0.46), Color(0.72, 0.36, 0.46), Vector3(14, 0, 18),
+		{"ring": [1.25, 1.66], "ring_tone": Color(0.98, 0.88, 0.74), "haze": 0.5})
 	cam = Camera3D.new()
 	cam.far = 900.0
 	add_child(cam)

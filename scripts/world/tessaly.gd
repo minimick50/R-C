@@ -156,8 +156,7 @@ func _build_scenery() -> void:
 	var shelf := Build.box(self, Vector3(420, 30, 70), Build.mat(Color(0.7, 0.85, 0.98), 0.3, 0.1), Vector3(0, 32, -150))
 	shelf.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	# A pale moon and the aurora
-	var moon := Build.sphere(self, 40.0, Build.glow(Color(0.85, 0.9, 1.0), 1.2), Vector3(300, 300, -700), Vector3.ONE, 24)
-	moon.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	FarWorld.moon(self, Vector3(300, 300, -700), 40.0, Color(1.0, 1.0, 1.0), Color(0.62, 0.72, 0.86), {"haze": 0.5})
 	for k in 3:
 		var band := MeshInstance3D.new()
 		var pm := PlaneMesh.new()

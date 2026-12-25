@@ -236,3 +236,11 @@ Looked at all thirteen extra lands from behind Jax and from the air (`lands.sh w
 - `Townsfolk` keeps its measuring shape on itself: one held in a paused `await` is never freed if the scene closes meanwhile, and the release script counts that as an error.
 - New tools: `van_test`, `last_one_test`, `music_test`, `reachable_things`, `dogfight` (.gd), `unused.py`, `tools/audio/measure.py`; picture steps `bossy` (one boss on bare ground), `lair` (a boss where it is fought), `fight` (the same with its attacks called
   one by one, from behind Jax), `marks`, `near`.
+- Ground: `Groundwork.sheet(res, x, z, step, height, tone, beyond)` makes the ground of every world and of the extra lands, rows on all cores. `height` and `tone` are called from several threads at once, so they may only look things up; anything set up
+  the first time it is asked for has been asked for once before the threads start. `Frontier.whole()` answers at once where the old land does not count. After any change here compare `land_prints.gd` before and after.
+- Walking: `HeroRig._leg` (hip to ankle) sets the stride, when a walk becomes a run, and `Humanoid.stroll()`. `_shuffle` is the speed of the steps taken while turning on the spot, worked out from how fast the body turns, so nothing has to ask for it.
+- Looking: `Humanoid.watching` is whoever they have an eye on; anything with `face_at()` will do. The eyes' `gaze` runs the other way across (minus is to their left), and takes up what the neck (1.2 radians) cannot. `NPC.speaker` is whoever has the word.
+- `NPC` works out which way to face in its own space: some stand on things that are turned.
+- Conversations: `DialogueUI.open` is true while one is on: `Enemy` treats Jax as if he were lying down and `Player.take_damage` lets only falls through. `TalkCam` takes over from the player's camera and gives it back; if something else takes the picture
+  (a launch, a boss), it frees itself and leaves that alone. It looks for things that are drawn without being solid once, when it starts (`_look_round`).
+- Pictures of a world with people: stop `RenderingServer.render_loop_enabled` between shots; switching `disable_3d` off and on costs seconds.

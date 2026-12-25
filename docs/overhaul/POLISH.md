@@ -72,7 +72,7 @@ remove, the download becomes two files. That is agreed, but only for when it is 
 
 Cross off, add, reorder.
 
-- [ ] Wasted space: what is in the build that nobody would miss?
+- [x] Wasted space: looked at on 25 December. Every model, picture and sound is used by something and nothing is stored twice
 - [ ] The thirteen extra lands have not been looked at from the air or from behind Jax since they were built
 - [ ] Undermail halls and the ship's cabin: the same look as the worlds now have? light, floors, people
 - [ ] Rivers and chasms on other worlds: does the edge show the squares of the ground, as Oriel's did?

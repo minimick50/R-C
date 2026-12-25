@@ -269,7 +269,11 @@ func _clear_away() -> void:
 		if mi and mi.mesh:
 			var box := mi.global_transform * mi.get_aabb()
 			var c := box.get_center()
-			if box.size.y > 8.0 and maxf(box.size.x, box.size.z) < 300.0 and inside(c.x, c.z, 1.16):
+			var wide := maxf(box.size.x, box.size.z)
+			# Something round and far off may have its middle beyond the edge and still reach in over the cliffs
+			var near := Vector2(clampf(p.mid.x, box.position.x, box.end.x), clampf(p.mid.y, box.position.z, box.end.z)).lerp(Vector2(c.x, c.z), 0.25)
+			var round_ := wide < 160.0 and minf(box.size.x, box.size.z) > wide * 0.6
+			if box.size.y > 8.0 and wide < 300.0 and (inside(c.x, c.z, 1.16) or (round_ and inside(near.x, near.y, 1.0))):
 				mi.queue_free()
 				continue
 		for k in n.get_children():

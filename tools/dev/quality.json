@@ -1025,6 +1025,55 @@
 "parts": 1,
 "triangles": 2768
 },
+"assets/models/farm/apple_crates.glb": {
+"bones": 0,
+"materials": 3,
+"moves": 0,
+"parts": 1,
+"triangles": 8697
+},
+"assets/models/farm/beehive.glb": {
+"bones": 0,
+"materials": 3,
+"moves": 0,
+"parts": 1,
+"triangles": 6726
+},
+"assets/models/farm/farmhouse.glb": {
+"bones": 0,
+"materials": 9,
+"moves": 0,
+"parts": 1,
+"triangles": 27175
+},
+"assets/models/farm/picking_ladder.glb": {
+"bones": 0,
+"materials": 3,
+"moves": 0,
+"parts": 1,
+"triangles": 2620
+},
+"assets/models/farm/scarecrow.glb": {
+"bones": 0,
+"materials": 10,
+"moves": 0,
+"parts": 1,
+"triangles": 10525
+},
+"assets/models/farm/stone_wall.glb": {
+"bones": 0,
+"materials": 2,
+"moves": 0,
+"parts": 1,
+"triangles": 4697
+},
+"assets/models/farm/supper_table.glb": {
+"bones": 0,
+"materials": 7,
+"moves": 0,
+"parts": 2,
+"triangles": 20530
+},
 "assets/models/folk_big.glb": {
 "bones": 20,
 "materials": 16,
@@ -1971,6 +2020,13 @@
 "parts": 1,
 "triangles": 1820
 },
+"assets/models/plants/cabbage.glb": {
+"bones": 0,
+"materials": 1,
+"moves": 0,
+"parts": 1,
+"triangles": 1184
+},
 "assets/models/plants/canopy.glb": {
 "bones": 0,
 "materials": 1,
@@ -2069,6 +2125,13 @@
 "parts": 1,
 "triangles": 2070
 },
+"assets/models/plants/pumpkin.glb": {
+"bones": 0,
+"materials": 1,
+"moves": 0,
+"parts": 1,
+"triangles": 2992
+},
 "assets/models/plants/rock.glb": {
 "bones": 0,
 "materials": 1,
@@ -2082,6 +2145,13 @@
 "moves": 0,
 "parts": 1,
 "triangles": 1716
+},
+"assets/models/plants/wheat.glb": {
+"bones": 0,
+"materials": 1,
+"moves": 0,
+"parts": 1,
+"triangles": 861
 },
 "assets/models/post/bay.glb": {
 "bones": 0,

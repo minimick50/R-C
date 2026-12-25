@@ -241,6 +241,47 @@ blades(20, 0.36, 0.62, 0.45, (0.12, 0.4, 0.4), (0.62, 0.95, 0.78), 0.026, 5).sav
 blades(14, 0.3, 0.5, 0.6, (0.24, 0.14, 0.34), (0.66, 0.46, 0.86), 0.024, 9).save("grass_dusk", 0.35, 0.3, ((0, 0.25, 0), 2.4))
 
 
+p = blades(9, 0.3, 0.62, 0.5, (0.46, 0.36, 0.14), (0.8, 0.64, 0.28), 0.02, 21)     # Haven: a clump of ripe wheat
+r = random.Random(22)
+for i in range(17):
+    d, a, b = 0.32 * math.sqrt(r.random()), r.random() * math.tau, r.random() * math.tau
+    h, l = r.uniform(0.86, 1.08), r.uniform(0.06, 0.2)
+    foot, fw = Vector((math.cos(a) * d, math.sin(a) * d, 0)), Vector((math.cos(b), math.sin(b), 0))
+    pts = [foot, foot + fw * l * 0.25 + Vector((0, 0, h * 0.55)), foot + fw * l + Vector((0, 0, h)), foot + fw * (l + 0.06) + Vector((0, 0, h + 0.1)), foot + fw * (l + 0.16) + Vector((0, 0, h + 0.18))]
+    v, f = tube(pts[:3], [(q, q) for q in (0.011, 0.01, 0.008)], 3, up_hint=Vector((-fw.y, fw.x, 0.1)))
+    k = r.uniform(0.9, 1.12)
+    p.add((v, f), (0.44 * k, 0.36 * k, 0.13 * k), LEAF, (0.84 * k, 0.66 * k, 0.3 * k), vary=0.0)
+    v, f = tube(pts[2:], [(0.016, 0.016), (0.034, 0.03), (0.008, 0.008)], 5, up_hint=Vector((-fw.y, fw.x, 0.1)))
+    p.add((v, f), (0.78 * k, 0.55 * k, 0.2 * k), LEAF, (1.0 * k, 0.8 * k, 0.4 * k), vary=0.0)
+p.save("wheat", 0.4, 0.4, ((0, 0.55, 0), 3.2))
+
+p = Plant()     # Haven: a cabbage, its outer leaves lying open
+for ring_, (n, l, w, up, droop, y) in enumerate([(7, 0.5, 0.2, 0.55, 0.9, 0.05), (6, 0.42, 0.19, 0.95, 0.5, 0.08), (5, 0.32, 0.17, 1.25, 0.1, 0.1)]):
+    for i in range(n):
+        a = i * math.tau / n + ring_ * 0.5
+        p.add(frond(G(0, y, 0), (math.cos(a), math.sin(a), 0), l, w, droop, up, 6, -0.25, True), (0.16, 0.36, 0.2), LEAF, (0.44, 0.7, 0.4), axis=lambda q: min(1, math.hypot(q.x, q.y) / 0.42))
+p.add(leaves((0, 0.24, 0), (0.19, 0.18, 0.19), 3, 16, 11, 0.12, 2.5, 0.9), (0.4, 0.62, 0.34), LEAF, (0.72, 0.88, 0.58))
+p.save("cabbage", 0.7, 0.3, ((0, 0.2, 0), 2.2))
+
+p = Plant()     # Haven: two pumpkins on a vine
+for (x, z, s, sd) in ((0, 0, 0.4, 0), (0.62, 0.34, 0.26, 2)):
+    v, f = ellipsoid(Vector(), (1, 1, 1), 40, 14)
+    out = []
+    for q in v:
+        a = math.atan2(q.y, q.x)
+        k = 0.88 + 0.12 * abs(math.cos(a * 5 + sd))
+        dip = 1 - 0.28 * math.exp(-(math.hypot(q.x, q.y) / 0.3) ** 2)
+        out.append(Vector((q.x * k * s, q.y * k * s, q.z * 0.74 * s * dip)) + G(x, s * 0.62, z))
+    p.add((out, f), (0.72, 0.26, 0.06), STONE, (0.98, 0.55, 0.14))
+    p.add(trunk([(x, s * 1.12, z), (x + 0.03, s * 1.3 + 0.04, z), (x + 0.1, s * 1.35 + 0.1, z + 0.03)], [0.045, 0.032, 0.036], 7), (0.3, 0.36, 0.14), LEAF)
+p.add(trunk([(-0.7, 0.05, 0.5), (-0.35, 0.09, 0.55), (0.1, 0.05, 0.62), (0.5, 0.09, 0.8), (0.95, 0.04, 0.5)], [0.02, 0.026, 0.026, 0.024, 0.015], 6), (0.24, 0.4, 0.14), LEAF)
+for i, (x, z) in enumerate([(-0.62, 0.5), (-0.4, -0.3), (0.2, 0.75), (0.45, -0.2), (0.95, 0.6), (-0.1, 0.55)]):
+    for k in range(4):
+        a = k * 1.5 + i
+        p.add(frond(G(x, 0.16, z), (math.cos(a), math.sin(a), 0), 0.26, 0.13, 0.9, 0.5, 4, 0.2, True), (0.12, 0.32, 0.12), LEAF, (0.34, 0.6, 0.22), axis=lambda q, x=x, z=z: min(1, math.hypot(q.x - x, q.y + z) / 0.24))
+p.save("pumpkin", 0.7, 0.4, ((0.1, 0.3, 0), 3.2))
+
+
 def petals(n, y, r_, w, up, base, tip, p, rot=0.0):
     for i in range(n):
         a = i * math.tau / n + rot

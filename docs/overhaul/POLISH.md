@@ -7,7 +7,7 @@ The game is complete. These sessions make what is there better: worst things fir
 STATE: finished
 SESSION: 4 of 32
 DOING: nothing
-PUBLISHED: main 438e9f0; first zip 76,336,526 bytes, sha256 839bd180dedd4ce34eb8e269ab1e4daff12f75b104f0131765bc2adb3d9d789a; second zip 59,613,589 bytes, sha256 9b5028c3f74b462b201d7780c4994e9c97b4ca939fc8360f794bee7b2b84d6eb
+PUBLISHED: main 2a704f1; first zip 76,336,957 bytes, sha256 05478ac15611a61556ca53c6e4d510d52f7d4bd78c1f12fe75d18bcf8771af3a; second zip 59,613,589 bytes, sha256 69e04e6f0c3a68d60736082f4f88015f460cda2796191986b4872548070f8056
 NEXT: if main is ahead of PUBLISHED, test and publish that first; then the towns' new quarters and the Undermail from behind Jax with the new light and fire, people and robots far away drawn in fewer pieces
 
 Keep these five lines true. Set STATE to `working`, with the session's number, as the first thing after the recovery check, commit it and push it. Set it to `finished` as the last thing. A session that opens on

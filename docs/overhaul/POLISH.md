@@ -6,8 +6,8 @@ The game is complete. These sessions make what is there better: worst things fir
 
 STATE: working
 SESSION: 2 of 32
-DOING: publishing the fourth release of session 2 (all tests passed), then closing the session
-PUBLISHED: main 7a6dd88; first zip 76,161,393 bytes, sha256 abd7bdb7f7679936ccae76577ad108a26f27d671578159497077b36691bab626; second zip 59,373,657 bytes, sha256 b53b955b2def994eac3c2ba0685b5fda35e9f4b4d5086ff9782162969082078e
+DOING: rain that stops at roofs and splashes where it lands (scripts/world/rain.gd), not published yet
+PUBLISHED: main 69aea6b; first zip 76,164,320 bytes, sha256 b050079ca0988e811e3ba15084f866ed1a671e0db082b5f1c06dcef366a167f1; second zip 59,373,657 bytes, sha256 d3e8a7fa4902d44d6d976b114aa37dcf8e929d63f1f7a7be1d7771a2cdf201a4
 NEXT: weather and water close up; starting, stopping and idling; photo mode and the heads-up display; arrival and boss scenes; the heaviest views
 
 Keep these five lines true. Set STATE to `working`, with the session's number, as the first thing after the recovery check, commit it and push it. Set it to `finished` as the last thing. A session that opens on

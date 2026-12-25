@@ -40,6 +40,8 @@ static func make(id: String, palette := {}, opts := {}) -> Node3D:
 	var n: Node3D = ps.instantiate()
 	n.name = id.get_file().to_pascal_case()
 	dress(n, palette, opts)
+	if id == "props/prop_campfire":
+		Fire.put(n, Vector3(0, 0.2, 0), 1.35, 1.05, "warm", true)
 	return n
 
 ## Makes a model and puts it in the world in one go.

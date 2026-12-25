@@ -196,19 +196,6 @@ static func vault(parent: Node3D, at: Callable) -> void:
 				{"shadow": false})
 			for g in Surf.meshes(face):
 				(g as GeometryInstance3D).visibility_range_end = 60.0
-	# The Warden's ring: carved arcs in the floor, and cold fires round the edge
-	var ac: Vector3 = at.call(0, -8.0, 0.0)
-	for k in 32:
-		var a := k * TAU / 32.0
-		var r := 9.2 if k % 2 == 0 else 12.4
-		_quiet(Build.box(parent, Vector3(0.16, 0.03, 2.2 if k % 2 == 0 else 1.2), glyph if k % 4 == 0 else gold,
-			ac + Vector3(sin(a) * r, 0.1, cos(a) * r), Vector3(0, rad_to_deg(a), 0)), 70.0)
-	for k in 8:
-		var a := k * TAU / 8.0 + PI / 8.0
-		var p := ac + Vector3(sin(a) * 15.6, 0, cos(a) * 15.6)
-		_quiet(Build.cyl(parent, 0.5, 0.9, pale, p + Vector3(0, 0.45, 0), Vector3.ZERO, 0.3, 10), 90.0)
-		_quiet(Build.cyl(parent, 0.4, 0.3, gold, p + Vector3(0, 1.05, 0), Vector3.ZERO, 0.62, 14), 90.0)
-		_quiet(Build.cyl(parent, 0.42, 1.1, Build.glow(Color(0.5, 0.85, 1.0, 0.7), 3.2), p + Vector3(0, 1.7, 0), Vector3.ZERO, 0.02, 9), 90.0)
 	# The star chamber: a map of every lane across the back walls, and crystals grown up through the floor
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 503

@@ -476,3 +476,88 @@ if want("ruin_head"):
         return chipped(Q, np.minimum(d, rub), 0.09, 1.2) + worn(Q, 0.024, 1.8)
     put("ruin_head", [piece("masonry_block", head_, 5000, 0.045, 0.2), piece("stone_pale", lambda Q: smax(np.abs(ell(lean_(Q), (0, 0.55, -0.25), (1.07, 1.32, 1.0))) - 0.06, np.abs(lean_(Q)[:, 1] - 1.05) - 0.10, 0.03), 400, 0.05, 0.16),
                       piece("glow_cool", lambda Q: ell(sym(lean_(Q) - V(0, 0.45, 0.30)), (0.30 * 1.55, 0.18 * 1.55, 0.262 * 1.55), (0.185 * 1.55, 0.062 * 1.55, 0.05 * 1.55)), 200, 0.03, 0.08), piece("plain_green", moss(head_, 0.9, 0.05), 700, 0.05, 0.14)], ((0, 0.9, 0), 8.5, -28))
+
+# ------------------------------------------------------------------ the Warden's hall: a ring of these, 7.1 wide and 16 high, their backs to the wall
+def hall_frame(Q):
+    """plinth, corner pilasters, the carved band and the cornice: the same on every piece, so that they run round"""
+    x, y = np.abs(Q[:, 0]), Q[:, 1]
+    d = box(Q, (0, 0.40, 0.10), (3.55, 0.42, 0.62), 0.08)
+    d = np.minimum(d, box(Q, (0, 0.98, 0.06), (3.55, 0.17, 0.50), 0.07))
+    d = np.minimum(d, box(sym(Q), (3.17, 5.9, 0.04), (0.38, 5.4, 0.46), 0.07))
+    for h in (2.4, 9.9):
+        d = np.minimum(d, box(sym(Q), (3.17, h, 0.08), (0.42, 0.16, 0.50), 0.06))
+    band = box(Q, (0, 12.0, 0.02), (3.55, 0.92, 0.40), 0.05)
+    band = smax(band, -box(Q, (0, 12.0, 0.50), (3.40, 0.55, 0.20), 0.05), 0.04)
+    d = np.minimum(d, band)
+    for k in range(5):                                            # rings and rays, one after the other
+        c = (-2.76 + k * 1.38, 12.0, 0.32)
+        d = np.minimum(d, hoop(Q, c, Z, 0.40, 0.055))
+        d = np.minimum(d, disc(Q, c, Z, 0.17, 0.08, 0.04))
+    for k in range(4):
+        d = np.minimum(d, box(Q, (-2.07 + k * 1.38, 12.0, 0.32), (0.07, 0.42, 0.06), 0.03))
+    d = np.minimum(d, box(Q, (0, 13.05, 0.22), (3.55, 0.16, 0.66), 0.06))
+    d = np.minimum(d, box(Q, (0, 13.38, 0.30), (3.55, 0.19, 0.80), 0.07))
+    teeth = box(np.stack([(x + 0.36) % 0.72 - 0.36, y, Q[:, 2]], axis=1), (0, 12.80, 0.52), (0.17, 0.13, 0.22), 0.03)
+    return np.minimum(d, smax(teeth, x - 3.5, 0.02))
+
+
+def hall_wall(Q):
+    """what is behind it: courses of large blocks"""
+    x, y = Q[:, 0], Q[:, 1]
+    d = box(Q, (0, 8.0, -0.22), (3.55, 8.02, 0.30), 0.03)
+    row = np.floor((y - 1.1) / 1.45)
+    d = groove(d, (y - 1.1) - row * 1.45, 0.035, 0.05)
+    d = groove(d, np.abs((x + 0.9 * (row % 2) + 0.9) % 1.8 - 0.9), 0.035, 0.05)
+    return d
+
+
+def hall_gold(Q):
+    d = np.minimum(box(Q, (0, 13.62, 0.52), (3.55, 0.055, 0.50), 0.03), box(Q, (0, 11.02, 0.32), (3.55, 0.07, 0.14), 0.04))
+    return np.minimum(d, box(sym(Q), (3.17, 2.66, 0.10), (0.41, 0.06, 0.50), 0.03))
+
+
+if want("vault_arch"):
+    # open to the ice behind: the arch springs at 7.2 and is 4.7 wide
+    span((-3.75, -0.3, -0.9), (3.75, 16.4, 1.5))
+
+    def opening(Q, w):
+        d = np.maximum(np.abs(Q[:, 0]) - w, Q[:, 1] - 7.2)
+        return np.maximum(np.minimum(d, np.linalg.norm(np.stack([Q[:, 0], Q[:, 1] - 7.2], axis=1), axis=1) - w), 1.15 - Q[:, 1])
+
+    def stone(Q):
+        d = smax(hall_wall(Q), -opening(Q, 2.42), 0.03)
+        o = opening(Q, 2.42)
+        rim = np.maximum(np.maximum(o - 0.46, -o), np.abs(Q[:, 2] - 0.12) - 0.36) - 0.02
+        a = np.arctan2(Q[:, 1] - 7.2, Q[:, 0])
+        rim = groove(rim, np.where(Q[:, 1] > 7.2, np.abs((a * 11 / math.pi + 0.5) % 1.0 - 0.5) * 0.7, np.abs((Q[:, 1] / 1.21) % 1.0 - 0.5) * 1.21), 0.035, 0.05)
+        inner = np.maximum(np.maximum(o - 0.16, -o - 0.02), np.abs(Q[:, 2] - 0.02) - 0.62) - 0.02
+        key = box(Q, (0, 9.95, 0.32), (0.40, 0.55, 0.42), 0.08)
+        return chipped(Q, np.min(np.stack([d, rim, inner, key, hall_frame(Q)]), axis=0), 0.07, 0.9) + worn(Q, 0.022, 1.5)
+
+    def light(Q):
+        o = opening(Q, 2.42)
+        rune = np.minimum(hoop(Q, (0, 10.02, 0.75), Z, 0.21, 0.045), box(Q, (0, 10.02, 0.75), (0.045, 0.34, 0.04), 0.02))
+        return np.minimum(rune, np.maximum(np.abs(o - 0.31) - 0.035, np.maximum(np.abs(Q[:, 2] - 0.50) - 0.035, 1.7 - Q[:, 1])))
+    go("vault_arch", [piece("glyph_stone", stone, 9000, 0.055, 0.25), piece("brass_trim", hall_gold, 260, 0.05, 0.12), piece("glow_rune", light, 1100, 0.032, 0.09)], ((0, 8.0, 0), 26.0, -24))
+
+if want("vault_panel"):
+    # a chart of the stars to either side of the column that stands before it
+    span((-3.75, -0.3, -0.9), (3.75, 16.4, 1.5))
+    STARS = [(-0.45, 2.3), (0.35, 3.1), (-0.2, 4.2), (0.5, 5.2), (-0.05, 6.1), (-0.5, 7.2), (0.3, 8.0), (0.0, 9.2)]
+    LINES = [(0, 1), (1, 2), (2, 3), (3, 4), (4, 5), (4, 6), (6, 7)]
+
+    def chart(Q, r, rl):
+        q = sym(Q) - V(1.86, 0, 0)
+        ds = [ball(q, (x, y, 0.13), r * (1.0 + 0.5 * (i % 3 == 0))) for i, (x, y) in enumerate(STARS)]
+        ds += [cap(q, (*STARS[a], 0.13), (*STARS[b], 0.13), rl) for a, b in LINES]
+        return np.min(np.stack(ds), axis=0)
+
+    def stone(Q):
+        d = hall_wall(Q)
+        field_ = box(sym(Q), (1.86, 5.75, 0.10), (0.86, 4.35, 0.22), 0.10)
+        frame = smax(box(sym(Q), (1.86, 5.75, 0.10), (1.02, 4.52, 0.16), 0.08), -box(sym(Q), (1.86, 5.75, 0.20), (0.80, 4.30, 0.5), 0.10), 0.02)
+        d = np.minimum(smax(d, -field_, 0.03), frame)
+        d = np.minimum(d, hoop(sym(Q), (1.86, 5.2, 0.0), Z, 0.72, 0.06))
+        d = np.minimum(d, hoop(sym(Q), (1.86, 8.0, 0.0), Z, 0.5, 0.05))
+        return chipped(Q, np.minimum(d, hall_frame(Q)), 0.07, 0.9) + worn(Q, 0.022, 1.5)
+    go("vault_panel", [piece("glyph_stone", stone, 8000, 0.055, 0.25), piece("brass_trim", hall_gold, 260, 0.05, 0.12), piece("glow_rune", lambda Q: chart(Q - V(0, 0, -0.08), 0.085, 0.022), 1300, 0.03, 0.09)], ((0, 8.0, 0), 26.0, -24))

@@ -300,8 +300,10 @@ static func engine(parent: Node3D, pos: Vector3) -> Dictionary:
 	beam.visible = false
 	var light := Build.light(root, c + Vector3(0, -1.0, 5.0), Color(1.0, 0.8, 0.45), 0.6, 34.0)
 	for side in [-1.0, 1.0]:
-		Models.place(root, "ruins/brazier", Vector3(6.4 * side, 0, 7.6), 0.0, 1.0, {"glyph_stone": sand})
+		Models.place(root, "ruins/brazier", Vector3(6.4 * side, 0, 7.6), 0.0, 1.0,
+			{"glyph_stone": sand, "glow_melt": Color(1.0, 0.42, 0.1), "glow_melt:energy": 0.9})
 		Build.light(root, Vector3(6.4 * side, 5.0, 7.6), Color(1.0, 0.62, 0.28), 1.8, 12.0)
+		Fire.put(root, Vector3(6.4 * side, 4.05, 7.6), 2.8, 1.9, "day", true)
 	Build.label(root, "THE SUN ENGINE", Vector3(0, 10.4, 7.0), Color(1.0, 0.85, 0.5), 60)
 	return {"root": root, "rings": rings, "core": sun.find_child("core", true, false), "beam": beam, "light": light, "top": pos + Vector3(0, 8.2, 0.4)}
 

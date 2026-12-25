@@ -279,6 +279,31 @@ static func arena(parent: Node3D, c: Vector3, radius: float, light: Material, da
 							last_out = p
 							last_in = q
 					_spark(lamps, Vector3(sin(a), 0, cos(a)) * (g[0] + 0.7), 0.26, TOP + 0.022)
+		"flake":
+			# One great snowflake
+			var y := TOP + 0.01
+			for k in 6:
+				var turn := Basis(Vector3.UP, k * TAU / 6.0)
+				var bar := func(st: SurfaceTool, from: Vector3, to: Vector3, wide: float):
+					var side := (to - from).cross(Vector3.UP).normalized() * wide * 0.5
+					_quad(st, turn * (from - side), turn * (to - side), turn * (to + side), turn * (from + side), y)
+				bar.call(trim, Vector3(0, 0, radius * 0.13), Vector3(0, 0, radius * 0.8), 0.24)
+				_spark(lamps, turn * Vector3(0, 0, radius * 0.86), 0.62, y + 0.01)
+				for g in [[0.3, 0.13], [0.46, 0.2], [0.62, 0.14]]:
+					for s in [-1.0, 1.0]:
+						var from := Vector3(0, 0, radius * float(g[0]))
+						var to := from + Vector3(sin(PI / 3.0) * s, 0, cos(PI / 3.0)) * radius * float(g[1])
+						bar.call(trim, from, to, 0.17)
+						_spark(lamps, turn * to, 0.24, y + 0.01)
+				# Its shadow, turned by half a step
+				var half := Basis(Vector3.UP, (k + 0.5) * TAU / 6.0)
+				for r in [0.36, 0.58, 0.78]:
+					var u: Vector3 = half * Vector3(0, 0, radius * float(r))
+					var o: Vector3 = half * Vector3(radius * 0.035 * (1.0 + float(r)), 0, 0)
+					var up: Vector3 = half * Vector3(0, 0, radius * 0.07 * (1.0 + float(r)))
+					_quad(deep, u - up, u + o, u + up, u - o, y)
+			_ring(trim, radius * 0.115, radius * 0.135, 0.0, TAU, y)
+			_spark(lamps, Vector3.ZERO, radius * 0.09, y + 0.01)
 		"bolts":
 			for k in 8:
 				var a := (k + 0.5) * TAU / 8.0

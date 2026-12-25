@@ -11,33 +11,6 @@ static func _free(x: float, z: float, r := 2.6) -> bool:
 
 static func fire(ring: Node3D) -> void:
 	Models.place(ring, "props/prop_campfire", Vector3(0, 0.05, 0), 0.0, 2.1)
-	var m := CPUParticles3D.new()
-	m.amount = 26
-	m.lifetime = 0.9
-	m.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
-	m.emission_sphere_radius = 0.42
-	m.direction = Vector3.UP
-	m.spread = 10.0
-	m.gravity = Vector3(0, 1.6, 0)
-	m.initial_velocity_min = 1.3
-	m.initial_velocity_max = 2.4
-	m.scale_amount_min = 0.7
-	m.scale_amount_max = 1.5
-	var fade := Curve.new()
-	fade.add_point(Vector2(0, 0.7))
-	fade.add_point(Vector2(0.3, 1.0))
-	fade.add_point(Vector2(1, 0.0))
-	m.scale_amount_curve = fade
-	var g := Gradient.new()
-	g.set_color(0, Color(1.0, 0.86, 0.45, 0.95))
-	g.set_color(1, Color(1.0, 0.25, 0.06, 0.0))
-	m.color_ramp = g
-	var q := QuadMesh.new()
-	q.size = Vector2(0.85, 0.95)
-	m.mesh = q
-	m.material_override = FX.sprite("glow", Color(1.0, 0.62, 0.25), 1.8)
-	m.position.y = 0.6
-	ring.add_child(m)
 
 static func dress(w: Node3D) -> void:
 	var rng := RandomNumberGenerator.new()

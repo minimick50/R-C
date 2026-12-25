@@ -117,18 +117,15 @@ func _build_crown() -> void:
 		var mouth := Build.box(b, Vector3(wide * 0.9, 0.34, 0.12), Build.glow(Color(1.0, 0.5, 0.2), 0.35).duplicate(), Vector3(0, top_y + 1.5, -wide * 0.86))
 		mouth.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		_pipes.append(mouth)
-		var flame := Build.pivot(b, Vector3(0, high, 0))
-		for g in [[0.62, 1.7, Color(1.0, 0.5, 0.16, 0.6), 2.4], [0.36, 1.0, Color(1.0, 0.88, 0.55), 3.2]]:
-			var hot := Build.glow(g[2], g[3])
-			Build.sphere(flame, wide * g[0], hot, Vector3(0, wide * 0.5, 0), Vector3(1, 1.15, 1),
-				14).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			Build.cyl(flame, wide * g[0] * 0.93, g[1], hot, Vector3(0, wide * 0.72 + float(g[1]) * 0.5, 0), Vector3(3, 0, -4), 0.02,
-				14).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var flame := Fire.put(b, Vector3(0, high - 0.1, 0), wide * 4.4, wide * 1.8, "warm", k % 3 == 0)
 		flame.visible = false
 		_flames.append(flame)
 	var bowl := Structures.stand(self, "ruins/brazier", Vector3(0, top_y - 0.05, 0), Vector3(1.1, 1.5, 1.1), 0.42,
 		{"glyph_stone": Color(0.34, 0.3, 0.32)}, rad_to_deg(way))
 	_lamp = Build.light(bowl, Vector3(0, 2.6, 0), Color(1.0, 0.6, 0.28), 0.0, 26.0)
+	var first := Fire.put(bowl, Vector3(0, 1.72, 0), 1.9, 0.95, "warm", true)
+	first.visible = false
+	_flames.append(first)
 	Interactable.create(self, Vector3(0, top_y + 1.0, 0), "Light the organ", _light, 3.2,
 		func(): return not Game.flags.has("organ_lit") and _player != null and _player.global_position.y > global_position.y + top_y - 1.5)
 	# A stone at the foot of it, for anybody who wonders

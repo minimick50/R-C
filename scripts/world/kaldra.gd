@@ -509,8 +509,9 @@ func _build_forge() -> void:
 		if pp.distance_to(pit) < 10.0:
 			continue
 		var py := Structures.stand(self, "ruins/brazier", pp - Vector3(0, 0.1, 0), Vector3(1.6, 4.0, 1.6), 1.1,
-			{"glyph_stone": Color(0.42, 0.36, 0.34)}, rad_to_deg(a))
+			{"glyph_stone": Color(0.42, 0.36, 0.34), "glow_melt": Color(1.0, 0.42, 0.1), "glow_melt:energy": 0.9}, rad_to_deg(a))
 		Build.light(py, Vector3(0, 5.2, 0), Color(1.0, 0.55, 0.25), 1.4, 9.0)
+		Fire.put(py, Vector3(0, 4.45, 0), 3.0, 2.0, "day", true)
 	# The gate: two Builder stone leaves that only a grav well can drag apart
 	var gp := Foundry.point(Foundry.FORGE_GATE.x, Foundry.FORGE_GATE.y)
 	for side in [-1, 1]:

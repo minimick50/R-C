@@ -509,19 +509,15 @@ func _build_vault() -> void:
 	# The Warden's arena: a ring of pillars around a sunken disc
 	var ac := _vp(0, -8.0)
 	vault["arena"] = ac
-	Build.cyl(self, 16.5, 0.1, Build.mat(Color(0.3, 0.33, 0.42), 0.4, 0.4), ac + Vector3(0, 0.03, 0), Vector3.ZERO, -1.0, 48)
-	Build.torus(self, 15.8, 16.4, glyph, ac + Vector3(0, 0.08, 0))
-	Build.torus(self, 5.5, 5.8, glyph, ac + Vector3(0, 0.08, 0))
 	for i in 16:
 		var a := i * TAU / 16.0
 		var dir := Vector3(sin(a), 0, cos(a))
 		if abs(wrapf(a, -PI, PI)) < 0.25 or abs(wrapf(a - PI, -PI, PI)) < 0.25:
 			continue
-		var pp := ac + dir * 18.5
-		Build.solid_box(self, Vector3(7.4, 16, 1.4), stone, pp + Vector3(0, 8.0, 0), Vector3(0, rad_to_deg(a), 0))
 		if i % 2 == 0:
 			columns.append(Transform3D(Basis(Vector3.UP, a) * Basis.from_scale(Vector3(1.35, 1.68, 1.35)), ac + dir * 17.2))
 			Build.light(self, ac + dir * 14.0 + Vector3(0, 7.0, 0), Color(0.5, 0.8, 1.0), 1.4, 14.0)
+	WardenHall.build(self, ac, stone)
 	# The far wall with the star chamber door
 	for side in [-1, 1]:
 		Build.solid_box(self, Vector3(19.5, 16, 1.5), stone, _vp(13.25 * side, -27.5, 8.0))
@@ -863,6 +859,7 @@ func _process(delta: float) -> void:
 	if outdoors != sun.shadow_enabled:
 		# Underground there is no sun, only a soft pale light from above that throws no shadows
 		_snow.emitting = outdoors
+		Grade.weather("tessaly", outdoors)
 		sun.shadow_enabled = outdoors
 		sun.light_energy = Grade.lit(self, 2, 1.15) if outdoors else 0.62
 		sun.light_color = Color(1.0, 0.9, 0.8) if outdoors else Color(0.82, 0.86, 1.0)
@@ -1211,7 +1208,7 @@ func _on_warden_defeated() -> void:
 	_set_chamber_door(true)
 	Sfx.play("shield", 0.0, 0.5)
 	_move_npc("ilsa", _vp(-3.0, -34.0), 180.0)
-	Game.say("Pip", "The far door's open. And Jax - I'm reading a life sign in there. Human. Barely moving.")
+	Game.say("Pip", "The far door's open. And Jax - I'm reading a life sign in there. Just the one. Barely moving.")
 
 func _on_enter_chamber() -> void:
 	if not Game.at_stage("cold_heart", 2) or dialogue.active:

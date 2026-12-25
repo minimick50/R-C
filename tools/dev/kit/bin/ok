@@ -1,0 +1,3 @@
+#!/bin/bash
+# ok files... : quiet and 0 if they compile; otherwise the first few complaints and 1
+S=@S@; $S/bin/chk "$@" 2>&1 | grep "Parse Error\|Compile Error" | grep -v depended | sort -u | head -5 > $S/ok.txt; [ -s $S/ok.txt ] && { cat $S/ok.txt; exit 1; }; exit 0

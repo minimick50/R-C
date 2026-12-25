@@ -1,0 +1,4 @@
+#!/bin/bash
+# Parse checks a few scripts quickly: chk file.gd ...
+S=@S@; cd /home/user/r-c
+for f in "$@"; do timeout 30 $S/godot/Godot_v4.5.1-stable_linux.x86_64 --headless --path . --check-only --script res://$f 2>&1 | grep -A1 "Parse Error\|SCRIPT ERROR" | grep -v "^--" | sed "s/^ *at: GDScript::reload//" | paste - - | grep -v "Identifier not found: \(Game\|Sfx\|Feel\)" | sort -u | head -12; done; echo checked

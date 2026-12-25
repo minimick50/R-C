@@ -1,0 +1,11 @@
+#!/bin/bash
+# Runs a steps file against a project copy and saves screenshots drawn exactly like the Windows build (Forward+).
+# usage: look <project_dir> <steps.gd> <out_dir> [--compat] [--fps N] [--timeout S]
+S=@S@; G=$S/godot/Godot_v4.5.1-stable_linux.x86_64
+P=$1; F=$(readlink -f "$2"); O=$3; shift 3; FPS=20; TO=900; R="--rendering-method forward_plus --rendering-driver vulkan"
+while [ $# -gt 0 ]; do case $1 in --compat) R="--rendering-method gl_compatibility --rendering-driver opengl3";; --fps) FPS=$2; shift;; --timeout) TO=$2; shift;; esac; shift; done
+mkdir -p "$O"; O=$(readlink -f "$O"); L="$O/look.log"
+CC_TEST=script CC_SCRIPT="$F" CC_SHOTS="$O" XDG_DATA_HOME="$O/.data" $S/bin/slot timeout $TO xvfb-run -a -s "-screen 0 1600x900x24" $G --path "$P" $R --fixed-fps $FPS > "$L" 2>&1
+code=$?
+tr -d '\000' < "$L" | grep -a -v "ALSA\|audio driver\|init_output_device\|^$\|^Godot Engine\|^Vulkan\|^OpenGL\|leaked\|cleanup (core\|status < 0\|audio_server.cpp\|ObjectDB\|busy adding\|remove_child (scene\|Pages in use\|PagedAlloc" | head -${LOOK_LINES:-120}
+echo "look exit $code (log: $L)"

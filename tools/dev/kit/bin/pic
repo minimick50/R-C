@@ -1,0 +1,4 @@
+#!/bin/bash
+# pic steps outdir seconds [worlds] : draws and says only what matters
+S=@S@; D="$2/.data/godot/app_userdata/Jax and Pip Adventures"; [ -d "$D/shader_cache" ] || { mkdir -p "$D"; cp -r $S/seed/. "$D/"; }
+CC_WORLD=$4 timeout $(($3+6)) $S/bin/look /home/user/r-c $S/steps/$1.gd $2 --timeout $3 | grep -v "^SCRIPT DONE\|^SHEET\|built in\|^Detailed\|GDScript backtrace\|^ *\[" | awk '!s[$0]++' | head -${LINES_:-14} | cut -c1-200

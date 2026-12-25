@@ -1,0 +1,72 @@
+# Polish sessions
+
+The game is complete. These sessions make what is there better: worst things first, bugs whenever they are met, and a download that does not grow.
+
+## Where things stand
+
+STATE: finished
+SESSION: 0 of 32
+DOING: nothing
+PUBLISHED: main 1fe5302, zip 102,972,308 bytes, sha256 248bda14b7cd1e008f2f220d8b77948735e316c5ccd9d3437a804191e6273483
+NEXT: win back room in the download (see "Size"), then a fresh look at every world
+
+Keep these five lines true. Set STATE to `working`, with the session's number, as the first thing after the recovery check, commit it and push it. Set it to `finished` as the last thing. A session that opens on
+`working` knows that the one before it was cut off, and DOING says in the middle of what.
+
+## Every session
+
+1. **Was the last one cut off?** Read the five lines above, `git status`, `git log -5`, and whether anything is still running that an earlier session started (Godot, Blender, ship.sh): stop it if it is left over.
+   - Are the tools there? If `bin/ship.sh` is missing from the scratch folder, run `tools/dev/kit/setup.sh <scratch folder>`. If the clone is missing, clone the repository again.
+   - Uncommitted edits: read the diff. Finish what was meant if it is clear, otherwise put back only the half-written part. Never throw away work without reading it.
+   - Prove that nothing is broken: every changed script compiles (`bin/ok`), everything loads (`steps/loadall.gd`), and the regression modes for whatever was touched pass. If main turns out to be broken, that comes before anything else.
+   - Was a publish cut short? Compare the live download with the last good build. `ship.sh` only replaces it at the very end, so the live one is normally whole.
+   - Then finish the piece named in DOING.
+2. **Look for what needs work most.** Pictures from behind Jax (`survey.sh`), from the air (`air.sh`), the checkers, a playthrough, and "Known weak spots" below. Judge as somebody playing it: ugly, empty, confusing,
+   unfair, dull, slow, broken. Write the pick in DOING.
+3. **Do one piece at a time, all the way:** change it, look at pictures before and after, test it, commit, push, cross it off here. No piece should need more than about an hour before it is safe on main.
+4. **Publish once a session**, when there is something worth having and with plenty of usage left: about three hours in, or sooner. Full regression, playthroughs, checkers, then `ship.sh`, then compare the live download. If time is
+   short, leave the last good build live and say so in NEXT: an untested build is never published.
+5. **Close:** the five lines, one line in the log below, commit, push.
+
+Times: a session starts a few minutes after the usage window opens and has up to five hours. If the window turns out to reset later than the next booked session, move that session to five minutes after the reset.
+
+## Rules that do not change
+
+- main always works and is never force-pushed. The `windows-build` branch holds one commit, the newest build. The `gale-isles` branch is not to be touched.
+- No email address or anything else personal in the project or its commits.
+- The engine stays the standard one. Old saves must load. The play link must keep working. One download file.
+- No flying through hoops. Nothing copied from another game: names, gadgets, characters or looks.
+- People are appealing creatures in the style of Jax and Pip, never realistic or ugly humans.
+- Smaller and faster only where nobody could see, hear or feel the difference.
+- Build on what is there. Finish things: no half-done areas, no placeholder text, no feature that is only reachable by accident.
+- Other games by the same person are separate projects. Nothing goes from one to another.
+
+## Size
+
+GitHub refuses a file of 104,857,600 bytes or more. The build is at 102,972,308. Aim for 98,000,000 or less, and never publish above 103,500,000. Whatever a new model costs has to be found somewhere else first.
+Places to look: models and textures that nothing uses any more, meshes with more triangles than can be seen, normal maps and textures that compress badly, sounds stored at a higher rate than they need, the same thing stored twice.
+`tools/dev/slim.py`, `repack.py` and `squeeze_scripts.py` do the lossless part already. Prove "no loss" with pictures or `same_test.gd` before and after.
+
+## Known weak spots
+
+Cross off, add, reorder.
+
+- [ ] Room in the download: at least 5 MB
+- [ ] The thirteen extra lands have not been looked at from the air or from behind Jax since they were built
+- [ ] Undermail halls and the ship's cabin: the same look as the worlds now have? light, floors, people
+- [ ] Rivers and chasms on other worlds: does the edge show the squares of the ground, as Oriel's did?
+- [ ] Bosses, all thirteen: does each fight read clearly, is it fair, does it look as good as its arena
+- [ ] Combat feel: hits, knock-back, sounds, enemies that are only a nuisance
+- [ ] Flying: every leg and patrol flown and watched; slow or repetitive stages
+- [ ] Conversations and scenes: camera, where people look, anything that runs on too long
+- [ ] Menus, map, shop, photo mode and the heads-up display side by side: one style, readable, quick to use
+- [ ] First ten minutes: does a new player know what to do, and is it fun straight away
+- [ ] Sound: loudness from world to world, anything missing, loops that can be heard starting again
+- [ ] How Jax, Pip and the people move: walking, turning, stopping, slopes, idling
+- [ ] Speed: the longest frame, the heaviest views, loading (Oriel and Kaldra take twice as long as Halcyon)
+- [ ] The wind on Tessaly, rain on Vesper, water everywhere: weather and water at close range
+- [ ] Dead code and unused assets
+
+## Log
+
+One line a session: number, what was finished, what was published.

@@ -1,0 +1,4 @@
+#!/bin/bash
+# Runs a Blender Python script when a work slot is free. usage: blend <script.py> [args...]
+S=@S@
+$S/bin/slot timeout ${BLEND_TIMEOUT:-1500} $S/bpyenv/bin/python "$@" 2>&1 | grep -v "^Fra:\|^$\|INFO: \|Draco\|MeshOpt\|  render  \|bake .*Bak"

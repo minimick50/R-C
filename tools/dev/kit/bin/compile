@@ -1,0 +1,8 @@
+#!/bin/bash
+# Imports assets, then loads every script, scene, shader and model and prints any errors. usage: compile <project_dir>
+S=@S@; G=$S/godot/Godot_v4.5.1-stable_linux.x86_64; P=$1
+L=$(mktemp); XDG_DATA_HOME=$S/xdg_compile $S/bin/slot timeout 600 $G --headless --path "$P" --import > $L.imp 2>&1
+CC_TEST=compile CC_SHOTS=$S/xdg_compile/shots XDG_DATA_HOME=$S/xdg_compile $S/bin/slot timeout 200 $G --headless --path "$P" > $L 2>&1
+tr -d '\000' < $L.imp | grep -a "UVs are required\|Failed loading\|Error importing" | sort | uniq -c | head -5
+tr -d '\000' < $L | grep -a -A3 "SCRIPT ERROR\|SHADER ERROR\|Parse Error\|COMPILE DONE" | grep -v "^--" | head -${LINES_MAX:-40}
+rm -f $L $L.imp

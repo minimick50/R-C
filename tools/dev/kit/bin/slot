@@ -1,0 +1,11 @@
+#!/bin/bash
+# Runs a heavy command when one of the machine's 3 work slots is free. usage: slot <command...>
+D=@S@/slots; mkdir -p $D
+while true; do
+  for i in 1 2 3; do
+    exec 9>$D/$i
+    if flock -n 9; then "$@"; r=$?; flock -u 9; exit $r; fi
+    exec 9>&-
+  done
+  sleep 1.5
+done

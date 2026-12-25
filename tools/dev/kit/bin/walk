@@ -1,0 +1,3 @@
+#!/bin/bash
+# walk <level id>: headless walkthrough of a region
+S=@S@; CC_WORLD=$1 CC_TEST=script CC_SCRIPT=${2:-/home/user/r-c/tools/dev/frontier_test.gd} CC_SHOTS=$S/wk XDG_DATA_HOME=$S/cr/wk$1 timeout ${3:-110} $S/godot/Godot_v4.5.1-stable_linux.x86_64 --headless --fixed-fps 60 --path /home/user/r-c 2>&1 | grep "^AUDIT\|WALK\|SCRIPT ERR\|STORY\|FRONTIER\|EXPRESS" -A1 | grep -v "^--\|at: \|^$"

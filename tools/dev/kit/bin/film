@@ -1,0 +1,3 @@
+#!/bin/bash
+# film leg "times" [stage] [outdir] : pictures of a leg being flown
+S=@S@; O=${4:-$S/fly/now}; mkdir -p $O; CC_AT="$2" CC_STAGE=${3:-0} $S/bin/pic film $O ${SECS:-95} $1

@@ -1,7 +1,30 @@
 # Test and build tools
-Working copies of the scripts used to test and package the game. They have paths written in: scratch folder `S`, Godot 4.5.1 at
-`$S/godot/`, a Python 3.13 environment with `bpy` at `$S/bpyenv`, and one with numpy, scipy and pillow at `$S/pyenv`. On a new
-machine, set those up (Godot and its export templates are on github.com/godotengine/godot/releases) and correct the paths.
+`kit/` is the whole workshop. `kit/setup.sh <scratch folder>` puts the tools in `<scratch folder>/bin`, writes the right paths into them, and fetches Godot 4.5.1, its export templates, Blender as a Python
+module, and the other packages. It can be run again at any time and only fetches what is missing. The tools beside it here are older copies of some of the same scripts.
+
+Below, `$S` is the scratch folder. Commands print little on purpose. No more than two picture runs at once, and none while the full regression or a Blender build runs.
+
+**Checking code:** `$S/bin/ok file.gd ...` is silent if the scripts compile. `$S/steps/loadall.gd` loads everything (run Godot with `--headless --path . --script`). After a new `class_name` or asset, run Godot once with `--headless --import`.
+Before a commit run `python3 tools/dev/wrap.py`, then `git add -A` and `$S/bin/commit.sh "title" "body"`, which also pushes.
+
+**Regression:** copy the project without `.git`, `build`, `dist` and `docs` to a folder, then `fastreg.sh <copy> <logs> [modes]`; 22 lines when all is done, about 12 minutes. `regcmp.py <logs> [modes]` compares with `golden/`, `engerr.py <logs>` lists engine errors.
+Differences that do not matter: meridian "EXEC after disc 1" and "DISC chain hounds", solenne JAMMER volleys, tessaly VALVE and ARC shot 1, jubilee JACK 7, WHEEL, PRIZES and SIDES, jubileeboss WHEEL, havenboss SWEEP or STOMP, combat HORNET,
+phaser and ENEMY ATTACK, halcyon SCATTERGUN, vesper BOLT, embrys SLAM, farthingboss LETTERS, stage lines in flight, "Detailed # walls", and "Lambda capture ... freed". combat and mexec end with NO-FINISH-LINE.
+
+**Playthroughs:** `allwalks.sh` plays the thirteen extra lands, the post round, the Undermail, Pip and the townsfolk; the result is `$S/walks_all.txt`, ending ALL WALKS DONE, and each land should say "2 quests done, 1 finished". `fly.sh tag leg tag leg` flies.
+`getsaves.sh` makes a save at every quest step and `loadsaves.sh` loads them all.
+
+**Checkers:** `allaud.sh <audit|reach|places|clutter|rocks|doors|robots|skin|camera|plain> <tag>` runs one over all thirteen worlds and writes `$S/all_<tag>.txt`, ending "all done".
+
+**Pictures:** `pic <step> <folder> <seconds> [worlds]` with a step from `$S/steps`: `eyes` (from behind Jax), `above` (from the air), `feet` (at eye height), `spots`, `signs`, `shapes` (menus at every screen shape), `shots`. `strip out.png columns width files...`
+puts them on one sheet. `survey.sh worlds...` and `air.sh "world:x,z,y,away,degrees;..." ...` do many in the background. `cost` measures loading, the longest frame, physics and memory.
+
+**Models:** `$S/bpyenv/bin/python tools/blender/<file>.py <out folder> <preview folder> <name>`.
+
+**Publishing:** commit first, then `ship.sh "message"` (6 to 8 minutes, in the background). It builds, opens all 15 scenes from the finished program and four under Wine, and replaces the build on `windows-build` only if everything is clean. Then compare the live
+download with `dist/JaxAndPipAdventures_Windows.zip`.
+
+Older notes on single scripts:
 
 - `compile <project>`: imports and loads every script, scene, shader and model.
 - `fastreg.sh <project> <logs>` then `regcmp.py <logs>`: plays every episode in about 2 minutes and compares with `golden/`.

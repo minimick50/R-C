@@ -173,7 +173,7 @@ func _build_scenery() -> void:
 		var col := Color(0.55, 0.38, 0.3) if base.z > 0.0 else Color(0.18, 0.17, 0.28)
 		var m := Build.cyl(self, rad, hgt, Build.mat(col, 0.9), base + Vector3(0, hgt * 0.5, 0), Vector3.ZERO, rad * 0.8, 7)
 		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	var floor_plane := Build.box(self, Vector3(1400, 0.1, 1400), Build.mat(Color(0.25, 0.2, 0.26), 0.95), Vector3(0, -2.0, 0))
+	var floor_plane := Build.box(self, Vector3(1400, 0.1, 1400), Build.mat(Color(0.25, 0.2, 0.26), 0.95), Vector3(0, -4.0, 0))
 	floor_plane.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	# Drifting light-motes round the player: gold by day, violet by night
 	_motes = CPUParticles3D.new()

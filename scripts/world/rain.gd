@@ -1,21 +1,32 @@
 class_name Rain
 extends Node3D
-## Rain about the camera, drawn by shaders/rain.gdshader. What is kept here is how high the first thing is that it meets, for every square metre
-## around: so it is dry under a roof, and drops splash on the roof.
+## Rain or snow about the camera, drawn by shaders/rain.gdshader and snow.gdshader. What is kept here is how high the first thing is that it meets,
+## for every square metre around: so it is dry under a roof, and drops splash on the roof.
 
 const GRID := 40
 var emitting := true: set = _set_emitting
-var player: Player
 var _tops := PackedFloat32Array()
 var _whose := PackedVector2Array()    # which square metre of the world each entry is for just now
 var _img: Image
 var _tex: ImageTexture
 var _next := 0
 
-static func create(w: Node3D, p: Player, streaks := 3200, splashes := 2400) -> Rain:
+static func create(w: Node3D, streaks := 3200, splashes := 2400) -> Rain:
+	var r := _begin(w, "Rain")
+	r._many(_sheet(), streaks, preload("res://shaders/rain.gdshader"), "lands", false)
+	r._many(_drop(), splashes, preload("res://shaders/rain.gdshader"), "lands", true)
+	return r
+
+## Flakes swirling down, and loose snow blown along the ground.
+static func snow(w: Node3D, flakes := 5200, wisps := 260) -> Rain:
+	var r := _begin(w, "Snow")
+	r._many(_sheet(), flakes, preload("res://shaders/snow.gdshader"), "blows", false)
+	r._many(_sheet(), wisps, preload("res://shaders/snow.gdshader"), "blows", true)
+	return r
+
+static func _begin(w: Node3D, called: String) -> Rain:
 	var r := Rain.new()
-	r.player = p
-	r.name = "Rain"
+	r.name = called
 	w.add_child(r)
 	r._tops.resize(GRID * GRID)
 	r._tops.fill(-1000.0)
@@ -23,16 +34,17 @@ static func create(w: Node3D, p: Player, streaks := 3200, splashes := 2400) -> R
 	r._whose.fill(Vector2.INF)
 	r._img = Image.create(GRID, GRID, false, Image.FORMAT_RF)
 	r._tex = ImageTexture.create_from_image(r._img)
-	var streak := QuadMesh.new()
-	streak.size = Vector2(1, 1)
-	r._many(streak, streaks, false)
-	r._many(_drop(), splashes, true)
 	return r
 
-func _many(mesh: Mesh, n: int, lands: bool) -> void:
+static func _sheet() -> QuadMesh:
+	var q := QuadMesh.new()
+	q.size = Vector2(1, 1)
+	return q
+
+func _many(mesh: Mesh, n: int, shader: Shader, what: String, on: bool) -> void:
 	var m := ShaderMaterial.new()
-	m.shader = preload("res://shaders/rain.gdshader")
-	m.set_shader_parameter("lands", lands)
+	m.shader = shader
+	m.set_shader_parameter(what, on)
 	m.set_shader_parameter("tops", _tex)
 	m.set_shader_parameter("grid", float(GRID))
 	var mm := MultiMesh.new()

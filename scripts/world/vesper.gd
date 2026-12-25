@@ -290,7 +290,7 @@ func _build_foliage() -> void:
 		cx += chunk
 
 func _build_rain() -> void:
-	rain = Rain.create(self, player)
+	rain = Rain.create(self)
 	rain.emitting = not Game.flags.has("stormbreak")
 
 func _sp(x: float, z: float, lift := 0.0) -> Vector3:

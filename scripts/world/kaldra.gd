@@ -213,7 +213,7 @@ func _build_scenery() -> void:
 		if i % 4 == 1:
 			var spire := Build.box(self, Vector3(6, 50, 6), Foundry.m_brass(), base + Vector3(0, hgt + 20.0, 0), Vector3(0, a * 30.0, rng.randf_range(-8, 8)))
 			spire.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	var floor_plane := Build.box(self, Vector3(1400, 0.1, 1400), Build.mat(Color(0.3, 0.18, 0.16), 0.95), Vector3(0, -2.0, 0))
+	var floor_plane := Build.box(self, Vector3(1400, 0.1, 1400), Build.mat(Color(0.3, 0.18, 0.16), 0.95), Vector3(0, -4.0, 0))
 	floor_plane.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	# Kaldra's broken ring across the sky, and a pale moon behind it
 	_sky_ring = Node3D.new()

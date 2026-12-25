@@ -11,7 +11,7 @@ var drill_bit: Node3D
 var vault := {}
 var gate := {}
 
-var _snow: CPUParticles3D
+var _snow: Rain
 var _auroras: Array[MeshInstance3D] = []
 var _warden_fight := false
 var _area := ""
@@ -177,31 +177,7 @@ func _build_scenery() -> void:
 		band.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(band)
 		_auroras.append(band)
-	# Falling snow that follows the camera
-	_snow = CPUParticles3D.new()
-	_snow.amount = 900
-	_snow.lifetime = 6.0
-	_snow.preprocess = 6.0
-	_snow.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
-	_snow.emission_box_extents = Vector3(32, 1, 32)
-	_snow.direction = Vector3(0.3, -1, 0.1)
-	_snow.spread = 10.0
-	_snow.initial_velocity_min = 2.0
-	_snow.initial_velocity_max = 3.5
-	_snow.gravity = Vector3(0.8, -0.6, 0.2)
-	_snow.scale_amount_min = 0.6
-	_snow.scale_amount_max = 1.2
-	var sq := QuadMesh.new()
-	sq.size = Vector2(0.09, 0.09)
-	_snow.mesh = sq
-	var smat := StandardMaterial3D.new()
-	smat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	smat.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
-	smat.albedo_color = Color(1, 1, 1, 0.85)
-	smat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	_snow.material_override = smat
-	_snow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(_snow)
+	_snow = Rain.snow(self)
 	# Pines, rocks and ice spires across the valley
 	var greens := []
 	var snows := []
@@ -886,11 +862,10 @@ func _restore_state() -> void:
 func _process(delta: float) -> void:
 	if _launching:
 		return
-	_snow.global_position = player.global_position + Vector3(0, 14, 0)
 	var outdoors := not Glacier.in_vault(player.global_position.x)
 	if outdoors != sun.shadow_enabled:
 		# Underground there is no sun, only a soft pale light from above that throws no shadows
-		_snow.visible = outdoors
+		_snow.emitting = outdoors
 		sun.shadow_enabled = outdoors
 		sun.light_energy = Grade.lit(self, 2, 1.15) if outdoors else 0.62
 		sun.light_color = Color(1.0, 0.9, 0.8) if outdoors else Color(0.82, 0.86, 1.0)

@@ -4,7 +4,7 @@ The game is complete. These sessions make what is there better: worst things fir
 
 ## Where things stand
 
-STATE: working
+STATE: finished
 SESSION: 1 of 32
 DOING: nothing
 PUBLISHED: main eb5386a; first zip 74,004,750 bytes, sha256 34c53a1a99da1ab919775be142eb749bb4de4a2bc413d0716534fbfe04e5aac6; second zip 33,676,777 bytes, sha256 40eb5fa7c7bb5bd244595b397c1b0ffe74f25011964d71abee1ecd8e7ff42ad0
@@ -92,3 +92,7 @@ Cross off, add, reorder.
 ## Log
 
 One line a session: number, what was finished, what was published.
+
+- 1 (25 December): all thirteen extra lands looked at. Rebuilt: the Orchard, the Crazy Green, Moth Hollow, the Boneyard, the old post office on Farthing. New cloud seas on Halcyon and Seren, tiled sorting stations, riverbanks, light on the dark side of
+  cliffs, controls taught one at a time. Fixed: 88 solid boxes that did not turn with their models, far-off scenery poking through cliffs, things standing on roads, robots shut inside scenery. The download became two files. Four releases, all checked live.
+  Open: one flight test in about fourteen never finished a stage; the test pilot is the likely cause, not proven.

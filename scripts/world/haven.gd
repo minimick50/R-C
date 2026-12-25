@@ -119,6 +119,25 @@ func _build_environment() -> void:
 	FarWorld.giant(self, Vector3(-420, 320, -560), 140.0, Color(0.98, 0.72, 0.46), Color(0.72, 0.36, 0.46), Vector3(18, 0, -20),
 		{"ring": [1.25, 1.66], "ring_tone": Color(0.98, 0.88, 0.74), "haze": 0.55})
 
+## The stone that the first settlers put up: slate on two steps, a brass plate, and flowers that somebody still brings.
+func _founders(at: Vector3, to: Vector3) -> void:
+	var m := Build.pivot(self, at, Vector3(0, rad_to_deg(atan2(to.x - at.x, to.z - at.z)), 0))
+	var slate := Build.mat(Color(0.27, 0.31, 0.34), 0.45, 0.05, 0.0, "slate")
+	var step := Build.mat(Color(0.62, 0.6, 0.54), 0.85, 0.0, 0.0, "stone")
+	var brass := Build.mat(Color(0.86, 0.64, 0.3), 0.3, 0.85)
+	Build.solid_box(m, Vector3(4.2, 0.5, 2.6), step, Vector3(0, 0.0, 0))
+	Build.solid_box(m, Vector3(3.2, 0.34, 1.8), step, Vector3(0, 0.38, 0))
+	Build.solid_box(m, Vector3(2.0, 2.3, 0.46), slate, Vector3(0, 1.7, -0.1))
+	Build.cyl(m, 1.0, 0.46, slate, Vector3(0, 2.84, -0.1), Vector3(90, 0, 0), -1.0, 40)
+	Build.torus(m, 0.62, 0.7, brass, Vector3(0, 2.86, 0.14), Vector3(90, 0, 0))
+	Build.box(m, Vector3(0.09, 0.95, 0.05), brass, Vector3(0, 2.86, 0.15))
+	for s in [-1.0, 1.0]:
+		Build.box(m, Vector3(0.42, 0.08, 0.05), brass, Vector3(0.2 * s, 2.98, 0.15), Vector3(0, 0, -32.0 * s))
+	Build.box(m, Vector3(1.66, 1.0, 0.05), brass, Vector3(0, 1.5, 0.15))
+	Build.label(m, "HERE WE LANDED.\nHERE WE STAYED.", Vector3(0, 1.5, 0.19), Color(0.2, 0.13, 0.06), 34, false)
+	for q in [["dress/pots", -1.55, 0.55, 20.0], ["dress/pots", 1.6, 0.5, 130.0]]:
+		Models.place(m, q[0], Vector3(q[1], 0.5, q[2]), q[3], 0.62)
+
 func _set_evening() -> void:
 	## The homecoming party: a warm low sun and the lanterns lit.
 	sun.light_color = Color(1.0, 0.7, 0.45)
@@ -485,8 +504,7 @@ func _build_field() -> void:
 	# The founders' stone, inside the field by the entrance
 	var stone_at := c + Vector3(sin(_entry_angle()) * (Homeland.ARENA_R - 6.0), 0, cos(_entry_angle()) * (Homeland.ARENA_R - 6.0)) + Vector3(8.0, 0, 0)
 	stone_at.y = Homeland.height_at(stone_at.x, stone_at.z)
-	Build.solid_box(self, Vector3(2.0, 2.6, 0.8), Structures.m_stone(), stone_at + Vector3(0, 1.3, 0))
-	Build.label(self, "HERE WE LANDED. HERE WE STAYED.", stone_at + Vector3(0, 3.2, 0), Color(1.0, 0.9, 0.7), 36)
+	_founders(stone_at, c)
 	# The gap is sealed with hardlight while the Receiver fights
 	var entry := _entry_angle()
 	HavenTown.field(self, c, entry)

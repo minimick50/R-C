@@ -31,9 +31,19 @@ uniform vec4 crack_glow : source_color = vec4(0.0, 0.0, 0.0, 1.0);
 uniform float crack_energy = 0.0;
 uniform float snowy = 0.0;                               // clean white, blue in the hollows, carved by the wind
 
+// The rock of this world's cliffs, for whatever is nearly upright
+uniform float rocky = 0.0;
+uniform vec4 rock_tint : source_color = vec4(0.6, 0.5, 0.4, 1.0);
+uniform vec4 rock_pale : source_color = vec4(0.8, 0.7, 0.6, 1.0);
+uniform vec4 rock_deep : source_color = vec4(0.4, 0.3, 0.25, 1.0);
+uniform float rock_strata = 0.8;
+uniform float rock_bed = 0.2;
+uniform float rock_streaks = 0.4;
+
 global uniform float biome_wet;
 
 #include "res://shaders/weather.gdshaderinc"
+#include "res://shaders/rock.gdshaderinc"
 
 varying vec3 world_pos;
 varying vec3 world_nrm;
@@ -131,6 +141,12 @@ void fragment() {
 	c *= mix(1.0, shade * 2.0, vary);
 	c *= mix(0.86, 1.14, macro) * mix(0.93, 1.07, mid);
 	c *= mix(0.78, 1.0, smoothstep(0.0, 0.45, height));     // the low spots sit in shade
+	float sheer = rocky * cliff * smoothstep(0.86, 0.64, n.y);
+	if (sheer > 0.004) {
+		float wander = rock_noise(world_pos * vec3(0.045, 0.02, 0.045));
+		c = mix(c, rock_paint(world_pos, n, shade, smoothstep(14.0, 75.0, dist), wander, rock_tint.rgb, rock_pale.rgb, rock_deep.rgb, rock_strata, rock_bed,
+			rock_streaks, 1.0), sheer);
+	}
 	if (snowy > 0.0) {
 		float lay = snowy * (1.0 - cliff) * (1.0 - path * 0.6);
 		// Ridges the wind has cut, long one way and short the other

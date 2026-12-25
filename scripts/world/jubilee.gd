@@ -137,13 +137,8 @@ func _build_environment() -> void:
 	sun.shadow_blur = 1.4
 	add_child(sun)
 	# The world it goes round, enormous and ringed
-	var far := Build.pivot(self, Vector3(-520, 210, -560), Vector3(18, 0, 24))
-	Build.sphere(far, 120.0, Build.plain(Color(0.86, 0.62, 0.74), 0.95), Vector3.ZERO, Vector3.ONE,
-		48).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	for r in [[158.0, 176.0, Color(0.95, 0.8, 0.72)], [184.0, 212.0, Color(0.72, 0.62, 0.86)]]:
-		var ring := Build.torus(far, r[0], r[1], Build.plain(r[2], 0.95))
-		ring.scale.y = 0.03
-		ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	FarWorld.giant(self, Vector3(-520, 210, -560), 120.0, Color(0.98, 0.78, 0.82), Color(0.74, 0.44, 0.68), Vector3(18, 0, 24),
+		{"bands": 8.0, "ring": [1.3, 1.78], "ring_tone": Color(1.0, 0.86, 0.86), "haze": 0.2})
 	# More fair on the horizon: tents and big wheels in silhouette, with their lights on
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 810

@@ -440,17 +440,49 @@ func _build_collector_camp() -> void:
 	Twilight.prefab(self, Twilight.point(c.x + 6.0, c.y - 6.0), deg_to_rad(-20.0), Vector3(6, 4, 5), "")
 	# Cages with nothing in them now, thankfully
 	for k in 3:
-		var cp := Twilight.point(c.x - 8.0 + k * 4.0, c.y + 6.0)
-		var cage := StaticBody3D.new()
-		add_child(cage)
-		cage.global_position = cp
-		for bx in 4:
-			for bz in [-1, 1]:
-				Build.cyl(cage, 0.05, 2.4, Twilight.m_dark(), Vector3(-0.9 + bx * 0.6, 1.2, 0.9 * bz))
-		Build.box(cage, Vector3(2.0, 0.15, 2.0), Twilight.m_steel(), Vector3(0, 2.45, 0))
-		Build.collider_box(cage, Vector3(2.0, 2.5, 2.0), Vector3(0, 1.25, 0))
+		_cage(Twilight.point(c.x - 8.0 + k * 4.0, c.y + 6.0), [-6.0, 4.0, -3.0][k], [68.0, 104.0, 82.0][k], k == 1)
 	Build.label(self, "COLLATERAL HOLDING", Twilight.point(c.x - 4.0, c.y + 6.0, 4.0), Color(1.0, 0.8, 0.3), 44)
 	_marker("collector_camp", Twilight.point(c.x, c.y, 1.0))
+
+## A holding cage with its door left open: bars on three sides, a grating for a roof, and in one of them a blanket and a cup.
+func _cage(at: Vector3, yaw: float, open: float, lived_in: bool) -> void:
+	var cage := StaticBody3D.new()
+	add_child(cage)
+	cage.global_position = at
+	cage.rotation_degrees.y = yaw + 180.0
+	var steel := Twilight.m_steel()
+	var dark := Twilight.m_dark()
+	var yellow := Build.mat(Color(0.86, 0.6, 0.16), 0.5, 0.2, 0.0, "paint")
+	Build.box(cage, Vector3(2.7, 0.3, 2.5), dark, Vector3(0, 0.05, 0))
+	Build.box(cage, Vector3(2.5, 0.06, 2.3), Build.mat(Color(0.4, 0.4, 0.44), 0.6, 0.4, 0.0, "grate"), Vector3(0, 0.22, 0))
+	Build.box(cage, Vector3(2.7, 0.16, 2.5), yellow, Vector3(0, 2.62, 0))
+	Build.box(cage, Vector3(2.4, 0.1, 2.2), dark, Vector3(0, 2.74, 0))
+	for x in [-1.24, 1.24]:
+		for z in [-1.14, 1.14]:
+			Build.box(cage, Vector3(0.17, 2.5, 0.17), steel, Vector3(x, 1.38, z))
+	for k in 7:
+		Build.cyl(cage, 0.035, 2.4, steel, Vector3(-0.93 + k * 0.31, 1.38, -1.14))
+		if k < 6:
+			for x in [-1.24, 1.24]:
+				Build.cyl(cage, 0.035, 2.4, steel, Vector3(x, 1.38, -0.78 + k * 0.31))
+	Build.box(cage, Vector3(2.4, 0.08, 0.08), steel, Vector3(0, 1.3, -1.14))
+	for x in [-1.24, 1.24]:
+		Build.box(cage, Vector3(0.08, 0.08, 2.2), steel, Vector3(x, 1.3, 0))
+	# The front: one fixed side, and the door on its hinge
+	for k in 3:
+		Build.cyl(cage, 0.035, 2.4, steel, Vector3(0.55 + k * 0.25, 1.38, 1.14))
+	Build.box(cage, Vector3(0.1, 2.4, 0.1), steel, Vector3(0.34, 1.38, 1.14))
+	var door := Build.pivot(cage, Vector3(-1.14, 0, 1.14), Vector3(0, -open, 0))
+	for y in [0.34, 1.3, 2.4]:
+		Build.box(door, Vector3(1.42, 0.09, 0.08), steel, Vector3(0.72, y, 0))
+	for k in 6:
+		Build.cyl(door, 0.03, 2.1, steel, Vector3(0.06 + k * 0.27, 1.36, 0))
+	Build.box(door, Vector3(0.3, 0.36, 0.14), yellow, Vector3(1.28, 1.3, 0.02))
+	Build.sphere(door, 0.05, Build.glow(Color(0.35, 1.0, 0.5), 2.0), Vector3(1.28, 1.36, 0.11))
+	if lived_in:
+		Build.box(cage, Vector3(0.95, 0.1, 1.7), Build.mat(Color(0.5, 0.28, 0.34), 0.95, 0.0, 0.0, "quilt"), Vector3(-0.62, 0.3, -0.1), Vector3(0, 6, 0))
+		Build.cyl(cage, 0.09, 0.17, Build.mat(Color(0.8, 0.8, 0.84), 0.35, 0.7), Vector3(0.3, 0.33, -0.7))
+	Build.collider_box(cage, Vector3(2.7, 2.8, 2.5), Vector3(0, 1.4, 0))
 
 func _pz(lift := 0.0) -> Vector3:
 	return Vector3(Twilight.LANTERN.x, Twilight.NORTH_H + lift, Twilight.LANTERN.y)

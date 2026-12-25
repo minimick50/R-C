@@ -260,3 +260,12 @@ static func ground(m: ShaderMaterial, world: String, extra := {}) -> void:
 	g.merge(extra, true)
 	for k in g:
 		m.set_shader_parameter(k, texture(g[k]) if String(k).ends_with("_tex") else g[k])
+	if Cliffs.ROCK.has(world):
+		var paint: Array = Cliffs.PAINT[world]
+		m.set_shader_parameter("rocky", 1.0)
+		m.set_shader_parameter("rock_tint", Cliffs.ROCK[world][1])
+		m.set_shader_parameter("rock_pale", paint[0])
+		m.set_shader_parameter("rock_deep", paint[1])
+		m.set_shader_parameter("rock_strata", paint[2])
+		m.set_shader_parameter("rock_bed", paint[3])
+		m.set_shader_parameter("rock_streaks", paint[4])

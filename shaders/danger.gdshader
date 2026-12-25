@@ -35,7 +35,7 @@ void fragment() {
 			float gone = fill > 0.0 ? smoothstep(fill + 0.015, fill - 0.015, r) : 0.0;
 			float front = fill > 0.0 ? smoothstep(0.2, 0.0, abs(r - fill) * size.x) : 0.0;
 			float hatch = smoothstep(0.42, 0.5, abs(fract((q.x + q.y) * size.x * 0.6 - TIME * 0.35) - 0.5) * 1.6);
-			alpha = 0.14 + 0.1 * hatch + gone * 0.3 + rim * (0.35 + 0.55 * dash) + front * 0.45 + late * 0.18;
+			alpha = 0.3 + 0.1 * hatch + gone * 0.34 + rim * (0.3 + 0.5 * dash) + front * 0.45 + late * 0.18;
 			hot = rim * 0.25 * dash + front * 0.55 + late * 0.2;
 		}
 	} else if (kind == 1) {
@@ -61,10 +61,12 @@ void fragment() {
 			float c = fract(along * size.y * 2.0 / 2.6 - TIME * 1.9 + abs(q.x) * size.x * 0.32);
 			float arrow = smoothstep(0.0, 0.08, c) * smoothstep(0.5, 0.42, c);
 			float gone = fill > 0.0 ? smoothstep(fill + 0.01, fill - 0.01, along) : 0.0;
-			alpha = 0.13 + arrow * 0.32 + gone * 0.22 + rim * 0.7 + late * 0.18;
+			alpha = 0.26 + arrow * 0.3 + gone * 0.2 + rim * 0.6 + late * 0.18;
 			hot = arrow * 0.2 + late * 0.2;
 		}
 	}
-	ALBEDO = mix(tint.rgb, vec3(1.0), clamp(hot, 0.0, 1.0)) * power;
+	// Deep colour in the body and light only where it is hot: on a sunlit floor anything brighter goes pink
+	vec3 deep = tint.rgb * tint.rgb * 0.85;
+	ALBEDO = mix(mix(deep, tint.rgb, clamp(hot * 3.0 + (up > 0.0 ? 0.7 : 0.25), 0.0, 1.0)), vec3(1.0), clamp(hot, 0.0, 1.0)) * power;
 	ALPHA = clamp(alpha * tint.a, 0.0, 0.96);
 }

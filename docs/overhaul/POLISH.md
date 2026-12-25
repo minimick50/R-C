@@ -1,6 +1,6 @@
 # Polish sessions
 
-The game is complete. These sessions make what is there better: worst things first, bugs whenever they are met, and a download that does not grow.
+The game is complete. These sessions make what is there better: worst things first, bugs whenever they are met, and no space wasted.
 
 ## Where things stand
 
@@ -8,7 +8,7 @@ STATE: finished
 SESSION: 0 of 32
 DOING: nothing
 PUBLISHED: main 1fe5302, zip 102,972,308 bytes, sha256 248bda14b7cd1e008f2f220d8b77948735e316c5ccd9d3437a804191e6273483
-NEXT: win back room in the download (see "Size"), then a fresh look at every world
+NEXT: a fresh look at every world, worst first; and see where space is being wasted (see "Size")
 
 Keep these five lines true. Set STATE to `working`, with the session's number, as the first thing after the recovery check, commit it and push it. Set it to `finished` as the last thing. A session that opens on
 `working` knows that the one before it was cut off, and DOING says in the middle of what.
@@ -44,15 +44,18 @@ Times: a session starts a few minutes after the usage window opens and has up to
 
 ## Size
 
-GitHub refuses a file of 104,857,600 bytes or more. The build is at 102,972,308. Aim for 98,000,000 or less, and never publish above 103,500,000. Whatever a new model costs has to be found somewhere else first.
-Places to look: models and textures that nothing uses any more, meshes with more triangles than can be seen, normal maps and textures that compress badly, sounds stored at a higher rate than they need, the same thing stored twice.
-`tools/dev/slim.py`, `repack.py` and `squeeze_scripts.py` do the lossless part already. Prove "no loss" with pictures or `same_test.gd` before and after.
+There is no size target and no limit on what may be added. The point is not to waste space: nothing unused, nothing stored twice, nothing far bigger than it needs to be for how it looks or sounds. Never hold back or cut down a
+good improvement for the sake of a number.
+Look for waste as part of the work: models, textures and sounds that nothing uses, meshes with more triangles than can be seen, textures that compress badly, the same thing kept twice. `tools/dev/slim.py`, `repack.py` and
+`squeeze_scripts.py` do the lossless part already. Prove "no loss" with pictures or `same_test.gd` before and after.
+One fact about the hosting, which is nobody's choice: GitHub refuses any single file of 104,857,600 bytes or more, and `ship.sh` stops there. The build is at 102,972,308. If good work would take it past that and there is no waste left to
+remove, keep the work on main, leave the last build that fits live, and say so plainly in NEXT and to the person whose game it is: how to host a bigger download is for them to decide.
 
 ## Known weak spots
 
 Cross off, add, reorder.
 
-- [ ] Room in the download: at least 5 MB
+- [ ] Wasted space: what is in the build that nobody would miss?
 - [ ] The thirteen extra lands have not been looked at from the air or from behind Jax since they were built
 - [ ] Undermail halls and the ship's cabin: the same look as the worlds now have? light, floors, people
 - [ ] Rivers and chasms on other worlds: does the edge show the squares of the ground, as Oriel's did?

@@ -1,9 +1,9 @@
 #!/bin/bash
 # strip out.png cols w files... : one sheet
 O=$1; C=$2; W=$3; shift 3; @S@/pyenv/bin/python - "$O" $C $W "$@" <<'PY'
-import sys
+import sys, os
 from PIL import Image
-o,c,w=sys.argv[1],int(sys.argv[2]),int(sys.argv[3]); im=[Image.open(f).convert('RGB') for f in sys.argv[4:]]
+o,c,w=sys.argv[1],int(sys.argv[2]),int(sys.argv[3]); im=[Image.open(f).convert('RGB') for f in sys.argv[4:] if os.path.exists(f) or print('missing', f)]
 h=int(w*im[0].height/im[0].width); s=Image.new('RGB',(w*c,h*((len(im)+c-1)//c)))
 for i,x in enumerate(im): s.paste(x.resize((w,h)),(w*(i%c),h*(i//c)))
 s.save(o); print(s.size)

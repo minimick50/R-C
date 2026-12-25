@@ -205,22 +205,11 @@ static func m_pearl() -> Material:
 static func m_hardlight() -> Material:
 	return Build.glow(Color(1.0, 0.82, 0.96, 0.7), 2.0)
 
-static func m_abyss() -> Material:
+static func m_abyss(mist := 0.0, lie := 0.0) -> Material:
 	var m := ShaderMaterial.new()
-	var s := Shader.new()
-	s.code = """
-shader_type spatial;
-render_mode unshaded, cull_disabled;
-void fragment() {
-	vec2 w = UV * vec2(80.0, 3.0);
-	float a = sin(w.x * 0.5 + TIME * 0.4 + sin(w.y * 2.0 + TIME * 0.2) * 2.0) * 0.5 + 0.5;
-	float b = sin(w.x * 1.7 - TIME * 0.3 + w.y * 1.3) * 0.5 + 0.5;
-	vec3 deep = vec3(0.05, 0.12, 0.3);
-	vec3 bright = mix(vec3(0.3, 0.85, 1.0), vec3(0.85, 0.6, 1.0), b);
-	ALBEDO = mix(deep, bright * 1.4, pow(a * b, 1.5));
-}
-"""
-	m.shader = s
+	m.shader = preload("res://shaders/abyss.gdshader")
+	m.set_shader_parameter("mist", mist)
+	m.set_shader_parameter("lie", lie)
 	return m
 
 # ================================================================== builders

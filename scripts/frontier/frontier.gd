@@ -423,7 +423,7 @@ func _veil(on: bool) -> void:
 	if on:
 		for c in get_children():
 			var n := c as Node3D
-			if n and n.visible and n != land and not (n is Enemy) and _hidden_from_afar(n):
+			if n and n.visible and n != land and not n.is_in_group("water_sheet") and not (n is Enemy) and _hidden_from_afar(n):
 				n.visible = false
 				_put_away.append(n)
 		return

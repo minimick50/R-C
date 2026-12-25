@@ -226,7 +226,7 @@ func _build_water() -> void:
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 	var water := MeshInstance3D.new()
 	water.mesh = mesh
-	Water.make(water, 1.6, Color(0.35, 0.88, 0.85), Color(0.08, 0.5, 0.62))
+	Water.make(water, 0.42, Color(0.22, 0.85, 0.86), Color(0.04, 0.46, 0.66))
 	add_child(water)
 	# The Sounding's glowing depths
 	var av := PackedVector3Array()
@@ -250,11 +250,14 @@ func _build_water() -> void:
 	arr2[Mesh.ARRAY_INDEX] = ai
 	var am := ArrayMesh.new()
 	am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr2)
-	var abyss := MeshInstance3D.new()
-	abyss.mesh = am
-	abyss.material_override = Tidelands.m_abyss()
-	abyss.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(abyss)
+	# Its floor, and thin sheets of mist hanging over it
+	for k in 4:
+		var abyss := MeshInstance3D.new()
+		abyss.mesh = am
+		abyss.material_override = Tidelands.m_abyss([0.0, 0.55, 0.42, 0.3][k], k)
+		abyss.position.y = [0.0, 9.0, 17.0, 25.0][k]
+		abyss.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(abyss)
 	for i in 8:
 		var x2 := -175.0 + i * 50.0
 		Build.light(self, Vector3(x2, -6.0, Tidelands.rift_z(x2)), Color(0.5, 0.85, 1.0), 2.0, 18.0)
@@ -274,9 +277,28 @@ func _build_scenery() -> void:
 		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		var cap := Build.sphere(self, rad * 0.7, Build.mat(Color(0.4, 0.75, 0.5), 0.8), base + Vector3(0, hgt, 0), Vector3(1, 0.4, 1), 10)
 		cap.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	# The open sea round it all
-	var sea := Build.box(self, Vector3(1400, 0.1, 1400), Build.mat(Color(0.12, 0.55, 0.68), 0.1, 0.2), Vector3(0, -0.3, 0))
+	# The open sea beyond the cliffs. Not under the shallows, whose own floor is there to be seen
+	var land := Frontier.plan("oriel")
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	st.set_normal(Vector3.UP)
+	var by := 20.0
+	for ix in range(-35, 35):
+		for iz in range(-35, 35):
+			var c := Rect2(ix * by, iz * by, by, by)
+			if c.intersects(Rect2(-200, -200, 400, 400)) or c.intersects(Rect2(land.mid - Vector2.ONE * land.half, Vector2.ONE * land.half * 2.0)):
+				continue
+			for q in [[0, 0], [1, 0], [1, 1], [0, 0], [1, 1], [0, 1]]:
+				st.add_vertex(Vector3(c.position.x + q[0] * by, 0, c.position.y + q[1] * by))
+	for r: Rect2 in [Rect2(-3000, -3000, 6000, 2300), Rect2(-3000, 700, 6000, 2300), Rect2(-3000, -700, 2300, 1400), Rect2(700, -700, 2300, 1400)]:
+		for q in [[0, 0], [1, 0], [1, 1], [0, 0], [1, 1], [0, 1]]:
+			st.add_vertex(Vector3(r.position.x + q[0] * r.size.x, 0, r.position.y + q[1] * r.size.y))
+	var sea := MeshInstance3D.new()
+	sea.mesh = st.commit()
+	sea.material_override = Build.mat(Color(0.12, 0.55, 0.68), 0.1, 0.2)
+	sea.position.y = -0.25
 	sea.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(sea)
 	# A ringed gas giant in the sky
 	_moon = Node3D.new()
 	add_child(_moon)

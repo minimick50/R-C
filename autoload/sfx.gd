@@ -108,7 +108,7 @@ func carry(k: float) -> void:
 func has(id: String) -> bool:
 	return _index.has(id) or sounds.has(id) or ALIAS.has(id)
 
-## Picks a clip (never the same variant twice running). Returns [stream, dB] or an empty array.
+## Picks a clip (never the same variant twice running). Returns [stream, dB, where in it to begin] or an empty array.
 func _pick(id: String) -> Array:
 	var gain := 0.0
 	if ALIAS.has(id):
@@ -125,9 +125,12 @@ func _pick(id: String) -> Array:
 			_clips[path] = load(path)
 		# Takes of one sound are not equally loud as recorded: see tools/audio/level_sfx.py
 		var trim: Array = _index[id].get("trim", [])
-		return [_clips[path], gain + float(_index[id]["gain"]) + (float(trim[k - 1]) if k <= trim.size() else 0.0)]
+		# And some swell up before the blow comes: see tools/audio/start_sfx.py
+		var from: Array = _index[id].get("from", [])
+		return [_clips[path], gain + float(_index[id]["gain"]) + (float(trim[k - 1]) if k <= trim.size() else 0.0),
+			float(from[k - 1]) if k <= from.size() else 0.0]
 	if sounds.has(id):
-		return [sounds[id], gain]
+		return [sounds[id], gain, 0.0]
 	return []
 
 ## Many copies of one sound in the same instant only add noise, so near-identical starts are dropped.
@@ -158,7 +161,7 @@ func play(id: String, volume_db := 0.0, pitch := 1.0) -> void:
 	p.stream = c[0]
 	p.volume_db = volume_db + float(c[1])
 	p.pitch_scale = clampf(pow(pitch, 0.7) * randf_range(0.95, 1.05), 0.3, 3.0)
-	p.play()
+	p.play(c[2])
 
 func play_at(id: String, pos: Vector3, volume_db := 0.0, pitch := 1.0) -> void:
 	var cam := get_viewport().get_camera_3d()
@@ -175,7 +178,7 @@ func play_at(id: String, pos: Vector3, volume_db := 0.0, pitch := 1.0) -> void:
 	p.global_position = pos
 	p.volume_db = volume_db + float(c[1]) + 3.0
 	p.pitch_scale = clampf(pow(pitch, 0.7) * randf_range(0.94, 1.06), 0.3, 3.0)
-	p.play()
+	p.play(c[2])
 
 ## A held sound such as a beam or a glide. Call it every frame with on = true; it fades in and out by itself.
 func loop(key: String, id: String, on: bool, volume_db := -6.0, pitch := 1.0) -> void:
@@ -220,7 +223,7 @@ func coin() -> void:
 	p.stream = c[0]
 	p.volume_db = -6.0 + float(c[1])
 	p.pitch_scale = pow(2.0, float(steps[mini(_coin_n, steps.size() - 1)]) / 12.0) * 0.9
-	p.play()
+	p.play(c[2])
 
 func _set_bed(kind: String) -> void:
 	for b in _beds:

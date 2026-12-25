@@ -448,6 +448,7 @@ static func ruins(parent: Node3D, c: Vector3) -> Dictionary:
 	# Door facing the courtyard (+X)
 	var door := Build.box(dome, Vector3(0.3, 4.4, 3.3), Build.glow(Color(1.0, 0.55, 0.2), 1.5), Vector3(8.9, 2.2, 0))
 	door.name = "Door"
+	door.material_override = Finish.barrier(Color(1.0, 0.5, 0.16), Vector3(0.3, 4.4, 3.3))
 	out["dome_door"] = dome.position + Vector3(10.6, 1.0, 0)
 	out["dome_door_mesh"] = door
 	# Broken pillars inside and around

@@ -719,7 +719,7 @@ func _set_seal(on: bool) -> void:
 
 func _light_heart(animate: bool) -> void:
 	var seed_core: MeshInstance3D = heart["seed"]
-	seed_core.material_override = Build.glow(Color(0.6, 1.0, 0.85), 4.0)
+	seed_core.material_override = Surf.crystal(Color(0.5, 1.0, 0.82), 2.4)
 	var k := 0
 	for l in heart["lights"]:
 		var b := l as MeshInstance3D

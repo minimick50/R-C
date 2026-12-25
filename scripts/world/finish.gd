@@ -104,13 +104,7 @@ static func run(scene: Node) -> void:
 		var s := mi.mesh.get_aabb().size
 		if s.y < 3.0 or maxf(s.x, s.z) < 4.0 or minf(s.x, s.z) > 1.5 or mi.mesh.surface_get_array_len(0) > 260:
 			continue
-		var b := ShaderMaterial.new()
-		b.shader = preload("res://shaders/barrier.gdshader")
-		var c := m.albedo_color
-		var top := maxf(c.r, maxf(c.g, maxf(c.b, 0.01)))
-		b.set_shader_parameter("tint", Color(c.r / top, c.g / top, c.b / top))
-		b.set_shader_parameter("extent", s)
-		mi.material_override = b
+		mi.material_override = barrier(m.albedo_color, s)
 	var dot := load("res://assets/fx/glow.png")
 	for n in scene.find_children("*", "CPUParticles3D", true, false):
 		var p := n as CPUParticles3D
@@ -120,3 +114,12 @@ static func run(scene: Node) -> void:
 			m.albedo_texture = dot
 			m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 			(p.mesh as QuadMesh).size *= 2.0
+
+## A pane of force of this size: a net of hexagons that shimmers, denser at the edges.
+static func barrier(c: Color, size: Vector3) -> ShaderMaterial:
+	var b := ShaderMaterial.new()
+	b.shader = preload("res://shaders/barrier.gdshader")
+	var top := maxf(c.r, maxf(c.g, maxf(c.b, 0.01)))
+	b.set_shader_parameter("tint", Color(c.r / top, c.g / top, c.b / top))
+	b.set_shader_parameter("extent", size)
+	return b

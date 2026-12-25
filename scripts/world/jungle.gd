@@ -880,7 +880,7 @@ func _on_boss_defeated() -> void:
 	Sfx.set_music("explore")
 	Game.advance_quest("observatory")
 	_set_gate(true)
-	ruins["dome_door_mesh"].material_override = Build.glow(Color(0.35, 0.95, 1.0), 1.5)
+	ruins["dome_door_mesh"].material_override = Finish.barrier(Color(0.35, 0.95, 1.0), Vector3(0.3, 4.4, 3.3))
 	Game.say("Pip", "Excavator down! Ilsa's life signs are inside the dome - the door's unlocked.")
 	Pickup.drop(self, boss.global_position + Vector3.UP * 3.0, "thorns", 6)
 

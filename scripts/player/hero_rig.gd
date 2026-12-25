@@ -67,6 +67,13 @@ var _cheer_t := -1.0
 var _pose_w := 0.0
 var _slide_w := 0.0
 var _slam_w := 0.0
+var _skid_t := 9.0              # since he dug his heels in
+var _habit := ""                # what he is doing with himself while nobody moves him
+var _habit_t := 0.0
+var _habit_w := 0.0
+var _habit_in := 6.0            # seconds to the next
+var _dice := RandomNumberGenerator.new()
+const HABITS := {"hip": 4.6, "scratch": 2.7, "pack": 2.2, "wrist": 3.4, "look": 3.4, "tap": 3.0}
 
 ## Builds the model and points the Humanoid's hips/torso/head/arm/leg/hand nodes at its bones.
 func build(style: Dictionary, h: Humanoid) -> void:
@@ -135,12 +142,15 @@ func _hang_points(h: Humanoid, palm: Vector3, style: Dictionary) -> void:
 
 ## Bends the left arm so that its palm meets a point on the gun, whatever the rest of the body is doing.
 func _reach(at: Node3D, w: float) -> void:
-	var ua: int = bone["upper_arm_l"]
-	var fa: int = bone["forearm_l"]
-	var ha: int = bone["hand_l"]
 	var inv := skel.global_transform.affine_inverse()
-	var goal := inv * at.global_position
-	var up := (inv.basis * at.global_basis.y).normalized()
+	_arm(-1.0, inv * at.global_position, (inv.basis * at.global_basis.y).normalized(), w)
+
+## Puts a palm (-1 the left, 1 the right) at a place on or about the body, facing `up`; the elbow finds its own way.
+func _arm(side: float, goal: Vector3, up: Vector3, w: float) -> void:
+	var which := "l" if side < 0.0 else "r"
+	var ua: int = bone["upper_arm_" + which]
+	var fa: int = bone["forearm_" + which]
+	var ha: int = bone["hand_" + which]
 	var s := skel.get_bone_global_pose(ua).origin
 	var l1 := skel.get_bone_global_rest(ua).origin.distance_to(skel.get_bone_global_rest(fa).origin)
 	var l2 := skel.get_bone_global_rest(fa).origin.distance_to(skel.get_bone_global_rest(ha).origin)
@@ -151,12 +161,12 @@ func _reach(at: Node3D, w: float) -> void:
 	var to := wrist - s
 	var d := clampf(to.length(), absf(l1 - l2) + 0.02, l1 + l2 - 0.004)
 	to = to.normalized()
-	var out := Vector3(-0.75, -0.65, -0.1)
+	var out := Vector3(0.75 * side, -0.65, -0.1)
 	out = (out - to * out.dot(to)).normalized()
 	var a := acos(clampf((l1 * l1 + d * d - l2 * l2) / (2.0 * l1 * d), -1.0, 1.0))
 	var elbow := s + (to * cos(a) + out * sin(a)) * l1
 	wrist = s + to * d
-	var rest_u := Vector3(-0.70711, -0.70711, 0)
+	var rest_u := Vector3(0.70711 * side, -0.70711, 0)
 	var bend0 := rest_u.cross(Vector3.BACK)
 	var u1 := (elbow - s).normalized()
 	var u2 := (wrist - elbow).normalized()
@@ -166,7 +176,7 @@ func _reach(at: Node3D, w: float) -> void:
 	bend = bend.normalized()
 	_turn(ua, s, _frame(u1, bend) * _frame(rest_u, bend0).inverse(), w)
 	_turn(fa, elbow, _frame(u2, bend) * _frame(rest_u, bend0).inverse(), w)
-	_turn(ha, wrist, _frame(across, up) * _frame(rest_u, Vector3(0.70711, -0.70711, 0)).inverse(), w)
+	_turn(ha, wrist, _frame(across, up) * _frame(rest_u, Vector3(-0.70711 * side, -0.70711, 0)).inverse(), w)
 
 func _frame(u: Vector3, v: Vector3) -> Basis:
 	return Basis(u, v, u.cross(v))
@@ -179,6 +189,109 @@ func _turn(b: int, at: Vector3, turn: Basis, w: float) -> void:
 
 func cheer() -> void:
 	_cheer_t = 0.0
+
+## Stops from a run: heels in, weight back, arms out.
+func skid() -> void:
+	_skid_t = 0.0
+
+func _skid_pose(delta: float, grounded: bool) -> void:
+	_skid_t += delta
+	if _skid_t > 0.6 or not grounded:
+		return
+	var w := smoothstep(0.0, 0.07, _skid_t) * (1.0 - smoothstep(0.24, 0.6, _skid_t))
+	_sample("land", 0.06, w * 0.55, _all)
+	_premul(bone["hips"], Quaternion(Vector3.UP, 0.3 * w))
+	_premul(bone["spine"], Quaternion(Vector3.UP, -0.2 * w) * Quaternion(Vector3.RIGHT, -0.34 * w))
+	_premul(bone["head"], Quaternion(Vector3.RIGHT, 0.22 * w))
+	_premul(bone["thigh_l"], Quaternion(Vector3.RIGHT, -0.5 * w))
+	_premul(bone["shin_l"], Quaternion(Vector3.RIGHT, -0.4 * w))
+	_premul(bone["upper_arm_r"], Quaternion(Vector3.BACK, 0.6 * w))
+	_premul(bone["upper_arm_l"], Quaternion(Vector3.BACK, -0.7 * w))
+
+## Nobody stands like a post for long. After a while without anything to do he finds something, and drops it the moment he is needed.
+func _habits(delta: float, h: Humanoid) -> void:
+	var calm := h.grounded and h.speed < 0.05 and _shuffle < 0.15 and _close and not h.talking and not h.aiming and h._attack_t < 0.0 and h._hurt_t <= 0.0 \
+			and h.pose == "" and _cheer_t < 0.0 and h.flip_t < 0.0 and not h.sliding and h.plants and (h.watching == null or not hero_like())
+	if not calm:
+		_habit_in = maxf(_habit_in, 5.0)
+	elif _habit == "":
+		_habit_in -= delta
+		if _habit_in <= 0.0:
+			var all := habits(h)
+			_habit_in = _dice.randf_range(4.0, 9.0) if hero_like() else _dice.randf_range(9.0, 24.0)
+			if all.size():
+				_habit = all[_dice.randi() % all.size()]
+				_habit_t = 0.0
+	if _habit == "":
+		return
+	_habit_t += delta
+	var on: bool = calm and _habit_t < HABITS[_habit]
+	_habit_w = move_toward(_habit_w, 1.0 if on else 0.0, delta * (2.6 if calm else 8.0))
+	if not on and _habit_w <= 0.0:
+		_habit = ""
+		return
+	var w := smoothstep(0.0, 1.0, _habit_w)
+	var t := _habit_t
+	match _habit:
+		"hip":
+			_premul(bone["hips"], Quaternion(Vector3.BACK, -0.07 * w))
+			_premul(bone["spine"], Quaternion(Vector3.BACK, 0.11 * w))
+			_premul(bone["head"], Quaternion(Vector3.UP, 0.42 * sin(clampf((t - 0.8) / 3.0, 0.0, 1.0) * TAU) * w))
+		"scratch":
+			_premul(bone["spine"], Quaternion(Vector3.BACK, 0.05 * w))
+			_premul(bone["neck"], Quaternion(Vector3.BACK, 0.10 * w))
+			_premul(bone["head"], Quaternion(Vector3.BACK, 0.14 * w) * Quaternion(Vector3.RIGHT, -0.08 * w))
+		"pack":
+			var hitch := sin(clampf((t - 0.75) / 0.5, 0.0, 1.0) * PI)
+			_premul(bone["spine"], Quaternion(Vector3.RIGHT, (0.10 - 0.16 * hitch) * w))
+			_pos[bone["hips"]] += Vector3(0, 0.025 * hitch * w, 0)
+			if t > 0.75 and t - delta <= 0.75:
+				_pack_v += 4.0
+		"wrist":
+			# What the display on his gauntlet has to say; and then, a glance at the way ahead
+			var up := smoothstep(2.1, 2.5, t)
+			_premul(bone["spine"], Quaternion(Vector3.RIGHT, 0.07 * w))
+			_premul(bone["neck"], Quaternion(Vector3.RIGHT, 0.12 * w * (1.0 - up)))
+			_premul(bone["head"], Quaternion(Vector3.UP, -0.16 * w * (1.0 - up)) * Quaternion(Vector3.RIGHT, 0.26 * w * (1.0 - up)))
+		"look":
+			var turn := sin(clampf(t / 3.0, 0.0, 1.0) * TAU) * w
+			_premul(bone["spine"], Quaternion(Vector3.UP, 0.22 * turn))
+			_premul(bone["neck"], Quaternion(Vector3.UP, 0.25 * turn))
+			_premul(bone["head"], Quaternion(Vector3.UP, 0.42 * turn))
+		"tap":
+			_premul(bone["foot_r"], Quaternion(Vector3.RIGHT, -0.42 * maxf(sin(t * 11.0), 0.0) * w))
+			_premul(bone["hips"], Quaternion(Vector3.BACK, 0.05 * w))
+			_premul(bone["spine"], Quaternion(Vector3.BACK, -0.08 * w))
+
+## The hands, once the rest of the body is where it is to be.
+func _habit_hands() -> void:
+	if _habit == "" or _habit_w <= 0.0:
+		return
+	var w := smoothstep(0.0, 1.0, _habit_w)
+	match _habit:
+		"hip", "tap":
+			var hips := skel.get_bone_global_pose(bone["hips"])
+			var chest := skel.get_bone_global_pose(bone["chest"]).origin
+			_arm(-1.0, hips.origin.lerp(chest, 0.2) + hips.basis.orthonormalized() * Vector3(-_girth, 0, 0.03), Vector3(1, 0, 0), w)
+		"scratch":
+			var head := skel.get_bone_global_pose(bone["head"]) * skel.get_bone_global_rest(bone["head"]).affine_inverse()
+			_arm(-1.0, head * Vector3(-0.31, 1.93, 0.06 + sin(_habit_t * 17.0) * 0.03), Vector3(1, 0, 0), w)
+		"pack":
+			var chest := skel.get_bone_global_pose(bone["chest"]) * skel.get_bone_global_rest(bone["chest"]).affine_inverse()
+			_arm(-1.0, chest * Vector3(-0.17, 1.42 - 0.03 * sin(clampf((_habit_t - 0.75) / 0.5, 0.0, 1.0) * PI), 0.17), Vector3(0.2, 0, -1).normalized(), w)
+		"wrist":
+			var chest := skel.get_bone_global_pose(bone["chest"]) * skel.get_bone_global_rest(bone["chest"]).affine_inverse()
+			_arm(-1.0, chest * Vector3(0.02, 1.36, 0.36), Vector3(0, -0.9, -0.44).normalized(), w)
+
+## Jax, and not one of the people.
+func hero_like() -> bool:
+	return true
+
+var _girth := 0.21              # from the middle to where a hand rests on the hip
+
+## What this one does while waiting.
+func habits(_h: Humanoid) -> Array:
+	return HABITS.keys()
 
 func _show(n: String, on: bool) -> void:
 	var m := root.find_child(n, true, false) as Node3D
@@ -513,6 +626,8 @@ func _update_pose(delta: float, h: Humanoid) -> void:
 		_premul(bone["upper_arm_r"], Quaternion(Vector3.BACK, (0.75 + wob) * _slide_w))
 		_premul(bone["upper_arm_l"], Quaternion(Vector3.BACK, (-0.85 + wob) * _slide_w))
 
+	_skid_pose(delta, grounded)
+	_habits(delta, h)
 	if h.pose == "kneel":
 		_pose_w = move_toward(_pose_w, 1.0, delta * 3.0)
 	else:
@@ -587,6 +702,7 @@ func _update_pose(delta: float, h: Humanoid) -> void:
 	_plant(delta, h)
 	if h.hold and _aim_w > 0.02 and h._attack_t < 0.0:
 		_reach(h.hold, _aim_w)
+	_habit_hands()
 
 	# Mouth and squash-and-stretch
 	if head_mesh and _talk_shape >= 0:

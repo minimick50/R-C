@@ -66,6 +66,7 @@ var wind := Vector3.ZERO         # the stream of air an open glider is in, set a
 var weight := 1.0                # less than 1 inside a FloatField, which sets it afresh every step
 var _launch_t := 0.0
 var _pad_brake := 0.0
+var _skid_in := 0.0
 
 # Weight: shoves and lunges are kept apart from steering so that they are not cancelled at once
 var _impulse := Vector3.ZERO
@@ -646,6 +647,11 @@ func _step(delta: float) -> void:
 				if hv.length() > 7.0:
 					FX.dust(global_position, 3, 0.45)
 			hv = hv.move_toward(target, a * delta)
+			_skid_in -= delta
+			if is_on_floor() and not swimming and wish.length() < 0.05 and model.speed > 6.2 and hv.length() < model.speed - 0.3 and _skid_in <= 0.0:
+				_skid_in = 0.6
+				model.skid()
+				FX.dust(global_position + Basis(Vector3.UP, _facing) * Vector3(0, 0.05, 0.3), 4, 0.4)
 	if wind != Vector3.ZERO:
 		if gliding:
 			hv = hv.move_toward(Vector3(wind.x, 0, wind.z) + wish * 5.0, 45.0 * delta)

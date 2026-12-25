@@ -93,6 +93,11 @@ func cheer() -> void:
 	if _rig:
 		_rig.cheer()
 
+## Heels in, at the end of a run.
+func skid() -> void:
+	if _rig:
+		_rig.skid()
+
 func _process(delta: float) -> void:
 	if _rig == null:
 		return

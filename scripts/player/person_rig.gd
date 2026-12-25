@@ -57,6 +57,15 @@ var _stance := ""
 var _stance_w := 0.0
 var _splay := 0.0
 
+func hero_like() -> bool:
+	return false
+
+## They have a way of standing already, and their hands are busy with that.
+func habits(h: Humanoid) -> Array:
+	if h.watching:
+		return []
+	return ["look"]
+
 func build(style: Dictionary, h: Humanoid) -> void:
 	kind = style.get("kind", "frog")
 	frame = style.get("frame", "mid")

@@ -174,7 +174,8 @@ func _wall(n: Node3D, body: StaticBody3D, a: Vector2, b: Vector2, y0: float, y1:
 		var w := Build.box(n, size, _mat[part[2]], Vector3(m.x, (lo + hi) * 0.5, m.y))
 		w.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	if y0 < 2.5 and y1 > 2.7:
-		var strip := Build.box(n, Vector3(0.86, 0.16, d.length()) if along_z else Vector3(d.length(), 0.16, 0.86), _mat["brass"], Vector3(m.x, 2.6, m.y))
+		var strip := Build.box(n, Vector3(0.86, 0.16, d.length() + 0.03) if along_z else Vector3(d.length() + 0.03, 0.16, 0.86),
+			_mat["brass"], Vector3(m.x, 2.6, m.y))
 		strip.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	Build.collider_box(body, Vector3(0.7, y1 - y0, d.length()) if along_z else Vector3(d.length(), y1 - y0, 0.7), Vector3(m.x, (y0 + y1) * 0.5, m.y))
 

@@ -1,6 +1,7 @@
 extends RefCounted
 ## Flat faces of two different colours that lie in the same plane and overlap: which of them shows is a matter of chance, and it flickers as one
 ## walks by. Looks at everything made of boards (Build.box), before it is joined. CC_WORLD=list. Prints the largest, by who made them.
+## CC_IN=undermail or cabin: in the sorting station under that world, or aboard the ship.
 const NEAR := 0.0025
 func run(L) -> void:
 	L.get_viewport().disable_3d = true
@@ -9,10 +10,25 @@ func run(L) -> void:
 		var w = await L.level(id, {"wait": 6.0, "hud": false, "flags": [id + "_intro", "intro_done"]})
 		await L.skip()
 		await L.wait(4.0)
+		var inside := OS.get_environment("CC_IN")
+		var from: Node = w
+		if inside == "undermail":
+			for n in w.get_children():
+				if n is Undermail: from = n
+			from.enter()
+			await L.wait(4.0)
+			await L.skip()
+			from = from.vault
+		elif inside == "cabin":
+			w.player.global_position = (w.markers["ship_hatch"] as Node3D).global_position + Vector3(-3, 0.3, 0)
+			await L.wait(0.3)
+			w.get_node("Cabin").enter()
+			await L.wait(3.0)
+			from = w.get_node("Cabin").room
 		var faces := []
 		var solids := {}
 		var bins := {}
-		for m: MeshInstance3D in w.find_children("*", "MeshInstance3D", true, false):
+		for m: MeshInstance3D in from.find_children("*", "MeshInstance3D", true, false):
 			if m.mesh == null or not m.is_visible_in_tree() or not (m.mesh is BoxMesh or m.mesh.has_meta("box")) or m.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY: continue
 			var mat := m.get_active_material(0)
 			if mat is BaseMaterial3D and mat.transparency != 0 or mat is ShaderMaterial and mat.shader.resource_path.get_file() in ["shield.gdshader", "water.gdshader"]: continue
@@ -65,8 +81,10 @@ func run(L) -> void:
 					for s in [Vector2.ZERO, 0.8, -0.8]:
 						var p2: Vector2 = spot if s is Vector2 else spot.lerp(poly[0] if s > 0.0 else poly[poly.size() / 2], 0.8)
 						var p: Vector3 = a["at"] + e1 * p2.x + e2 * p2.y + a["n"] * 0.012
-						if w.has_method("ground_y") and p.y < w.ground_y(p.x, p.z): continue
-						if p.y < Terrain.height_at(p.x, p.z) and not id in ["halcyon", "seren"]: continue
+						if inside != "":
+							pass
+						elif w.has_method("ground_y") and p.y < w.ground_y(p.x, p.z): continue
+						if inside == "" and p.y < Terrain.height_at(p.x, p.z) and not id in ["halcyon", "seren"]: continue
 						var hid := false
 						for t: Transform3D in solids.get(Vector2i(int(floor(p.x / 6.0)), int(floor(p.z / 6.0))), []):
 							var l := t.affine_inverse() * p

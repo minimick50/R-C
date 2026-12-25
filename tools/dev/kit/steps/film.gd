@@ -14,6 +14,7 @@ func run(L) -> void:
 		var times := OS.get_environment("CC_AT").split(",")
 		var t := 0.0
 		var k := 0
+		L.smooth()
 		vp.disable_3d = true
 		while k < times.size():
 			await tree.process_frame

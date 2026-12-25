@@ -187,7 +187,7 @@ func _build() -> void:
 	Build.box(room, Vector3(3.6, 3.0, 0.16), Build.mat(Color(0.93, 0.46, 0.13), 0.45, 0.1, 0.0, "paint"), Vector3(0, 1.5, 0.1))
 	Build.box(room, Vector3(3.1, 2.6, 0.2), steel, Vector3(0, 1.4, 0.13))
 	for x in [-0.8, 0.8]:
-		Build.box(room, Vector3(0.14, 2.6, 0.26), brass, Vector3(x, 1.4, 0.14))
+		Build.box(room, Vector3(0.14, 2.62, 0.26), brass, Vector3(x, 1.4, 0.14))
 	Build.label(room, "MIND THE RAMP. IT DOES NOT MIND YOU.", Vector3(0, 3.35, 0.09), Color(1.0, 0.86, 0.5), 26, false)
 	# Freight either side of it
 	for g in [["parcel_stack", -3.0, 1.0, 20.0, 0.62, Vector3(1.8, 1.8, 1.2)],

@@ -74,7 +74,7 @@ Cross off, add, reorder.
 
 - [x] Wasted space: looked at on 25 December. Every model, picture and sound is used by something and nothing is stored twice
 - [x] The thirteen extra lands: all looked at on 25 December, the five weakest rebuilt. Oriel, Solenne, Tessaly, Embrys, Vesper and Verdance hold up; Kaldra still has empty corners in the south and far west
-- [ ] Undermail halls: floors tiled on 25 December; look at the halls with machines, the pits, and the people. The ship's cabin has not been looked at
+- [ ] Undermail halls: floors tiled on 25 December; look at the halls with machines, the pits, and the people. The ship's cabin is good as it is (the bunting is plain until the pastimes are won)
 - [ ] Rivers and chasms on other worlds: does the edge show the squares of the ground, as Oriel's did?
 - [ ] Bosses, all thirteen: does each fight read clearly, is it fair, does it look as good as its arena
 - [ ] Combat feel: hits, knock-back, sounds, enemies that are only a nuisance

@@ -8,7 +8,7 @@ STATE: finished
 SESSION: 4 of 32
 DOING: nothing
 PUBLISHED: main 438e9f0; first zip 76,336,526 bytes, sha256 839bd180dedd4ce34eb8e269ab1e4daff12f75b104f0131765bc2adb3d9d789a; second zip 59,613,589 bytes, sha256 9b5028c3f74b462b201d7780c4994e9c97b4ca939fc8360f794bee7b2b84d6eb
-NEXT: if main is ahead of PUBLISHED, test and publish that first; then the extra lands from behind Jax with the new rock and skies (`survey.sh` shows the old lands only), little pyramids of ground at the foot of steep slopes (Haven's gorge, Vesper's Eye), people and robots far away drawn in fewer pieces
+NEXT: if main is ahead of PUBLISHED, test and publish that first; then the towns' new quarters and the Undermail from behind Jax with the new light and fire, people and robots far away drawn in fewer pieces
 
 Keep these five lines true. Set STATE to `working`, with the session's number, as the first thing after the recovery check, commit it and push it. Set it to `finished` as the last thing. A session that opens on
 `working` knows that the one before it was cut off, and DOING says in the middle of what.
@@ -96,7 +96,7 @@ Cross off, add, reorder.
 - [x] Skies: since session 4 every moon and planet is a real one (`far_world.gd`)
 - [x] Fire: campfires, braziers and the Cinder Organ burn and crackle since session 4 (`fire.gd`)
 - [x] Footsteps: they sound like what is under them, all of it, since session 4 (`underfoot.gd`, `treads.gd`)
-- [ ] Little pyramids of ground at the foot of steep slopes, where the grid of the land is too coarse: Haven's gorge, Vesper's Eye
+- [x] Little pyramids of ground at the foot of steep slopes: gone since session 4, each square of the land is cut along its better diagonal (`Groundwork._cut`)
 - [ ] The engine's mixer can bring the game down once in some thirty hours of sped-up play (see "Rare crash" in PROGRESS.md). Fewer changes of volume make it rarer
 - [x] Dead code and unused assets: `unused.py` finds none (25 December)
 

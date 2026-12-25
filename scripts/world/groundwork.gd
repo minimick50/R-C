@@ -12,7 +12,7 @@ var tone: Callable                # (x, z, height, how level it is, 0 to 1) -> C
 var _heights: Array[PackedFloat32Array] = []
 var _normals: Array[PackedVector3Array] = []
 var _colors: Array[PackedColorArray] = []
-static var _index := {}           # res -> the corners of its triangles, the same for every sheet of that size
+var _cuts: Array[PackedInt32Array] = []
 
 ## Returns the mesh, and the triangles for something solid of the same shape. x and z: its first corner (not as a Vector2, which would round them).
 static func sheet(res_: int, x: float, z: float, step_: float, height_: Callable, tone_: Callable, beyond_ := false) -> Dictionary:
@@ -39,6 +39,8 @@ func _make() -> Dictionary:
 		_heights[n + 1] = _heights[n]
 	tone.call(x0, z0, _heights[1][1], 1.0)
 	_together(_dress, n)
+	_cuts.resize(res)
+	_together(_cut, res)
 	var verts := PackedVector3Array()
 	var normals := PackedVector3Array()
 	var colors := PackedColorArray()
@@ -50,7 +52,9 @@ func _make() -> Dictionary:
 			verts[iz * n + ix] = Vector3(x0 + ix * step, row[ix + 1], z)
 		normals.append_array(_normals[iz])
 		colors.append_array(_colors[iz])
-	var index := _corners(res)
+	var index := PackedInt32Array()
+	for row in _cuts:
+		index.append_array(row)
 	var faces := PackedVector3Array()
 	faces.resize(index.size())
 	for i in index.size():
@@ -99,17 +103,20 @@ func _dress(iz: int) -> void:
 	_normals[iz] = normals
 	_colors[iz] = colors
 
-static func _corners(res_: int) -> PackedInt32Array:
-	if not _index.has(res_):
-		var n := res_ + 1
-		var out := PackedInt32Array()
-		out.resize(res_ * res_ * 6)
-		var i := 0
-		for iz in res_:
-			for ix in res_:
-				var a := iz * n + ix
-				for c in [a, a + 1, a + n, a + 1, a + n + 1, a + n]:
-					out[i] = c
-					i += 1
-		_index[res_] = out
-	return _index[res_]
+## The corners of the triangles in one row of squares. Each square is cut along whichever diagonal is nearer to level: cut all the same way, a steep
+## slope that runs across them has a row of little pyramids at its foot.
+func _cut(iz: int) -> void:
+	var n := res + 1
+	var above := _heights[iz + 1]
+	var below := _heights[iz + 2]
+	var out := PackedInt32Array()
+	out.resize(res * 6)
+	var i := 0
+	for ix in res:
+		var a := iz * n + ix
+		var one := absf(above[ix + 2] - below[ix + 1])
+		var other := absf(above[ix + 1] - below[ix + 2])
+		for c in ([a, a + 1, a + n, a + 1, a + n + 1, a + n] if one <= other + 0.02 else [a, a + 1, a + n + 1, a, a + n + 1, a + n]):
+			out[i] = c
+			i += 1
+	_cuts[iz] = out

@@ -305,3 +305,5 @@ Looked at all thirteen extra lands from behind Jax and from the air (`lands.sh w
 - **Too near the camera**: `Player._stand_aside` thins Jax out in dots from 2.15 m on (`thin.gdshaderinc`, the alpha of `fx_tint`) before he is left out of the picture at 1.5 m. Plain transparency showed his eyes and teeth from behind.
 - **The star chamber** on Tessaly: `gate.gdshader` (awake 0 or 1) stands in the gate. **Haven**: the founders' stone (`_founders`). **Meridian**: real cages (`_cage`).
 - **Fires crackle**: `assets/sfx/amb_fire_1.ogg`, made by `tools/audio/fire.py`; volume by the distance to the nearest one that burns, eight times a second.
+- **Extra lands seen again** from behind Jax (`pic lands2`): basalt in the lands of Embrys and Vesper had no tint and stood there beige; steep ground was glossier in the rain than the rock beside it.
+- `Groundwork._cut()`: every square of ground is cut along the diagonal that is nearer to level, drawn and solid alike.

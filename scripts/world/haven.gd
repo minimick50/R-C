@@ -139,14 +139,14 @@ func _build_environment() -> void:
 func _set_evening() -> void:
 	## The homecoming party: a warm low sun and the lanterns lit.
 	sun.light_color = Color(1.0, 0.7, 0.45)
-	sun.light_energy = 0.9
+	sun.light_energy = Grade.lit(self, 2, 0.9)
 	sun.rotation_degrees = Vector3(-16, 60, 0)
 	var sm := env.sky.sky_material as ProceduralSkyMaterial
 	sm.sky_top_color = Color(0.25, 0.3, 0.55)
 	sm.sky_horizon_color = Color(1.0, 0.65, 0.42)
 	sm.ground_horizon_color = Color(0.8, 0.55, 0.42)
 	env.fog_light_color = Color(0.9, 0.62, 0.48)
-	env.ambient_light_energy = 0.7
+	env.ambient_light_energy = Grade.lit(self, 1, 0.8)
 	for l in lanterns:
 		(l as MeshInstance3D).visible = true
 

@@ -68,7 +68,6 @@ func _shade(delta: float) -> void:
 				_env = n.environment
 		if _env == null:
 			return
-		_base = {"amb": _env.ambient_light_energy, "sun": w.sun.light_energy, "fog": _env.fog_density, "col": _env.fog_light_color}
 	var at_: Vector3 = w.player.global_position
 	var goal := 0.0
 	if inside(at_.x, at_.z, 1.0):
@@ -79,6 +78,8 @@ func _shade(delta: float) -> void:
 			_dark = 0.0
 			_apply()
 		return
+	if _dark == 0.0:
+		_base = {"amb": _env.ambient_light_energy, "sun": w.sun.light_energy, "fog": _env.fog_density, "col": _env.fog_light_color}
 	_dark = move_toward(_dark, goal, delta * 0.45)
 	_apply()
 

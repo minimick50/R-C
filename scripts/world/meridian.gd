@@ -822,7 +822,7 @@ func _process(delta: float) -> void:
 	_motes.global_position = player.global_position + Vector3(0, 0.5, 0)
 	var night := Twilight.north_side(Vector2(player.global_position.x, player.global_position.z))
 	(_motes.material_override as StandardMaterial3D).albedo_color = Color(0.75, 0.65, 1.0) if night else Color(1.0, 0.85, 0.55)
-	env.ambient_light_energy = move_toward(env.ambient_light_energy, 1.05 if night else 0.65, delta * 0.2)
+	env.ambient_light_energy = move_toward(env.ambient_light_energy, Grade.lit(self, 1, 1.3 if night else 0.8), delta * 0.2)
 	_marker_t -= delta
 	if _marker_t <= 0.0:
 		_marker_t = 0.4

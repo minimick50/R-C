@@ -132,6 +132,7 @@ func _build_environment() -> void:
 	_set_sky(Game.flags.has("stormbreak"))
 
 func _set_sky(clear: bool) -> void:
+	_calm = Vector2.ZERO
 	var sm := env.sky.sky_material as ProceduralSkyMaterial
 	if clear:
 		sm.sky_top_color = Color(0.22, 0.42, 0.75)
@@ -139,12 +140,12 @@ func _set_sky(clear: bool) -> void:
 		sm.ground_horizon_color = Color(0.8, 0.6, 0.45)
 		sm.ground_bottom_color = Color(0.3, 0.2, 0.15)
 		sm.sky_curve = 0.14
-		env.ambient_light_energy = 0.95
+		env.ambient_light_energy = Grade.lit(self, 1, 0.95)
 		env.fog_light_color = Color(0.9, 0.72, 0.55)
-		env.fog_density = 0.0025
+		env.fog_density = Grade.lit(self, 3, 0.0025)
 		env.adjustment_saturation = 1.12
 		sun.light_color = Color(1.0, 0.85, 0.65)
-		sun.light_energy = 1.3
+		sun.light_energy = Grade.lit(self, 2, 1.3)
 		sun.rotation_degrees = Vector3(-28, 40, 0)
 	else:
 		sm.sky_top_color = Color(0.15, 0.18, 0.3)
@@ -152,12 +153,12 @@ func _set_sky(clear: bool) -> void:
 		sm.ground_horizon_color = Color(0.36, 0.34, 0.4)
 		sm.ground_bottom_color = Color(0.16, 0.14, 0.17)
 		sm.sky_curve = 0.2
-		env.ambient_light_energy = 1.3
+		env.ambient_light_energy = Grade.lit(self, 1, 1.3)
 		env.fog_light_color = Color(0.38, 0.4, 0.5)
-		env.fog_density = 0.0055
+		env.fog_density = Grade.lit(self, 3, 0.0055)
 		env.adjustment_saturation = 1.04
 		sun.light_color = Color(0.78, 0.86, 1.0)
-		sun.light_energy = 0.95
+		sun.light_energy = Grade.lit(self, 2, 0.95)
 		sun.rotation_degrees = Vector3(-46, -28, 0)
 
 func _build_terrain() -> void:
@@ -1291,10 +1292,10 @@ func _stormbreak() -> void:
 	tw.tween_property(sm, "sky_horizon_color", Color(0.95, 0.75, 0.55), 6.0)
 	tw.tween_property(sm, "ground_horizon_color", Color(0.8, 0.6, 0.45), 6.0)
 	tw.tween_property(env, "fog_light_color", Color(0.9, 0.72, 0.55), 6.0)
-	tw.tween_property(env, "fog_density", 0.0025, 6.0)
-	tw.tween_property(env, "ambient_light_energy", 0.95 * float(Grade.LOOKS["vesper"][1]), 6.0)
+	tw.tween_property(env, "fog_density", Grade.lit(self, 3, 0.0025), 6.0)
+	tw.tween_property(env, "ambient_light_energy", Grade.lit(self, 1, 0.95), 6.0)
 	tw.tween_property(sun, "light_color", Color(1.0, 0.85, 0.65), 6.0)
-	tw.tween_property(sun, "light_energy", 1.3 * float(Grade.LOOKS["vesper"][2]), 6.0)
+	tw.tween_property(sun, "light_energy", Grade.lit(self, 2, 1.3), 6.0)
 	tw.tween_property(sun, "rotation_degrees", Vector3(-28, 40, 0), 6.0)
 	tw.chain().tween_callback(func(): _set_sky(true))
 	Sfx.start_ambience("vesper_clear")

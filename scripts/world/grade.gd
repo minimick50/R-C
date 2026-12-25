@@ -33,6 +33,11 @@ static func weather(world: String, out_of_doors := true) -> void:
 	RenderingServer.global_shader_parameter_set("biome_wet", wet * on)
 	RenderingServer.global_shader_parameter_set("cloud_shade", Vector4(float(k[3]) * on, 0.021, 2.6, 1.0))
 
+## What a level's own number comes to once the look has been put on it. For levels that change their light while they are being played:
+## `which` is 1 for the fill, 2 for the sun, 3 for the haze.
+static func lit(scene: Node, which: int, value: float) -> float:
+	return value * float(LOOKS[Game.location][which]) if scene.has_meta("_graded") else value
+
 static func apply(scene: Node) -> void:
 	if scene == null or scene.has_meta("_graded") or not LOOKS.has(Game.location) or not ("player" in scene):
 		return

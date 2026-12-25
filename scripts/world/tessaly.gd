@@ -934,7 +934,7 @@ func _process(delta: float) -> void:
 		# Underground there is no sun, only a soft pale light from above that throws no shadows
 		_snow.visible = outdoors
 		sun.shadow_enabled = outdoors
-		sun.light_energy = 1.15 if outdoors else 0.62
+		sun.light_energy = Grade.lit(self, 2, 1.15) if outdoors else 0.62
 		sun.light_color = Color(1.0, 0.9, 0.8) if outdoors else Color(0.82, 0.86, 1.0)
 		sun.rotation_degrees = Vector3(-24, 205, 0) if outdoors else Vector3(-52, 150, 0)
 	_marker_t -= delta

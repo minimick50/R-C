@@ -182,3 +182,15 @@ Six more checkers in tools/dev, run like the others: doors.gd (every door can be
 camera.gd (inside something, or something in the way), and saves.gd, which loads a save from every step of every quest: play the stories and the frontier walks with CC_AUDIT=1 and CC_SAVES=<folder>, then run it with
 the same CC_SAVES and a CC_WORLD. audit.gd now watches the quest arrow too. A menu or a line of talk always has at least 1600 x 900 to itself, whatever the shape of the screen.
 Found on the way, for the next search: things built on top of one another at different times, things turned a quarter turn (Halcyon's railings, then its stands), and people put where a wreck comes down.
+
+Third round: what a player sees, and the ground from the air. Two ways of finding weak places that worked: pictures from behind Jax at a dozen spots in each world, and pictures looking down from 40 m, which show every floor
+that is one flat colour. tools/dev/plain.gd lists the largest plain boxes in a world, worst first (run it like the other checkers).
+Shadows: light_angular_distance must stay 0. With any angular size the renderer looks for what casts the shadow and cannot find a cliff that is far away, so the ground near the camera is lit, in a pattern of dots, up to a dead straight
+line. directional_shadow_pancake_size is 140 for the same reason. Both are set in Grade.apply. Softness is shadow_blur.
+A level that changes its light while it is played must go through Grade.lit, or it loses the look's own factor: Vesper stayed dark after its first lightning, Tessaly after the vault, Haven at the party.
+New makers: DeckFloor (planks, plates, bays and arrows on a round deck), Skyport.flags and boardwalk, StarFloor's "atlas" motif, Works (steel pier, pipeline on legs that goes over a road, a solid stone bank for the lip of a drop, a company
+flag) and Carve.column (basalt in cracked drums). Carved meshes with vertex colours want {"model": true} in Surf.make, or the colours are ignored.
+New models: great_anvil, bridge_stump, lava_pump, road_gate (tinted for each world by Frontier.GATE_TONES), prop_tent.
+A material in a model whose first word is not in Surf.KINDS or Models.ALIAS has no surface at all: coral, paper, feather, adobe, tile and whale were like that.
+With the camera within a metre and a half of his head Jax is left out of the picture (Player._stand_aside): he goes to layer 18, which still casts his shadow.
+Notice boards stand where they can be seen from the ship's hatch (Landing._in_view).

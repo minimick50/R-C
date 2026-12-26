@@ -9,7 +9,11 @@ func run(L) -> void:
 	var p = w.player
 	var pip_was: bool = w.pip.visible
 	var t0 := Time.get_ticks_msec()
-	w._the_end()
+	Game.quests["the_big_top"] = {"stage": 2, "done": false, "counter": 0}
+	w._final_talk()
+	await L.wait(0.2)
+	await L.skip()
+	print("END talked: quest done %s, flag %s" % [Game.is_quest_done("the_big_top"), Game.flags.has("jubilee_done")])
 	var t := 0.0
 	var pages := {}
 	var slow := 0

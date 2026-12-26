@@ -19,7 +19,7 @@ phaser and ENEMY ATTACK, halcyon SCATTERGUN, vesper BOLT, embrys SLAM, farthingb
 **Pictures added on 25 December:** `pic moons` (every moon and planet, close and wide), `pic fires`, `pic hall` (the Warden's hall), `pic corners` (the Boneyard), `pic hudfull` (the display at 1920 by 1080 in a walk, a fight and before a boss), `pic spots3` (any views: CC_CAMS, CC_ABOUT), `pic lair` (a boss in its arena: CC_VAR, CC_UP). `whatis.gd` names what is at a pixel of such a view.
 
 **Fights:** `fair.sh <folder> "world boss" ...` (tools/dev/fair.gd) looks for places in a boss's arena where nothing ever hits Jax, and with CC_BOT=1 measures what a simple player loses in a minute (CC_PHASE, CC_SECS); `foes_fair.gd` does it for the
-robots of a world. First phases should take 20 to 70% of his health a minute, last ones 100 to 140%. `calm_test.gd`: how far he walks back after a defeat. `gear_test.gd`, `finale_test.gd`: the scene for new gear and the whole ending.
+robots of a world. First phases should take 20 to 70% of his health a minute, last ones 100 to 140%. `calm_test.gd`: how far he walks back after a defeat. `gear_test.gd`, `finale_test.gd`: the scene for new gear and the whole ending. `handover_test.gd`: every weapon and gadget from the real talk on.
 
 **Pictures added on 26 December:** `many.sh <step> <folder> <prefix> worlds...` runs any step for many worlds, two at a time. Steps: `quarters`, `lands2` (the extra lands), `downed`, `newgear` (CC_GEAR), `levelup`, `delivered`, `family`, `finale`
 (CC_PHOTO), `postcards` (CC_MORE for flags, CC_NOLABEL), `epend`. A step has to set `disable_3d = true` again after `L.level()`: with it on, a frame takes two seconds.

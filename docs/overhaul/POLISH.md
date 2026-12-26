@@ -4,11 +4,11 @@ The game is complete. These sessions make what is there better: worst things fir
 
 ## Where things stand
 
-STATE: working
+STATE: finished
 SESSION: 5 of 32
 DOING: nothing
 PUBLISHED: main 3737f20; first zip 78,630,222 bytes, sha256 3345e0562b8b67a4f2ad6ad008d1dee4e8209be32ab368c74afd21d23338a0c7; second zip 59,613,589 bytes, sha256 cc9e49bef26641e79d6ee2f16ca0ca7c60c10ecc4dddd436c7938755e910a942
-NEXT: if main is ahead of PUBLISHED, test and publish that first; then the towns' new quarters and the Undermail from behind Jax with the new light and fire, people and robots far away drawn in fewer pieces
+NEXT: first look at the allowance (get_session, rate_limit_info): the weekly one gave a warning on 26 December and starts again on 31 December, 12:00 UTC. While it warns, keep a session short: check that everything is whole and live, fix one real fault at most, close. If main is ahead of PUBLISHED, test and publish that first. With room again: the fourteen moments for new gear and the finale seen in the real story from the talk on, what the counters ("2 of 3") look like, people and robots far away drawn in fewer pieces
 
 Keep these five lines true. Set STATE to `working`, with the session's number, as the first thing after the recovery check, commit it and push it. Set it to `finished` as the last thing. A session that opens on
 `working` knows that the one before it was cut off, and DOING says in the middle of what.
@@ -114,3 +114,5 @@ One line a session: number, what was finished, what was published. Keep this hea
   towns with the same picture; 575 pairs of shimmering faces and the black dots on people far away are gone; shade is no longer blue on Oriel, Haven and Verdance; conversations show faces again after a slip of the same day. Published twice.
 - 4 (25 December): footsteps like the ground, sounds on time, fire that burns and crackles, moons, planets and rings in every sky, one kind of rock for cliffs and steep ground, walls of rock round every arena, the Warden's hall and the star chamber on
   Tessaly, the Rust Home and the casting floor on Kaldra, aiming and the camera close to walls. The extra lands seen again: smooth ground at the foot of slopes, dark basalt; shockwaves that cross the whole arena. Published four times, last from 2a704f1.
+- 5 (26 December): every boss can reach every place in its arena and is as hard as its place in the story, danger grows with Jax from world to world; he goes over backwards when he is beaten, Pip runs to him, and he wakes near where he fell; new gear is
+  held up to the light, missions are stamped DELIVERED; the game ends with a family photo, a postcard from every world and THE END, and the photo hangs in the ship. Published twice, last from 3737f20.

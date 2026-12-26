@@ -186,7 +186,7 @@ func _physics_process(delta: float) -> void:
 	var magnet := 6.0 + 3.0 * Mastery.rank("magnet") if kind in ["credits", "health", "thorns"] else (3.4 if kind == "star" else 1.6)
 	if _called and _t > 0.8:
 		magnet = 80.0
-	if (kind == "health" and Game.health >= Game.max_health) or (kind == "thorns" and Game.thorns >= Game.max_thorns):
+	if (kind == "health" and Game.health > Game.max_health * 0.92) or (kind == "thorns" and Game.thorns >= Game.max_thorns):
 		magnet = 0.0
 		# Not wanted when it was called: it stays where it is, and does not come running at the next scratch
 		_called = _called and _t <= 0.8

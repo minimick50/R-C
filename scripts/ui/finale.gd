@@ -116,7 +116,7 @@ func paint(c: Control) -> void:
 			spot = Vector2(wide * 0.5, 350.0).lerp(spot, smoothstep(0.0, 0.7, _t if _at == 1 else 9.0))
 		spot = spot.lerp(Vector2(-560.0, spot.y), gone)
 		spot += Vector2(0, 640.0) * (1.0 - come)
-		_card(c, k, spot, tilt + 0.16 * (1.0 - come), 1.12 if i == 0 and _at == 0 else 1.0, _photo if i == 0 else _pics[i - 1],
+		card(c, k, spot, tilt + 0.16 * (1.0 - come), 1.12 if i == 0 and _at == 0 else 1.0, _photo if i == 0 else _pics[i - 1],
 			"Jubilee, ten past eight" if i == 0 else "",
 			1.0 if fresh or i == last else 0.72)
 	if _at >= 1 and _at <= CARDS.size():
@@ -147,7 +147,7 @@ func _line(c: Control, k: float, at: Vector2, text: String, big: int, tint: Colo
 	c.draw_string(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, big, tint)
 
 ## A photograph with a white edge, broader at the bottom.
-func _card(c: Control, k: float, at: Vector2, tilt: float, much: float, pic: Texture2D, note: String, light: float) -> void:
+static func card(c: Control, k: float, at: Vector2, tilt: float, much: float, pic: Texture2D, note: String, light: float) -> void:
 	c.draw_set_transform(at * k, tilt, Vector2.ONE * k * much)
 	var half := Vector2(338.0, 214.0)
 	c.draw_rect(Rect2(-half + Vector2(8, 12), half * 2.0), Color(0, 0, 0, 0.35))

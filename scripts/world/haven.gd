@@ -1409,7 +1409,7 @@ func _roll_credits() -> void:
 		["", 20, Color.WHITE],
 		["Every road out there ran back home.", 24, Color(0.6, 0.9, 1.0)],
 		["", 60, Color.WHITE],
-		["THE END", 56, Color(1.0, 0.65, 0.25)],
+		["TO BE CONTINUED", 56, Color(1.0, 0.65, 0.25)], ["There is always more post.", 22, Color(0.6, 0.9, 1.0)],
 	]
 	for l in lines:
 		var lab := Label.new()
@@ -1445,61 +1445,8 @@ func _roll_credits() -> void:
 
 func _show_end_panel() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	var panel := PanelContainer.new()
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.03, 0.07, 0.1, 0.95)
-	sb.border_color = Color(1.0, 0.6, 0.2)
-	sb.border_width_top = 3
-	sb.set_corner_radius_all(12)
-	sb.content_margin_left = 40
-	sb.content_margin_right = 40
-	sb.content_margin_top = 30
-	sb.content_margin_bottom = 30
-	panel.add_theme_stylebox_override("panel", sb)
-	panel.set_anchors_preset(Control.PRESET_CENTER)
-	panel.custom_minimum_size = Vector2(720, 520)
-	panel.position = Vector2(-360, -260)
-	_credits.add_child(panel)
-	var vb := VBoxContainer.new()
-	vb.add_theme_constant_override("separation", 12)
-	panel.add_child(vb)
-	var lines := [
-		["EPISODE 10 COMPLETE", 38, Color(1.0, 0.65, 0.25)],
-		["JAX AND PIP ADVENTURES: THE COMPLETE SERIES", 22, Color(0.4, 0.95, 1.0)],
-		["The Board is finished, the road is free, and Jax Vega is home.", 18, Color(0.85, 0.9, 0.95)],
-		["", 8, Color.WHITE],
-		["Level %d   |   %d credits" % [Game.level, Game.credits], 22, Color.WHITE],
-		["Krell robots defeated: %d" % Game.enemies_defeated, 20, Color(0.9, 0.9, 0.9)],
-		["Side missions completed: %d / %d" % [_sides_done(), QuestData.SIDE_QUESTS.size()], 20, Color(0.9, 0.9, 0.9)],
-		["Time played: %d:%02d" % [int(Game.play_time / 3600.0),
-		int(Game.play_time / 60.0) % 60] if Game.play_time >= 3600.0 else "Time played: %d:%02d" % [int(Game.play_time / 60.0),
-		int(Game.play_time) % 60], 20, Color(0.9, 0.9, 0.9)],
-		["", 8, Color.WHITE],
-		["Thanks for flying with Vega Courier Co.", 17, Color(0.7, 0.8, 0.85)],
-	]
-	for l in lines:
-		var lab := Label.new()
-		lab.text = l[0]
-		lab.add_theme_font_size_override("font_size", l[1])
-		lab.add_theme_color_override("font_color", l[2])
-		lab.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		vb.add_child(lab)
-	var stay := Button.new()
-	stay.text = "Keep exploring Haven (and every world you've visited)"
-	stay.custom_minimum_size = Vector2(0, 50)
-	stay.add_theme_font_size_override("font_size", 20)
-	stay.pressed.connect(close_credits)
-	vb.add_child(stay)
-	var menu := Button.new()
-	menu.text = "Title screen"
-	menu.custom_minimum_size = Vector2(0, 50)
-	menu.add_theme_font_size_override("font_size", 20)
-	menu.pressed.connect(func():
-		Game.save_game()
-		Game.in_menu = true
-		get_tree().change_scene_to_file("res://scenes/menu.tscn"))
-	vb.add_child(menu)
-	stay.grab_focus()
+	EpisodeEnd.put(_credits, "haven", "EPISODE 10 COMPLETE", "Homecoming", "The Board is finished, the road is free, and Jax Vega is home. For now.",
+		_sides_done(), QuestData.SIDE_QUESTS.size(), "Stay in Haven Falls", close_credits)
 
 func close_credits() -> void:
 	if _credits == null:

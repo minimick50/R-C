@@ -1254,71 +1254,8 @@ func _final_talk() -> void:
 func _show_end_panel() -> void:
 	player.controls_enabled = false
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	_end_panel = CanvasLayer.new()
-	_end_panel.layer = 50
-	add_child(_end_panel)
-	var back := ColorRect.new()
-	back.color = Color(0.02, 0.04, 0.06, 0.0)
-	back.set_anchors_preset(Control.PRESET_FULL_RECT)
-	back.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_end_panel.add_child(back)
-	back.create_tween().tween_property(back, "color:a", 0.75, 1.5)
-	var panel := PanelContainer.new()
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.03, 0.07, 0.1, 0.95)
-	sb.border_color = Color(0.5, 0.85, 1.0)
-	sb.border_width_top = 3
-	sb.set_corner_radius_all(12)
-	sb.content_margin_left = 40
-	sb.content_margin_right = 40
-	sb.content_margin_top = 30
-	sb.content_margin_bottom = 30
-	panel.add_theme_stylebox_override("panel", sb)
-	panel.set_anchors_preset(Control.PRESET_CENTER)
-	panel.custom_minimum_size = Vector2(720, 500)
-	panel.position = Vector2(-360, -250)
-	_end_panel.add_child(panel)
-	var vb := VBoxContainer.new()
-	vb.add_theme_constant_override("separation", 12)
-	panel.add_child(vb)
-	var played := "Time played: %d:%02d" % [int(Game.play_time / 3600.0),
-		int(Game.play_time / 60.0) % 60] if Game.play_time >= 3600.0 else "Time played: %d:%02d" % [int(Game.play_time / 60.0),
-		int(Game.play_time) % 60]
-	var lines := [
-		["EPISODE 11 COMPLETE", 38, Color(0.55, 0.9, 1.0)],
-		["STORMBREAK", 22, Color(1.0, 0.7, 0.35)],
-		["Vex is in irons, the Syndicate is grounded, and Vesper has seen the sun.", 18, Color(0.85, 0.9, 0.95)],
-		["", 8, Color.WHITE],
-		["Level %d   |   %d credits" % [Game.level, Game.credits], 22, Color.WHITE],
-		["Robots defeated: %d" % Game.enemies_defeated, 20, Color(0.9, 0.9, 0.9)],
-		["Side missions completed: %d / %d" % [_sides_done(), QuestData.SIDE_QUESTS.size()], 20, Color(0.9, 0.9, 0.9)],
-		[played, 20, Color(0.9, 0.9, 0.9)],
-		["", 8, Color.WHITE],
-		["Thanks for flying with Vega Courier Co.", 17, Color(0.7, 0.8, 0.85)],
-	]
-	for l in lines:
-		var lab := Label.new()
-		lab.text = l[0]
-		lab.add_theme_font_size_override("font_size", l[1])
-		lab.add_theme_color_override("font_color", l[2])
-		lab.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		vb.add_child(lab)
-	var stay := Button.new()
-	stay.text = "Keep exploring Vesper (and every world you've visited)"
-	stay.custom_minimum_size = Vector2(0, 50)
-	stay.add_theme_font_size_override("font_size", 20)
-	stay.pressed.connect(close_end_panel)
-	vb.add_child(stay)
-	var menu := Button.new()
-	menu.text = "Title screen"
-	menu.custom_minimum_size = Vector2(0, 50)
-	menu.add_theme_font_size_override("font_size", 20)
-	menu.pressed.connect(func():
-		Game.save_game()
-		Game.in_menu = true
-		get_tree().change_scene_to_file("res://scenes/menu.tscn"))
-	vb.add_child(menu)
-	stay.grab_focus()
+	_end_panel = EpisodeEnd.put(self, "vesper", "EPISODE 11 COMPLETE", "Stormbreak", "Vex is in irons, the Syndicate is grounded, and Vesper has seen the sun.",
+		_sides_done(), QuestData.SIDE_QUESTS.size(), "Stay on Vesper", close_end_panel)
 
 func close_end_panel() -> void:
 	if _end_panel == null:

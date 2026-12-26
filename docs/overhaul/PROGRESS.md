@@ -327,3 +327,5 @@ Looked at all thirteen extra lands from behind Jax and from the air (`lands.sh w
 - **The end of the game** (`jubilee.gd` `_the_end()`): `FamilyPhoto` stands 23 people from all the worlds in front of the carousel, looks for a side where no lamp post is in the way, and keeps what the camera sees at the flash (`user://family_photo.jpg`);
   `Finale` shows it, then a postcard from every world with what became of it (`assets/postcards`, made with `pic postcards`), the thanks, and THE END. Any key: next card; escape: to the end. The photo hangs in the ship from then on
   (`Cabin._photo()`). `finale_test.gd` goes through it from start to finish.
+- `EpisodeEnd` is the last page of episodes 10 to 12: that world's postcard, stamped, with the figures beside it (three copies of the same box went). Haven's scroll no longer says THE END, because it is not.
+- A health box stays where it is until at least 8% is missing.

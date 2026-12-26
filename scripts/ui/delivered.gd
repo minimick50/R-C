@@ -101,20 +101,23 @@ func _stamp(centre: Vector2, turn: float, card: Rect2) -> void:
 	if k <= 0.0:
 		return
 	var big := lerpf(2.6, 1.0, k * k)
-	var ink := Color(STAMP, lerpf(0.15, 0.86, k))
-	var where := centre + Vector2(card.end.x - 92.0, 0).rotated(turn)
-	draw_set_transform(where, turn - 0.24, Vector2.ONE * big)
-	draw_arc(Vector2.ZERO, 58.0, 0.0, TAU, 60, ink, 4.0, true)
-	draw_arc(Vector2.ZERO, 49.0, 0.0, TAU, 60, ink, 1.8, true)
-	draw_rect(Rect2(-74, -16, 148, 32), PAPER)
-	draw_rect(Rect2(-74, -16, 148, 32), ink, false, 3.0)
+	mark(self, centre + Vector2(card.end.x - 92.0, 0).rotated(turn), turn - 0.24, big, lerpf(0.15, 0.86, k))
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+## The mark of the rubber stamp on any piece of paper.
+static func mark(c: Control, where: Vector2, turn: float, big: float, strong: float) -> void:
+	var ink := Color(STAMP, strong)
+	c.draw_set_transform(where, turn, Vector2.ONE * big)
+	c.draw_arc(Vector2.ZERO, 58.0, 0.0, TAU, 60, ink, 4.0, true)
+	c.draw_arc(Vector2.ZERO, 49.0, 0.0, TAU, 60, ink, 1.8, true)
+	c.draw_rect(Rect2(-74, -16, 148, 32), PAPER)
+	c.draw_rect(Rect2(-74, -16, 148, 32), ink, false, 3.0)
 	var w := UI.title_font.get_string_size("DELIVERED", HORIZONTAL_ALIGNMENT_LEFT, -1, 25).x
-	draw_string(UI.title_font, Vector2(-w * 0.5, 9), "DELIVERED", HORIZONTAL_ALIGNMENT_LEFT, -1, 25, ink)
+	c.draw_string(UI.title_font, Vector2(-w * 0.5, 9), "DELIVERED", HORIZONTAL_ALIGNMENT_LEFT, -1, 25, ink)
 	for side in [-1.0, 1.0]:
 		for i in 3:
 			var q := Vector2((i - 1) * 15.0, side * 32.0)
 			var star := PackedVector2Array()
 			for n in 10:
 				star.append(q + Vector2.UP.rotated(n * TAU / 10.0) * (5.5 if n % 2 == 0 else 2.4))
-			draw_colored_polygon(star, ink)
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+			c.draw_colored_polygon(star, ink)

@@ -323,3 +323,4 @@ Looked at all thirteen extra lands from behind Jax and from the air (`lands.sh w
 - **New gear is shown off** (`NewGear`, a `BossReveal` of three seconds, any key skips it): every hand-over of a weapon or gadget goes through `EpisodeWorld._got(text, colour, held)`. Jax holds it up (`pose = "show"`) or punches the air, light
   stands out behind it (`shaders/rays.gdshader`), its name and use are on a card. `NPC.tags` hides the names over people's heads while a scene is on. Tests go without (`BossReveal.wanted`); `gear_test.gd`, `pic newgear`.
 - Going up a level: `FX.uplift()`.
+- **A mission done is a parcel delivered**: `Delivered` (`scripts/ui/delivered.gd`) draws a label with its name and pay and stamps it, by way of `Game.mission_done`; where there is no display (in flight) it is a line of text as before.

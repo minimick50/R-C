@@ -6,6 +6,7 @@ signal quest_updated(quest_id: String)
 signal notify(text: String, color: Color)
 signal subtitle(speaker: String, text: String)
 signal level_up(new_level: int)
+signal mission_done(title: String, reward: Dictionary)
 
 const SAVE_PATH := "user://jax_and_pip_save.json"
 const SETTINGS_PATH := "user://settings.cfg"
@@ -376,7 +377,9 @@ func complete_quest(id: String) -> void:
 	if reward.get("xp", 0) > 0:
 		parts.append("+%d XP" % reward["xp"])
 	Sfx.sting("mission")
-	notify.emit("Mission complete: %s   %s" % [def.get("title", id), "  ".join(parts)], Color(1.0, 0.8, 0.3))
+	if mission_done.get_connections().is_empty():
+		notify.emit("Mission complete: %s   %s" % [def.get("title", id), "  ".join(parts)], Color(1.0, 0.8, 0.3))
+	mission_done.emit(def.get("title", id), reward)
 	if reward.get("xp", 0) > 0:
 		add_xp(reward["xp"])
 	if tracked_quest == id:

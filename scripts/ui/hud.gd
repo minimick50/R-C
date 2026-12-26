@@ -157,6 +157,14 @@ func _ready() -> void:
 	add_child(fade)
 	create_tween().tween_property(fade, "color:a", 0.0, 1.2)
 
+	var label := Delivered.new()
+	label.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	label.position = Vector2(-Delivered.SIZE.x * 0.5, 92)
+	add_child(label)
+	move_child(label, fade.get_index())
+	Game.mission_done.connect(func(title: String, reward: Dictionary) -> void:
+		hide_area()
+		label.add(title, reward))
 	Game.notify.connect(show_notification)
 	Game.subtitle.connect(show_subtitle)
 	Game.quest_updated.connect(func(_id): _refresh_objective())

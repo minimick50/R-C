@@ -98,6 +98,8 @@ Cross off, add, reorder.
 - [x] Footsteps: they sound like what is under them, all of it, since session 4 (`underfoot.gd`, `treads.gd`)
 - [x] Little pyramids of ground at the foot of steep slopes: gone since session 4, each square of the land is cut along its better diagonal (`Groundwork._cut`)
 - [ ] The engine's mixer can bring the game down once in some thirty hours of sped-up play (see "Rare crash" in PROGRESS.md). Fewer changes of volume make it rarer
+- [x] Fair fights: since session 5 no arena has a place where nothing hits you, and bosses are as hard as their place in the story (`fair.gd`). Nobody has played it: if people say it is too hard or too easy, `Game.threat()` is the one number to turn
+- [x] Moments that were only a line of text: a defeat, new gear, a level, a finished mission and the end of the game each have their own scene or picture since session 5
 - [x] Dead code and unused assets: `unused.py` finds none (25 December)
 
 ## Log

@@ -4,9 +4,9 @@ The game is complete. These sessions make what is there better: worst things fir
 
 ## Where things stand
 
-STATE: finished
-SESSION: 4 of 32
-DOING: nothing
+STATE: working
+SESSION: 5 of 32
+DOING: looking at the towns' new quarters, the Undermail and the bosses' arenas from behind Jax
 PUBLISHED: main 2a704f1; first zip 76,336,957 bytes, sha256 05478ac15611a61556ca53c6e4d510d52f7d4bd78c1f12fe75d18bcf8771af3a; second zip 59,613,589 bytes, sha256 69e04e6f0c3a68d60736082f4f88015f460cda2796191986b4872548070f8056
 NEXT: if main is ahead of PUBLISHED, test and publish that first; then the towns' new quarters and the Undermail from behind Jax with the new light and fire, people and robots far away drawn in fewer pieces
 

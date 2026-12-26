@@ -1797,6 +1797,25 @@ func _clear_motion() -> void:
 	_pos_b = global_position
 	_was_floor = true
 
+## Over he goes, on to his back.
+func go_down() -> void:
+	velocity = Vector3(0, minf(velocity.y, 0.0), 0)
+	model.pose = "down"
+	model.aiming = false
+	var at := global_position - Basis(Vector3.UP, model.rotation.y) * Vector3(0, 0, 0.7)
+	get_tree().create_timer(HeroRig.GO_OVER, false).timeout.connect(func():
+		if model.pose == "down":
+			FX.dust(at + Vector3.UP * 0.1, 10, 0.45)
+			Sfx.play("land_hard", -4.0, 0.9)
+			add_trauma(0.35))
+
+## And up again, once it is light enough to see it.
+func get_up(wait: float) -> void:
+	if model.pose == "down":
+		await get_tree().create_timer(wait, false).timeout
+		if is_inside_tree() and not dead:
+			model.pose = ""
+
 func respawn(at: Vector3, facing: float) -> void:
 	leave_rail()
 	clear_postmark()
@@ -1815,6 +1834,7 @@ func respawn(at: Vector3, facing: float) -> void:
 	model.rotation.y = facing
 	snap_camera_behind()
 	_cam_target = at + Vector3(0, 1.65, 0)
+	get_up(0.75)
 	Game.stats_changed.emit()
 
 # ------------------------------------------------------------------ Spark Boots

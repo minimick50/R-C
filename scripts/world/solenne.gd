@@ -1464,7 +1464,7 @@ func _on_player_died() -> void:
 	player.controls_enabled = false
 	if _racing:
 		_finish_race(false)
-	await hud.fade_to(1.0, 1.0).finished
+	await _down()
 	if _fight and juggernaut:
 		_fight = false
 		Sfx.set_music("desert")

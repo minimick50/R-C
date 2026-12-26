@@ -444,6 +444,9 @@ func _follow(delta: float) -> void:
 		goal = global_position
 	if _bump_t > 0.0:
 		goal = jax + (global_position - jax).normalized() * 0.95
+	if player.dead and player.is_on_floor():
+		var by := _fallen()
+		goal = by + ((global_position - by) * Vector3(1, 0, 1)).normalized() * 0.85
 	if _flying:
 		_fly(delta, goal, jax, run, turn)
 		if _fly_t > 0.35 and not _needs_wings(jax, run, apart) and apart < 5.0:
@@ -560,7 +563,9 @@ func _turn(delta: float) -> void:
 	var face := rotation.y
 	var speed := Vector2(_v.x, _v.z).length()
 	var at := Vector3.INF
-	if is_hacking():
+	if player and player.dead:
+		at = _fallen()
+	elif is_hacking():
 		at = _point_of(hacking)
 	elif gun.is_fighting():
 		at = PipGun.aim_point(gun.target)
@@ -583,7 +588,9 @@ func _turn(delta: float) -> void:
 func _look_about(delta: float) -> void:
 	var at := Vector3.INF
 	if player:
-		if gun.is_fighting():
+		if player.dead:
+			at = _fallen()
+		elif gun.is_fighting():
 			at = PipGun.aim_point(gun.target)
 		elif is_hacking():
 			at = _point_of(hacking)
@@ -601,6 +608,18 @@ func _look_about(delta: float) -> void:
 		want.x = clampf(angle_difference(rotation.y, atan2(to.x, to.z)), -1.25, 1.25)
 		want.y = clampf(atan2(to.y, Vector2(to.x, to.z).length()), -0.7, 0.8)
 	_look = _look.lerp(want, 1.0 - exp(-7.0 * delta))
+
+## Jax is on his back: over to him, at once.
+func worry() -> void:
+	feel(Mood.STARTLED, 3.0)
+	_sit_k = 0.0
+	_bump_t = 0.0
+	if randf() < 0.7:
+		Game.say("Pip", ["Jax? Jax!", "Down he goes. Hang on, I've got you.", "No no no. Up. Up you get.", "He's fine. You're fine. Say you're fine."].pick_random())
+
+## Jax's face while he lies there.
+func _fallen() -> Vector3:
+	return player.global_position - Basis(Vector3.UP, player.model.rotation.y) * Vector3(0, -0.35, 1.05)
 
 func _something() -> Vector3:
 	var k := randf()

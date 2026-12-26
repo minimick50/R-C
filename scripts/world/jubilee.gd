@@ -1480,7 +1480,7 @@ func _on_player_died() -> void:
 	Sfx.play("hurt", 0.0, 0.6)
 	player.controls_enabled = false
 	player.leave_rail()
-	await hud.fade_to(1.0, 1.0).finished
+	await _down()
 	Sfx.set_music("jubilee")
 	if gallery["on"]:
 		_end_gallery(false)

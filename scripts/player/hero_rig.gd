@@ -67,12 +67,15 @@ var _cheer_t := -1.0
 var _pose_w := 0.0
 var _slide_w := 0.0
 var _slam_w := 0.0
+var _down := 0.0                # how far he has gone over backwards, 1 when he lies there
 var _skid_t := 9.0              # since he dug his heels in
 var _habit := ""                # what he is doing with himself while nobody moves him
 var _habit_t := 0.0
 var _habit_w := 0.0
 var _habit_in := 6.0            # seconds to the next
 var _dice := RandomNumberGenerator.new()
+const GO_OVER := 0.5            # seconds from his feet to his back
+const GET_UP := 1.25
 const HABITS := {"hip": 4.6, "scratch": 2.7, "pack": 2.2, "wrist": 3.4, "look": 3.4, "tap": 3.0}
 
 ## Builds the model and points the Humanoid's hips/torso/head/arm/leg/hand nodes at its bones.
@@ -535,6 +538,41 @@ func _swing(b: int, q: Quaternion) -> void:
 	var up := skel.get_bone_global_pose(skel.get_bone_parent(b)).basis
 	skel.set_bone_pose_rotation(b, (up.inverse() * Basis(q) * skel.get_bone_global_pose(b).basis).get_rotation_quaternion())
 
+# Where he can touch the ground: [bone, a place on the standing body that moves with it]
+const TOUCH := [["foot_r", Vector3(-0.17, 0.0, 0.2)], ["foot_r", Vector3(-0.17, 0.0, -0.1)], ["foot_l", Vector3(0.17, 0.0, 0.2)], ["foot_l", Vector3(0.17, 0.0, -0.1)],
+	["hips", Vector3(0.0, 0.95, -0.2)], ["chest", Vector3(0.0, 1.25, -0.36)]]
+
+## Over backwards with his legs in the air, arms out where he lands; and up again by way of a crouch. Returns how far over he is, from 0 to 1.
+func _down_pose(delta: float, h: Humanoid) -> float:
+	var going := h.pose == "down"
+	_down = minf(_down + delta / GO_OVER, 1.0) if going else maxf(_down - delta / (GET_UP if h.speed < 1.0 else 0.3), 0.0)
+	if _down <= 0.0:
+		return 0.0
+	var k := pow(_down, 2.2) if going else smoothstep(0.0, 1.0, _down)
+	var mid := sin(k * PI)
+	if not going:
+		_sample("land", 0.0, mid * 0.9, _all)
+	_sample("hurt", clip_length("hurt") * 0.4, mid, _upper)
+	_premul(bone["thigh_r"], Quaternion(Vector3.RIGHT, -0.75 * k - 0.6 * mid))
+	_premul(bone["shin_r"], Quaternion(Vector3.RIGHT, 1.35 * k))
+	_premul(bone["thigh_l"], Quaternion(Vector3.RIGHT, -0.12 * k - 0.8 * mid) * Quaternion(Vector3.BACK, 0.16 * k))
+	_premul(bone["shin_l"], Quaternion(Vector3.RIGHT, 0.2 * k + 0.5 * mid))
+	_premul(bone["upper_arm_r"], Quaternion(Vector3.BACK, 0.7 * k) * Quaternion(Vector3.RIGHT, 0.3 * k))
+	_premul(bone["upper_arm_l"], Quaternion(Vector3.BACK, -0.95 * k) * Quaternion(Vector3.RIGHT, 0.3 * k))
+	_premul(bone["neck"], Quaternion(Vector3.RIGHT, 0.35 * k))
+	_premul(bone["head"], Quaternion(Vector3.BACK, 0.2 * k) * Quaternion(Vector3.RIGHT, 0.45 * k))
+	return k
+
+## How high his lowest part is, turned like this.
+func _lowest(turn: Basis) -> float:
+	var frame := root.global_transform.affine_inverse() * skel.global_transform
+	var low := INF
+	for t in TOUCH:
+		var b: int = bone[t[0]]
+		var at := frame * (skel.get_bone_global_pose(b) * (skel.get_bone_global_rest(b).affine_inverse() * (frame.affine_inverse() * (t[1] as Vector3))))
+		low = minf(low, (turn * at).y)
+	return low
+
 ## For other bodies to add to the pose, before it reaches the bones and after.
 func _shape_pose(_delta: float, _h: Humanoid) -> void:
 	pass
@@ -628,6 +666,7 @@ func _update_pose(delta: float, h: Humanoid) -> void:
 
 	_skid_pose(delta, grounded)
 	_habits(delta, h)
+	var flat := _down_pose(delta, h)
 	if h.pose == "kneel":
 		_pose_w = move_toward(_pose_w, 1.0, delta * 3.0)
 	else:
@@ -687,6 +726,8 @@ func _update_pose(delta: float, h: Humanoid) -> void:
 	var lid := 0.0
 	if _blink_t < 0.12:
 		lid = 0.95
+	elif _down > 0.55:
+		lid = 0.95 if h.pose == "down" else 0.5
 	elif h._hurt_t > 0.0:
 		lid = 0.55
 	elif _aim_w > 0.5:
@@ -745,4 +786,7 @@ func _update_pose(delta: float, h: Humanoid) -> void:
 			spin = 0.0
 	root.rotation.x = spin
 	root.position = Vector3(0, 1.0 + _drop, 0) - Basis(Vector3.RIGHT, spin) * Vector3(0, 1.0, 0)
+	if flat > 0.0:
+		root.rotation.x = -PI * 0.5 * flat
+		root.position = Vector3(0, _drop - _lowest(root.basis.orthonormalized()), 0.7 * flat)
 	root.scale = Vector3(1.0 + 0.08 * sq - 0.03 * st, 1.0 - 0.12 * sq + 0.06 * st, 1.0 + 0.08 * sq - 0.03 * st)

@@ -965,7 +965,7 @@ func _on_player_died() -> void:
 	if player.dead:
 		Sfx.play("hurt", 0.0, 0.6)
 		player.controls_enabled = false
-		await hud.fade_to(1.0, 1.0).finished
+		await _down()
 	else:
 		await hud.fade_to(1.0, 0.3).finished
 	if _boss_fight and boss:

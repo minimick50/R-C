@@ -1175,7 +1175,7 @@ func _arena_win() -> void:
 func _on_player_died() -> void:
 	Sfx.play("hurt", 0.0, 0.6)
 	player.controls_enabled = false
-	await hud.fade_to(1.0, 1.0).finished
+	await _down()
 	if _korr_fight and korr:
 		_korr_fight = false
 		Sfx.set_music("city")

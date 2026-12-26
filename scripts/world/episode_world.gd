@@ -143,6 +143,15 @@ func _present(foe: Node3D) -> void:
 		hud.hide_area()
 		await BossReveal.play(self, foe)
 
+## Jax goes down, and Pip is with him before it gets dark.
+func _down() -> void:
+	player.controls_enabled = false
+	player.go_down()
+	if pip:
+		pip.worry()
+	await get_tree().create_timer(1.2).timeout
+	await hud.fade_to(1.0, 0.6).finished
+
 ## Shows a boss and wakes it.
 func _meet(foe: Node3D) -> void:
 	await _present(foe)

@@ -1439,7 +1439,7 @@ func _on_player_died() -> void:
 	_respawning = true
 	Sfx.play("hurt", 0.0, 0.6)
 	player.controls_enabled = false
-	await hud.fade_to(1.0, 1.0).finished
+	await _down()
 	for i in yards.size():
 		if yards[i]["state"] == "lifted":
 			_reset_yard(i)

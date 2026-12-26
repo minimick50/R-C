@@ -36,6 +36,7 @@ var _ambushes := {}
 var _t := 0.0
 var _seen := {}
 var _end_panel: CanvasLayer
+var _finale: Finale
 var _pads: Array = []          # bouncers: [position, landing, time]
 var _pad_cd := 0.0
 var _practised := 0.0
@@ -1311,7 +1312,19 @@ func _final_talk() -> void:
 		Game.flags["jubilee_done"] = true
 		Game.save_game()
 		_fireworks()
-		_show_end_panel())
+		_the_end())
+
+## The picture that Rina takes, a card from every world, and only then the end.
+func _the_end() -> void:
+	if BossReveal.wanted:
+		var photo := await FamilyPhoto.take(self, carousel, _vp(Fairground.GATE))
+		_launching = true
+		player.controls_enabled = false
+		_finale = Finale.play(self, photo)
+		hud.fade_to(0.0, 0.1)
+		await _finale.over
+		_launching = false
+	_show_end_panel()
 
 func _fireworks() -> void:
 	Sfx.play("crowd_cheer", 0.0)
@@ -1334,62 +1347,38 @@ func _show_end_panel() -> void:
 	back.set_anchors_preset(Control.PRESET_FULL_RECT)
 	back.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_end_panel.add_child(back)
-	back.create_tween().tween_property(back, "color:a", 0.75, 1.5)
-	var panel := PanelContainer.new()
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.03, 0.07, 0.1, 0.95)
-	sb.border_color = Color(0.5, 0.85, 1.0)
-	sb.border_width_top = 3
-	sb.set_corner_radius_all(12)
-	sb.content_margin_left = 40
-	sb.content_margin_right = 40
-	sb.content_margin_top = 30
-	sb.content_margin_bottom = 30
-	panel.add_theme_stylebox_override("panel", sb)
-	panel.set_anchors_preset(Control.PRESET_CENTER)
-	panel.custom_minimum_size = Vector2(720, 500)
-	panel.position = Vector2(-360, -250)
-	_end_panel.add_child(panel)
+	if _finale == null:
+		back.create_tween().tween_property(back, "color:a", 0.75, 1.5)
+	var middle := CenterContainer.new()
+	middle.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_end_panel.add_child(middle)
 	var vb := VBoxContainer.new()
-	vb.add_theme_constant_override("separation", 12)
-	panel.add_child(vb)
-	var played := "Time played: %d:%02d" % [int(Game.play_time / 3600.0),
-		int(Game.play_time / 60.0) % 60] if Game.play_time >= 3600.0 else "Time played: %d:%02d" % [int(Game.play_time / 60.0),
-		int(Game.play_time) % 60]
-	var lines := [
-		["EPISODE 13 COMPLETE", 38, Color(0.55, 0.9, 1.0)],
-		["ROLL UP, ROLL UP", 22, Color(1.0, 0.7, 0.35)],
-		["The rides are free again, the lights are back on, and nobody has to win anything.", 18, Color(0.85, 0.9, 0.95)],
-		["", 8, Color.WHITE],
-		["Level %d   |   %d credits" % [Game.level, Game.credits], 22, Color.WHITE],
-		["Robots defeated: %d" % Game.enemies_defeated, 20, Color(0.9, 0.9, 0.9)],
-		["Side missions completed: %d / %d" % [_sides_done(), QuestData.SIDE_QUESTS.size()], 20, Color(0.9, 0.9, 0.9)],
-		[played, 20, Color(0.9, 0.9, 0.9)],
-		["", 8, Color.WHITE],
-		["Thanks for flying with Vega Courier Co.", 17, Color(0.7, 0.8, 0.85)],
-	]
-	for l in lines:
-		var lab := Label.new()
-		lab.text = l[0]
-		lab.add_theme_font_size_override("font_size", l[1])
-		lab.add_theme_color_override("font_color", l[2])
+	vb.custom_minimum_size = Vector2(620, 0)
+	vb.add_theme_constant_override("separation", 10)
+	middle.add_child(vb)
+	var minutes := int(Game.play_time / 60.0)
+	for l in [["THE END", 92, UI.CREAM, UI.title_font], ["The rides are free, the lights are on, and nobody has to win anything.", 23, UI.CREAM, null], ["", 6, UI.CREAM, null],
+			["Level %d       %d credits       %d robots taken apart" % [Game.level, Game.credits, Game.enemies_defeated], 22, UI.GOLD, UI.bold_font],
+			["%d of %d side missions       %d h %02d min on the road" % [_sides_done(), QuestData.SIDE_QUESTS.size(), minutes / 60, minutes % 60], 22, UI.GOLD, UI.bold_font],
+			["", 6, UI.CREAM, null]]:
+		var lab := UI.label(l[0], l[1], l[2], l[3])
 		lab.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		vb.add_child(lab)
 	var stay := Button.new()
-	stay.text = "Keep exploring Jubilee (and every world you've visited)"
-	stay.custom_minimum_size = Vector2(0, 50)
-	stay.add_theme_font_size_override("font_size", 20)
+	stay.text = "One more go on the horses"
 	stay.pressed.connect(close_end_panel)
-	vb.add_child(stay)
 	var menu := Button.new()
 	menu.text = "Title screen"
-	menu.custom_minimum_size = Vector2(0, 50)
-	menu.add_theme_font_size_override("font_size", 20)
 	menu.pressed.connect(func():
 		Game.save_game()
 		Game.in_menu = true
 		get_tree().change_scene_to_file("res://scenes/menu.tscn"))
-	vb.add_child(menu)
+	for b in [stay, menu]:
+		b.custom_minimum_size = Vector2(0, 54)
+		b.add_theme_font_size_override("font_size", 22)
+		vb.add_child(b)
+	vb.modulate.a = 0.0
+	vb.create_tween().tween_property(vb, "modulate:a", 1.0, 0.9)
 	stay.grab_focus()
 
 func close_end_panel() -> void:
@@ -1397,6 +1386,9 @@ func close_end_panel() -> void:
 		return
 	_end_panel.queue_free()
 	_end_panel = null
+	if _finale:
+		_finale.queue_free()
+		_finale = null
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	Game.player_position = player.global_position
 	Game.has_position = true

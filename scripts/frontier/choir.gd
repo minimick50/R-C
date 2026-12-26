@@ -81,15 +81,11 @@ func _light_bridge(to: Vector2, r: float, tint: Color) -> Array:
 		tiles.append(m)
 	var body := StaticBody3D.new()
 	add_child(body)
-	for i in 8:
-		var p0 := a.lerp(b, i / 8.0) + Vector3.UP * sin(i / 8.0 * PI) * 1.1
-		var p1 := a.lerp(b, (i + 1) / 8.0) + Vector3.UP * sin((i + 1) / 8.0 * PI) * 1.1
-		var cs := CollisionShape3D.new()
-		var bx := BoxShape3D.new()
-		bx.size = Vector3(3.0, 0.3, p0.distance_to(p1) + 0.1)
-		cs.shape = bx
-		body.add_child(cs)
-		cs.global_transform = Transform3D(Basis.looking_at(p1 - p0, Vector3.UP), (p0 + p1) * 0.5 - Vector3.UP * 0.1)
+	body.global_transform = Transform3D.IDENTITY
+	var way := PackedVector3Array()
+	for i in 25:
+		way.append(a.lerp(b, i / 24.0) + Vector3.UP * (sin(i / 24.0 * PI) * 1.1 + 0.06))
+	Build.collider_way(body, way, 3.0, 0.3)
 	var out := [tiles, body, false]
 	_set_bridge(out, false)
 	return out

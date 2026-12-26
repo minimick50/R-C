@@ -328,6 +328,31 @@ static func collider_box(body: StaticBody3D, size: Vector3, pos: Vector3, rot :=
 	body.add_child(cs)
 	return cs
 
+## A walkway along these points, all in one piece: where boxes meet at an angle there is a ledge, however small, for feet to catch on.
+static func collider_way(body: StaticBody3D, along: PackedVector3Array, wide: float, deep: float) -> CollisionShape3D:
+	var rows := []
+	for i in along.size():
+		var ahead := along[mini(i + 1, along.size() - 1)] - along[maxi(i - 1, 0)]
+		var side := Vector3(-ahead.z, 0, ahead.x).normalized() * wide * 0.5
+		rows.append([along[i] - side, along[i] + side, along[i] + side + Vector3.DOWN * deep, along[i] - side + Vector3.DOWN * deep])
+	var faces := PackedVector3Array()
+	for i in rows.size() - 1:
+		for k in 4:
+			var a: Vector3 = rows[i][k]
+			var b: Vector3 = rows[i][(k + 1) % 4]
+			var c: Vector3 = rows[i + 1][(k + 1) % 4]
+			var e: Vector3 = rows[i + 1][k]
+			faces.append_array([a, b, c, a, c, e])
+	for row in [rows[0], rows[-1]]:
+		faces.append_array([row[0], row[1], row[2], row[0], row[2], row[3]])
+	var shape := ConcavePolygonShape3D.new()
+	shape.backface_collision = true
+	shape.set_faces(faces)
+	var cs := CollisionShape3D.new()
+	cs.shape = shape
+	body.add_child(cs)
+	return cs
+
 static func collider_cyl(body: StaticBody3D, radius: float, height: float, pos: Vector3) -> CollisionShape3D:
 	var cs := CollisionShape3D.new()
 	var shape := CylinderShape3D.new()

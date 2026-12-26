@@ -5,9 +5,9 @@ The game is complete. These sessions make what is there better: worst things fir
 ## Where things stand
 
 STATE: finished
-SESSION: 6 of 32
+SESSION: 7 of 32
 DOING: nothing
-PUBLISHED: main 3737f20; first zip 78,630,222 bytes, sha256 3345e0562b8b67a4f2ad6ad008d1dee4e8209be32ab368c74afd21d23338a0c7; second zip 59,613,589 bytes, sha256 cc9e49bef26641e79d6ee2f16ca0ca7c60c10ecc4dddd436c7938755e910a942
+PUBLISHED: main 65a50ef; first zip 78,630,357 bytes, sha256 a54c8da98842da29c6843c2e4c8925d6063b7ffafe0179f974a0874ecc9732c1; second zip 59,613,589 bytes, sha256 bbd2e9b32a83e1a40a4a46bdd00eda2be05da4fadee4f05589ce9f082713df38; Linux 72,451,036 bytes, sha256 29a82dc7411dd5deef7e37c5e351018f1c39385d31bffef9103247410526d43e, with the same second zip
 NEXT: first look at the allowance (get_session, rate_limit_info): the weekly one gave a warning on 26 December and starts again on 31 December, 12:00 UTC. While it warns, keep a session short: check that everything is whole and live, fix one real fault at most, close. If main is ahead of PUBLISHED, test and publish that first. With room again: what the counters ("2 of 3") look like, people and robots far away drawn in fewer pieces
 
 Keep these five lines true. Set STATE to `working`, with the session's number, as the first thing after the recovery check, commit it and push it. Set it to `finished` as the last thing. A session that opens on
@@ -61,6 +61,7 @@ Look for waste as part of the work, and only of these kinds: things that nothing
 duller is not a way to save space. `tools/dev/slim.py`, `repack.py` and
 `squeeze_scripts.py` do the lossless part already. Prove "no loss" with pictures or `same_test.gd` before and after.
 GitHub refuses any single file of 104,857,600 bytes or more. The game passed that on 25 December, with nothing wasted, so the download is now two files, as agreed:
+- For Linux the same two: `JaxAndPipAdventures_Linux.zip` (Godot's Linux player with the very same pack) and `JaxAndPipAdventures_Linux_Part2.zip` (the same file as for Windows), on the branch `linux-build`. The names and links stay.
 - `JaxAndPipAdventures_Windows.zip` keeps its name and link: the program and most of the game. `JaxAndPipAdventures_Windows_Part2.zip`: `JaxAndPipAdventures_Part2.pck`, with the models of places, the bosses and the music of the worlds. Both are
   unzipped into the same folder.
 - `tools/dev/split.py` takes the second part out of the finished program and checks that not a byte is lost. Which folders go is one line at its top (MOVES). Nothing that a script loads with `preload()` and nothing the title screen needs may go.
@@ -118,3 +119,4 @@ One line a session: number, what was finished, what was published. Keep this hea
   held up to the light, missions are stamped DELIVERED; the game ends with a family photo, a postcard from every world and THE END, and the photo hangs in the ship. Published twice, last from 3737f20.
 - 6 (26 December, short because of the weekly allowance): all fifteen hand-overs of gear and the finale gone through from the real conversation on (`handover_test.gd`, `finale_test.gd`): the story moves on every time. Nothing in the game changed, nothing
   published.
+- 7 (26 December, short because of the weekly allowance): a Linux version, made, tested in all 15 scenes and published together with the Windows one from now on. The game itself is the one from 3737f20. Published once, from 65a50ef.

@@ -1076,7 +1076,7 @@ func _talk_zara() -> void:
 			player.equip("seeker")
 			player._update_weapon_visibility()
 			Sfx.play("pickup")
-			Game.notify.emit("Got Airmail  (6)  -  four homing paper planes a shot", Color(0.3, 1.0, 0.8))
+			await _got("Got Airmail  (6)  -  four homing paper planes a shot", Color(0.3, 1.0, 0.8))
 			Game.advance_quest("dead_air")
 			var have := 0
 			for k in 3:

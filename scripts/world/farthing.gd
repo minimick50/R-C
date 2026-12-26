@@ -1064,7 +1064,7 @@ func _talk_clem() -> void:
 		], func():
 			Game.flags["postmark"] = true
 			Sfx.sting("item")
-			Game.notify.emit("Got the Postmark  -  press T (d-pad right) to stamp the ground, and T again to snap back to it", Color(1.0, 0.7, 0.5))
+			await _got("Got the Postmark  -  press T (d-pad right) to stamp the ground, and T again to snap back to it", Color(1.0, 0.7, 0.5), false)
 			Game.advance_quest("returns_desk"))
 		return
 	if Game.at_stage("returns_desk", 2):

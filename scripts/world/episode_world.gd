@@ -158,6 +158,11 @@ func _meet(foe: Node3D) -> void:
 	if not foe.get("active"):
 		foe.call("activate")
 
+## Something new for Jax, which he shows off before anything else happens.
+func _got(what: String, color: Color, held := true) -> void:
+	await NewGear.show_off(self, what, color, held)
+	Game.notify.emit(what, color)
+
 ## Off the pad and into the next flight.
 func _fly_off(wing: Node3D = null) -> void:
 	await ShipScene.leave(self, wing)

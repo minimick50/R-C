@@ -17,6 +17,7 @@ var _base_yaw := 0.0
 var _pace := 1.4
 var _marker: Label3D
 var _name_label: Label3D
+static var tags := true       # their names over their heads; not while a scene is on
 var _mark_y := 2.75
 var _turning := false
 var _player: Node3D
@@ -100,7 +101,7 @@ func _process(delta: float) -> void:
 	model.watching = who if d < 8.0 else null
 	model.speed = _pace if moving else 0.0
 	if _name_label:
-		_name_label.visible = d < 9.0 and speaker == null
+		_name_label.visible = tags and d < 9.0 and speaker == null
 	if _marker:
 		var m: String = marker_check.call() if marker_check.is_valid() else ""
 		_marker.text = m if speaker == null else ""

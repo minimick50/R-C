@@ -608,7 +608,7 @@ func _on_ship_hatch() -> void:
 			["Jax", "Courier blaster, Stamp Hammer, and one parcel addressed to Dr. Ilsa Varn, Mossgate. Let's get paid."],
 			["Pip", "Reminder: the hammer is for things that are close, and the blaster is for things that shouldn't get close. It overheats if you hold the trigger like you hold opinions."],
 		], func():
-			Game.notify.emit("Got the Courier Blaster and the Stamp Hammer", Color(1.0, 0.8, 0.4))
+			await _got("Got the Courier Blaster  -  and the Stamp Hammer, for whatever comes closer", Color(1.0, 0.8, 0.4))
 			Game.advance_quest("touchdown"))
 	elif Game.at_stage("liftoff", 1) or Game.is_quest_done("liftoff"):
 		var opts := [["Launch for Port Halcyon", _launch]]
@@ -722,9 +722,10 @@ func _talk_kito() -> void:
 			func():
 				Game.give_weapon("crossbow")
 				Game.thorns = Game.max_thorns
-				player.equip("crossbow")
-				Game.notify.emit("Got the Thornbow Crossbow  (2)", Color(0.5, 1.0, 0.4)),
-		], func(): Game.advance_quest("off_the_map"))
+				player.equip("crossbow"),
+		], func():
+			await _got("Got the Thornbow Crossbow  (2)  -  thorns that hit hard and drop with distance", Color(0.5, 1.0, 0.4))
+			Game.advance_quest("off_the_map"))
 		return
 	if Game.at_stage("off_the_map", 1):
 		if Game.quests["off_the_map"]["counter"] >= 3:
@@ -794,8 +795,10 @@ func _clue_case() -> void:
 		["Pip", "There's a note: 'For phase-locked shields. Do not point at your feet.' Krell machines use phase shields. Blasters and thorns barely scratch them."],
 		func():
 			Game.give_weapon("phaser")
-			Game.notify.emit("Got the Varn Phaser  (3)  -  hold fire for a continuous beam", Color(0.4, 0.8, 1.0)),
-	], func(): _clue_done("case"))
+			player.equip("phaser"),
+	], func():
+		await _got("Got the Varn Phaser  (3)  -  hold fire for a continuous beam that eats shields", Color(0.4, 0.8, 1.0))
+		_clue_done("case"))
 
 func _on_reach_ruins() -> void:
 	if Game.at_stage("off_the_map", 4):

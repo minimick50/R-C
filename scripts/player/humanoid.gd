@@ -30,7 +30,7 @@ var gliding := false
 var hold: Node3D            # what the left hand reaches for while aiming
 var sliding := false        # carving along on the boots
 var slamming := false       # hammer overhead, coming down on it
-var pose := ""              # "kneel", "stun" or "down" (flat on his back) holds that pose
+var pose := ""              # "kneel", "stun", "down" (flat on his back) or "show" (look at this!) holds that pose
 signal stepped(run: float)
 var lean := 0.0             # sideways lean into turns, radians
 var pitch_lean := 0.0       # forward or back lean from speeding up and braking

@@ -1019,8 +1019,8 @@ func _talk_rina() -> void:
 		], func():
 			Game.flags["uplink"] = true
 			Sfx.play("pickup")
-			Game.notify.emit("Pip got the Uplink  (H)  -  look at a machine and press H: Pip hacks towers and ports, and jams Board robots",
-				Color(1.0, 0.65, 0.3))
+			await _got("Pip got the Uplink  (H)  -  look at a machine and press H: Pip hacks towers and ports, and jams Board robots",
+				Color(1.0, 0.65, 0.3), false)
 			Game.advance_quest("homecoming")
 			var have := _towers_hacked()
 			if have > 0:

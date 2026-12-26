@@ -320,3 +320,6 @@ Looked at all thirteen extra lands from behind Jax and from the air (`lands.sh w
 - Health comes back by a share of what he has (a flat 5 a second took two minutes on Jubilee), and a health box gives at least 16%.
 - **Defeat.** Jax goes over backwards and lies there with his boots in the air (`pose = "down"`, `HeroRig._down_pose`; `_lowest()` keeps whatever part of him is lowest on the ground), Pip runs to him (`Pip.worry()`), it gets dark, and he gets up
   where he wakes: `LastCalm` remembers the last places where he stood in peace and takes the nearest if it is nearer than the story's checkpoint (45 m to walk instead of 100 to 300, `calm_test.gd`). Fights with a boss keep their own place.
+- **New gear is shown off** (`NewGear`, a `BossReveal` of three seconds, any key skips it): every hand-over of a weapon or gadget goes through `EpisodeWorld._got(text, colour, held)`. Jax holds it up (`pose = "show"`) or punches the air, light
+  stands out behind it (`shaders/rays.gdshader`), its name and use are on a card. `NPC.tags` hides the names over people's heads while a scene is on. Tests go without (`BossReveal.wanted`); `gear_test.gd`, `pic newgear`.
+- Going up a level: `FX.uplift()`.

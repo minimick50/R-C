@@ -337,7 +337,8 @@ func _barrage() -> void:
 				return
 			var tur: Node3D = _turrets[i % 2]
 			var from := tur.global_position + tur.global_basis * Vector3(0, -0.1, 2.6)
-			var target := _player.global_position + Vector3(0, 1.0, 0) + Vector3(_player.velocity.x, 0, _player.velocity.z) * from.distance_to(_player.global_position) / 32.0 * 0.8
+			var target := _player.global_position + Vector3(0, 1.0, 0) + Vector3(_player.velocity.x, 0,
+				_player.velocity.z) * from.distance_to(_player.global_position) / 32.0 * 0.8
 			target += Vector3(randf_range(-1.2, 1.2), 0, randf_range(-1.2, 1.2))
 			var p := Projectile.spawn(get_parent(), from, (target - from).normalized() * 32.0, 9.0, "cannon", "enemy", Color(1.0, 0.75, 0.25))
 			p.exclude = [_body.get_rid()]

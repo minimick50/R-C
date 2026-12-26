@@ -1023,7 +1023,7 @@ func _talk_rook() -> void:
 			player.equip("disc")
 			player._update_weapon_visibility()
 			Sfx.play("pickup")
-			Game.notify.emit("Got the Ricochet Disc  (0)  -  bounces between targets and comes back to you", Color(0.5, 1.0, 0.85))
+			await _got("Got the Ricochet Disc  (0)  -  bounces between targets and comes back to you", Color(0.5, 1.0, 0.85))
 			Game.advance_quest("the_long_road")
 			var have := 0
 			for k in 3:

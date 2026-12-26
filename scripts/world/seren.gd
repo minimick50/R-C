@@ -1282,8 +1282,8 @@ func _talk_lio() -> void:
 		], func():
 			Game.flags["tether"] = true
 			Sfx.play("pickup")
-			Game.notify.emit("Got the Lumen Tether  (G)  -  look at a glowing ring and press G to zip to it, or to rip off clamps and shields",
-				Color(0.5, 1.0, 0.85))
+			await _got("Got the Lumen Tether  (G)  -  look at a glowing ring and press G to zip to it, or to rip off clamps and shields",
+				Color(0.5, 1.0, 0.85), false)
 			Game.advance_quest("the_garden")
 			var have := 0
 			for k in 3:

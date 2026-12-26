@@ -67,6 +67,7 @@ var _cheer_t := -1.0
 var _pose_w := 0.0
 var _slide_w := 0.0
 var _slam_w := 0.0
+var _show_w := 0.0              # holding something up for all to see
 var _down := 0.0                # how far he has gone over backwards, 1 when he lies there
 var _skid_t := 9.0              # since he dug his heels in
 var _habit := ""                # what he is doing with himself while nobody moves him
@@ -539,7 +540,8 @@ func _swing(b: int, q: Quaternion) -> void:
 	skel.set_bone_pose_rotation(b, (up.inverse() * Basis(q) * skel.get_bone_global_pose(b).basis).get_rotation_quaternion())
 
 # Where he can touch the ground: [bone, a place on the standing body that moves with it]
-const TOUCH := [["foot_r", Vector3(-0.17, 0.0, 0.2)], ["foot_r", Vector3(-0.17, 0.0, -0.1)], ["foot_l", Vector3(0.17, 0.0, 0.2)], ["foot_l", Vector3(0.17, 0.0, -0.1)],
+const TOUCH := [["foot_r", Vector3(0.17, 0.0, 0.2)], ["foot_r", Vector3(0.17, 0.0, -0.1)], ["foot_l", Vector3(-0.17, 0.0, 0.2)],
+	["foot_l", Vector3(-0.17, 0.0, -0.1)],
 	["hips", Vector3(0.0, 0.95, -0.2)], ["chest", Vector3(0.0, 1.25, -0.36)]]
 
 ## Over backwards with his legs in the air, arms out where he lands; and up again by way of a crouch. Returns how far over he is, from 0 to 1.
@@ -672,6 +674,12 @@ func _update_pose(delta: float, h: Humanoid) -> void:
 	else:
 		_pose_w = move_toward(_pose_w, 0.0, delta * 4.0)
 	_sample("land", 0.0, _pose_w, _all)
+	_show_w = move_toward(_show_w, 1.0 if h.pose == "show" else 0.0, delta * 3.2)
+	if _show_w > 0.0:
+		var s := smoothstep(0.0, 1.0, _show_w)
+		_premul(bone["hips"], Quaternion(Vector3.BACK, 0.06 * s))
+		_premul(bone["spine"], Quaternion(Vector3.BACK, -0.1 * s) * Quaternion(Vector3.RIGHT, -0.1 * s))
+		_premul(bone["head"], Quaternion(Vector3.UP, 0.22 * s) * Quaternion(Vector3.RIGHT, -0.12 * s))
 	if h.pose == "stun":
 		_premul(bone["spine"], Quaternion(Vector3.RIGHT, 0.4 + sin(_idle_t * 7.0) * 0.08))
 	# Upper body: talking, aiming, swings and flinches
@@ -744,6 +752,13 @@ func _update_pose(delta: float, h: Humanoid) -> void:
 	if h.hold and _aim_w > 0.02 and h._attack_t < 0.0:
 		_reach(h.hold, _aim_w)
 	_habit_hands()
+	if _show_w > 0.0:
+		var s := smoothstep(0.0, 1.0, _show_w)
+		var chest := skel.get_bone_global_pose(bone["chest"]) * skel.get_bone_global_rest(bone["chest"]).affine_inverse()
+		_arm(1.0, chest * Vector3(0.56, 2.02, 0.3), Vector3(-1, 0, 0), s)
+		var hips := skel.get_bone_global_pose(bone["hips"])
+		_arm(-1.0, hips.origin.lerp(skel.get_bone_global_pose(bone["chest"]).origin, 0.2) + hips.basis.orthonormalized() * Vector3(-_girth,
+			0, 0.03), Vector3(1, 0, 0), s)
 
 	# Mouth and squash-and-stretch
 	if head_mesh and _talk_shape >= 0:
@@ -753,7 +768,7 @@ func _update_pose(delta: float, h: Humanoid) -> void:
 			head_mesh.set_blend_shape_value(_hurt_shape, 1.0 if h._hurt_t > 0.0 else 0.0)
 		# A big open grin when he is flying, flipping, falling from height or celebrating
 		var joy := 0.0
-		if _cheer_t >= 0.0 or h.flip_t >= 0.0:
+		if _cheer_t >= 0.0 or h.flip_t >= 0.0 or h.pose == "show":
 			joy = 1.0
 		elif h.gliding or h.sliding:
 			joy = 0.8

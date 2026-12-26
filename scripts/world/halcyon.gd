@@ -770,7 +770,7 @@ func _talk_mags() -> void:
 			player.equip("scattergun")
 			player._update_weapon_visibility()
 			Sfx.play("pickup")
-			Game.notify.emit("Got the Breaker Scattergun  (4)  -  devastating up close, knocks enemies back", Color(1.0, 0.5, 0.65))
+			await _got("Got the Breaker Scattergun  (4)  -  devastating up close, knocks enemies back", Color(1.0, 0.5, 0.65))
 			Game.advance_quest("port_of_call")
 			_set_depot_barrier(false)
 			get_tree().create_timer(2.5).timeout.connect(func():

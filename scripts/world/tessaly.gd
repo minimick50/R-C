@@ -1065,7 +1065,7 @@ func _talk_tove() -> void:
 			player.equip("arc")
 			player._update_weapon_visibility()
 			Sfx.play("pickup")
-			Game.notify.emit("Got the Arc Caster  (5)  -  chain lightning that jumps between enemies", Color(0.75, 0.6, 1.0))
+			await _got("Got the Arc Caster  (5)  -  chain lightning that jumps between enemies", Color(0.75, 0.6, 1.0))
 			Game.advance_quest("white_out"))
 		return
 	if Game.at_stage("white_out", 1):

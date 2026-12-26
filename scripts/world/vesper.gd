@@ -887,8 +887,8 @@ func _talk_hollis() -> void:
 		], func():
 			Game.flags["glider"] = true
 			Sfx.play("pickup")
-			Game.notify.emit("Got the Gust Glider  -  in the air, HOLD jump to glide. Glide into a vent's updraft and it carries you up.",
-				Color(0.55, 0.9, 1.0))
+			await _got("Got the Gust Glider  -  in the air, HOLD jump to glide. Glide into a vent's updraft and it carries you up.",
+				Color(0.55, 0.9, 1.0), false)
 			Game.advance_quest("stormwatch"))
 		return
 	if Game.at_stage("eye_of_the_storm", 2):

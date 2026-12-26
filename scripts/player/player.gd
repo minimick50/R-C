@@ -192,6 +192,9 @@ func _ready() -> void:
 	if Game.weapons.has("blaster"):
 		current_weapon = "blaster"
 	_update_weapon_visibility()
+	Game.level_up.connect(func(_l: int) -> void:
+		if not dead:
+			FX.uplift(self, Color(1.0, 0.82, 0.35)))
 
 func _build_model() -> void:
 	model = Humanoid.new()

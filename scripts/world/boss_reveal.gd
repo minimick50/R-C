@@ -21,6 +21,7 @@ var _skip := false
 var _hidden: Array[CanvasItem] = []
 var _card: Control
 var _wards: Array[MeshInstance3D] = []      # shields, which would hide what there is to see
+var _was := false
 
 static func play(world: EpisodeWorld, who: Node3D) -> void:
 	var r := BossReveal.new()
@@ -29,13 +30,14 @@ static func play(world: EpisodeWorld, who: Node3D) -> void:
 	world.add_child(r)
 	await r._run()
 
-func _run() -> void:
-	var him := w.player
-	var was := w._launching
+## Everything waits, and there is a camera of its own.
+func _take_over() -> void:
+	_was = w._launching
+	NPC.tags = false
 	w._launching = true
 	DialogueUI.open = true
-	him.controls_enabled = false
-	him.velocity = Vector3(0, him.velocity.y, 0)
+	w.player.controls_enabled = false
+	w.player.velocity = Vector3(0, w.player.velocity.y, 0)
 	for c in w.hud.get_children():
 		if c is CanvasItem and c != w.hud.fade and c.visible:
 			c.visible = false
@@ -43,6 +45,21 @@ func _run() -> void:
 	cam = Camera3D.new()
 	cam.far = 2500.0
 	add_child(cam)
+
+func _give_back() -> void:
+	NPC.tags = true
+	for c in _hidden:
+		if is_instance_valid(c):
+			c.visible = true
+	_card.queue_free()
+	w.player.camera.make_current()
+	w._launching = _was
+	DialogueUI.open = false
+	queue_free()
+
+func _run() -> void:
+	var him := w.player
+	_take_over()
 	_name_it()
 	var box := _size()
 	var tall := clampf(box.size.y, 2.4, 24.0)
@@ -85,20 +102,14 @@ func _run() -> void:
 	await _over(1.5, func(k: float):
 		cam.fov = lerpf(58.0, 62.0, k)
 		cam.look_at_from_position(back + dir * 0.25 * k, mid + Vector3.UP * tall * 0.5))
-	for c in _hidden:
-		if is_instance_valid(c):
-			c.visible = true
-	_card.queue_free()
-	him.camera.make_current()
 	for m in _wards:
 		if is_instance_valid(m):
 			m.visible = true
-	w._launching = was
-	DialogueUI.open = false
-	queue_free()
+	_give_back()
 
 func _exit_tree() -> void:
 	DialogueUI.open = false
+	NPC.tags = true
 
 func _input(event: InputEvent) -> void:
 	if (event is InputEventKey or event is InputEventMouseButton or event is InputEventJoypadButton) and event.is_pressed() and not event.is_echo():
@@ -131,6 +142,11 @@ func _size() -> AABB:
 
 func _name_it() -> void:
 	var whole: String = foe.get("display_name")
+	var parts := whole.split("  -  ")
+	_title(parts[parts.size() - 1] if parts[0].begins_with("DIRECTOR") else parts[0], LINES.get(whole, ""), UI.ORANGE)
+
+## A name along the bottom, underlined, and a line about it.
+func _title(called: String, about: String, tint: Color, above := "") -> void:
 	_card = Control.new()
 	_card.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_card.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -140,17 +156,22 @@ func _name_it() -> void:
 	box.position += Vector2(84, -190)
 	box.add_theme_constant_override("separation", 2)
 	_card.add_child(box)
-	var parts := whole.split("  -  ")
-	var name_ := UI.label(parts[parts.size() - 1] if parts[0].begins_with("DIRECTOR") else parts[0], 66, UI.CREAM, UI.title_font)
+	if above != "":
+		var over := UI.label(above, 24, tint.lerp(UI.CREAM, 0.25), UI.title_font)
+		over.add_theme_constant_override("outline_size", 8)
+		over.add_theme_color_override("font_outline_color", Color(0.05, 0.07, 0.12, 0.9))
+		box.add_child(over)
+		box.position.y -= 34
+	var name_ := UI.label(called, 66, UI.CREAM, UI.title_font)
 	name_.add_theme_constant_override("outline_size", 14)
 	name_.add_theme_color_override("font_outline_color", Color(0.05, 0.07, 0.12, 0.9))
 	box.add_child(name_)
 	var bar := ColorRect.new()
-	bar.color = UI.ORANGE
+	bar.color = tint
 	bar.custom_minimum_size = Vector2(0, 5)
 	bar.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	box.add_child(bar)
-	var line := UI.label(LINES.get(whole, ""), 25, UI.CREAM)
+	var line := UI.label(about, 25, UI.CREAM)
 	line.add_theme_constant_override("outline_size", 8)
 	line.add_theme_color_override("font_outline_color", Color(0.05, 0.07, 0.12, 0.9))
 	box.add_child(line)

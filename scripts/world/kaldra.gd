@@ -1038,7 +1038,7 @@ func _talk_dex() -> void:
 			player.equip("grav")
 			player._update_weapon_visibility()
 			Sfx.play("pickup")
-			Game.notify.emit("Got the Grav Sling  (9)  -  fire a gravity well that lifts enemies and moves Builder machinery", Color(0.72, 0.55, 1.0))
+			await _got("Got the Grav Sling  (9)  -  fire a gravity well that lifts enemies and moves Builder machinery", Color(0.72, 0.55, 1.0))
 			Game.advance_quest("heavy_lifting")
 			var have := 0
 			for k in 3:

@@ -1152,7 +1152,7 @@ func _talk_rina() -> void:
 		], func():
 			Game.flags["rail_boots"] = true
 			Sfx.sting("item")
-			Game.notify.emit("SPARK BOOTS: jump onto any glowing rail to ride it", Color(1.0, 0.8, 0.4))
+			await _got("Got the Spark Boots  -  jump onto any glowing rail to ride it", Color(1.0, 0.8, 0.4), false)
 			Game.advance_quest("roll_up")
 			Game.save_game())
 	elif Game.at_stage("roll_up", 1):

@@ -1086,7 +1086,7 @@ func _talk_neeko() -> void:
 			player.equip("frost")
 			player._update_weapon_visibility()
 			Sfx.play("pickup")
-			Game.notify.emit("Got the Frost Lance  (7)  -  rapid ice shards that freeze enemies and cool magma", Color(0.55, 0.88, 1.0))
+			await _got("Got the Frost Lance  (7)  -  rapid ice shards that freeze enemies and cool magma", Color(0.55, 0.88, 1.0))
 			Game.advance_quest("cold_feet")
 			var have := 0
 			for k in 3:

@@ -615,7 +615,8 @@ func worry() -> void:
 	_sit_k = 0.0
 	_bump_t = 0.0
 	if randf() < 0.7:
-		Game.say("Pip", ["Jax? Jax!", "Down he goes. Hang on, I've got you.", "No no no. Up. Up you get.", "He's fine. You're fine. Say you're fine."].pick_random())
+		Game.say("Pip", ["Jax? Jax!", "Down he goes. Hang on, I've got you.", "No no no. Up. Up you get.",
+			"He's fine. You're fine. Say you're fine."].pick_random())
 
 ## Jax's face while he lies there.
 func _fallen() -> Vector3:

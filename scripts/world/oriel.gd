@@ -1141,7 +1141,7 @@ func _talk_quill() -> void:
 			player.equip("prism")
 			player._update_weapon_visibility()
 			Sfx.play("pickup")
-			Game.notify.emit("Got the Prism Cannon  (8)  -  hold to charge, release to fire a piercing beam", Color(1.0, 0.78, 0.95))
+			await _got("Got the Prism Cannon  (8)  -  hold to charge, release to fire a piercing beam", Color(1.0, 0.78, 0.95))
 			Game.advance_quest("light_work")
 			var have := 0
 			for k in 3:

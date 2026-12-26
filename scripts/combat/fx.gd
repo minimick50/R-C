@@ -350,6 +350,44 @@ static func ring(pos: Vector3, color: Color, max_radius := 6.0, time := 0.5) -> 
 	t.parallel().tween_property(r, "transparency", 1.0, time).set_ease(Tween.EASE_IN)
 	t.tween_callback(r.queue_free)
 
+## Somebody has just become a little more than he was: rings from under his feet, and light that rises round him wherever he goes meanwhile.
+static func uplift(who: Node3D, color: Color) -> void:
+	ring(who.global_position + Vector3.UP * 0.12, color, 3.4, 0.6)
+	ring(who.global_position + Vector3.UP * 0.2, color.lerp(Color.WHITE, 0.5), 1.7, 0.85)
+	var p := _burst(who, Vector3.UP * 0.15, 42, 1.25)
+	p.explosiveness = 0.35
+	p.local_coords = true
+	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_RING
+	p.emission_ring_axis = Vector3.UP
+	p.emission_ring_radius = 0.75
+	p.emission_ring_inner_radius = 0.6
+	p.emission_ring_height = 0.1
+	p.direction = Vector3.UP
+	p.spread = 7.0
+	p.initial_velocity_min = 1.4
+	p.initial_velocity_max = 3.4
+	p.gravity = Vector3(0, -0.6, 0)
+	p.orbit_velocity_min = 0.0
+	p.orbit_velocity_max = 0.0
+	p.scale_amount_min = 0.7
+	p.scale_amount_max = 1.5
+	p.scale_amount_curve = _shrink()
+	var q := QuadMesh.new()
+	q.size = Vector2.ONE * 0.13
+	p.mesh = q
+	p.material_override = sprite("glow", color, 2.4)
+	p.emitting = true
+	var lamp := OmniLight3D.new()
+	lamp.light_color = color
+	lamp.omni_range = 5.0
+	lamp.light_energy = 0.0
+	who.add_child(lamp)
+	lamp.position = Vector3.UP * 1.2
+	var t := lamp.create_tween()
+	t.tween_property(lamp, "light_energy", 2.2, 0.15)
+	t.tween_property(lamp, "light_energy", 0.0, 1.0)
+	t.tween_callback(lamp.queue_free)
+
 static func beam(from: Vector3, to: Vector3, color: Color, width := 0.05, time := 0.06) -> void:
 	var root := _root()
 	if root == null:

@@ -6,6 +6,10 @@ A third-person sci-fi action-adventure made in Godot 4.5. You play Jax Vega, a b
 1. Unzip `JaxAndPipAdventures_Windows.zip` anywhere, and `JaxAndPipAdventures_Windows_Part2.zip` into the same folder, so that `JaxAndPipAdventures_Part2.pck` lies beside the program. (If you only have the first file, the title screen can fetch the second.)
 2. Run `JaxAndPipAdventures.exe`. If Windows SmartScreen warns you, click "More info", then "Run anyway". The build isn't code-signed.
 
+## Running it (Linux)
+1. Unzip `JaxAndPipAdventures_Linux.zip` anywhere, and `JaxAndPipAdventures_Linux_Part2.zip` into the same folder. Both are on the `linux-build` branch.
+2. Run `JaxAndPipAdventures.x86_64`. If it does not start, allow it to be run first: `chmod +x JaxAndPipAdventures.x86_64`. It needs a graphics card with Vulkan and its driver, on an ordinary 64-bit PC.
+
 Saves and settings go in `%APPDATA%\Godot\app_userdata\Jax and Pip Adventures\`. Saves from when the game was called Cosmic Courier are picked up by themselves.
 
 ## Opening the source
@@ -322,7 +326,7 @@ Ranks add up to a courier rating, which unlocks seven jackets for Jax. The **Sta
 Enemies hit harder and take more beating the further along the story a world is. Settings has three levels: **Relaxed** (enemies hit about half as hard), **Courier** (the standard game) and **Legend**.
 
 ## Notes
-- Testing was done on Linux with software rendering, in the same Forward+ renderer the Windows build uses. It has not yet been run on a real Windows PC or GPU.
+- Testing was done on Linux with software rendering, in the same Forward+ renderer that both builds use. It has not yet been run on a real graphics card or a real Windows PC.
 - The first launch can take a few seconds while shaders compile.
 
 ## Credits

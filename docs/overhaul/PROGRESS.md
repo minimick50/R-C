@@ -329,3 +329,9 @@ Looked at all thirteen extra lands from behind Jax and from the air (`lands.sh w
   (`Cabin._photo()`). `finale_test.gd` goes through it from start to finish.
 - `EpisodeEnd` is the last page of episodes 10 to 12: that world's postcard, stamped, with the figures beside it (three copies of the same box went). Haven's scroll no longer says THE END, because it is not.
 - A health box stays where it is until at least 8% is missing.
+
+### Linux version (26 December)
+
+- `tools/dev/linux.py` puts the pack of the finished Windows program on the end of Godot's own Linux player (`linux_release.x86_64` from the export templates), so both versions hold the same game to the last byte and share the second part.
+  `export.sh` and `package.sh` make it with every build, `ship.sh` opens all 15 scenes with the Linux program itself from its two downloads, and `publish.sh` replaces both branches in one go or neither.
+- `linwin.sh <program> <out.png> <seconds>` starts the finished program in a window and takes a picture of the screen.

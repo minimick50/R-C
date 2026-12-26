@@ -15,6 +15,8 @@ G=$S/godot/Godot_v${V}_linux.x86_64
 T=~/.local/share/godot/export_templates/4.5.1.stable
 [ -f $T/windows_release_x86_64.exe ] || (mkdir -p $T && curl -sL -o "$S/godot/templates.tpz" $U/Godot_v${V}_export_templates.tpz && unzip -ojq "$S/godot/templates.tpz" templates/version.txt \
 	templates/windows_debug_x86_64.exe templates/windows_release_x86_64.exe -d $T)
+L="$S/godot/linux_release.x86_64"
+[ -x "$L" ] || ([ -f "$S/godot/templates.tpz" ] || curl -sL -o "$S/godot/templates.tpz" $U/Godot_v${V}_export_templates.tpz; unzip -ojq "$S/godot/templates.tpz" templates/linux_release.x86_64 -d "$S/godot" && chmod +x "$L")
 [ -x "$S/bpyenv/bin/python" ] || (python3.13 -m venv "$S/bpyenv" && "$S/bpyenv/bin/pip" -q install bpy==5.3.1 numpy scikit-image)
 [ -x "$S/pyenv/bin/python" ] || (python3.13 -m venv "$S/pyenv" && "$S/pyenv/bin/pip" -q install numpy scipy pillow brotli zstandard soundfile pyspellchecker)
 echo "godot: $("$G" --version 2>/dev/null)"; echo "templates: $(ls $T 2>/dev/null | wc -l) of 3"

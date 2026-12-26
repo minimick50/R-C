@@ -44,7 +44,7 @@ Times: a session starts a few minutes after the usage window opens and has up to
 
 ## Rules that do not change
 
-- main always works and is never force-pushed. The `windows-build` branch holds one commit, the newest build. The `gale-isles` branch is not to be touched.
+- main always works and is never force-pushed. The `windows-build` and `linux-build` branches each hold one commit, the newest build; both are always released together, by `ship.sh`. The `gale-isles` branch is not to be touched.
 - No email address or anything else personal in the project or its commits.
 - The engine stays the standard one. Old saves must load. The play link must keep working. The download is two files that belong together (see "Size").
 - No flying through hoops. Nothing copied from another game: names, gadgets, characters or looks.

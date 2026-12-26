@@ -324,3 +324,6 @@ Looked at all thirteen extra lands from behind Jax and from the air (`lands.sh w
   stands out behind it (`shaders/rays.gdshader`), its name and use are on a card. `NPC.tags` hides the names over people's heads while a scene is on. Tests go without (`BossReveal.wanted`); `gear_test.gd`, `pic newgear`.
 - Going up a level: `FX.uplift()`.
 - **A mission done is a parcel delivered**: `Delivered` (`scripts/ui/delivered.gd`) draws a label with its name and pay and stamps it, by way of `Game.mission_done`; where there is no display (in flight) it is a line of text as before.
+- **The end of the game** (`jubilee.gd` `_the_end()`): `FamilyPhoto` stands 23 people from all the worlds in front of the carousel, looks for a side where no lamp post is in the way, and keeps what the camera sees at the flash (`user://family_photo.jpg`);
+  `Finale` shows it, then a postcard from every world with what became of it (`assets/postcards`, made with `pic postcards`), the thanks, and THE END. Any key: next card; escape: to the end. The photo hangs in the ship from then on
+  (`Cabin._photo()`). `finale_test.gd` goes through it from start to finish.

@@ -1357,9 +1357,11 @@ func _show_end_panel() -> void:
 	vb.add_theme_constant_override("separation", 10)
 	middle.add_child(vb)
 	var minutes := int(Game.play_time / 60.0)
-	for l in [["THE END", 92, UI.CREAM, UI.title_font], ["The rides are free, the lights are on, and nobody has to win anything.", 23, UI.CREAM, null], ["", 6, UI.CREAM, null],
+	for l in [["THE END", 92, UI.CREAM, UI.title_font], ["The rides are free, the lights are on, and nobody has to win anything.", 23,
+		UI.CREAM, null], ["", 6, UI.CREAM, null],
 			["Level %d       %d credits       %d robots taken apart" % [Game.level, Game.credits, Game.enemies_defeated], 22, UI.GOLD, UI.bold_font],
-			["%d of %d side missions       %d h %02d min on the road" % [_sides_done(), QuestData.SIDE_QUESTS.size(), minutes / 60, minutes % 60], 22, UI.GOLD, UI.bold_font],
+			["%d of %d side missions       %d h %02d min on the road" % [_sides_done(), QuestData.SIDE_QUESTS.size(), minutes / 60,
+			minutes % 60], 22, UI.GOLD, UI.bold_font],
 			["", 6, UI.CREAM, null]]:
 		var lab := UI.label(l[0], l[1], l[2], l[3])
 		lab.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

@@ -230,6 +230,7 @@ func _build() -> void:
 	_kitchen()
 	_globes()
 	_letters()
+	_photo()
 	_tank()
 	_pennants()
 	_table()
@@ -480,6 +481,33 @@ func _letters() -> void:
 		Interactable.create(room, Vector3(2.9, 1.2, 15.2), "Read Mum's letter", func():
 			if not _busy and not w.dialogue.active:
 				w.dialogue.start(Post.LAST.filter(func(l): return l[0] == "Mum's letter")), 1.5)
+
+## The picture from the end of the road, once it has been taken: between his gadgets and the kettle, at the height of his eyes.
+func _photo() -> void:
+	var pic := FamilyPhoto.kept() if Game.flags.has("jubilee_done") else null
+	if pic == null:
+		return
+	var at := Vector3(3.8, 1.95, 6.47)
+	Build.box(room, Vector3(0.06, 0.74, 1.14), Build.mat(Color(0.84, 0.63, 0.3), 0.3, 0.85), at)
+	Build.box(room, Vector3(0.02, 0.65, 1.05), Build.mat(Color(0.95, 0.93, 0.88), 0.9), at + Vector3(-0.03, 0, 0))
+	var m := MeshInstance3D.new()
+	var q := QuadMesh.new()
+	q.size = Vector2(0.96, 0.54)
+	m.mesh = q
+	var mat := StandardMaterial3D.new()
+	mat.albedo_texture = pic
+	mat.roughness = 0.55
+	m.material_override = mat
+	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	room.add_child(m)
+	m.position = at + Vector3(-0.045, 0, 0)
+	m.rotation_degrees.y = -90.0
+	Build.light(room, at + Vector3(-0.7, 0.35, 0), Color(1.0, 0.84, 0.6), 0.8, 1.8)
+	Interactable.create(room, Vector3(2.9, 1.2, 6.47), "Look at the photo", func():
+		if not _busy and not w.dialogue.active:
+			w.dialogue.start([[["Jax", "Korr had a copy made for his office. He says it's 'for the file'."], ["Pip", "I'm the handsome one."]],
+				[["Pip", "Everybody we ever delivered anything to. Well. Everybody who would fit."], ["Jax", "We'd have needed a bigger carousel."]],
+				[["Jax", "Rina sent this one herself. Second class. She says it's the principle."], ["Pip", "It arrived, though!"]]].pick_random()), 1.5)
 
 func _table() -> void:
 	Structures.stand(room, "cabin/map_table", Vector3(0, 0, 14.0), Vector3(1.7, 0.95, 1.7), 1.0)

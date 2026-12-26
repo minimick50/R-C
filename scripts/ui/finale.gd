@@ -22,7 +22,8 @@ const CARDS := [
 ]
 const THANKS := [
 	["JAX AND PIP ADVENTURES", 54], ["", 12],
-	["Made with the Godot Engine", 23], ["Sound effects: recordings given away by many kind people", 23], ["Lettering: Lilita One, Barlow Semi Condensed, Atkinson Hyperlegible", 23],
+	["Made with the Godot Engine", 23], ["Sound effects: recordings given away by many kind people", 23],
+	["Lettering: Lilita One, Barlow Semi Condensed, Atkinson Hyperlegible", 23],
 	["Icons: Phosphor.  Sparks and smoke: Kenney", 23], ["", 18],
 	["And you, courier.", 34], ["Thank you for carrying it all this way.", 25],
 ]
@@ -115,7 +116,8 @@ func paint(c: Control) -> void:
 			spot = Vector2(wide * 0.5, 350.0).lerp(spot, smoothstep(0.0, 0.7, _t if _at == 1 else 9.0))
 		spot = spot.lerp(Vector2(-560.0, spot.y), gone)
 		spot += Vector2(0, 640.0) * (1.0 - come)
-		_card(c, k, spot, tilt + 0.16 * (1.0 - come), 1.12 if i == 0 and _at == 0 else 1.0, _photo if i == 0 else _pics[i - 1], "Jubilee, ten past eight" if i == 0 else "",
+		_card(c, k, spot, tilt + 0.16 * (1.0 - come), 1.12 if i == 0 and _at == 0 else 1.0, _photo if i == 0 else _pics[i - 1],
+			"Jubilee, ten past eight" if i == 0 else "",
 			1.0 if fresh or i == last else 0.72)
 	if _at >= 1 and _at <= CARDS.size():
 		var a := smoothstep(0.3, 0.75, _t) * (1.0 - smoothstep(_long() - 0.35, _long(), _t))
@@ -123,7 +125,8 @@ func paint(c: Control) -> void:
 		_line(c, k, Vector2(left, 300), CARDS[_at - 1][1], 50, Color(UI.CREAM, a), UI.title_font)
 		c.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE * k)
 		c.draw_rect(Rect2(left, 316, 120.0 * smoothstep(0.3, 0.9, _t), 4), Color(UI.ORANGE, a))
-		c.draw_multiline_string(UI.label_font, Vector2(left, 356), CARDS[_at - 1][2], HORIZONTAL_ALIGNMENT_LEFT, wide - left - 60.0, 27, -1, Color(UI.CREAM, a * 0.9))
+		c.draw_multiline_string(UI.label_font, Vector2(left, 356), CARDS[_at - 1][2], HORIZONTAL_ALIGNMENT_LEFT, wide - left - 60.0, 27, -1,
+			Color(UI.CREAM, a * 0.9))
 	elif _at == CARDS.size() + 1:
 		var y := 190.0
 		for i in THANKS.size():
@@ -135,7 +138,8 @@ func paint(c: Control) -> void:
 				var w := font.get_string_size(THANKS[i][0], HORIZONTAL_ALIGNMENT_LEFT, -1, big).x
 				_line(c, k, Vector2((wide - w) * 0.5, y), THANKS[i][0], big, Color(UI.ORANGE if i == 0 else UI.CREAM, a), font)
 	if not _done:
-		_line(c, k, Vector2(wide - 268.0, 694), "any key: next     %s: skip" % UI.key("pause"), 17, Color(UI.MUTED, 0.75 * smoothstep(2.0, 3.0, _all)), UI.label_font)
+		_line(c, k, Vector2(wide - 268.0, 694), "any key: next     %s: skip" % UI.key("pause"), 17,
+			Color(UI.MUTED, 0.75 * smoothstep(2.0, 3.0, _all)), UI.label_font)
 	c.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 func _line(c: Control, k: float, at: Vector2, text: String, big: int, tint: Color, font: Font) -> void:

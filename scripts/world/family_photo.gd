@@ -61,7 +61,8 @@ func _pose(before: Node3D, towards: Vector3) -> ImageTexture:
 	var slow := func(from: float, to: float) -> Callable:
 		return func(k: float):
 			cam.fov = 40.0
-			cam.look_at_from_position(mid + way * lerpf(from, to, k) + side * lerpf(1.0, 0.0, smoothstep(0.0, 1.0, (from - lerpf(from, to, k)) / 2.4 + (12.6 - from) / 2.4)) + Vector3.UP * 2.7, look)
+			cam.look_at_from_position(mid + way * lerpf(from, to, k) + side * lerpf(1.0, 0.0,
+				smoothstep(0.0, 1.0, (from - lerpf(from, to, k)) / 2.4 + (12.6 - from) / 2.4)) + Vector3.UP * 2.7, look)
 	await _over(1.2, slow.call(12.6, 12.2))
 	for line in [["Rina", "Everybody in? Squeeze up. Korr, you can smile. Nobody's going to report you.", 3.6], ["Silas Korr", "This is the smile.", 2.0],
 			["Rina", "Timer's on! Look at the little light. Three... two...", 2.8]]:
@@ -111,7 +112,8 @@ func _best_side(centre: Vector3, wish: Vector3) -> Vector3:
 					bad += 2.0
 		for x: float in [-4.0, -2.0, 0.0, 2.0, 4.0]:
 			var here := mid + side * x
-			if absf(Terrain.height_at(here.x, here.z) - mid.y) > 0.25 or not sight.roomy(here + Vector3.UP * 0.9, 0.5) or not sight.roomy(here - way * 2.0 + Vector3.UP * 1.4, 0.5):
+			if absf(Terrain.height_at(here.x, here.z) - mid.y) > 0.25 or not sight.roomy(here + Vector3.UP * 0.9,
+					0.5) or not sight.roomy(here - way * 2.0 + Vector3.UP * 1.4, 0.5):
 				bad += 4.0
 		if bad < least:
 			least = bad

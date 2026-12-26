@@ -4,9 +4,9 @@ The game is complete. These sessions make what is there better: worst things fir
 
 ## Where things stand
 
-STATE: finished
-SESSION: 5 of 32
-DOING: nothing
+STATE: working
+SESSION: 6 of 32
+DOING: the hand-over of every weapon and gadget through the real conversation (tools/dev/handover_test.gd)
 PUBLISHED: main 3737f20; first zip 78,630,222 bytes, sha256 3345e0562b8b67a4f2ad6ad008d1dee4e8209be32ab368c74afd21d23338a0c7; second zip 59,613,589 bytes, sha256 cc9e49bef26641e79d6ee2f16ca0ca7c60c10ecc4dddd436c7938755e910a942
 NEXT: first look at the allowance (get_session, rate_limit_info): the weekly one gave a warning on 26 December and starts again on 31 December, 12:00 UTC. While it warns, keep a session short: check that everything is whole and live, fix one real fault at most, close. If main is ahead of PUBLISHED, test and publish that first. With room again: the fourteen moments for new gear and the finale seen in the real story from the talk on, what the counters ("2 of 3") look like, people and robots far away drawn in fewer pieces
 

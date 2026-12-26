@@ -291,7 +291,7 @@ func _process(delta: float) -> void:
 			var want := arena_center + (h - arena_center).rotated(Vector3.UP, a)
 			var flat := Vector3(want.x, _rig.global_position.y, want.z)
 			_rig.global_position = _rig.global_position.lerp(flat, clampf(delta * 0.9, 0.0, 1.0))
-			var wait := 2.4 if phase == 1 else (2.0 if phase == 2 else 1.6)
+			var wait := 1.7 if phase == 1 else (1.8 if phase == 2 else 1.6)
 			if active and _state_t > wait:
 				_choose_attack()
 		"barrage":
@@ -337,7 +337,7 @@ func _barrage() -> void:
 				return
 			var tur: Node3D = _turrets[i % 2]
 			var from := tur.global_position + tur.global_basis * Vector3(0, -0.1, 2.6)
-			var target := _player.global_position + Vector3(0, 1.0, 0) + Vector3(_player.velocity.x, 0, _player.velocity.z) * 0.3
+			var target := _player.global_position + Vector3(0, 1.0, 0) + Vector3(_player.velocity.x, 0, _player.velocity.z) * from.distance_to(_player.global_position) / 32.0 * 0.8
 			target += Vector3(randf_range(-1.2, 1.2), 0, randf_range(-1.2, 1.2))
 			var p := Projectile.spawn(get_parent(), from, (target - from).normalized() * 32.0, 9.0, "cannon", "enemy", Color(1.0, 0.75, 0.25))
 			p.exclude = [_body.get_rid()]

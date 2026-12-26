@@ -102,6 +102,7 @@ func _clouds() -> void:
 		Finish.run(get_tree().current_scene)
 		Finish.settle(get_tree().current_scene)
 		Contracts.add_to(get_tree().current_scene)
+		LastCalm.add_to(get_tree().current_scene)
 		Dressing.add_to(get_tree().current_scene)
 		Wilds.add_to(get_tree().current_scene)
 		Leafy.add_to(get_tree().current_scene)
@@ -284,9 +285,11 @@ const WORLD_ORDER := ["verdance", "halcyon", "tessaly", "solenne", "embrys", "or
 func world_tier() -> int:
 	return maxi(0, WORLD_ORDER.find(location))
 
-## How much harder everything hits here than on the first world.
+## How much harder everything hits here than on the first world. It grows slowly at first and faster later on, about as Jax's health does: he has four
+## and a half times as much at the end, and with a straight line the last worlds were the easiest ones (tools/dev/fair.gd, foes_fair.gd).
 func threat() -> float:
-	return (1.0 + 0.12 * world_tier()) * [0.55, 1.0, 1.6][difficulty]
+	var t := world_tier()
+	return (1.0 + 0.08 * t + 0.0095 * t * t) * [0.55, 1.0, 1.6][difficulty]
 
 ## How much more a robot can take here than on the first world.
 func toughness() -> float:

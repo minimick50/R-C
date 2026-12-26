@@ -220,15 +220,15 @@ func _choose_attack() -> void:
 	match a:
 		"volley":
 			_volley()
-			_next_attack = randf_range(1.8, 2.4) if phase < 3 else randf_range(1.3, 1.8)
+			_next_attack = randf_range(1.8, 2.4)
 		"missiles":
 			_missiles()
-			_next_attack = randf_range(2.6, 3.2) if phase < 3 else 2.2
+			_next_attack = randf_range(2.6, 3.2)
 		"stomp":
 			_stomp()
 
 func _volley() -> void:
-	var shots := 6 if phase == 1 else 8
+	var shots := 6 if phase == 1 else 7
 	for k in shots:
 		get_tree().create_timer(k * 0.14, false).timeout.connect(func():
 			if _dead or not is_inside_tree() or _player == null:
@@ -237,14 +237,14 @@ func _volley() -> void:
 			var from := c.get_node("Muzzle").global_position as Vector3
 			var aim := _player.global_position + Vector3.UP + _player.velocity * 0.35
 			var dir := ((aim - from).normalized() + Vector3(randf_range(-1, 1), randf_range(-0.4, 0.4), randf_range(-1, 1)) * 0.03).normalized()
-			var p := Projectile.spawn(get_parent(), from, dir * 30.0, 10.0, "plasma", "enemy", Color(1.0, 0.45, 0.2))
+			var p := Projectile.spawn(get_parent(), from, dir * 30.0, 7.0, "plasma", "enemy", Color(1.0, 0.45, 0.2))
 			p.exclude = [_body.get_rid()]
 			p.life = 3.0
 			FX.flash(from, Color(1.0, 0.6, 0.3), 0.4, 0.08)
 			Sfx.play_at("blaster", from, -2.0, 0.55))
 
 func _missiles() -> void:
-	var count := 5 if phase == 1 else (7 if phase == 2 else 9)
+	var count := 5 if phase == 1 else (6 if phase == 2 else 7)
 	Sfx.play_at("engine", shield_point(), -4.0, 1.8)
 	for i in count:
 		var target := _player.global_position + Vector3(randf_range(-6.0, 6.0), 0, randf_range(-6.0, 6.0))
@@ -254,7 +254,7 @@ func _missiles() -> void:
 		if flat.length() > arena_radius - 1.0:
 			flat = flat.normalized() * (arena_radius - 1.0)
 			target = Vector3(arena_center.x + flat.x, target.y, arena_center.z + flat.y)
-		target.y = Terrain.height_at(target.x, target.z) + 0.05
+		target = Danger.under(self, target) + Vector3.UP * 0.05
 		var marker := Danger.circle(get_parent(), target + Vector3.UP * 0.06, 2.4, Color(1.0, 0.3, 0.2), 1.23 + i * 0.16)
 		var from := shield_point() + Vector3(randf_range(-1.5, 1.5), 1.5, -1.4)
 		FX.flash(from, Color(1.0, 0.6, 0.3), 0.3, 0.1)
@@ -263,7 +263,7 @@ func _missiles() -> void:
 				if is_instance_valid(marker):
 					marker.queue_free()
 				return
-			var p := Projectile.spawn(get_parent(), target + Vector3(randf_range(-3, 3), 22.0, randf_range(-3, 3)), Vector3.ZERO, 15.0,
+			var p := Projectile.spawn(get_parent(), target + Vector3(randf_range(-3, 3), 22.0, randf_range(-3, 3)), Vector3.ZERO, 11.0,
 				"seeker", "enemy", Color(1.0, 0.4, 0.2))
 			p.velocity = (target - p.global_position).normalized() * 30.0
 			p._orient()
@@ -290,7 +290,7 @@ func _stomp() -> void:
 	t.tween_interval(0.7)
 	t.tween_callback(func():
 		_busy = false
-		_next_attack = randf_range(1.0, 1.6))
+		_next_attack = randf_range(1.2, 1.8))
 
 func _spawn_wave(c: Vector3) -> void:
 	var ring := Danger.wave(get_parent(), c, Color(1.0, 0.55, 0.25))
@@ -313,7 +313,7 @@ func _update_waves(delta: float) -> void:
 		var floor_y := Terrain.height_at(_player.global_position.x, _player.global_position.z)
 		if abs(d - r) < 0.9 and _player.global_position.y < floor_y + 0.8:
 			w["hit"] = true
-			_player.take_damage(20.0, c, "shockwave")
+			_player.take_damage(15.0, c, "shockwave")
 			_player.velocity += Vector3.UP * 7.0
 
 func take_damage(amount: float, from: Vector3, kind := "") -> void:

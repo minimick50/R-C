@@ -146,7 +146,7 @@ func _physics_process(delta: float) -> void:
 				move = _charge_dir * 16.0
 				if not _hits_charge and _player.global_position.distance_to(global_position + Vector3.UP * 1.0) < 4.2:
 					_hits_charge = true
-					_player.take_damage(24.0, global_position, "drill")
+					_player.take_damage(20.0, global_position, "drill")
 				if _t > 1.2 or global_position.distance_to(arena_center) > arena_radius:
 					FX.sparks(global_position + _charge_dir * 3.0 + Vector3.UP, Color(1, 0.7, 0.3), 20, 8.0)
 					_end_attack()
@@ -178,8 +178,10 @@ func _physics_process(delta: float) -> void:
 
 func _choose_attack(dist: float) -> void:
 	var order := ["barrage", "charge_windup", "slam_windup"]
+	# Up on a block no stamping reaches him, and he would be safe there for ever
+	var high := _player.is_on_floor() and _player.global_position.y - global_position.y > 0.9
 	if dist < 7.0:
-		_state = "slam_windup"
+		_state = "barrage" if high else "slam_windup"
 	else:
 		_state = order[_attack_index % order.size()]
 		_attack_index += 1
@@ -190,7 +192,7 @@ func _choose_attack(dist: float) -> void:
 func _end_attack() -> void:
 	_state = "idle"
 	_t = 0.0
-	_next_attack = randf_range(1.4, 2.2) if phase == 1 else randf_range(0.9, 1.5)
+	_next_attack = randf_range(2.0, 2.8) if phase == 1 else randf_range(1.3, 2.0)
 
 func _face(dir: Vector3, delta: float, rate: float) -> void:
 	if dir.length() < 0.1:
@@ -200,35 +202,35 @@ func _face(dir: Vector3, delta: float, rate: float) -> void:
 func _fire_barrage() -> void:
 	var count := 5 if phase == 1 else 8
 	for i in count:
-		var target := _player.global_position + Vector3(randf_range(-5, 5), 0, randf_range(-5, 5))
+		var target := _player.global_position + Vector3(randf_range(-7, 7), 0, randf_range(-7, 7))
 		if i == 0:
 			target = _player.global_position + _player.velocity * 0.9
-		target.y = Terrain.height_at(target.x, target.z) + 0.1
+		target = Danger.under(self, target) + Vector3.UP * 0.1
 		var from := _body.global_position + Vector3(randf_range(-1.3, 1.3), 2.0, -1.2)
 		var flight := 1.4 + i * 0.12
 		var g := 14.0
 		var vel := (target - from) / flight
 		vel.y = (target.y - from.y + 0.5 * g * flight * flight) / flight
-		var p := Projectile.spawn(get_parent(), from, vel, 18.0, "mortar", "enemy", Color(1.0, 0.45, 0.2))
+		var p := Projectile.spawn(get_parent(), from, vel, 13.0, "mortar", "enemy", Color(1.0, 0.45, 0.2))
 		p.gravity = g
 		p.life = flight + 1.0
-		p.explode_radius = 3.2
+		p.explode_radius = 2.7
 		p.exclude = [get_rid()]
-		var marker := Danger.circle(get_parent(), target + Vector3.UP * 0.05, 3.0, Color(1.0, 0.3, 0.15), flight)
+		var marker := Danger.circle(get_parent(), target + Vector3.UP * 0.05, 2.7, Color(1.0, 0.3, 0.15), flight)
 		p.target_marker = marker
 	Sfx.play_at("crossbow", global_position, 2.0, 0.5)
 
 func _update_wave(delta: float) -> void:
 	if _wave_r < 0.0:
 		return
-	_wave_r += delta * 18.0
+	_wave_r += delta * 12.0
 	if is_instance_valid(_wave):
 		_wave.scale = Vector3(_wave_r, 1.4, _wave_r)
 	if _player and not _wave_hit:
 		var d := Vector2(_player.global_position.x - _wave_origin.x, _player.global_position.z - _wave_origin.z).length()
 		if abs(d - _wave_r) < 1.2 and _player.global_position.y - Terrain.height_at(_player.global_position.x, _player.global_position.z) < 0.9:
 			_wave_hit = true
-			_player.take_damage(20.0, _wave_origin, "shockwave")
+			_player.take_damage(15.0, _wave_origin, "shockwave")
 	if _wave_r > 18.0:
 		_wave_r = -1.0
 		if is_instance_valid(_wave):

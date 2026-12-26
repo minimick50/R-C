@@ -14,6 +14,12 @@ static func circle(parent: Node, at: Vector3, radius: float, color: Color, time 
 	_run(m, time)
 	return m
 
+## What is under a place: a floor, a step or a block, or the bare ground where there is nothing. A warning lies on that, and whatever falls lands on it.
+static func under(who: Node3D, at: Vector3) -> Vector3:
+	var ask := PhysicsRayQueryParameters3D.create(at + Vector3.UP * 2.5, at + Vector3.DOWN * 14.0, 1)
+	var hit := who.get_world_3d().direct_space_state.intersect_ray(ask)
+	return hit["position"] if not hit.is_empty() else Vector3(at.x, Terrain.height_at(at.x, at.z), at.z)
+
 ## A ring that whoever made it widens by setting its scale to (radius, height, radius).
 static func wave(parent: Node, at: Vector3, color: Color) -> MeshInstance3D:
 	return _put(parent, "wave", 1, color, at)

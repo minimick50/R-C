@@ -308,3 +308,13 @@ Looked at all thirteen extra lands from behind Jax and from the air (`lands.sh w
 - **Extra lands seen again** from behind Jax (`pic lands2`): basalt in the lands of Embrys and Vesper had no tint and stood there beige; steep ground was glossier in the rain than the rock beside it.
 - `Groundwork._cut()`: every square of ground is cut along the diagonal that is nearer to level, drawn and solid alike.
 - **Safe spots in boss fights:** `Danger.reach()` lets a shockwave run until it has crossed the whole arena (it used to stop at the arena's radius from the boss, who may stand at the edge: Receiver, Juggernaut, Ascendant). The turning beams of the Receiver and the Liquidator count everything they pass over between two ticks. The short rings of the Executor (20 m) and the Titan (18 m) are meant to be short.
+
+### Session 5 (26 December)
+
+- **Fair fights, measured.** `tools/dev/fair.gd` (`fair.sh`): Jax is held still in 13 places of a boss's arena and every hit is counted; a place where nothing ever hits him is a fault. With CC_BOT=1 he runs round the boss sideways, turns back
+  every few seconds and jumps now and then, like somebody who does not know the fight: the share of his health he loses in a minute says how hard one boss is next to another. `foes_fair.gd` does the same with four of a world's own robots.
+- What it found: behind a pylon the Ascendant's volleys never came (it drops shards on whoever is out of its sight now); on a block in the ruins the Excavator stamped for ever at somebody it could not reach (mortars now); its circles and
+  those of Korr, the Warden and the Juggernaut were drawn at the height of the bare ground, hidden under a floor that lies higher (`Danger.under()` asks what is really there).
+- **Difficulty from world to world.** The first bosses took up to 234% of his health a minute, the ones in the middle 60%, and the last robots a quarter of what the second world's did: his health grows four and a half times, the danger grew by a
+  straight line to 2.4. `Game.threat()` is curved now (1.0, 1.33 on Solenne, 1.9 on Kaldra, 3.3 on Jubilee) and the numbers of eight bosses were moved. First phases take 20 to 70% a minute from the simple player, last ones 100 to 140%.
+- Health comes back by a share of what he has (a flat 5 a second took two minutes on Jubilee), and a health box gives at least 16%.

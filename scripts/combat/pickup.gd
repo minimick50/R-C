@@ -220,7 +220,7 @@ func _collect() -> void:
 			Game.add_credits(amount)
 			Sfx.coin()
 		"health":
-			Game.heal(maxf(amount, Game.max_health * 0.12))
+			Game.heal(maxf(amount, Game.max_health * 0.16))
 			Sfx.play("pick_health", -4.0)
 		"thorns":
 			Game.thorns = min(Game.max_thorns, Game.thorns + amount)

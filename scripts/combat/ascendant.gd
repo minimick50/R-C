@@ -145,7 +145,7 @@ func _process(delta: float) -> void:
 			else:
 				_angle += delta * (0.35 if phase == 1 else 0.5)
 				_goal = _hover_point(_angle)
-				var wait := 2.0 if phase == 1 else (1.6 if phase == 2 else 1.25)
+				var wait := 1.6 if phase == 1 else (1.5 if phase == 2 else 1.25)
 				if _state_t > wait and not exposed:
 					_choose_attack()
 		"volley":
@@ -207,6 +207,8 @@ func _choose_attack() -> void:
 		pattern = ["ring", "volley", "rain", "dash", "ring", "volley", "rain"]
 	var a: String = pattern[_attack_i % pattern.size()]
 	_attack_i += 1
+	if a == "volley" and _out_of_sight():
+		a = "rain"
 	match a:
 		"volley":
 			_volley()
@@ -217,6 +219,11 @@ func _choose_attack() -> void:
 		"ring":
 			_set_state("ring")
 			Sfx.play_at("alarm", _frame.global_position, -4.0, 0.7)
+
+## Behind a pylon no volley would ever find him: then it comes from above.
+func _out_of_sight() -> bool:
+	var ask := PhysicsRayQueryParameters3D.create(_frame.global_position, _player.global_position + Vector3.UP, 1)
+	return not get_world_3d().direct_space_state.intersect_ray(ask).is_empty()
 
 func _muzzle(side: int) -> Vector3:
 	return _frame.global_position + _frame.global_basis * Vector3(2.0 * side, -0.3, 2.6)
@@ -268,7 +275,7 @@ func _begin_dash() -> void:
 func _rain() -> void:
 	_set_state("rain")
 	Sfx.play_at("crystal", _frame.global_position, 0.0, 0.5)
-	var count := 4 if phase == 2 else 6
+	var count: int = [3, 4, 6][clampi(phase - 1, 0, 2)]
 	for i in count:
 		get_tree().create_timer(0.2 + i * 0.25, false).timeout.connect(func():
 			if _dead or not is_inside_tree() or _player == null:

@@ -437,7 +437,7 @@ func _missile(from: Vector3, at: Vector3) -> void:
 		if _player and not _player.dead:
 			var d := Vector2(_player.global_position.x - at.x, _player.global_position.z - at.z).length()
 			if d < 2.8 and _player.global_position.y < at.y + 2.5:
-				_player.take_damage(15.0, at, "missile")
+				_player.take_damage(13.0, at, "missile")
 				_player.velocity += Vector3.UP * 5.0)
 
 func _stomp() -> void:
@@ -481,7 +481,7 @@ func _update_waves(delta: float) -> void:
 		var d := Vector2(_player.global_position.x - c.x, _player.global_position.z - c.z).length()
 		if absf(d - r * 0.975) < 0.7 and _player.global_position.y < floor_y + 0.35:
 			w[2] = true
-			_player.take_damage(16.0, c, "shockwave")
+			_player.take_damage(14.0, c, "shockwave")
 			_player.velocity += Vector3.UP * 6.0
 
 func _sweep() -> void:
@@ -525,7 +525,7 @@ func _update_beams(delta: float) -> void:
 		var side := absf(Vector3(rel.x, 0, rel.z).cross(dir).y)
 		if along > 0.0 and along < arena_radius * 2.2 and side < maxf(0.8, along * speed * delta * 0.5 + 0.05):
 			_beam_hit = true
-			_player.take_damage(18.0, _beam_pivot.global_position, "laser")
+			_player.take_damage(16.0, _beam_pivot.global_position, "laser")
 			_player.velocity += Vector3.UP * 5.0
 			get_tree().create_timer(0.6, false).timeout.connect(func(): _beam_hit = false)
 			break

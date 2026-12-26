@@ -202,10 +202,10 @@ func _choose_attack(dist: float) -> void:
 
 func _fire_round() -> void:
 	var from: Vector3 = _gun.get_node("Muzzle").global_position
-	var aim := _player.global_position + Vector3(0, 1.0, 0) + _player.velocity * 0.25
+	var aim := _player.global_position + Vector3(0, 1.0, 0) + _player.velocity * 0.2
 	var dir := (aim - from).normalized()
 	dir = (dir + Vector3(randf_range(-1, 1), randf_range(-0.4, 0.4), randf_range(-1, 1)) * 0.03).normalized()
-	var p := Projectile.spawn(get_parent(), from, dir * 36.0, 8.0, "blaster", "enemy", Color(1.0, 0.45, 0.15))
+	var p := Projectile.spawn(get_parent(), from, dir * 34.0, 6.0, "blaster", "enemy", Color(1.0, 0.45, 0.15))
 	p.exclude = [get_rid()]
 	p.life = 2.0
 	FX.flash(from, Color(1.0, 0.6, 0.2), 0.18, 0.05)
@@ -219,7 +219,7 @@ func _charged_shot() -> void:
 			return
 		var from: Vector3 = _gun.get_node("Muzzle").global_position
 		var dir := (_player.global_position + Vector3.UP - from).normalized()
-		var p := Projectile.spawn(get_parent(), from, dir * 26.0, 22.0, "plasma", "enemy", Color(1.0, 0.35, 0.1))
+		var p := Projectile.spawn(get_parent(), from, dir * 26.0, 17.0, "plasma", "enemy", Color(1.0, 0.35, 0.1))
 		p.exclude = [get_rid()]
 		p.explode_radius = 2.8
 		p.life = 3.0
@@ -232,13 +232,13 @@ func _throw_grenades() -> void:
 		var target := _player.global_position + Vector3(randf_range(-4.5, 4.5), 0, randf_range(-4.5, 4.5))
 		if i == 0:
 			target = _player.global_position + _player.velocity * 0.8
-		target.y = Terrain.height_at(target.x, target.z) + 0.1
+		target = Danger.under(self, target) + Vector3.UP * 0.1
 		var from := global_position + Vector3(0, 2.6, 0)
 		var flight := 1.1 + i * 0.15
 		var g := 16.0
 		var vel := (target - from) / flight
 		vel.y = (target.y - from.y + 0.5 * g * flight * flight) / flight
-		var p := Projectile.spawn(get_parent(), from, vel, 16.0, "mortar", "enemy", Color(1.0, 0.5, 0.2))
+		var p := Projectile.spawn(get_parent(), from, vel, 13.0, "mortar", "enemy", Color(1.0, 0.5, 0.2))
 		p.gravity = g
 		p.life = flight + 1.0
 		p.explode_radius = 3.0

@@ -323,7 +323,7 @@ func _process(delta: float) -> void:
 		"idle":
 			for a in _arms:
 				a.rotation.x = lerpf(a.rotation.x, sin(_anim * 0.8 + a.position.x) * 0.08, clampf(delta * 3.0, 0.0, 1.0))
-			var wait := 2.4 if phase == 1 else (1.9 if phase == 2 else 1.5)
+			var wait := 2.0 if phase == 1 else (1.8 if phase == 2 else 1.5)
 			if active and _state_t > wait:
 				_choose_attack()
 		"slam_wind":

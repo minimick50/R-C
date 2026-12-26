@@ -328,7 +328,7 @@ func _firework(i: int) -> void:
 	var t := 1.5
 	var tint: Color = Fairground.TINTS[i % 5].lightened(0.2)
 	var warn := Danger.circle(get_parent(), at, 2.7, tint, t)
-	var p := Projectile.spawn(get_parent(), from, (at - from) / t + Vector3.UP * 0.5 * 15.0 * t, 14.0, "mortar", "enemy", tint)
+	var p := Projectile.spawn(get_parent(), from, (at - from) / t + Vector3.UP * 0.5 * 15.0 * t, 12.0, "mortar", "enemy", tint)
 	p.gravity = 15.0
 	p.explode_radius = 2.8
 	p.life = 4.0
@@ -360,7 +360,7 @@ func _run_balls(delta: float) -> void:
 		(e["ball"] as Node3D).rotate(Vector3(d.z, 0, -d.x).normalized(), delta * 11.0)
 		if not e["hit"] and _player and not _player.dead and n.global_position.distance_to(_player.global_position + Vector3.UP * 0.9) < 2.05:
 			e["hit"] = true
-			_player.take_damage(18.0, n.global_position, "bowl")
+			_player.take_damage(15.0, n.global_position, "bowl")
 			_player.shove(d * 12.0)
 		if n.global_position.distance_to(arena_center) > arena_radius + 1.0 or _dead:
 			FX.debris(n.global_position, Color(0.4, 0.4, 0.5), 12, 7.0, 0.25)
@@ -378,14 +378,15 @@ func _run_limbo(delta: float) -> void:
 			continue
 		var warm := clampf(_state_t / 1.1, 0.0, 1.0)
 		b.scale = Vector3(warm, warm, 1.0)
-		b.rotation.y += delta * [0.75, 0.9, 1.1][phase - 1] * (1.0 if i == 0 else -0.8) * warm
+		var turn: float = delta * [0.75, 0.9, 1.1][phase - 1] * (1.0 if i == 0 else -0.8) * warm
+		b.rotation.y += turn
 		if warm < 1.0 or _beam_hit > 0.0:
 			continue
 		var rel := _player.global_position - b.global_position
 		var fwd := Basis(Vector3.UP, b.rotation.y) * Vector3(0, 0, 1)
 		var flat := Vector3(rel.x, 0, rel.z)
 		var off := (flat - fwd * flat.dot(fwd)).length()
-		if off < 0.55 and flat.length() < arena_radius and flat.length() > 5.0 and rel.y < 0.15 and rel.y > -1.7:
+		if off < maxf(0.55, flat.length() * absf(turn) * 0.5 + 0.05) and flat.length() < arena_radius and flat.length() > 5.0 and rel.y < 0.15 and rel.y > -1.7:
 			_beam_hit = 0.9
 			_player.take_damage(16.0, _player.global_position + Vector3(0, 0, 1), "laser")
 

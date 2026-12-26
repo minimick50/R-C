@@ -257,7 +257,7 @@ func _animate(delta: float) -> void:
 		var s := _streaks[k]
 		s.visible = pull
 		if pull:
-			var q := fmod(_t * 0.9 + k * 0.137, 1.0)
+			var q := minf(fmod(_t * 0.9 + k * 0.137, 1.0), 0.99)
 			var spread := (1.0 - q) * 9.0
 			s.global_position = mouth + fwd * (1.0 - q) * 20.0 + side * cos(k * 2.4) * spread + Vector3.UP * (sin(k * 2.4) * spread * 0.4 - (1.0 - q) * 1.5)
 			s.look_at(mouth, Vector3.UP)
@@ -284,7 +284,7 @@ func _stamps() -> void:
 				return
 			_arm_t[i % 2] = 0.0
 			var at := _floor_point(_player.global_position + Vector3(_player.velocity.x, 0, _player.velocity.z) * 0.45)
-			stamp_at(at, 3.4, 0.85, 20.0))
+			stamp_at(at, 3.4, 0.85, 17.0))
 
 ## A ring on the ground, then a great rubber stamp comes down on it.
 func stamp_at(at: Vector3, radius: float, delay: float, damage: float) -> void:
@@ -328,7 +328,7 @@ func _parcels() -> void:
 			var spread := 0.0 if i % 3 == 0 else 6.0
 			var target := _floor_point(_player.global_position + Vector3(randf_range(-spread, spread), 0, randf_range(-spread, spread)))
 			var t := 1.5
-			var p := Projectile.spawn(get_parent(), from, (target - from) / t + Vector3.UP * 0.5 * 15.0 * t, 13.0, "mortar", "enemy", Color(1.0, 0.6, 0.3))
+			var p := Projectile.spawn(get_parent(), from, (target - from) / t + Vector3.UP * 0.5 * 15.0 * t, 11.0, "mortar", "enemy", Color(1.0, 0.6, 0.3))
 			var box := Build.box(p, Vector3.ONE * 0.9, Postlands.m_card(), Vector3.ZERO, Vector3(randf() * 90.0, randf() * 90.0, 0))
 			Build.box(box, Vector3(0.12, 0.93, 0.93), Postlands.m_string())
 			p.gravity = 15.0

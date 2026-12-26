@@ -162,7 +162,7 @@ func _choose_attack() -> void:
 			_slam(live.pick_random())
 		"volley":
 			_volley()
-			_next_attack = randf_range(1.6, 2.4) if phase == 1 else randf_range(1.2, 1.8)
+			_next_attack = randf_range(1.3, 1.9) if phase == 1 else randf_range(1.2, 1.8)
 		"rain":
 			_rain()
 			_next_attack = randf_range(1.8, 2.4)
@@ -174,7 +174,7 @@ func _slam(h: WardenHand) -> void:
 	_busy = true
 	h.busy = true
 	var target := _player.global_position
-	target.y = Terrain.height_at(target.x, target.z)
+	target = Danger.under(self, target)
 	var marker := Danger.circle(get_parent(), target + Vector3.UP * 0.06, 3.2, Color(1.0, 0.25, 0.3), 1.33 if phase == 1 else 1.18)
 	Sfx.play_at("alarm", target, -6.0, 1.2)
 	var t := h.create_tween()
@@ -206,7 +206,7 @@ func _volley() -> void:
 	var right := base.cross(Vector3.UP).normalized()
 	for i in count:
 		var off := (i - (count - 1) * 0.5) * 0.09
-		var p := Projectile.spawn(get_parent(), from, (base + right * off).normalized() * 24.0, 11.0, "plasma", "enemy", Color(0.5, 0.9, 1.0))
+		var p := Projectile.spawn(get_parent(), from, (base + right * off).normalized() * 24.0, 9.0, "plasma", "enemy", Color(0.5, 0.9, 1.0))
 		p.exclude = [_body.get_rid()]
 		p.life = 3.0
 	Sfx.play_at("phaser", from, 0.0, 0.7)
@@ -222,7 +222,7 @@ func _rain() -> void:
 		if flat.length() > arena_radius - 1.0:
 			flat = flat.normalized() * (arena_radius - 1.0)
 			target = Vector3(arena_center.x + flat.x, target.y, arena_center.z + flat.y)
-		target.y = Terrain.height_at(target.x, target.z) + 0.05
+		target = Danger.under(self, target) + Vector3.UP * 0.05
 		var delay := 0.25 + i * 0.18
 		var marker := Danger.circle(get_parent(), target + Vector3.UP * 0.06, 2.2, Color(0.5, 0.85, 1.0), delay + 0.62)
 		get_tree().create_timer(delay, false).timeout.connect(func():
@@ -230,7 +230,7 @@ func _rain() -> void:
 				if is_instance_valid(marker):
 					marker.queue_free()
 				return
-			var p := Projectile.spawn(get_parent(), target + Vector3.UP * 16.0, Vector3(0, -26.0, 0), 16.0, "mortar", "enemy", Color(0.55, 0.9, 1.0))
+			var p := Projectile.spawn(get_parent(), target + Vector3.UP * 16.0, Vector3(0, -26.0, 0), 13.0, "mortar", "enemy", Color(0.55, 0.9, 1.0))
 			p.explode_radius = 2.4
 			p.life = 2.0
 			p.target_marker = marker)

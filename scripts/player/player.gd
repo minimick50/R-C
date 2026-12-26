@@ -1090,7 +1090,7 @@ func _timers(delta: float) -> void:
 	if not (Input.is_action_pressed("fire") and current_weapon == "phaser"):
 		phaser_energy = min(100.0, phaser_energy + delta * 22.0)
 	if _since_hurt > 5.0 - 1.25 * Mastery.rank("medic") and Game.health < Game.max_health and not dead:
-		Game.health = min(Game.max_health, Game.health + delta * (5.0 + 4.0 * Mastery.rank("medic")))
+		Game.health = min(Game.max_health, Game.health + delta * (5.0 + 4.0 * Mastery.rank("medic")) * maxf(1.0, Game.max_health / 130.0))
 		Game.stats_changed.emit()
 
 # ------------------------------------------------------------------ combat

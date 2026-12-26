@@ -2572,6 +2572,20 @@
 "parts": 1,
 "triangles": 2228
 },
+"assets/models/ruins/vault_arch.glb": {
+"bones": 0,
+"materials": 3,
+"moves": 0,
+"parts": 1,
+"triangles": 10692
+},
+"assets/models/ruins/vault_panel.glb": {
+"bones": 0,
+"materials": 3,
+"moves": 0,
+"parts": 1,
+"triangles": 9881
+},
 "assets/models/ruins/wall_run.glb": {
 "bones": 0,
 "materials": 2,
@@ -2989,109 +3003,109 @@
 "bits_a_second": 89970,
 "channels": 2,
 "rate": 44100,
-"seconds": 27.0
+"seconds": 81.1
 },
 "assets/music/city.ogg": {
-"bits_a_second": 85801,
+"bits_a_second": 86008,
 "channels": 2,
 "rate": 44100,
-"seconds": 33.7
+"seconds": 134.7
 },
 "assets/music/desert.ogg": {
-"bits_a_second": 89974,
+"bits_a_second": 94640,
 "channels": 2,
 "rate": 44100,
-"seconds": 37.6
+"seconds": 150.6
 },
 "assets/music/executor.ogg": {
-"bits_a_second": 80877,
+"bits_a_second": 82643,
 "channels": 2,
 "rate": 44100,
-"seconds": 30.0
+"seconds": 90.0
 },
 "assets/music/explore.ogg": {
-"bits_a_second": 90257,
+"bits_a_second": 90484,
 "channels": 2,
 "rate": 44100,
-"seconds": 35.6
+"seconds": 142.2
 },
 "assets/music/farthing.ogg": {
-"bits_a_second": 90294,
+"bits_a_second": 91919,
 "channels": 2,
 "rate": 44100,
-"seconds": 34.3
+"seconds": 137.1
 },
 "assets/music/finale.ogg": {
-"bits_a_second": 89853,
+"bits_a_second": 90817,
 "channels": 2,
 "rate": 44100,
-"seconds": 25.6
+"seconds": 76.8
 },
 "assets/music/forge.ogg": {
-"bits_a_second": 88696,
+"bits_a_second": 92210,
 "channels": 2,
 "rate": 44100,
-"seconds": 36.2
+"seconds": 144.9
 },
 "assets/music/foundry.ogg": {
-"bits_a_second": 87618,
+"bits_a_second": 90314,
 "channels": 2,
 "rate": 44100,
-"seconds": 41.7
+"seconds": 167.0
 },
 "assets/music/haven.ogg": {
-"bits_a_second": 89809,
+"bits_a_second": 93093,
 "channels": 2,
 "rate": 44100,
-"seconds": 36.9
+"seconds": 147.7
 },
 "assets/music/home.ogg": {
-"bits_a_second": 71331,
+"bits_a_second": 79642,
 "channels": 2,
 "rate": 44100,
-"seconds": 51.9
+"seconds": 207.6
 },
 "assets/music/ice.ogg": {
-"bits_a_second": 88535,
+"bits_a_second": 93182,
 "channels": 2,
 "rate": 44100,
-"seconds": 49.2
+"seconds": 196.9
 },
 "assets/music/jubilee.ogg": {
-"bits_a_second": 89788,
+"bits_a_second": 91355,
 "channels": 2,
 "rate": 44100,
-"seconds": 25.3
+"seconds": 101.1
 },
 "assets/music/liquidator.ogg": {
-"bits_a_second": 90692,
+"bits_a_second": 91938,
 "channels": 2,
 "rate": 44100,
-"seconds": 28.7
+"seconds": 86.0
 },
 "assets/music/meridian.ogg": {
-"bits_a_second": 92276,
+"bits_a_second": 93980,
 "channels": 2,
 "rate": 44100,
-"seconds": 40.9
+"seconds": 163.4
 },
 "assets/music/receiver.ogg": {
-"bits_a_second": 82829,
+"bits_a_second": 85025,
 "channels": 2,
 "rate": 44100,
-"seconds": 32.0
+"seconds": 96.0
 },
 "assets/music/seren.ogg": {
-"bits_a_second": 86714,
+"bits_a_second": 90085,
 "channels": 2,
 "rate": 44100,
-"seconds": 42.7
+"seconds": 170.7
 },
 "assets/music/sorter.ogg": {
-"bits_a_second": 82480,
+"bits_a_second": 84026,
 "channels": 2,
 "rate": 44100,
-"seconds": 29.1
+"seconds": 87.3
 },
 "assets/music/st_area.ogg": {
 "bits_a_second": 93241,
@@ -3124,40 +3138,92 @@
 "seconds": 6.0
 },
 "assets/music/thunderhead.ogg": {
-"bits_a_second": 91089,
+"bits_a_second": 91946,
 "channels": 2,
 "rate": 44100,
-"seconds": 26.3
+"seconds": 78.9
 },
 "assets/music/tide.ogg": {
-"bits_a_second": 91337,
+"bits_a_second": 95532,
 "channels": 2,
 "rate": 44100,
-"seconds": 44.7
+"seconds": 178.6
 },
 "assets/music/titan.ogg": {
-"bits_a_second": 84031,
+"bits_a_second": 87205,
 "channels": 2,
 "rate": 44100,
-"seconds": 40.0
+"seconds": 120.0
 },
 "assets/music/undermail.ogg": {
-"bits_a_second": 87991,
+"bits_a_second": 89713,
 "channels": 2,
 "rate": 44100,
-"seconds": 40.0
+"seconds": 160.0
 },
 "assets/music/vesper.ogg": {
 "bits_a_second": 92346,
 "channels": 2,
 "rate": 44100,
-"seconds": 31.0
+"seconds": 123.9
 },
 "assets/music/wheel.ogg": {
-"bits_a_second": 83275,
+"bits_a_second": 85987,
 "channels": 2,
 "rate": 44100,
-"seconds": 24.3
+"seconds": 72.9
+},
+"assets/postcards/embrys.jpg": {
+"high": 630,
+"wide": 1120
+},
+"assets/postcards/farthing.jpg": {
+"high": 630,
+"wide": 1120
+},
+"assets/postcards/halcyon.jpg": {
+"high": 630,
+"wide": 1120
+},
+"assets/postcards/haven.jpg": {
+"high": 630,
+"wide": 1120
+},
+"assets/postcards/jubilee.jpg": {
+"high": 630,
+"wide": 1120
+},
+"assets/postcards/kaldra.jpg": {
+"high": 630,
+"wide": 1120
+},
+"assets/postcards/meridian.jpg": {
+"high": 630,
+"wide": 1120
+},
+"assets/postcards/oriel.jpg": {
+"high": 630,
+"wide": 1120
+},
+"assets/postcards/seren.jpg": {
+"high": 630,
+"wide": 1120
+},
+"assets/postcards/solenne.jpg": {
+"high": 630,
+"wide": 1120
+},
+"assets/postcards/tessaly.jpg": {
+"high": 630,
+"wide": 1120
+},
+"assets/postcards/verdance.jpg": {
+"high": 630,
+"wide": 1120
+},
+"assets/postcards/vesper.jpg": {
+"high": 630,
+"wide": 1120
 },
 "assets/sfx/alarm_1.ogg": {
 "bits_a_second": 88445,
@@ -3200,6 +3266,12 @@
 "channels": 2,
 "rate": 44100,
 "seconds": 14.2
+},
+"assets/sfx/amb_fire_1.ogg": {
+"bits_a_second": 76450,
+"channels": 1,
+"rate": 44100,
+"seconds": 11.0
 },
 "assets/sfx/amb_jungle_insects_1.ogg": {
 "bits_a_second": 79501,
